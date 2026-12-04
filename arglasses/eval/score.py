@@ -18,10 +18,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import subprocess
 
 from calc.metrics import compute_all, confidence
-from calc.params import ROOT, load_bom, load_params, load_requirements
+from calc.params import ROOT, load_bom, load_params, load_requirements, out_dir
 
 TIERS = ("lofi", "hifi")
 
@@ -137,9 +138,11 @@ def main():
     errs = lint()
     if errs:
         md += "\n## Source errors (graded 0 until fixed)\n\n" + "\n".join(f"- {e}" for e in errs) + "\n"
-    (ROOT / "eval" / "scorecard.md").write_text(md)
+    (out_dir() / "scorecard.md").write_text(md)
     if not a.quiet:
         print(md)
+    if a.log and os.environ.get("ARGLASSES_OUT"):
+        raise SystemExit("--log writes eval/history.jsonl: unset ARGLASSES_OUT for a logged run")
     if a.log:
         try:
             sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,

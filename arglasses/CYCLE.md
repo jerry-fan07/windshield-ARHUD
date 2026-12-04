@@ -21,10 +21,13 @@ left (`STATE.md`, `backlog.md`, `eval/scorecard.md`, `cycles/`), so the loop imp
 
 | # | Role | Count | Reads | Writes | Returns |
 |---|---|---|---|---|---|
-| 1 | **Planner** | 1 | STATE, backlog, scorecard (largest weighted gaps), last cycle log, research index | nothing | 3–5 work items, each with a role, the files it owns, an acceptance check and the expected score effect |
-| 2 | **Worker** | one per item | whatever the item needs, plus the web | only the files its item owns | what changed, the claims it made (each with a source), the open questions |
-| 3 | **Red team** | one per item | the worker's files and claims, plus the web | the same item's files, only to correct a refuted claim | a verdict per claim (confirmed / refuted / unverifiable), the fixes it made, the issues left |
-| 4 | **Integrator** | 1 | everything | `STATE.md`, `backlog.md`, `cycles/cycle-NNN.md`, `eval/*` (via the scripts) | score before/after, what was retired, what is next |
+| 1 | **Planner** | 3 lenses (score gaps; path to hardware and risk; AI realism) + 1 merger | STATE, backlog, scorecard (largest weighted gaps), last cycle log, research index | nothing | up to `max_items` work items with disjoint files. Each has a role, the files it owns, 0–4 scout questions, an acceptance check and the expected score effect |
+| 2 | **Scout** | 0–4 per item | the web and the repo | nothing | an answer to one research question, every fact sourced |
+| 3 | **Worker** | one per item | whatever the item needs, the scouts' answers, the web | only the files its item owns | what changed, the claims it made (each with a source), the open questions |
+| 4 | **Red team** | 3 per item: sources, engineering, integrity | the worker's files and claims, plus the web | nothing | a verdict per claim (confirmed / refuted / unverifiable), and the problems with exact fixes |
+| 5 | **Fixer** | one per item | the worker report and the three reviews | the item's files, and its report `cycles/cNNN/<item>.md` | fixes made, rejected review points, issues left |
+| 6 | **Integrator** | 1 | everything, including every item report | `STATE.md`, `backlog.md`, `cycles/cycle-NNN.md`, `eval/*` (via the scripts) | score before/after, what was retired, what is next |
+| 7 | **Auditor** | 1 | the integrator's files against the scorecard and the item reports | the same files, only to correct them | problems found and fixed |
 
 Worker roles: `researcher` (research notes and data records), `designer-lofi`, `designer-hifi` (a track's `design.md`,
 `params.yaml`, `bom.csv`), `engineer` (`assistant/` code, simulator, tests), `analyst` (`calc/`, `requirements/`,
@@ -69,11 +72,34 @@ against new research.
 
 ## Running a cycle
 
-From Claude Code, with this repository open:
+A cycle is three workflow scripts. Each workflow runs at most min(16, CPUs − 2) agents at once: 2 on a 4-CPU
+container. The cap is per workflow, so the **split form** runs every item as its own workflow at the same time.
+
+**Split form** (most agents at once; the orchestrating session runs the steps):
+
+```
+1  Workflow({scriptPath: "arglasses/cycle/plan.workflow.js",
+             args: {cycle: N, today: "YYYY-MM-DD", max_items: 6, reserved: ["bench/"]}})
+       -> {rationale, deferred, items}
+2  one call per item, all in the same message, so they run concurrently:
+   Workflow({scriptPath: "arglasses/cycle/item.workflow.js", args: {cycle: N, today, item: <items[i]>}})
+       -> {id, status, report: "cycles/cNNN/<id>.md", counts, quality, issues_left, followups, summary}
+3  Workflow({scriptPath: "arglasses/cycle/integrate.workflow.js",
+             args: {cycle: N, today, rationale, deferred, results: [<step 2 results>], side_lanes: [...]}})
+```
+
+**Single call** (unattended; the items share one workflow's cap):
 
 ```
 Workflow({scriptPath: "arglasses/cycle/cycle.workflow.js", args: {cycle: <N>, today: "<YYYY-MM-DD>", max_items: 4, reserved: []}})
 ```
+
+`cycle.workflow.js` composes the same three scripts, so there is one copy of every prompt. Every agent reads
+`cycle/BRIEF.md` first.
+
+**Concurrency rule.** Items run at the same time, so a check run must not write to `eval/`. Agents check with
+`ARGLASSES_OUT=$(mktemp -d)`, which redirects the simulator's and the scorer's output. Only the integrator writes
+`eval/`.
 
 Then commit:
 `git add arglasses && git commit -m "arglasses: cycle <N> - <one line>" && git push`.

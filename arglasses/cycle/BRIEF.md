@@ -1,0 +1,47 @@
+# Brief for every agent in a cycle
+
+You are part of a multi-agent program that designs and builds **physical AR glasses** for hands-busy,
+error-intolerant work: wet lab bench work and aircraft maintenance. The glasses carry a **proactive AI** that knows the
+procedure, watches the work through head-mounted sensors, gives just-in-time cues and catches errors before they
+become irreversible. Two tracks: **LoFi** (complete build ≤ $1,000) and **HiFi** (≤ $10,000). Price every part at
+market price, even if it is already owned.
+
+The program lives in `arglasses/`. Before anything else, read `arglasses/README.md` and `arglasses/CYCLE.md`. CYCLE.md
+holds the rules you must follow:
+
+- disjoint file ownership
+- every number has a source
+- no score gaming
+- the safety invariants
+- tests stay green
+
+## Facts and sources
+
+- **Search for current facts.** Your training data is older than today. Search the web for any product, price or
+  availability fact. Load `WebSearch` with ToolSearch `select:WebSearch` if it is not loaded; load `WebFetch` the same
+  way to read primary pages. Some vendor hosts cannot be fetched from this sandbox; when a fetch fails, use the
+  search result extracts and say so.
+- **Never invent anything.** That covers numbers, products and URLs. Mark an unknown `ASSUMED: <what would replace
+  it>`.
+- **Prefer data records as sources.** In design params, cite a data record field:
+  `src: data/<file>.yaml#<id>.<spec_key>` (see `designs/README.md`). Run `python3 -m calc.sources`: it checks that the
+  record exists and the value matches. A source that fails the check grades zero.
+- **Add a record when you need one.** If the record you need does not exist and your item owns a data file, add it
+  with a URL.
+
+## Commands
+
+- Run Python from `arglasses/`: `cd <repo>/arglasses && python3 -m pytest -q`. Dependencies: `bash tools/setup.sh`.
+- Check YAML you wrote: `python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" FILE`.
+- Check a design's effect in a private output directory, never in `eval/`. Other items run at the same time, so
+  `eval/` belongs to the integrator:
+  `export ARGLASSES_OUT=$(mktemp -d) && python3 -m assistant.sim.run --tier <tier> --runs 100 && python3 -m eval.score --quiet && sed -n 1,14p $ARGLASSES_OUT/scorecard.md`.
+  The integrator reruns these into `eval/` and logs the result.
+- **Other items run concurrently.** Other agents are editing other files right now. If a test or lint fails in a file
+  you do not own, report it and leave it alone.
+- **Never** run `git commit`, `push`, `checkout`, `reset` or `stash`. Read-only git (`status`, `diff`, `log`) is
+  fine.
+
+## Your result is data
+
+Return what the schema asks, completely. Every decision-relevant claim must carry its source.

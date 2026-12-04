@@ -17,7 +17,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from calc.params import ROOT, load_params, load_requirements
+from calc.params import ROOT, load_params, load_requirements, out_dir
 
 from ..engine import Engine, Policy
 from ..procedure import load_all
@@ -175,7 +175,7 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
                top_false_alarms=sorted(({"where": k, "per_hour": round(v / tot_hours, 3)} for k, v in fa_types.items()),
                                        key=lambda x: -x["per_hour"])[:10])
     if write:
-        (ROOT / "eval" / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
+        (out_dir() / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
     if verbose:
         print(json.dumps(dict(tier=tier, summary=summary, by_type=out["by_type"],
                               top_false_alarms=out["top_false_alarms"][:5]), indent=1))

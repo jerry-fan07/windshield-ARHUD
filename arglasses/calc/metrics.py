@@ -21,7 +21,7 @@ import json
 import math
 from pathlib import Path
 
-from .params import ROOT, BomLine, Params
+from .params import ROOT, BomLine, Params, out_dir
 
 
 def _num(x):
@@ -186,7 +186,7 @@ def bom_total(bom: list[BomLine]):
 
 
 def sim_metric(tier: str, key: str):
-    f = ROOT / "eval" / f"sim_{tier}.json"
+    f = out_dir() / f"sim_{tier}.json"
     if not f.exists():
         return None, "no simulator result (run python3 -m assistant.sim.run)"
     d = json.loads(f.read_text())

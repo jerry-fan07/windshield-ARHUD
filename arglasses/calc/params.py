@@ -6,6 +6,7 @@ design rests on sources rather than assumptions.
 from __future__ import annotations
 
 import csv
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,17 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def out_dir() -> Path:
+    """Where the simulator and scorer write their outputs: eval/, or $ARGLASSES_OUT for a private check run
+    (concurrent cycle items use one each, so they never race on eval/sim_*.json or eval/scorecard.md)."""
+    d = os.environ.get("ARGLASSES_OUT")
+    if not d:
+        return ROOT / "eval"
+    p = Path(d)
+    p.mkdir(parents=True, exist_ok=True)
+    return p
 
 
 @dataclass
