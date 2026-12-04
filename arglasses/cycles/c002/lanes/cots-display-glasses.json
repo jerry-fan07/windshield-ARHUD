@@ -1,0 +1,40 @@
+{
+ "slug": "cots-display-glasses",
+ "counts": {
+  "confirmed": 40,
+  "corrected": 9,
+  "not_found": 7,
+  "unreachable": 18
+ },
+ "searches": 5,
+ "hosts_wanted": [
+  "support.evenrealities.com / even-support-com.zendesk.com: Even Help Center care or warranty article, to see whether any disinfectant (e.g. quaternary ammonium or hydrogen peroxide wipes) is permitted on G2 (decides LoFi R-SAF-2)",
+  "hub.evenrealities.com: Even Hub display guide (16 grey levels / 4-bit for G2)",
+  "developer.aliyun.com (and Rokid developer docs): whether CXR-M exposes a continuous camera stream",
+  "vrarwiki.com or www.rokid.com: Rokid Max 2 brightness (600 nits) and Rokid Glasses 2 specs",
+  "www.viture.com: VITURE Luma family brightness, resolution, mass, prices",
+  "www.rayneo.com / uk.rayneo.com: RayNeo Air 4 Pro FOV and virtual image, X3 Pro price",
+  "www.inmoxr.com: INMO Air 3 FOV, mass, runtime, price",
+  "us.shop.xreal.com, docs.xreal.com, tutorials.xreal.com: XREAL 1 Pro+ and Eye prices, Eye aperture and video mode",
+  "www.notebookcheck.net: Even G2 0.744 Wh battery",
+  "support.evenrealities.com / even-support-com.zendesk.com: Even Help Center care article 'How to Clean Your Lens and Frame' (13755130259599) and G2 battery mAh; would confirm or extend the disinfection terms behind LoFi R-SAF-2",
+  "hub.evenrealities.com: Even Hub display guide (grey levels / bit depth of the 576x288 canvas)",
+  "www.meta.com: Meta Ray-Ban Display and Ray-Ban Meta Gen 2 / Gen 3 price, mass, brightness, battery, camera FOV",
+  "uploadvr.com: Meta Ray-Ban Display optics, ppd and 20 deg (14 x 14) FOV, which still rest on an unread review",
+  "mentraglass.com: Mentra Live price (299 vs 449), camera MP, mass, mic count",
+  "brilliant.xyz: Frame and Halo price and stock; Halo 299/349/399 conflict",
+  "ir.vuzix.com: Z100 end-of-life status and 35 g mass",
+  "www.snap.com / developers.snap.com: Snap Specs FOV, mass, runtime",
+  "vrarwiki.com and www.ifixit.com: birdbath transmittance and the Meta waveguide 5% mirror figure",
+  "dl.acm.org (403 bot check): Itoh et al. 2021 OST-HMD survey, for a birdbath transmittance figure"
+ ],
+ "audit": {
+  "sampled": 42,
+  "upheld": 42,
+  "reverted_or_fixed": [
+   "data/cots-display-glasses.yaml mentra-live.camera_mp (adjacent not_found check, value unchanged at 12 UNVERIFIED): the src said the photo size tiers low/medium/high/max came from bluetooth-sdk/hardware.md. That page says only 'Camera: 1080p with streaming support'. The tiers are on https://docs.mentraglass.com/bluetooth-sdk/camera-streaming.md, and the src now names that page."
+  ],
+  "lint_ok": true,
+  "summary": "I audited the two cycle-2 verifier logs: 74 checks in all (40 confirmed, 9 corrected, 18 unreachable, 7 not_found). I took 42 of the 49 confirmed or corrected checks, starting with every value a design or other file cites, and re-opened each source with curl. I used 0 of my 6 web searches. All 42 held up. The seven I did not re-open were already re-read by the earlier audit, and neither verifier changed them.\n\nValues cited by designs and requirements, all re-read and correct:\n- Even G2 A price: 599 USD, InStock, shipping 15 USD (schema.org on /products/g2-a and /products/g2-b). Cited by bom.csv.\n- G2 FoV 27.5\u00b0, 1200 nits, 36 g; also 60 Hz and 98% passthrough. The spec block matches in EN, EN-GB, DE and JA. FoV, brightness and mass are cited by params.yaml.\n- G2 resolution 576x288 with the CONFLICT tag removed: correct. Even's own Insider post says 'The display is 576 by 288 pixels', and the enterprise SDK docs and protocol contract give the same canvas. The two marketing figures (640x350 and 640x400) still disagree with each other and stay in the notes.\n- G2 `alcohol_wipe_permitted` false: the vendor FAQ forbids alcohol, bleach, acetone and ultrasonic cleaners, says forbidden cleaning voids the warranty, and names no permitted disinfectant. So R-SAF-2 (70% ethanol wipe-down) stays a fail for the bare G2.\n- Enterprise SDK: no Even server at runtime and three free development licences (vendor blog, 2026-11-10); Apache 2.0 with iOS beta.15 and Android beta.14 (GitHub).\n- XREAL One Pro footnote: the 4 m figure is a screen-size convention, not a stated image distance; the record keeps 4 m tagged CONFLICT. This value is cited by data/display-human-factors.yaml.\n\nCorrections the verifiers made, all upheld:\n- Rokid Max 2: 1920x1200 per eye, 50\u00b0, 120 Hz (90 Hz with Station 2), now from Rokid's own FAQ pages.\n- Rokid Glasses runtime: 8 h, the low end of the vendor FAQ's 'about 8-10 hours of daily use'.\n- Even G1: discontinued ('no longer available for purchase').\n- Accessories: R1 ring 249 USD, G2 Clip & Pouch 99-149 USD.\n- Meta Ray-Ban Display: apps can now also draw on the display through DAT display integrations (600x600), not only through Web Apps; scrolling is allowed; Web Apps get motion and orientation sensor data.\n\nI also checked text the verifiers added outside that set: the Vuzix OEM note, the Qiao et al. 2026 paper (Crossref and PMC) and the Mentra Live camera_mp source. One fix: the camera_mp source credited the photo-size tiers to the wrong Mentra page (hardware.md instead of camera-streaming.md). The value stays 12 UNVERIFIED.\n\nI appended '## Verification log (2026-12-04)' to /home/user/windshield-ARHUD/arglasses/research/cots-display-glasses.md. It has the counts, the audited sample, the 17 hosts the verifiers asked for, and what is still open: 43 UNVERIFIED specs in 22 records, 11 CONFLICT, 4 ASSUMED, the prices nobody could re-read, and whether any disinfectant is allowed on the G2. The heading repeats the earlier audit's heading word for word, as the task asked.\n\nChecks: the YAML parses; `python3 -m calc.sources` gives 0 source errors in 454 records (it first showed one error in data/sensing-compute-power.yaml, another item's file, which was fixed while I worked); `python3 -m pytest -q eval` passes 6 tests.\n\nNeeds another owner: the comment above `display.res_h_px` in designs/lofi/params.yaml still says this record tags the resolution CONFLICT. It no longer does. The values there are unaffected.\n\nFiles changed: /home/user/windshield-ARHUD/arglasses/data/cots-display-glasses.yaml and /home/user/windshield-ARHUD/arglasses/research/cots-display-glasses.md."
+ }
+}

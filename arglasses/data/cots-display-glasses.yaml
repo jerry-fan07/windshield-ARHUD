@@ -46,7 +46,7 @@
     res_v_px: {v: 1080, src: "https://xreal.com/one-pro", tag: null}
     fov_diag_deg: {v: 57, src: "https://www.xreal.com/us/one-pro (meta description and '57° FOV, NO stray light'; compare table on /us/1s '57°'; diagonal not stated)", tag: null}
     luminance_eye_nits: {v: 700, src: "https://www.xreal.com/us/1s (compare table, XREAL One Pro: '700 nits peak brightness')", tag: null}
-    virtual_image_m: {v: 4, src: "https://www.xreal.com/us/1s (compare table, XREAL One Pro: \"171'' equivalent at 4 meters\"); heise says 6 m", tag: CONFLICT}
+    virtual_image_m: {v: 4, src: "https://www.xreal.com/us/1s (compare table, XREAL One Pro: \"171'' equivalent at 4 meters\") and https://www.xreal.com/us/one-pro (footnote 2: 'This data represents the screen size equivalent to a projection from a 4-meter distance', so 4 m is a screen-size convention, not a stated focal or virtual-image distance; re-read 2026-12-04 by cycle-2 verifier A); heise says 6 m (not re-read: host not on the proxy allowlist)", tag: CONFLICT}
     mass_g: {v: 87, src: "https://www.xreal.com/us/1s (compare table, XREAL One Pro: '87g')", tag: null}
     refresh_hz: {v: 120, src: "https://www.xreal.com/us/1s (compare table, XREAL One Pro: 'up to 120Hz')", tag: null}
   notes: >-
@@ -234,18 +234,23 @@
   availability: shipping
   specs:
     optics: {v: birdbath, src: "https://vrarwiki.com/wiki/Birdbath_optics", tag: ASSUMED}
-    binocular: {v: true, src: "https://vrarwiki.com/wiki/Rokid_Max_2", tag: null}
-    res_h_px: {v: 1920, src: "https://vrarwiki.com/wiki/Rokid_Max_2 (not re-read: host not on the proxy allowlist; the global.rokid.com product page gives no display specs in text)", tag: UNVERIFIED}
-    res_v_px: {v: 1200, src: "https://vrarwiki.com/wiki/Rokid_Max_2 (not re-read: host not on the proxy allowlist; the global.rokid.com product page gives no display specs in text)", tag: UNVERIFIED}
-    fov_diag_deg: {v: 50, src: "https://vrarwiki.com/wiki/Rokid_Max_2 (not re-read: host not on the proxy allowlist; the global.rokid.com product page gives no display specs in text)", tag: UNVERIFIED}
-    luminance_eye_nits: {v: 600, src: "https://vrarwiki.com/wiki/Rokid_Max_2 (not re-read: host not on the proxy allowlist; the global.rokid.com product page gives no display specs in text)", tag: UNVERIFIED}
+    binocular: {v: true, src: "https://global.rokid.com/blogs/max-2/what-is-the-display-resolution-of-the-rokid-max-2 (vendor FAQ, 2024-06-20: '1920*1200 Pixels per eye'; read 2026-12-04 by cycle-2 verifier A)", tag: null}
+    res_h_px: {v: 1920, src: "https://global.rokid.com/blogs/max-2/what-is-the-display-resolution-of-the-rokid-max-2 (vendor FAQ, 2024-06-20: 'The default resolution of max and max2 is 1920*1080, and it can reach 1920*1200 when connected to station 2', '1920*1200 Pixels per eye'; read 2026-12-04 by cycle-2 verifier A)", tag: null}
+    res_v_px: {v: 1200, src: "https://global.rokid.com/blogs/max-2/what-is-the-display-resolution-of-the-rokid-max-2 (vendor FAQ, 2024-06-20: default 1920*1080, '1920*1200 when connected to station 2', or set 1200 in the source device's screen resolution; read 2026-12-04 by cycle-2 verifier A)", tag: null}
+    fov_diag_deg: {v: 50, src: "https://global.rokid.com/blogs/max-2/1-what-difference-this-new-fov-makes-compared-to-other-products (vendor FAQ, 2024-06-20: 'Rokid Max 2 has 50 degree of Fov'; axis not stated; read 2026-12-04 by cycle-2 verifier A)", tag: null}
+    refresh_hz: {v: 120, src: "https://global.rokid.com/blogs/max-2/what-is-the-refresh-rate-of-the-rokid-max-2 (vendor FAQ, 2024-06-20: 'up to 120Hz (adjustable between 60 Hz and 120 Hz)'; 'Max 2 + Station 2 would be a global 90Hz refresh rate'; read 2026-12-04 by cycle-2 verifier A)", tag: null}
+    luminance_eye_nits: {v: 600, src: "https://vrarwiki.com/wiki/Rokid_Max_2 (not re-read: host not on the proxy allowlist; global.rokid.com product pages and the Max 2 FAQ list (https://global.rokid.com/blogs/max-2) give no brightness, read 2026-12-04; 600 nits appears there only in a customer review)", tag: UNVERIFIED}
     mass_g: {v: 75, src: "https://www.androidcentral.com/gaming/virtual-reality/rokid-ar-lite-rokid-max-2-announcement", tag: null}
   notes: >-
     Price was "MSRP $529, discounted $399" (vrarwiki, search extract). On 2026-12-04 the Rokid global store lists the
     glasses alone at $179 (Silver) / $199 (Black), OutOfStock in the US store, and the AR Spatial bundle (Max 2 +
     Station 2 Android compute box) at $359, available; so the cheapest buyable US configuration is the $359 bundle. The
     store's [EU], [DE] and [ES] Max 2 listings show 179/199/359 as available (products.json; currency not stated
-    there). Refresh 120 Hz vs 90 Hz: CONFLICT. Vendor page: 0.00 D to -6.00 D myopia adjustment and pupillary (IPD)
+    there). Refresh: was "120 Hz vs 90 Hz: CONFLICT"; the vendor FAQ says up to 120 Hz (60-120 Hz adjustable) to any
+    host, and a global 90 Hz when driven by Station 2, so both figures are vendor figures for different hosts. Display
+    resolution, binocular and 50 deg FOV now cite the vendor FAQ (were vrarwiki, UNVERIFIED); Rokid says the Max 2 and
+    Max have identical display capabilities, and the Max 2 has no electrochromic dimming (a blackout cover ships in the
+    box) (https://global.rokid.com/blogs/max-2, read 2026-12-04). Vendor page: 0.00 D to -6.00 D myopia adjustment and pupillary (IPD)
     adjustment. No camera. The old "$538 on Amazon" bundle figure (UNVERIFIED) is superseded by the vendor's $359.
 
 - id: rokid-glasses
@@ -259,12 +264,12 @@
   specs:
     optics: {v: microLED + waveguide (green monochrome), src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Binocular Micro LED waveguide display', '1 Micro LED + waveguide', 'Single green display')", tag: null}
     binocular: {v: true, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Binocular Micro LED waveguide display')", tag: null}
-    res_h_px: {v: 480, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Display resolution 480 x 640'; orientation not stated)", tag: null}
-    res_v_px: {v: 640, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Display resolution 480 x 640'; orientation not stated)", tag: null}
-    fov_diag_deg: {v: 30, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Field of view 30°'; diagonal not stated)", tag: null}
+    res_h_px: {v: 480, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Display resolution 480 x 640'; orientation not stated; re-read 2026-12-04 by cycle-2 verifier B, no other resolution anywhere on the page, and the EU listing https://global.rokid.com/products/eu-rokid-glasses-with-display gives the same)", tag: null}
+    res_v_px: {v: 640, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Display resolution 480 x 640'; orientation not stated; re-read 2026-12-04 by cycle-2 verifier B, no other resolution anywhere on the page, and the EU listing https://global.rokid.com/products/eu-rokid-glasses-with-display gives the same)", tag: null}
+    fov_diag_deg: {v: 30, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Field of view 30°'; diagonal not stated; re-read 2026-12-04 by cycle-2 verifier B, the only display FOV on the page (109° is the camera), and the EU listing gives the same)", tag: null}
     luminance_eye_nits: {v: 1500, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Brightness 1500 nits')", tag: null}
     mass_g: {v: 49, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Weight 49g')", tag: null}
-    runtime_h: {v: 8, src: "https://www.notebookcheck.net/Rokid-Glasses-are-lightweight-AR-smart-glasses-with-Micro-LED-displays-and-a-499-price-tag.1098756.0.html (not re-read: host not on the proxy allowlist; the vendor page gives 210 mAh, 'All-day long battery', case 'up to 10 full charges', but no hours)", tag: UNVERIFIED}
+    runtime_h: {v: 8, src: "https://global.rokid.com/products/rokid-glasses (FAQ 'How long does the battery last?': 'Rokid Glasses feature a 210 mAh battery designed for about 8-10 hours of daily use, depending on features, recording, brightness, and connection settings'; 8 is the low end; read 2026-12-04 by cycle-2 verifier A; was Notebookcheck, UNVERIFIED)", tag: null}
     camera_mp: {v: 12, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Camera 12MP', 'Photo resolution 3024 x 4032'; Sony IMX681, F2.25)", tag: null}
     camera_hfov_deg: {v: 109, src: "https://global.rokid.com/products/rokid-glasses (Capture: '109° ULTRA-WIDE'; whether horizontal or diagonal not stated)", tag: null}
     camera_af: {v: null, src: "https://www.tomsguide.com/computing/smart-glasses/rokid-glasses-review", tag: null}
@@ -272,12 +277,14 @@
     mic_count: {v: 4, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Microphones 4-microphone array')", tag: null}
     ram_gb: {v: 2, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'RAM 2GB', 'Storage 32GB', SoC Snapdragon AR1)", tag: null}
     ip_rating: {v: IPX4, src: "https://global.rokid.com/products/rokid-glasses (Specifications: 'Waterproof IPX4')", tag: null}
-    raw_camera_access: {v: "CXR-M phone SDK: photo, video, audio capture; continuous stream fps not documented", src: "https://developer.aliyun.com/article/1715203 (not re-read: host not on the proxy allowlist; the vendor page lists only 'SDK supported')", tag: UNVERIFIED}
+    raw_camera_access: {v: "CXR-M phone SDK: photo, video, audio capture; continuous stream fps not documented", src: "https://developer.aliyun.com/article/1715203 (not re-read: host not on the proxy allowlist, refused again 2026-12-04 by cycle-2 verifier A; the vendor page lists only 'SDK supported'; a 2026-12-04 search extract of that article names glasses audio-stream capture, brightness/volume control and custom phone-glasses messages for CXR-M, and no camera stream)", tag: UNVERIFIED}
   notes: >-
     Price was "$599 MSRP (Tom's Guide, Notebookcheck) vs $499 international store (vr.org): CONFLICT" (search
     extracts). The Rokid global store lists $699 on 2026-12-04: OutOfStock in the US listing and the B&H listing,
     InStock in the [EU], [DE] and [ES] listings (all 699.00, priceCurrency USD; the store says it ships to most
-    countries). Display: vendor says 480 x 640 and 30 deg (was 480x398 and 23 deg, UNVERIFIED search extract).
+    countries). Display: vendor says 480 x 640 and 30 deg (was 480x398 and 23 deg, UNVERIFIED search extract); the
+    US and [EU] listings both still say 'Field of view 30°' and 'Display resolution 480 x 640' on 2026-12-04 (cycle-2
+    verifier A), so the old resolution/FOV CONFLICT stays settled on the vendor figures.
     Snapdragon AR1; Sony IMX681, F2.25, 109 deg ultra-wide, video up to 3K30; dual speakers; BT 5.3, Wi-Fi 6; 210 mAh;
     Rx +6.00 to -16.00. SDK: CXR-M (phone side, Android Maven com.rokid.cxr:client-m; community Python port) and CXR-S
     (glasses side, pages and buttons), not re-read. Docs mostly Chinese. The catch: green mono 480x640 at 30 deg;
@@ -368,7 +375,7 @@
   price_usd: 599
   price_src: "https://www.evenrealities.com/products/g1-a (schema.org Offers, read 2026-12-04: Grey 599 USD without prescription / 749 single vision; Brown and Green 499 / 658; /products/g1-b: Grey and Brown 599 / 749; every offer OutOfStock)"
   seen: 2026-12-04
-  availability: unknown
+  availability: discontinued
   specs:
     optics: {v: microLED + waveguide (green), src: "https://www.evenrealities.com/en-GB/g1 (spec block: Optics technology Waveguides, Display Micro LED, Display color Green)", tag: null}
     binocular: {v: true, src: "https://www.evenrealities.com/en-GB/g1 (spec block: Ocularity Binocular)", tag: null}
@@ -386,7 +393,10 @@
     G1 B) and $499 (G1 A Brown and Green, without prescription), all out of stock, so the earlier "599 CONFLICT 499"
     was a colour difference; 599 is kept as the price of the G1 B and Grey G1 A. Availability was "shipping" (recalled): on 2026-12-04 every G1 A
     and G1 B offer on evenrealities.com is schema.org OutOfStock and /products/g1 redirects to the G2 frame selection,
-    so it cannot be bought new from the vendor; no discontinuation notice was found. BLE 5.2, no camera, splash and
+    so it cannot be bought new from the vendor. Availability was then "unknown"; it is now "discontinued": both
+    https://www.evenrealities.com/products/g1-a and /products/g1-b say "Even G1 is no longer available for purchase. If
+    you already own an Even G1, your device will continue to work and remain supported under our warranty, customer
+    support, and security update policies" (read 2026-12-04 by cycle-2 verifier A). BLE 5.2, no camera, splash and
     light-rain resistant, wireless charging. Superseded by G2; Even R1 works only with G2 (G1 FAQ). MentraOS official
     support for the G1 has ended (https://raw.githubusercontent.com/Mentra-Community/MentraOS/HEAD/README.md, read
     2026-12-04; was "Supported by MentraOS"). SDK: no SDK, but Even publishes the G1 BLE protocol in an official demo app (was "no official SDK found;
@@ -398,34 +408,46 @@
   name: Even Realities G2
   vendor: Even Realities
   price_usd: 599
-  price_src: "https://www.evenrealities.com/products/g2-a (schema.org Offer: price 599 USD, InStock, priceValidUntil 2026-12-31; shipping 15 USD to US/CA; read 2026-12-04)"
+  price_src: "https://www.evenrealities.com/products/g2-a (schema.org Offer: price 599 USD, InStock, priceValidUntil 2026-12-31; shipping 15 USD to US/CA; read 2026-12-04, re-read the same day by cycle-2 verifier B; /products/g2-b is also 599 USD InStock)"
   seen: 2026-12-04
   availability: shipping
   specs:
     optics: {v: "microLED + waveguide (green)", src: "https://www.evenrealities.com/smart-glasses (spec block: Optics technology Waveguides, Display Micro LED, Display color Green; read 2026-12-04)", tag: null}
     grey_bits: {v: 4, src: "https://www.tomsguide.com/computing/smart-glasses/even-realities-g2-smart-glasses-review (review, search extract; not re-read: host not on the proxy allowlist). Vendor pages read 2026-12-04 do not state a bit depth; the SDKs give border colour 0-15 and text brightness 0-4 (enterprise SDK doc) and an image result 'imageToGray4Failed' (npm even_hub_sdk 0.0.16), which does not say whether Gray4 means 4 bits or 4 levels", tag: UNVERIFIED}
     binocular: {v: true, src: "https://www.evenrealities.com/smart-glasses (spec block: Ocularity Binocular)", tag: null}
-    res_h_px: {v: 576, src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (Page/container schema: 'Bounds must fit the 576x288 canvas'); vendor marketing says 640x350 and 640x400, see notes", tag: CONFLICT}
-    res_v_px: {v: 288, src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (Page/container schema: 'Bounds must fit the 576x288 canvas'); vendor marketing says 640x350 and 640x400, see notes", tag: CONFLICT}
+    res_h_px: {v: 576, src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (Page/container schema: 'Bounds must fit the 576×288 canvas'; native/protocol/evenhub_commands.json: xPosition 0..576, width 1..576) and https://www.evenrealities.com/en-PL/blogs/even-insider/the-unfinished-glasses (vendor, 2026-08-07: 'The display is 576 by 288 pixels, one color, monochrome green'); all re-read 2026-12-04. Addressable resolution; the marketing panel figures 640x350 / 640x400 are in notes", tag: null}
+    res_v_px: {v: 288, src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (Page/container schema: 'Bounds must fit the 576×288 canvas'; native/protocol/evenhub_commands.json: yPosition 0..288, height 1..288) and https://www.evenrealities.com/en-PL/blogs/even-insider/the-unfinished-glasses (vendor, 2026-08-07: 'The display is 576 by 288 pixels, one color, monochrome green'); all re-read 2026-12-04. Addressable resolution; the marketing panel figures 640x350 / 640x400 are in notes", tag: null}
     fov_diag_deg: {v: 27.5, src: "https://www.evenrealities.com/smart-glasses (spec block: 'FoV 27.5°'; the page does not say diagonal)", tag: null}
     luminance_eye_nits: {v: 1200, src: "https://www.evenrealities.com/smart-glasses (spec block: 'Brightness 1200 nits'; auto brightness control)", tag: null}
     mass_g: {v: 36, src: "https://www.evenrealities.com/smart-glasses ('Just 36 grams.'; same on /en-NL/smart-glasses)", tag: null}
-    transmittance: {v: 0.98, src: "https://www.evenrealities.com/smart-glasses (spec block: 'Passthrough 98%'; vendor figure, measurement method not stated)", tag: null}
-    virtual_image_m: {v: 2.0, src: "https://www.evenrealities.com/smart-glasses (FAQ: 'projected approximately 2 meters in front of you')", tag: null}
+    transmittance: {v: 0.98, src: "https://www.evenrealities.com/smart-glasses (spec block: 'Passthrough 98%'; same on /en-GB/, /de-DE/ and /ja-JP/smart-glasses; vendor figure, measurement method and wavelength weighting not stated; re-read 2026-12-04). Also https://www.evenrealities.com/prescription-smart-glasses ('98% light transmission' for the prescription lens bonded to the display waveguide; read 2026-12-04 by cycle-2 verifier A)", tag: null}
+    virtual_image_m: {v: 2.0, src: "https://www.evenrealities.com/smart-glasses (FAQ, Lens & display: 'Notifications are projected approximately 2 meters in front of you'; re-read 2026-12-04)", tag: null}
     mic_count: {v: 4, src: "https://www.evenrealities.com/smart-glasses (spec block, Capabilities: 'Four Microphones')", tag: null}
     battery_wh: {v: 0.744, src: "https://www.notebookcheck.net/Even-G2-Smart-Glasses-with-1-200-nits-micro-LED-display-now-available.1269318.0.html (not re-read 2026-12-04: host not on the proxy allowlist; the vendor pages give no mAh or Wh)", tag: UNVERIFIED}
     runtime_h: {v: 48, src: "https://www.evenrealities.com/smart-glasses (FAQ: 'lasts up to 2 days on a single charge'; product schema 'Up to 2 days continuous use')", tag: null}
-    refresh_hz: {v: 60, src: "https://www.evenrealities.com/smart-glasses (spec block: 'Refresh rate 60Hz')", tag: null}
-    ip_rating: {v: IP65, src: "https://www.evenrealities.com/smart-glasses (spec block and FAQ: 'rated IP65'; product schema Water Resistance IP65)", tag: null}
+    refresh_hz: {v: 60, src: "https://www.evenrealities.com/smart-glasses (spec block: 'Refresh rate 60Hz'; re-read 2026-12-04)", tag: null}
+    ip_rating: {v: IP65, src: "https://www.evenrealities.com/smart-glasses (spec block 'Water and dust resistance IP65'; FAQ, Usage & care: 'rated IP65 for dust and water resistance under laboratory test conditions ... do not submerge them in water') and https://www.evenrealities.com/products/g2-a (schema.org additionalProperty 'Water Resistance' IP65); re-read 2026-12-04", tag: null}
+    alcohol_wipe_permitted: {v: false, src: "https://www.evenrealities.com/smart-glasses (FAQ, Usage & care, 'How should I clean my Even G2 glasses?': 'Do not rinse or submerge Even G2, expose it to steam, or use ultrasonic cleaners, alcohol, bleach, acetone, or corrosive solvents ... liquid damage caused by prohibited cleaning methods will void the warranty'; read 2026-12-04)", tag: null}
   notes: >-
-    Resolution: the SDK canvas is 576x288 (enterprise SDK container schema; text/list width 1-576, height 1-288; border
-    colour 0-15, text brightness 0-4), vs 640x350 in the vendor spec block (/smart-glasses) and
-    640x400 in the /products/g2-a schema.org additionalProperty ("100% increase from Even G1"): CONFLICT kept, all three
-    read 2026-12-04. Refresh: was CONFLICT 60 Hz vs 20 Hz (recalled from Tom's Guide); vendor says 60 Hz, and 20 Hz is
+    Resolution (settled 2026-12-04, cycle 2 verifier B): the addressable display is 576x288. Even says so in its own
+    developer post ("The display is 576 by 288 pixels", Even Insider 2026-08-07), the enterprise SDK container schema
+    and the native protocol contract (x 0..576, y 0..288). The marketing panel figure is 640x350 in the visible spec
+    block of /smart-glasses in four locales (EN, EN-GB, DE, JA), and 640×400 ("100% increase from Even G1", i.e. 2x the
+    G1's 640x200) only in the hidden schema.org additionalProperty of /products/g2-a and /products/g2-b; the two
+    marketing figures still disagree, and neither is drawable. Tag was CONFLICT (576x288 vs 640x350 vs 640x400).
+    Cleaning (LoFi R-SAF-2): the vendor FAQ permits "alcohol- and fragrance-free lens cleaning wipes or a slightly damp
+    microfiber cloth", and for deeper cleaning "a small amount of mild soapy water or lens cleaning solution to the
+    cloth—never spray directly onto the glasses"; it forbids alcohol, bleach, acetone, corrosive solvents, steam,
+    ultrasonic cleaners, rinsing and submerging, and says damage from prohibited cleaning voids the warranty. No
+    disinfectant of any kind is named as permitted (https://www.evenrealities.com/smart-glasses, FAQ, read 2026-12-04;
+    the Help Center hosts support.evenrealities.com and even-support-com.zendesk.com were refused by the proxy, so a
+    separate care article, if any, was not read). Refresh: was CONFLICT 60 Hz vs 20 Hz (recalled from Tom's Guide); vendor says 60 Hz, and 20 Hz is
     the vendor's G1 figure. ip_rating was IP67 (Engadget, search extract); vendor says IP65. Runtime "up to two days" =
     48 h; the case holds seven full charges (vendor). Grey depth: "4-bit" was in optics (Tom's Guide, recalled); the
     vendor and SDK text read on 2026-12-04 do not state it, so it moved to grey_bits as UNVERIFIED. BLE 5.4 (vendor spec block). No camera, no speakers. Reflections
-    reported in bright light. Accessories: R1 ring $249, sunshade clip $99 (reviews, not re-read); the vendor's Black
+    reported in bright light. Accessories: R1 ring $249 (https://www.evenrealities.com/products/r1, schema.org Offer 249
+    USD InStock) and G2 Clip & Pouch $99 to $149 (https://www.evenrealities.com/products/g2-clip-and-pouch, schema.org
+    lowPrice 99 / highPrice 149 USD InStock), both read 2026-12-04 (were "R1 $249, clip $99", reviews); the vendor's Black
     Friday offer on 2026-12-04 is R1 $179 + clip $49 with a G2 purchase ("up to $120 off", consistent with those list
     prices). Rx lenses -12.00 to +12.00 (vendor FAQ). SDKs: see even-realities-g2-enterprise-sdk
     and even-hub-sdk. Strongest see-through/comfort pick; the catch is no camera.
@@ -439,13 +461,13 @@
   seen: 2026-12-04
   availability: enterprise-only
   specs:
-    announced_date: {v: "2026-11-10", src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk", tag: null}
-    transport: {v: BLE direct from customer mobile app, src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk", tag: null}
-    platforms: {v: "Flutter, native iOS, native Android", src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk", tag: null}
-    vendor_cloud_in_runtime: {v: false, src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('our servers are not part of the runtime connection between your app and the glasses. Device licenses are verified locally on the glasses themselves')", tag: null}
+    announced_date: {v: "2026-11-10", src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk (dateline 'November 10, 2026'; re-read 2026-12-04)", tag: null}
+    transport: {v: BLE direct from customer mobile app, src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('The Enterprise SDK runs inside your mobile app and connects to the glasses directly over Bluetooth'; re-read 2026-12-04)", tag: null}
+    platforms: {v: "Flutter, native iOS, native Android", src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('support for Flutter as well as native iOS and Android development'; re-read 2026-12-04)", tag: null}
+    vendor_cloud_in_runtime: {v: false, src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('our servers are not part of the runtime connection between your app and the glasses. Device licenses are verified locally on the glasses themselves'; re-read 2026-12-04)", tag: null}
     licence: {v: "Apache-2.0 (published)", src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/README.md ('Apache 2.0: LICENSE'; LICENSE file is Apache License 2.0, read 2026-12-04)", tag: null}
     version: {v: "iOS 0.1.0-beta.15, Android 0.1.0-beta.14 (beta.15 local Maven)", src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/README.md ('Current public releases are iOS 0.1.0-beta.15 and Android 0.1.0-beta.14'); Android guide targets 0.1.0-beta.15", tag: null}
-    free_dev_device_licences: {v: 3, src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('Each registered developer account includes three free device licenses for development and testing')", tag: null}
+    free_dev_device_licences: {v: 3, src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('Each registered developer account includes three free device licenses for development and testing'; re-read 2026-12-04)", tag: null}
   notes: >-
     Staff need no consumer app or account. Device licences are signed per glasses serial number and checked on the
     glasses; firmware must expose the enterprise G2 service (README). Licence: was "Apache-2.0 (planned, no date)"
@@ -505,7 +527,11 @@
     via JitPack (https://raw.githubusercontent.com/Vuzix/ultralite-sdk-android/HEAD/README.md: connect, notifications,
     text, images to the Z100 display); the iOS SDK was not re-checked. MentraOS official support for the Z100 has ended
     (https://raw.githubusercontent.com/Mentra-Community/MentraOS/HEAD/README.md, read 2026-12-04); it was listed as
-    supported. Right-eye display (not re-read).
+    supported. Right-eye display (not re-read). Vuzix's own site now offers the class only as OEM platforms
+    (https://www.vuzix.com/pages/vuzix-ultralite-oem-platform, read 2026-12-04): the "Ultralite HUD OEM Platform" is a
+    38 g, camera-free, audio-free design with an "MI-30 single monochrome waveguide", a single microLED projector, a
+    Bluetooth-connected phone companion and "up to 48 hours"; the page does not name the Z100, so these figures are not
+    used to confirm the Z100 specs above (the 38 g matches one side of the mass CONFLICT).
 
 - id: meta-ray-ban-display
   category: display_glasses
@@ -518,8 +544,8 @@
   specs:
     optics: {v: full-colour LCOS + geometric reflective waveguide, src: "https://uploadvr.com/meta-ray-ban-display-review", tag: null}
     binocular: {v: false, src: "https://uploadvr.com/meta-ray-ban-display-review", tag: null}
-    res_h_px: {v: 600, src: "https://wearables.developer.meta.com/docs/develop/webapps/build/ (Capabilities: 'The device has a 600 × 600 additive-light display', read 2026-12-04)", tag: null}
-    res_v_px: {v: 600, src: "https://wearables.developer.meta.com/docs/develop/webapps/build/ (Capabilities: 'The device has a 600 × 600 additive-light display', read 2026-12-04)", tag: null}
+    res_h_px: {v: 600, src: "https://wearables.developer.meta.com/docs/develop/dat/display-overview/ (updated Nov 5, 2026: 'The display resolution is 600x600, and there is no benefit to sending larger images') and https://wearables.developer.meta.com/docs/develop/webapps/build/overview/ (updated Dec 2, 2026; the old /webapps/build/ URL redirects here: 'The device has a 600 × 600 additive-light display'); re-read 2026-12-04", tag: null}
+    res_v_px: {v: 600, src: "https://wearables.developer.meta.com/docs/develop/dat/display-overview/ (updated Nov 5, 2026: 'The display resolution is 600x600, and there is no benefit to sending larger images') and https://wearables.developer.meta.com/docs/develop/webapps/build/overview/ (updated Dec 2, 2026; the old /webapps/build/ URL redirects here: 'The device has a 600 × 600 additive-light display'); re-read 2026-12-04", tag: null}
     ppd: {v: 42, src: "https://uploadvr.com/meta-ray-ban-display-review", tag: null}
     fov_diag_deg: {v: 20, src: "https://uploadvr.com/meta-ray-ban-display-review", tag: null}
     fov_h_deg: {v: 14, src: "https://uploadvr.com/meta-ray-ban-display-review", tag: null}
@@ -539,7 +565,10 @@
     vs 68 g (ray-ban.com): CONFLICT. Case to 30 h vs 24 h total: CONFLICT. Neural Band (EMG) 18 h (UNVERIFIED) and is
     bundled. Prices: UK GBP 749, CA CAD 1,149, DE/FR/IT EUR 899. camera_fps / raw access are the third-party DAT stream
     limits, not native capture (native 3K30). The 100 deg camera FOV is stated for Gen 2 on ray-ban.com; the
-    Display-specific figure is unconfirmed. Third-party display only via Web Apps (600x600). A phone + Meta AI app is
+    Display-specific figure is unconfirmed. Third-party display: Web Apps (HTML/CSS/JS, 600x600) and, since DAT display integrations (display-overview page
+    updated Nov 5, 2026), native Swift/Kotlin layouts (FlexBox, Text, Image, Button, Icon, Video) that the SDK serialises to
+    the glasses over Bluetooth; videos under 400 px per side and 70,000 px (was "only via Web Apps", 2026-12-04 pass;
+    https://wearables.developer.meta.com/docs/develop/dat/display-overview/, read 2026-12-04). A phone + Meta AI app is
     required. Min focus not published; users report close text blurry.
 
 - id: meta-wearables-dat
@@ -556,7 +585,7 @@
     camera_fps: {v: 30, src: "https://wearables.developer.meta.com/docs/develop/dat/streaming/ ('Valid frameRate values are 2, 7, 15, 24, or 30 FPS')", tag: null}
     camera_fps_allowed: {v: "2, 7, 15, 24, 30", src: "https://wearables.developer.meta.com/docs/develop/dat/streaming/ ('Valid frameRate values are 2, 7, 15, 24, or 30 FPS')", tag: null}
     camera_fps_floor_on_fallback: {v: 15, src: "https://wearables.developer.meta.com/docs/develop/dat/streaming/ (automatic ladder lowers resolution one step, then frame rate, 'but never below 15 fps')", tag: null}
-    display_viewport_px: {v: "600x600", src: "https://wearables.developer.meta.com/docs/develop/webapps/build/ ('The device has a 600 × 600 additive-light display')", tag: null}
+    display_viewport_px: {v: "600x600", src: "https://wearables.developer.meta.com/docs/develop/webapps/build/overview/ ('The device has a 600 × 600 additive-light display'; the old /webapps/build/ URL redirects here) and https://wearables.developer.meta.com/docs/develop/dat/display-overview/ (DAT display integrations: 'The display resolution is 600x600'); re-read 2026-12-04", tag: null}
     latency_ms: {v: null, src: "https://wearables.developer.meta.com/docs/develop/dat/telemetry/ (read 2026-12-04: no latency figure; the telemetry list includes 'Video transfer duration in milliseconds' only)", tag: null}
     audio_in_khz: {v: [8, 16], src: "https://wearables.developer.meta.com/docs/develop/dat/microphones-and-speakers/ (HFP: 'Mono voice, 16 kHz or 8 kHz (negotiated by the phone and glasses)', read 2026-12-04)", tag: null}
   notes: >-
@@ -576,7 +605,12 @@
     not named. Distribution: one private, invite-only "Beta" release channel per integration
     (https://wearables.developer.meta.com/docs/develop/dat/set-up-release-channels). From 2026-12-09 Developer Mode needs
     business or identity verification of the developer account
-    (https://wearables.developer.meta.com/docs/develop/webapps/setup/). Web Apps: HTML/CSS/JS on the Display; Neural
+    (https://wearables.developer.meta.com/docs/develop/webapps/setup/). DAT display integrations (Ray-Ban Display only;
+    page updated Nov 5, 2026): the phone app builds layouts from FlexBox, Text, Image, Button, Icon and Video components,
+    the SDK serialises them to the glasses over Bluetooth, the user must start the display session, and the app has
+    exclusive display control while it runs; 600x600, videos under 400 px per side and 70,000 px
+    (https://wearables.developer.meta.com/docs/develop/dat/display-overview/, read 2026-12-04; earlier passes said
+    display access was through Web Apps only). Web Apps: HTML/CSS/JS on the Display; Neural
     Band and cap-touch input with browser directional navigation; accelerometer, gyroscope, compass; phone location;
     local storage (https://wearables.developer.meta.com/docs/develop/webapps). Web Apps need Meta AI app v272+; the
     "firmware v21+" figure was not re-read. Only one third-party app can stay registered at a time in Developer Mode;
@@ -631,7 +665,7 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    camera_mp: {v: 12, src: "https://thegadgetflow.com/product/mentra-live-ai-glasses/specs/ (not re-read 2026-12-04: host not on the proxy allowlist; Mentra docs give no MP)", tag: UNVERIFIED}
+    camera_mp: {v: 12, src: "https://thegadgetflow.com/product/mentra-live-ai-glasses/specs/ (not re-read 2026-12-04: host not on the proxy allowlist; Mentra docs give no MP: https://docs.mentraglass.com/bluetooth-sdk/hardware.md, re-read 2026-12-04, says only 'Camera: 1080p with streaming support'; https://docs.mentraglass.com/bluetooth-sdk/camera-streaming.md gives the photo `size` only as a JPEG tier 'low, medium, high, or max' without pixel counts; tier attribution corrected by the cycle-2 auditor)", tag: UNVERIFIED}
     camera_hfov_deg: {v: 118, src: "https://docs.mentraglass.com/bluetooth-sdk/camera-streaming ('setCameraFov accepts FOV degrees from 62 to 118'; presets narrow/standard/wide = 82/102/118; axis not stated; read 2026-12-04)", tag: null}
     camera_fps: {v: 30, src: "https://docs.mentraglass.com/app-devs/core-concepts/stream (direct-stream example 'video: { fps: 30 }'; BT SDK recording-defaults example 1280x720 at 30 fps; read 2026-12-04)", tag: null}
     stream_res: {v: "1280x720", src: "https://docs.mentraglass.com/bluetooth-sdk/camera-streaming (1280x720 at 30 fps appears only as the setVideoRecordingDefaults example; stream width/height are optional with no published default or maximum; the old device-control page now redirects to /app-devs/core-concepts/glasses)", tag: UNVERIFIED}
@@ -782,7 +816,7 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    transmittance: {v: 0.25, src: "https://vrarwiki.com/wiki/Birdbath_optics (not re-read 2026-12-04: host not on the proxy allowlist; the Xiong et al. 2021 review, PMC8546092, describes birdbath optics but gives no transmittance)", tag: UNVERIFIED}
+    transmittance: {v: 0.25, src: "https://vrarwiki.com/wiki/Birdbath_optics (not re-read 2026-12-04: host not on the proxy allowlist, re-checked by cycle-2 verifier B; the Xiong et al. 2021 review, PMC8546092, describes birdbath optics but gives no transmittance; Qiao et al. 2026, Nanophotonics 15 e70365, doi 10.1002/nap2.70365, PMC13824650, read 2026-12-04, says only that BirdBath has 'inherent drawbacks of large volume and low transmittance', no number)", tag: UNVERIFIED}
     panel_to_eye_efficiency: {v: 0.125, src: "https://vrarwiki.com/wiki/Birdbath_optics (not re-read 2026-12-04: host not on the proxy allowlist; no primary figure found)", tag: UNVERIFIED}
   notes: >-
     Wiki says "about a quarter of ambient light" and "on the order of 10 to 15%" of panel nits reaching the eye (midpoint
