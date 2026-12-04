@@ -1,7 +1,7 @@
 export const meta = {
   name: 'arglasses-item',
   description: 'Run one arglasses cycle item: parallel scouts, the worker, three red-team lenses in parallel, then a fixer',
-  whenToUse: 'Step 2 of a split cycle: launch one per planned item, all at once. args: {cycle, today, item, repo}',
+  whenToUse: 'Step 2 of a split cycle: launch one per planned item, all at once. args: {cycle, today, item, repo} or, to keep arguments small, {cycle, today, spec_file, item: {id, role, title, owned_files, n_scouts}}',
   phases: [
     { title: 'Scout', detail: 'read-only research questions answered in parallel' },
     { title: 'Work', detail: 'the worker edits only the item files' },
@@ -14,6 +14,10 @@ const A = args || {}
 const CYCLE = A.cycle
 const IT = A.item
 if (CYCLE === undefined || !IT || !IT.id) throw new Error('args.cycle and args.item are required')
+// spec_file mode: args.item carries only {id, role, title, owned_files, n_scouts}; the full item (targets, read_first,
+// scouts, instructions, acceptance, expected_effect) is the entry with this id in the "items" list of the JSON file
+// args.spec_file (the plan workflow's result, saved by the orchestrator). Keeps launch arguments small.
+const SPEC = A.spec_file || null
 const TODAY = A.today || 'unknown'
 const REPO = A.repo || '/home/user/windshield-ARHUD'
 const ROOT = `${REPO}/arglasses`
@@ -21,7 +25,11 @@ const PAD = String(CYCLE).padStart(3, '0')
 const REPORT = `cycles/c${PAD}/${IT.id}.md`
 const FILES = IT.owned_files || []
 const HEAD = `Read ${ROOT}/cycle/BRIEF.md first and follow it. This is cycle ${CYCLE}; today is ${TODAY}. The program is ${ROOT}.`
-const ITEM_TXT = `Item "${IT.id}" (${IT.role}): ${IT.title}
+const SHOW = SPEC ? `python3 -c "import json,sys; it=[i for i in json.load(open(sys.argv[1]))['items'] if i['id']==sys.argv[2]][0]; print(json.dumps(it, indent=1))" ${SPEC} ${IT.id}` : ''
+const ITEM_TXT = SPEC ? `Item "${IT.id}" (${IT.role}): ${IT.title}
+Files this item owns (relative to ${ROOT}/; a trailing / owns a directory): ${FILES.join(', ')}
+THE FULL ITEM SPEC (targets, backlog ids, read_first, scout questions, INSTRUCTIONS, ACCEPTANCE, expected effect) is the entry with "id": "${IT.id}" in the "items" list of ${SPEC}. Print it and read all of it before anything else, and follow it as your instructions:
+  ${SHOW}` : `Item "${IT.id}" (${IT.role}): ${IT.title}
 Targets: ${(IT.targets || []).join(', ') || 'see instructions'}. Backlog: ${(IT.backlog_ids || []).join(', ') || 'none'}.
 Files this item owns (relative to ${ROOT}/; a trailing / owns a directory): ${FILES.join(', ')}
 Read first: ${(IT.read_first || []).join(', ') || 'whatever the instructions need'}
@@ -86,7 +94,9 @@ const FIX = {
 }
 
 // ---------------------------------------------------------------- scouts
-const scoutQs = (IT.scouts || []).slice(0, 4)
+const scoutQs = SPEC
+  ? Array.from({ length: Math.min(4, IT.n_scouts || 0) }, (_, i) => `scout question ${i + 1}: element scouts[${i}] (0-based) of the item spec printed by the command above`)
+  : (IT.scouts || []).slice(0, 4)
 let scouting = []
 if (scoutQs.length) {
   phase('Scout')
