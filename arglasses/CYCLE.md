@@ -111,6 +111,10 @@ the workflow, with its own red-team pass when it lands. Its row goes under "In p
 and its path prefixes are passed to the workflow as `args.reserved` (for example `{reserved: ["bench/"]}`) so the
 planner cannot assign them. When the lane lands, the next cycle's integrator scores it like any other item.
 
+`cycle/verify.workflow.js` is a ready-made side lane: `args: {slug, today, focus}`. Two verifiers check the
+UNVERIFIED and recalled values of `research/<slug>.md` and `data/<slug>.yaml` against primary sources. An auditor then
+re-opens a sample of their changes and appends a verification log to the note. Run one per note, all at once.
+
 `cycle/run-cycle.md` is a prompt you can paste into a fresh session, or use for a scheduled task, to run the next
 cycle unattended.
 

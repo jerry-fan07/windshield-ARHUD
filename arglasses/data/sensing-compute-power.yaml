@@ -37,26 +37,31 @@
   price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    camera_mp: {v: 11.9, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_h_px: {v: 4608, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_v_px: {v: 2592, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    pixel_um: {v: 1.4, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 66, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_vfov_deg: {v: 41, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    focal_length_mm: {v: 4.74, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    f_number: {v: 1.8, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_af: {v: true, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_min_focus_mm: {v: 100, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_fps: {v: 56, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_mp: {v: 11.9, src: "derived: 4608 x 2592 px (vendor docs table says 12 megapixels)", tag: null}
+    res_h_px: {v: 4608, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_v_px: {v: 2592, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    pixel_um: {v: 1.4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_hfov_deg: {v: 66, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_vfov_deg: {v: 41, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    focal_length_mm: {v: 4.74, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    f_number: {v: 1.8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_af: {v: true, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_min_focus_mm: {v: 100, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_fps: {v: 56, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps_full_res: {v: 14.35, src: "UNVERIFIED: recall of libcamera imx708 sensor-mode list (rpicam-hello --list-cameras)", tag: UNVERIFIED}
-    camera_fps_crop_1536x864: {v: 120, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_fps_crop_1536x864: {v: 120, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    mass_g: {v: 4, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    size_mm: {v: [25, 24, 11.5], src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    mass_g: {v: 4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    size_mm: {v: [25, 24, 11.5], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     power_w: {v: null, src: "not published (recall)", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass) against the vendor documentation source (raspberrypi/documentation hardware-
+    specification.adoc, which renders the camera.html page): 12 MP IMX708, 66 x 41 deg, F1.8, 4.74 mm, motorised
+    focus with PDAF (visible light) and CDAF (visible and IR), focus range about 10 cm to infinity, video modes
+    2304x1296p56, 2304x1296p30 HDR, 1536x864p120, 4 g, about 25 x 24 x 11.5 mm. Price not in that table (still
+    recall). Shutter type and full-res frame rate still recall.
     Best LoFi label-reading camera found: PDAF autofocus, focus range "approx 10 cm to infinity", 66 x 41 deg.
     CORRECTED 2026-12-04 (second pass): the first pass gave camera_fps 50 with a "1080p50/720p100/480p120" mode list,
     which is not the IMX708 list. Recall of the Pi docs table: 2304x1296p56 (full FOV, 2x2 binned), 2304x1296p30 HDR,
@@ -76,22 +81,25 @@
   price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    camera_mp: {v: 11.9, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_h_px: {v: 4608, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_v_px: {v: 2592, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 102, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_vfov_deg: {v: 67, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    focal_length_mm: {v: 2.75, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    f_number: {v: 2.2, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_af: {v: true, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_min_focus_mm: {v: 50, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_fps: {v: 56, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_mp: {v: 11.9, src: "derived: 4608 x 2592 px (vendor docs table says 12 megapixels)", tag: null}
+    res_h_px: {v: 4608, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_v_px: {v: 2592, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_hfov_deg: {v: 102, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_vfov_deg: {v: 67, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    focal_length_mm: {v: 2.75, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    f_number: {v: 2.2, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_af: {v: true, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_min_focus_mm: {v: 50, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_fps: {v: 56, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    mass_g: {v: 4, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    size_mm: {v: [25, 24, 12.4], src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    mass_g: {v: 4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    size_mm: {v: [25, 24, 12.4], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass) against the vendor documentation source: 102 x 67 deg, F2.2, 2.75 mm, focus
+    range about 5 cm to infinity, same video modes as the standard module, 4 g, 25 x 24 x 12.4 mm. Price still
+    recall.
     Wide variant covers hands + bench, but only 45 px/deg at full res: 12.9 px across a 2 mm glyph at 400 mm
     (derived), 6.5 px in the 2304x1296p56 video mode, 5.4 px at 1080p. Use for activity/zone recognition, not for
     label OCR from video. Same sensor modes as the standard module (recall).
@@ -104,16 +112,20 @@
   price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    camera_mp: {v: 12.3, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_h_px: {v: 4056, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_v_px: {v: 3040, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_mp: {v: 12.3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_h_px: {v: 4056, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_v_px: {v: 3040, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     pixel_um: {v: 1.55, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
     camera_af: {v: false, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
     shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    mass_g: {v: 30.4, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    mass_g: {v: 30.4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_fps: {v: 50, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    size_mm: {v: [38, 38, 18.4], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass): 12.3 MP, 4056 x 3040, 30.4 g and 38 x 38 x 18.4 mm excluding lens; video
+    2028x1080p50, 2028x1520p40, 1332x990p120; C/CS or M12 mount (vendor docs). camera_fps 50 is the 2028x1080 mode.
     Mass excludes the lens; C/CS lenses add tens of grams, so it is a bench/fixture camera, not a temple camera.
     IMX477 has NVIDIA-supported drivers on Jetson dev kits (recall), useful for a fixed overhead bench camera on the J4012.
 
@@ -125,42 +137,52 @@
   price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    camera_mp: {v: 1.58, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_h_px: {v: 1456, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_v_px: {v: 1088, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    pixel_um: {v: 3.45, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_mp: {v: 1.58, src: "derived: 1456 x 1088 px (vendor docs table says 1.6 megapixels)", tag: null}
+    res_h_px: {v: 1456, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_v_px: {v: 1088, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    pixel_um: {v: 3.45, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     shutter: {v: global, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_fps: {v: 60, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    mass_g: {v: 34, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_fps: {v: 60, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    mass_g: {v: 34, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass): 1456 x 1088 at 60 fps, 3.45 um, 34 g (41 g with adaptor and dust cap), 38 x
+    38 x 19.8 mm, C/CS mount (vendor docs). Global shutter is in the product name; not re-read in the table.
     Global shutter removes rolling skew during fast hand/head motion (pipette plunger, wrench swing); the large
     3.45 um pixel helps short exposures. Mass excludes the lens and is too high for a temple; use M12-lens global-shutter
     boards (e.g. OV9281) on the head instead.
 
 - id: rpi-camera-module-2-imx219
   category: camera
-  name: Raspberry Pi Camera Module 2 (Sony IMX219, fixed focus)
+  name: Raspberry Pi Camera Module 2 (Sony IMX219; IMX355 in modules made from November 2026)
   vendor: Raspberry Pi
   price_usd: 25
   price_src: "UNVERIFIED: recall of list price (https://www.raspberrypi.com/products/camera-module-v2/); not re-checked"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    camera_mp: {v: 8, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_h_px: {v: 3280, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    res_v_px: {v: 2464, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    pixel_um: {v: 1.12, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 62.2, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_vfov_deg: {v: 48.8, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    focal_length_mm: {v: 3.04, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_af: {v: false, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_fps: {v: 47, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    camera_mp: {v: 8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_h_px: {v: 3280, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_v_px: {v: 2464, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    pixel_um: {v: 1.12, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_hfov_deg: {v: 62.2, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_vfov_deg: {v: 48.8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    focal_length_mm: {v: 3.04, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_af: {v: false, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_fps: {v: 47, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    mass_g: {v: 3, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    mass_g: {v: 3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    f_number: {v: 2.0, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_min_focus_mm: {v: 100, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    size_mm: {v: [25, 24, 9], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass) against the vendor documentation source: 8 MP, 3280 x 2464, 1.12 um, 62.2 x
+    48.8 deg, F2.0, 3.04 mm, adjustable (manual) focus with range about 10 cm to infinity, video 1080p47,
+    1640x1232p41, 640x480p206, 3 g, about 25 x 24 x 9 mm. NEW: the table says modules made from November 2026 use
+    the Sony IMX355 at the same resolution. A JetPack IMX219 driver will not drive an IMX355, so when buying for the
+    J4012 confirm the sensor (old stock) or plan a UVC camera. Price still recall.
     Added in the second pass as the Jetson-native CSI option: NVIDIA's JetPack ships an IMX219 driver for its Orin dev
     kits and Seeed documents IMX219 cameras on the J401 carrier of the owned J4012 (recall, UNVERIFIED; check the Seeed
     wiki). camera_fps 47 is the 1080p mode (1640x1232p41, 640x480p206; recall). Fixed focus set at the factory; the lens

@@ -30,6 +30,8 @@ Format: `B-<n>` | role | item | acceptance.
 | Id | Owner | Files |
 |---|---|---|
 | B-14 | side-lane engineer agent | `bench/` |
+| B-16, B-18 | `cycle/verify.workflow.js`, one run per note | `research/` and `data/` files of aviation-mx-domain, display-human-factors, wetlab-domain, procedural-error-detection-ai, software-platforms |
+| research | sensing-compute-power researcher (finishing) | `research/sensing-compute-power.md`, `data/sensing-compute-power.yaml` |
 
 ## Done
 
