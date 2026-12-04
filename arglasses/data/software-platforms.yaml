@@ -149,7 +149,7 @@
   seen: 2026-12-04
   availability: dev-kit
   specs:
-    licence: {v: "Apache-2.0", src: "https://github.com/android/xr-samples", tag: null}
+    licence: {v: "Apache-2.0", src: "https://github.com/android/xr-samples/blob/main/LICENSE", tag: null}
     experimental_api_elements: {v: 27, src: "https://github.com/androidx/androidx/blob/androidx-main/xr/projected/projected/api/current.txt", tag: null}
     camera_frame_res_px: {v: null, src: "https://github.com/androidx/androidx/blob/androidx-main/xr/projected/projected/api/current.txt", tag: null}
   notes: >-
@@ -158,7 +158,10 @@
     ProjectedDeviceController capability CAPABILITY_VISUAL_UI and audio devices; input action TOGGLE_APP_CAMERA.
     Most of the API is @ExperimentalProjectedApi. Whether glasses camera frames come through CameraX on the projected
     context, and at what size, was not checked. Display glasses are dev-only via the Developer Catalyst program
-    (sibling note).
+    (sibling note). Verifier A 2026-12-04: current.txt re-read on raw.githubusercontent.com: 27 occurrences of
+    ExperimentalProjectedApi; createProjectedDeviceContext is @RequiresApi(UPSIDE_DOWN_CAKE = API 34),
+    isProjectedDeviceConnected @RequiresApi(BAKLAVA); AUDIO_ON, VISUALS_ON, CAPABILITY_VISUAL_UI and
+    TOGGLE_APP_CAMERA present. xr-samples LICENSE is Apache License 2.0.
 
 - id: snap-lens-studio-remote-service-gateway
   category: software
@@ -173,12 +176,15 @@
     gemini_audio_in_khz: {v: 16, src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
     gemini_audio_out_khz: {v: 24, src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
     openai_audio_khz: {v: 24, src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
-    licence: {v: "proprietary", src: "https://github.com/Snapchat/Spectacles-Sample", tag: null}
+    licence: {v: "sample code MIT; Lens Studio and Specs platform under the Specs Developer Terms and Lens Studio License Agreement (proprietary)", src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/LICENSE.md", tag: null}
   notes: >-
     Lenses (TypeScript) run on Snap OS on the glasses. The RSG relays OpenAI Realtime and Gemini Live over WebSocket
     with mic audio and camera frames; needs an RSG token from Snap. Also Snap Cloud (Supabase), SnapML on-device
     models, Spectacles Mobile Kit (BLE to a phone app). Camera Module up to 30 fps, stills 3200x2400 (sibling record
-    snap-spectacles-camera-module).
+    snap-spectacles-camera-module). Verifier A 2026-12-04: AI Playground README re-read (Lens Studio v5.15.0+;
+    Gemini Live audio out 24 kHz / in 16 kHz; OpenAI Realtime in and out 24 kHz). licence was "proprietary"
+    (recalled); LICENSE.md says the sample projects are "made available under the MIT License" and reproduces the
+    Specs Developer Terms and Lens Studio License Agreement, which govern the platform.
 
 - id: vuzix-ultralite-sdk-android
   category: software
@@ -628,10 +634,19 @@
     sdk_version: {v: "1.25.0", src: "https://pypi.org/project/benchling-sdk/", tag: null}
     sdk_licence: {v: "Apache-2.0", src: "https://pypi.org/project/benchling-sdk/", tag: null}
     base_path: {v: "/api/v2", src: "https://pypi.org/project/benchling-sdk/", tag: null}
-    rate_limit_per_s: {v: null, src: "https://pypi.org/project/benchling-sdk/", tag: null}
+    rate_limit_per_s: {v: 10, src: "https://docs.benchling.com/docs/rate-limiting (V2 Limits > Request Rate Limits: 300 requests per 30 seconds per app key)", tag: null}
   notes: >-
     Auth: API key, bearer token, OAuth2 client credentials (Benchling Apps). Rate-limit headers X-Rate-Limit-Limit,
-    -Remaining, -Reset (legacy X-RateLimit-*); numeric limits not published in the sources read. Services: notebook
+    -Remaining, -Reset (legacy X-RateLimit-*). rate_limit_per_s was null ("not published", cycle 0); the V2 Limits
+    page (https://docs.benchling.com/docs/rate-limiting) gives default request limits of 60 requests / 30 s per
+    tenant for all user keys (2/s), 300 / 30 s per app key (10/s, the value above) and 1000 / 30 s per tenant for
+    all Benchling apps; a 429 is returned and not queued; a separate throughput limit "generally allows" tens of
+    thousands of created/updated objects an hour; list pageSize default 50, max 100; bulk-create mostly 1000 entities
+    per request; POST/PATCH/PUT payload max 100 MB. Benchling now files V2 under "Legacy APIs": the V3 REST API
+    (base /api/v3, https://docs.benchling.com/docs/v3-api-overview) is recommended for new development, with
+    per-user/per-app and tenant budgets and a Retry-After header (https://docs.benchling.com/docs/v3-rate-limits;
+    numeric V3 budgets not published). Events: webhooks or AWS EventBridge
+    (https://docs.benchling.com/docs/events-reference). Services: notebook
     entries, plates, containers, locations, assay runs/results, workflow tasks, lab automation, instrument query,
     events, audit. Webhooks v0 include EntryCreated, EntryUpdatedFields, EntryUpdatedReviewRecord,
     WorkflowTaskCreated/UpdatedStatus/UpdatedFields/UpdatedAssignee, AssayRunCreated, EntityRegistered, Request*,
