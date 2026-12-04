@@ -108,7 +108,7 @@
 - id: industreal-dataset
   category: dataset
   name: IndustReal (procedure step recognition with execution errors, industrial-like)
-  vendor: TU Eindhoven / ASML
+  vendor: Schoonbeek et al. (data on 4TU.ResearchData)
   price_usd: 0
   price_src: https://github.com/TimSchoonbeek/IndustReal
   seen: 2026-12-04
@@ -210,7 +210,7 @@
 - id: videollm-online-8b
   category: model
   name: VideoLLM-online (streaming video LLM, Llama-3-8B)
-  vendor: Show Lab, NUS / Meta
+  vendor: Show Lab, National University of Singapore
   price_usd: 0
   price_src: https://github.com/showlab/videollm-online
   seen: 2026-12-04

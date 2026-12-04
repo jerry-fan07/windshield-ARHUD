@@ -86,8 +86,7 @@ Reading: indoors every device passes, and most are far too bright at full output
 | Magic Leap 2 dimmer range | 0.3-20% `CONFLICT` 0.3-22% (clear state is about cat 2) | `CONFLICT` | [47][48] sib | sib |
 | Geometric waveguide (Meta Ray-Ban Display) | each partial mirror reflects ~5% | null | [43] sib | sib |
 | Diffractive waveguide | 97% claim, not measured | `UNVERIFIED` | [42] sib | sib |
-| DisplayModule waveguide modules | > 80-85% (vendor) | sibling note | [86] | sib |
-| Electrochromic dimmer response | ~5 s; LC dimmer ≤ 100 ms | sibling note (patent survey) | [86] | sib |
+| DisplayModule waveguide modules; dimmer speed | > 80-85% (vendor); electrochromic ~5 s, LC ≤ 100 ms (patent survey) | sibling note | [86] | sib |
 | Effective task illuminance behind the combiner, 500 lx bench | T 0.85 → 425 lx; 0.40 → 200; 0.25 → 125; 0.20 → 100; 0.15 → 75 | derived | — | der |
 | T needed to keep ≥ 500 lx effective (EN 12464-1 lab level) | 0.63 at an 800 lx bench; 0.50 at 1,000 lx; impossible at 300-500 lx | derived | [40] | der |
 
@@ -134,11 +133,10 @@ Consequences: (1) COTS glasses at 2-6 m force ~2 D refocus per glance at 40 cm. 
 | Binocular rivalry with monocular see-through HMDs (Laramee & Ware 2002) | rivalry and interference between the display eye and the world; worse with busy or moving backgrounds | `UNVERIFIED` | [10] | rec |
 | Visual issues of head-mounted monocular displays (Peli 1990) | rivalry, eye-dominance effects and discomfort; alignment and focus matter | `UNVERIFIED` | [11] | rec |
 | Near-eye vs desktop display (Sheedy & Bergstrom 2002) | near-eye (monocular) display: lower reading performance and more discomfort than a desktop monitor | `UNVERIFIED` | [12] | rec |
-| Monocular devices in the survey | Meta Ray-Ban Display (right), Vuzix Z100 (right), Vuzix M400/M4000, RealWear (occluding boom), Brilliant Frame | sib | [44][49] | sib |
-| Binocular devices | Even G2, Rokid Glasses, RayNeo X3 Pro, XREAL, Magic Leap 2, HoloLens 2, Snap Spectacles/Specs | sib | [51][54][50] | sib |
+| Devices in the survey | monocular: Meta Ray-Ban Display (right), Vuzix Z100 (right), Vuzix M400/M4000, RealWear (occluding boom), Brilliant Frame. Binocular: Even G2, Rokid Glasses, RayNeo X3 Pro, XREAL, Magic Leap 2, HoloLens 2, Snap Spectacles/Specs | sib | [44][49][51][54][50] | sib |
 | Binocular alignment tolerances (vertical, convergence, divergence) | not retrieved this cycle | — | open question 8 | — |
 
-Design reading: a monocular display has no vergence cue, so it has no vergence conflict, but it still needs refocus. It allows only 2D cues at one depth. It frees the other eye completely, which is safer if the display fails. Rivalry rises when the display eye looks at bright, busy content, so keep monocular cues sparse and on dark backgrounds. Let the user pick the eye. Binocular is needed for world-locked overlays at the right depth (HiFi). Binocular sets must be aligned to arc-minute tolerances; this is not yet sourced.
+Design reading: a monocular display has no vergence cue, so it has no vergence conflict, but it still needs refocus. It allows only 2D cues at one depth. It frees the other eye completely, which is safer if the display fails. Rivalry rises when the display eye looks at bright, busy content, so keep monocular cues sparse and on dark backgrounds. Let the user pick the eye. Binocular is needed for world-locked overlays at the right depth (HiFi). Binocular sets need tight left-right alignment; the tolerance values are not yet sourced.
 
 ### F7. Text size, angular resolution (ppd), legibility
 
@@ -183,8 +181,8 @@ Reading: glanceable cues need about 10-15° diagonal. Registering one 96-well pl
 | Translational lag error at 40 cm, head translating 0.1 m/s `ASSUMED` | 10 ms → 1 mm → 0.14°; 20 ms → 0.29°; 50 ms → 0.72° | der |
 | Total budget 0.3° with static pose + calibration 0.2° (rss) | lag share 0.22° → motion-to-photon × prediction residual ≤ 7.5 ms at 30°/s, i.e. ≤ 25 ms MTP if prediction removes 70% of lag | der (same model as calc/metrics.py) |
 | Eye-position error Δ in an OST display: angular error = Δ·\|1/d_obj − 1/VID\| rad | Δ = 3 mm, object at 40 cm: VID ∞ → 0.43°; 2 m → 0.34°; 1 m → 0.26°; 0.5 m → 0.09°; 0.45 m → 0.05° | der (same formula as the windshield HUD plan [85]) |
-| Delay as the dominant registration-error source (Holloway 1997) | "about 1 mm per ms" class result for head-mounted AR at arm's length | `UNVERIFIED` [16] rec |
-| Measured or claimed motion-to-photon | Snap Spectacles 5: 13 ms (OST, claim); Vision Pro: 12 ms photon-to-photon (VST); Varjo XR-4 ~22 ms (VST) | sib [58][59] |
+| Delay as the dominant registration-error source (Holloway 1997) | delay is the largest single error source; roughly 1 mm of error per ms of delay at arm's length for typical head motion | `UNVERIFIED` [16] rec |
+| Measured or claimed motion-to-photon | Snap Spectacles 5: 13 ms (OST, claim); Vision Pro: 12 ms photon-to-photon (VST) | sib [58][59] |
 
 Reading: well-level pointing at 40 cm needs ≤ 0.3° total error and ≤ 0.64° in the worst case. That is ≤ 2 mm at the plate. It needs low-latency pose with prediction and late-stage reprojection (≤ ~10 ms uncompensated). It also needs either eye-position knowledge to ≤ ~1 mm (eye tracking or per-user calibration) or a VID near the work. At 40 cm, a VID of 0.45 m cuts eye-position error 7-9× compared with 2 m or infinity. Fastener-level pointing at 60 cm (≥ 12.5 mm pitch) tolerates about 0.6°, which is 2× easier.
 
@@ -252,7 +250,6 @@ Design reading: plan for both myopes (distance Rx, which they may remove for nea
 | GE Aviation / Upskill (Glass + Wi-Fi torque wrench) | engine assembly | efficiency +8-12%; 85% believed it reduces errors; no measured error rate | sib | [69] |
 | IIUM AR vs paper (students) | aircraft maintenance | completion time −54% to −71%; 1 error total in AR group | sib | [70] |
 | Aviation AR/VR review | maintenance | time −30-40%, errors −20-25% (pooled) | `UNVERIFIED` sib | [71] |
-| Video-passthrough headsets (N = 110) | general | head rotation ~4× slower | sib | [67] |
 
 Reading: AR cuts procedural errors (wrong step, wrong location). It can also pull attention from unexpected hazards (a spill, a tool left in a bay, FOD). Overlays should be sparse, outline-only, and gone when not needed. Errors outside the overlay need their own detectors.
 
