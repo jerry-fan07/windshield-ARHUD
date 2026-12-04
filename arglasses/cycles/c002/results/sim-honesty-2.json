@@ -1,0 +1,47 @@
+{
+ "id": "sim-honesty-2",
+ "role": "engineer",
+ "title": "Simulator honesty part 2 (B-23): no early credit from the step channel and gates, step-report delay after completion, connected-tool ranges, no reward for step noise",
+ "status": "done",
+ "report": "cycles/c002/sim-honesty-2.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 16,
+  "refuted": 2,
+  "unverifiable": 1
+ },
+ "summary": "All 19 review problems were handled. Three major ones were fixed: LoFi's VLM step delay is marked ASSUMED; a tool that cannot reach a step's expected value is not credited on that step (AM-1 seat torque); and a tool with no known range gets no credit. Also: count and detail readings now confirm the engine's position, entry ranges can only narrow a record's range, a negative delay is refused, wrong_order gets the right error time, record tags are kept, and the asks/h direction is no longer locked into a test. The item's honest regression on the current tree is HiFi 61.0 -> 60.5 (R-AI-5 0.788 -> 0.774) with LoFi unchanged at 66.6, and step noise no longer pays on either tier. Remaining levers are trust_sequence noise (B-27) and the R-AI-7 asks/h fall under noise, both with acceptance checks.",
+ "rule_changes": [
+  "Engine: count and detail readings confirm the engine position, like object, value and well readings. Source: each is read from that step's work; the sim emits them only for performed steps; the plan lists 'evidence for the commit step or a later step'. Effect, HEAD-20dad34 inputs, seed 7: LoFi R-AI-4 0.800 -> 0.822, R-AI-7 3.52 -> 3.72; HiFi R-AI-4 0.848 -> 0.852. R-AI-5 and R-AI-8 unchanged",
+  "Perception: a connected tool is on a step only if its range holds the step's expected value, and it reads only if the true value is in the same range. Source: data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range [14.75, 147.5] (UNVERIFIED); am1_wheel.yaml torque_seat expected 150, wrong 75. Effect: HiFi R-AI-5 0.789 -> 0.779 (HEAD-20dad34 inputs), 0.789 -> 0.774 (current tree); seat_torque_wrong before-commit 0.987 -> 0.632",
+  "Perception: no range found = no tool credit (was unbounded). Source: plan instruction 5. Effect on HEAD-20dad34 inputs (ME203E): HiFi R-AI-5 0.784 -> 0.779, R-AI-7 3.47 -> 3.74. None on the current tree (the Sartorius record has mass_g_range)",
+  "Perception: an entry range: is intersected with the record's <kind>_range (narrow only). No score effect today",
+  "Perception: a design step.delay_s < 0 raises ValueError (IndustReal Eq. 5, arXiv 2310.17323v1 p.4). No score effect",
+  "Scoring: the wrong_order error time is the earlier start of the swapped pair (run.error_time). No score effect: no procedure injects wrong_order",
+  "Worker rules kept: early-match refusal (alert.t >= error time); step_seen never moves the confirmed position; true step_seen at end + delay (design, else recall record psr_delay_s, else STORM-PSR 15.5 s, now marked ASSUMED) + latency; tool range check; nested spurious-recognition stream and per-check notice draws"
+ ],
+ "issues_left": [
+  "trust_sequence noise lever (engineer, B-27). With ai.policy.trust_sequence true, step noise 0 -> 0.1/min still raises before-commit: LoFi 0.703 -> 0.708, HiFi 0.782 -> 0.783 on the current tree, 150 runs, seed 7. FA/h rises about 0.7-1.1. Acceptance: test_step_noise_never_raises_catch_rates also passes with trust_sequence {v: true} on both tiers, with before/after R-AI-4..8",
+  "R-AI-7 noise lever (engineer). A single unconfirmed recognition marks a 'step'-only check seen, so asks/h falls as fp_per_min rises: LoFi 3.71 -> 3.57, HiFi 3.60 -> 3.50 at 0 -> 1.0/min. Acceptance: a common-random-numbers test that asks/h does not fall with fp_per_min, or a sourced rule, with before/after R-AI-4..8",
+  "Evidence weight of connected_tools (analyst, calc/metrics.py). connected_tools is not in SIM_INPUTS, so an ASSUMED kinds or entry range still credits tool readings at full evidence weight. Acceptance: SIM_INPUTS includes connected_tools, and a test shows an ASSUMED entry range lowers R-AI-4..8 evidence",
+  "NorTronic over-range behaviour (researcher, data/hifi-parts.yaml). Whether the wrench reads or transmits above 147.5 lbf ft is unsourced (norbar.com 403/404). Acceptance: the record gains an over-range spec from the Norbar operator's handbook, or torque_ftlb_range loses its UNVERIFIED tag from a primary page",
+  "Stale simulator descriptions (researcher, data/perception-channels.yaml) in #chan-step-ondevice-psr, -errorruns and -stormpsr notes ('30-90% of the step', mid-step credit). Acceptance: grep '30-90%' data/perception-channels.yaml returns nothing, and the notes describe end + psr_delay_s + latency and that a recognition opens no gate"
+ ],
+ "followups": [
+  "designer-lofi: state ai.channels.step.delay_s ({v, src}) for the zero-shot VLM path, or record that the 15.5 s STORM-PSR fallback is ASSUMED for a VLM; plan the M25 bench log of completion-to-report delay and the share of reports before completion. Acceptance: sim_lofi.json step_delay_src names the design leaf or the bench log.",
+  "designer-hifi: update notes now that these sim issues are fixed. (1) The ai.channels.step.recall note: 'path fast ... credits detections earlier' is resolved; 20.4 s is now applied. (2) The fp_per_min note: 'the simulator rewards a higher step fp_per_min' is no longer true. (3) The NorTronic kinds note and design.md: 'the sim credits all torque_ftlb values' is no longer true. Also add range: {mass_g: [lo, hi]} with a src on the ME203E connected_tools entry. Acceptance: notes match sim behaviour; sim_hifi.json tool_ranges.mass_g has a range and a src.",
+  "researcher (data/hifi-parts.yaml owner): add mass_g_range to #mettler-toledo-me203e from the vendor page (capacity_g 220 exists). Acceptance: tool_ranges(load_params('hifi'))['mass_g'][0]['range'] is not None and calc.sources is clean.",
+  "engineer (B-27 alert policy, or new): close the trust_sequence noise lever, e.g. sequence ALERT only once a confirmed position passes an unseen step, allowing for the recogniser's delay. Acceptance: the test_sim_honesty sweep also passes with ai.policy.trust_sequence true on both tiers.",
+  "engineer: decide whether a single unconfirmed recognition may satisfy a 'step'-only check. Today a spurious recognition suppresses that ASK, so asks/h falls as fp_per_min rises (LoFi 3.56 -> 3.42, HiFi 3.43 -> 3.33 per hour at 0 -> 1.0/min). Acceptance: a test that asks/h does not fall with fp_per_min, or a sourced rule, with before/after R-AI-4..8.",
+  "engineer (B-24/B-29): decide with a source whether count and detail observations confirm the engine position, so gates at detail- or count-only commit steps (AM-1 lock, AM-4 safety, AM-3 cap) can open without voice. Acceptance: rule in the engine docstring, a test, before/after R-AI-4..8 for both tiers under Rule changes.",
+  "events.py owner (assistant-safety-guard): update the step_seen comment ('a recogniser saw this step's action happening') to say a recogniser reports a step, after completion for published recognisers. Acceptance: comment matches sim/perception.py.",
+  "trace.py owner: set inj.t for wrong_order to the start of the step done out of order, the earlier one, and add a test before any procedure injects wrong_order.",
+  "designer-lofi: state ai.channels.step.delay_s {v, src} from a bench log (M25/FM-17), or record in design.md that the 15.5 s STORM-PSR stand-in is ASSUMED for a VLM. Acceptance: sim_lofi.json step_delay_src names the design leaf, or design.md states the stand-in",
+  "designer-hifi: update the notes for the new sim behaviour. (1) The ai.channels.step.recall note: path fast no longer credits earlier. (2) The fp_per_min note: noise is no longer rewarded. (3) The NorTronic kinds note and design.md: AM-1 seat torque 150 now goes to the camera text path. Also choose 20.4 s (error runs, current rule (ii)) or 22.4 s (all recordings) and state delay_s if 22.4. Acceptance: the notes match the sim; step_delay_src names the chosen record",
+  "researcher: if any design cites the Mettler ME203E again, add mass_g_range to #mettler-toledo-me203e first; it gets no tool credit without one. The live HiFi uses the Sartorius BCE323i, which has mass_g_range [0.001, 320]",
+  "events.py owner: reword the step_seen comment to 'a recogniser reports a step (after completion for published recognisers)'. Acceptance: matches sim/perception.py",
+  "trace.py owner: set inj.t for wrong_order to the earlier start of the swapped pair, so run.error_time() reduces to inj.t. Acceptance: test_wrong_order_error_time_is_the_earlier_start passes",
+  "integrator: rerun the sim into eval/. Expected effect of this item on the current tree: HiFi about -0.5 score (61.0 -> 60.5 in the scratch copy), LoFi 0.0. Absolute scores move with concurrent BOM and design edits"
+ ]
+}
