@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from . import guard
+
 # Obs kinds and their data fields
 #   step_start  {}                          the person moved to this step (voice "next", foot switch, gesture)
 #   step_seen   {}                          a recogniser saw this step's action happening
@@ -45,3 +47,26 @@ class Alert:
     step: str  # the step the alert is about (for an omission, the omitted step)
     message: str
     evidence: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        """Every Alert passes the safety guard (CYCLE.md rule 5, B-35): the engine, JSONL replay, the simulator and any
+        display adapter all build Alerts, so none can carry a sign-off, an RII closure or an airworthiness judgement.
+        A breaking message is replaced by a fixed neutral text (original in evidence["guard"]); strict mode
+        (ARGLASSES_GUARD_STRICT=1) raises guard.GuardViolation. Looked up on the module so tests can patch it."""
+        guard.enforce(self)
+
+    def __setattr__(self, name, value):
+        """A message set after construction (for example by a display adapter that shortens or prefixes text) passes
+        the guard too. During __init__ `message` is set before `evidence`, so __post_init__ alone guards construction.
+        guard.enforce writes with object.__setattr__, so this does not recurse. In strict mode the old message is
+        restored before the GuardViolation propagates."""
+        if name != "message" or "evidence" not in self.__dict__:
+            object.__setattr__(self, name, value)
+            return
+        old = self.__dict__.get("message")
+        object.__setattr__(self, name, value)
+        try:
+            guard.enforce(self)
+        except guard.GuardViolation:
+            object.__setattr__(self, name, old)
+            raise

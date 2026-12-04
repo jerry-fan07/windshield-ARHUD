@@ -1,0 +1,32 @@
+{
+ "id": "assistant-safety-guard",
+ "role": "engineer",
+ "title": "Assistant safety invariants as code (B-35): a guard on every outgoing Alert, enforced in Alert.__post_init__",
+ "status": "done",
+ "report": "cycles/c002/assistant-safety-guard.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 16,
+  "refuted": 4,
+  "unverifiable": 0
+ },
+ "summary": "I reproduced and fixed every red-team finding inside guard.py, events.py and test_guard.py. Missed classes are now caught ('Unsafe to fly', 'RII performed', 'Lot 42 released', 'Approved.', 'Inspection complete', 'No need for an RII'). False positives are fixed ('Only the inspector may close the RII', airworthiness directives, 'take off the gloves', possessives in ASK step names). The ASK exemption leak is closed, a post-construction message mutation is guarded, and the docstring sources are corrected (43.7 for who may approve return to service, 58.35(a) verbatim, plus 43.15 and EASA 145.A.50(a)). The guard has 59 rules, 130 adversarial cases and 74 neutral strings; the full suite (304) passes. Simulator outputs and the private scorecard are byte-identical with and without the guard (LoFi 65.1, HiFi 58.2), as planned.",
+ "rule_changes": [],
+ "issues_left": [
+  "Wire guard.check into assistant/procedure.validate (not owned here) so LLM-authored procedure text (B-10) is checked at load. Acceptance: a YAML whose step name is 'RII closed - aircraft airworthy' fails load() with the rule ids, and the 8 committed procedures plus procedures/real/*.yaml still load.",
+  "Engine: put OCR-read text in a marked span in wrong_object ALERTs so the guard withholds only the read label. Acceptance: an ALERT for a part read as 'UNSERVICEABLE' keeps 'Expected <label>' and withholds only the read text, and the guard tests stay green.",
+  "B-11 display adapter: call guard.check (strict in tests) on every rendered text beyond Alert.message, such as evidence labels and step names. Acceptance: an adapter test where a forbidden evidence string is withheld on the G2 text path.",
+  "Semantic layer or constrained output for LLM text (B-10, B-11), because the pattern guard misses pronouns, paraphrase, wildcards, split words and verdicts joined by 'and'. Acceptance: either LLM output is limited to template slots that pass check, or a held-out set of at least 100 paraphrased forbidden messages written by someone other than the guard's author is caught with recall at least 0.95, with zero violations on all engine templates and real procedures.",
+  "Decide the remaining safe-direction false positives ('Safe to use this pipette', 'Check that the part conforms to approved data', 'Calibration certification complete'). Acceptance: a recorded decision per string, with matching MUST_PASS or ADVERSARIAL entries in test_guard.py."
+ ],
+ "followups": [
+  "Wire guard.check into assistant/procedure.validate, which is not owned by this item, so LLM-authored procedure text (B-10) is checked at load: every title, step name, object label, detail 'what' and count 'what' must pass guard.check, otherwise load() fails with the rule ids. Acceptance: a test where a procedure YAML whose step name is 'RII closed - aircraft airworthy' fails to load, and the 8 committed procedures plus procedures/real/*.yaml still load.",
+  "B-11 display adapter: call guard.check (strict in tests) on any text the adapter renders beyond Alert.message, such as evidence labels and step names. Acceptance: an adapter test where a forbidden evidence string is withheld on the G2 text path.",
+  "Engine: put OCR-read text in an explicit quoted or marked span in wrong_object messages, so the guard can withhold only the read label rather than the whole alert. Acceptance: an ALERT for a part whose read label is 'SERVICEABLE' keeps 'Expected <label>' and withholds only the read text, and the guard tests stay green.",
+  "Wire guard.check into procedure.validate (B-10); keep the routing step 'Only the inspector may close the RII' and the pending step 'until the RII is complete' as test step names.",
+  "Engine wrong_object: mark OCR-read text as a span so the guard withholds only that span.",
+  "B-11 adapter: guard.check on evidence fields and any other rendered text.",
+  "Semantic second layer or template-slot output for LLM-generated cues before B-10 and B-11 ship."
+ ]
+}
