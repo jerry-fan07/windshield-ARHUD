@@ -49,11 +49,12 @@ def credit(value, op, target, zero):
 
 
 def evidence(params) -> tuple[float, int, int]:
+    from calc.sources import leaf_grade
     leaves = [l for l in params.leaves.values() if not isinstance(l.v, (str,)) or l.src]
     if not leaves:
         return 0.0, 0, 0
-    g = sum(l.grade for l in leaves)
-    return g / len(leaves), sum(1 for l in leaves if l.grade == 1.0), len(leaves)
+    grades = [leaf_grade(l)[0] for l in leaves]
+    return sum(grades) / len(leaves), sum(1 for g in grades if g == 1.0), len(leaves)
 
 
 def score_tier(tier: str, reqs: dict):
@@ -132,6 +133,10 @@ def main():
     reqs = load_requirements()
     results = [score_tier(t, reqs) for t in TIERS if (ROOT / "designs" / t / "params.yaml").exists()]
     md = render(results, a.cycle)
+    from calc.sources import lint
+    errs = lint()
+    if errs:
+        md += "\n## Source errors (graded 0 until fixed)\n\n" + "\n".join(f"- {e}" for e in errs) + "\n"
     (ROOT / "eval" / "scorecard.md").write_text(md)
     if not a.quiet:
         print(md)

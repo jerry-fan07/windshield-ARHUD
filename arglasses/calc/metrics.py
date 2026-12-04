@@ -256,21 +256,23 @@ CONF_FLOOR = 0.25  # credit multiplier for a metric whose inputs are all ASSUMED
 
 
 def input_grade(p: Params, prefixes: list[str]) -> float | None:
+    from .sources import leaf_grade
     leaves = [l for k, l in p.leaves.items() if any(k.startswith(x) for x in prefixes)]
     leaves = [l for l in leaves if not isinstance(l.v, str) or l.src]  # model names etc. are not evidence
     if not leaves:
         return None
-    return sum(l.grade for l in leaves) / len(leaves)
+    return sum(leaf_grade(l)[0] for l in leaves) / len(leaves)
 
 
 def bom_grade(bom: list[BomLine]) -> float:
     if not bom:
         return 0.0
     tot = sum(b.total for b in bom) or 1.0
+    from .sources import check
     g = 0.0
     for b in bom:
         src = b.source.strip()
-        w = 1.0 if src.startswith("http") or src.startswith("data/") else (0.5 if src.upper().startswith("UNVERIFIED") else 0.0)
+        w, _ = check(src.split()[0] if src else "", b.unit_usd)
         g += w * b.total
     return g / tot
 
@@ -279,8 +281,9 @@ def sim_model_grade() -> float:
     import yaml
     d = yaml.safe_load((ROOT / "assistant" / "sim" / "model.yaml").read_text())
     from .params import Leaf
+    from .sources import leaf_grade
     leaves = [Leaf(k, v["v"], v.get("src"), v.get("tag")) for k, v in d.items() if k != "inject_p"]
-    return sum(l.grade for l in leaves) / len(leaves)
+    return sum(leaf_grade(l)[0] for l in leaves) / len(leaves)
 
 
 def confidence(metric: str, p: Params, bom: list[BomLine]) -> tuple[float, float]:

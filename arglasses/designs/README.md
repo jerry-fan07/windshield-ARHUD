@@ -3,10 +3,14 @@
 One folder per track. Each has:
 
 - `design.md`: the design narrative. What it is, why, the block diagram, the build steps, the catches, and what to measure first.
-- `params.yaml`: every number the calc and simulator read. A value is `{v: ..., src: ...}`, where src is a URL, a
-  `data/<file>.yaml#<id>` record, `MEASURED: <log path>`, `derived: <how>`, or `ASSUMED: <what would replace it>`. A bare
-  value counts as ASSUMED.
-- `bom.csv`: `item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes`. Use market prices even for owned items
+- `params.yaml`: every number the calc and simulator read. A value is `{v: ..., src: ...}`. A bare value counts as
+  ASSUMED. Prefer citing the data record field: `src: data/cots-display-glasses.yaml#even-g2.fov_diag_deg`. The linter
+  (`python3 -m calc.sources`) checks that the record exists and its value matches within 2%, so the chain from design
+  to source is machine-checked. Other forms: a URL, `MEASURED: <log path in the repo>`, `derived: <how>` (half
+  credit), `research/<note>.md` (half credit), `UNVERIFIED: ...` (half), `ASSUMED: <what would replace it>` (none).
+  A source that fails the linter grades 0.
+- `bom.csv`: `item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes`. `source` may be a URL or
+  `data/<file>.yaml#<id>.price_usd` (checked within 5%). Use market prices even for owned items
   (`owned=true`). The scorer sums every line.
 
 ## params.yaml schema

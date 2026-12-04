@@ -15,4 +15,4 @@ voice_latency_s: {v: 0.8, src: "ASSUMED: end of utterance to a recognised comman
 asr_ok_in_spec: {v: 0.97, src: "ASSUMED: command recognition when noise is within the design's ASR limit"}
 asr_ok_over_spec: {v: 0.5, src: "ASSUMED: command recognition above the limit"}
 p_notice: {v: 0.8, src: "ASSUMED: chance the person finds the problem when asked to check"}
-inject_p: {v: 0.3, src: "simulation design choice (not a physical constant)"}
+inject_p: {v: 0.3, src: "derived: simulation design choice, not a physical constant (excluded from the model grade)"}
