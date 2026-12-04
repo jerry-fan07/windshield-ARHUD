@@ -26,6 +26,13 @@ Tesseract settings (stated, not tuned per point):
            (seed 20261204, not the published one) showed that "up" helps below ~13-14 px and HURTS above it: on the
            same 100 noisy 30 px lot-number images, raw read 83 and up read 52-54 (both modes); the 14 px threshold
            was chosen from that pilot and the published results use a fresh seed.
+  pipeline "adaptbin": "adapt", then a global Otsu threshold (0/255). Used for instrument readings only. In the
+           published run, short plain-digit readings ("45.0") lost characters at 18-30 px with raw frames; a
+           diagnostic on separate strings (seed 99, 100 readings at 20 px, 2 DN noise) read 75 as rendered, 99
+           noise-free, 90 after a 0.7 px Gaussian, 94 after a 3x3 median and 100 after Otsu, so Tesseract (fed
+           grey levels) is upset by pixel-level noise on large glyphs. ocr_digits evaluates "adaptbin" on its own
+           images as a holdout test of that choice. On lot / part numbers Otsu changed little (checked on separate
+           strings), so the text curves do not use it.
 """
 from __future__ import annotations
 
@@ -68,7 +75,7 @@ def outcome(out: str, truth: str, fmt_re: str | None = None, text: bool = True) 
 @dataclass(frozen=True)
 class OcrConfig:
     name: str
-    pipeline: str          # "raw" | "up" | "adapt"
+    pipeline: str          # "raw" | "up" | "adapt" | "adaptbin"
     mode: str              # "stock" | "format"
 
 
@@ -79,7 +86,11 @@ OCR_CONFIGS = {
     "up-format": OcrConfig("up-format", "up", "format"),
     "adapt-stock": OcrConfig("adapt-stock", "adapt", "stock"),
     "adapt-format": OcrConfig("adapt-format", "adapt", "format"),
+    "adaptbin-stock": OcrConfig("adaptbin-stock", "adaptbin", "stock"),
+    "adaptbin-format": OcrConfig("adaptbin-format", "adaptbin", "format"),
 }
+MAIN_CONFIGS = ["raw-stock", "raw-format", "up-stock", "up-format", "adapt-stock", "adapt-format"]
+DIGIT_CONFIGS = MAIN_CONFIGS + ["adaptbin-stock", "adaptbin-format"]
 HEADLINE_CONFIG = "adapt-format"
 
 
@@ -105,9 +116,12 @@ def tesseract_info() -> dict:
 
 
 def prep_for_ocr(img: np.ndarray, cap_px: float, pipeline: str) -> np.ndarray:
-    if (pipeline == "up" and cap_px < UPSCALE_CAP_PX) or (pipeline == "adapt" and cap_px < ADAPT_BELOW_PX):
+    if (pipeline == "up" and cap_px < UPSCALE_CAP_PX) or \
+            (pipeline in ("adapt", "adaptbin") and cap_px < ADAPT_BELOW_PX):
         f = UPSCALE_CAP_PX / cap_px
-        return cv2.resize(img, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)
+        img = cv2.resize(img, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)
+    if pipeline == "adaptbin":
+        img = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
     return img
 
 

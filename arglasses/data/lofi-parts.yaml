@@ -1,0 +1,221 @@
+# Parts bought for the LoFi build (designs/lofi/), rev 1. Seen 2026-12-04.
+# Owner: the designer-lofi item. Records here are parts that no other data file covers; existing records are cited, not
+# duplicated (Even G2: data/cots-display-glasses.yaml#even-realities-g2; Camera Module 3:
+# data/sensing-compute-power.yaml#rpi-camera-module-3).
+#
+# EVIDENCE NOTE. Almost no retailer host is reachable from the sandbox (curl and WebFetch both refused: adafruit, sparkfun,
+# canakit, zoro, rei, baseus, mcrsafety, evike, staples; arducam.com product pages answer a Cloudflare challenge). Prices
+# and most specs below were therefore read from web-search extracts of the cited page on 2026-12-04, not from the page
+# itself. Each record says so in `evidence`:
+#   read-2026-12-04     the cited page was fetched and read with curl
+#   extract-2026-12-04  the value was seen in a search-engine extract of the cited page; vendor values carry tag null only
+#                       where the extract was unambiguous, reseller and review values are tagged UNVERIFIED
+- id: rpi-5-4gb
+  category: compute
+  name: Raspberry Pi 5 (4 GB)
+  vendor: Raspberry Pi (US reseller Adafruit)
+  price_usd: 130
+  price_src: https://www.adafruit.com/product/5812
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04 (price); read-2026-12-04 (power specs, raspberrypi/documentation on GitHub)
+  specs:
+    ram_gb: {v: 4, src: "https://www.adafruit.com/product/5812", tag: UNVERIFIED}
+    usb_max_a_on_5a_supply: {v: 1.6, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
+    active_current_typ_a: {v: 0.8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
+  notes: >-
+    Price: Adafruit $130.00 in stock (search extract, limit two per customer). SparkFun shows $110.00 but out of stock
+    (https://www.sparkfun.com/raspberry-pi-5-4gb.html, search extract), so it is not an orderable price today; the BOM
+    takes the in-stock $130. Re-check on the order date (cycle-1 fixer). List price after the April 2026 rise is about
+    $110 (Feb 2026 $85 + $25, arithmetic on search extracts of raspberrypi.com news and heise), and a further rise in
+    October 2026 is reported (Tom's Hardware, search extract via a scout). The BOM uses the highest in-stock US figure,
+    $130. Power table read on GitHub 2026-12-04: Pi 5 row "5.0A | 1.6A (600mA if using a 3A power supply) | 800mA"; quote
+    "When connected to any other compatible power supply, Raspberry Pi 5 restricts downstream USB devices to 600 mA". The
+    800 mA is the typical bare-board active current, not a load figure: OCR on all four cores will draw more, and
+    Raspberry Pi publishes no Pi 5 load current (the doc's workload table stops at the Pi 4B). MEASURE with a USB-C
+    inline meter. The power table is per board
+    model, not per RAM size: psu_a, usb_max_a_on_3a_supply and power_typical_bare_w are already in
+    data/sensing-compute-power.yaml#rpi-5-8gb and are cited from there, not duplicated here.
+- id: rpi-active-cooler
+  category: other
+  name: Raspberry Pi Active Cooler (Pi 5 heatsink and fan)
+  vendor: Raspberry Pi (US reseller SparkFun, PRT-23585)
+  price_usd: 15.00
+  price_src: "CONFLICT: https://www.sparkfun.com/raspberry-pi-active-cooler.html shows $15.00 on the product page; SparkFun category listings show $5.00 (search extracts, 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04
+  specs: {}
+  notes: >-
+    PRICE CONFLICT, not resolved: the SparkFun product page shows $15.00 ("retail price"); SparkFun category listings and a
+    wish list show $5.00 (search extracts). The BOM takes the higher $15.00, so resolving it can only lower the total.
+    price_src carries the CONFLICT prefix so the line grades 0.5, not 1.0 (cycle-1 red team). Fan current not published for the Active Cooler; the Raspberry Pi power
+    doc gives 60 mA at 5 V for the "Case fan" row, used as a proxy in the design (derived, 0.3 W).
+- id: rpi-a2-sd-card-32gb
+  category: other
+  name: Raspberry Pi A2-Class SD Card 32 GB
+  vendor: Raspberry Pi (US reseller SparkFun, COM-26388)
+  price_usd: 9.95
+  price_src: "CONFLICT: https://www.sparkfun.com/raspberry-pi-a2-class-sd-card-32gb.html shows $9.95 on the product page and category listing; another SparkFun page and the launch post https://news.sparkfun.com/12087 show $24.95 (search extracts, 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04
+  specs: {}
+  notes: >-
+    PRICE CONFLICT, not resolved: $9.95 on the product page and category listing vs $24.95 on another SparkFun page and a
+    SparkFun news post (search extracts, rechecked by the cycle-1 fixer). $24.95 may be the launch price. Core Electronics
+    (AU) says the part was replaced by CE09939 (search extract). The BOM takes $9.95, the lower side: at $24.95 the LoFi
+    total rises by $15.00 and crosses $1,000 (designs/lofi/design.md section 5), so re-price this line on the order date.
+    price_src carries the CONFLICT prefix so the line grades 0.5.
+- id: rpi-5-camera-cable-200mm
+  category: other
+  name: Raspberry Pi 5 camera cable, 22-pin mini to 15-pin standard, 200 mm
+  vendor: Raspberry Pi (US reseller Adafruit #5818)
+  price_usd: 2.70
+  price_src: https://www.adafruit.com/products/5818
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04 (via a cycle-1 scout)
+  specs:
+    length_mm: {v: 200, src: "https://www.adafruit.com/products/5818", tag: UNVERIFIED}
+  notes: >-
+    The Pi 5 has 22-pin mini camera connectors and needs the Standard-Mini cable
+    (https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/accessories/camera/install.adoc,
+    via the scout). Official lengths 200/300/500 mm (The Pi Hut, search extract). Bought as the Pi-side link from the
+    Arducam Rx board in case the kit's 7.3 cm 15-22 pin FPC is missing or damaged.
+- id: arducam-lan-extension-kit-u6248
+  category: camera
+  name: Arducam Ethernet (LAN cable) extension kit for Raspberry Pi cameras, U6248 (Rx board, Tx board, 1 m LAN cable)
+  vendor: Arducam
+  price_usd: 58.74
+  price_src: https://www.robotshop.com/es/products/kit-de-extension-de-cable-arducam-para-modulos-de-camara-rpi-serie-v1-v2-hq-arducam
+  seen: 2026-12-04
+  availability: shipping
+  evidence: read-2026-12-04 (compatibility, docs.arducam.com); extract-2026-12-04 (price, contents)
+  specs:
+    max_length_m: {v: 15, src: "https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/", tag: null}
+    pi5_supported: {v: true, src: "https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/", tag: null}
+    cm3_supported: {v: true, src: "https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/", tag: null}
+    lan_cable_m: {v: 1, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/CSI-to-LAN-Kit/", tag: UNVERIFIED}
+  notes: >-
+    Docs read 2026-12-04: "converts high speed MIPI CSI-2 interface into LAN connection so you can put a Raspberry
+    Pi/NVIDIA Jetson/Renesas camera up to 15 meters away"; "No extra software/configuration is needed"; SKU U6248; works
+    "out of the box" with "Raspberry Pi Official camera module V1/V2/HQ/V3"; supported platforms "Raspberry Pi 5". The
+    docs page's U6248 "Get One Now" link is https://www.arducam.com/product/15-meter-cable-extension-kit-2/ (Cloudflare
+    challenge to curl; no price seen). The docs page does not say how the Tx and Rx boards are powered.
+    PRICE (cycle-1 fix): $58.74 at RobotShop US for the U6248 Pi kit, "Precio de oferta", US tariffs included (search
+    extract; robotshop.com is not reachable from the sandbox). Not used: $49.99 on https://www.arducam.com/?p=95847, a post
+    the search index names "LAN Cable Extension Kit for Camera Module on Raspberry Pi/NVIDIA Jetson" and whose blog twin
+    (/blog/?p=95847) is titled "... on NVIDIA Jetson Orin Nano/Orin NX"; curl of that URL on 2026-12-04 returns the Arducam
+    home page with no product or price, so it does not show U6248 at $49.99. Arducam's own U6248 listing is indexed at
+    https://www.arducam.com/?p=81345 (price not seen). Other: The Pi Hut GBP 48 ex VAT; Newegg $88.99 for a 10 m kit
+    (search extracts).
+    CONTENTS: the list "1 x Rx board, 1 x Tx board, 1 x 1-meter LAN cable, 2 x 8cm ribbon flex cables, 2 x 7.3cm 15-22pin
+    FPC Cable" is from the Camera-Module-3 10 m kit listing
+    (https://www.arducam.com/product/arducam-cable-extension-kit-for-raspberry-pi-camera-module-3-up-to-10-meter-extension-compatible-with-all-imx708-camera-module/,
+    search extract), not from a U6248 page. Arducam's CSI-to-LAN kit doc (read 2026-12-04, ToF-camera bundle) lists "1 x Tx
+    Board 1 x Rx Board 1 x 1-Meter CAT5E LAN Cable 2 x Ribbon Flex Cable" plus M2/M2.5 screws, nuts and spacers. Whether
+    U6248 ships a 15-22 pin FPC is therefore unknown; the BOM buys the Pi 5 22-to-15 pin cable separately (lofi-parts
+    rpi-5-camera-cable-200mm). Arducam's blog: tested at 20 m, keep to 10 m or less for stability (search extract).
+    Not published: Tx/Rx board mass, size, power draw and power feed (FFC, GPIO header or USB); frame rate at full
+    4608x2592 through the kit. All are first measurements in designs/lofi/design.md (M3, M8, M17).
+- id: baseus-enerfill-fc41-20k
+  category: battery
+  name: Baseus EnerFill FC41 power bank, 20,000 mAh, 100 W, two built-in USB-C cables, pass-through charging
+  vendor: Baseus
+  price_usd: 79.99
+  price_src: https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04
+  specs:
+    capacity_mah: {v: 20000, src: "https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w", tag: null}
+    battery_wh: {v: 73, src: "https://www.pbtech.co.nz/product/BAPBAS0100/Baseus-EnerFill-20000mAh-100W-4-Port-Laptop-Power", tag: UNVERIFIED}
+    max_w: {v: 100, src: "https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w", tag: null}
+    mass_g: {v: 430, src: "https://www.notebookcheck.net/New-Baseus-100W-20K-power-bank-coming-to-Europe.1232291.0.html", tag: UNVERIFIED}
+    pass_through: {v: true, src: "https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w", tag: UNVERIFIED}
+    pass_through_min_input_w: {v: 65, src: "https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w", tag: UNVERIFIED}
+    usb_c_5v_max_a: {v: 3, src: "https://www.pbtech.co.nz/product/BAPBAS0100/Baseus-EnerFill-20000mAh-100W-4-Port-Laptop-Power", tag: UNVERIFIED}
+  notes: >-
+    Price (cycle-1 fix): regular $79.99 on the Baseus page (search extract). The same extract shows $59.99 as a Black
+    Friday sale that may have ended by 2026-12-04; Amazon US is reported "from $53.99, RRP $79.99" and Newegg $103.99
+    (cycle-1 reviewer search extracts). The BOM uses the regular $79.99 because R-BUD-1 is a hard limit; a sale price can
+    only lower the total. Pass-through: the Baseus page (search extract) says the bank supports pass-through charging and
+    that stable pass-through needs a charger of at least 65 W; input under 30 W can interrupt high-power outputs. PB Tech
+    (reseller, search extract): "20000mah (5000mah x 4pcs), 14.6V/73Wh", USB-C outputs 5V 3A at the 5 V level, so no 5 V 5 A
+    profile is listed (a Raspberry Pi 5 on this bank limits its USB ports to 600 mA). No rated capacity at 5 V is published,
+    so conversion efficiency is unknown. Notebookcheck: about 430 g (15.1 oz), 25.9 x 65.0 x 151.9 mm
+    (EU version). Galaxus lists 18.25 Wh, an obvious error. Not published: whether the USB-C output stays up without a
+    dropout when the input is connected or removed under load, and the delivered Wh at 5 V. Both are first measurements.
+- id: mcr-safety-og110af
+  category: other
+  name: MCR Safety Law OTG OG110AF over-the-glasses safety spectacles, clear anti-fog lens
+  vendor: MCR Safety
+  price_usd: 7.00
+  price_src: https://shop.mcrsafety.com/products/og110af-law-otg-clear
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04
+  specs:
+    transmittance: {v: 0.90, src: "https://mcrsafety.com/safety-equipment/glasses/og110af/specsheet", tag: UNVERIFIED}
+    z87_plus: {v: true, src: "https://my.arbill.com/product/mcr-safety-og110af", tag: UNVERIFIED}
+    anti_fog: {v: true, src: "https://shop.mcrsafety.com/products/og110af-law-otg-clear", tag: null}
+  notes: >-
+    Price: MCR's own shop "Regular price $7.00 / Pair"; Zoro $5.79 each; discount sellers $4.18-4.79 (search extracts).
+    Z87: Arbill lists it as meeting ANSI/ISEA Z87.1-2020; Airgas says "Meets or exceeds ANSI Z87+ Standard" (search
+    extracts; the marking itself must be read on the delivered part). VLT 90% from the MCR spec sheet (search extract via a
+    scout); another OG1 page shows 13%, which matches the grey OG112AF variant, so the clear-lens value is tagged
+    UNVERIFIED. MCR describes an oversized frame "designed to fit over most prescription eyewear". NOT published: mass,
+    inner frame width and height, anti-fog test class. Retail listings (Zoro and others, search extracts reported by all
+    three cycle-1 reviewers) give "Weight 0.13 lb" (about 59 g) per pair, probably the shipped weight with packaging, and
+    2.04 lb per box of 12; no gram weight of the bare spectacles was found, so the design keeps the mass ASSUMED (M7). For chemical-splash (D3) steps use goggles instead: Uvex Stealth
+    OTG S3970HSF, $27.59 at Zoro (search extract via a scout), not in the base BOM.
+- id: croakies-terra-system
+  category: other
+  name: Croakies Terra System eyewear retainer (adjustable cord)
+  vendor: Croakies (US reseller REI)
+  price_usd: 10.00
+  price_src: https://www.rei.com/product/174104/croakies-terra-system-eyewear-retainer
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04 (via a cycle-1 scout; mass via the cycle-1 red team and fixer)
+  specs:
+    mass_g:
+      v: 14.2
+      src: "https://www.rei.com/product/174104/croakies-terra-system-eyewear-retainer (0.5 oz = 14.2 g per retainer, search extract)"
+      tag: CONFLICT
+  notes: >-
+    Mass CONFLICT (search extracts, 2026-12-04): a cycle-1 reviewer's extract of this REI listing (174104) gives 0.5 oz
+    (14.2 g), 12 in x 3.2 mm, and the listing title alternates Terra System / Terra XL. The fixer's search found Terra-family
+    REI listings at 0.1 oz, 0.5 oz and 0.32 oz (Terra Spec Cord, 174103), EMS 0.1 lb for a Terra spec cord, and 4 oz on the
+    Terra System Reg and XL Ends listing (https://rei.com/product/218270/croakies-terra-system-adjustable-eyewear-retainer-reg-and-xl-ends),
+    which is implausible for a cord and probably a packaged or bundle weight. 0.5 oz is the highest plausible figure, so
+    head mass is not understated; the scale (M11) replaces it. The temple-end diameter range is not published; whether the
+    silicone ends grip the thin Even G2 temples is a first measurement. The LoFi build uses two, one on the Even G2 and one
+    on the protector.
+- id: condor-gadget-pouch
+  category: other
+  name: Condor Tactical Gadget Pouch (black), MOLLE / belt
+  vendor: Condor (US reseller Evike)
+  price_usd: 19.25
+  price_src: https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04
+  specs:
+    size_mm:
+      v: [140, 102, 64]
+      src: "derived: 5.5 in H x 4 in W x 2.5 in D x 25.4 (https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/)"
+      tag: UNVERIFIED
+  notes: Holds the Pi 5 with Active Cooler (85 x 56 mm board) and the Arducam Rx board. The Baseus bank (151.9 mm long) does not fit this pouch; it rides in a trouser or coat pocket on its built-in USB-C cable. Pyramyd AIR lists the coyote colour at the same $19.25 (search extract).
+- id: polymaker-petg-1kg
+  category: other
+  name: Polymaker PETG filament, 1.75 mm, 1 kg (grey), for the printed camera mount and cable clips
+  vendor: Polymaker (US reseller Staples)
+  price_usd: 19.99
+  price_src: https://www.staples.com/polymaker-petg-filament-1-75mm-1kg-grey-pb05003/product_24795084
+  seen: 2026-12-04
+  availability: shipping
+  evidence: extract-2026-12-04
+  specs: {}
+  notes: Polymaker's own wholesale page shows PolyLite PETG 1 kg at $16.99 sale / $22.99 regular (search extract). The mount uses a few grams; the whole spool is priced because it is the smallest unit sold. PETG rather than PLA for heat in a parked car or near a hangar heater (no source; design choice).

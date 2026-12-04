@@ -85,6 +85,18 @@ def test_outcome_classes():
     assert o["misread"] == 1 and o["misread_fmt"] == 0
 
 
+def test_ocr_pipelines_rescale_as_documented():
+    img = np.full((30, 100), 200, np.uint8)
+    assert D.prep_for_ocr(img, 8.0, "raw").shape == (30, 100)
+    assert D.prep_for_ocr(img, 8.0, "up").shape == (120, 400)            # 32 / 8 = 4x
+    assert D.prep_for_ocr(img, 8.0, "adapt").shape == (120, 400)         # below 14 px: as "up"
+    assert D.prep_for_ocr(img, 16.0, "adapt").shape == (30, 100)         # 14 px and above: as "raw"
+    assert D.prep_for_ocr(img, 16.0, "up").shape == (60, 200)
+    assert D.HEADLINE_CONFIG in D.OCR_CONFIGS
+    noisy = np.random.default_rng(0).integers(0, 256, (30, 100)).astype(np.uint8)
+    assert set(np.unique(D.prep_for_ocr(noisy, 16.0, "adaptbin"))) <= {0, 255}   # Otsu-binarised
+
+
 def test_large_clean_qr_decodes():
     content = "LOT 4F27A9 EXP 2027-06"
     img, _ = R.render_code(R.code_modules(content, "qr"), 6.0, np.random.default_rng(0))
@@ -163,3 +175,19 @@ def test_equivalent_size_model_recovers_scale():
     m_rel = S.fit_equiv_size(h, blur, k, n, clean, relative=True, B=20)
     assert abs(m_abs["scale"]["v"] - 0.5) < 0.05
     assert m_abs["nll"] < m_rel["nll"]
+
+
+def test_crossing_bracket_and_level_order():
+    from bench.run_bench import _level_view, _sweep_x
+    x = [0, 1, 2, 3]
+    n = [100] * 4
+    assert S.crossing_bracket(x, [90, 88, 5, 0], n) == [1.0, 2.0]      # a jump between two levels: the grid sets it
+    assert S.crossing_bracket(x, [90, 89, 88, 87], n) is None
+    # contrast falls as severity rises: the CI and bracket come back as ascending DN
+    levels = [195, 64, 16, 8]
+    xs = [_sweep_x("contrast", lv, 12) for lv in levels]
+    hp = S.bootstrap_half_point(xs, [95, 94, 90, 2], n, B=50, seed=0)
+    v = _level_view("contrast", hp)
+    assert v["bracket_levels"] == pytest.approx([8.0, 16.0])
+    lo, hi = v["level_ci95"]
+    assert lo <= v["level"] <= hi

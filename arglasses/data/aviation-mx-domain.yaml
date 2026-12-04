@@ -501,8 +501,9 @@
     Verified 2026-12-04 on the FAA Lessons Learned page for JA8119: "505 passengers and 15 crew members were killed"
     (520), four survivors; the approved rework "called for a single splice plate"; "the deviation from the approved
     repair resulted in a single row of rivets transferring the load to the upper affected web plate instead of the two
-    rows specified in the repair instruction drawing". The 1978 repair date and the 'cut in two' wording are recalled
-    and were not re-read. The Japan AAIC report (JAL123_Acc_Report.pdf on the same FAA page) was not read.
+    rows specified in the repair instruction drawing". Audit 2026-12-04, same page: the tail strike at Osaka was on
+    2 June 1978 and the repair crew had difficulty fitting the splice plate, "dividing the plate and installing it in
+    two pieces" (so the 1978 date and the 'cut in two' detail, recalled before, are now verified). The Japan AAIC report (JAL123_Acc_Report.pdf on the same FAA page) was not read.
     The 1978 repair of the aft pressure bulkhead used a splice plate cut in two, so one row of rivets carried the load
     instead of two. Catchable only as a conformity check of the repair against its drawing before it is closed.
 
@@ -620,7 +621,8 @@
   notes: >-
     The 4 bolts that keep the plug from moving vertically were not reinstalled after the plug was opened for rivet
     rework at the factory, and the opening was not recorded. Verified 2026-12-04 in NTSB AIR-25-04 executive summary
-    (p. x, PDF p.10) and https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx: 1 flight attendant and 7
+    (pp. x-xi, PDF pp. 10-11: injuries and the four missing bolts on p. x; no removal record and no QA inspection on
+    p. xi) and https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx: 1 flight attendant and 7
     passengers had minor injuries, no deaths; the four bolts were missing before delivery; Boeing personnel opened the
     plug for rivet rework, no removal record was generated, and the plug was closed without its bolts and with no
     quality-assurance inspection. Probable cause: Boeing's failure to provide adequate training, guidance and oversight
@@ -908,8 +910,9 @@
     means of decryption not given to any third party); (iii) FIPS 140-2 (or successor) compliant cryptographic
     modules per current NIST guidance, or other equally or more effective means; (iv) not intentionally stored in a
     Country Group D:5 country (data in transit over the internet is not deemed stored). CORRECTED: current text names
-    D:5 only; the 'or in the Russian Federation' clause was in the text until the 2024-05-10 amendment (89 FR
-    40371) (was 'D:5 country or Russia', recalled). Added by 81 FR 35604 (2016-06-03). A cloud AI must decrypt
+    D:5 only; the 'or in the Russian Federation' clause was removed by 89 FR 40371 (published 2024-05-10; the
+    eCFR text still has it on 2024-05-10 and drops it from 2024-05-30, audit 2026-12-04 via the eCFR versioner API)
+    (was 'D:5 country or Russia', recalled). Added by 81 FR 35604 (2016-06-03). A cloud AI must decrypt
     frames to process them, so the carve-out covers storage and transit, not processing (derived from (b)(ii)). Processor location and staff nationality then decide whether an export occurs.
 
 - id: ear-eccn-9e991-civil-aircraft-use-technology

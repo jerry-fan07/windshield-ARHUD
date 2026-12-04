@@ -4,13 +4,42 @@
 
 Accepted `src` forms and their grade (see calc/params.py Leaf.grade for the tag rules):
   https://...                                   a web source (1.0); placeholders like https://... or example.com fail (0)
-  data/<slug>.yaml#<id>                         a record exists (1.0, or the record's own tag)
-  data/<slug>.yaml#<id>.<spec_key>              the record has that spec and its value matches this one within 2% (1.0
-                                                or the spec's tag grade); a mismatch fails (0)
+  data/<slug>.yaml#<id>                         a record exists (1.0). When it backs a number (a numeric param or a
+                                                BOM price) it grades 0.5: it names no field, so no value is checked.
+                                                Cite .<spec_key> or .price_usd instead
+  data/<slug>.yaml#<id>.<spec_key>              the record has that spec and its value is not null (null fails, 0).
+                                                A numeric value is checked against it: a number must match within 2%;
+                                                a list of numbers must contain it within 2% (a two-number list is also
+                                                read as a range); a mismatch fails (0). A number citing a spec that
+                                                holds text or another non-number is not checked and grades at most
+                                                0.5. Grade: the lower of that, the spec's tag grade and
+                                                src_form_grade(the spec's own src)
+  data/<slug>.yaml#<id>.price_usd               the record has a price and it matches this one within 5% (a mismatch
+                                                fails, 0). Grade: src_form_grade(the record's price_src); none gives 0
   research/<slug>.md[#anchor]                   a research note exists (0.5: a note is not a primary source)
-  MEASURED: <path>                              a measurement log in the repo exists (1.0)
+  MEASURED: <path>                              a measurement log file inside the repo exists (1.0; a directory, a
+                                                missing file or a path outside the repo fails, 0)
   derived: <how>                                computed from other sourced values (0.5 unless the scorer can trace it)
   ASSUMED: ... / UNVERIFIED: ...                0 / 0.5
+
+A cited record value grades no higher than the record's own source. src_form_grade(src) grades the src string stored
+in a record (a spec's src, or price_src). The lowest rule that applies wins:
+  empty or missing (a spec stored as a bare value has no src),
+  ASSUMED..., not ... (e.g. "not published")                        0.0
+  https://... (first token a URL; no placeholder anywhere)          1.0; 0.5 if the text after the URL mentions
+                                                                    "recall"; a malformed or placeholder URL fails (0)
+  MEASURED: <path>                                                  as above: 1.0 if the log file exists, else fails (0)
+  data/<slug>.yaml#<id>[.<key>]                                     the grade of check() on that reference, with the
+                                                                    record's value checked against it (a bare
+                                                                    reference backing a number: 0.5), following at most
+                                                                    3 record-to-record hops; 0.5 if the text after the
+                                                                    reference mentions "recall". A mismatch, a missing
+                                                                    record, a cycle or a deeper chain fails (0)
+  derived... that mentions an ASSUMED input                         0.0 (data/ tags such specs ASSUMED)
+  derived..., UNVERIFIED..., or anything mentioning "recall"        0.5
+  any other form                                                    0.5
+A failure inside a record's own source is reported as an error on the citation, so the linter says why it grades 0.
+Tag grades: none 1.0, UNVERIFIED 0.5, CONFLICT 0.5, ASSUMED 0.0, any other tag 0.5.
 """
 from __future__ import annotations
 
@@ -23,8 +52,10 @@ import yaml
 from .params import ROOT, Leaf, load_bom, load_params
 
 URL = re.compile(r"^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/\S*)?$")
-PLACEHOLDER = re.compile(r"example\.(com|org)|https?://\.\.\.|https?://x+\b|<url>|TODO", re.I)
+PLACEHOLDER = re.compile(r"example\.(com|org)|https?://\.\.\.|https?://x+(?![\w.-])|<url>|\bTODO\b", re.I)
 TAG_GRADE = {None: 1.0, "": 1.0, "UNVERIFIED": 0.5, "CONFLICT": 0.5, "ASSUMED": 0.0}
+DATA_SPEC = re.compile(r"^data/([\w.-]+\.yaml)#([\w.+-]+?)(?:\.([a-z][a-z0-9_]*))?$")
+MAX_HOPS = 3  # record-to-record data/ hops src_form_grade follows before it gives up (grade 0)
 
 
 @lru_cache(maxsize=None)
@@ -42,12 +73,88 @@ def records() -> dict[str, dict]:
 
 def _spec_val(spec):
     if isinstance(spec, dict):
-        return spec.get("v"), (spec.get("tag") or None)
+        tag = spec.get("tag") or None
+        return spec.get("v"), (tag.upper() if isinstance(tag, str) else tag)
     return spec, None
+
+
+def _spec_src(spec):
+    return spec.get("src") if isinstance(spec, dict) else None
+
+
+def _measured(s: str) -> tuple[float, str | None]:
+    rest = s.split(":", 1)[1].split() if ":" in s else []
+    path = rest[0] if rest else ""
+    f = (ROOT / path).resolve() if path else None
+    if f is None or not f.is_file() or not f.is_relative_to(ROOT.resolve()):
+        return 0.0, f"measurement log not found: {path!r} (want a log file inside the repo)"
+    return 1.0, None
+
+
+def _is_num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _value_check(s: str, v, value) -> tuple[float, str | None]:
+    """(cap, error) for a numeric param or BOM value checked against the cited record spec's value v."""
+    if not _is_num(value):
+        return 1.0, None  # text, lists, null: compared by a person, not here (unchanged)
+    near = lambda x: abs(value - x) <= 0.02 * max(abs(x), 1e-9)
+    if isinstance(v, (int, float)):
+        return (1.0, None) if near(v) else (0.0, f"{s} says {v}, param says {value}")
+    if isinstance(v, list) and v and all(_is_num(x) for x in v):
+        lo, hi = min(v), max(v)
+        if any(near(x) for x in v) or (len(v) == 2 and lo - 0.02 * abs(lo) <= value <= hi + 0.02 * abs(hi)):
+            return 1.0, None
+        return 0.0, f"{s} says {v}, param says {value}"
+    return 0.5, None  # a number citing text or another non-number: not checked
+
+
+def src_form_grade(src, depth: int = 0, value=None) -> float:
+    """Grade of the src string stored in a data record (a spec's src or a record's price_src), by its form.
+
+    The cap on what citing that record can earn: see the module docstring. depth counts the record-to-record data/
+    hops already followed; value, if given, is checked against a data/ reference's value as check() does."""
+    return _form_grade(src, depth, value, frozenset())[0]
+
+
+def _form_grade(src, depth: int, value, seen: frozenset) -> tuple[float, str | None]:
+    """(grade, error) of a record's own src. error says why a broken source grades 0."""
+    s = str(src).strip() if src is not None else ""
+    if not s:
+        return 0.0, None
+    up, low = s.upper(), s.lower()
+    if up.startswith("ASSUMED") or low.startswith("not "):
+        return 0.0, None
+    first = s.split()[0]
+    is_url = re.match(r"https?://", low) is not None
+    tail = low[len(first):] if is_url or s.startswith("data/") else low  # a URL or key may contain "recall"
+    cap = 0.5 if "recall" in tail else 1.0
+    if is_url:  # a web source; a malformed or placeholder URL fails, as in check()
+        if not URL.match(first):
+            return 0.0, f"malformed URL {first!r}"
+        if PLACEHOLDER.search(s):
+            return 0.0, f"placeholder URL {s!r}"
+        return cap, None
+    if up.startswith("MEASURED"):
+        g, err = _measured(s)
+        return (0.0, err) if err else (min(cap, g), None)
+    if s.startswith("data/"):
+        if depth >= MAX_HOPS:
+            return 0.0, f"data reference chain deeper than {MAX_HOPS} hops at {first}"
+        g, err = _check(first, value, depth + 1, seen)
+        return (0.0, err) if err else (min(cap, g), None)
+    if low.startswith("derived") and "assumed" in low:
+        return 0.0, None  # a derivation is no better than its ASSUMED input (data/ tags such specs ASSUMED)
+    return 0.5, None  # derived..., UNVERIFIED..., a recall, or any other form
 
 
 def check(src: str | None, value=None) -> tuple[float, str | None]:
     """(grade, error). error is None when the source is acceptable."""
+    return _check(src, value, 0, frozenset())
+
+
+def _check(src, value, depth: int, seen: frozenset) -> tuple[float, str | None]:
     s = (src or "").strip()
     if not s:
         return 0.0, None
@@ -59,35 +166,45 @@ def check(src: str | None, value=None) -> tuple[float, str | None]:
     if up.startswith("DERIVED"):
         return 0.5, None
     if up.startswith("MEASURED"):
-        path = s.split(":", 1)[1].strip().split()[0] if ":" in s else ""
-        return (1.0, None) if path and (ROOT / path).exists() else (0.0, f"measurement log not found: {path!r}")
+        return _measured(s)
     if s.startswith("research/"):
         return (0.5, None) if (ROOT / s.split("#")[0]).exists() else (0.0, f"no such note {s}")
     if s.startswith("data/"):
-        m = re.match(r"^data/([\w.-]+\.yaml)#([\w.+-]+?)(?:\.([a-z][a-z0-9_]*))?$", s)
+        m = DATA_SPEC.match(s)
         if not m:
             return 0.0, f"bad data reference {s!r} (want data/<file>.yaml#<id>[.<spec_key>])"
         key = f"{m.group(1)}#{m.group(2)}"
         rec = records().get(key)
         if rec is None:
             return 0.0, f"no record {key}"
+        if m.group(3):
+            ref = f"{key}.{m.group(3)}"
+            if ref in seen:
+                return 0.0, f"data reference cycle through {ref}"
+            seen = seen | {ref}
         if m.group(3) == "price_usd":
             v = rec.get("price_usd")
             if v is None:
                 return 0.0, f"record {key} has no price"
             if isinstance(value, (int, float)) and abs(value - v) > 0.05 * max(abs(v), 1e-9):
                 return 0.0, f"{s} says ${v}, BOM says ${value}"
-            return 1.0, None
+            g, err = _form_grade(rec.get("price_src"), depth, v, seen)
+            return (0.0, f"{s}: the record's own price_src fails: {err}") if err else (g, None)
         if m.group(3):
             specs = rec.get("specs") or {}
             if m.group(3) not in specs:
                 return 0.0, f"record {key} has no spec {m.group(3)}"
             v, tag = _spec_val(specs[m.group(3)])
-            if isinstance(value, (int, float)) and not isinstance(value, bool) and isinstance(v, (int, float)):
-                if abs(value - v) > 0.02 * max(abs(v), 1e-9):
-                    return 0.0, f"{s} says {v}, param says {value}"
-            return TAG_GRADE.get(tag, 0.5), None
-        return 1.0, None
+            if v is None:
+                return 0.0, f"{s}: record spec has no value"
+            cap, err = _value_check(s, v, value)
+            if err:
+                return 0.0, err
+            g, err = _form_grade(_spec_src(specs[m.group(3)]), depth, v, seen)
+            if err:
+                return 0.0, f"{s}: the record's own src fails: {err}"
+            return min(TAG_GRADE.get(tag, 0.5), g, cap), None
+        return (0.5, None) if _is_num(value) else (1.0, None)  # a bare record backs no particular number
     if URL.match(s.split()[0]):
         if PLACEHOLDER.search(s):
             return 0.0, f"placeholder URL {s!r}"

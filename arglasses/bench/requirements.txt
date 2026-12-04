@@ -1,0 +1,4 @@
+# Perception bench (bench/), on top of tools/setup.sh (numpy, scipy, matplotlib, pillow, opencv-python-headless,
+# tesseract-ocr). zxing-cpp encodes QR / DataMatrix / Code 128 and decodes all three; without it the bench runs QR
+# with OpenCV only and skips DataMatrix and Code 128.
+zxing-cpp>=3.2

@@ -1,60 +1,105 @@
-# Rev 0 placeholder: every number is ASSUMED. Cycle 1 replaces this with a researched design.
-name: "HiFi rev0 placeholder (binocular waveguide, near focus, 6DoF, eye tracking, Orin NX belt pack)"
-revision: 0
+# HiFi rev 1. Every number is {v, src[, tag, note]}; sources graded by calc/sources.py. See designs/hifi/design.md for
+# the derivations, the error budget and the numbered first measurements (FM-n) that replace each ASSUMED value.
+# Cycle-1 fixer pass (2026-12-04): registration horizon, per-battery runtime, polycarbonate eye-side lens, fast-path
+# OCR and voting terms, BLE wrench SKU and channel values from data/perception-channels.yaml; see
+# cycles/c001/hifi-design-rev1.md.
+name: "HiFi rev1 Bench-Ramp: 2x DMGTX0068WUNA 50 deg array waveguide, -/+2 D push-pull near focus, OAK-D SR tag tracking, J4012 belt, Uvex Z87.1 OTG goggle"
+revision: 1
 display:
-  model: binocular reflective waveguide engine (placeholder)
-  optics: reflective waveguide
-  binocular: true
-  res_h_px: 1920
-  res_v_px: 1080
-  fov_diag_deg: 50
-  luminance_eye_nits: 1500
-  transmittance: 0.8
-  dimming_min_transmittance: 0.15
-  virtual_image_m: 0.7
+  model: 2x DisplayModule DMGTX0068WUNA (Sony ECX343ENA 0.68 in micro-OLED, 1920x1200, 60 Hz) + USB-C binocular driver board
+  optics: {v: "array (reflective) optical waveguide, 1.5 mm", src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses"}
+  binocular: {v: true, src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", note: "FAQ: a binocular prototype uses two DMGTX0068WUNA and one USB-C binocular driver board; recommended IPD 64 mm. Per-eye (side-by-side) input is not confirmed: kill fact a6"}
+  res_h_px: {v: 1920, src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", note: "spec table read 2026-12-04: 1920 x 1200"}
+  res_v_px: {v: 1200, src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses"}
+  fov_diag_deg: {v: 47.6, src: "derived: tangent-space diagonal of fov_h_deg 41.3 x fov_v_deg 25.8 (the calc/metrics.py fov_diag rule)", note: "the vendor's 50 deg diagonal x 0.971 = 48.7 is inconsistent with its own H 42.4 / V 26.5, which are a linear split of 50 deg (tangent-space diagonal 48.8); the smaller H/V pair is used"}
+  fov_h_deg: {v: 41.3, src: "derived: vendor H 42.4 deg (DMGTX spec table) x 0.971 spectacle magnification of the -2.00 D eye-side lens at 15 mm, tangent space"}
+  fov_v_deg: {v: 25.8, src: "derived: vendor V 26.5 deg (DMGTX spec table, https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses) x 0.971 spectacle magnification of the -2.00 D eye-side lens at 15 mm, tangent space"}
+  luminance_eye_nits: {v: 630, src: "derived: 700 nits to the eye (DMGTX spec table, https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses) x 0.900 one uncoated polycarbonate eye-side lens (n = 1.586, recall: two Fresnel surfaces at 0.9487 each)"}
+  transmittance: {v: 0.610, src: "derived: waveguide 0.80 (data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.transmittance) x 0.900 uncoated polycarbonate eye-side lens x 0.9216 uncoated CR-39 world-side lens (n = 1.50) x 0.92 clear Uvex goggle (data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.transmittance, UNVERIFIED)", note: "AR coatings at about 0.99 per surface would give about 0.71 (FM-6). Was 0.625 with a CR-39 eye-side lens; the polycarbonate eye shield costs 0.015"}
+  dimming_min_transmittance: {v: 0.119, src: "derived: 0.80 waveguide x 0.900 x 0.9216 lenses x 0.18 gray goggle; 0.18 = ISO 12312-1 category-3 upper bound (data/display-human-factors.yaml#iso-12312-1-sunglass-categories.transmittance_cat2_min). That the S3971HS is category 3 is NOT sourced for this SKU: it rests on Honeywell's generic Uvex gray of about 15% (data/hifi-parts.yaml#uvex-stealth-otg-s3971hs.transmittance, UNVERIFIED)", note: "the gray S3971HS goggle replaces the clear one off the ramp; T and swap are FM-7. If it were category 2 (T up to 0.43), the ramp CR would be 1.28 and R-DSP-4 would fail"}
+  virtual_image_m: {v: 0.44, src: "derived: vendor image at 3 m (105 in at 3 m, DMGTX spec table) through a -2.00 D eye-side lens: 1/(1/3 + 2) = 0.429 m from the lens + 0.015 m lens to eye = 0.44 m", tag: UNVERIFIED, note: "UNVERIFIED reading of '105 in @ 3 m': the same vendor's ARM-101 page gives 'Imaging Distance 55 inch@ 3M' together with 'optically infinite imaging distance', so '@ 3 m' may be a screen-size equivalent. If the bare image is at infinity, the image is at 0.515 m (0.28 D): R-DSP-6 passes either way; FM-6 measures it. The world sees P1 + P2 - t P1 P2 = +0.048 D for the 12 mm lens separation (lenses at 15 and 27 mm) and a x1.025 magnification"}
 camera:
-  model: 12 MP AF world camera (placeholder)
-  res_h_px: 4000
-  hfov_deg: 70
-  af: true
-  min_focus_mm: 100
-  exposure_ms: 4
-  fps: 30
-  shutter: rolling
+  model: Arducam B0371 IMX519 16 MP autofocus (CSI-2, extended to the belt with the Arducam Orin LAN kit)
+  res_h_px: {v: 4656, src: "data/hifi-parts.yaml#arducam-b0371-imx519-af.res_h_px"}
+  hfov_deg: {v: 66, src: "data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_hfov_deg", note: "product page extract says 67 (CONFLICT); 67 gives 19.9 px per 2 mm character"}
+  af: {v: true, src: "data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_af"}
+  min_focus_mm: {v: 100, src: "data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_min_focus_mm", tag: UNVERIFIED}
+  exposure_ms: {v: 4, src: "ASSUMED: FM-9, exposure that gives OCR-grade SNR on the bench and ramp at 4656x3496; 5.7 ms is the R-SNS-3 limit"}
+  fps: {v: 9, src: "data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_fps"}
+  shutter: {v: rolling, src: "data/hifi-parts.yaml#arducam-b0371-imx519-af.shutter"}
 tracking:
   mode: world_6dof
-  pose_err_deg: 0.15
-  calib_err_deg: 0.15
-  motion_to_photon_ms: 15
-  prediction_residual: 0.3
+  pose_err_deg: {v: 0.20, src: "data/hifi-parts.yaml#topotag-apriltag-pose-benchmark.pose_err_deg_at_400mm", note: "AprilTag 36h11 mean position error 1.402 mm (arXiv 1908.01450 Table 3) read as a lateral error at 400 mm. Table 3 is the error between adjacent robot positions (Sec. 5.4.1, Seq #3, 5 cm tag, distance not stated), not an absolute error at 0.4 m; Table 4 rotation jitter is 0.133 deg mean / 0.416 max. FM-3 measures the absolute error at 0.40 m"}
+  calib_err_deg: {v: 0.16, src: "data/hifi-parts.yaml#rcicp-ost-calibration-benchmark.calib_err_deg_spaam_stylus", note: "stylus SPAAM median 9.57 arcmin from Moser and Swan 2016 (rcICP ref [25]) as tabulated in arXiv 2108.10603 Table 3; the rows are different studies and HMDs, converted to arcmin 'to avoid the bias by different visors'; only rcICP's own row is HoloLens 1. The row's IQR (6.13-14.80) exceeds its max (13.09), a source inconsistency. A comparable, not this build: FM-4"}
+  motion_to_photon_ms: {v: 46.7, src: "derived: 5 ms IMU period (200 Hz, https://docs.luxonis.com/software-v3/depthai/examples/vslam/basalt_vio.md) + 16.7 ms render frame + 8.3 ms half scan-out (60 Hz, DMGTX spec table) = 30 ms floor, + 16.7 ms for one buffered frame in the DM-ADTTR-019 / driver-board chain (latency not published)", note: "30 ms is the floor with zero converter, VIO, render and compositor time. The Oculus Rift DK2, a simpler direct-HDMI chain, measured 44.6-47.05 ms (Seo et al. 2017, PMC5470788). FM-5 measures it"}
+  prediction_residual: {v: 0.31, src: "derived: LaValle et al. 2014 constant-rate ratio 0.194 / 1.463 = 0.133 at a 20 ms horizon (data/hifi-parts.yaml#lavalle-2014-head-prediction, UNVERIFIED) x 46.7 / 20 for the 46.7 ms horizon: constant-rate error grows as t^2 and unpredicted error as t, so the ratio grows with t", note: "0.13 was the 20 ms ratio applied at a longer horizon. A constant-acceleration predictor (0.076 / 1.463 = 0.052 at 20 ms, ratio ~t^2) gives 0.28 at 46.7 ms and 0.117 at 30 ms; FM-5 measures the residual at the real horizon"}
 latency:
-  fast: {capture: 17, transfer: 5, infer: 60, decide: 3, render: 17}
-  vlm: {capture: 17, transfer: 20, onprem_vlm: 1100, render: 17}
+  fast:
+    capture: {v: 111.1, src: "derived: one frame at 9 fps, 4656x3496 on L4T 35.x (data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_fps)"}
+    transfer: {v: 5, src: "ASSUMED: FM-10, CSI-2 over the LAN extension + ISP to GPU memory, timestamp to buffer"}
+    infer: {v: 6.41, src: "data/procedural-error-detection-ai.yaml#yolo26-orin-nx.latency_ms"}
+    ocr: {v: 130, src: "derived: PP-OCRv6 tiny end-to-end 0.13 s per image on an A100 (data/procedural-error-detection-ai.yaml#pp-ocrv6.s_per_image_a100_tiny) as the per-check OCR time", note: "the Orin NX GPU is slower than an A100 but OCR runs on a label crop, not a full page; crop OCR time on the Orin NX is FM-10"}
+    decide: {v: 3, src: "ASSUMED: FM-10, assistant engine decision time on the Orin NX CPU"}
+    vote: {v: 111.1, src: "derived: ai.policy.k_confirm 2 needs a second agreeing frame, one more 9 fps frame (data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_fps); research/procedural-error-detection-ai.md F8 L1 counts the voting window in the L1 latency"}
+    render: {v: 16.7, src: "derived: one 60 Hz display frame (DMGTX spec table)"}
+  vlm:
+    capture: {v: 111.1, src: "derived: one frame at 9 fps (data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_fps)"}
+    transfer: {v: 20, src: "ASSUMED: FM-10, frame resize to the 265-image-token input and copy"}
+    vit: {v: 77.4, src: "data/hifi-parts.yaml#tensorrt-edge-llm-orin-nx-qwen3-vl-4b.vit_ms"}
+    prefill: {v: 217.2, src: "data/hifi-parts.yaml#tensorrt-edge-llm-orin-nx-qwen3-vl-4b.prefill_ms", note: "benchmark prefill is 292 tokens (265 image + about 27 text); R-AI-2 holds while the text prompt stays under about 600 tokens or is a cached prefix. Power mode of the benchmark not stated; the J4012 runs at 25 W (FM-20)"}
+    decode: {v: 630.9, src: "derived: 20-token yes/no/unsure answer cap / 31.7 tok/s (data/hifi-parts.yaml#tensorrt-edge-llm-orin-nx-qwen3-vl-4b.decode_tok_s)"}
+    render: {v: 16.7, src: "derived: one 60 Hz display frame (DMGTX spec table)"}
 mass:
-  head: {frame_and_optics: 120, cameras: 25, eye_tracking: 10, cable: 15}
+  head:
+    optical_engines: {v: 50, src: "derived: 2 x ~25 g (DMGTX spec table: ~25 g, varies with waveguide shape)"}
+    binocular_driver_board: {v: 20, src: "ASSUMED: FM-2, weigh the quoted board"}
+    near_focus_lenses: {v: 12, src: "derived: eye side 2 x -2.00 D polycarbonate 30 x 25 mm ellipse, CT 2.0 mm, R 293 mm, mean thickness 2.16 mm, 1.20 g/cm3 (recall) = 1.53 g each; world side 2 x +2.00 D CR-39 54 x 45 mm ellipse (so it covers the eye-side lens's field from 27 mm), ET 1.0 mm, CT 2.46 mm, mean 1.84 mm, 1.32 g/cm3 (recall) = 4.64 g each; total 12.3 g", note: "FM-2 weighs them. Was 5 g with four 30 x 25 mm CR-39 lenses"}
+    tracker_oak_d_sr: {v: 72, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR", note: "docs product data: Weight 72 g, 56 x 36 x 25.4 mm"}
+    world_camera_and_lan_adapter: {v: 15, src: "ASSUMED: FM-2, weigh B0371 + head-side LAN adapter board"}
+    protector_goggle: {v: 96, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.mass_g", tag: CONFLICT}
+    frame_and_strap: {v: 60, src: "ASSUMED: FM-2, printed PA12 frame; 60 g is the print design cap (data/hifi-parts.yaml#hifi-frame-mjf-pa12)"}
+    head_cables: {v: 20, src: "ASSUMED: FM-2, head share of the USB-C, OAK USB and LAN cables"}
+    audio_headset: {v: 35, src: "https://shokz.com/pages/opencomm2 (reviewer search extracts 2026-12-04: 'weighing only 35g'; uk.shokz.com and shokz.com.au product pages list 35 g; host not allowed)", tag: UNVERIFIED}
 power:
-  battery_wh: 99
-  conversion_eff: 0.85
-  hot_swap: true
-  items: {compute: 20.0, display: 2.0, cameras: 3.0}
+  battery_wh: {v: 99.75, src: "data/hifi-parts.yaml#anker-prime-26k-a110a.battery_wh", tag: UNVERIFIED, note: "per swappable bank: R-WER-2 is runtime per battery. Two banks are worn ORed, so the pair runs about 4.99 h before the first swap"}
+  conversion_eff: {v: 0.85, src: "ASSUMED: FM-8, bank boost + HUSB238 15 V + ideal diode + J4012 input, measured with a USB-C power meter"}
+  hot_swap: {v: true, src: "derived: each bank feeds one input of the Pololu #5398 ideal-diode pair through a 15 V HUSB238 trigger (data/hifi-parts.yaml#pololu-5398-ideal-diode-pair); either bank can be pulled while the other carries the load", note: "contingent on FM-8: the idle standby bank may switch itself off at near-zero load, so the test pulls the active bank after the standby bank has idled 30 min"}
+  items:
+    compute: {v: 25, src: "data/sensing-compute-power.yaml#seeed-recomputer-j4012.power_w", note: "25 W power mode; Super/MAXN not used"}
+    tracker_oak_d_sr: {v: 3.5, src: "derived: 2.5-3 W base + streaming plus up to 0.5 W stereo depth (https://docs.luxonis.com/hardware/products/OAK-D%20SR.md); on-device AI off"}
+    displays_and_driver: {v: 2.0, src: "ASSUMED: FM-8, two micro-OLEDs at ramp brightness + driver board + DM-ADTTR-019"}
+    world_camera_and_extension: {v: 1.5, src: "ASSUMED: FM-8, IMX519 + both LAN extension boards"}
+    radios_and_carrier: {v: 2.0, src: "ASSUMED: FM-8, AX210 Wi-Fi/BT, USB-RS232 adapter, Norbar USB Bluetooth adapter, carrier overhead outside the module power mode"}
 audio:
-  mic: bone conduction + beamforming array
-  asr_noise_dba: 95
+  mic: Shokz OpenComm2 noise-cancelling boom mic (Bluetooth), bone-conduction output
+  asr_noise_dba: {v: 88, src: "derived: raised voice 68.34 dB at 1 m (data/sensing-compute-power.yaml#ansi-s3-5-speech-levels.spl_db_at_1m_raised, UNVERIFIED) + 20 dB at a 0.1 m boom (inverse square) = 88 dB, i.e. 0 dB SNR at 88 dBA, where fine-tuned Whisper-medium WER is 12.3% (arXiv 2502.01547 Table II, scout extract)", note: "mouth-to-mic distance and the boom's noise cancelling are FM-11; the AM ramp procedures run at 95 dBA, above this"}
 connected_tools:
-  - {name: BLE torque wrench, kinds: [torque_ftlb, torque_inlb]}
-  - {name: connected pipette, kinds: [pipette_volume]}
-  - {name: USB balance, kinds: [mass_g]}
-safety: {z87: true, cleanable: true, ip_code: 54, retained: true}
+  - name: "Norbar NorTronic 43536 1/2 in 20-200 N m BLE torque wrench (live: ASCII mode through the Norbar USB Bluetooth Smart adapter #43513; the 43506 twin is 915 MHz)"
+    ref_id: norbar-nortronic
+    kinds: {v: [torque_ftlb], src: "data/hifi-parts.yaml#norbar-nortronic-43536", tag: UNVERIFIED, note: "14.75-147.5 lbf ft: covers AM-1 40 and AM-3 18, NOT AM-1 150 (the sim credits all torque_ftlb values; see design.md). BLE SKU and ASCII-mode adapter from search extracts of Norbar documents: FM-12"}
+  - name: "Mettler Toledo ME203E 220 g x 1 mg balance (live: RS-232 MT-SICS)"
+    ref_id: mettler-toledo-mt-sics
+    kinds: {v: [mass_g], src: "data/hifi-parts.yaml#mettler-toledo-me203e", tag: UNVERIFIED, note: "MT-SICS on this model is FM-12"}
+safety:
+  z87: {v: true, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.z87", tag: UNVERIFIED, note: "the certified protector is the Uvex Stealth OTG goggle worn over the whole head unit; the custom frame claims nothing. The goggle's rating does not cover the rigid and glass parts inside it (eye-side polycarbonate shield lens; FM-1 impact test). R-SAF-1 says 'without gaps': not shown until FM-1 finds a continuous seal at the cable exits"}
+  cleanable: {v: true, src: "ASSUMED: FM-13, 100 wipes of 70% ethanol on the PA12 frame, polycarbonate and CR-39 AR lenses, waveguide, OAK-D SR housing and goggle with no haze, crazing or coating loss"}
+  ip_code: {v: 54, src: "ASSUMED: FM-14, IEC 60529 IP5X dust + IPX4 splash test of the head unit under the goggle with gasketed cable exits; the J4012 belt unit has a fan and needs a splash pouch"}
+  retained: {v: true, src: "derived: printed frame with temple arms under the Uvex Stealth OTG neoprene head band (data/hifi-parts.yaml#uvex-stealth-otg-s3970hs)", note: "FM-15: bend-over and head-shake test"}
 ai:
-  offline_capable: true
+  offline_capable: {v: true, src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/performance/performance-benchmarks.md", note: "Qwen3-VL-4B INT4 runs on the belt Orin NX 16GB itself (6,023 MB GPU memory); detection, OCR, ASR and the VLM need no network"}
   channels:
-    text: {frames: 6}
+    text: {frames: {v: 6, src: "research/procedural-error-detection-ai.md", note: "design choice inside the researched 3-6 frame voting window (F8 L1 row); 6 frames = 0.67 s at 9 fps; FM-16 checks OCR per frame on 2 mm labels at 0.4 m"}}
     barcode: {}
-    tool: {p: 0.99}
-    voice: {compliance: 0.9}
-    step: {recall: 0.85, fp_per_min: 0.03, path: fast}
-    well: {sigma_mm: 1.0, frames: 3}
-    zone: {recall: 0.85, fp_per_min: 0.01}
-    count: {min_px: 12, fp: 0.02}
-    detail: {min_px: 10, fp: 0.02}
-  policy: {k_confirm: 2, trust_sequence: false, ask_min_severity: 2, cue_min_severity: 2, well_alerts: true}
+    tool: {p: {v: 0.99, src: "ASSUMED: FM-12, fraction of NorTronic / ME203E readings received and parsed live", note: "0.99 needs the step to stay open until the reading arrives, or tool-side buffering and resend (research/perception-channels.md F8); data/perception-channels.yaml#chan-tool-ble publishes no delivery rate"}}
+    voice: {compliance: {v: 0.74, src: "data/perception-channels.yaml#chan-voice-checklist-audit.compliance", note: "fraction of step boundaries at which the person says 'next', a navigation command, not a maintenance sign-off. Mapped from the WHO checklist audio-audit fidelity (74%); a workflow that requires the word (barcode medication scans, 0.95, #chan-voice-scan-confirmation) is the upper end. FM-17. Was ASSUMED 0.9"}}
+    step: {recall: {v: 0.816, src: "data/perception-channels.yaml#chan-step-ondevice-psr-errorruns.recall", note: "IndustReal B3 procedure-step-recognition F1 on recordings with errors, read as recall at precision = recall. That recogniser reports a step 20.4 s after completion (psr_delay_s in the same record); path fast models only compute latency, so the simulator credits detections earlier than any published recogniser makes them (open issue for assistant/). FM-17 measures recall and delay. Was 0.85 from the research note"}, fp_per_min: {v: 0.064, src: "data/perception-channels.yaml#chan-step-ondevice-psr-errorruns.fp_per_min_program_rate", note: "false step events per true step (1 - F1 = 0.184) x the program's 0.346 steps/min; at IndustReal's 2.08 steps/min it would be 0.38/min. The simulator rewards a higher step fp_per_min (research/perception-channels.md F1), so the program step rate is used, not the higher figure. Was ASSUMED 0.03"}, path: fast}
+    well: {sigma_mm: {v: 2.84, src: "data/perception-channels.yaml#chan-well-marker-tool.sigma_mm", note: "the only published fiducial tip-to-target error (STTAR: retro-reflective markers on a HoloLens 2 depth camera, 2.4 mm per event, 2.84 simulator-equivalent). The HiFi route (RGB AprilTags on the plate and a tip fiducial seen by the OAK-D SR) is unpublished: FM-18. Was ASSUMED 1.0"}, frames: {v: 3, src: "research/procedural-error-detection-ai.md", note: "design choice at the low end of the 3-6 frame voting window (F8 L1 row) so a wrong-well cue lands before the tip moves on"}}
+    zone: {recall: {v: 0.85, src: "ASSUMED: FM-17, hand-in-zone recall with gloves", note: "no head-worn or gloved-hand zone detector publishes a recall (data/perception-channels.yaml#chan-zone-fixed-depth.recall is 'not published'); research/perception-channels.md F4 gives an ASSUMED 0.6-0.9 range"}, fp_per_min: {v: 0.32, src: "data/perception-channels.yaml#chan-zone-fixed-depth.fp_per_min", note: "the only measured hand-in-zone system (fixed overhead depth cameras); a head-worn detector is unlikely to do better. FM-17. Was ASSUMED 0.01"}}
+    count: {min_px: {v: 14, src: "data/perception-channels.yaml#chan-count-detector-tiled.min_px", note: "design: at count gates YOLO26s runs on full-resolution 640 px tiles of the 4656 x 3496 frame (about 35-48 tiles x 6.41 ms = 224-308 ms, inside the VLM-path time the simulator uses for counts); at 640 px whole-frame input the threshold would be about 102 px. FM-16. Was ASSUMED 12"}, fp: {v: 0.05, src: "ASSUMED: FM-16, count error rate of the trained tiled detector at a gate", note: "not published for a trained fastener counter (data/perception-channels.yaml#chan-count-detector-tiled.fp); research/perception-channels.md gives an ASSUMED 0.05-0.10 and calls 0.02 optimistic; the low end is used. Was 0.02"}}
+    detail: {min_px: {v: 14, src: "derived: at least the tiled detection threshold of 14 px (data/perception-channels.yaml#chan-count-detector-tiled.min_px); judging a state needs at least the pixels needed to find the part, so 14 is a lower bound", note: "FM-16. Was ASSUMED 10"}, fp: {v: 0.074, src: "data/perception-channels.yaml#chan-detail-trained-cnn.fp", note: "a trained in-domain classifier (HANNDI fastener holes, 1 - 0.926 clean-hole hit rate); the HiFi trains a per-procedure detail classifier on the Orin NX rather than asking the VLM (MMAD median 0.30, #chan-detail-mllm-1shot). FM-16. Was ASSUMED 0.02"}}
+  policy:
+    k_confirm: {v: 2, src: "research/procedural-error-detection-ai.md", note: "F9: 2-of-n voting on deterministic channels"}
+    trust_sequence: {v: false, src: "research/procedural-error-detection-ai.md", note: "spoken interrupts need ~99.5% per-step specificity, which vision-only step recognition does not reach"}
+    ask_min_severity: {v: 2, src: "ASSUMED: FM-17, severity threshold tuned in the pilot", note: "research/procedural-error-detection-ai.md (timing policy) says 'severity >= threshold' but gives no value"}
+    cue_min_severity: {v: 2, src: "ASSUMED: FM-17, cue threshold tuned in the pilot", note: "research/procedural-error-detection-ai.md (timing policy) puts pre-cues at step boundaries but gives no threshold value"}
+    well_alerts: {v: false, src: "derived: well.sigma_mm 2.84 (2.4 mm per event) is above the bound that keeps wrong-well false alarms within R-AI-6, about 1.6 mm per event or 2.07 mm with independent frames (research/perception-channels.md F3 and F10: 3.0 false alarms per hour at 2.84 with alerts on)", note: "the design's own rule: alerts only if FM-18 measures the tip error at or below that bound. Wrong-well reads stay advisory (logged, not alerted). Was ASSUMED true"}

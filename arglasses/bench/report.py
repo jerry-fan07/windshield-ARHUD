@@ -70,6 +70,12 @@ def codes_table(res, orient):
     return table(head, rows)
 
 
+def bracket(hp):
+    """The two tested levels the crossing lies between (a CI narrower than this gap is set by the grid)."""
+    b = hp.get("bracket_levels")
+    return "" if not b else f"{b[0]:g} - {b[1]:g}"
+
+
 def degrade_table(res, size_key, series):
     rows = []
     for c in res["curves"]:
@@ -77,11 +83,32 @@ def degrade_table(res, size_key, series):
         hp, n9 = c["half_point"], c["ninety_point"]
         l3 = c.get("logistic3_decreasing")
         rows.append([lab, f"{c[size_key]:g}", c["sweep"], f"{100 * c['baseline_read_rate']:.0f} %",
-                     ci({"v": hp["level"], "ci95": hp["level_ci95"]}), ci({"v": n9["level"], "ci95": n9["level_ci95"]}),
+                     ci({"v": hp["level"], "ci95": hp["level_ci95"]}), bracket(hp),
+                     ci({"v": n9["level"], "ci95": n9["level_ci95"]}), bracket(n9),
                      ci(l3["x50"]) if l3 else ""])
-    head = ["series", size_key, "sweep", "rate at mildest level", "level at 50 % of it [CI]",
-            "level at 90 % of it [CI]", "logistic x50 [CI]"]
+    head = ["series", size_key, "sweep", "rate at mildest level", "level at 50 % of it [CI]", "between levels",
+            "level at 90 % of it [CI]", "between levels", "logistic x50 [CI]"]
     return table(head, rows)
+
+
+def suggested_table(sm):
+    """Current simulator values next to the bench's suggestion (summary.json 'suggested')."""
+    g, sg = sm.get("current_values", {}), sm["suggested"]
+    cur = {k.split(" ")[0]: v for k, v in g.items()}
+    rows = []
+    for key, d in sg.items():
+        v = d.get("v")
+        if isinstance(v, dict):
+            val = ci(v, 4 if key == "misread_base" else 3)
+        elif isinstance(v, float):
+            val = f"{v:.3f}"
+        else:
+            val = "(a function, see text)"
+        now = {"ocr_x50_px": "ocr_min_px", "defocus_equiv_scale_px": "defocus_px_factor"}.get(key, key)
+        rows.append([f"`{key}`", f"{cur[now]} (`{now}`)" if now != key and now in cur else cur.get(key, "-"), val,
+                     d.get("curve", d.get("definition", d.get("model", ""))), d["src"].split(" ")[1]])
+    return "### Suggested simulator values (from summary.json)\n\n" + table(
+        ["constant", "current", "bench [95 % CI]", "curve", "file"], rows)
 
 
 def main(argv=None):
@@ -95,9 +122,13 @@ def main(argv=None):
         for f in m["fits"]:
             if f["config"] == HEAD and f["classes"] in ("lot", "pn", "conf"):
                 c = f["confusions_h16plus"]
+                fo, wr = f.get("lookalikes_folded_well_resolved"), f["misread_well_resolved"]
+                folded = "" if not fo else (
+                    f"; well resolved (h >= {wr['x_min']:g}) read {fmt(wr['read_rate'], 1, True)}, with O=0 and I=l=1 "
+                    f"folded {rate_ci(fo['folded_read_rate'], fo['folded_read_ci95'])} (n {fo['n']})")
                 out.append(f"- confusions at h >= 16 px, {f['style']} / {f['classes']}: {c['misreads']} misreads, "
                            f"{c['length_changed']} with a changed length; substitutions "
-                           + ", ".join(f"{a} x{n}" for a, n in c["substitutions"][:8]))
+                           + ", ".join(f"{a} x{n}" for a, n in c["substitutions"][:8]) + folded)
         f = next(f for f in m["fits"] if f["style"] == "sans" and f["classes"] == "lot+pn"
                  and f["config"] == HEAD)
         out.append(f"\nConfidence gate (sans, lot+pn, {HEAD}, well resolved):\n")
@@ -144,6 +175,9 @@ def main(argv=None):
         out.append("### Code degradations (rotated, raw frames)\n\n"
                    "motion levels are smear length / module; defocus in px\n\n"
                    + degrade_table(cd, "ppm", ["symb", "decoder"]))
+    sm = load("summary")
+    if sm and sm.get("suggested"):
+        out.insert(0, suggested_table(sm))
     print("\n\n".join(out))
 
 

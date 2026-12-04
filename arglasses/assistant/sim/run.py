@@ -8,11 +8,26 @@ step, or by an ASK about that step if the person then notices (P_NOTICE). It is 
 happens by the error's deadline. Every ALERT that matches no injected error is a false alarm.
 Recall and caught-before-commit are severity-weighted over error modes so each mode counts equally per run of its
 procedure regardless of how often the injector picked it.
+
+Instrumentation (backlog B-17; consumes no random numbers, so the headline numbers do not depend on it):
+  - every alert carries evidence["channel"]: the channel of the observation that produced it, "timer" for alerts from
+    Engine.tick, "gate" for verify-gate ASKs (the observation that opened the gate is kept as "trigger_channel");
+  - per_channel: ALERT precision per channel, in the simulation and at the procedures' (ASSUMED) error base rates.
+    False alarms for the base-rate figure are counted on clean steps only (steps with nothing injected in that run),
+    because an injected step cannot raise a compatible false alarm (see BASE_RATE_SRC);
+  - summary.spoken_fa_per_hour + summary.glance_fa_per_hour = fa_per_hour exactly (largest-remainder rounding), split
+    by assistant/modality.py with one speech threshold for every design (modality.SPEAK_MIN_SEVERITY = 3). A
+    design-owned threshold would let a design zero its spoken false alarms by speaking nothing; any scored use of
+    spoken FA/h must keep the threshold fixed across designs. The *_clean_steps keys give the same split at the
+    false-alarm rate of error-free work;
+  - sensitivity: recall / before-commit / protected recomputed as exact expectations over the recorded alerts with
+    other compliance rules (probability matching applied to ASKs only, and to every ALERT and ASK; see SENSITIVITY_SRC).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 from collections import defaultdict
 
 import numpy as np
@@ -20,6 +35,7 @@ import numpy as np
 from calc.params import ROOT, load_params, load_requirements, out_dir
 
 from ..engine import Engine, Policy
+from ..modality import SPEAK_MIN_SEVERITY, channel_of, modality
 from ..procedure import load_all
 from .perception import MODEL, Perception, _v
 from .trace import make_trace
@@ -42,10 +58,35 @@ COMPAT = {
 }
 
 
+BASE_RATE_SRC = (
+    "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the "
+    "committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless "
+    "sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. "
+    "Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / "
+    "injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was "
+    "injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates "
+    "them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false "
+    "alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean "
+    "step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated "
+    "reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at "
+    "a real error of that type on that step, which is what precision P(error | alert) measures.")
+
+
 def policy_for(params) -> Policy:
     pol = params.raw.get("ai", {}).get("policy", {}) or {}
     kw = {k: _v(v) for k, v in pol.items() if k in Policy.__dataclass_fields__}
     return Policy(**kw)
+
+
+def _tag(alerts, channel):
+    """Record which channel produced each alert (B-17). Gate ASKs get 'gate' whatever observation opened the gate."""
+    for a in alerts:
+        if a.level == "ASK":
+            a.evidence.setdefault("trigger_channel", channel)
+            a.evidence["channel"] = "gate"
+        else:
+            a.evidence.setdefault("channel", channel)
+    return alerts
 
 
 def run_once(proc, params, ref, rng, inject):
@@ -58,9 +99,9 @@ def run_once(proc, params, ref, rng, inject):
     end = tr.duration + 30
     while t <= end:
         while oi < len(obs) and obs[oi].t <= t:
-            alerts += eng.observe(obs[oi])
+            alerts += _tag(eng.observe(obs[oi]), obs[oi].channel)
             oi += 1
-        alerts += eng.tick(t)
+        alerts += _tag(eng.tick(t), "timer")
         t += 0.5
     return tr, alerts
 
@@ -72,6 +113,7 @@ def score_run(tr, alerts, rng):
         e = inj.err
         steps = {e.step}
         best = None
+        matched = []  # indices of every alert matched to this injection (an unnoticed ASK included)
         for ai, a in enumerate(alerts):
             if a.step not in steps:
                 continue
@@ -82,8 +124,10 @@ def score_run(tr, alerts, rng):
                 continue
             if a.level == "ASK" and rng.random() >= P_NOTICE:
                 used.add(ai)
+                matched.append(ai)
                 continue
             used.add(ai)
+            matched.append(ai)
             if best is None or a.t < best.t:
                 best = a
         # prevention overlay: a timely pre-cue for this step stops a preventable error with P = CUE_PREVENTION.
@@ -95,10 +139,213 @@ def score_run(tr, alerts, rng):
         before = best is not None and best.t <= inj.deadline
         results.append(dict(error=e.id, type=e.type, severity=e.severity, caught=best is not None, before=before,
                             p_prevented=p_prev, protected=p_prev + (1 - p_prev) * float(before),
-                            latency=None if best is None else best.t - inj.t))
+                            latency=None if best is None else best.t - inj.t, matched=matched,
+                            deadline=inj.deadline))
     fa = [a for i, a in enumerate(alerts) if a.level == "ALERT" and i not in used]
     asks = [a for a in alerts if a.level == "ASK"]
     return results, fa, asks
+
+
+class _Instrument:
+    """B-17 accounting over all runs of one tier. Reads traces, alerts and score_run results; no random numbers."""
+
+    def __init__(self, speak_min: int):
+        self.speak_min = speak_min
+        self.ch = defaultdict(lambda: dict(alerts=0, true=0, false=0, spoken=0))
+        self.ch_match = defaultdict(lambda: defaultdict(int))  # (proc, error) -> channel -> ALERTs matched to it
+        self.ask = dict(asks=0, true=0, false=0)
+        self.ask_match = defaultdict(int)  # (proc, error) -> ASKs matched to it
+        self.tier = defaultdict(int)  # "ALERT:speech", "ASK:glance", "CUE:tone", ... -> count
+        self.fa_tier = defaultdict(int)  # modality -> unmatched ALERTs
+        # clean-step false alarms: (proc, step) -> runs with nothing injected on the step, and their summed duration
+        self.clean_runs = defaultdict(int)
+        self.clean_s = defaultdict(float)
+        # unmatched alerts on clean steps: channel | "ASK" | "tier:<modality>" -> (proc, step) -> count
+        self.fp_clean = defaultdict(lambda: defaultdict(int))
+        self.rates = {}
+        self.cands = []  # per injection: (mode key, type, severity, deadline, p_prevented, [(t, kind, channel), ...])
+
+    def add(self, proc, tr, alerts, res):
+        for e in proc.errors:
+            self.rates[(proc.id, e.id)] = e.rate
+        step_of = {e.id: e.step for e in proc.errors}
+        injected = {step_of[r["error"]] for r in res}
+        for s in tr.steps:
+            if s.id not in injected:
+                self.clean_runs[(proc.id, s.id)] += 1
+                self.clean_s[(proc.id, s.id)] += s.end - s.start
+        owner = {ai: (proc.id, r["error"]) for r in res for ai in r["matched"]}
+        tiers = [modality(a, proc.max_severity(a.step), self.speak_min) for a in alerts]
+        for ai, (a, m) in enumerate(zip(alerts, tiers)):
+            self.tier[f"{a.level}:{m}"] += 1
+            key = owner.get(ai)
+            clean = a.step not in injected
+            if a.level == "ALERT":
+                ch = channel_of(a)
+                c = self.ch[ch]
+                c["alerts"] += 1
+                c["spoken"] += m == "speech"
+                if key:
+                    c["true"] += 1
+                    self.ch_match[key][ch] += 1
+                else:
+                    c["false"] += 1
+                    self.fa_tier[m] += 1
+                    if clean:
+                        self.fp_clean[ch][(proc.id, a.step)] += 1
+                        self.fp_clean["tier:" + m][(proc.id, a.step)] += 1
+            elif a.level == "ASK":
+                self.ask["asks"] += 1
+                if key:
+                    self.ask["true"] += 1
+                    self.ask_match[key] += 1
+                else:
+                    self.ask["false"] += 1
+                    if clean:
+                        self.fp_clean["ASK"][(proc.id, a.step)] += 1
+        for r in res:
+            kinds = [(alerts[ai].t, "ask" if alerts[ai].level == "ASK" else
+                      ("alert_" + tiers[ai] if alerts[ai].level == "ALERT" else "cue"), channel_of(alerts[ai]))
+                     for ai in r["matched"]]
+            self.cands.append(((proc.id, r["error"]), r["type"], r["severity"], r["deadline"], r["p_prevented"], kinds))
+
+    def clean_fp_per_run(self, key: str) -> float:
+        """False alarms per run of every procedure in error-free work: sum over steps of the per-clean-step-run rate."""
+        return sum(n / self.clean_runs[k] for k, n in self.fp_clean.get(key, {}).items() if self.clean_runs[k])
+
+    def clean_hours_per_run(self) -> float:
+        return sum(self.clean_s[k] / n for k, n in self.clean_runs.items() if n) / 3600
+
+    def _ppv(self, matched: dict, fp: float, per_mode):
+        """PPV at the procedures' base rates. Per run (one run of every procedure): TP = sum over error modes of
+        rate x (matched alerts / injections of the mode); FP = clean-step false alarms per run (BASE_RATE_SRC)."""
+        tp = sum(self.rates[k] * c / per_mode[k]["n"] for k, c in matched.items())
+        return tp, (round(tp / (tp + fp), 3) if tp + fp > 0 else None)
+
+    def report(self, per_mode, runs: int, hours: float):
+        h_clean = self.clean_hours_per_run()
+        per_channel = {}
+        for ch, c in sorted(self.ch.items()):
+            fp = self.clean_fp_per_run(ch)
+            tp, ppv = self._ppv({k: v[ch] for k, v in self.ch_match.items() if v.get(ch)}, fp, per_mode)
+            per_channel[ch] = dict(alerts=c["alerts"], true=c["true"], false=c["false"],
+                                   precision_sim=round(c["true"] / c["alerts"], 3) if c["alerts"] else None,
+                                   precision_at_base_rates=ppv, tp_per_run_real=round(tp, 5),
+                                   fp_per_run=round(fp, 5), fp_per_run_injected_runs=round(c["false"] / runs, 5),
+                                   fa_per_hour=round(c["false"] / hours, 3),
+                                   fa_per_hour_clean_steps=round(fp / h_clean, 3) if h_clean else None,
+                                   spoken=c["spoken"], base_rate_src=BASE_RATE_SRC)
+        a = self.ask
+        fp = self.clean_fp_per_run("ASK")
+        tp, ppv = self._ppv(dict(self.ask_match), fp, per_mode)
+        asks = dict(asks=a["asks"], true=a["true"], false=a["false"],
+                    precision_sim=round(a["true"] / a["asks"], 3) if a["asks"] else None,
+                    precision_at_base_rates=ppv, tp_per_run_real=round(tp, 5), fp_per_run=round(fp, 5),
+                    fp_per_run_injected_runs=round(a["false"] / runs, 5),
+                    false_per_hour_clean_steps=round(fp / h_clean, 3) if h_clean else None,
+                    base_rate_src=BASE_RATE_SRC)
+        clean_tier = {k: self.clean_fp_per_run("tier:" + k) / h_clean if h_clean else 0.0 for k in ("speech", "glance")}
+        mod = dict(speak_min_severity=self.speak_min,
+                   src="assistant/modality.py (FAA AC 25.1322-1 paras 5a, 6, 6e, 7e, 12a, 13b; App. 2 paras 2-3)",
+                   per_hour={k: round(v / hours, 3) for k, v in sorted(self.tier.items())},
+                   false_alarms_per_hour={k: round(self.fa_tier.get(k, 0) / hours, 3) for k in ("speech", "glance")},
+                   false_alarms_per_hour_clean_steps={k: round(v, 3) for k, v in clean_tier.items()},
+                   clean_hours_per_run=round(h_clean, 3))
+        return per_channel, asks, mod, clean_tier
+
+    def sensitivity(self, ppv_ask, per_channel):
+        """Recall / before-commit / protected under other compliance rules, as exact expectations over the alerts
+        recorded for each injection: no random draws, so the headline stream is untouched and this block adds no
+        Monte Carlo noise of its own. A candidate i is heeded with probability h_i, independently;
+        caught = 1 - prod(1 - h_i), before = 1 - prod over candidates at or before the deadline (1 - h_i)."""
+        now = dict(alert_speech=1.0, alert_glance=1.0, cue=1.0, ask=P_NOTICE)
+        q = P_NOTICE * (ppv_ask if ppv_ask is not None else 1.0)
+        ch_ppv = {ch: (c["precision_at_base_rates"] if c["precision_at_base_rates"] is not None else 1.0)
+                  for ch, c in per_channel.items()}
+        pm_all = {**now, "ask": q, **{"alert:" + ch: v for ch, v in ch_ppv.items()}}
+        return dict(
+            method="exact expectation over the alerts matched to each injection; severity-weighted like the headline",
+            p_notice=P_NOTICE, ppv_ask_real=ppv_ask,
+            current_rule=dict(ask_compliance=P_NOTICE, glance_alert_compliance=1.0, **_expected(self.cands, now)),
+            ask_probability_matching=dict(ask_compliance=round(q, 4), glance_alert_compliance=1.0,
+                                          **_expected(self.cands, {**now, "ask": q})),
+            probability_matching_all=dict(ask_compliance=round(q, 4),
+                                          alert_compliance_by_channel={k: round(v, 3)
+                                                                       for k, v in sorted(ch_ppv.items())},
+                                          **_expected(self.cands, pm_all)),
+            glance_alerts_heeded_like_asks=dict(ask_compliance=P_NOTICE, glance_alert_compliance=P_NOTICE,
+                                                **_expected(self.cands, {**now, "alert_glance": P_NOTICE})),
+            src=SENSITIVITY_SRC)
+
+
+SENSITIVITY_SRC = (
+    "current_rule: the headline's compliance rule (every ALERT and CUE heeded, an ASK heeded with p_notice), computed "
+    "as an exact expectation; it is the optimistic end. ask_probability_matching: ASK compliance = p_notice x ASK "
+    "precision at base rates, ALERTs still heeded at 1.0. It is NOT a lower bound: the same rule applied to ALERTs "
+    "lowers recall further. probability_matching_all: every ALERT heeded with its own channel's "
+    "precision_at_base_rates and every ASK with p_notice x ASK precision; it is the pessimistic end. Timing CUEs are "
+    "heeded at 1.0 in every variant. Probability "
+    "matching: Bliss, Gilson & Deaton 1995, Ergonomics 38(11):2300-2312, https://doi.org/10.1080/00140139508925269 "
+    "(abstract via search extract of the UCF STARS record; Crossref confirms the citation): about 90% of 138 students "
+    "matched their response rate to the share of true alarms. They tested only 25, 50 and 75% true alarms, so applying "
+    "it at an ASK precision of a few percent, or at channel precisions of 0.1-0.5, is an untested extrapolation. "
+    "Competing evidence: Wickens et al. 2009, https://doi.org/10.1177/0018720809344720 (495 ATC conflict alerts, 45% "
+    "false, 0.28-0.58 across centres, no cry-wolf effect found); Meyer 2001, "
+    "https://doi.org/10.1518/001872001775870395 "
+    "(participants partly adjusted their responses to the validity of the warnings but continued to respond to "
+    "non-valid warnings, i.e. partial matching). Neither end is a measured bound for hands-busy work. "
+    "glance_alerts_heeded_like_asks illustrates what the glance tier could cost under an ASSUMED glance heed rate "
+    "equal to p_notice (model.yaml: chance the person finds the problem when asked to check); it is not a rule, and a "
+    "sourced noticing rate for head-locked glance cues would replace it.")
+
+
+def _heed(heed, kind, channel):
+    """Heed probability of one candidate: a per-channel ALERT rate if the rule gives one, else the rate for its kind."""
+    if kind.startswith("alert_") and "alert:" + channel in heed:
+        return heed["alert:" + channel]
+    return heed[kind]
+
+
+def _expected(cands, heed):
+    per = {}
+    for key, typ, sev, deadline, p_prev, kinds in cands:
+        miss = miss_before = 1.0
+        for t, kind, channel in kinds:
+            h = _heed(heed, kind, channel)
+            miss *= 1 - h
+            if t <= deadline:
+                miss_before *= 1 - h
+        before = 1 - miss_before
+        m = per.setdefault(key, [typ, sev, 0, 0.0, 0.0, 0.0])
+        m[2] += 1
+        m[3] += 1 - miss
+        m[4] += before
+        m[5] += p_prev + (1 - p_prev) * before
+    w = sum(m[1] for m in per.values())
+
+    def agg(i):
+        return round(sum(m[1] * m[i] / m[2] for m in per.values()) / w, 3) if w else None
+
+    bt = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for m in per.values():
+        b = bt[m[0]]
+        b[0] += m[1]
+        b[1] += m[1] * m[3] / m[2]
+        b[2] += m[1] * m[4] / m[2]
+    return dict(recall=agg(3), caught_before_commit=agg(4), protected=agg(5),
+                by_type={k: dict(recall=round(v[1] / v[0], 3), before_commit=round(v[2] / v[0], 3))
+                         for k, v in sorted(bt.items())})
+
+
+def _split(total: float, parts: dict, nd: int = 2) -> dict:
+    """Round the parts to nd decimals so they add up exactly to round(total, nd) (largest remainder)."""
+    scale = 10 ** nd
+    n_total = int(round(round(total, nd) * scale))
+    raw = {k: v * scale for k, v in parts.items()}
+    out = {k: int(math.floor(v + 1e-9)) for k, v in raw.items()}
+    for k in sorted(raw, key=lambda k: -(raw[k] - out[k]))[:max(n_total - sum(out.values()), 0)]:
+        out[k] += 1
+    return {k: round(v / scale, nd) for k, v in out.items()}
 
 
 def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
@@ -107,9 +354,11 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
     ref = load_requirements()["reference"]
     rng = np.random.default_rng(seed)
     procs = load_all()
+    ins = _Instrument(SPEAK_MIN_SEVERITY)  # one threshold for every design (module docstring)
     per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, prevented=0.0, protected=0.0, lat=[]))
     per_proc = {}
     tot_hours = tot_fa = tot_asks = 0.0
+    tot_alerts = 0  # counted here, independently of the per-channel accounting
     fa_types = defaultdict(int)
     for proc in procs:
         hours = fa = asks = 0.0
@@ -121,6 +370,8 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
                     used_steps.add(e.step)
             tr, alerts = run_once(proc, params, ref, rng, inject)
             res, f, a = score_run(tr, alerts, rng)
+            ins.add(proc, tr, alerts, res)
+            tot_alerts += sum(x.level == "ALERT" for x in alerts)
             hours += tr.duration / 3600
             fa += len(f)
             asks += len(a)
@@ -168,12 +419,22 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
                    prevented=round(psum / wsum, 3) if wsum else None,
                    protected=round(qsum / wsum, 3) if wsum else None,
                    fa_per_hour=round(tot_fa / tot_hours, 2), asks_per_hour=round(tot_asks / tot_hours, 2))
+    per_channel, asks_prec, mod, clean_tier = ins.report(per_mode, runs, tot_hours)
+    split = _split(tot_fa / tot_hours, {k: ins.fa_tier.get(k, 0) / tot_hours for k in ("speech", "glance")})
+    clean = _split(sum(clean_tier.values()), clean_tier)
+    summary.update(alerts=tot_alerts,
+                   spoken_fa_per_hour=split["speech"], glance_fa_per_hour=split["glance"],
+                   ask_precision_at_base_rates=asks_prec["precision_at_base_rates"],
+                   fa_per_hour_clean_steps=round(sum(clean_tier.values()), 2),
+                   spoken_fa_per_hour_clean_steps=clean["speech"], glance_fa_per_hour_clean_steps=clean["glance"])
     out = dict(tier=tier, seed=seed, summary=summary,
                by_type={k: dict(recall=round(v[1] / v[0], 3), before_commit=round(v[2] / v[0], 3))
                         for k, v in sorted(by_type.items())},
                per_procedure=per_proc,
                top_false_alarms=sorted(({"where": k, "per_hour": round(v / tot_hours, 3)} for k, v in fa_types.items()),
-                                       key=lambda x: -x["per_hour"])[:10])
+                                       key=lambda x: -x["per_hour"])[:10],
+               per_channel=per_channel, asks=asks_prec, modality=mod,
+               sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel))
     if write:
         (out_dir() / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
     if verbose:

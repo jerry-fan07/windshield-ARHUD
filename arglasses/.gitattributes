@@ -1,0 +1,5 @@
+# arglasses stores its small plots and diagrams as ordinary git blobs, not Git LFS: the cloud sessions that run the
+# cycles cannot reach the LFS endpoint, and the files are a few hundred KB each.
+*.png -filter -diff -merge binary
+*.svg -filter -diff -merge -text
+*.gif -filter -diff -merge binary

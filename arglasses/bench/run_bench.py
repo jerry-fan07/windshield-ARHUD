@@ -51,6 +51,22 @@ from . import stats as S
 BASE_SEED = 20261205   # 20261204 was the pilot run that chose the "adapt" OCR threshold (see decode.py)
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
+GUESS_KEYS = ("ocr_logistic_width_px", "barcode_min_ppm", "misread_base", "defocus_px_factor", "blur_frac_max")
+
+
+def current_guesses() -> dict:
+    """The simulator's current values (read only): assistant/sim/model.yaml and requirements ocr_min_px, plus the
+    constants hard-coded in assistant/sim/perception.py. Missing files give an empty dict entry, not an error."""
+    out = {"barcode_logistic_width_ppm (hard-coded in perception.py)": 0.4}
+    try:
+        import yaml
+        m = yaml.safe_load((HERE.parent / "assistant" / "sim" / "model.yaml").read_text())
+        out.update({k: m[k]["v"] for k in GUESS_KEYS if k in m})
+        r = yaml.safe_load((HERE.parent / "requirements" / "requirements.yaml").read_text())
+        out["ocr_min_px (requirements.yaml; the centre of the sim's OCR logistic)"] = r["reference"]["ocr_min_px"]
+    except Exception as e:  # noqa: BLE001 - the bench must run without the rest of the program
+        out["error"] = repr(e)
+    return out
 
 H_LIST = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 30]
 PPM_LIST = [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.25, 2.5, 2.75, 3.0, 3.5, 4.0, 5.0, 6.0]
@@ -146,12 +162,12 @@ def build_jobs(exps: list[str], cfg: dict) -> list[dict]:
         for style in ("sans", "mono"):
             for cls in ("lot", "pn", "conf"):
                 for h in cfg["h_list"]:
-                    add("ocr_main", {"style": style, "cls": cls, "h": h, "configs": list(D.OCR_CONFIGS)},
+                    add("ocr_main", {"style": style, "cls": cls, "h": h, "configs": list(D.MAIN_CONFIGS)},
                         cfg["n_main"])
     if "ocr_digits" in exps:
         for style in ("lcd7", "sans"):
             for h in cfg["h_list"]:
-                add("ocr_digits", {"style": style, "cls": "digits", "h": h, "configs": list(D.OCR_CONFIGS)},
+                add("ocr_digits", {"style": style, "cls": "digits", "h": h, "configs": list(D.DIGIT_CONFIGS)},
                     cfg["n_digits"])
     if "ocr_degrade" in exps:
         for sweep, levels in OCR_SWEEPS.items():
@@ -388,6 +404,18 @@ def _well_resolved(fit3, x_max, fallback, x_key="h"):
                      f"{x_key} >= {fallback} used as the well-resolved plateau"
 
 
+FOLD = str.maketrans({"O": "0", "I": "1", "l": "1"})
+
+
+def _folded(recs):
+    """Read rate if O/0 and I/l/1 are treated as the same character: what a checker that compares the read with an
+    EXPECTED value (and accepts these look-alikes) would see. Not a read of an unknown value."""
+    n = len(recs)
+    k = sum(1 for r in recs if D.norm_text(r["out"]).translate(FOLD) == D.norm_text(r["truth"]).translate(FOLD))
+    return {"n": n, "folded_read_rate": k / n if n else None, "folded_read_ci95": list(S.wilson(k, n)),
+            "folding": "O=0, I=l=1"}
+
+
 def _conf_gate(recs, gates=(0, 50, 70, 80, 90)):
     n = len(recs)
     out = []
@@ -429,6 +457,7 @@ def analyse_text_curves(recs, styles, groups, cfg, pool, seed0, headline):
                      "logistic2": f2, "logistic3": f3,
                      "misread_well_resolved": _misread_above(sel, "h", h_ref, rule),
                      "confidence_gate_well_resolved": _conf_gate([r for r in sel if r["h"] >= h_ref]),
+                     "lookalikes_folded_well_resolved": _folded([r for r in sel if r["h"] >= h_ref]),
                      "confusions_h16plus": confusions(sel, 16)})
     return points, fits
 
@@ -467,6 +496,18 @@ def _x_to_level(sweep, x):
     return x
 
 
+def _level_view(sweep, hp: dict) -> dict:
+    """A half / 90 % point in the sweep's own units. Contrast and JPEG levels fall as severity rises, so their CI
+    and bracket are re-ordered to ascending numbers; a None bound is beyond the most severe level tested."""
+    def to_levels(pair):
+        if pair is None:
+            return None
+        a, b = (_x_to_level(sweep, v) for v in pair)
+        return [b, a] if sweep in ("jpeg", "contrast") else [a, b]
+    return {**hp, "level": _x_to_level(sweep, hp["v"]), "level_ci95": to_levels(hp["ci95"]),
+            "bracket_levels": to_levels(hp.get("bracket"))}
+
+
 def analyse_degrade(recs, sweeps, size_key, sizes, cfgs, series_keys, pool, seed0, B):
     """Per (series, size, sweep): points, model-free half / 90 % points with bootstrap CIs, and for blur sweeps a
     decreasing logistic3 fit."""
@@ -503,10 +544,7 @@ def analyse_degrade(recs, sweeps, size_key, sizes, cfgs, series_keys, pool, seed
     for j, (ser, size, sweep, xs, ks, ns) in enumerate(keys):
         h50, h90 = rh[2 * j], rh[2 * j + 1]
         cur = {**ser, size_key: size, "sweep": sweep, "baseline_read_rate": ks[0] / ns[0],
-               "half_point": {**h50, "level": _x_to_level(sweep, h50["v"]),
-                              "level_ci95": [_x_to_level(sweep, v) for v in h50["ci95"]]},
-               "ninety_point": {**h90, "level": _x_to_level(sweep, h90["v"]),
-                                "level_ci95": [_x_to_level(sweep, v) for v in h90["ci95"]]}}
+               "half_point": _level_view(sweep, h50), "ninety_point": _level_view(sweep, h90)}
         if tasks_f[j] is not None:
             cur["logistic3_decreasing"] = next(rf)
         curves.append(cur)
@@ -696,7 +734,113 @@ def build_summary(res: dict, meta: dict) -> dict:
                               "at 0.4 ppm in the code)",
             "by_symbology_decoder_pipeline": tab,
             "src": "derived: bench/results/codes_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"}
+    s["current_values"] = current_guesses()
+    s["suggested"] = suggested_values(res)
     return s
+
+
+def _src(name):
+    return f"derived: bench/results/{name}.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+
+
+def suggested_values(res: dict) -> dict:
+    """The values bench/README.md suggests for the simulator, each traced to one fit in one results file.
+
+    Synthetic best case: every value is what the decoder does with ideal optics (see the README's gaps table).
+    """
+    out = {}
+    main, deg, codes, rep = (res.get(k) for k in ("ocr_main", "ocr_degrade", "codes_main", "ocr_repeat"))
+    if main:
+        fit = {(f["style"], f["classes"], f["config"]): f for f in main["fits"]}
+        head = fit[("sans", "lot+pn", D.HEADLINE_CONFIG)]
+        pn, lot = fit[("sans", "pn", D.HEADLINE_CONFIG)], fit[("sans", "lot", D.HEADLINE_CONFIG)]
+        pn_raw = fit[("sans", "pn", "raw-stock")]
+        out["ocr_x50_px"] = {
+            "v": head["logistic3"]["x50"], "curve": f"sans, lot+pn, {D.HEADLINE_CONFIG}, logistic3",
+            "replaces": "the sim's centre, now requirements ocr_min_px (12); a new model.yaml constant",
+            "digits_only_strings": pn["logistic3"]["x50"], "no_upscaling_raw_stock_digits_only": pn_raw["logistic3"]["x50"],
+            "src": _src("ocr_main")}
+        out["ocr_logistic_width_px"] = {
+            "v": head["logistic3"]["w"], "curve": f"sans, lot+pn, {D.HEADLINE_CONFIG}, logistic3",
+            "digits_only_strings_logistic2": pn["logistic2"]["w"],
+            "no_upscaling_raw_stock_digits_only": pn_raw["logistic3"]["w"],
+            "note": "the h grid is 1 px at 4-14 px, so widths below about 0.5 px are not resolved by the grid",
+            "src": _src("ocr_main")}
+        out["ocr_pmax"] = {
+            "v": lot["logistic3"]["pmax"], "curve": f"sans, lot (random A-Z0-9), {D.HEADLINE_CONFIG}, logistic3",
+            "digits_only_strings": pn["logistic3"]["pmax"], "lot+pn": head["logistic3"]["pmax"],
+            "replaces": "nothing: the sim's logistic has no ceiling; a new model.yaml constant", "src": _src("ocr_main")}
+        out["misread_base"] = {
+            "v": {"v": pn["misread_well_resolved"]["misread_fmt_rate"],
+                  "ci95": pn["misread_well_resolved"]["misread_fmt_ci95"]},
+            "curve": f"sans, pn (digits-only part numbers), {D.HEADLINE_CONFIG}, format-valid misread per frame",
+            "n": pn["misread_well_resolved"]["n"], "rule": pn["misread_well_resolved"]["rule"],
+            "random_A-Z0-9_strings": {"v": lot["misread_well_resolved"]["misread_fmt_rate"],
+                                      "ci95": lot["misread_well_resolved"]["misread_fmt_ci95"],
+                                      "n": lot["misread_well_resolved"]["n"]},
+            "lot+pn": {"v": head["misread_well_resolved"]["misread_fmt_rate"],
+                       "ci95": head["misread_well_resolved"]["misread_fmt_ci95"], "n": head["misread_well_resolved"]["n"]},
+            "src": _src("ocr_main")}
+        if rep:
+            rr = [r for r in rep["rows"] if r["cls"] == "lot" and r["config"] == D.HEADLINE_CONFIG and r["h"] >= 10]
+            k = sum(round(r["p_frame2_repeats_frame1_misread"] * r["frame1_misreads"]) for r in rr
+                    if r["p_frame2_repeats_frame1_misread"] is not None)
+            n = sum(r["frame1_misreads"] for r in rr if r["p_frame2_repeats_frame1_misread"] is not None)
+            out["misread_base"]["repeat_probability_lot_h10plus"] = {
+                "v": k / n if n else None, "ci95": list(S.wilson(k, n)), "n_first_frame_misreads": n,
+                "meaning": "P(frame 2 gives the same wrong string | frame 1 misread): misreads are not independent "
+                           "across frames, so k-of-n voting does not square them away", "src": _src("ocr_repeat")}
+    if deg:
+        cur = {(c["config"], c["h"], c["sweep"]): c for c in deg["curves"]}
+        hp = [cur[k]["half_point"] for k in cur if k[0] == D.HEADLINE_CONFIG and k[2] in ("motion_h", "motion_v")]
+        vals = sorted(h["v"] for h in hp if h["v"] is not None)
+        los = [h["ci95"][0] for h in hp if h["ci95"][0] is not None]
+        his = [h["ci95"][1] for h in hp if h["ci95"][1] is not None]
+        n9 = [cur[k]["ninety_point"]["v"] for k in cur if k[0] == D.HEADLINE_CONFIG
+              and k[2] in ("motion_h", "motion_v") and cur[k]["ninety_point"]["v"] is not None]
+        out["blur_frac_max"] = {
+            "v": float(np.median(vals)) if vals else None,
+            "definition": "smear length / cap height at which the exact-read rate falls to half its unblurred value "
+                          f"(model.yaml's definition); median of the {len(vals)} half points (h "
+                          f"{', '.join(f'{h:g}' for h in sorted({k[1] for k in cur}))} px; horizontal, vertical)",
+            "half_points_range": [min(vals), max(vals)] if vals else None,
+            "envelope_of_their_ci95": [min(los), max(his)] if los else None,
+            "ninety_percent_points_range": [min(n9), max(n9)] if n9 else None, "src": _src("ocr_degrade")}
+        eq = {(e["config"], e["sweep"]): e for e in deg.get("equivalent_size", [])}
+        e = eq.get((D.HEADLINE_CONFIG, "defocus"))
+        if e:
+            s0 = e["absolute_model"]["scale"]
+            out["defocus_equiv_scale_px"] = {
+                "v": s0, "replaces": "defocus_px_factor (a constant factor; the factor depends on the blur in px, "
+                                     "which depends on distance)",
+                "model": "px_eff = px / sqrt(1 + (sigma_px / v)^2), Gaussian defocus sigma in px",
+                "gof_p": e["absolute_model"]["gof_p"],
+                "sigma_px_equivalent_to_factor_0.3": s0["v"] * math.sqrt(1 / 0.3 ** 2 - 1),
+                "src": _src("ocr_degrade")}
+        em = [eq.get((D.HEADLINE_CONFIG, w)) for w in ("motion_h", "motion_v")]
+        if all(em):
+            out["motion_equiv_scale_px"] = {
+                "v": em[0]["absolute_model"]["scale"],
+                "model": "px_eff = px / sqrt(1 + (L_px / v)^2), L = smear length in px (v: horizontal smear)",
+                "vertical": em[1]["absolute_model"]["scale"],
+                "gof_p": {"horizontal": em[0]["absolute_model"]["gof_p"], "vertical": em[1]["absolute_model"]["gof_p"]},
+                "replaces": "optionally the blur_frac_max step", "src": _src("ocr_degrade")}
+    if codes:
+        fit = {(f["symb"], f["decoder"], f["pipeline"], f["orient"]): f for f in codes["fits"]}
+        dm = fit.get(("dm_tube", "zxing", "raw", "rotated"))
+        if dm:
+            out["barcode_min_ppm"] = {
+                "v": dm["logistic2"]["x50"], "curve": "DataMatrix 12x12 (tube ID), zxing-cpp, raw frame, random "
+                                                      "rotation, logistic2 (the sim's form)",
+                "width_ppm": dm["logistic2"]["w"], "ppm99": dm["logistic2"]["x0.99"],
+                "others": {f"{k[0]}/{k[1]}/{k[2]}": {"ppm50": f["logistic2"]["x50"], "w": f["logistic2"]["w"]}
+                           for k, f in fit.items() if k[3] == "rotated"},
+                "src": _src("codes_main")}
+            out["barcode_logistic_width_ppm"] = {
+                "v": dm["logistic2"]["w"], "curve": out["barcode_min_ppm"]["curve"],
+                "replaces": "the width 0.4 hard-coded in perception.p_barcode_frame; a new model.yaml constant",
+                "src": _src("codes_main")}
+    return out
 
 
 # =================================================================================================== main
@@ -771,6 +915,11 @@ def main(argv=None):
             t0 = time.time()
             if args.analyse_only:
                 recs = read_raw(raw_path)
+                prev = out / f"{exp}.json"       # keep the collection time of the run that made the raw records
+                prev_rt = (json.loads(prev.read_text())["meta"]["runtime_s"].get(exp, {}) if prev.exists() else {})
+                runtimes[exp] = {"collect_s": prev_rt.get("collect_s"), "reanalysed": True}
+                recs_by_exp[exp] = recs
+                continue
             else:
                 jobs = build_jobs([exp], cfg)
                 recs = []

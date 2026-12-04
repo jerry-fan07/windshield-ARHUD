@@ -74,13 +74,13 @@ Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber 
 | Aeroperú 603 (1996-10-02) | B757-200 | 70 | Masking tape left over the static ports after cleaning | Item left in place | Count temporary items in and out (tape, covers, plugs); camera sweep at close-out. Commit: release | R (no allowed-host source) | [20] |
 | Air Astana 1388 (2018-11-11) | Embraer ERJ-190 | 0 | Aileron cables connected in reverse during heavy maintenance; near loss of control | Cross-connection | Direction of surface movement vs control input, seen by the camera in the ops check. Commit: release | R (no allowed-host source) | [21] |
 | Air Transat 236 (2001-08-24) | A330 C-GITS | 0 | The loaned replacement engine was pre-modification (pre-SB RB.211-29-C625); the removed engine and its hydraulic pump were post-modification. The resulting mix put a post-mod fuel tube next to a pre-mod hydraulic tube; they chafed, then a fuel leak and a dual flameout. Corrected: was "pump from a pre-modification engine fitted to a post-modification engine" (reversed, recalled) | Wrong part / configuration | P/N and mod status vs IPC effectivity; clearance check prompt. Commit: installation | V (GPIAA report: 0 fatal, 2 serious) | [22] |
-| Japan Air Lines 123 (1985-08-12) | B747SR JA8119 | 520 | Aft pressure bulkhead repair (1978) used a splice plate cut in two, so one row of rivets carried the load instead of two | Repair not to the drawing | Conformity of the repair to the drawing before it is closed. Commit: closing the structure | V (FAA Lessons Learned: 505 passengers + 15 crew; single row of rivets instead of the two in the repair drawing); 1978 and "cut in two" R | [23] |
+| Japan Air Lines 123 (1985-08-12) | B747SR JA8119 | 520 | Aft pressure bulkhead repair (1978) used a splice plate cut in two, so one row of rivets carried the load instead of two | Repair not to the drawing | Conformity of the repair to the drawing before it is closed. Commit: closing the structure | V (FAA Lessons Learned: 505 passengers + 15 crew; single row of rivets instead of the two in the repair drawing; 1978 tail-strike repair with the plate divided "in two pieces", same page, audit 2026-12-04) | [23] |
 | American 191 (1979-05-25) | DC-10 N110AA | 273 | Engine and pylon removed as one unit with a forklift (not the manufacturer's method); flange cracked; pylon separated | Unapproved procedure | Flag a deviation from the loaded procedure. The assistant cannot judge whether a method is acceptable. Commit: start of the task | V (NTSB: 271 aboard + 2 on the ground; "damage by improper maintenance procedures"); forklift detail R | [24] |
 | Aloha 243 (1988-04-28) | B737-200 N73711 | 1 | Lap-joint disbond and multiple-site fatigue cracks missed in inspections | Inspection miss | Inspection coverage (gaze/time on each zone), not crack detection | V (NTSB: one flight attendant presumed fatally injured; maintenance program failed to detect disbonding and fatigue damage) | [25] |
 | United 232 (1989-07-19) | DC-10 N1819U | 111 (NTSB; a 112th passenger died 31 days later and is classed "serious" under 49 CFR 830.2, so both counts are right; CONFLICT resolved) | Fan disk crack (hard-alpha inclusion) missed at a fluorescent penetrant inspection | Inspection miss | Process timing (dwell) and coverage only | V (fatalities) / R (inspection detail) | [26] |
 | Chalk's 101 (2005-12-19) | G-73T N2969 | 20 | Wing spar fatigue cracks, with ineffective repairs, not detected | Inspection miss | Little: hidden structure | V (NTSB AAR-07/04: all 20 aboard killed; maintenance program failed to find and repair wing fatigue cracks) | [27] |
 | Lion Air 610 (2018-10-29) | B737 MAX 8 PK-LQP | 189 | Replacement AOA sensor (repaired off-site) carried a 21° bias (`UNVERIFIED`: KNKT report not reachable). The post-installation test did not reveal it. NTSB ASR-19-01 p.2: the DFDR showed the left AOA "about 20° higher than the right" for the whole flight | Wrong or defective part; test | Logged test values compared with the other side. Commit: release | V (fatalities, 20° split) / R (21° bias, repair, test) | [28][73] |
-| Alaska 1282 (2024-01-05) | B737-9 N704AL | 0 (1 FA + 7 passengers minor injuries) | Mid-exit door plug departed. The 4 bolts that stop it moving upward were missing before delivery: Boeing staff opened the plug for rivet rework, no removal record was generated, and it was closed without its bolts and with no QA inspection (NTSB AIR-25-04, p. x) | Omission; undocumented removal | "Opened → must close" ledger; bolt and cotter pin count; auto-drafted removal record. Commit: close-up | V | [29] |
+| Alaska 1282 (2024-01-05) | B737-9 N704AL | 0 (1 FA + 7 passengers minor injuries) | Mid-exit door plug departed. The 4 bolts that stop it moving upward were missing before delivery: Boeing staff opened the plug for rivet rework, no removal record was generated, and it was closed without its bolts and with no QA inspection (NTSB AIR-25-04, pp. x–xi) | Omission; undocumented removal | "Opened → must close" ledger; bolt and cotter pin count; auto-drafted removal record. Commit: close-up | V | [29] |
 | UPS 2976 (2025-11-04) | MD-11F N259UP | 14 (3 crew, 11 on the ground) | Left engine and pylon separated on take-off. NTSB preliminary report: fatigue cracks plus overstress in the left pylon aft mount lugs; the aft mount's GVI and detailed visual inspection (72-month interval) were last done 2021-10-28; the January 2026 update adds fatigue of the aft-mount spherical bearing race. Investigation open | Inspection (open) | Unknown until the final report | V | [30] |
 
 Pattern (derived from the table): 9 of the 20 events are omission, incomplete-installation, restore or leftover-item errors that a camera at 30–80 cm could see before the commit point: 2574, Alaska 261, Emery 17, Eastern 855, G-OBMM, Helios 522, G-KMAM, Aeroperú 603, Alaska 1282. Air Midwest 5481 makes 10 if its skipped travel check counts as an omission. Another 5 are numeric or configuration errors that instruments and part-number checks can catch: BA5390, Air Astana 1388, Air Transat 236, Lion Air 610, JAL 123. The 4 inspection misses (Aloha, United 232, Chalk's, possibly UPS 2976) are not detectable by glasses. The glasses can only track inspection coverage.
@@ -134,7 +134,7 @@ Pattern (derived from the table): 9 of the 20 events are omission, incomplete-in
 | Item | Rule (R) | Implication | Src |
 |---|---|---|---|
 | Civil aircraft maintenance data | V: "use" (772.1) = operation, installation (incl. on-site), maintenance (checking), repair, overhaul and refurbishing; 9E991 = technology for the development, production or use of 9A991 or 9B991 equipment, reason for control AT only (AT column 1). R: that most such data is 9E991 or EAR99, and that engine hot-section repair data can fall in higher-controlled 9E0xx entries | Cloud use is legal for most destinations but needs per-item classification. Embargoed destinations and end users are prohibited | [44][45][46] |
-| EAR 734.18(a)(5) | V, corrected: sending, taking or storing unclassified technology or software is not an export if it is end-to-end encrypted (no third party holds the means of decryption), secured with FIPS 140-2 (or successor) modules or equally effective means, and not intentionally stored in a Country Group D:5 country. The "or in the Russian Federation" clause was removed on 2024-05-10 (89 FR 40371); was "D:5 country or Russia" (recalled) | A cloud AI must decrypt frames to process them, so this carve-out covers storage and transit, not processing (derived from the end-to-end definition in 734.18(b)). Processor location and staff nationality then matter | [44] |
+| EAR 734.18(a)(5) | V, corrected: sending, taking or storing unclassified technology or software is not an export if it is end-to-end encrypted (no third party holds the means of decryption), secured with FIPS 140-2 (or successor) modules or equally effective means, and not intentionally stored in a Country Group D:5 country. The "or in the Russian Federation" clause was removed by 89 FR 40371 (published 2024-05-10; gone from the eCFR text from 2024-05-30); was "D:5 country or Russia" (recalled) | A cloud AI must decrypt frames to process them, so this carve-out covers storage and transit, not processing (derived from the end-to-end definition in 734.18(b)). Processor location and staff nationality then matter | [44] |
 | ITAR 22 CFR 120.54(a)(5) | V: similar end-to-end encryption carve-out for ITAR technical data, in force since 2020-03-25 (84 FR 70892); adds AES-128-comparable strength, no sending to or storage in 126.1 countries, and the recipient must be the originator, a US person in the US or otherwise authorized | Military aircraft (USML Cat. VIII aircraft, XIX gas turbine engines): plaintext processing by foreign persons is an export (derived). Use on-prem or a US-person-only environment | [47] |
 | DFARS 252.204-7012 | V (read in eCFR, 48 CFR; clause MAY 2024): (b)(2)(ii)(D) an external cloud provider that stores, processes or transmits covered defense information must meet security equivalent to the FedRAMP Moderate baseline; cyber incidents reported within 72 hours | Defence MRO customers rule out consumer cloud AI | [48] |
 | OEM data licences (AMM, IPC) | Proprietary; licence terms for ingestion into third-party AI not retrieved | Open question 10. Plan on-prem retrieval-augmented generation (RAG) over licensed data | — |
@@ -285,7 +285,7 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 26. NTSB AAR-90/06, United Airlines 232 (copy on the FAA Lessons Learned site; the ntsb.gov path AAR9006.pdf returns an HTML page). https://www.faa.gov/sites/faa.gov/files/2022-11/AccidentReportUAL232.pdf (exec. summary PDF p. 6; injuries table and 49 CFR 830.2 footnote p. 11). V 2026-12-04
 27. NTSB AAR-07/04, Chalk's Ocean Airways 101. https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0704.pdf (exec. summary PDF p. 9). V 2026-12-04
 28. https://en.wikipedia.org/wiki/Lion_Air_Flight_610. R (not reachable from this sandbox; see [73] for the verified facts)
-29. NTSB AIR-25-04 (adopted 2025-06-24), Alaska Airlines 1282, DCA24MA063. https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2504.pdf (executive summary, p. x / PDF p.10); https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx. V 2026-12-04
+29. NTSB AIR-25-04 (adopted 2025-06-24), Alaska Airlines 1282, DCA24MA063. https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2504.pdf (executive summary, pp. x–xi / PDF pp. 10–11); https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx. V 2026-12-04
 30. NTSB DCA26MA024, UPS 2976. https://www.ntsb.gov/investigations/Pages/DCA26MA024.aspx ; preliminary report https://www.ntsb.gov/investigations/Documents/Preliminary%20Report%20DCA26MA024.pdf (PDF pp. 9–10); investigative update https://www.ntsb.gov/investigations/Documents/DCA26MA024%20Investigative%20Update.pdf. V 2026-12-04
 31. 14 CFR Part 43 (eCFR, current to 2026-12-02). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43 ; 43.9: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43/section-43.9#p-43.9(a). V 2026-12-04
 32. 14 CFR Part 65. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-65/subpart-D/section-65.81. V 2026-12-04
@@ -332,3 +332,110 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 73. NTSB Safety Recommendation Report ASR-19-01 (2019), *Assumptions Used in the Safety Assessment Process and the Effects of Multiple Alerts and Indications on Pilot Performance* (Lion Air 610 facts on p.2). https://www.ntsb.gov/investigations/AccidentReports/Reports/ASR1901.pdf. V 2026-12-04
 74. 14 CFR 3.403, falsification, reproduction, alteration, or omission (replaced 43.12 and 145.12 on 2025-11-03). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-A/part-3/subpart-D/section-3.403. V 2026-12-04
 75. UK CAA CAP 715, *An Introduction to Aircraft Maintenance Engineering Human Factors for JAR 66* (22 January 2002). https://www.caa.co.uk/publication/download/12244 (ch. 1 PDF p. 18–19: BA5390, G-KMAM, G-OBMM, Aloha; ch. 8 PDF p. 114–115: Reason's 122-incident split and bolt-and-nuts example). V 2026-12-04
+
+## Verification log (2026-12-04)
+
+Two verifiers checked the recalled (`UNVERIFIED`) values of this note and `data/aviation-mx-domain.yaml` against primary sources on allowed hosts. An auditor then re-opened a sample of their edits.
+
+**Verifier outcomes.** 77 checks reported: **46 confirmed, 13 corrected, 18 unreachable, 0 not found**. The second verifier re-reported 6 items that the first had already edited (Alaska 1282, 43.9 / 121.371, EAR 734.18, 9E991 / ITAR 120.54, the Z87.1 goggle speed, NEC 513), so the counts include those twice. The 13 corrections were:
+- the omission sub-types (shares added; "items missing" replaces "spacers or washers missing");
+- the BA5390 part numbers (the thin bolts were the 8Cs);
+- the Emery 17 report number (AAR-03/02);
+- the Air Transat 236 modification status (pre-mod replacement engine, post-mod pump and fuel tube);
+- EAR 734.18(a)(5): the Russia clause is gone (reported twice);
+- the UPS 2976 fatalities (14, new spec);
+- 43.12, which is now 14 CFR 3.403;
+- 145.109(b): "a standard acceptable to the FAA", not NIST;
+- AC 120-72A (4/11/17), which cancels AC 120-72;
+- EASA 145.A.48: independent inspection is one AMC option, not a rule requirement;
+- the Z87.1 goggle speed: 68.6 became 76.2 m/s, still `UNVERIFIED`;
+- 1910.133(b)(2): a later edition qualifies only through "at least as effective".
+
+**Sample audited: 34 confirmed or corrected checks.** Selection started with what other files cite:
+- R-AI-3, which `requirements/requirements.yaml` bases on this note's export-control rows (EAR 734.18, 772.1 / 9E991, ITAR 120.54, DFARS 7012);
+- the NRR derating that `research/sensing-compute-power.md` reuses;
+- the Graeber & Marx mix named in backlog B-18;
+- the role and record rules behind the safety invariants.
+
+No design `params.yaml` and no constant in `assistant/sim/model.yaml` cites a record of this note. R-SAF-4 cites the note for FOD, but AS9146 stayed unreachable, so nothing there could be audited. Every source below was re-opened with curl on an allowed host: www.caa.co.uk, www.ntsb.gov, www.faa.gov, www.easa.europa.eu, and www.ecfr.gov through its versioner API.
+
+| # | Check (outcome) | Source re-opened | Audit result |
+|---|---|---|---|
+| 1 | Graeber & Marx 122 / 56 / 30 / 8 / 6 (confirmed) | CAP 718 PDF p. 16–17; CAP 715 p. 114; CAP 716 p. 153 ("other (8%)") | Upheld |
+| 2 | Omission sub-types 22/13/11/10/10/10/7/3 % (corrected) | CAP 716 App. D p. 6, PDF p. 154 | Upheld |
+| 3 | Boeing 1995: 15 % (39 of 264), 1982–1991 (confirmed) | CAP 716 PDF p. 154 | Upheld |
+| 4 | MEDA: 8 error types, 11 factor groups A–K (confirmed) | CAP 716 App. K, PDF p. 183–185 | Upheld |
+| 5 | UK CAA 1992 top 7, rank order (confirmed) | CAP 718 PDF p. 16; CAP 716 Table 2, PDF p. 153 | Upheld |
+| 6 | Reason: 8 nuts A–H, 1 way out, "about 40,000" ways back (confirmed) | CAP 715 PDF p. 114–115 | Upheld |
+| 7 | CAP 1367: free PDF dated January 2016, colophon 2015, 60 pp. (confirmed) | CAA landing page → /publication/download/15541 | Upheld |
+| 8 | BA5390: 84 of 90 undersize; 7D removed, 8D required, 8Cs "longer but thinner" (confirmed + corrected) | CAP 715 PDF p. 19 | Upheld |
+| 9 | G-OBMM: both engines, landed safely, 23 Feb (footnote says 25 Feb) (confirmed) | CAP 715 PDF p. 18–19 and p. 114 footnote | Upheld |
+| 10 | G-KMAM: 26 Aug 1993, landed safely (confirmed) | CAP 715 PDF p. 18–19 | Upheld |
+| 11 | Continental Express 2574: 14 fatal, 47 screws (confirmed) | NTSB AAR-92/04, scanned, own OCR of PDF p. 10 (Fatal: 2 + 1 + 11 = 14) and p. 18 ("none of the 47 screws") | Upheld |
+| 12 | Air Midwest 5481: 21 killed; 7° nose-down, about one-half; D6 check 2003-01-06 (confirmed) | AAR-04/01 PDF p. 12, 32, 140 | Upheld |
+| 13 | Alaska 261: 88 killed; 500 FH (1987) to about 2,550 FH (8 months, 1996), with the stepwise history (confirmed) | AAR-02/01 PDF p. 14, 46–47 | Upheld. The NTSB analysis (report p. 147, PDF p. 161) itself compares 2,550 FH with the 1987 interval of 500 FH ("more than 400 percent greater"). So `lube_interval_before_fh` = 500 is the NTSB's baseline, not the 1,600 FH in force just before 1996, and the record notes say so |
+| 14 | Emery 17: 3 killed, report AAR-03/02 (corrected) | AAR-03/02 PDF p. 1, 10 | Upheld |
+| 15 | United 232: 111, with the 49 CFR 830.2 footnote (confirmed) | FAA-hosted AAR-90/06 PDF p. 6, 11 | Upheld |
+| 16 | Air Transat 236: 0 fatal, 2 serious; pre-SB loaned engine, post-mod pump P/N 974976 on the carry-forward list, FK30383 / LJ51006 chafe (confirmed + corrected) | GPIAA report PDF p. 10, 11, 16–17 | Upheld |
+| 17 | JAL 123: 520 (confirmed) | FAA Lessons Learned JA8119 | Upheld. **Upgraded**: the same page gives the 1978-06-02 tail strike and the plate "divided … in two pieces", so the F3 row and the record no longer mark these R |
+| 18 | Helios 522: 121; selector left in MAN (confirmed) | FAA Lessons Learned HCY522 | Upheld |
+| 19 | Lion Air 610: 189; DFDR left AOA about 20° higher (confirmed) | NTSB ASR-19-01 p. 2 | Upheld |
+| 20 | Alaska 1282: 0 fatal (1 FA + 7 minor); 4 bolts missing; no removal record; no QA (confirmed) | NTSB AIR-25-04 PDF p. 10–11 | Values upheld. **Fixed citation**: the removal-record and QA facts are on p. xi, not p. x (record notes, F3 row, source [29]) |
+| 21 | UPS 2976: 14 (3 crew + 11 on the ground), 23 injured on the ground, ongoing (corrected) | NTSB DCA26MA024 page (updated 1/14/2026) | Upheld |
+| 22 | 43.9(a): 4 elements, (3) only if not the approver (confirmed) | eCFR title 14, 2026-12-02 | Upheld |
+| 23 | 43.12 [Reserved] from 2025-11-03; 3.403(a)–(c) (corrected) | eCFR text and versions API | Upheld |
+| 24 | 145.109(b) wording (corrected); 145.219(c) 2 years (confirmed) | eCFR; versions API shows the 2026-11-10 version | Upheld |
+| 25 | 121.371(c); 121.380(c)(1) and 91.417(b)(1) 1 year (confirmed) | eCFR | Upheld |
+| 26 | EAR 734.18(a)(5): D:5 only (corrected) | eCFR full text on 2024-05-09, 2024-05-10, 2024-05-30 and current | Value upheld. **Fixed date**: 89 FR 40371 was published 2024-05-10, but the eCFR text keeps the Russia clause on 2024-05-10 and drops it from 2024-05-30. Record and F6 row reworded |
+| 27 | 772.1 "use"; 9E991 AT only, AT column 1, TSR N/A (confirmed) | eCFR title 15 | Upheld |
+| 28 | ITAR 120.54(a)(5)(i)–(v), (b)(2); first in force 2020-03-25 (84 FR 70892) (confirmed) | eCFR title 22 and versions API | Upheld |
+| 29 | DFARS 252.204-7012 (MAY 2024): (b)(2)(ii)(D) FedRAMP Moderate equivalent; 72 h (confirmed) | eCFR title 48 | Upheld |
+| 30 | 1910.95 App. B: subtract 7 dB from the NRR (confirmed) | eCFR title 29 | Upheld |
+| 31 | 1910.133(b)(1) Z87.1-2010 / 2003 / 1989 (R-1998); (b)(2) (corrected) | eCFR title 29 | Upheld |
+| 32 | EASA 145.A.48(c)(1)–(2); AMC4 "one possible error-capturing method"; AMC3 list; 145.A.55(a)(3) 3 years (corrected + confirmed) | EASA EAR Continuing Airworthiness (Sep 2025) PDF p. 400–402, 413 | Upheld |
+| 33 | AC 120-72A, 4/11/17, cancels AC 120-72 of 28 Sep 2000 (corrected) | faa.gov PDF p. 1 | Upheld |
+| 34 | AC 43.13-1B para 7-166 (≤ 3 threads exposed, ≤ 4 inside at initial installation), 7-181b (≤ 3 after safetying) (confirmed) | faa.gov PDF p. 349, 351 | Upheld |
+
+**Result: 34 sampled; 32 upheld as edited, 2 fixed (wording or citation only, value kept: the EAR date and the Alaska 1282 page), 0 reverted.** One recalled detail was upgraded to V (JAL 123). Not in the sample: the ICAO Doc 9824 number was also seen second-hand in CAP 716 PDF p. 72 ("9824-AN/450"), as the verifier said. One audit web search (allowed hosts only) found no copy of the Z87.1 high-velocity table. A CDC search extract quotes only the 1968 drop-ball test (1 in ball, 50 in), so the Z87.1 values stay `UNVERIFIED`.
+
+**Hosts the verifiers wanted:**
+- www.icao.int is on the allowed list, but Cloudflare returns 403 to curl. ICAO Doc 9824 would check the Pratt & Whitney 1992 IFSD table (120 events; 33 / 14.5 / 11 / 11 / 6.5 / 6 / 4 %).
+- assets.publishing.service.gov.uk and www.gov.uk: AAIB reports 1/92, 2/95 and 3/96.
+  - 1/92 (BA5390): the 0.026 in diameter and 0.1 in length shortfalls, the 6 short bolts, the A211 part numbers and the injuries.
+  - 2/95: the G-KMAM operator.
+  - 3/96: the G-OBMM date (23 vs 25 Feb).
+- www.boeing.com:
+  - Boeing Aero Q2 2007 (Rankin) would check the 20–30 % IFSD and 50 % delay/cancellation maintenance shares.
+  - Boeing Aero 01 (1998) would check the FOD cost of about $4B/yr.
+- en.wikipedia.org, or the Peru CIAA / Portugal GPIAAF sites: Aeroperú 603 (70 fatalities, tape on the static ports) and Air Astana 1388 (0 fatalities, reversed aileron cables).
+- safetyequipment.org or webstore.ansi.org (ANSI/ISEA Z87.1-2020 text): the impact test values, which would fully settle the goggle high-velocity speed (76.2 vs 68.6 m/s CONFLICT).
+- image-ppubs.uspto.gov: the patents whose search extracts quote the Z87.1 high-velocity speeds.
+- www.nfpa.org: the NEC Art. 513 hangar Class I Div 2 distances (1.5 m / 1.5 m / 0.45 m).
+- knkt.go.id: the Lion Air 610 final report (21° AOA bias, off-site repair, post-installation test).
+- eur-lex.europa.eu: the AI Act Art. 5(1)(f) wording and the 2025-02-02 application date.
+- www.iso.org and www.norbar.com (Cloudflare challenge): the ISO 6789-1:2017 permissible deviation table (4 % / 6 %).
+- www.sae.org and www.aia-aerospace.org: the AS9146 / NAS 412 personal-item rules for FOD-critical areas.
+- drs.faa.gov: a search for FAA guidance on AR, smart glasses or AI in maintenance.
+- www.cencenelec.eu: the EN 812 scope.
+- hbr.org: the Porter & Heppelmann 2017 Boeing AR figures.
+- www.osha.gov is on the allowed list, but its CloudFront refuses curl (403). The eCFR copies were used instead.
+
+**Still `UNVERIFIED` (34 spec values in 10 records):**
+- `pw-1992-ifsd-maintenance-causes`: all 8 values;
+- `boeing-meda-maintenance-error-share`: 20 / 30 / 50 %;
+- `accident-ba5390`: fatalities 0, 6 short bolts, 0.026 in (and the derived 0.66 mm), 0.1 in;
+- `accident-aeroperu-603`: 70;
+- `accident-air-astana-1388`: 0;
+- `accident-lion-air-610`: 21° bias;
+- `eu-ai-act-2024-1689`: 2025-02-02;
+- `ansi-isea-z87-1-2020-impact-tests`: all 8 values;
+- `nfpa-70-art-513-aircraft-hangars`: 1.5 / 1.5 / 0.45 m;
+- `boeing-fod-industry-cost`: $4B;
+- `iso-6789-1-2017-torque-tools`: 4 / 6 %.
+
+Notes-only items without spec values also remain recalled: AS9146 / NAS 412 content, EN 812 scope, the HBR 2017 Boeing figures, the CAP 1367 event-type shares (not extracted), the Emery 17 hardware list, the American 191 forklift detail and the Excalibur operator name.
+
+**Checks run after the audit:**
+- the YAML parses;
+- `python3 -m calc.sources`: 0 source errors (399 data records);
+- `python3 -m pytest -q eval`: 6 passed.

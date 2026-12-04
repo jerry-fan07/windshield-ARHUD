@@ -1,52 +1,110 @@
-# Rev 0 placeholder: written before cycle 0 research landed so the pipeline could run end to end.
-# Every number is ASSUMED. Cycle 1 replaces this with a researched design.
-name: "LoFi rev0 placeholder (waveguide glance display + clip camera + Pi 5 belt pack)"
-revision: 0
+# LoFi rev 1 (cycle 1, item lofi-design-rev1, 2026-12-04). Narrative, kill facts, power tree and first measurements:
+# designs/lofi/design.md. Parts not covered by other data files: data/lofi-parts.yaml.
+# Every numeric or boolean leaf is {v, src}. ASSUMED leaves name the first measurement (M#, design.md) that replaces them.
+name: "LoFi rev1: Even G2 A glasses + Camera Module 3 over a LAN extender + Pi 5 belt node"
+revision: 1
 display:
-  model: monochrome waveguide display glasses (placeholder)
-  optics: diffractive waveguide
-  binocular: true
-  res_h_px: 640
-  res_v_px: 350
-  fov_diag_deg: 27
-  luminance_eye_nits: 1000
-  transmittance: 0.85
-  virtual_image_m: 2.0
+  model: Even Realities G2 A (48-23), enterprise firmware, text drawn by an Android app through the Even enterprise SDK
+  optics: binocular green microLED + waveguide
+  binocular: {v: true, src: "https://www.evenrealities.com/smart-glasses"}
+  # The SDK canvas, not a marketing panel figure: software can only draw 576x288. Even's own pages give two panel figures,
+  # 640x350 (https://www.evenrealities.com/smart-glasses spec block) and 640x400 (https://www.evenrealities.com/products/g2-a
+  # schema.org additionalProperty "Display Resolution 640x400 (100% increase from Even G1)"), both read 2026-12-04.
+  # data/cots-display-glasses.yaml#even-realities-g2 tags these CONFLICT. M14 measures the angular size of the canvas.
+  res_h_px: {v: 576, src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md", note: "Bounds must fit the 576x288 canvas (container table)"}
+  res_v_px: {v: 288, src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md"}
+  fov_diag_deg: {v: 27.5, src: "data/cots-display-glasses.yaml#even-realities-g2.fov_diag_deg", note: "vendor page also says FoV 27.5 deg"}
+  luminance_eye_nits: {v: 1200, src: "data/cots-display-glasses.yaml#even-realities-g2.luminance_eye_nits", note: "peak; auto-brightness; M24 measures it"}
+  transmittance: {v: 0.88, src: "derived: 0.98 G2 passthrough (https://www.evenrealities.com/smart-glasses, 'Passthrough 98%') x 0.90 OG110AF clear-lens VLT (data/lofi-parts.yaml#mcr-safety-og110af.transmittance, UNVERIFIED) = 0.882; M13 measures it"}
+  virtual_image_m: {v: 2.0, src: "https://www.evenrealities.com/smart-glasses", note: "'projected approximately 2 meters in front of you'"}
+  refresh_hz: {v: 60, src: "https://www.evenrealities.com/smart-glasses"}
 camera:
-  model: IMX708 12 MP autofocus module on a temple clip (placeholder)
-  res_h_px: 4608
-  hfov_deg: 66
-  af: true
-  min_focus_mm: 100
-  exposure_ms: 8
-  fps: 30
-  shutter: rolling
+  model: Raspberry Pi Camera Module 3 (IMX708, standard lens) on a printed PETG mount on the protector's right temple
+  res_h_px: {v: 4608, src: "data/sensing-compute-power.yaml#rpi-camera-module-3.res_h_px"}
+  hfov_deg: {v: 66, src: "data/sensing-compute-power.yaml#rpi-camera-module-3.camera_hfov_deg"}
+  af: {v: true, src: "data/sensing-compute-power.yaml#rpi-camera-module-3.camera_af"}
+  min_focus_mm: {v: 100, src: "data/sensing-compute-power.yaml#rpi-camera-module-3.camera_min_focus_mm"}
+  exposure_ms: {v: 4, src: "derived: design setting, shutter capped at 4 ms (rpicam --shutter 4000). Blur: R-SNS-3 reaches 0.3 of a 2 mm character at 40 cm at 8.6 ms (10 dps x t x 69.8 px/deg <= 0.3 x 20 px), so 4 ms is about half the limit. Light: t(ISO 100) = K N^2 / (L S) with N = 1.8 (data/sensing-compute-power.yaml#rpi-camera-module-3.f_number) and meter constant K = 12.5 (the usual reflected-light calibration; a design assumption, no page read) gives 2.7 ms at 150 cd/m2 and 1.35 ms at 300 cd/m2 for the white bench at 500-1,000 lx (requirements/use-cases.md wet-lab row), so 4 ms needs no added gain at the bench; hangar painted skin at 50 cd/m2 (use-cases.md hangar row) gives 8.1 ms, so 4 ms needs about 2x analogue gain (ISO 200) there. M21 checks OCR at 500 lx and 2/4/8 ms"}
+  fps: {v: 14.35, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/compute-module/cmio-camera.adoc", note: "rpicam-hello --list-cameras example output: 'imx708 [4608x2592] ... 4608x2592 [14.35 fps - (0, 0)/4608x2592 crop]' and '2304x1296 [56.03 fps ...]' (read 2026-12-04); sensor-driver mode list, same imx708 driver on a Pi 5; M3 measures it through the LAN extender"}
+  shutter: {v: rolling, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/global-shutter-camera.adoc", note: "'Most digital cameras, including our other Camera Modules, use a rolling shutter' (read 2026-12-04)"}
+  # Kill fact (f): the aim angle is a mount design choice whose coverage is unmeasured.
+  aim_pitch_deg: {v: 10, src: "ASSUMED: printed mount pitched 10 deg below the protector's line of sight (the scene-camera pitch quoted in assistant/sim/model.yaml in_view); replace with M20 (in-frame share of labels and hands at the bench)"}
 tracking:
   mode: head_locked
 latency:
-  fast: {capture: 33, transfer: 15, ocr_infer: 180, decide: 5, ble_display: 150}
-  vlm: {capture: 33, upload: 300, cloud_vlm: 2500, ble_display: 150}
+  # fast path: OCR / 2D-code check on the Pi 5 CPU, result relayed to the Android app, drawn on the G2 by BLE
+  fast:
+    capture: {v: 70, src: "derived: one frame period at 14.35 fps full resolution (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/compute-module/cmio-camera.adoc, imx708 mode list)"}
+    transfer: {v: 15, src: "ASSUMED: ISP and buffer hand-off through the Arducam LAN extender; replace with M3"}
+    ocr_detect: {v: 183, src: "https://github.com/Qengineering/PaddleOCR-Lite-Document/blob/main/README.md", note: "PP-OCRv5 ncnn, RPi 5 at 2450 MHz, 64-bit Bookworm; input size not stated; M5"}
+    ocr_recognize: {v: 67, src: "https://github.com/Qengineering/PaddleOCR-Lite-Document/blob/main/README.md", note: "per text line; one line per check assumed"}
+    decide: {v: 5, src: "ASSUMED: string compare and policy step in Python on the Pi; replace with M4"}
+    relay_to_phone: {v: 10, src: "ASSUMED: local Wi-Fi socket Pi -> Android app; replace with M2"}
+    ble_display: {v: 176, src: "UNVERIFIED: community measurement, image ack latency median 176 ms on stock G2 firmware 2.2.2 (https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md); the ack precedes the present step (same file), text ack on stock firmware not published; replace with M1"}
+    display_frame: {v: 17, src: "derived: one refresh period at 60 Hz (https://www.evenrealities.com/smart-glasses)"}
+  # VLM path: sensor-resolution crop (<= 1000x1000) to Claude Haiku 5.5 over the phone's data link
+  vlm:
+    capture: {v: 70, src: "derived: one frame period at 14.35 fps full resolution (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/compute-module/cmio-camera.adoc, imx708 mode list)"}
+    cloud_roundtrip: {v: 3203, src: "derived: proxy, GPT-4o mini mean response time for a one-image VLM request including the upload (https://arxiv.org/pdf/2607.16318, Table 1); no published Haiku 5.5 latency (data/software-platforms.yaml#anthropic-claude-haiku-5-5 latency_ms is null); replace with M6"}
+    relay_to_phone: {v: 10, src: "ASSUMED: local Wi-Fi socket Pi -> Android app; replace with M2"}
+    ble_display: {v: 176, src: "UNVERIFIED: community measurement, image ack median 176 ms, stock G2 firmware 2.2.2 (https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md); replace with M1"}
+    display_frame: {v: 17, src: "derived: one refresh period at 60 Hz (https://www.evenrealities.com/smart-glasses)"}
 mass:
-  head: {display_glasses: 40, camera_clip: 18, cable: 10, otg_safety_glasses: 45}
+  head:
+    display_glasses: {v: 36, src: "data/cots-display-glasses.yaml#even-realities-g2.mass_g"}
+    protector: {v: 43, src: "ASSUMED: MCR publishes no OG110AF mass. 43 g is the 3M SecureFit 3700 overspectacles spec-sheet mass without brow guard (https://3m.com/3M/en_US/p/d/b5005093033, search extract), a different product; OG110AF retail listings give 0.13 lb (about 59 g) per pair, probably the shipped weight (search extracts), so head mass may be up to 16 g higher; replace with M7 (scale, 0.1 g)"}
+    camera: {v: 4, src: "data/sensing-compute-power.yaml#rpi-camera-module-3.mass_g"}
+    tx_board: {v: 15, src: "ASSUMED: Arducam publishes no Tx board mass; replace with M8"}
+    mount: {v: 8, src: "ASSUMED: printed PETG camera and Tx bracket; replace with M9 (weigh the print)"}
+    cable_head_share: {v: 10, src: "ASSUMED: LAN cable from the Tx board to the collar clip; replace with M10"}
+    retainers: {v: 28.4, src: "derived: 2 x 14.2 g (0.5 oz per retainer, REI listing, search extract; data/lofi-parts.yaml#croakies-terra-system.mass_g, tagged CONFLICT: other Terra listings give 0.1-0.32 oz, so this is the high side), one on the G2 and one on the protector; replace with M11 (scale)"}
 power:
-  battery_wh: 37
-  conversion_eff: 0.85
-  hot_swap: false
-  items: {compute: 6.0, accelerator: 2.0, camera: 1.0}
+  battery_wh: {v: 73, src: "data/lofi-parts.yaml#baseus-enerfill-fc41-20k.battery_wh"}
+  conversion_eff: {v: 0.85, src: "ASSUMED: Baseus publishes no rated capacity at 5 V; replace with M15 (discharge the bank into the node at its real load, log Wh at 5 V)"}
+  # Hot swap (cycle-1 fix): the FC41 supports pass-through, but topping it up under load needs a >= 65 W USB-C PD charger
+  # at its input, and that charger is a part. Priced as a BOM line ($26.37) it takes the build to $1,014.94, over the hard
+  # $1,000 limit (design.md section 4), and a second pack does not fit either. So rev 1 claims no hot swap.
+  hot_swap: {v: false, src: "derived: pass-through exists (data/lofi-parts.yaml#baseus-enerfill-fc41-20k.pass_through) but the >= 65 W input charger it needs (pass_through_min_input_w, same record) is not in the BOM: $988.57 + $26.37 (StarTech 65 W, https://www.staples.com/startech-65w-usb-c-gan-laptop-wall-charger-white-1065nw-wall-charger/product_IM1190V31, search extract) = $1,014.94 > $1,000; no second pack fits; swapping the single pack reboots the Pi"}
+  items:
+    compute: {v: 4.0, src: "data/sensing-compute-power.yaml#rpi-5-8gb.power_typical_bare_w", note: "typical bare-board active current (800 mA), not an OCR load: OCR on four cores in a closed pouch draws more, unpublished (M16). The 9.5 h runtime uses this figure; a 5 V 3 A source caps the whole node at 15 W, so runtime >= 73 x 0.85 / 15 = 4.1 h whatever the load. Quote runtime as 4.1-9.5 h"}
+    camera: {v: 1.25, src: "derived: 250 mA 'Camera Module' typical draw x 5 V (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc)"}
+    cooler_fan: {v: 0.3, src: "UNVERIFIED: proxy, not a derivation: the Raspberry Pi power doc's typical draw for its official 'Case fan', 60 mA at 5 V (300 mW) (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc), a different official fan on the same Pi 5 FAN header; the Active Cooler's own draw is not published; M16 meters the node with the fan running"}
+    camera_extender: {v: 1.0, src: "ASSUMED: Arducam publishes no Tx/Rx board power; replace with M17"}
 audio:
-  mic: headset boom mic
-  asr_noise_dba: 75
-connected_tools: []
-safety: {z87: true, cleanable: true, ip_code: 0, retained: true}
+  mic: Even G2 four-microphone array, processed audio streamed to the Android app by the enterprise SDK (no headset)
+  asr_noise_dba: {v: 75, src: "ASSUMED: derived from raised voice 68.34 dB at 1 m (data/sensing-compute-power.yaml#ansi-s3-5-speech-levels.spl_db_at_1m_raised, UNVERIFIED recall) + 20 dB at an assumed 10 cm mouth-to-temple-mic distance = 88.3 dB, i.e. +13.3 dB SNR at 75 dBA, above the +10 dB where keyword spotting stays near its clean accuracy (https://arxiv.org/pdf/2109.07930); replace with M19"}
+# connected_tools: none in rev 1 (no BLE pipette, balance or torque wrench fits the $1,000 budget; see design.md).
+# The key is omitted, not written as [] or {v, src}: calc/metrics.py counts len(connected_tools).
+safety:
+  z87: {v: true, src: "data/lofi-parts.yaml#mcr-safety-og110af.z87_plus", note: "OTG Z87+ spectacles worn over the G2; fit M12, marking M26"}
+  cleanable: {v: false, src: "https://www.evenrealities.com/smart-glasses", note: "FAQ: do not use 'alcohol, bleach, acetone' on Even G2; the protector and printed parts can be wiped, the G2 cannot"}
+  ip_code: {v: 0, src: "derived: the head-worn camera and Arducam Tx board are bare PCBs with no published IP rating; the G2 itself is IP65 (https://www.evenrealities.com/smart-glasses)"}
+  retained: {v: true, src: "data/lofi-parts.yaml#croakies-terra-system", tag: UNVERIFIED, note: "grip on the thin G2 temples unverified (M23)"}
 ai:
-  offline_capable: false
+  offline_capable: {v: false, src: "derived: step, count and detail checks call Claude Haiku 5.5 in the cloud (data/software-platforms.yaml#anthropic-claude-haiku-5-5); OCR and 2D codes run on the Pi"}
   channels:
-    text: {frames: 5}
+    text: {frames: {v: 5, src: "research/procedural-error-detection-ai.md#f9-expected-detection-performance-per-error-class-cycle-0-estimate-calibrate-on-our-own-recordings"}}
     barcode: {}
-    voice: {compliance: 0.85}
-    step: {recall: 0.6, fp_per_min: 0.1, path: vlm}
-    well: {sigma_mm: 3.0, frames: 3}
-    zone: {recall: 0.5, fp_per_min: 0.05}
-    count: {min_px: 15, fp: 0.05}
-    detail: {min_px: 14, fp: 0.03}
-  policy: {k_confirm: 2, trust_sequence: false, ask_min_severity: 2, cue_min_severity: 2, well_alerts: false}
+    voice: {compliance: {v: 0.74, src: "data/perception-channels.yaml#chan-voice-checklist-audit.compliance"}}
+    step:
+      recall: {v: 0.433, src: "data/perception-channels.yaml#chan-step-vlm-zeroshot.recall", note: "zero-shot VLM class; LoFi does no fine-tuning"}
+      fp_per_min: {v: 0.1, src: "ASSUMED: not published for any VLM step recogniser (research/perception-channels.md F1); silent use only, trust_sequence false; replace with M25"}
+      path: vlm
+    well:
+      sigma_mm: {v: 9.7, src: "derived: single-view hand-pose MKPE 15.4 mm / 1.596 (isotropic Gaussian) = 9.65 mm (data/perception-channels.yaml#chan-well-handpose-hot3d.mkpe_mm_single_view); advisory only, well_alerts false"}
+      frames: {v: 3, src: "ASSUMED: frames voted per well reading; replace with M25"}
+    zone:
+      recall: {v: 0.5, src: "ASSUMED: inside the 0.3-0.6 LoFi range of research/perception-channels.md F4; no egocentric study; replace with M25"}
+      fp_per_min: {v: 0.32, src: "data/perception-channels.yaml#chan-zone-fixed-depth.fp_per_min"}
+    count:
+      min_px: {v: 19, src: "data/perception-channels.yaml#chan-count-vlm-crop.min_px", note: "LoFi sends the VLM a sensor-resolution crop (<= 1000x1000) of the gate region, not a downscaled frame, so the crop record (scale 1.0) applies, not chan-count-vlm-1024"}
+      fp: {v: 1.0, src: "data/perception-channels.yaml#chan-count-vlm-crop.fp", note: "always-answer value: the VLM returns a count for every query and the engine alerts on any n != expected; LoFi has no abstention rule. A gate or confidence abstention may claim less only after M25 (cycle-1 fix: 0.24 was the off-by-one share of wrong answers, which the record calls context, not a value for count.fp)"}
+    detail:
+      min_px: {v: 19, src: "data/perception-channels.yaml#chan-count-vlm-crop.min_px", note: "a lower bound per the record: judging a state needs more pixels than counting the part"}
+      fp: {v: 0.30, src: "data/perception-channels.yaml#chan-detail-mllm-1shot.fp", note: "median false-reject rate of five commercial MLLMs (MMAD Table 8), the value the record maps to this channel. Not the Claude-3.5-sonnet 0.11: that model flags only 31% of defects, while the simulator assumes a perfect hit rate whenever the detail resolves. Haiku 5.5 is untested (M25)"}
+  policy:
+    k_confirm: {v: 2, src: "research/procedural-error-detection-ai.md#f9-expected-detection-performance-per-error-class-cycle-0-estimate-calibrate-on-our-own-recordings"}
+    trust_sequence: {v: false, src: "research/perception-channels.md#f2-the-ppv-check-is-lofis-step-fp_per_min-01-6-per-hour-acceptable"}
+    ask_min_severity: {v: 2, src: "ASSUMED: policy setting (engine default kept); tune against bench sessions (M25)"}
+    cue_min_severity: {v: 2, src: "ASSUMED: policy setting (engine default kept); tune against bench sessions (M25)"}
+    well_alerts: {v: false, src: "research/perception-channels.md#f3-tip-over-well-localisation-aichannelswellsigma_mm"}

@@ -207,6 +207,22 @@ def half_point(x, k, n, frac=0.5):
     return None
 
 
+def crossing_bracket(x, k, n, frac=0.5):
+    """The two tested levels between which the isotonic rate crosses frac x baseline (None if it does not).
+
+    When the rate jumps from near baseline to near zero between two adjacent levels, the interpolated crossing and
+    its bootstrap CI are set by the grid, not by the data: the bracket is then the honest statement.
+    """
+    x, k, n = (np.asarray(v, float) for v in (x, k, n))
+    r = _isotonic_decreasing(k / np.maximum(n, 1), n)
+    if r[0] <= 0:
+        return None
+    for i in range(1, len(x)):
+        if r[i] <= frac * r[0]:
+            return [float(x[i - 1]), float(x[i])]
+    return None
+
+
 def bootstrap_half_point(x, k, n, frac=0.5, B=1000, seed=0) -> dict:
     x, k, n = (np.asarray(v, float) for v in (x, k, n))
     v = half_point(x, k, n, frac)
@@ -217,7 +233,7 @@ def bootstrap_half_point(x, k, n, frac=0.5, B=1000, seed=0) -> dict:
     lo, hi = np.percentile(a, [2.5, 97.5], method="nearest")
     return {"v": v, "ci95": [None if not np.isfinite(lo) else float(lo), None if not np.isfinite(hi) else float(hi)],
             "frac_of_baseline": frac, "share_of_resamples_reached": float(np.mean(np.isfinite(a))),
-            "max_tested": float(x.max())}
+            "max_tested": float(x.max()), "bracket": crossing_bracket(x, k, n, frac)}
 
 
 # --------------------------------------------------------------------------------------------------- blur models

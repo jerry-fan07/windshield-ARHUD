@@ -15,6 +15,12 @@ Channels:
   count    counting items at a gate (fasteners, tools)
   detail   fine visual check (gasket, cotter pin, safety wire), success from feature pixel size
 A reading is emitted only when k of the n frames in the step agree (k = ai.policy.k_confirm, n = channel frames).
+
+Coverage is drawn once per event, as model.yaml defines it ("at the moment of use"): one in_view draw per object event,
+shared by the label and its 2D code, and one in_view_display draw (or the step's own value.in_view) per value-display
+event. Only the frame-level OCR or decode success then goes through k-of-n, and a misread needs the item in view.
+Multiplying coverage into every frame and treating the frames as independent made a read with 0.85 coverage succeed
+about 0.997 of the time. A read the 2D code alone would have confirmed is tagged channel 'barcode'.
 """
 from __future__ import annotations
 
@@ -82,22 +88,24 @@ class Perception:
             px *= DEFOCUS_PX_FACTOR
         return px
 
-    def p_text_frame(self, char_mm, dist_mm, in_view=IN_VIEW):
+    def p_text_frame(self, char_mm, dist_mm):
+        """(OCR success, misread) per frame, given the text is in the camera field (coverage is drawn per event)."""
         if "text" not in self.ch:
-            return 0.0, 1.0
+            return 0.0, 0.0
         px = self._px(char_mm, dist_mm)
         q = sigmoid((px - self.ref["ocr_min_px"]) / OCR_W)
         blur = self.ref["read_head_rate_dps"] * self.exp_ms / 1000 * self.cppd
         moving_ok = 1.0 if blur < BLUR_FRAC_MAX * px else 0.2
-        p = in_view * (F_STILL * q + (1 - F_STILL) * q * moving_ok)
+        p = F_STILL * q + (1 - F_STILL) * q * moving_ok
         mis = 0.02 * (1 - q) + MISREAD_BASE
         return p, mis
 
     def p_barcode_frame(self, module_mm, dist_mm):
+        """2D-code decode success per frame, given the code is in the camera field (coverage is drawn per event)."""
         if "barcode" not in self.ch:
             return 0.0
         ppm = self._px(module_mm, dist_mm)
-        return IN_VIEW * sigmoid((ppm - BARCODE_PPM) / 0.4)
+        return sigmoid((ppm - BARCODE_PPM) / 0.4)
 
     def p_detail(self, size_mm, dist_mm):
         if "detail" not in self.ch:
@@ -141,16 +149,20 @@ class Perception:
                                             o.get("dist_mm", self.ref["label_distance_mm"]))
                 pb = self.p_barcode_frame(o.get("module_mm", 0.3), o.get("dist_mm", self.ref["label_distance_mm"])) \
                     if o.get("barcode") else 0.0
-                p = 1 - (1 - pt) * (1 - pb)
-                n = self._frames("text")
-                if rng.random() < p_at_least(k, n, p):
-                    tc = self._t_in(s)
-                    assoc = self.ch["text"].get("association_err", ASSOC_ERR) if "text" in self.ch else ASSOC_ERR
-                    label = s.object_label if rng.random() >= assoc else "NEIGHBOUR ITEM"
-                    out.append(Obs(tc + self._lat("fast"), "object", s.id, {"label": label}, tc, "text"))
-                elif rng.random() < 0.5 * p_at_least(k, n, mis):
-                    tc = self._t_in(s)
-                    out.append(Obs(tc + self._lat("fast"), "object", s.id, {"label": "MISREAD"}, tc, "text"))
+                if rng.random() < IN_VIEW:  # one coverage draw per object event, shared by the label and its code
+                    p = 1 - (1 - pt) * (1 - pb)
+                    n = self._frames("text")
+                    u = rng.random()
+                    if u < p_at_least(k, n, p):
+                        # the share of reads the code alone would have confirmed is tagged 'barcode' (same draw u)
+                        chan = "barcode" if u < p_at_least(k, n, pb) else "text"
+                        tc = self._t_in(s)
+                        assoc = self.ch["text"].get("association_err", ASSOC_ERR) if "text" in self.ch else ASSOC_ERR
+                        label = s.object_label if rng.random() >= assoc else "NEIGHBOUR ITEM"
+                        out.append(Obs(tc + self._lat("fast"), "object", s.id, {"label": label}, tc, chan))
+                    elif rng.random() < 0.5 * p_at_least(k, n, mis):
+                        tc = self._t_in(s)
+                        out.append(Obs(tc + self._lat("fast"), "object", s.id, {"label": "MISREAD"}, tc, "text"))
             # the set value
             if st.value:
                 v = st.value
@@ -161,18 +173,18 @@ class Perception:
                                        tc, "tool"))
                 else:
                     pt, mis = self.p_text_frame(v.get("char_mm", self.ref["digit_char_mm"]),
-                                                v.get("dist_mm", self.ref["digit_distance_mm"]),
-                                                v.get("in_view", IN_VIEW_DISPLAY))
+                                                v.get("dist_mm", self.ref["digit_distance_mm"]))
                     n = self._frames("text")
-                    if rng.random() < p_at_least(k, n, pt):
-                        tc = self._t_in(s)
-                        out.append(Obs(tc + self._lat("fast"), "value", s.id, {"kind": v["kind"], "value": s.value},
-                                       tc, "text"))
-                    elif rng.random() < 0.5 * p_at_least(k, n, mis):
-                        tc = self._t_in(s)
-                        bogus = v["expected"] * float(rng.choice([0.1, 10.0, 0.5, 2.0]))
-                        out.append(Obs(tc + self._lat("fast"), "value", s.id, {"kind": v["kind"], "value": bogus},
-                                       tc, "text"))
+                    if rng.random() < float(_v(v.get("in_view", IN_VIEW_DISPLAY))):  # one draw per display event
+                        if rng.random() < p_at_least(k, n, pt):
+                            tc = self._t_in(s)
+                            out.append(Obs(tc + self._lat("fast"), "value", s.id,
+                                           {"kind": v["kind"], "value": s.value}, tc, "text"))
+                        elif rng.random() < 0.5 * p_at_least(k, n, mis):
+                            tc = self._t_in(s)
+                            bogus = v["expected"] * float(rng.choice([0.1, 10.0, 0.5, 2.0]))
+                            out.append(Obs(tc + self._lat("fast"), "value", s.id,
+                                           {"kind": v["kind"], "value": bogus}, tc, "text"))
             # plate wells
             if st.wells and "well" in self.ch:
                 sigma = self.ch["well"].get("sigma_mm", 2.5)

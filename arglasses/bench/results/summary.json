@@ -1,0 +1,1581 @@
+{
+ "meta": {
+  "generated": "2026-12-04",
+  "base_seed": 20261205,
+  "sizes": {
+   "n_main": 100,
+   "n_digits": 100,
+   "n_deg": 50,
+   "n_rep": 100,
+   "n_codes": 150,
+   "n_code_deg": 60,
+   "B_head": 1000,
+   "B": 400,
+   "h_list": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    18,
+    20,
+    24,
+    30
+   ],
+   "ppm_list": [
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.8,
+    2.0,
+    2.25,
+    2.5,
+    2.75,
+    3.0,
+    3.5,
+    4.0,
+    5.0,
+    6.0
+   ],
+   "deg_h": [
+    12,
+    16,
+    24
+   ],
+   "deg_ppm": [
+    2.0,
+    3.0,
+    4.0
+   ],
+   "rep_h": [
+    6,
+    8,
+    10,
+    12,
+    16,
+    24
+   ],
+   "levels": "all"
+  },
+  "python": "3.13.18",
+  "cpus": 4,
+  "workers": 2,
+  "versions": {
+   "opencv": "4.12.0",
+   "tesseract": {
+    "available": true,
+    "version": "tesseract 5.3.4",
+    "binary": "/usr/bin/tesseract",
+    "eng_traineddata": {
+     "path": "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+     "bytes": 4113088,
+     "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    }
+   },
+   "zxing-cpp": "3.2.1",
+   "numpy": "2.2.6",
+   "Pillow": "13.0.0.post1",
+   "scipy": "1.18.1"
+  },
+  "zxing_available": true,
+  "fonts": {
+   "sans": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+   "mono": "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+  },
+  "render": {
+   "ink_dn": 30,
+   "paper_dn": 225,
+   "base_noise_dn": 2.0,
+   "supersample": 4,
+   "text_margin": "max(cap px, 6) px",
+   "codes_pad_px": 6.0,
+   "rotation": "aligned: 0 deg; rotated: 2D codes U(0, 90) deg, Code 128 U(-5, 5) deg"
+  },
+  "tesseract_args": {
+   "stock": [
+    "--oem",
+    "1",
+    "--psm",
+    "7",
+    "--dpi",
+    "300"
+   ],
+   "format": [
+    "--oem",
+    "1",
+    "--psm",
+    "7",
+    "--dpi",
+    "300",
+    "-c",
+    "tessedit_char_whitelist=<class whitelist>",
+    "-c",
+    "load_system_dawg=0",
+    "-c",
+    "load_freq_dawg=0"
+   ]
+  },
+  "ocr_upscale_cap_px": 32.0,
+  "ocr_adapt_below_px": 14.0,
+  "ocr_headline_config": "adapt-format",
+  "runtime_s": {
+   "ocr_main": {
+    "collect_s": 344.7,
+    "reanalysed": true,
+    "analyse_s": 151.6
+   },
+   "ocr_digits": {
+    "collect_s": 87.8,
+    "reanalysed": true,
+    "analyse_s": 86.3
+   },
+   "ocr_degrade": {
+    "collect_s": 341.2,
+    "reanalysed": true,
+    "analyse_s": 34.1
+   },
+   "ocr_repeat": {
+    "collect_s": 66.3,
+    "reanalysed": true,
+    "analyse_s": 0.0
+   },
+   "codes_main": {
+    "collect_s": 338.3,
+    "reanalysed": true,
+    "analyse_s": 131.9
+   },
+   "codes_degrade": {
+    "collect_s": 423.0,
+    "reanalysed": true,
+    "analyse_s": 68.1
+   }
+  }
+ },
+ "candidates": {
+  "ocr_min_px": {
+   "meaning_in_sim": "centre (50 % point) of the per-frame OCR logistic in perception.p_text_frame",
+   "value": {
+    "v": 2.296394,
+    "ci95": [
+     1.072783,
+     3.259687
+    ]
+   },
+   "model": "logistic2",
+   "curve": "sans, lot+pn, adapt-format",
+   "also": {
+    "logistic3_x50": {
+     "v": 5.096275,
+     "ci95": [
+      4.982549,
+      5.241398
+     ]
+    },
+    "logistic3_pmax": {
+     "v": 0.896289,
+     "ci95": [
+      0.882667,
+      0.90949
+     ]
+    },
+    "h90_logistic3": {
+     "v": null,
+     "ci95": [
+      6.61249,
+      null
+     ],
+     "share_of_resamples_reached": 0.276,
+     "extrapolated": false
+    },
+    "h99_logistic3": {
+     "v": null,
+     "ci95": [
+      null,
+      null
+     ],
+     "share_of_resamples_reached": 0.0,
+     "extrapolated": false
+    },
+    "h90_logistic2": {
+     "v": 15.481324,
+     "ci95": [
+      14.274952,
+      16.779014
+     ],
+     "share_of_resamples_reached": 1.0,
+     "extrapolated": false
+    },
+    "h99_logistic2": {
+     "v": 29.870423,
+     "ci95": [
+      26.451703,
+      33.572642
+     ],
+     "share_of_resamples_reached": 1.0,
+     "extrapolated": false
+    }
+   },
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "ocr_logistic_width_px": {
+   "value": {
+    "v": 6.00072,
+    "ci95": [
+     5.088867,
+     7.007858
+    ]
+   },
+   "model": "logistic2",
+   "curve": "sans, lot+pn, adapt-format",
+   "also": {
+    "logistic3_w": {
+     "v": 0.325066,
+     "ci95": [
+      0.057295,
+      0.422264
+     ]
+    }
+   },
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "misread_base": {
+   "meaning_in_sim": "per-frame misread of a well-resolved string",
+   "value_format_gated": {
+    "v": 0.086667,
+    "ci95": [
+     0.066702,
+     0.11189
+    ]
+   },
+   "value_any_wrong_string": {
+    "v": 0.11,
+    "ci95": [
+     0.087402,
+     0.13756
+    ]
+   },
+   "rule": "x99 not reached within the tested range (ceiling 0.896); h >= 20 used as the well-resolved plateau",
+   "n": 600,
+   "per_class": {
+    "lot": {
+     "fmt": 0.166667,
+     "fmt_ci95": [
+      0.128765,
+      0.212997
+     ],
+     "rule": "x99 not reached within the tested range (ceiling 0.808); h >= 20 used as the well-resolved plateau"
+    },
+    "pn": {
+     "fmt": 0.001538,
+     "fmt_ci95": [
+      0.000422,
+      0.005592
+     ],
+     "rule": "h >= logistic3 x99 (6.12), rounded up to 0.5"
+    },
+    "conf": {
+     "fmt": 0.603333,
+     "fmt_ci95": [
+      0.547005,
+      0.657049
+     ],
+     "rule": "x99 not reached within the tested range (ceiling 0.292); h >= 20 used as the well-resolved plateau"
+    },
+    "lot+pn": {
+     "fmt": 0.086667,
+     "fmt_ci95": [
+      0.066702,
+      0.11189
+     ],
+     "rule": "x99 not reached within the tested range (ceiling 0.896); h >= 20 used as the well-resolved plateau"
+    }
+   },
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "blur_frac_max": {
+   "meaning_in_sim": "OCR fails when motion blur exceeds this share of the character height",
+   "half_point_by_h": {
+    "motion_h@12px": {
+     "v": 0.385816,
+     "ci95": [
+      0.370667,
+      0.407037
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 1.5,
+     "bracket": [
+      0.3,
+      0.4
+     ],
+     "level": 0.385816,
+     "level_ci95": [
+      0.370667,
+      0.407037
+     ],
+     "bracket_levels": [
+      0.3,
+      0.4
+     ]
+    },
+    "motion_h@16px": {
+     "v": 0.39875,
+     "ci95": [
+      0.377835,
+      0.417727
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 1.5,
+     "bracket": [
+      0.3,
+      0.4
+     ],
+     "level": 0.39875,
+     "level_ci95": [
+      0.377835,
+      0.417727
+     ],
+     "bracket_levels": [
+      0.3,
+      0.4
+     ]
+    },
+    "motion_h@24px": {
+     "v": 0.380303,
+     "ci95": [
+      0.367188,
+      0.398519
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 1.5,
+     "bracket": [
+      0.3,
+      0.4
+     ],
+     "level": 0.380303,
+     "level_ci95": [
+      0.367188,
+      0.398519
+     ],
+     "bracket_levels": [
+      0.3,
+      0.4
+     ]
+    },
+    "motion_v@12px": {
+     "v": 0.37,
+     "ci95": [
+      0.35942,
+      0.382353
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 1.5,
+     "bracket": [
+      0.3,
+      0.4
+     ],
+     "level": 0.37,
+     "level_ci95": [
+      0.35942,
+      0.382353
+     ],
+     "bracket_levels": [
+      0.3,
+      0.4
+     ]
+    },
+    "motion_v@16px": {
+     "v": 0.385326,
+     "ci95": [
+      0.366667,
+      0.402564
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 1.5,
+     "bracket": [
+      0.3,
+      0.4
+     ],
+     "level": 0.385326,
+     "level_ci95": [
+      0.366667,
+      0.402564
+     ],
+     "bracket_levels": [
+      0.3,
+      0.4
+     ]
+    },
+    "motion_v@24px": {
+     "v": 0.349569,
+     "ci95": [
+      0.338333,
+      0.358962
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 1.5,
+     "bracket": [
+      0.3,
+      0.4
+     ],
+     "level": 0.349569,
+     "level_ci95": [
+      0.338333,
+      0.358962
+     ],
+     "bracket_levels": [
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "defocus_px_factor": {
+   "meaning_in_sim": "an out-of-focus character resolves like one this much smaller",
+   "sigma_half_point_by_h": {
+    "12px": {
+     "v": 1.66791,
+     "ci95": [
+      1.615302,
+      1.702303
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 4.0,
+     "bracket": [
+      1.5,
+      2.0
+     ],
+     "level": 1.66791,
+     "level_ci95": [
+      1.615302,
+      1.702303
+     ],
+     "bracket_levels": [
+      1.5,
+      2.0
+     ]
+    },
+    "16px": {
+     "v": 2.132812,
+     "ci95": [
+      2.074074,
+      2.179795
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 4.0,
+     "bracket": [
+      2.0,
+      2.5
+     ],
+     "level": 2.132812,
+     "level_ci95": [
+      2.074074,
+      2.179795
+     ],
+     "bracket_levels": [
+      2.0,
+      2.5
+     ]
+    },
+    "24px": {
+     "v": 3.358108,
+     "ci95": [
+      3.276119,
+      3.426829
+     ],
+     "frac_of_baseline": 0.5,
+     "share_of_resamples_reached": 1.0,
+     "max_tested": 4.0,
+     "bracket": [
+      3.0,
+      4.0
+     ],
+     "level": 3.358108,
+     "level_ci95": [
+      3.276119,
+      3.426829
+     ],
+     "bracket_levels": [
+      3.0,
+      4.0
+     ]
+    }
+   },
+   "equivalent_size_model": {
+    "absolute_model": {
+     "form": "s = s0 px (absolute)",
+     "scale": {
+      "v": 0.713328,
+      "ci95": [
+       0.702627,
+       0.723761
+      ]
+     },
+     "nll": 971.230404,
+     "deviance": 77.601142,
+     "df": 32,
+     "gof_p": 1.2e-05
+    },
+    "relative_model": {
+     "form": "s = c * h (relative)",
+     "scale": {
+      "v": 0.052222,
+      "ci95": [
+       0.051337,
+       0.053088
+      ]
+     },
+     "nll": 1323.644734,
+     "deviance": 782.429802,
+     "df": 32,
+     "gof_p": 0.0
+    },
+    "preferred": "absolute",
+    "delta_nll": 352.41433
+   },
+   "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "barcode_min_ppm": {
+   "meaning_in_sim": "centre of the per-frame 2D-code logistic in perception.p_barcode_frame (width fixed at 0.4 ppm in the code)",
+   "by_symbology_decoder_pipeline": {
+    "c128/zxing/raw": {
+     "ppm50_logistic2": {
+      "v": 1.398044,
+      "ci95": [
+       1.386219,
+       1.410718
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.199044,
+      "ci95": [
+       0.192888,
+       0.20526
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 2.312675,
+      "ci95": [
+       2.277718,
+       2.350679
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": 2.312795,
+      "ci95": [
+       2.27268,
+       2.348443
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.999994,
+      "ci95": [
+       0.999994,
+       0.999994
+      ]
+     },
+     "misread": {
+      "n": 2550,
+      "misread": 7,
+      "misread_rate": 0.002745,
+      "misread_ci95": [
+       0.00133,
+       0.005656
+      ]
+     }
+    },
+    "c128/zxing/up3": {
+     "ppm50_logistic2": {
+      "v": 0.953761,
+      "ci95": [
+       0.949999,
+       0.957448
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.02,
+      "ci95": [
+       0.02,
+       0.02
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 1.045663,
+      "ci95": [
+       1.041902,
+       1.04935
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": 1.045667,
+      "ci95": [
+       1.042848,
+       1.049418
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.999994,
+      "ci95": [
+       0.998958,
+       0.999994
+      ]
+     },
+     "misread": {
+      "n": 2550,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001504
+      ]
+     }
+    },
+    "dm_part/zxing/raw": {
+     "ppm50_logistic2": {
+      "v": 1.728202,
+      "ci95": [
+       1.699435,
+       1.753275
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.125532,
+      "ci95": [
+       0.104868,
+       0.157268
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 2.305035,
+      "ci95": [
+       2.192385,
+       2.47221
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": 2.434689,
+      "ci95": [
+       2.137672,
+       null
+      ],
+      "share_of_resamples_reached": 0.558,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.990247,
+      "ci95": [
+       0.984174,
+       0.995558
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "dm_part/zxing/up3": {
+     "ppm50_logistic2": {
+      "v": 1.166134,
+      "ci95": [
+       1.155321,
+       1.176429
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.144769,
+      "ci95": [
+       0.085172,
+       0.213482
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 1.831363,
+      "ci95": [
+       1.553517,
+       2.141697
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.980407,
+      "ci95": [
+       0.974028,
+       0.986353
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "dm_tube/zxing/raw": {
+     "ppm50_logistic2": {
+      "v": 1.886782,
+      "ci95": [
+       1.852467,
+       1.92192
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.184116,
+      "ci95": [
+       0.16176,
+       0.206563
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 2.732815,
+      "ci95": [
+       2.600057,
+       2.862439
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": null,
+      "ci95": [
+       2.719795,
+       null
+      ],
+      "share_of_resamples_reached": 0.096,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.983881,
+      "ci95": [
+       0.974973,
+       0.992783
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "dm_tube/zxing/up3": {
+     "ppm50_logistic2": {
+      "v": 1.110783,
+      "ci95": [
+       1.046903,
+       1.158631
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.464532,
+      "ci95": [
+       0.350828,
+       0.595194
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 3.245363,
+      "ci95": [
+       2.766412,
+       3.776911
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.960641,
+      "ci95": [
+       0.951619,
+       0.968493
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "qr/opencv/raw": {
+     "ppm50_logistic2": {
+      "v": 1.816671,
+      "ci95": [
+       1.782865,
+       1.849615
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.180681,
+      "ci95": [
+       0.159373,
+       0.203544
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 2.646924,
+      "ci95": [
+       2.522647,
+       2.780027
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": null,
+      "ci95": [
+       2.538414,
+       null
+      ],
+      "share_of_resamples_reached": 0.525,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.989996,
+      "ci95": [
+       0.981824,
+       0.998734
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "qr/opencv/up3": {
+     "ppm50_logistic2": {
+      "v": 1.328318,
+      "ci95": [
+       1.314817,
+       1.34285
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.079752,
+      "ci95": [
+       0.06455,
+       0.09511
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 1.694787,
+      "ci95": [
+       1.618743,
+       1.771972
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": 1.651402,
+      "ci95": [
+       1.59451,
+       null
+      ],
+      "share_of_resamples_reached": 0.965,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.994615,
+      "ci95": [
+       0.989766,
+       0.998343
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "qr/opencv_aruco/raw": {
+     "ppm50_logistic2": {
+      "v": 2.191216,
+      "ci95": [
+       2.149599,
+       2.232795
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.256552,
+      "ci95": [
+       0.2354,
+       0.276201
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 3.370103,
+      "ci95": [
+       3.244802,
+       3.495312
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": null,
+      "ci95": [
+       3.417042,
+       null
+      ],
+      "share_of_resamples_reached": 0.113,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.978337,
+      "ci95": [
+       0.947047,
+       0.995476
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "qr/opencv_aruco/up3": {
+     "ppm50_logistic2": {
+      "v": 1.447297,
+      "ci95": [
+       1.428644,
+       1.467886
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.119683,
+      "ci95": [
+       0.105798,
+       0.132795
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 1.997255,
+      "ci95": [
+       1.921814,
+       2.072804
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": 2.003705,
+      "ci95": [
+       1.920927,
+       null
+      ],
+      "share_of_resamples_reached": 0.9475,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.995401,
+      "ci95": [
+       0.987628,
+       0.999994
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "qr/zxing/raw": {
+     "ppm50_logistic2": {
+      "v": 1.417244,
+      "ci95": [
+       1.397276,
+       1.437752
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.129827,
+      "ci95": [
+       0.113634,
+       0.147117
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 2.013815,
+      "ci95": [
+       1.929677,
+       2.107797
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": null,
+      "ci95": [
+       1.929846,
+       null
+      ],
+      "share_of_resamples_reached": 0.499,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.989878,
+      "ci95": [
+       0.982344,
+       0.996352
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    },
+    "qr/zxing/up3": {
+     "ppm50_logistic2": {
+      "v": 1.119983,
+      "ci95": [
+       1.111784,
+       1.1278
+      ]
+     },
+     "w_logistic2": {
+      "v": 0.023612,
+      "ci95": [
+       0.02,
+       0.027625
+      ]
+     },
+     "ppm99_logistic2": {
+      "v": 1.228482,
+      "ci95": [
+       1.206607,
+       1.249851
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "ppm99_logistic3": {
+      "v": 1.228491,
+      "ci95": [
+       1.206619,
+       1.249828
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "pmax_logistic3": {
+      "v": 0.999994,
+      "ci95": [
+       0.999994,
+       0.999994
+      ]
+     },
+     "misread": {
+      "n": 2850,
+      "misread": 0,
+      "misread_rate": 0.0,
+      "misread_ci95": [
+       0.0,
+       0.001346
+      ]
+     }
+    }
+   },
+   "src": "derived: bench/results/codes_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  }
+ },
+ "current_values": {
+  "barcode_logistic_width_ppm (hard-coded in perception.py)": 0.4,
+  "ocr_logistic_width_px": 2.0,
+  "barcode_min_ppm": 2.75,
+  "misread_base": 0.002,
+  "defocus_px_factor": 0.3,
+  "blur_frac_max": 0.3,
+  "ocr_min_px (requirements.yaml; the centre of the sim's OCR logistic)": 12
+ },
+ "suggested": {
+  "ocr_x50_px": {
+   "v": {
+    "v": 5.096275,
+    "ci95": [
+     4.982549,
+     5.241398
+    ]
+   },
+   "curve": "sans, lot+pn, adapt-format, logistic3",
+   "replaces": "the sim's centre, now requirements ocr_min_px (12); a new model.yaml constant",
+   "digits_only_strings": {
+    "v": 4.971258,
+    "ci95": [
+     4.922856,
+     5.053298
+    ]
+   },
+   "no_upscaling_raw_stock_digits_only": {
+    "v": 8.885581,
+    "ci95": [
+     8.739707,
+     9.03856
+    ]
+   },
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "ocr_logistic_width_px": {
+   "v": {
+    "v": 0.325066,
+    "ci95": [
+     0.057295,
+     0.422264
+    ]
+   },
+   "curve": "sans, lot+pn, adapt-format, logistic3",
+   "digits_only_strings_logistic2": {
+    "v": 0.997064,
+    "ci95": [
+     0.214465,
+     1.556593
+    ]
+   },
+   "no_upscaling_raw_stock_digits_only": {
+    "v": 0.599224,
+    "ci95": [
+     0.51677,
+     0.689276
+    ]
+   },
+   "note": "the h grid is 1 px at 4-14 px, so widths below about 0.5 px are not resolved by the grid",
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "ocr_pmax": {
+   "v": {
+    "v": 0.807516,
+    "ci95": [
+     0.783575,
+     0.83213
+    ]
+   },
+   "curve": "sans, lot (random A-Z0-9), adapt-format, logistic3",
+   "digits_only_strings": {
+    "v": 0.994043,
+    "ci95": [
+     0.989286,
+     0.998183
+    ]
+   },
+   "lot+pn": {
+    "v": 0.896289,
+    "ci95": [
+     0.882667,
+     0.90949
+    ]
+   },
+   "replaces": "nothing: the sim's logistic has no ceiling; a new model.yaml constant",
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "misread_base": {
+   "v": {
+    "v": 0.001538,
+    "ci95": [
+     0.000422,
+     0.005592
+    ]
+   },
+   "curve": "sans, pn (digits-only part numbers), adapt-format, format-valid misread per frame",
+   "n": 1300,
+   "rule": "h >= logistic3 x99 (6.12), rounded up to 0.5",
+   "random_A-Z0-9_strings": {
+    "v": 0.166667,
+    "ci95": [
+     0.128765,
+     0.212997
+    ],
+    "n": 300
+   },
+   "lot+pn": {
+    "v": 0.086667,
+    "ci95": [
+     0.066702,
+     0.11189
+    ],
+    "n": 600
+   },
+   "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)",
+   "repeat_probability_lot_h10plus": {
+    "v": 0.842857,
+    "ci95": [
+     0.740118,
+     0.909924
+    ],
+    "n_first_frame_misreads": 70,
+    "meaning": "P(frame 2 gives the same wrong string | frame 1 misread): misreads are not independent across frames, so k-of-n voting does not square them away",
+    "src": "derived: bench/results/ocr_repeat.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+   }
+  },
+  "blur_frac_max": {
+   "v": 0.382815,
+   "definition": "smear length / cap height at which the exact-read rate falls to half its unblurred value (model.yaml's definition); median of the 6 half points (h 12, 16, 24 px; horizontal, vertical)",
+   "half_points_range": [
+    0.349569,
+    0.39875
+   ],
+   "envelope_of_their_ci95": [
+    0.338333,
+    0.417727
+   ],
+   "ninety_percent_points_range": [
+    0.241071,
+    0.315091
+   ],
+   "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "defocus_equiv_scale_px": {
+   "v": {
+    "v": 0.713328,
+    "ci95": [
+     0.702627,
+     0.723761
+    ]
+   },
+   "replaces": "defocus_px_factor (a constant factor; the factor depends on the blur in px, which depends on distance)",
+   "model": "px_eff = px / sqrt(1 + (sigma_px / v)^2), Gaussian defocus sigma in px",
+   "gof_p": 1.2e-05,
+   "sigma_px_equivalent_to_factor_0.3": 2.268238,
+   "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "motion_equiv_scale_px": {
+   "v": {
+    "v": 2.092848,
+    "ci95": [
+     2.059679,
+     2.127408
+    ]
+   },
+   "model": "px_eff = px / sqrt(1 + (L_px / v)^2), L = smear length in px (v: horizontal smear)",
+   "vertical": {
+    "v": 2.045121,
+    "ci95": [
+     2.005791,
+     2.08182
+    ]
+   },
+   "gof_p": {
+    "horizontal": 0.087225,
+    "vertical": 0.001001
+   },
+   "replaces": "optionally the blur_frac_max step",
+   "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "barcode_min_ppm": {
+   "v": {
+    "v": 1.886782,
+    "ci95": [
+     1.852467,
+     1.92192
+    ]
+   },
+   "curve": "DataMatrix 12x12 (tube ID), zxing-cpp, raw frame, random rotation, logistic2 (the sim's form)",
+   "width_ppm": {
+    "v": 0.184116,
+    "ci95": [
+     0.16176,
+     0.206563
+    ]
+   },
+   "ppm99": {
+    "v": 2.732815,
+    "ci95": [
+     2.600057,
+     2.862439
+    ],
+    "share_of_resamples_reached": 1.0,
+    "extrapolated": false
+   },
+   "others": {
+    "c128/zxing/raw": {
+     "ppm50": {
+      "v": 1.398044,
+      "ci95": [
+       1.386219,
+       1.410718
+      ]
+     },
+     "w": {
+      "v": 0.199044,
+      "ci95": [
+       0.192888,
+       0.20526
+      ]
+     }
+    },
+    "c128/zxing/up3": {
+     "ppm50": {
+      "v": 0.953761,
+      "ci95": [
+       0.949999,
+       0.957448
+      ]
+     },
+     "w": {
+      "v": 0.02,
+      "ci95": [
+       0.02,
+       0.02
+      ]
+     }
+    },
+    "dm_part/zxing/raw": {
+     "ppm50": {
+      "v": 1.728202,
+      "ci95": [
+       1.699435,
+       1.753275
+      ]
+     },
+     "w": {
+      "v": 0.125532,
+      "ci95": [
+       0.104868,
+       0.157268
+      ]
+     }
+    },
+    "dm_part/zxing/up3": {
+     "ppm50": {
+      "v": 1.166134,
+      "ci95": [
+       1.155321,
+       1.176429
+      ]
+     },
+     "w": {
+      "v": 0.144769,
+      "ci95": [
+       0.085172,
+       0.213482
+      ]
+     }
+    },
+    "dm_tube/zxing/raw": {
+     "ppm50": {
+      "v": 1.886782,
+      "ci95": [
+       1.852467,
+       1.92192
+      ]
+     },
+     "w": {
+      "v": 0.184116,
+      "ci95": [
+       0.16176,
+       0.206563
+      ]
+     }
+    },
+    "dm_tube/zxing/up3": {
+     "ppm50": {
+      "v": 1.110783,
+      "ci95": [
+       1.046903,
+       1.158631
+      ]
+     },
+     "w": {
+      "v": 0.464532,
+      "ci95": [
+       0.350828,
+       0.595194
+      ]
+     }
+    },
+    "qr/opencv/raw": {
+     "ppm50": {
+      "v": 1.816671,
+      "ci95": [
+       1.782865,
+       1.849615
+      ]
+     },
+     "w": {
+      "v": 0.180681,
+      "ci95": [
+       0.159373,
+       0.203544
+      ]
+     }
+    },
+    "qr/opencv/up3": {
+     "ppm50": {
+      "v": 1.328318,
+      "ci95": [
+       1.314817,
+       1.34285
+      ]
+     },
+     "w": {
+      "v": 0.079752,
+      "ci95": [
+       0.06455,
+       0.09511
+      ]
+     }
+    },
+    "qr/opencv_aruco/raw": {
+     "ppm50": {
+      "v": 2.191216,
+      "ci95": [
+       2.149599,
+       2.232795
+      ]
+     },
+     "w": {
+      "v": 0.256552,
+      "ci95": [
+       0.2354,
+       0.276201
+      ]
+     }
+    },
+    "qr/opencv_aruco/up3": {
+     "ppm50": {
+      "v": 1.447297,
+      "ci95": [
+       1.428644,
+       1.467886
+      ]
+     },
+     "w": {
+      "v": 0.119683,
+      "ci95": [
+       0.105798,
+       0.132795
+      ]
+     }
+    },
+    "qr/zxing/raw": {
+     "ppm50": {
+      "v": 1.417244,
+      "ci95": [
+       1.397276,
+       1.437752
+      ]
+     },
+     "w": {
+      "v": 0.129827,
+      "ci95": [
+       0.113634,
+       0.147117
+      ]
+     }
+    },
+    "qr/zxing/up3": {
+     "ppm50": {
+      "v": 1.119983,
+      "ci95": [
+       1.111784,
+       1.1278
+      ]
+     },
+     "w": {
+      "v": 0.023612,
+      "ci95": [
+       0.02,
+       0.027625
+      ]
+     }
+    }
+   },
+   "src": "derived: bench/results/codes_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  },
+  "barcode_logistic_width_ppm": {
+   "v": {
+    "v": 0.184116,
+    "ci95": [
+     0.16176,
+     0.206563
+    ]
+   },
+   "curve": "DataMatrix 12x12 (tube ID), zxing-cpp, raw frame, random rotation, logistic2 (the sim's form)",
+   "replaces": "the width 0.4 hard-coded in perception.p_barcode_frame; a new model.yaml constant",
+   "src": "derived: bench/results/codes_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"
+  }
+ }
+}

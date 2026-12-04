@@ -1,0 +1,638 @@
+# Perception-channel quality records: published results mapped onto the simulator's ai.channels parameters.
+# Research note: research/perception-channels.md (cycle 1, seen 2026-12-04). Every PDF below was re-read by the
+# worker on 2026-12-04 from arxiv.org, openaccess.thecvf.com or pmc.ncbi.nlm.nih.gov (OAI API) unless the notes say so.
+#
+# Spec keys that exactly match the simulator's channel keys (assistant/sim/perception.py):
+#   recall      step / zone: chance of one detection per performed step or per breach (0-1)
+#   fp_per_min  step / zone: spurious detections per minute (Poisson); step over the whole run, zone during zone steps
+#   sigma_mm    well: per-axis Gaussian error (mm) of the tip position in plate coordinates, drawn independently
+#               per frame and voted 2 of 3; a published per-event (bias) error is converted to the sigma that gives
+#               the simulator the same wrong-well rate where that matters (see chan-well-marker-tool)
+#   min_px      count / detail: sensor pixels at the midpoint of the success sigmoid (width 3 px), with the
+#               feature size computed at FULL sensor resolution (camera.res_h_px / camera.hfov_deg); for detail
+#               the detection threshold is a lower bound (judging a state needs more pixels than finding the part)
+#   fp          count: chance an unresolved count emits a wrong count (assistant/engine.py alerts on any n !=
+#               expected; the expected +/- 1 in perception.py is only the placeholder value); detail: chance an
+#               unresolved good part emits "not OK"
+#   compliance  voice: chance the person says "next" at a step boundary (multiplied by model.yaml asr_ok)
+#   p           tool: chance a connected tool's reading reaches the engine within the step
+# Other keys carry units in the name. Tagging: a value read straight off a table in the simulator's sense has tag
+# null and a URL src; a value mapped from another metric (F1, R@1, Step-Acc, mean error, accuracy) has tag
+# UNVERIFIED and src "derived: <mapping> from <URL>"; a value nobody publishes is v null, src "not published".
+# Each record's notes name the ai.channels parameter it maps to. Tag-null values were re-read from the cited table
+# on 2026-12-04; each src names the table and column by position. Where a paper's column is called "recall" (PROVIA
+# Table IV, MMAD Table 8, HANNDI Table 1), the key says what it measures in plain words (mistake_share,
+# defect_hit_pct, clean-hole hit rate) and the notes give the paper's column name, because calc/sources.py reads
+# "recall" after a URL as a value recalled from memory (reported to the calc/ owner as a heuristic that misfires on
+# metric names). A spec whose key is a simulator key holds the value meant for that key; other keys are context and
+# should not back an ai.channels value (calc/sources.py does not check key names).
+
+# ---------------------------------------------------------------- step recognition (ai.channels.step)
+- id: chan-step-ondevice-psr
+  category: model
+  name: On-device procedure step recognition, IndustReal B3 (YOLOv8-m assembly-state detector + PSR logic), all recordings
+  vendor: Schoonbeek et al., WACV 2024 (arXiv 2310.17323)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall: {v: 0.883, src: "derived: recall = PSR F1 at the precision = recall point; F1 0.883 (B3, all recordings) from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_min: {v: 0.24, src: "derived: fp_per_min = (1 - F1) x step rate at precision = recall; F1 0.883 from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4); 724 completions in 5.8 h = 2.08 steps/min from https://arxiv.org/pdf/2310.17323v1#page=7 (Sec. 4.4.3) and #page=3 (Table 1)", tag: UNVERIFIED}
+    recall_min: {v: 0.791, src: "derived: recall >= F1 / (2 - F1) with F1 0.883 from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_min_max: {v: 0.55, src: "derived: 2 (1 - F1) / F1 x 2.08 steps/min (recall 1, precision F1/(2 - F1)) from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_step: {v: 0.117, src: "derived: false step events per true step = recall (1 - precision) / precision = 1 - F1 at precision = recall, F1 0.883 from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_min_program_rate: {v: 0.041, src: "derived: fp_per_step 0.117 x 0.346 steps/min (66 steps over 190.5 min at mid-range dur_s in assistant/procedures/*.yaml) from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    camera_fps: {v: 10, src: "https://arxiv.org/pdf/2310.17323v1#page=6 (Sec. 4: streams sampled at 10 fps except depth and IR at 5 fps)", tag: null}
+    fps_pipeline_v100: {v: 178, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Sec. 5.3: ASD + PSR at 178 fps on a V100)", tag: null}
+    psr_delay_s: {v: 22.4, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, all recordings, delay column)", tag: null}
+  notes: >-
+    Maps to ai.channels.step.recall and ai.channels.step.fp_per_min (HiFi class: on-device detector at >= 10 fps,
+    trained per procedure). PSR definitions (p. 4, Eqs. 5-7): a false positive is a step predicted before its actual
+    completion or a step never completed; a true positive is recognised at or after completion; F1 is over these
+    completion events. TIMING: the published recogniser reports a step on average 22.4 s after its completion
+    (psr_delay_s), and by Eq. 5 a report before completion counts as a false positive. The simulator emits step_seen
+    at 30-90% of the step plus the path latency (about 0.1 s on HiFi's fast path), so citing this recall with path
+    fast assumes detections mid-step, 15-25 s earlier than the published recogniser; the simulator has no separate
+    step-channel latency to express this (open question 13 in the research note). The paper publishes F1, POS (order similarity, not a recall) and delay only, never precision
+    and recall separately, so every recall / fp_per_min here is one point on the F1 = 0.883 curve: recall 0.79-1.0
+    and fp_per_min 0-0.55 at the benchmark's step rate are all consistent with it; the stored pair is the
+    precision = recall point. PSR emits each step completion at most once, so its false positives scale with steps,
+    not with time: per true step 0.117; at the program's mean step rate (0.346/min) that is 0.041/min, at
+    IndustReal's 2.08/min it is 0.24/min. The simulator draws fp_per_min over run time, so a design should pick the
+    value at its own procedures' step rate and say which. Mean delay 22.4 s (Table 4) is far slower than the
+    design's path latency. Hardware: V100 only; no Jetson figure is published. YOLO26m FP16 runs at 11.66 ms on our
+    Orin NX (data/procedural-error-detection-ai.yaml#yolo26-orin-nx), so a detector of this class fits HiFi at 10 fps
+    (derived). Agrees with data/procedural-error-detection-ai.yaml#industreal-dataset (side lane B-16 owns that
+    record). CONFLICT: STORM-PSR (arXiv 2510.12385 Table 1, p. 14) re-reports this baseline as F1 0.891, delay 21.0 s.
+    Domain: toy STEMFIE car assembly in a lab, HoloLens 2 RGB; not wet lab, not hangar.
+
+- id: chan-step-ondevice-psr-errorruns
+  category: model
+  name: On-device procedure step recognition, IndustReal B3, recordings that contain execution errors
+  vendor: Schoonbeek et al., WACV 2024 (arXiv 2310.17323)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall: {v: 0.816, src: "derived: recall = PSR F1 at precision = recall; F1 0.816 (B3, recordings with errors) from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_min: {v: 0.38, src: "derived: (1 - F1) x 2.08 steps/min; F1 0.816 from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4); step rate from #page=7 (Sec. 4.4.3) and #page=3 (Table 1)", tag: UNVERIFIED}
+    recall_min: {v: 0.689, src: "derived: F1 / (2 - F1) with F1 0.816 from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_step: {v: 0.184, src: "derived: 1 - F1 at precision = recall, F1 0.816 from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    fp_per_min_program_rate: {v: 0.064, src: "derived: fp_per_step 0.184 x 0.346 steps/min (assistant/procedures/*.yaml) from https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4)", tag: UNVERIFIED}
+    psr_delay_s: {v: 20.4, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, recordings with errors, delay column)", tag: null}
+  notes: >-
+    Maps to ai.channels.step.recall and ai.channels.step.fp_per_min for runs with an injected error (the simulator
+    injects errors in a share of runs, so the error-run figures are the relevant ones for those runs). 35 of 84
+    IndustReal videos (42%) contain a missing or wrong step (p. 7). Citing this recall with path fast (about 0.1 s)
+    assumes detections mid-step; the published recogniser reports them 20.4 s after completion on these recordings
+    (psr_delay_s). Same mapping and caveats as chan-step-ondevice-psr;
+    the 2.08 steps/min rate is the whole-dataset rate, the error recordings' own rate is not published. The paper also
+    reports that the best assembly-state detector has a 65% false-positive rate and AP 0.23 on states that contain an
+    error (p. 8): the recogniser is weakest exactly where an error is.
+
+- id: chan-step-ondevice-stormpsr
+  category: model
+  name: On-device procedure step recognition, STORM-PSR (assembly-state + spatio-temporal streams) on IndustReal
+  vendor: arXiv 2510.12385
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall: {v: 0.901, src: "derived: recall = PSR F1 at precision = recall; F1 0.901 from https://arxiv.org/pdf/2510.12385v1#page=14 (Table 1)", tag: UNVERIFIED}
+    fp_per_min: {v: 0.21, src: "derived: (1 - F1) x 2.08 steps/min; F1 0.901 from https://arxiv.org/pdf/2510.12385v1#page=14 (Table 1); step rate from https://arxiv.org/pdf/2310.17323v1#page=7 (Sec. 4.4.3)", tag: UNVERIFIED}
+    recall_min: {v: 0.82, src: "derived: F1 / (2 - F1) with F1 0.901 from https://arxiv.org/pdf/2510.12385v1#page=14 (Table 1)", tag: UNVERIFIED}
+    fp_per_min_program_rate: {v: 0.034, src: "derived: (1 - 0.901) x 0.346 steps/min (assistant/procedures/*.yaml) from https://arxiv.org/pdf/2510.12385v1#page=14 (Table 1)", tag: UNVERIFIED}
+    psr_delay_s: {v: 15.5, src: "https://arxiv.org/pdf/2510.12385v1#page=14 (Table 1, IndustReal, STORM-PSR)", tag: null}
+    fps_a100: {v: 75.1, src: "https://arxiv.org/pdf/2510.12385v1#page=14 (text below Table 1: 75.1 frames/second on an A100)", tag: null}
+  notes: >-
+    Maps to ai.channels.step.recall and ai.channels.step.fp_per_min (HiFi class, upper end of published on-device
+    step recognition). Citing this recall with path fast assumes detections mid-step; STORM-PSR reports a step 15.5 s
+    after completion on average (psr_delay_s). POS 0.812, F1 0.901, delay 15.5 s on IndustReal; on MECCANO only POS 0.377, F1 0.497, delay
+    88.6 s (Table 1), so the result does not transfer between datasets without retraining. A100 only (75.1 fps; the
+    detector stream alone 284.8 fps, p. 19); no Jetson figure published. Table 1 re-reports the IndustReal B3
+    baseline as F1 0.891 / delay 21.0 s against 0.883 / 22.4 s in the original paper (CONFLICT, see
+    chan-step-ondevice-psr).
+
+- id: chan-step-vlm-zeroshot
+  category: model
+  name: Zero-shot online step localisation with a VLM on 2-s segments (BaGLM, InternVL2.5-8B + Bayesian filter)
+  vendor: arXiv 2510.16989
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall: {v: 0.433, src: "derived: step.recall read as Recall@1 on Ego4D Goal-Step (top-scoring timestamp of each step inside its ground-truth interval) from https://arxiv.org/pdf/2510.16989v1#page=8 (Table 1); R@1 defined on #page=4", tag: UNVERIFIED}
+    fp_per_min: {v: null, src: "not published: BaGLM reports R@1 only, with no false-detection term", tag: null}
+    recall_at1_ht_step: {v: 0.574, src: "derived: R@1 57.4 on HT-Step from https://arxiv.org/pdf/2510.16989v1#page=8 (Table 1)", tag: UNVERIFIED}
+    latency_s_per_2s_segment_h100: {v: 2.1, src: "https://arxiv.org/pdf/2510.16989v1#page=18 (Appendix C timing: about 2.1 s per 2-s segment)", tag: null}
+  notes: >-
+    Maps to ai.channels.step.recall for the LoFi class (cloud or local VLM sampled at <= 1 fps, zero-shot). Training-free
+    and online: InternVL2.5-8B scores non-overlapping 2-s segments (0.5 fps) and a Bayesian filter tracks progress.
+    Ego4D Goal-Step (egocentric) R@1 43.3 against NaSVA 29.1 offline / 24.2 online; HT-Step 57.4, CrossTask average
+    59.8 (Table 1, p. 8); COIN 51.0 against 47.9 for raw InternVL2.5-8B (p. 16). R@1 asks whether the step was found at
+    the right time; it says nothing about spurious detections, so fp_per_min is not published. Latency 2.1 s per 2-s
+    segment on one H100 (0.088 s scoring, 0.814 s progress estimation, 1.201 s CPU decoding, p. 18): an 8B model at
+    this rate does not fit a Pi-class LoFi locally. Domain: household and cooking how-to video.
+
+- id: chan-step-vlm-finetuned-glasses
+  category: model
+  name: Fine-tuned small VLM step tracking on smart glasses (Pro2Assist, Qwen3-VL-4B LoRA, RayNeo X3 Pro)
+  vendor: arXiv 2605.04227 (IMWUT, Sept 2026)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall: {v: 0.822, src: "derived: step.recall read as Step-Acc (share of inference moments whose current step is identified) 82.2% on real-world unseen tasks from https://arxiv.org/pdf/2605.04227#page=21 (Sec. 5.5); metric defined on #page=15", tag: UNVERIFIED}
+    fp_per_min: {v: null, src: "not published: FD (false detection) is a per-moment rate of unneeded assistance, below 8% on the curated set (https://arxiv.org/pdf/2605.04227#page=18), not a rate per minute", tag: null}
+    latency_s_jetson_orin: {v: 4.51, src: "https://arxiv.org/pdf/2605.04227#page=21 (Sec. 5.6: total inference 4.51 s on an NVIDIA Jetson Orin, 0.49 s on an RTX 5090)", tag: null}
+    power_w_glasses: {v: 2.2, src: "https://arxiv.org/pdf/2605.04227#page=21 (Sec. 5.6: glasses power while running Pro2Assist)", tag: null}
+  notes: >-
+    Maps to ai.channels.step.recall for LoFi with a fine-tuned model (upper end of the VLM class). Step-Acc is a
+    per-inference-moment classification of which step the user is on (p. 15), not a per-performed-step detection
+    rate, so the mapping is approximate. Curated dataset Step-Acc 93.6% (p. 18); real-world unseen tasks 82.2%
+    (p. 21); the VideoLLM-online baseline reaches 32.6% Step-Acc (p. 17). Head-motion-aware frame sampling; the glasses
+    stream to a back end. The 4.51 s per inference on an unspecified Jetson Orin is the only published Orin-class
+    latency for a step-tracking VLM found. Domain: kitchen and household tasks.
+
+- id: chan-step-vlm-gemini-glasses
+  category: statistic
+  name: Gemini 2.0 progress monitoring at 1 fps, Meta glasses (narrow FOV) vs GoPro (wide FOV), Vid2Coach
+  vendor: Vid2Coach, UIST 2025 (arXiv 2506.00717)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    frame_acc_narrow_punctual: {v: 0.53, src: "https://arxiv.org/pdf/2506.00717v2#page=10 (Table 2, Vid2Coach Gemini + criteria, punctual, narrow)", tag: null}
+    frame_acc_narrow_iterative: {v: 0.60, src: "https://arxiv.org/pdf/2506.00717v2#page=10 (Table 2, iterative, narrow)", tag: null}
+    frame_acc_narrow_durative: {v: 1.00, src: "https://arxiv.org/pdf/2506.00717v2#page=10 (Table 2, durative, narrow)", tag: null}
+    frame_acc_wide_punctual: {v: 0.73, src: "https://arxiv.org/pdf/2506.00717v2#page=10 (Table 2, punctual, wide)", tag: null}
+    frame_acc_wide_iterative: {v: 0.80, src: "https://arxiv.org/pdf/2506.00717v2#page=10 (Table 2, iterative, wide)", tag: null}
+    video_in_fps: {v: 1, src: "https://arxiv.org/pdf/2506.00717v2#page=8 (Sec. 5.3: batch VLM every 5 s on the 5 most recent frames sampled at 1 fps)", tag: null}
+  notes: >-
+    Context for ai.channels.step.recall (LoFi, cloud VLM at 1 fps on glasses); deliberately has no recall key, because
+    per-frame accuracy over three classes (irrelevant / in progress / complete) on 6 actions and 90 frames is not a
+    per-step detection rate. Instruction-text prompting scores 0.20-0.47 and CLIP 0.13-0.40 on the same frames. The
+    narrow-FOV glasses camera is 0.1-0.2 worse than a wide GoPro on punctual and iterative actions: quick actions
+    ("add 1 cup of flour") are missed because the head moves away from the result. The system asks the user to
+    confirm before advancing, so it does not trust the VLM to advance steps on its own. Domain: blind and low-vision
+    users cooking at home.
+
+- id: stat-video-mistake-alarm-fa-budget
+  category: statistic
+  name: Online mistake alarms from egocentric video at stated false-alarm budgets (PROVIA, complete trials)
+  vendor: arXiv 2609.20638 (Sep 2026)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    mistake_share_at_0p1_fa_per_min_captaincook4d: {v: 0.154, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, PROVIA row, CaptainCook4D, column 0.1)", tag: null}
+    fa_per_min_test_captaincook4d: {v: 0.075, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, PROVIA row, CaptainCook4D, column FA)", tag: null}
+    mistake_share_at_0p1_fa_per_min_industreal: {v: 0.098, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, PROVIA row, IndustReal, column 0.1)", tag: null}
+    mistake_share_at_0p1_fa_per_min_industreal_causal_tcn: {v: 0.255, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, Causal-TCN row, IndustReal, column 0.1)", tag: null}
+    mistake_share_at_0p1_fa_per_min_industreal_time_control: {v: 0.294, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, Position control (time) row, IndustReal, column 0.1)", tag: null}
+    mistake_share_at_0p1_fa_per_min_holoassist: {v: 0.034, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, PROVIA row, HoloAssist, column 0.1)", tag: null}
+    mistake_share_at_1p0_fa_per_min_industreal: {v: 0.667, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, PROVIA row, IndustReal, column 1.0)", tag: null}
+    mistake_share_at_1p0_fa_per_min_captaincook4d: {v: 0.839, src: "https://arxiv.org/pdf/2609.20638#page=8 (Table IV, PROVIA row, CaptainCook4D, column 1.0)", tag: null}
+    step_interval_s_median_industreal: {v: 38.3, src: "https://arxiv.org/pdf/2609.20638#page=6 (Table I, Granularity, IndustReal)", tag: null}
+    step_interval_s_median_captaincook4d: {v: 43.3, src: "https://arxiv.org/pdf/2609.20638#page=6 (Table I, Granularity, CaptainCook4D)", tag: null}
+  notes: >-
+    Maps to ai.channels.step.fp_per_min only where step events become spoken alarms (ai.policy.trust_sequence true) and
+    to the PPV check in research/perception-channels.md; it does NOT map to ai.channels.step.recall (the
+    mistake_share keys are the share of all mistakes alarmed, at thresholds frozen on validation for that many false
+    alarms per minute of correct operation, means over three seeds; Table IV's column header calls this the recall of
+    all mistakes). Key finding: at 0.1 false alarms per minute (6 per hour, the LoFi step fp_per_min) video-based
+    detectors catch 0.10-0.26 of mistakes on CaptainCook4D and IndustReal and 0.01-0.03 on HoloAssist. On IndustReal
+    the best video row (Causal-TCN 0.255) is below the elapsed-time control (0.294); on CaptainCook4D PROVIA (0.154)
+    beats the controls (0.090-0.102) by about 1.5x, still alarming on only 15% of mistakes. At 1.0 per minute (60 per
+    hour) the share rises to 0.67-0.88. Features: frozen DINOv2 ViT-S/14 at 8 Hz (p. 5); kitchen, toy assembly and household tasks.
+
+# ---------------------------------------------------------------- tip-over-well localisation (ai.channels.well)
+- id: chan-well-handpose-quest2
+  category: statistic
+  name: Fingertip position error of Meta Quest 2 hand tracking at 52-80 cm, central targets (Qualisys ground truth)
+  vendor: Abdlkarim et al. 2023, Behavior Research Methods (doi 10.3758/s13428-022-02051-8)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    sigma_mm: {v: 4.9, src: "derived: sigma = mean 3D Euclidean error / 1.596 (isotropic Gaussian), 7.9 mm at central targets from https://pmc.ncbi.nlm.nih.gov/articles/PMC10830632/ (Results, Static positional accuracy)", tag: UNVERIFIED}
+    err_mm_mean_central: {v: 7.9, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10830632/ (Results, Static positional accuracy: M = 0.79 cm, SD 0.39, targets 2-5)", tag: null}
+    err_mm_mean_peripheral: {v: 13, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10830632/ (Results: M = 1.3 cm, SD 0.46)", tag: null}
+    err_mm_mean_all: {v: 11, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10830632/ (Abstract: average fingertip positional error 1.1 cm)", tag: null}
+  notes: >-
+    Maps to ai.channels.well.sigma_mm for markerless hand-pose tip localisation (best published egocentric-headset
+    case). The error is the Euclidean distance between the tracked fingertip and a Qualisys marker after 1 s at rest
+    (text read via the PMC OAI API), with the headset rigidly fixed 35 deg down and targets 52-80 cm away; a worn
+    headset moves, so this is optimistic. Overall 11 mm gives sigma 6.9 mm. It is a bare fingertip: a pipette tip adds
+    a lever arm (tip error = hand error + L sin(angle error)); finger joint-angle error is 9.6 deg (abstract), pipette
+    length and orientation error are not published. In the simulator (9 mm pitch, 2 of 3 frames) sigma 4.9 gives
+    p_ok 0.37 and p_wrong 0.32 per well (derived; independent frames), so per-well checks are not usable at this
+    accuracy. The published error is a per-position offset held over 1 s at rest (largely a bias, not independent
+    frame noise); at sigma above about 4.3 mm (single-frame p_ok below 0.5) the simulator's independent 2-of-3 vote
+    gives more wrong readings than a per-event error would (here 0.32 vs 0.29), so the stored sigma is conservative
+    for false alarms.
+
+- id: chan-well-handpose-hot3d
+  category: dataset
+  name: Egocentric 3D hand tracking error on HOT3D-Quest3 (UmeTrack, two views, trained on UmeTrack + HOT3D)
+  vendor: Meta Reality Labs, HOT3D (arXiv 2411.19167)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    sigma_mm: {v: 6.8, src: "derived: sigma = MKPE / 1.596 (mean 3D keypoint error, isotropic Gaussian), MKPE 10.9 mm two-view from https://arxiv.org/pdf/2411.19167v2#page=6 (Table 2)", tag: UNVERIFIED}
+    mkpe_mm_two_view: {v: 10.9, src: "https://arxiv.org/pdf/2411.19167v2#page=6 (Table 2, UmeTrack + HOT3D-Quest3, 2 views, MKPE on HOT3D)", tag: null}
+    mkpe_mm_single_view: {v: 15.4, src: "https://arxiv.org/pdf/2411.19167v2#page=6 (Table 2, UmeTrack + HOT3D-Quest3, 1 view, MKPE on HOT3D)", tag: null}
+  notes: >-
+    Maps to ai.channels.well.sigma_mm (two views: HiFi stereo; single view 15.4 mm gives sigma 9.7 mm: LoFi mono).
+    Mean keypoint error is over all hand joints, not the fingertip alone. The tracker was given the hand shape and the
+    ground-truth 2D hand boxes (p. 6), so in the field the error is larger. Trained on UmeTrack only, single-view MKPE
+    on HOT3D is 24.2 mm: domain shift doubles the error. Quest 3 headset cameras, objects handled on a table. Part of
+    the error is a per-event bias, not independent frame noise; at this sigma the simulator's independent 2-of-3
+    vote is conservative for false alarms (see chan-well-handpose-quest2).
+
+- id: chan-well-handpose-hololens2
+  category: statistic
+  name: HoloLens 2 fingertip-to-target touch error (human study, n = 20)
+  vendor: Schneider et al. 2021 (arXiv 2109.10607)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    sigma_mm: {v: 9.1, src: "derived: sigma = mean error / 1.596 (3D) with 14.54 mm from https://arxiv.org/pdf/2109.10607#page=6 (Table 1); 11.6 mm if the error is in-plane (/1.253)", tag: UNVERIFIED}
+    err_mm_mean_human: {v: 14.54, src: "https://arxiv.org/pdf/2109.10607#page=6 (Table 1, HoloLens, mean absolute distance, SD 9.22)", tag: null}
+    err_mm_mean_robot: {v: 17.65, src: "https://arxiv.org/pdf/2109.10607#page=10 (Table 4, HoloLens, SD 0.24)", tag: null}
+  notes: >-
+    Maps to ai.channels.well.sigma_mm for markerless headset hand tracking (HoloLens 2 class). The distance from the
+    tracked fingertip to a target includes target-registration error. Magic Leap One 39.84 mm in the same study.
+    CONFLICT: Bertolasi et al. 2025 (Virtual Worlds 4(3):31, abstract read via api.crossref.org, doi
+    10.3390/virtualworlds4030031) report HoloLens 2 fingertip errors of 2-4 mm against Vicon during finger tracing,
+    alignment method not stated in the abstract; Manzone et al. 2026 (arXiv 2606.17427v1, p. 6) report 12.3-12.9 mm
+    after Procrustes alignment while grasping real objects. Gloves: MediaPipe Hands returned no keypoints at all on
+    gloved hands (Kiefer et al. 2024, https://pmc.ncbi.nlm.nih.gov/articles/PMC11435464/), so markerless well
+    localisation with nitrile gloves needs a glove-trained model. The touch error is per touch (per event); at this
+    sigma the simulator's independent 2-of-3 vote is conservative for false alarms (see chan-well-handpose-quest2).
+
+- id: chan-well-marker-tool
+  category: statistic
+  name: Retro-reflective marker tool tracking with HoloLens 2 depth camera (STTAR), navigated tip-to-target error
+  vendor: Martin-Gomez et al. (arXiv 2208.08880)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    sigma_mm: {v: 2.84, src: "derived: simulator-equivalent sigma of a per-event error: per-event sigma 2.4 mm gives p_wrong = 0.5 x (1 - erf(4.5 / (2.4 sqrt 2))^2) = 0.059 per well, and the simulator's independent 2-of-3 vote gives that p_wrong at sigma 2.84; per-event sigma = mean in-plane tip-to-target error / 1.253, mean of 2.32, 3.25 and 3.64 mm (three users) from https://arxiv.org/pdf/2208.08880#page=11 (Sec. 5 k-wire results)", tag: UNVERIFIED}
+    sigma_mm_per_event: {v: 2.4, src: "derived: mean in-plane tip-to-target error / 1.253, mean of 2.32, 3.25 and 3.64 mm (three users) from https://arxiv.org/pdf/2208.08880#page=11 (Sec. 5 k-wire results); includes the human's aiming error", tag: UNVERIFIED}
+    err_mm_tip_to_target_best_user: {v: 2.32, src: "https://arxiv.org/pdf/2208.08880#page=11 (k-wire alignment, M = 2.32 mm, SD 1.40)", tag: null}
+    err_mm_lateral_relative: {v: 0.09, src: "https://arxiv.org/pdf/2208.08880#page=1 (abstract: 0.09 +/- 0.06 mm lateral translation)", tag: null}
+  notes: >-
+    Maps to ai.channels.well.sigma_mm for HiFi with a fiducial on the pipette and the plate (the only published route
+    toward the current 1.0 mm). Tool tracking alone is sub-mm (0.09 mm lateral, 0.42 mm longitudinal relative
+    accuracy; about 0.75 mm over a 500 mm translation, p. 9), but the navigated k-wire tip lands 2.3-3.6 mm from
+    target because tool calibration, registration and the human's hand all add error. That error is one placement
+    error per insertion (a per-event bias), not independent frame noise, and a 2-of-3 vote cannot average out a bias:
+    per-event sigma 2.4 mm gives p_ok 0.88 and p_wrong 0.059 per well, whereas the simulator, which draws the 3 frames
+    independently, would give p_ok 0.96 and p_wrong 0.019 at sigma 2.4. sigma_mm 2.84 is the value that reproduces
+    p_wrong 0.059 in the simulator (derived). The 2.4 mm includes the human's aim, so tracking-only error may be
+    lower; no paper separates it. For p_wrong 0.005 a per-event sigma of about 1.6 mm is needed (2.07 mm if frames
+    were independent). HARDWARE: STTAR tracks retro-reflective markers with the HoloLens 2 AHAT active-IR depth camera
+    (research mode, reflectivity images), processed on a workstation (Quadro K4200) over a USB-C-to-Ethernet link
+    (p. 3). A design needs an active-IR camera (AHAT-class ToF, or IR-pass
+    stereo with co-axial IR LEDs), retro-reflective marker mounts on pipette and plate, a tip-calibration step, and an
+    IR illuminator within the IEC 62471 exempt group (CYCLE.md safety invariant 5); designs/hifi/bom.csv lists no such
+    camera or illuminator (HEAD: stereo tracking cameras + IMU and eye-tracking IR; working tree: OAK-D SR stereo
+    camera for AprilTag tracking). Real-time performance on an Orin NX is not published. An RGB fiducial (AprilTag)
+    route to tip-over-well accuracy: not published. Surgical phantom, not a plate; marker on the tool. Tip-over-well
+    localisation of a manual pipette from a head-worn camera: not published (only patents, no accuracy).
+
+# ---------------------------------------------------------------- aseptic zone (ai.channels.zone)
+- id: chan-zone-fixed-depth
+  category: statistic
+  name: Hand-in-region (bed zone) touch detection with fixed overhead depth cameras (Kinect), 4 scripted scenarios
+  vendor: Chen et al. 2016, Open Forum Infectious Diseases
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall: {v: null, src: "not published: no head-worn or gloved-hand zone-breach detector found; the fixed overhead depth-camera sensitivity below bounds it from above and is not a value for a head-worn design", tag: null}
+    sensitivity: {v: 0.997, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4757761/ (Results, Tracking Healthcare Worker Hands: touch detection sensitivity 99.7%)", tag: null}
+    fp_per_min: {v: 0.32, src: "derived: 5 false touches (4 window reflections in scenario 2, 1 merged touch in scenario 3) / 945 s (60 + 270 + 135 + 480 s) from https://pmc.ncbi.nlm.nih.gov/articles/PMC4757761/ (Results)", tag: UNVERIFIED}
+    ppv: {v: 0.987, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4757761/ (Results: positive predictive value 98.7%)", tag: null}
+  notes: >-
+    Maps to ai.channels.zone.fp_per_min (the only measured false-trigger rate found) and bounds
+    ai.channels.zone.recall from above: do not cite sensitivity (or ppv) as a head-worn design's zone.recall; recall
+    for a head-worn or gloved-hand zone detector is not published. Hardware class: fixed ceiling depth cameras
+    watching a bed zone defined by fiducials, bare hands, about 23 touches per minute, not a head-worn camera and not
+    a biosafety-cabinet sash. Scenario 4 is "480 seconds" in the methods and "the
+    408-second scenario" in the results (CONFLICT): fp_per_min 0.32 or 0.34. Without the 4 reflection artefacts,
+    0.06 per minute. Gloved PPE at room entry: sensitivity 86.21%, specificity 98.28%. Published accuracy of an
+    egocentric aseptic-breach, sash-crossing or open-vessel detector: not published (none found).
+
+- id: chan-zone-gloved-hand-detection
+  category: statistic
+  name: Hand detection on gloved (surgical) hands, EgoHands-trained vs fine-tuned detector
+  vendor: Zhang et al. (arXiv 2012.06948)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    map50_egohands_only: {v: 11.8, src: "https://arxiv.org/pdf/2012.06948#page=6 (Table 1, RetinaNet trained on EgoHands, tested on open-surgery hands)", tag: null}
+    map50_surgery_trained: {v: 70.4, src: "https://arxiv.org/pdf/2012.06948#page=6 (Table 1, trained on surgery hands)", tag: null}
+    map50_finetuned: {v: 75.4, src: "https://arxiv.org/pdf/2012.06948#page=6 (Table 2, pre-trained EgoHands then Oxford, fine-tuned)", tag: null}
+  notes: >-
+    Caps ai.channels.zone.recall (and the hand-pose route to ai.channels.well.sigma_mm) when hands are gloved: a
+    detector trained on bare egocentric hands finds gloved hands at 11.8 mAP@0.5; in-domain training brings it to
+    70-75. Errors skew to false positives on hand-like cloth. Together with MediaPipe returning no keypoints on gloved
+    hands (Kiefer et al. 2024, https://pmc.ncbi.nlm.nih.gov/articles/PMC11435464/) this means a zone or well channel
+    built on an off-the-shelf hand model may see nothing in a biosafety cabinet. Open surgery, not a lab bench.
+
+# ---------------------------------------------------------------- counting (ai.channels.count; min_px also for detail)
+- id: chan-count-detector-640
+  category: model
+  name: Trained object detector run on the full frame downscaled to 640 px (YOLO26 class) on a 4000-px or 4656-px sensor
+  vendor: this program (derived from SODA-D, AI-TOD-v2 and YOLO26 small-object results)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    min_px: {v: 88, src: "derived: 14 px at model input x 4000 / 640 sensor-to-input scale = 88 for a 4000-px sensor, 14 px being where detector AP falls to about half its medium-object AP (12-16 px), from https://arxiv.org/pdf/2207.14096#page=14 (Table 6) and https://arxiv.org/pdf/2206.13996#page=11 (Table 4)", tag: UNVERIFIED}
+    min_px_4656_sensor: {v: 102, src: "derived: 14 px at model input x 4656 / 640 sensor-to-input scale = 102 for a 4656-px sensor, 14 px being where detector AP falls to about half its medium-object AP (12-16 px), from https://arxiv.org/pdf/2207.14096#page=14 (Table 6) and https://arxiv.org/pdf/2206.13996#page=11 (Table 4)", tag: UNVERIFIED}
+    min_px_model_input: {v: 14, src: "derived: midpoint of the 12-16 px band where detector AP is about half its medium-object AP, from https://arxiv.org/pdf/2207.14096#page=14 (Table 6) and https://arxiv.org/pdf/2206.13996#page=11 (Table 4)", tag: UNVERIFIED}
+    fp: {v: null, src: "not published: no false-count rate for a trained fastener or tool counter was found", tag: null}
+    ap_small_yolo26s_640: {v: 27.9, src: "https://arxiv.org/pdf/2606.03748#page=12 (Table 3, YOLO26s from scratch, 640, w/o DFL, APS)", tag: null}
+    ap_small_yolo26s_1280: {v: 35.9, src: "https://arxiv.org/pdf/2606.03748#page=12 (Table 3, YOLO26s from scratch, 1280, w/o DFL, APS)", tag: null}
+  notes: >-
+    Maps to ai.channels.count.min_px for HiFi when the detector sees the whole frame resized to 640 px: min_px 88
+    for the HEAD HiFi placeholder camera (4000 px, 70 deg; scale 0.16), min_px_4656_sensor 102 for the working-tree
+    IMX519 (4656 px, 66 deg). For ai.channels.detail.min_px the same number is a lower bound: judging a state (legs
+    spread, twist direction, gasket present) needs more pixels than detecting the part; the gap is not published. The
+    simulator measures feature size in full-sensor pixels, but a detector sees the resized frame: sensor min_px =
+    input min_px / scale. Evidence:
+    SODA-D Cascade R-CNN AP 14.1 / 27.5 / 37.1 / 46.9 for objects <= 12 / 12-20 / 20-32 / 32-45 px; YOLOX 13.6 / 25.1 /
+    30.9 / 30.4 (Table 6); AI-TOD-v2 best AP 9.7 / 24.2 / 29.8 / 39.3 for 2-8 / 8-16 / 16-32 / 32-64 px and Faster
+    R-CNN 0.0 / 9.2 / 24.6 / 37.0 (Table 4); COCO small means area < 32^2 px. At 1280 input the sensor threshold is
+    44 px (51 on the 4656-px sensor); with full-resolution tiles it is 14 px (chan-count-detector-tiled). Tiling a
+    4000 x 3000 frame needs 7 x 5 = 35 non-overlapping 640-px tiles (48 with 20% overlap; 48 non-overlapping for
+    4656 x 3496), so 35-48 x 6.41 ms = 224-308 ms of inference alone on our Orin NX, plus pre/post-processing
+    (derived from data/procedural-error-detection-ai.yaml#yolo26-orin-nx.latency_ms, which is inference only).
+    Program features at the HEAD HiFi camera (57.1 px/deg; sensor px): fasteners 32.7, turnbuckles 32.7, loose items
+    46.8, tool board 145.5, cotter-pin legs 13.1, gasket 21.8, wear pin 19.6, safety wire 6.5, oil cap 98.2, plunger
+    mixing 74.8, labels 21.8 (derived from assistant/procedures/*.yaml); the working-tree IMX519 (70.5 px/deg) scales
+    them by 1.235. Small-object AP of the released YOLO26 / YOLOE checkpoints: not published.
+    Domain: web, driving and aerial images, not a hangar at 0.4-0.9 m.
+
+- id: chan-count-detector-tiled
+  category: model
+  name: Trained object detector run on full-resolution tiles (or a sensor-resolution crop) of the world-camera frame
+  vendor: this program (derived from SODA-D and AI-TOD-v2 small-object results)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    min_px: {v: 14, src: "derived: scale 1.0, so sensor min_px = model-input min_px 14 (AP about half of medium-object AP at 12-16 px) from https://arxiv.org/pdf/2207.14096#page=14 (Table 6) and https://arxiv.org/pdf/2206.13996#page=11 (Table 4)", tag: UNVERIFIED}
+    fp: {v: null, src: "not published: no false-count rate for a trained fastener or tool counter was found", tag: null}
+  notes: >-
+    Maps to ai.channels.count.min_px (and, as a lower bound, ai.channels.detail.min_px: judging a state needs more
+    pixels than detecting the part) when a TRAINED DETECTOR tiles the frame or runs on a crop at sensor resolution
+    (around the gaze point or the expected part). A VLM pipeline cites chan-count-vlm-crop, not this record. This is
+    the only pipeline that comes near the HEAD design values (count 15 / 12, detail 14 / 10). Cost on Orin NX: 35
+    tiles (7 x 5; 48 with 20% overlap) x 6.41 ms = 224-308 ms of inference per 4000 x 3000 frame with YOLO26s FP16,
+    plus pre/post-processing (derived, see chan-count-detector-640), affordable once per gate. Even then safety wire
+    (0.8 mm at 400 mm, 6.5-8.0 sensor px) stays below threshold unless the camera is within about 150-200 mm. The
+    sigmoid width is 3 px in the simulator; the published AP-vs-size curves rise over 10-20 px, so the real
+    transition is broader (not published as a sigmoid).
+
+- id: chan-count-vlm-1024
+  category: model
+  name: Cloud VLM counting on the full frame downscaled client-side to 1024 px (as the Gemini Live cookbook sample does) from a 4608-px sensor
+  vendor: this program (derived from HoloCount and LVLM-Count)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    min_px: {v: 87, src: "derived: 19.3 px median object size of the HoloCount small-object subset (Gemini-2.5-Pro exact accuracy 39.6 vs 84.1 on the Atom. (atomic counting) subset) x 4608 / 1024, where 1024 px is a client-side downscale as in the Gemini Live cookbook sample (img.thumbnail([1024, 1024]), recorded as data/software-platforms.yaml#google-gemini-3-8-live.sample_frame_max_px; not an API limit; the model's internal frame resolution is not published) from https://arxiv.org/pdf/2607.06420#page=9 (Table 3) and #page=16 (A.3)", tag: UNVERIFIED}
+    fp: {v: 1.0, src: "derived: a VLM returns a count for every query and assistant/engine.py (count branch) alerts on any n != expected; in the simulator a correct answer is the resolved branch, so with no abstention rule every unresolved answer is a wrong count; GPT-4o is exact on only 30.39% of PASCAL VOC images, from https://arxiv.org/pdf/2412.00686#page=23 (Table 9)", tag: UNVERIFIED}
+    fp_with_abstention: {v: null, src: "not published: no paper gives the share of wrong counts a VLM emits under a confidence, agreement or abstention rule", tag: null}
+    offbyone_share_of_wrong_gpt4o_voc: {v: 0.24, src: "derived: (Acc+-1 - Acc) / (1 - Acc) = (47.06 - 30.39) / 69.61, GPT-4o on PASCAL VOC, from https://arxiv.org/pdf/2412.00686#page=23 (Table 9)", tag: UNVERIFIED}
+    wrong_share_small_gemini25pro: {v: 0.604, src: "derived: 1 - 0.396 exact accuracy (Gemini-2.5-Pro, Small column) from https://arxiv.org/pdf/2607.06420#page=9 (Table 3)", tag: UNVERIFIED}
+    wrong_share_small_gemini31pro: {v: 0.267, src: "derived: 1 - 0.733 exact accuracy (Gemini-3.1-Pro-Preview, Small column) from https://arxiv.org/pdf/2607.06420#page=9 (Table 3)", tag: UNVERIFIED}
+    acc_exact_small_gemini31pro_pct: {v: 73.3, src: "https://arxiv.org/pdf/2607.06420#page=9 (Table 3, Gemini-3.1-Pro-Preview, Small column)", tag: null}
+    acc_exact_small_gemini25pro_pct: {v: 39.6, src: "https://arxiv.org/pdf/2607.06420#page=9 (Table 3, Gemini-2.5-Pro, Small column)", tag: null}
+    acc_null_target_gemini31pro_pct: {v: 55.2, src: "https://arxiv.org/pdf/2607.06420#page=10 (Null-Target text and Table 3: Gemini-3.1-Pro-Preview 55.2%)", tag: null}
+    acc_exact_n11_20_gemini25pro_pct: {v: 39.33, src: "https://arxiv.org/pdf/2508.06585#page=22 (CountQA, Gemini 2.5 Pro, count bin 11-20, exact match)", tag: null}
+    acc_exact_n21_50_gemini25pro_pct: {v: 27.60, src: "https://arxiv.org/pdf/2508.06585#page=22 (CountQA, Gemini 2.5 Pro, count bin 21-50, exact match)", tag: null}
+  notes: >-
+    Maps to ai.channels.count.min_px and ai.channels.count.fp for LoFi when the whole 4608-px frame is downscaled
+    client-side to 1024 px (scale 0.222), as the Gemini Live cookbook sample does; a pipeline sets its own frame size,
+    so this is a scenario value, not a limit the API imposes. For ai.channels.detail.min_px the same number is a lower
+    bound (judging a state needs more pixels than counting the part). The 19.3-px midpoint is Gemini-2.5-Pro's (it
+    keeps 0.47 of its Atom.-subset accuracy there; Claude Opus 4.8 keeps 38.6/82.4 = 0.47, Claude Sonnet 4.6
+    27.7/74.2 = 0.37); Gemini-3-Flash keeps 74.3/93.4 = 0.80 and Gemini-3.1-Pro 73.3/95.1 = 0.77 at the same median
+    (https://arxiv.org/pdf/2607.06420#page=9, Table 3), so for Gemini-3-class models the threshold is lower and 87 is
+    an upper bound on this axis; a reviewer's search extract of the ai.google.dev media-resolution page (host refused,
+    UNVERIFIED) says Gemini 3 tokenises video frames at 70-280 tokens, which could raise it. Atom. is atomic semantic
+    counting, not a size-matched control. At 87 sensor px, fasteners (40 px at LoFi), turnbuckles (40), loose items
+    (57), cotter pins (16), gaskets (27), wear pins (24), safety wire (8) and labels (27) are unresolved; the tool
+    board (178), oil cap (120) and plunger mixing (91) resolve. Sending a sensor-resolution crop instead gives 19 px
+    (chan-count-vlm-crop); Claude's 2,576-px tier gives about 35 px (derived). fp: a VLM always answers, and the engine
+    alerts on any count that differs from the expected one (the expected +/- 1 in perception.py is only the value
+    emitted), so in the simulator's split (correct = resolved) every unresolved answer is a wrong count: fp 1.0 if
+    every answer is emitted. A design that abstains (gate region not found, low confidence, k-of-n disagreement) may
+    claim less only with its own measurement (fp_with_abstention is not published). Context, not values for count.fp:
+    the share of wrong answers that are off by exactly one is 0.24 (GPT-4o, PASCAL VOC) and 0.16 on FSC-147 (12.24 /
+    26.22, p. 22); the unconditional wrong-answer share on HoloCount small objects is 0.60 (Gemini-2.5-Pro) and 0.27
+    (Gemini-3.1-Pro). Model gap: the simulator counts right
+    whenever the feature resolves, at any N; published exact-match accuracy falls with N (CountQA Gemini 2.5 Pro:
+    60.3% at 1-5, 39.3% at 11-20, 27.6% at 21-50 objects; am2 expects 24 fasteners). Asking to count absent objects
+    (an expected-0 FOD gate) returns a nonzero count about 2-45% of the time depending on the model (HoloCount Null.T.,
+    Gemini-3.1-Pro worst at 55.2% correct). Web and phone photos, not a hangar.
+
+- id: chan-count-vlm-crop
+  category: model
+  name: Cloud VLM counting or detail check on a sensor-resolution crop of the gate region (scale 1.0)
+  vendor: this program (derived from HoloCount)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    min_px: {v: 19, src: "derived: scale 1.0, so sensor min_px = the 19.3 px median object size of the HoloCount small-object subset, where Gemini-2.5-Pro keeps 39.6 of its 84.1 Atom.-subset exact accuracy (Claude Opus 4.8 38.6 of 82.4; Gemini-3.1-Pro 73.3 of 95.1), from https://arxiv.org/pdf/2607.06420#page=9 (Table 3) and #page=16 (A.3)", tag: UNVERIFIED}
+    fp: {v: 1.0, src: "derived: same as chan-count-vlm-1024.fp: a VLM answers every query and the engine alerts on any n != expected, so with no abstention rule every unresolved answer is a wrong count; GPT-4o is exact on only 30.39% of PASCAL VOC images, from https://arxiv.org/pdf/2412.00686#page=23 (Table 9)", tag: UNVERIFIED}
+  notes: >-
+    Maps to ai.channels.count.min_px and ai.channels.count.fp for LoFi when the VLM gets a crop of the gate region at
+    sensor resolution, and to ai.channels.detail.min_px as a lower bound (judging a state needs more pixels than
+    counting the part). The midpoint is where Gemini-2.5-Pro and Claude Opus 4.8 keep about half (0.47) of their
+    Atom.-subset accuracy; Claude Sonnet 4.6 keeps 0.37 there (so its midpoint is above 19 px) and Gemini-3-class
+    models 0.77-0.80 (below). Pixel sizes are those of the benchmark images as given to the models; any internal
+    downscaling by the model is inside the accuracies. Cost: a 1024-px crop at sensor resolution spans 1024 / 69.8 =
+    14.7 deg on the LoFi camera, about 155 mm at 600 mm and 180 mm at 700 mm, so a wider gate region (the AM-2 bay)
+    needs several crops, each a VLM call (designs/lofi/params.yaml latency.vlm), and full-resolution stills need the
+    IMX708 full-resolution sensor mode. fp 1.0 is the always-answer value; see chan-count-vlm-1024.
+
+# ---------------------------------------------------------------- fine detail (ai.channels.detail)
+- id: chan-detail-mllm-1shot
+  category: model
+  name: One-shot multimodal-LLM industrial anomaly discrimination (MMAD benchmark), false-reject rate on good parts
+  vendor: MMAD, ICLR 2025 (arXiv 2410.09453)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fp: {v: 0.30, src: "derived: median false-reject rate of the five commercial MLLMs in Table 8, each 1 - (2 x accuracy - anomaly-class hit rate) with accuracy the mean of normal- and abnormal-class accuracy: Gemini-1.5-pro 0.08, Claude-3.5-sonnet 0.11, GPT-4o 0.30, GPT-4o-mini 0.37, Gemini-1.5-flash 0.61, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8); accuracy definition #page=7", tag: UNVERIFIED}
+    fp_gemini15pro: {v: 0.08, src: "derived: 1 - (2 x 68.63 - 45.47) / 100, Gemini-1.5-pro, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8); accuracy definition #page=7", tag: UNVERIFIED}
+    fp_gemini15flash: {v: 0.61, src: "derived: 1 - (2 x 58.58 - 78.63) / 100, Gemini-1.5-flash, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8)", tag: UNVERIFIED}
+    fp_gpt4o_mini: {v: 0.37, src: "derived: 1 - (2 x 64.33 - 65.47) / 100, GPT-4o-mini, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8)", tag: UNVERIFIED}
+    fp_gpt4o: {v: 0.30, src: "derived: 1 - (2 x 68.63 - 67.37) / 100, GPT-4o, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8)", tag: UNVERIFIED}
+    fp_claude35_sonnet: {v: 0.11, src: "derived: 1 - (2 x 60.14 - 30.87) / 100, Claude-3.5-sonnet, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8)", tag: UNVERIFIED}
+    fp_human_expert: {v: 0.038, src: "derived: 1 - (2 x 95.24 - 94.25) / 100, human expert, from https://arxiv.org/pdf/2410.09453#page=18 (Table 8)", tag: UNVERIFIED}
+    defect_hit_pct_gemini15pro: {v: 45.47, src: "https://arxiv.org/pdf/2410.09453#page=18 (Table 8, Gemini-1.5-pro, anomaly class as positive)", tag: null}
+    defect_hit_pct_gpt4o: {v: 67.37, src: "https://arxiv.org/pdf/2410.09453#page=18 (Table 8, GPT-4o)", tag: null}
+  notes: >-
+    Maps to ai.channels.detail.fp for LoFi (cloud VLM, one normal reference image). fp is the median of the five
+    commercial models in Table 8 (0.08-0.61); it equals GPT-4o's value, the large model with the highest defect hit
+    rate (0.67) at the shared top accuracy (68.63), which is closest to the simulator's perfect-hit assumption. The
+    per-model keys are context for a design that names its model; MMAD tested no Gemini 3.x, Live or current Claude
+    model (Gemini-1.5-pro and Claude-3.5-sonnet are 2024 models), and flash-tier models sit at the high end
+    (Gemini-1.5-flash 0.61). The trade-off is steep: Gemini-1.5-pro has the lowest false-reject rate (0.08) but flags
+    only 45% of defects; GPT-4o flags 67% at 0.30; even a human expert has 0.038 and an ordinary human 0.13 (derived
+    the same way). Table 8's hit-rate column is headed Recall. The class priors implied by the precision column vary between models,
+    so the derivation is approximate. Model gap: the simulator emits the true OK / not-OK whenever the feature resolves
+    (a perfect hit rate) and applies fp only when unresolved; published rates cover all images. Close-up, well-lit
+    product images (MVTec AD, VisA, MVTec LOCO, GoodsAD), not a cotter pin at 500 mm.
+
+- id: chan-detail-trained-cnn
+  category: model
+  name: Trained in-domain CNN on close-range aerospace fastener-hole crops (HANNDI handheld inspector)
+  vendor: Garrett et al. 2025, Sensors 25:5921
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fp: {v: 0.074, src: "derived: false 'not OK' on good parts = 1 - clean-hole class hit rate 0.926 from https://pmc.ncbi.nlm.nih.gov/articles/PMC12473337/ (Table 1)", tag: UNVERIFIED}
+    precision_all: {v: 0.941, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12473337/ (Table 1, all classes, 337 test crops)", tag: null}
+  notes: >-
+    Maps to ai.channels.detail.fp for HiFi with a fine-tuned on-device classifier. Raspberry Pi 5 + Arducam 64 MP camera with an LED
+    ring; two YOLOv7-Tiny models on 640 x 640 images and 320 x 320 hole crops, a fixed close-range rig: the best case for a trained model, and still
+    7.4% of clean holes are called debris (text read via the PMC OAI API). Missing cotter pins on transmission-line
+    bolts from aerial images: AP 0.714, AR 0.862 (arXiv 2001.06236v1 Table VI, p. 9). Lockwire and missing-screw
+    detectors were found only as search extracts (UNVERIFIED, see the research note).
+
+# ---------------------------------------------------------------- voice confirmation (ai.channels.voice)
+- id: chan-voice-checklist-audit
+  category: statistic
+  name: Per-item verbal confirmation in practice, WHO surgical safety checklist audio audit
+  vendor: J Patient Saf 2019 (doi 10.1097/PTS.0000000000000306)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    compliance: {v: 0.74, src: "derived: voice.compliance read as the audio-audit fidelity score of checklists performed aloud (74%; a point score per question, not a share of whole checklists, since sections B / A / C score 89 / 81 / 39%) from https://pmc.ncbi.nlm.nih.gov/articles/PMC6727909/ (Methods scoring; Outcomes)", tag: UNVERIFIED}
+    completion_pct_section_b_timeout: {v: 89, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6727909/ (Outcomes: sections B, A, C 89%, 81%, 39%)", tag: null}
+    completion_pct_section_a_signin: {v: 81, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6727909/ (Outcomes: sections B, A, C 89%, 81%, 39%)", tag: null}
+    completion_pct_section_c_signout: {v: 39, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6727909/ (Outcomes: sections B, A, C 89%, 81%, 39%)", tag: null}
+    self_reported_pct: {v: 96.8, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6727909/ (Outcomes: self-completed paper audit 96.8%; the abstract says 97.6%)", tag: CONFLICT}
+  notes: >-
+    Maps to ai.channels.voice.compliance (both tracks: it depends on the UI and the culture, not on the hardware).
+    No AR or HMD guidance study publishing how often users say "next" at step boundaries was found (HoloAssist and
+    Sigma publish no per-step command rate): not published. The closest analog is a spoken per-item confirmation that
+    a protocol requires: correctly done 74% of the time by audio against 96.8% self-reported (body text; the abstract
+    says 73.6% vs 97.6%, CONFLICT inside the paper). The 74% is a fidelity score, not a share of items spoken: each
+    question scores 0 (not asked), 1 (asked inaccurately) or 2 (asked as intended), and a timeout-request point and a
+    background-noise score (1-3) are added before dividing by the section maximum (Methods, read via the PMC OAI
+    API). The share of items spoken at all is not published; the per-question points make 0.74 roughly a lower bound
+    on it, but the noise points blur that. Close-out items fall to 39% (sign-out section); the lowest single item
+    52%. Operating-room teams, not a single worker at a bench.
+
+- id: chan-voice-scan-confirmation
+  category: statistic
+  name: Per-item scan confirmation when the workflow requires it, barcode medication administration (UK ward)
+  vendor: Pharmacy 2020, 8(3):148 (doi 10.3390/pharmacy8030148)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    compliance: {v: 0.95, src: "derived: voice.compliance read as the share of scannable doses verified by scanning (95% of 255) from https://pmc.ncbi.nlm.nih.gov/articles/PMC7560167/ (Abstract)", tag: UNVERIFIED}
+  notes: >-
+    Maps to ai.channels.voice.compliance as the upper end: a confirmation built into the workflow on a ward that had
+    just adopted it. In Dutch hospitals using the same kind of system (van der Veen et al., JAMIA 2018,
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC7646849/, abstract via OAI) workarounds occurred in 66% of 5,793
+    administrations, the most common being not scanning at all (36%, read as a share of workarounds); workarounds
+    went with more administration errors (adjusted OR 3.06). Confirmation behaviour decays when it is optional or
+    slows the work.
+
+- id: stat-hololens2-speech-command-agreement
+  category: statistic
+  name: HoloLens 2 speech-command agreement rate (a consensus index, not a recognition rate) in a quiet room (18 testers)
+  vendor: Guo & Prabhakaran 2022 (arXiv 2207.09554)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    agreement_rate_system_cmds: {v: 0.7912, src: "https://arxiv.org/pdf/2207.09554#page=12 (Sec. 4.5, Eq. 9, Fig. 22, system-defined commands)", tag: null}
+    agreement_rate_user_cmds: {v: 0.8097, src: "https://arxiv.org/pdf/2207.09554#page=12 (Sec. 4.5, Fig. 22, user-defined commands)", tag: null}
+    asr_ok_in_spec: {v: null, src: "not published: the paper reports only the agreement rate A_r = sum over subsets (|P_i| / |P_r|)^2 (Eq. 9), a consensus index, not a per-utterance recognition rate", tag: null}
+    asr_ok_binary_reading: {v: 0.88, src: "derived: if each command's outcomes split two ways (recognised / not), A_r = p^2 + (1 - p)^2, so A_r 0.7912 gives p = (1 + sqrt(2 x 0.7912 - 1)) / 2 = 0.88 (upper bound sqrt(A_r) = 0.89; user-defined 0.8097 gives 0.89); a command nobody could issue scores A_r = 1, so the mapping is approximate, from https://arxiv.org/pdf/2207.09554#page=12 (Sec. 4.5, Eq. 9)", tag: UNVERIFIED}
+  notes: >-
+    Does not map to an ai.channels key: it bears on ai.channels.voice through the model constant asr_ok_in_spec in
+    assistant/sim/model.yaml, which multiplies voice.compliance (0.97; ASSUMED at HEAD, sourced in the concurrent
+    working-tree change to Picovoice Rhino's 97.6% command acceptance, a grammar-constrained on-device engine, not the
+    HoloLens 2 built-in recogniser). Eq. 9 is the agreement (consensus) index borrowed from gesture-elicitation
+    studies: it measures how alike the testers' outcomes were, not how often a command worked, and it is not monotone
+    in success (a command every tester fails the same way scores 1.0). Under a two-way split it implies about 0.88-0.89
+    recognition (asr_ok_binary_reading, UNVERIFIED). Each tester spoke each command once, quiet indoor room. HoloLens 1
+    scored 66.87% / 74.47%. No tester could issue "Open the Start menu". With compliance 0.74 and asr_ok about 0.88 the
+    effective voice channel would be about 0.65 (UNVERIFIED) against 0.82 (LoFi HEAD) and 0.87 (HiFi HEAD) with
+    asr_ok 0.97 (derived). A HoloLens 2 per-utterance command recognition rate: not published.
+
+# ---------------------------------------------------------------- connected tools (ai.channels.tool)
+- id: chan-tool-ble
+  category: statistic
+  name: Reading delivery from a BLE connected tool to a host (link layer measured; field delivery not published)
+  vendor: arXiv 2604.07188 (BLE vs ESB, nRF54L15); Hortelano et al. 2017, Sensors 17:372
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    p: {v: null, src: "not published: no vendor (Norbar, Sartorius, Gilson, Snap-on, KTC) or paper gives the share of readings that reach a host within the step", tag: null}
+    packet_loss_pct_connected: {v: 0, src: "https://arxiv.org/pdf/2604.07188v2#page=15 (Sec. V.C, Fig. 7a)", tag: null}
+    packet_loss_pct_advert_1x: {v: 16, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5336115/ (Sec. 6.1, Table 1: about 16% sent once, 3% twice, 0% three times)", tag: null}
+  notes: >-
+    Bears on ai.channels.tool.p (HiFi; LoFi has no connected tools), but no spec in this record backs a tool.p
+    value: p is not published. In connection mode the BLE link layer retransmits a
+    packet until it is acknowledged or the connection ends (p. 9), and measured loss was 0% in an RF-shielded box with
+    an interferer, so readings are lost through dropped connections, pairing and the user not using connected mode,
+    not on the air. Broadcast (advertising) tools without acknowledgement lose about 16% of single packets.
+    tool.p = P(link up and paired) x P(delivered while connected, about 1.0) x P(user uses connected mode and the
+    reading arrives within the step); only the middle term is published (packet_loss_pct_connected 0, link layer
+    only). Vendor behaviour (search extracts, UNVERIFIED; the Sartorius host refused the worker, and the Norbar
+    handbook URL found by search returns HTTP 404 on 2026-12-04 although www.norbar.com is reachable): Norbar NorTronic stores 2,400 time-stamped readings and its BLE
+    versions stream torque and angle over an ASCII protocol given on request; KTC wrenches resend the last reading
+    after reconnecting; Gilson PipettePilot does not track pipetting with Bluetooth off; Sartorius Picus 2 has
+    Bluetooth and USB and reports completed actions (programmed, not measured, volume); a Sartorius Cubis balance can
+    output only when the weight is stable (www.sartorius.com answered Access Denied to the worker on 2026-12-04; the
+    scout read it). Connected-mode link delivery is one factor of three and the field rate is not published, so
+    tool.p stays ASSUMED until measured (research/perception-channels.md, open question 12). Gating the step on the
+    reading (data/enterprise-ar-headsets.yaml#ge-aviation-skylight-torque-pilot) or buffering and resending is a
+    design mitigation, not evidence for a value.

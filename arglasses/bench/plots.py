@@ -27,6 +27,16 @@ CLS_COLOR = {"lot": PALETTE[0], "pn": PALETTE[1], "conf": PALETTE[2], "lot+pn": 
 CFG_COLOR = {"raw-stock": PALETTE[0], "raw-format": PALETTE[1], "up-format": PALETTE[2],
              "adapt-format": PALETTE[3]}       # the figure shows these four; up-stock / adapt-stock are in the JSON
 HEAD = "adapt-format"
+
+
+def _guess(key: str, default: float) -> float:
+    """The simulator's current value of a constant (model.yaml / requirements.yaml), for the reference lines."""
+    from .run_bench import current_guesses
+    g = current_guesses()
+    for k, v in g.items():
+        if k.split(" ")[0] == key and isinstance(v, (int, float)):
+            return float(v)
+    return default
 DEC_COLOR = {"opencv": PALETTE[0], "opencv_aruco": PALETTE[1], "zxing": PALETTE[2]}
 H_COLOR = {12: PALETTE[0], 16: PALETTE[1], 24: PALETTE[2]}
 SERIES_CODE = {("qr", "opencv"): PALETTE[0], ("qr", "zxing"): PALETTE[1], ("dm_tube", "zxing"): PALETTE[2],
@@ -94,9 +104,10 @@ def fig_ocr_main(res, out: Path):
         ax_r.set_ylim(-0.02, 1.02)
         ax_m.set_ylim(-0.01, max(0.05, ax_m.get_ylim()[1]))
         for ax in (ax_r, ax_m):
-            ax.axvline(12, color=MUTED, lw=0.8, ls="--")
-            ax.text(12.2, ax.get_ylim()[1] * 0.97, "ocr_min_px = 12\n(current guess)", color=MUTED, fontsize=7,
-                    va="top")
+            g = _guess("ocr_min_px", 12)
+            ax.axvline(g, color=MUTED, lw=0.8, ls="--")
+            ax.text(g + 0.2, 0.55, f"ocr_min_px = {g:g}\n(sim centre, requirements)", color=MUTED,
+                    fontsize=7, va="top", transform=ax.get_xaxis_transform())
     for ax in axes[1]:
         ax.set_xlabel("cap height in the camera image (px)")
     axes[0][0].legend(loc="lower right")
@@ -138,26 +149,25 @@ def fig_ocr_configs(res, out: Path):
 
 def fig_ocr_digits(res, out: Path):
     pts, fits = res["points"], res["fits"]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True)
-    j = 0
-    for style in ("lcd7", "sans"):
-        for cfg in ("adapt-format", "raw-format", "adapt-stock"):
-            xs, d = _pool_points(pts, lambda p: p["style"] == style and p["config"] == cfg, "h_px")
-            if not xs:
-                continue
-            col = PALETTE[j]
-            j += 1
-            lab = f"{'seven-segment LCD' if style == 'lcd7' else 'DejaVu Sans digits'}, {cfg}"
-            _errbars(axes[0], xs, d["read"], d["n"], col, lab)
-            _errbars(axes[1], xs, d["misread_fmt"], d["n"], col, lab)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), sharex=True)
+    series = [("lcd7", "adapt-format"), ("lcd7", "adaptbin-format"), ("sans", "raw-format"),
+              ("sans", "adapt-format"), ("sans", "adaptbin-format")]
+    for j, (style, cfg) in enumerate(series):
+        xs, d = _pool_points(pts, lambda p: p["style"] == style and p["config"] == cfg, "h_px")
+        if not xs:
+            continue
+        lab = f"{'seven-segment LCD' if style == 'lcd7' else 'DejaVu Sans digits'}, {cfg}"
+        _errbars(axes[0], xs, d["read"], d["n"], PALETTE[j], lab)
+        _errbars(axes[1], xs, d["misread_fmt"], d["n"], PALETTE[j], lab)
     axes[0].set_title("instrument reading (dd.d / ddd.d): exact read rate")
     axes[1].set_title("format-valid misread rate (a plausible wrong value)")
     axes[0].set_ylabel("share of frames read exactly")
     axes[1].set_ylabel("share of frames misread")
     for ax in axes:
         ax.set_xlabel("digit height in the camera image (px)")
-    axes[0].legend(loc="center right", fontsize=7)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
     fig.savefig(out / "ocr_digits.png")
     plt.close(fig)
 
@@ -222,7 +232,7 @@ def fig_codes_main(res, out: Path, orient="rotated"):
                           and f["pipeline"] == pipe), None)
                 if f:
                     _fit_line(ax, f["logistic3"], 0.8, max(p["ppm"] for p in sel), col)
-            ax.axvline(2.0, color=MUTED, lw=0.8, ls="--")
+            ax.axvline(_guess("barcode_min_ppm", 2.0), color=MUTED, lw=0.8, ls="--")
             ax.set_xscale("log", base=2)
             ax.set_xticks([1, 1.5, 2, 3, 4, 6])
             ax.set_xticklabels(["1", "1.5", "2", "3", "4", "6"])
@@ -231,8 +241,9 @@ def fig_codes_main(res, out: Path, orient="rotated"):
                 ax.set_ylabel("share of frames decoded correctly")
             if row == 1:
                 ax.set_xlabel("pixels per module")
-    axes[0][0].legend(loc="lower right")
-    axes[0][0].text(2.05, 0.03, "barcode_min_ppm = 2\n(current guess)", color=MUTED, fontsize=7)
+    axes[0][0].legend(loc="upper left", fontsize=7)
+    g = _guess("barcode_min_ppm", 2.0)
+    axes[0][-1].text(g * 1.03, 0.45, f"barcode_min_ppm\n= {g:g} (model.yaml)", color=MUTED, fontsize=7)
     rot = "random rotation (2D: 0-90 deg, Code 128: +-5 deg)" if orient == "rotated" else "module grid aligned"
     fig.suptitle(f"Code decoding vs module size, {rot}; OpenCV 4.12 and zxing-cpp", fontsize=10)
     fig.tight_layout()
