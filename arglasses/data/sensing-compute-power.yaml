@@ -191,6 +191,34 @@
     (recall), so it keeps 15 px per glyph but sees only about 36 x 21 deg (derived); the binned 1640x1232p41 mode sees
     the full 62 x 49 deg at about 7.6 px per glyph (derived).
 
+- id: rpi-ai-camera-imx500
+  category: camera
+  name: Raspberry Pi AI Camera (Sony IMX500 with on-sensor inference)
+  vendor: Raspberry Pi
+  price_usd: 70
+  price_src: "UNVERIFIED: recall of launch price (https://www.raspberrypi.com/products/ai-camera/); not re-checked"
+  seen: 2026-12-04
+  availability: shipping
+  evidence: web-2026-12-04
+  specs:
+    camera_mp: {v: 12.3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_h_px: {v: 4056, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    res_v_px: {v: 3040, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_hfov_deg: {v: 66, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_vfov_deg: {v: 52.3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    f_number: {v: 1.79, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_af: {v: false, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_min_focus_mm: {v: 200, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    camera_fps: {v: 30, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    mass_g: {v: 6, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+    size_mm: {v: [25, 24, 11.9], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
+  notes: >-
+    Added in the second pass. Vendor docs: 12.3 MP IMX500, 66 +/- 3 x 52.3 +/- 3 deg, F1.79, adjustable (manual) focus
+    with range about 20 cm to infinity, video 2028x1520p30 and 4056x3040p10, 6 g. The sensor runs a small quantised
+    network itself and sends results with the frame (recall), so even a Pi Zero 2 W thin node gets a detector with no
+    HAT. Catch: model size is limited to what fits on the sensor (not recorded this cycle), no autofocus, and 20 cm
+    minimum focus is fine at a 40 cm bench but the focus must be set once by hand.
+
 - id: arducam-imx519-16mp-af
   category: camera
   name: Arducam 16 MP autofocus camera (Sony IMX519)
@@ -609,10 +637,20 @@
   price_src: "UNVERIFIED: launch price (https://www.raspberrypi.com/products/ai-hat/); not re-checked"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    tops_int8: {v: 13, src: "https://www.raspberrypi.com/products/ai-hat/", tag: UNVERIFIED}
-  notes: Detector/segmentation/pose accelerator over PCIe; not for LLM/VLM (no on-board DRAM).
+    tops_int8: {v: 13, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
+    yolo11s_fps_bs1: {v: 91.9, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8L/HAILO8L_object_detection.rst", tag: null}
+    yolo11s_fps_bs8: {v: 190, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8L/HAILO8L_object_detection.rst", tag: null}
+    yolov8s_fps_bs1: {v: 110, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8L/HAILO8L_object_detection.rst", tag: null}
+    yolo11s_map50_95_hw: {v: 45.1, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8L/HAILO8L_object_detection.rst", tag: null}
+  notes: >-
+    VERIFIED 2026-12-04 (second pass): Hailo-8L, 13 TOPS INT8, no on-board RAM (uses the Pi 5 memory), LLM and VLM
+    not supported, about 66 x 56.5 mm (Raspberry Pi docs). Throughput from the Hailo Model Zoo (Hailo-8L, DFC
+    v2.20.0): YOLO11s 640 px 91.9 FPS at batch 1 and 190 at batch 8, hardware mAP 45.1; YOLOv8s 110 FPS. Measured on
+    an x86 host over PCIe Gen 3 x4; a Pi 5 gives the HAT one lane, so expect less (MEASURE). Power not published by
+    Raspberry Pi.
+    Detector/segmentation/pose accelerator over PCIe; not for LLM/VLM (no on-board DRAM).
 
 - id: rpi-ai-hat-plus-26
   category: accelerator
@@ -622,11 +660,20 @@
   price_src: "UNVERIFIED: launch price (https://www.raspberrypi.com/products/ai-hat/); not re-checked"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    tops_int8: {v: 26, src: "https://www.raspberrypi.com/products/ai-hat/", tag: UNVERIFIED}
+    tops_int8: {v: 26, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
     power_w: {v: 2.5, src: "https://hailo.ai/products/ai-accelerators/hailo-8-ai-accelerator/", tag: UNVERIFIED}
+    yolo11s_fps_bs1: {v: 111, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
+    yolo11s_fps_bs8: {v: 303, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
+    yolov8s_fps_bs1: {v: 491, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
+    yolo11s_map50_95_hw: {v: 45.1, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass): Hailo-8, 26 TOPS INT8, no on-board RAM, LLM and VLM not supported, "supports
+    larger networks, higher throughput, and parallel AI models" (Raspberry Pi docs). Hailo Model Zoo (Hailo-8, x86
+    host, PCIe Gen 3 x4): YOLO11s 111 FPS at batch 1, 303 at batch 8; YOLOv8s 491 FPS. At batch 1 the 26 TOPS part
+    is only ~20% faster than the 13 TOPS part on YOLO11s (derived), so the extra $40 buys parallel models more than
+    single-stream speed. power_w 2.5 is the chip figure (recall).
     2.5 W is Hailo's "typical" figure for the Hailo-8 chip (recall), not a measured HAT draw. The AI HAT+ 2 matches it
     for vision and adds 8 GB for small LLMs, but launched at a higher price.
 
@@ -640,11 +687,15 @@
   availability: shipping
   evidence: web-2026-12-04
   specs:
-    tops_int4: {v: 40, src: "https://www.raspberrypi.com/products/ai-hat-plus-2", tag: null}
+    tops_int4: {v: 40, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
     tops_int8: {v: 20, src: "https://heise.de/-11136612", tag: UNVERIFIED}
-    ram_gb: {v: 8, src: "https://www.raspberrypi.com/products/ai-hat-plus-2", tag: null}
+    ram_gb: {v: 8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
     power_w: {v: null, src: "not found this cycle", tag: null}
+    llm_vlm_max_params_b: {v: 6, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass) in the Raspberry Pi docs: Hailo-10H, 40 TOPS INT4, its own 8 GB on-board
+    memory, LLM and VLM supported "up to ~6 billion parameters", same 66 x 56.5 mm footprint, heatsink sold
+    separately. Price CONFLICT unchanged (not in the docs).
     On sale 2026-01-15. Price CONFLICT: $130 / GBP 125 at launch (The Register, other press) vs $200 on Raspberry Pi's
     product page and product brief (RP-009655-MM-6), GBP 192 inc. VAT at The Pi Hut; the higher figure is probably
     current (memory costs), check before buying. Vision performance about equal to the 26 TOPS AI HAT+ (vendor).
