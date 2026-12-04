@@ -5,53 +5,60 @@
   "runs": 300,
   "procedures": 8,
   "hours": 926.7,
-  "recall": 0.886,
-  "caught_before_commit": 0.812,
-  "prevented": 0.164,
-  "protected": 0.827,
-  "fa_per_hour": 0.24,
-  "asks_per_hour": 2.7
+  "recall": 0.862,
+  "caught_before_commit": 0.746,
+  "prevented": 0.152,
+  "protected": 0.773,
+  "fa_per_hour": 0.92,
+  "asks_per_hour": 4.48,
+  "alerts": 3313,
+  "spoken_fa_per_hour": 0.08,
+  "glance_fa_per_hour": 0.84,
+  "ask_precision_at_base_rates": 0.025,
+  "fa_per_hour_clean_steps": 1.12,
+  "spoken_fa_per_hour_clean_steps": 0.11,
+  "glance_fa_per_hour_clean_steps": 1.01
  },
  "by_type": {
   "aseptic": {
-   "recall": 0.516,
-   "before_commit": 0.516
+   "recall": 0.638,
+   "before_commit": 0.638
   },
   "count": {
-   "recall": 0.964,
-   "before_commit": 0.912
+   "recall": 1.0,
+   "before_commit": 1.0
   },
   "detail": {
-   "recall": 0.92,
-   "before_commit": 0.804
+   "recall": 0.875,
+   "before_commit": 0.754
   },
   "omission": {
    "recall": 0.724,
-   "before_commit": 0.502
+   "before_commit": 0.496
   },
   "timing": {
-   "recall": 1.0,
-   "before_commit": 0.796
+   "recall": 0.989,
+   "before_commit": 0.697
   },
   "wrong_object": {
-   "recall": 0.999,
-   "before_commit": 0.997
+   "recall": 0.953,
+   "before_commit": 0.898
   },
   "wrong_value": {
-   "recall": 0.96,
-   "before_commit": 0.922
+   "recall": 0.899,
+   "before_commit": 0.733
   },
   "wrong_well": {
-   "recall": 0.442,
-   "before_commit": 0.327
+   "recall": 0.456,
+   "before_commit": 0.312
   }
  },
  "per_procedure": {
   "AM-1": {
    "title": "Main wheel and brake assembly change",
-   "hours": 201.33,
-   "fa_per_hour": 0.06,
-   "asks_per_hour": 1.72,
+   "hours": 201.48,
+   "fa_per_hour": 0.64,
+   "asks_per_hour": 2.39,
    "modes": [
     {
      "proc": "AM-1",
@@ -59,170 +66,170 @@
      "type": "wrong_value",
      "severity": 3,
      "n": 100,
-     "recall": 0.97,
-     "before_commit": 0.97,
-     "prevented": 0.168,
-     "protected": 0.976,
-     "median_latency_s": 38.52
+     "recall": 0.92,
+     "before_commit": 0.75,
+     "prevented": 0.141,
+     "protected": 0.786,
+     "median_latency_s": 45.0
     },
     {
      "proc": "AM-1",
      "error": "no_cotter",
      "type": "detail",
      "severity": 3,
-     "n": 94,
-     "recall": 0.862,
-     "before_commit": 0.649,
-     "prevented": 0.124,
-     "protected": 0.697,
-     "median_latency_s": 160.89
+     "n": 87,
+     "recall": 0.701,
+     "before_commit": 0.46,
+     "prevented": 0.11,
+     "protected": 0.525,
+     "median_latency_s": 252.79
     },
     {
      "proc": "AM-1",
      "error": "seat_skipped",
      "type": "omission",
      "severity": 3,
-     "n": 55,
-     "recall": 0.764,
-     "before_commit": 0.327,
-     "prevented": 0.082,
-     "protected": 0.387,
-     "median_latency_s": 150.81
+     "n": 68,
+     "recall": 0.779,
+     "before_commit": 0.397,
+     "prevented": 0.075,
+     "protected": 0.454,
+     "median_latency_s": 144.24
     },
     {
      "proc": "AM-1",
      "error": "seat_torque_wrong",
      "type": "wrong_value",
      "severity": 2,
-     "n": 97,
-     "recall": 0.99,
-     "before_commit": 0.866,
-     "prevented": 0.195,
-     "protected": 0.888,
-     "median_latency_s": 41.92
+     "n": 92,
+     "recall": 0.946,
+     "before_commit": 0.641,
+     "prevented": 0.192,
+     "protected": 0.693,
+     "median_latency_s": 48.67
     },
     {
      "proc": "AM-1",
      "error": "tool_left",
      "type": "count",
      "severity": 3,
-     "n": 79,
-     "recall": 0.962,
-     "before_commit": 0.873,
-     "prevented": 0.156,
-     "protected": 0.892,
-     "median_latency_s": 100.31
+     "n": 85,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "prevented": 0.138,
+     "protected": 1.0,
+     "median_latency_s": 107.27
     },
     {
      "proc": "AM-1",
      "error": "wrong_wheel",
      "type": "wrong_object",
      "severity": 3,
-     "n": 103,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.181,
-     "protected": 1.0,
-     "median_latency_s": 188.04
+     "n": 79,
+     "recall": 0.861,
+     "before_commit": 0.861,
+     "prevented": 0.156,
+     "protected": 0.872,
+     "median_latency_s": 201.44
     }
    ]
   },
   "AM-2": {
    "title": "Access panel close-up",
-   "hours": 80.16,
-   "fa_per_hour": 0.12,
-   "asks_per_hour": 2.97,
+   "hours": 80.87,
+   "fa_per_hour": 0.88,
+   "asks_per_hour": 2.78,
    "modes": [
     {
      "proc": "AM-2",
      "error": "fod_left",
      "type": "count",
      "severity": 3,
-     "n": 83,
-     "recall": 0.952,
-     "before_commit": 0.916,
-     "prevented": 0.105,
-     "protected": 0.93,
-     "median_latency_s": 111.42
+     "n": 86,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "prevented": 0.133,
+     "protected": 1.0,
+     "median_latency_s": 99.85
     },
     {
      "proc": "AM-2",
      "error": "missing_fastener",
      "type": "count",
      "severity": 2,
-     "n": 96,
-     "recall": 0.958,
-     "before_commit": 0.917,
-     "prevented": 0.184,
-     "protected": 0.926,
-     "median_latency_s": 376.35
+     "n": 84,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "prevented": 0.136,
+     "protected": 1.0,
+     "median_latency_s": 382.17
     },
     {
      "proc": "AM-2",
      "error": "torque_wrong",
      "type": "wrong_value",
      "severity": 2,
-     "n": 85,
-     "recall": 0.965,
-     "before_commit": 0.953,
-     "prevented": 0.184,
-     "protected": 0.956,
-     "median_latency_s": 74.56
+     "n": 91,
+     "recall": 0.813,
+     "before_commit": 0.758,
+     "prevented": 0.204,
+     "protected": 0.801,
+     "median_latency_s": 91.29
     },
     {
      "proc": "AM-2",
      "error": "wrong_fastener",
      "type": "wrong_object",
      "severity": 3,
-     "n": 103,
-     "recall": 0.99,
-     "before_commit": 0.981,
-     "prevented": 0.172,
-     "protected": 0.983,
-     "median_latency_s": 38.36
+     "n": 81,
+     "recall": 0.975,
+     "before_commit": 0.901,
+     "prevented": 0.13,
+     "protected": 0.909,
+     "median_latency_s": 49.23
     }
    ]
   },
   "AM-3": {
    "title": "Engine oil and filter service",
-   "hours": 194.48,
-   "fa_per_hour": 0.15,
-   "asks_per_hour": 2.34,
+   "hours": 194.28,
+   "fa_per_hour": 0.45,
+   "asks_per_hour": 2.29,
    "modes": [
     {
      "proc": "AM-3",
      "error": "bad_wire",
      "type": "detail",
      "severity": 2,
-     "n": 79,
-     "recall": 0.759,
-     "before_commit": 0.519,
-     "prevented": 0.11,
-     "protected": 0.568,
-     "median_latency_s": 751.0
+     "n": 96,
+     "recall": 0.625,
+     "before_commit": 0.406,
+     "prevented": 0.128,
+     "protected": 0.487,
+     "median_latency_s": 787.13
     },
     {
      "proc": "AM-3",
      "error": "cap_off",
      "type": "detail",
      "severity": 3,
-     "n": 99,
-     "recall": 0.97,
-     "before_commit": 0.929,
-     "prevented": 0.203,
-     "protected": 0.951,
-     "median_latency_s": 33.73
+     "n": 104,
+     "recall": 0.971,
+     "before_commit": 0.962,
+     "prevented": 0.199,
+     "protected": 0.967,
+     "median_latency_s": 31.99
     },
     {
      "proc": "AM-3",
      "error": "cap_skipped",
      "type": "omission",
      "severity": 3,
-     "n": 66,
-     "recall": 0.636,
-     "before_commit": 0.409,
-     "prevented": 0.082,
-     "protected": 0.455,
+     "n": 67,
+     "recall": 0.672,
+     "before_commit": 0.403,
+     "prevented": 0.121,
+     "protected": 0.475,
      "median_latency_s": 1.3
     },
     {
@@ -230,203 +237,203 @@
      "error": "double_gasket",
      "type": "detail",
      "severity": 3,
-     "n": 78,
-     "recall": 0.962,
-     "before_commit": 0.923,
-     "prevented": 0.204,
-     "protected": 0.946,
-     "median_latency_s": 25.96
+     "n": 92,
+     "recall": 0.989,
+     "before_commit": 0.87,
+     "prevented": 0.16,
+     "protected": 0.892,
+     "median_latency_s": 27.17
     },
     {
      "proc": "AM-3",
      "error": "filter_torque",
      "type": "wrong_value",
      "severity": 2,
-     "n": 55,
-     "recall": 0.891,
-     "before_commit": 0.891,
-     "prevented": 0.175,
-     "protected": 0.913,
-     "median_latency_s": 74.84
+     "n": 63,
+     "recall": 0.587,
+     "before_commit": 0.587,
+     "prevented": 0.129,
+     "protected": 0.644,
+     "median_latency_s": 66.34
     },
     {
      "proc": "AM-3",
      "error": "wrong_filter",
      "type": "wrong_object",
      "severity": 2,
-     "n": 93,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.165,
-     "protected": 1.0,
-     "median_latency_s": 73.71
+     "n": 85,
+     "recall": 0.835,
+     "before_commit": 0.835,
+     "prevented": 0.155,
+     "protected": 0.856,
+     "median_latency_s": 78.07
     },
     {
      "proc": "AM-3",
      "error": "wrong_oil",
      "type": "wrong_object",
      "severity": 3,
-     "n": 99,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.173,
-     "protected": 1.0,
-     "median_latency_s": 193.72
+     "n": 91,
+     "recall": 0.868,
+     "before_commit": 0.769,
+     "prevented": 0.201,
+     "protected": 0.799,
+     "median_latency_s": 222.27
     }
    ]
   },
   "AM-4": {
    "title": "Flight control cable tension and rigging",
-   "hours": 174.3,
-   "fa_per_hour": 0.0,
-   "asks_per_hour": 2.08,
+   "hours": 172.88,
+   "fa_per_hour": 0.16,
+   "asks_per_hour": 3.0,
    "modes": [
     {
      "proc": "AM-4",
      "error": "tension_low_up",
      "type": "wrong_value",
      "severity": 3,
-     "n": 83,
-     "recall": 0.964,
-     "before_commit": 0.94,
-     "prevented": 0.202,
-     "protected": 0.947,
-     "median_latency_s": 225.04
+     "n": 84,
+     "recall": 0.893,
+     "before_commit": 0.774,
+     "prevented": 0.146,
+     "protected": 0.795,
+     "median_latency_s": 258.61
     },
     {
      "proc": "AM-4",
      "error": "tension_skipped_dn",
      "type": "omission",
      "severity": 3,
-     "n": 91,
-     "recall": 0.769,
-     "before_commit": 0.363,
-     "prevented": 0.063,
-     "protected": 0.405,
-     "median_latency_s": 438.72
+     "n": 100,
+     "recall": 0.73,
+     "before_commit": 0.46,
+     "prevented": 0.09,
+     "protected": 0.514,
+     "median_latency_s": 329.4
     },
     {
      "proc": "AM-4",
      "error": "travel_skipped",
      "type": "omission",
      "severity": 3,
-     "n": 96,
-     "recall": 0.75,
-     "before_commit": 0.531,
-     "prevented": 0.078,
-     "protected": 0.559,
-     "median_latency_s": 429.06
+     "n": 101,
+     "recall": 0.634,
+     "before_commit": 0.416,
+     "prevented": 0.08,
+     "protected": 0.449,
+     "median_latency_s": 417.86
     },
     {
      "proc": "AM-4",
      "error": "unsafetied",
      "type": "count",
      "severity": 3,
-     "n": 104,
-     "recall": 0.981,
-     "before_commit": 0.942,
-     "prevented": 0.162,
-     "protected": 0.951,
-     "median_latency_s": 392.7
+     "n": 92,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "prevented": 0.183,
+     "protected": 1.0,
+     "median_latency_s": 383.98
     }
    ]
   },
   "WL-1": {
    "title": "qPCR plate setup (master mix + 96-well plate)",
-   "hours": 97.63,
-   "fa_per_hour": 0.34,
-   "asks_per_hour": 6.28,
+   "hours": 98.1,
+   "fa_per_hour": 0.2,
+   "asks_per_hour": 12.37,
    "modes": [
     {
      "proc": "WL-1",
      "error": "omit_probe",
      "type": "omission",
      "severity": 3,
-     "n": 93,
-     "recall": 0.796,
-     "before_commit": 0.796,
-     "prevented": 0.01,
-     "protected": 0.796,
-     "median_latency_s": 29.7
+     "n": 89,
+     "recall": 0.843,
+     "before_commit": 0.753,
+     "prevented": 0.007,
+     "protected": 0.753,
+     "median_latency_s": 31.75
     },
     {
      "proc": "WL-1",
      "error": "omit_seal",
      "type": "omission",
      "severity": 2,
-     "n": 91,
-     "recall": 0.56,
-     "before_commit": 0.484,
+     "n": 93,
+     "recall": 0.516,
+     "before_commit": 0.441,
      "prevented": 0.0,
-     "protected": 0.484,
-     "median_latency_s": 76.37
+     "protected": 0.441,
+     "median_latency_s": 78.78
     },
     {
      "proc": "WL-1",
      "error": "vol_primer_f",
      "type": "wrong_value",
      "severity": 2,
-     "n": 76,
-     "recall": 0.974,
-     "before_commit": 0.908,
-     "prevented": 0.264,
-     "protected": 0.936,
-     "median_latency_s": 10.88
+     "n": 63,
+     "recall": 0.968,
+     "before_commit": 0.619,
+     "prevented": 0.233,
+     "protected": 0.71,
+     "median_latency_s": 14.2
     },
     {
      "proc": "WL-1",
      "error": "vol_water",
      "type": "wrong_value",
      "severity": 2,
-     "n": 99,
-     "recall": 0.98,
-     "before_commit": 0.899,
-     "prevented": 0.267,
-     "protected": 0.929,
-     "median_latency_s": 14.11
+     "n": 94,
+     "recall": 0.926,
+     "before_commit": 0.596,
+     "prevented": 0.236,
+     "protected": 0.688,
+     "median_latency_s": 17.93
     },
     {
      "proc": "WL-1",
      "error": "wrong_mix",
      "type": "wrong_object",
      "severity": 3,
-     "n": 76,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.249,
-     "protected": 1.0,
-     "median_latency_s": 12.0
+     "n": 101,
+     "recall": 0.99,
+     "before_commit": 0.98,
+     "prevented": 0.226,
+     "protected": 0.986,
+     "median_latency_s": 12.99
     },
     {
      "proc": "WL-1",
      "error": "wrong_primer_f",
      "type": "wrong_object",
      "severity": 3,
-     "n": 82,
-     "recall": 1.0,
-     "before_commit": 1.0,
+     "n": 90,
+     "recall": 0.989,
+     "before_commit": 0.967,
      "prevented": 0.227,
-     "protected": 1.0,
-     "median_latency_s": 10.01
+     "protected": 0.973,
+     "median_latency_s": 9.87
     },
     {
      "proc": "WL-1",
      "error": "wrong_primer_r",
      "type": "wrong_object",
      "severity": 3,
-     "n": 100,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.255,
-     "protected": 1.0,
-     "median_latency_s": 10.53
+     "n": 84,
+     "recall": 0.976,
+     "before_commit": 0.964,
+     "prevented": 0.232,
+     "protected": 0.975,
+     "median_latency_s": 9.59
     },
     {
      "proc": "WL-1",
      "error": "wrong_well_mm",
      "type": "wrong_well",
      "severity": 2,
-     "n": 86,
+     "n": 97,
      "recall": 0.0,
      "before_commit": 0.0,
      "prevented": 0.0,
@@ -438,56 +445,56 @@
      "error": "wrong_well_tpl",
      "type": "wrong_well",
      "severity": 3,
-     "n": 99,
-     "recall": 0.737,
-     "before_commit": 0.545,
+     "n": 75,
+     "recall": 0.76,
+     "before_commit": 0.52,
      "prevented": 0.0,
-     "protected": 0.545,
-     "median_latency_s": 369.96
+     "protected": 0.52,
+     "median_latency_s": 371.52
     }
    ]
   },
   "WL-2": {
    "title": "Serial dilution, 1:10 over six tubes",
-   "hours": 28.73,
-   "fa_per_hour": 0.94,
-   "asks_per_hour": 5.64,
+   "hours": 28.89,
+   "fa_per_hour": 1.8,
+   "asks_per_hour": 15.78,
    "modes": [
     {
      "proc": "WL-2",
      "error": "skip_mix1",
      "type": "detail",
      "severity": 2,
-     "n": 93,
-     "recall": 0.978,
-     "before_commit": 0.849,
-     "prevented": 0.248,
-     "protected": 0.882,
-     "median_latency_s": 15.38
+     "n": 91,
+     "recall": 0.956,
+     "before_commit": 0.901,
+     "prevented": 0.204,
+     "protected": 0.924,
+     "median_latency_s": 15.8
     },
     {
      "proc": "WL-2",
      "error": "skip_mix2",
      "type": "detail",
      "severity": 2,
-     "n": 87,
-     "recall": 0.989,
-     "before_commit": 0.885,
-     "prevented": 0.252,
-     "protected": 0.913,
-     "median_latency_s": 15.42
+     "n": 85,
+     "recall": 0.965,
+     "before_commit": 0.882,
+     "prevented": 0.205,
+     "protected": 0.907,
+     "median_latency_s": 15.8
     },
     {
      "proc": "WL-2",
      "error": "vol_t1",
      "type": "wrong_value",
      "severity": 3,
-     "n": 66,
-     "recall": 0.924,
-     "before_commit": 0.909,
-     "prevented": 0.241,
-     "protected": 0.932,
-     "median_latency_s": 9.51
+     "n": 52,
+     "recall": 0.962,
+     "before_commit": 0.712,
+     "prevented": 0.213,
+     "protected": 0.781,
+     "median_latency_s": 10.91
     },
     {
      "proc": "WL-2",
@@ -495,158 +502,158 @@
      "type": "wrong_value",
      "severity": 2,
      "n": 83,
-     "recall": 0.976,
-     "before_commit": 0.831,
-     "prevented": 0.242,
-     "protected": 0.867,
-     "median_latency_s": 10.72
+     "recall": 0.904,
+     "before_commit": 0.627,
+     "prevented": 0.231,
+     "protected": 0.706,
+     "median_latency_s": 10.53
     },
     {
      "proc": "WL-2",
      "error": "wrong_stock",
      "type": "wrong_object",
      "severity": 3,
-     "n": 76,
-     "recall": 1.0,
-     "before_commit": 0.987,
-     "prevented": 0.264,
-     "protected": 0.991,
-     "median_latency_s": 10.09
+     "n": 89,
+     "recall": 0.966,
+     "before_commit": 0.854,
+     "prevented": 0.233,
+     "protected": 0.884,
+     "median_latency_s": 10.45
     },
     {
      "proc": "WL-2",
      "error": "wrong_tube_t2",
      "type": "wrong_object",
      "severity": 2,
-     "n": 80,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.251,
-     "protected": 1.0,
-     "median_latency_s": 9.68
+     "n": 85,
+     "recall": 0.976,
+     "before_commit": 0.894,
+     "prevented": 0.247,
+     "protected": 0.919,
+     "median_latency_s": 9.78
     }
    ]
   },
   "WL-3": {
    "title": "Adherent cell passaging in a biosafety cabinet",
-   "hours": 74.89,
-   "fa_per_hour": 1.22,
-   "asks_per_hour": 1.7,
+   "hours": 74.42,
+   "fa_per_hour": 5.71,
+   "asks_per_hour": 3.84,
    "modes": [
     {
      "proc": "WL-3",
      "error": "breach_aspirate",
      "type": "aseptic",
      "severity": 3,
-     "n": 95,
-     "recall": 0.516,
-     "before_commit": 0.516,
+     "n": 86,
+     "recall": 0.628,
+     "before_commit": 0.628,
      "prevented": 0.0,
-     "protected": 0.516,
-     "median_latency_s": 0.38
+     "protected": 0.628,
+     "median_latency_s": 0.53
     },
     {
      "proc": "WL-3",
      "error": "breach_seed",
      "type": "aseptic",
      "severity": 3,
-     "n": 91,
-     "recall": 0.516,
-     "before_commit": 0.516,
+     "n": 85,
+     "recall": 0.647,
+     "before_commit": 0.647,
      "prevented": 0.0,
-     "protected": 0.516,
-     "median_latency_s": 0.39
+     "protected": 0.647,
+     "median_latency_s": 0.55
     },
     {
      "proc": "WL-3",
      "error": "seeding_math",
      "type": "wrong_value",
      "severity": 2,
-     "n": 100,
-     "recall": 0.98,
-     "before_commit": 0.97,
-     "prevented": 0.255,
-     "protected": 0.979,
-     "median_latency_s": 71.37
+     "n": 77,
+     "recall": 0.948,
+     "before_commit": 0.87,
+     "prevented": 0.253,
+     "protected": 0.901,
+     "median_latency_s": 100.68
     },
     {
      "proc": "WL-3",
      "error": "trypsin_overtime",
      "type": "timing",
      "severity": 2,
-     "n": 98,
-     "recall": 1.0,
-     "before_commit": 0.796,
+     "n": 89,
+     "recall": 0.989,
+     "before_commit": 0.697,
      "prevented": 0.0,
-     "protected": 0.796,
-     "median_latency_s": 241.09
+     "protected": 0.697,
+     "median_latency_s": 241.18
     },
     {
      "proc": "WL-3",
      "error": "unlabelled",
      "type": "detail",
      "severity": 2,
-     "n": 89,
-     "recall": 0.989,
-     "before_commit": 0.955,
+     "n": 72,
+     "recall": 0.972,
+     "before_commit": 0.958,
      "prevented": 0.233,
-     "protected": 0.965,
-     "median_latency_s": 38.39
+     "protected": 0.971,
+     "median_latency_s": 38.9
     },
     {
      "proc": "WL-3",
      "error": "wrong_medium",
      "type": "wrong_object",
      "severity": 3,
-     "n": 86,
+     "n": 88,
      "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.248,
-     "protected": 1.0,
-     "median_latency_s": 14.35
+     "before_commit": 0.886,
+     "prevented": 0.218,
+     "protected": 0.914,
+     "median_latency_s": 16.02
     },
     {
      "proc": "WL-3",
      "error": "wrong_pbs",
      "type": "wrong_object",
      "severity": 2,
-     "n": 81,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.248,
-     "protected": 1.0,
-     "median_latency_s": 19.75
+     "n": 92,
+     "recall": 0.989,
+     "before_commit": 0.87,
+     "prevented": 0.225,
+     "protected": 0.899,
+     "median_latency_s": 21.79
     }
    ]
   },
   "WL-4": {
    "title": "Buffer preparation (1 L phosphate buffer)",
-   "hours": 75.2,
-   "fa_per_hour": 0.27,
-   "asks_per_hour": 2.67,
+   "hours": 75.82,
+   "fa_per_hour": 0.49,
+   "asks_per_hour": 6.92,
    "modes": [
     {
      "proc": "WL-4",
      "error": "no_label",
      "type": "detail",
      "severity": 2,
-     "n": 104,
-     "recall": 0.837,
-     "before_commit": 0.683,
-     "prevented": 0.248,
-     "protected": 0.769,
-     "median_latency_s": 38.86
+     "n": 80,
+     "recall": 0.8,
+     "before_commit": 0.575,
+     "prevented": 0.229,
+     "protected": 0.669,
+     "median_latency_s": 37.16
     },
     {
      "proc": "WL-4",
      "error": "ph_skipped",
      "type": "omission",
      "severity": 2,
-     "n": 70,
-     "recall": 0.743,
-     "before_commit": 0.643,
-     "prevented": 0.051,
-     "protected": 0.651,
+     "n": 57,
+     "recall": 0.877,
+     "before_commit": 0.632,
+     "prevented": 0.032,
+     "protected": 0.647,
      "median_latency_s": 1.3
     },
     {
@@ -654,36 +661,36 @@
      "error": "ph_wrong",
      "type": "wrong_value",
      "severity": 2,
-     "n": 77,
-     "recall": 0.974,
-     "before_commit": 0.948,
-     "prevented": 0.261,
-     "protected": 0.956,
-     "median_latency_s": 85.96
+     "n": 94,
+     "recall": 0.936,
+     "before_commit": 0.883,
+     "prevented": 0.233,
+     "protected": 0.905,
+     "median_latency_s": 93.97
     },
     {
      "proc": "WL-4",
      "error": "wrong_mass",
      "type": "wrong_value",
      "severity": 3,
-     "n": 84,
-     "recall": 0.952,
-     "before_commit": 0.94,
-     "prevented": 0.261,
-     "protected": 0.958,
-     "median_latency_s": 43.03
+     "n": 90,
+     "recall": 0.933,
+     "before_commit": 0.889,
+     "prevented": 0.247,
+     "protected": 0.919,
+     "median_latency_s": 56.27
     },
     {
      "proc": "WL-4",
      "error": "wrong_salt",
      "type": "wrong_object",
      "severity": 3,
-     "n": 96,
-     "recall": 1.0,
-     "before_commit": 1.0,
-     "prevented": 0.281,
-     "protected": 1.0,
-     "median_latency_s": 42.82
+     "n": 84,
+     "recall": 0.988,
+     "before_commit": 0.964,
+     "prevented": 0.225,
+     "protected": 0.968,
+     "median_latency_s": 42.6
     }
    ]
   }
@@ -691,43 +698,323 @@
  "top_false_alarms": [
   {
    "where": "WL-3:aseptic:prep",
-   "per_hour": 0.032
-  },
-  {
-   "where": "WL-3:aseptic:wash",
-   "per_hour": 0.016
+   "per_hour": 0.125
   },
   {
    "where": "WL-3:aseptic:seed",
-   "per_hour": 0.015
+   "per_hour": 0.119
   },
   {
-   "where": "AM-3:wrong_object:refill",
-   "per_hour": 0.013
-  },
-  {
-   "where": "WL-3:wrong_object:trypsin",
-   "per_hour": 0.013
-  },
-  {
-   "where": "WL-4:wrong_object:weigh1",
-   "per_hour": 0.013
+   "where": "WL-3:aseptic:wash",
+   "per_hour": 0.081
   },
   {
    "where": "AM-3:detail:safety_wire",
-   "per_hour": 0.012
+   "per_hour": 0.063
   },
   {
-   "where": "WL-1:wrong_object:mm_mix",
-   "per_hour": 0.012
+   "where": "AM-1:detail:lock",
+   "per_hour": 0.055
   },
   {
-   "where": "WL-1:wrong_object:mm_water",
-   "per_hour": 0.01
+   "where": "WL-3:aseptic:aspirate",
+   "per_hour": 0.05
   },
   {
-   "where": "WL-2:wrong_object:t2",
-   "per_hour": 0.01
+   "where": "WL-3:aseptic:neutralise",
+   "per_hour": 0.047
+  },
+  {
+   "where": "AM-1:count:tools",
+   "per_hour": 0.046
+  },
+  {
+   "where": "AM-2:count:fod",
+   "per_hour": 0.035
+  },
+  {
+   "where": "AM-2:count:install",
+   "per_hour": 0.031
   }
- ]
+ ],
+ "per_channel": {
+  "barcode": {
+   "alerts": 149,
+   "true": 131,
+   "false": 18,
+   "precision_sim": 0.879,
+   "precision_at_base_rates": 0.156,
+   "tp_per_run_real": 0.01497,
+   "fp_per_run": 0.08108,
+   "fp_per_run_injected_runs": 0.06,
+   "fa_per_hour": 0.019,
+   "fa_per_hour_clean_steps": 0.026,
+   "spoken": 149,
+   "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
+  },
+  "count": {
+   "alerts": 478,
+   "true": 347,
+   "false": 131,
+   "precision_sim": 0.726,
+   "precision_at_base_rates": 0.115,
+   "tp_per_run_real": 0.08,
+   "fp_per_run": 0.6136,
+   "fp_per_run_injected_runs": 0.43667,
+   "fa_per_hour": 0.141,
+   "fa_per_hour_clean_steps": 0.193,
+   "spoken": 0,
+   "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
+  },
+  "detail": {
+   "alerts": 684,
+   "true": 465,
+   "false": 219,
+   "precision_sim": 0.68,
+   "precision_at_base_rates": 0.143,
+   "tp_per_run_real": 0.16611,
+   "fp_per_run": 0.99176,
+   "fp_per_run_injected_runs": 0.73,
+   "fa_per_hour": 0.236,
+   "fa_per_hour_clean_steps": 0.312,
+   "spoken": 0,
+   "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
+  },
+  "text": {
+   "alerts": 1473,
+   "true": 1384,
+   "false": 89,
+   "precision_sim": 0.94,
+   "precision_at_base_rates": 0.424,
+   "tp_per_run_real": 0.2867,
+   "fp_per_run": 0.38953,
+   "fp_per_run_injected_runs": 0.29667,
+   "fa_per_hour": 0.096,
+   "fa_per_hour_clean_steps": 0.123,
+   "spoken": 900,
+   "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
+  },
+  "zone": {
+   "alerts": 529,
+   "true": 138,
+   "false": 391,
+   "precision_sim": 0.261,
+   "precision_at_base_rates": 0.032,
+   "tp_per_run_real": 0.04845,
+   "fp_per_run": 1.47627,
+   "fp_per_run_injected_runs": 1.30333,
+   "fa_per_hour": 0.422,
+   "fa_per_hour_clean_steps": 0.464,
+   "spoken": 0,
+   "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
+  }
+ },
+ "asks": {
+  "asks": 4151,
+  "true": 1584,
+  "false": 2567,
+  "precision_sim": 0.382,
+  "precision_at_base_rates": 0.025,
+  "tp_per_run_real": 0.33237,
+  "fp_per_run": 12.81702,
+  "fp_per_run_injected_runs": 8.55667,
+  "false_per_hour_clean_steps": 4.032,
+  "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
+ },
+ "modality": {
+  "speak_min_severity": 3,
+  "src": "assistant/modality.py (FAA AC 25.1322-1 paras 5a, 6, 6e, 7e, 12a, 13b; App. 2 paras 2-3)",
+  "per_hour": {
+   "ALERT:glance": 2.443,
+   "ALERT:speech": 1.132,
+   "ASK:glance": 4.479,
+   "CUE:glance": 11.855,
+   "CUE:tone": 0.318
+  },
+  "false_alarms_per_hour": {
+   "speech": 0.078,
+   "glance": 0.837
+  },
+  "false_alarms_per_hour_clean_steps": {
+   "speech": 0.107,
+   "glance": 1.011
+  },
+  "clean_hours_per_run": 3.179
+ },
+ "sensitivity": {
+  "method": "exact expectation over the alerts matched to each injection; severity-weighted like the headline",
+  "p_notice": 0.8,
+  "ppv_ask_real": 0.025,
+  "current_rule": {
+   "ask_compliance": 0.8,
+   "glance_alert_compliance": 1.0,
+   "recall": 0.859,
+   "caught_before_commit": 0.743,
+   "protected": 0.771,
+   "by_type": {
+    "aseptic": {
+     "recall": 0.637,
+     "before_commit": 0.637
+    },
+    "count": {
+     "recall": 1.0,
+     "before_commit": 1.0
+    },
+    "detail": {
+     "recall": 0.869,
+     "before_commit": 0.748
+    },
+    "omission": {
+     "recall": 0.714,
+     "before_commit": 0.48
+    },
+    "timing": {
+     "recall": 0.989,
+     "before_commit": 0.697
+    },
+    "wrong_object": {
+     "recall": 0.948,
+     "before_commit": 0.898
+    },
+    "wrong_value": {
+     "recall": 0.896,
+     "before_commit": 0.736
+    },
+    "wrong_well": {
+     "recall": 0.474,
+     "before_commit": 0.326
+    }
+   }
+  },
+  "ask_probability_matching": {
+   "ask_compliance": 0.02,
+   "glance_alert_compliance": 1.0,
+   "recall": 0.618,
+   "caught_before_commit": 0.606,
+   "protected": 0.648,
+   "by_type": {
+    "aseptic": {
+     "recall": 0.637,
+     "before_commit": 0.637
+    },
+    "count": {
+     "recall": 1.0,
+     "before_commit": 1.0
+    },
+    "detail": {
+     "recall": 0.662,
+     "before_commit": 0.635
+    },
+    "omission": {
+     "recall": 0.018,
+     "before_commit": 0.012
+    },
+    "timing": {
+     "recall": 0.989,
+     "before_commit": 0.697
+    },
+    "wrong_object": {
+     "recall": 0.856,
+     "before_commit": 0.854
+    },
+    "wrong_value": {
+     "recall": 0.642,
+     "before_commit": 0.637
+    },
+    "wrong_well": {
+     "recall": 0.012,
+     "before_commit": 0.008
+    }
+   }
+  },
+  "probability_matching_all": {
+   "ask_compliance": 0.02,
+   "alert_compliance_by_channel": {
+    "barcode": 0.156,
+    "count": 0.115,
+    "detail": 0.143,
+    "text": 0.424,
+    "zone": 0.032
+   },
+   "recall": 0.199,
+   "caught_before_commit": 0.191,
+   "protected": 0.307,
+   "by_type": {
+    "aseptic": {
+     "recall": 0.026,
+     "before_commit": 0.026
+    },
+    "count": {
+     "recall": 0.118,
+     "before_commit": 0.118
+    },
+    "detail": {
+     "recall": 0.1,
+     "before_commit": 0.094
+    },
+    "omission": {
+     "recall": 0.018,
+     "before_commit": 0.012
+    },
+    "timing": {
+     "recall": 0.989,
+     "before_commit": 0.697
+    },
+    "wrong_object": {
+     "recall": 0.333,
+     "before_commit": 0.331
+    },
+    "wrong_value": {
+     "recall": 0.277,
+     "before_commit": 0.272
+    },
+    "wrong_well": {
+     "recall": 0.012,
+     "before_commit": 0.008
+    }
+   }
+  },
+  "glance_alerts_heeded_like_asks": {
+   "ask_compliance": 0.8,
+   "glance_alert_compliance": 0.8,
+   "recall": 0.801,
+   "caught_before_commit": 0.685,
+   "protected": 0.722,
+   "by_type": {
+    "aseptic": {
+     "recall": 0.534,
+     "before_commit": 0.534
+    },
+    "count": {
+     "recall": 0.825,
+     "before_commit": 0.825
+    },
+    "detail": {
+     "recall": 0.749,
+     "before_commit": 0.633
+    },
+    "omission": {
+     "recall": 0.714,
+     "before_commit": 0.48
+    },
+    "timing": {
+     "recall": 0.989,
+     "before_commit": 0.697
+    },
+    "wrong_object": {
+     "recall": 0.919,
+     "before_commit": 0.866
+    },
+    "wrong_value": {
+     "recall": 0.848,
+     "before_commit": 0.685
+    },
+    "wrong_well": {
+     "recall": 0.474,
+     "before_commit": 0.326
+    }
+   }
+  },
+  "src": "current_rule: the headline's compliance rule (every ALERT and CUE heeded, an ASK heeded with p_notice), computed as an exact expectation; it is the optimistic end. ask_probability_matching: ASK compliance = p_notice x ASK precision at base rates, ALERTs still heeded at 1.0. It is NOT a lower bound: the same rule applied to ALERTs lowers recall further. probability_matching_all: every ALERT heeded with its own channel's precision_at_base_rates and every ASK with p_notice x ASK precision; it is the pessimistic end. Timing CUEs are heeded at 1.0 in every variant. Probability matching: Bliss, Gilson & Deaton 1995, Ergonomics 38(11):2300-2312, https://doi.org/10.1080/00140139508925269 (abstract via search extract of the UCF STARS record; Crossref confirms the citation): about 90% of 138 students matched their response rate to the share of true alarms. They tested only 25, 50 and 75% true alarms, so applying it at an ASK precision of a few percent, or at channel precisions of 0.1-0.5, is an untested extrapolation. Competing evidence: Wickens et al. 2009, https://doi.org/10.1177/0018720809344720 (495 ATC conflict alerts, 45% false, 0.28-0.58 across centres, no cry-wolf effect found); Meyer 2001, https://doi.org/10.1518/001872001775870395 (participants partly adjusted their responses to the validity of the warnings but continued to respond to non-valid warnings, i.e. partial matching). Neither end is a measured bound for hands-busy work. glance_alerts_heeded_like_asks illustrates what the glance tier could cost under an ASSUMED glance heed rate equal to p_notice (model.yaml: chance the person finds the problem when asked to check); it is not a rule, and a sourced noticing rate for head-locked glance cues would replace it."
+ }
 }

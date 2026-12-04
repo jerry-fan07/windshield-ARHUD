@@ -1,1 +1,2 @@
 {"cycle": 0, "date": "2026-12-04", "base": "8f11893", "tiers": {"lofi": {"score": 24.0, "claimed": 96.2, "evidence": 0.0, "hard_fail": [], "bom": 939}, "hifi": {"score": 24.8, "claimed": 99.3, "evidence": 0.0, "hard_fail": [], "bom": 9560}}}
+{"cycle": 1, "date": "2026-12-04", "base": "699cfb7", "tiers": {"lofi": {"score": 65.1, "claimed": 93.3, "evidence": 50.0, "hard_fail": [], "bom": 989}, "hifi": {"score": 58.3, "claimed": 92.2, "evidence": 46.2, "hard_fail": [], "bom": 9917}}}

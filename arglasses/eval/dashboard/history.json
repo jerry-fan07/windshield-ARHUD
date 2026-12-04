@@ -19,6 +19,26 @@
    "claimed": 96.2,
    "evidence": 0.0,
    "bom": 939
+  },
+  {
+   "key": "1:hifi",
+   "cycle": 1,
+   "track": "hifi",
+   "date": "2026-12-04",
+   "score": 58.3,
+   "claimed": 92.2,
+   "evidence": 46.2,
+   "bom": 9917
+  },
+  {
+   "key": "1:lofi",
+   "cycle": 1,
+   "track": "lofi",
+   "date": "2026-12-04",
+   "score": 65.1,
+   "claimed": 93.3,
+   "evidence": 50.0,
+   "bom": 989
   }
  ],
  "meta": [
