@@ -1,0 +1,596 @@
+# HiFi rev 2 options (cycle 2, item hifi-rev2-research; B-44, B-53). Research note: research/hifi-rev2-trades.md.
+# Every record id starts with rev2-. Values read 2026-12-04 unless the src says otherwise. Derived values name their
+# inputs; a derivation that rests on an ASSUMED input is tagged ASSUMED.
+
+# ------------------------------------------------------------------------------ Part A: display chain (R-DSP-7, a6)
+- id: rev2-displaymodule-dm-adttr-028
+  category: other
+  name: DisplayModule DM-ADTTR-028 HDMI to dual-LVDS display adapter ('for Double Screen' variant)
+  vendor: DisplayModule
+  price_usd: 149
+  price_src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (store catalogue https://www.displaymodule.com/products.json?limit=250, handle display-adapter-for-hdmi-to-lvds-1, variant 'for Double Screen' SKU DM-ADTTR-028 $149.00 available true; variant 'for Single Screen' DM-ADTTR-028-1 $99.00; read 2026-12-04 about 22:43 UTC, product updated_at 2026-12-05T06:43:50+08:00)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    input: {v: Micro-HDMI, src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (sec. 1.2 table: Function HDMI to LVDS, Input interface Micro-HDMI, Out interface 2-LVDS); sec. 1.3 of the same PDF says 'the input interface is a standard type-c connector'; the store page says Micro-HDMI input", tag: CONFLICT}
+    output: {v: "2 x LVDS (dual LVDS)", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (sec. 1.2 table: Out interface 2-LVDS; sec. 1.3: 'the output interfaces are 2 connectors of LVDS')", tag: null}
+    resolution: {v: "1920 x 1080", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (sec. 1.2 table: Resolution 1920*1080; Driver IC '/')", tag: null}
+    compatible_panel: {v: "DM-OLEDC070-661 (0.71 in, 1920 x 1080, 3000 cd/m2); the DMGTX0068WUNA (1920 x 1200 ECX343-class panel) is not listed", src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (body text: 'The listed compatible display model is DM-OLEDC070-661'); DM-ADTTR-028.pdf sec. 2 'Adaptive Screens'", tag: null}
+    power_w: {v: 2, src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (body text: '2W typical power consumption')", tag: null}
+    supply_current_ma: {v: 800, src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (electrical table: Current 800 mA; text: 5 V supply capacity should be more than 800 mA)", tag: null}
+    supply_v: {v: [3.6, 5], src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (body text: '3.6-5V power supply range')", tag: null}
+    board_dims_mm: {v: "95 x 19", src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (body text: '95 x 19 mm compact board size')", tag: null}
+    per_eye_mode: {v: "not published: neither the page nor the PDF says whether the two LVDS outputs carry the left and right halves of one input frame, mirror one image, or drive one dual-link panel", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (all 5 pages read 2026-12-04)", tag: null}
+    frame_buffering: {v: "not published (no latency, line-buffer or frame-buffer statement)", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (all 5 pages read 2026-12-04)", tag: null}
+    mass_g: {v: "not published (store JSON grams field 0)", src: "https://www.displaymodule.com/products.json?limit=250 (variant grams 0 for both variants)", tag: null}
+  notes: >-
+    The only DisplayModule store item that goes straight from HDMI (the J401's only video output) to LVDS (the
+    DMGTX0068WUNA input), so it would remove the DM-ADTTR-019 HDMI-to-USB-C stage and the quote-only USB-C binocular
+    board. Not confirmed for the DMGTX0068WUNA: the listed panel is 1920 x 1080, the DMGTX panel is 1920 x 1200 and its
+    FPC pin table has 2 LVDS clock and 10 data pairs (data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface). A
+    scout extract says the listed ECX335-class panel uses 2 clock + 8 data pairs (UNVERIFIED, not read here). Ask in the
+    B-53 quote. Price saving against rev 1 (driver proxy $701 + DM-ADTTR-019 $99): $651.
+
+- id: rev2-displaymodule-dm-adttr-016
+  category: other
+  name: DisplayModule DM-ADTTR-016 HDMI to dual MIPI DSI adapter (Toshiba TC358870; 'Double Screen' variant)
+  vendor: DisplayModule
+  price_usd: 109
+  price_src: "https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-mipi-dsi-single-screen-or-dual-screen (store catalogue products.json?limit=250: double-screen variant DM-ADTTR-016 $109.00, single DM-ADTTR-016-1 $99.00, available; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    input: {v: HDMI, src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (function table: HDMI to MIPI DSI)", tag: null}
+    output: {v: "2 x MIPI DSI", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (function table)", tag: null}
+    bridge_ic: {v: "Toshiba TC358870", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (function table: Driver IC Toshiba 358870)", tag: null}
+    per_eye_mode: {v: "switchable: divided display (left/right halves of the input frame to the two panels) or the same content on both", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (button description: 'B : Double screen switching between divided display and display same content')", tag: null}
+    max_resolution: {v: "4086*2160 (as printed)", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (function table)", tag: null}
+    supply_current_ma: {v: 500, src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (electrical table: 500 mA)", tag: null}
+    mass_g: {v: 24, src: "https://www.displaymodule.com/products.json?limit=250 (variant grams 24; Shopify grams may be a shipping weight)", tag: UNVERIFIED}
+    frame_buffering: {v: "not published", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-016.pdf (all 6 pages read 2026-12-04)", tag: null}
+    interface_match_dmgtx0068wuna: {v: "no: MIPI DSI out, the DMGTX0068WUNA takes LVDS", src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses (spec table: Input Interface LVDS)", tag: null}
+  notes: >-
+    The only DisplayModule HDMI-input board that documents a per-eye (divided) mode, but its output is MIPI DSI. It
+    would need a MIPI-to-LVDS bridge per eye that is not sold by DisplayModule and was not found. Rejected for 2x
+    DMGTX0068WUNA unless DisplayModule offers an LVDS build.
+
+- id: rev2-displaymodule-dm-adttr-041
+  category: other
+  name: DisplayModule DM-ADTTR-041 USB-C (DP Alt) to MIPI adapter for micro-OLED, 2D/3D switching
+  vendor: DisplayModule
+  price_usd: 299
+  price_src: "https://www.displaymodule.com/products/type-c-to-mipi-adapter-for-micro-oled (store catalogue products.json?limit=250: variants DM-ADTTR-037/039/041/046 $299.00 each; sister handle type-c-to-mipi-adapter-for-micro-oled-one DM-ADTTR-038/040/042/045 $299.00; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    per_eye_mode: {v: "3D mode: the input frame is divided into left and right parts, one per panel", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table: 2D/3D switching; '3D mode: Input content is divided into left and right parts')", tag: null}
+    max_input_2d: {v: "1600 x 1200 at 60 Hz", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table)", tag: null}
+    max_input_3d: {v: "3200 x 1200 at 60 Hz", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table)", tag: null}
+    output: {v: MIPI, src: "https://www.displaymodule.com/products/type-c-to-mipi-adapter-for-micro-oled (title and body: Type-C to MIPI)", tag: null}
+    interface_match_dmgtx0068wuna: {v: "no: MIPI out and USB-C DP Alt in (the J401 has HDMI only, so DM-ADTTR-019 would also be needed)", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: Display 1* HDMI 2.1)", tag: null}
+    frame_buffering: {v: "not published", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (all 6 pages read 2026-12-04)", tag: null}
+  notes: >-
+    Shows that DisplayModule ships a documented left/right split on its micro-OLED adapters, but only with MIPI output.
+    The LT7911B adapter page says 'LVDS, eDP, and HDMI interface requirements can be discussed as custom display
+    solution requests', which is the route the B-53 quote takes.
+
+- id: rev2-dmgtx0068wuna-interface
+  category: microdisplay
+  name: DMGTX0068WUNA panel interface and timing facts (datasheet re-read for rev 2)
+  vendor: DisplayModule
+  price_usd: 899
+  price_src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses (store catalogue products.json?limit=250: one variant $899.00, available; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    lvds_clock_pairs: {v: 2, src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (PDF p.6 pin table: pins 20-21 LVCLK0, pins 45-46 LVCLK1)", tag: null}
+    lvds_data_pairs: {v: 10, src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (PDF p.6 pin table: LV0A/LV0B at pins 22-23 through LV9A/LV9B at pins 43-44)", tag: null}
+    max_resolution_text: {v: "1952 x 1232", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (PDF p.3: 'The resolution is as high as 1952*1232'); the spec table gives 1920 x 1200 active", tag: null}
+    drive_hz_columns: {v: [60, 120], src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (PDF p.9 sec. 3.6 power table: columns '60Hz Drive WUOGA' and '120Hz Drive WUAGGA', IVCATH 60 / 86 mA typ at 3500 / 5000 cd/m2 in both); the product spec table gives Frame Rate 60 Hz", tag: CONFLICT}
+    mass_g: {v: 19.5, src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (PDF p.3 text: 'net weight of a single module is about 19.5g'); the PDF p.4 table and the product page say about 25 g", tag: CONFLICT}
+    vsync_reflected_clocks: {v: 10, src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (PDF p.8 timing table: V sync reflected time Ref_V 10 *clock; this is the register-write latency, not a pixel latency)", tag: null}
+    pixel_latency_ms: {v: "not published", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (all 11 pages read 2026-12-04)", tag: null}
+    driver_board: {v: "not described on the store page; the product FAQ offers a USB-C binocular evaluation board by quote", src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses (body and FAQ read 2026-12-04)", tag: null}
+  notes: >-
+    Companion to data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna (same product). The 120 Hz column is a
+    power figure for a panel variant (WUAGGA) and is no proof that the module or any driver runs at 120 Hz.
+
+- id: rev2-monado-late-warp
+  category: software
+  name: Monado OpenXR compositor, late time-warp and NVIDIA direct-mode display timing
+  vendor: freedesktop.org / Collabora (open source)
+  price_usd: 0
+  price_src: "https://gitlab.freedesktop.org/monado/monado (open-source, Boost Software License)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    timewarp_type: {v: "rotation-only (3DoF) time-warp to the scan-out begin and end poses", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/util/comp_render_gfx.c (line 418 comment 'rotation only so we get 3dof timewarp'; lines 542-552 render_calc_time_warp_matrix with world_pose_scanout_begin / end; read 2026-12-04)", tag: null}
+    nvidia_display_timing: {v: "untested on NVIDIA; may be broken (COMP_TARGET_FORCE_FAKE_DISPLAY_TIMING)", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_window_direct_nvidia.c (line 101: 'The display timing code hasn't been tested on nVidia and may be broken.'; read 2026-12-04)", tag: null}
+    warp_ms: {v: 3, src: "ASSUMED: FM-5 measures it; the time from the last IMU sample to the start of scan-out after a GPU re-projection pass on the Orin NX", tag: ASSUMED}
+  notes: >-
+    A late warp re-projects the last rendered frame with the newest IMU pose just before scan-out, so the render frame
+    drops out of the motion-to-photon chain; buffered frames in a bridge after the GPU do not. 3DoF warp corrects
+    rotation only, which is the dominant term at 30 deg/s. No published J4012 measurement exists.
+
+- id: rev2-gul-2020-head-prediction
+  category: statistic
+  name: Gul et al. 2020, Kalman head-motion prediction for cloud MR, error vs look-ahead time
+  vendor: Fraunhofer HHI (arXiv 2007.14084)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    error_vs_lookahead: {v: linear, src: "https://arxiv.org/pdf/2007.14084 (p.7, Fig. 9 text: 'We observe that both position error and angular error increase linearly with increasing LAT'; read 2026-12-04)", tag: null}
+  notes: >-
+    Supports the constant-ratio reading of the prediction residual (angular error proportional to look-ahead, so a
+    constant residual fraction) against design.md sec. 6, which grows the residual with the horizon (constant-rate,
+    quadratic lag term). The two readings give 0.316 and 0.504 deg at 46.7 ms (CONFLICT in the residual model; see
+    rev2-registration-recompute).
+
+- id: rev2-registration-recompute
+  category: statistic
+  name: R-DSP-7 registration error for rev 2 display-chain cases (calc.metrics.registration_err)
+  vendor: derived (this note)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    mtp_ms_60hz_0buf: {v: 30.0, src: "derived: 5 ms IMU period + 16.7 ms render + 8.3 ms half scan-out (designs/hifi/params.yaml tracking.motion_to_photon_ms itemisation)", tag: null}
+    mtp_ms_60hz_1buf: {v: 46.7, src: "derived: 30.0 ms floor + 16.7 ms for one buffered frame", tag: null}
+    mtp_ms_60hz_2buf: {v: 63.4, src: "derived: 30.0 ms floor + 2 x 16.7 ms buffered frames", tag: null}
+    err_deg_60hz_0buf: {v: 0.312, src: "derived: calc.metrics.registration_err with pose 0.20, calib 0.16, 30 deg/s, MTP 30.0 ms, residual 0.133 x 30.0 / 20 = 0.199 (design.md sec. 6 constant-rate scaling)", tag: null}
+    err_deg_60hz_1buf: {v: 0.504, src: "derived: as err_deg_60hz_0buf at MTP 46.7 ms, residual 0.310 (rev 1 value)", tag: null}
+    err_deg_60hz_2buf: {v: 0.840, src: "derived: as err_deg_60hz_0buf at MTP 63.4 ms, residual 0.420", tag: null}
+    err_deg_latewarp_0buf: {v: 0.262, src: "derived: MTP 5 + 3 (late warp, ASSUMED) + 8.3 = 16.3 ms, residual 0.108, same formula", tag: ASSUMED}
+    err_deg_latewarp_1buf: {v: 0.335, src: "derived: MTP 16.3 + 16.7 = 33.0 ms (late warp 3 ms ASSUMED), residual 0.219", tag: ASSUMED}
+    err_deg_120hz_1buf: {v: 0.288, src: "derived: MTP 5 + 8.33 + 8.33 + 4.17 = 25.8 ms at a 120 Hz drive that no driver is shown to support, residual 0.171", tag: UNVERIFIED}
+    err_deg_60hz_1buf_constant_ratio: {v: 0.316, src: "derived: MTP 46.7 ms with a constant residual 0.133 (linear error growth, https://arxiv.org/pdf/2007.14084 p.7 Fig. 9)", tag: CONFLICT}
+    breakeven_mtp_ms_constant_rate: {v: 28.0, src: "derived: MTP at which registration_err reaches 0.3 deg with the constant-rate residual", tag: null}
+    breakeven_mtp_ms_constant_accel: {v: 34.2, src: "derived: MTP at which registration_err reaches 0.3 deg with the constant-acceleration residual 0.052 x (MTP/20)^2 (design.md sec. 6)", tag: null}
+    err_floor_deg: {v: 0.256, src: "derived: rss(0.20, 0.16) with zero lag", tag: null}
+  notes: >-
+    Computed with calc.metrics.registration_err from the working tree 2026-12-04. The residual constants 0.194 / 1.463
+    (constant-rate) and 0.076 / 1.463 (constant-acceleration) are the design's own (data/hifi-parts.yaml#lavalle-2014-head-prediction,
+    UNVERIFIED there). With the design's constant-rate scaling no 60 Hz chain reaches 0.3 deg without a late warp: even
+    zero buffering gives 0.312. A late warp with zero buffering (0.262) or a 120 Hz drive with at most one buffered
+    frame (0.288) would.
+
+- id: rev2-seeed-j401-bsp
+  category: software
+  name: Seeed reComputer J401 carrier (J4012) board support images and host video ports
+  vendor: Seeed Studio
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    display_outputs: {v: "1x HDMI 2.1 (no DP, no USB-C DP Alt, no DSI)", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: Display 1* HDMI 2.1; read 2026-12-04)", tag: null}
+    csi: {v: "2x CSI (2-lane 15pin)", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: Camera 2* CSI (2-lane 15pin))", tag: null}
+    usb: {v: "4x USB 3.2 Type-A 10 Gbps", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table)", tag: null}
+    jp72_l4t: {v: "39.2.0", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (JP7.2 tab: 'NVIDIA L4T 39.2.0 to install JetPack 7.2'; Orin NX 16GB image mfi_recomputer-orin-nx-16g-j401-7.2.0-39.2.0-2026-08-28, sha256 af580015dc79643e22e50a4d93dd4686066110ad1fd02b2f47bce7b6401e5a34)", tag: null}
+    jp62_l4t: {v: "36.4.3", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (JP6.2 tab: 'NVIDIA L4T 36.4.3 to install Jetpack 6.2'; Orin NX 16GB image sha256 b9529f008cf9a65460db3ee17736db971b8d110049f9f6ea8ecc8fe4d1691869)", tag: null}
+    jp_tabs: {v: "JP5.1.1 through JP7.2; no L4T 39.2.1 (JetPack 7.2.1) image listed", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (tabs read 2026-12-04)", tag: null}
+    shipped_jetpack: {v: "5.1.3", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (units ship with JetPack 5.1.3)", tag: null}
+    maxn_super: {v: "do not enable on the J401 (cooling insufficient)", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (JP6.2 and JP7.2 tabs: 'do not enable MAXN SUPER mode'; JP6.2 note: 'the reComputer J4011 and reComputer J4012 cannot operate stably in the highest mode')", tag: null}
+  notes: >-
+    Every display chain therefore starts at an HDMI receiver. The JP6.2 note sentence 'Therefore, this update does not
+    include these two products' is ambiguous (the Super-mode update or the whole image); an Orin NX 16GB JP6.2 image
+    is listed.
+
+- id: rev2-arducam-imx519-jetson-matrix
+  category: software
+  name: Arducam IMX519 (and IMX477, IMX708) CSI driver support by L4T release on Orin NX/Nano
+  vendor: Arducam
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    imx519_l4t_39_2_0: {v: "blank = unconfirmed (JetPack 7.2, the J401 image)", src: "https://docs.arducam.com/Nvidia-Jetson-Camera/Introduction-to-Arducam-Jetson-Cameras/ (Orin NX/Nano table, JetPack 7.x rows; 'A blank cell means unconfirmed support'; 'Release assets were checked on October 28, 2026'; read 2026-12-04)", tag: null}
+    imx519_l4t_39_2_1: {v: supported, src: "https://docs.arducam.com/Nvidia-Jetson-Camera/Introduction-to-Arducam-Jetson-Cameras/ (Orin NX/Nano table: IMX519 tick at L4T 39.2.1, JetPack 7.2.1)", tag: null}
+    imx519_l4t_jp6: {v: "36.5.0, 36.4.7, 36.4.4, 36.4.3, 36.4.0, 36.3.0, 36.2.0", src: "https://docs.arducam.com/Nvidia-Jetson-Camera/Introduction-to-Arducam-Jetson-Cameras/ (Orin NX/Nano table, JetPack 6.x rows: IMX519 ticks)", tag: null}
+    imx519_l4t_jp5: {v: "35.3.1 through 35.6.2 (some releases use the low-speed driver)", src: "https://docs.arducam.com/Nvidia-Jetson-Camera/Introduction-to-Arducam-Jetson-Cameras/ (JetPack 5.x rows; note 'Some IMX519 releases use the low-speed driver')", tag: null}
+    imx477_imx708_l4t_39_2_0: {v: supported, src: "https://docs.arducam.com/Nvidia-Jetson-Camera/Introduction-to-Arducam-Jetson-Cameras/ (IMX477 and IMX708 ticks at both 39.2.0 and 39.2.1)", tag: null}
+    j401_device_tree: {v: "unknown: the table is for NVIDIA's Orin NX/Nano carrier; the J401 2-lane 15-pin CSI ports are not listed", src: "https://docs.arducam.com/Nvidia-Jetson-Camera/Introduction-to-Arducam-Jetson-Cameras/ (table header names Jetson Orin NX/Nano)", tag: null}
+  notes: >-
+    g2b: the CSI IMX519 is confirmed on L4T 36.x and 39.2.1, not on the 39.2.0 image Seeed publishes for the J401.
+
+- id: rev2-tensorrt-edge-llm-jetpack-support
+  category: software
+  name: NVIDIA TensorRT-Edge-LLM platform support for Jetson Orin, and Orin NX VLM benchmarks
+  vendor: NVIDIA
+  price_usd: 0
+  price_src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/getting_started/support-matrix.md (open source)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    orin_support_main: {v: "Official, JetPack 7.2, CUDA 13.2", src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/getting_started/support-matrix.md (platform table row 'Jetson Orin | Official | JetPack 7.2 | 13.2'; the aarch64 wheel needs JetPack 7.2; read 2026-12-04)", tag: null}
+    orin_support_v0_10_0: {v: "Compatible, JetPack 6.2+, CUDA 12.6", src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/v0.10.0/docs/source/user_guide/getting_started/support-matrix.md (row 'Jetson Orin | Compatible | JetPack 6.2+ | 12.6')", tag: null}
+    qwen3_vl_4b_supported: {v: true, src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/getting_started/supported-models.md (Qwen3-VL-4B listed)", tag: null}
+    benchmark_platform: {v: "JetPack 7.2, CUDA 13.2, TensorRT 10.16; power mode not stated", src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/performance/performance-benchmarks.md (v0.10.0 section header line 251; 'Production performance may vary with system-level tuning (power mode...)')", tag: null}
+    orin_nx_qwen3_vl_4b_vit_ms: {v: 77.4, src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/performance/performance-benchmarks.md (v0.10.0 VLM table, Jetson Orin NX, Qwen3-VL-4B)", tag: null}
+    orin_nx_qwen3_vl_4b_prefill_ms: {v: 217.2, src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/performance/performance-benchmarks.md (v0.10.0 VLM table, Jetson Orin NX, Qwen3-VL-4B)", tag: null}
+    orin_nx_qwen3_vl_4b_decode_tok_s: {v: 31.7, src: "https://raw.githubusercontent.com/NVIDIA/TensorRT-Edge-LLM/main/docs/source/user_guide/performance/performance-benchmarks.md (v0.10.0 VLM table, Jetson Orin NX, Qwen3-VL-4B)", tag: null}
+  notes: >-
+    Same table: Orin NX Qwen3-VL-2B 93.5 ms prefill / 77.1 ms ViT / 58.5 tok/s; Orin Nano 8GB Qwen3-VL-2B 167.2 / 141.3 /
+    36.1. g2b: on JetPack 6.2 the runtime is only 'Compatible', and the published latencies are JetPack 7.2 figures.
+
+- id: rev2-depthai-aarch64-wheel
+  category: software
+  name: Luxonis DepthAI host library, aarch64 Linux wheel (OAK cameras over USB, no kernel driver)
+  vendor: Luxonis
+  price_usd: 0
+  price_src: "https://pypi.org/pypi/depthai/json (open source, MIT)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    latest_version: {v: "3.13.0 (uploaded 2026-12-03)", src: "https://pypi.org/pypi/depthai/json (info.version and release upload_time; read 2026-12-04)", tag: null}
+    aarch64_wheel: {v: "depthai-3.13.0 manylinux_2_28_aarch64, CPython 3.9-3.15", src: "https://pypi.org/pypi/depthai/json (release 3.13.0 file list; read 2026-12-04)", tag: null}
+  notes: >-
+    A manylinux_2_28 wheel installs on glibc 2.28 or newer. JetPack 6.x and 7.x root filesystems are Ubuntu 22.04 and
+    24.04 based (recall, UNVERIFIED), both newer than glibc 2.28, so the same OAK host stack should install under either;
+    the camera needs no CSI device tree or kernel driver. Not yet run on the J4012 (FM-20).
+
+# ------------------------------------------------------------------------------ Part B: world camera (g2b, FM-20)
+- id: rev2-arducam-b0471-usb3-imx519
+  category: camera
+  name: Arducam B0471 16 MP IMX519 USB 3.2 Gen 1 UVC camera, motorized focus
+  vendor: Arducam
+  price_usd: 129.99
+  price_src: "UNVERIFIED: search extract via scout c2 2026-12-04 (store page not read; www.arducam.com product pages were not fetched)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    driver: {v: "UVC, no driver needed", src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (intro: 'recognized and used as standard video devices by various operating systems without requiring additional drivers'; read 2026-12-04)", tag: null}
+    res_h_px: {v: 4656, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (comparison table, IMX519 USB 3.2 Gen 1 row: 4656*3496@9fps)", tag: null}
+    camera_fps: {v: 9, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (comparison table, IMX519 USB 3.2 Gen 1 row: 4656*3496@9fps, YUY2)", tag: null}
+    camera_hfov_deg: {v: 65, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0471: 78(D) x 65(H) x 51(V) deg)", tag: null}
+    camera_af: {v: true, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0471: Motorized Focus)", tag: null}
+    power_w: {v: 1.48, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0471: Max 1.48 W, Min 0.77 W)", tag: null}
+    label_px: {v: 20.52, src: "derived: 2 mm at 400 mm = 0.2865 deg x 4656 px / 65 deg", tag: null}
+    camera_min_focus_mm: {v: "not published", src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table gives focus type only)", tag: null}
+    mass_g: {v: "not published", src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (no mass in either table)", tag: null}
+    ir_emitter: {v: none, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (no illuminator listed)", tag: null}
+  notes: >-
+    Same sensor as the rev 1 CSI B0371 without the CSI driver or LAN kit. Replaces only the world camera; the OAK-D SR
+    stays for tracking.
+
+- id: rev2-arducam-b0474-usb3-imx708
+  category: camera
+  name: Arducam B0474 12 MP IMX708 USB 3.2 Gen 1 UVC camera, motorized focus
+  vendor: Arducam
+  price_usd: 144.99
+  price_src: "UNVERIFIED: search extract via scout c2 2026-12-04 (store page not read)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 66, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0474: 75(D) x 66(H) x 41(V) deg)", tag: null}
+    camera_af: {v: true, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0474: Motorized Focus)", tag: null}
+    power_w: {v: 1.36, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0474: Max 1.36 W, Min 0.75 W)", tag: null}
+    res_h_px: {v: 4608, src: "UNVERIFIED: IMX708 full width (scout c2); the Arducam table gives only '12MP'", tag: UNVERIFIED}
+    label_px: {v: 20.0, src: "derived: 0.2865 deg x 4608 px (UNVERIFIED) / 66 deg", tag: UNVERIFIED}
+    camera_fps: {v: "not published for full resolution", src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (comparison table covers IMX477 and IMX519 only)", tag: null}
+  notes: UVC, no driver needed (same page). Mass and close focus not published.
+
+- id: rev2-arducam-b0459-usb3-imx477
+  category: camera
+  name: Arducam B0459 12 MP IMX477 USB 3.2 Gen 1 UVC camera, M12 lens, manual focus
+  vendor: Arducam
+  price_usd: null
+  price_src: "UNVERIFIED: not recorded"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 75, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0459: 88(D) x 75(H) x 60(V) deg, M12 lens)", tag: null}
+    res_h_px: {v: 4056, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (comparison table, IMX477 USB 3.2 Gen 1 row: 4056*3040@10fps)", tag: null}
+    camera_fps: {v: 10, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (comparison table: 4056*3040@10fps)", tag: null}
+    camera_af: {v: false, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0459: Manual Focus)", tag: null}
+    power_w: {v: 1.31, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0459: Max 1.31 W)", tag: null}
+    label_px: {v: 15.49, src: "derived: 0.2865 deg x 4056 px / 75 deg; below the 16 px HiFi target", tag: null}
+  notes: Fails R-SNS-1 (16 px) with the stock M12 lens. Listed to close the option.
+
+- id: rev2-luxonis-oak-d-pro-af
+  category: depth
+  name: Luxonis OAK-D Pro Auto-Focus (USB; IMX378 AF colour + OV9282 stereo, 940 nm IR flood LED and dot projector, BNO086)
+  vendor: Luxonis
+  price_usd: 429
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://shop.luxonis.com/products/oak-d-pro (US $429, SKU A00546 = auto-focus per an Arducam listing); Roboflow store extract also $429; shop.luxonis.com not fetched"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Variant Auto Focus, Sensor 2 IMX378: FOV-calculator link horizontalResolution=4056; read 2026-12-04)", tag: null}
+    camera_hfov_deg: {v: 66, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Variant Auto Focus, IMX378: DFOV / HFOV / VFOV 78 / 66 / 54 deg)", tag: null}
+    camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Variant Auto Focus, IMX378: Focus Auto)", tag: null}
+    camera_min_focus_mm: {v: 100, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (table: Auto-Focus focus range 10 cm to infinity); a search extract says 8 cm", tag: null}
+    camera_fps: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (resolution table: THE_12_MP 4056x3040 max 30 FPS)", tag: null}
+    shutter: {v: rolling, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (IMX378: Shutter Rolling; OV9282 stereo pair: Global)", tag: null}
+    label_px: {v: 17.61, src: "derived: 0.2865 deg x 4056 px / 66 deg", tag: null}
+    baseline_mm: {v: 75, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Stereo depth perception: 'a baseline of 7.5 cm (75 mm)')", tag: null}
+    depth_min_mm: {v: 200, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (MinZ ~20cm at 400P + extended disparity; ~40 cm 400P or 800P + extended; ~80 cm 800P)", tag: null}
+    ir_flood_led: {v: "940 nm IR LED (SFH 4725AS), FOI 80 deg, compliance IEC 62471:2006, strobed from the left stereo camera", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (Dec 2021, p.1 features and sec. 6.2 IR flood illumination LED table: Wavelength 940 nm, Compliance IEC 62471:2006, FOI 80 deg)", tag: null}
+    ir_flood_power_w: {v: 1, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Power consumption: 'Illumination LED (night vision): Up to 1W'; 'disabled by default')", tag: null}
+    dot_projector: {v: "940 nm VCSEL Belago 1.1, 4700 dots, Class 1 IEC 60825-1:2014, up to 1 W", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 6.1 table: Compliance Class 1, IEC 60825-1:2014 Edition 3; HFOI 61 / VFOI 78 deg); docs page: 'Dot projector (active stereo): Up to 1W'", tag: null}
+    stereo_ir_filter: {v: "940 nm notch filters on the OV9282 pair (production units)", src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (IR perception: 'notch IR filters at 940nm on the stereo camera pair')", tag: null}
+    power_w: {v: 6, src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 4.2 Recommended Operating Conditions: power consumption 4 min / 6 typ / 7.5 max W, idle 2.5 W); the docs page gives 2.5-3 W base + streaming plus up to 2 W of subsystems and up to 1 W per IR emitter", tag: CONFLICT}
+    max_w: {v: 15, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md ('Pro devices can consume up to 15W'); datasheet sec. 4.2 max 7.5 W", tag: CONFLICT}
+    mass_g: {v: 91, src: "UNVERIFIED: search extract 2026-12-04 of the Roboflow store listing (Dimensions 97x29.5x22.9 mm, Weight 91 g); not in the Luxonis docs or the 2021 datasheet", tag: UNVERIFIED}
+    size_mm: {v: [97, 22.9, 29.5], src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (p.1 Device Information: 97mm x 22.9mm x 29.5mm)", tag: null}
+    imu: {v: BNO086, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (IMU: 'an integrated BNO086, a 9-axis IMU')", tag: null}
+  notes: >-
+    One USB unit that can replace both the OAK-D SR (tracking) and the IMX519 + LAN kit (world camera): 17.6 px on a
+    2 mm label, AF to 10 cm, 30 fps at 12 MP, no CSI driver. It is also the only candidate with a head-worn IR
+    illuminator for IR-fiducial (retro-reflective) tool tracking. Costs: about +4 g against the 72 g OAK-D SR + 15 g
+    ASSUMED camera and LAN board, +1.5 W against 3.5 + 1.5 W (datasheet typ), +$25 against $403.98. Stereo MinZ is
+    about 20 cm, which covers a 40 cm bench but not the OAK-D SR's 10 cm.
+
+- id: rev2-luxonis-oak-d-s2-af
+  category: depth
+  name: Luxonis OAK-D S2 Auto-Focus (USB; IMX378 AF colour + OV9282 stereo, no IR)
+  vendor: Luxonis
+  price_usd: 329
+  price_src: "UNVERIFIED: search extract via scout c2 2026-12-04 (about $329; shop not fetched)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 66, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (Variant Auto Focus, IMX378: DFOV / HFOV / VFOV 78 / 66 / 54 deg; read 2026-12-04)", tag: null}
+    res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (IMX378 FOV-calculator link horizontalResolution=4056)", tag: null}
+    camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (IMX378: Focus Auto)", tag: null}
+    label_px: {v: 17.61, src: "derived: 0.2865 deg x 4056 px / 66 deg", tag: null}
+    ir_emitter: {v: none, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (spec table: Dot projector No, Infrared No)", tag: null}
+    baseline_mm: {v: 75, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (Stereo depth perception: 75 mm baseline)", tag: null}
+    power_w: {v: 3, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (Power consumption: base + camera streaming 2.5-3 W)", tag: null}
+    mass_g: {v: 91, src: "UNVERIFIED: Mouser and Roboflow extracts (scout c2) give 91 g; a spec-sheet snippet gives 72 g", tag: CONFLICT}
+  notes: Same camera as the OAK-D Pro AF without the IR emitters.
+
+- id: rev2-luxonis-oak-ffc-4p
+  category: depth
+  name: Luxonis OAK-FFC 4P (RVC2 base board for up to 4 FFC camera modules, USB)
+  vendor: Luxonis
+  price_usd: 209
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://shop.luxonis.com/products/oak-ffc-4p (US $209; PoE variant $259); shop not fetched"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    mass_g: {v: 41, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (spec table: Weight 41 g; read 2026-12-04)", tag: null}
+    size_mm: {v: [62, 38, 22], src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (spec table: Dimensions 62x38x22 mm)", tag: null}
+    power_w: {v: 3, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (Power consumption: base + camera streaming 2.5-3 W; AI up to 1 W, stereo depth up to 0.5 W, encoder up to 0.5 W)", tag: null}
+    imu: {v: BNO086, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (BNO086 IMU)", tag: null}
+    ir_emitter: {v: none, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (spec table: Dot projector No, Infrared No)", tag: null}
+  notes: >-
+    With 2x OAK-FFC-OV9282 (stereo tracking) and 1x OAK-FFC-IMX378 (AF world camera) it replaces the OAK-D SR and the
+    IMX519 + LAN kit: 41 g board against 72 + 15 g, plus module and FFC cable masses that are not published. Module
+    prices $59.99 (OV9282) and $84.99 (IMX378 FF) are UNVERIFIED search extracts; set total about $413.97 against
+    $403.98 today.
+
+- id: rev2-luxonis-oak-ffc-imx378
+  category: camera
+  name: Luxonis OAK-FFC-IMX378 12 MP colour FFC module
+  vendor: Luxonis
+  price_usd: 84.99
+  price_src: "UNVERIFIED: search extract 2026-12-04 (OAK-FFC IMX378 FF $84.99 on the Luxonis shop; $79.99 standard at a reseller)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 69, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (DFOV / HFOV / VFOV 81 / 69 / 55 deg; read 2026-12-04)", tag: null}
+    res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (THE_12_MP 4056x3040)", tag: null}
+    camera_fps: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (THE_12_MP max 30 FPS)", tag: null}
+    camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (Focus: Auto)", tag: null}
+    camera_min_focus_mm: {v: 100, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (table: Auto-Focus focus range 10 cm to infinity; Fixed-Focus 50 cm to infinity)", tag: null}
+    shutter: {v: rolling, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (Shutter: Rolling)", tag: null}
+    label_px: {v: 16.84, src: "derived: 0.2865 deg x 4056 px / 69 deg", tag: null}
+    mass_g: {v: "not published", src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (no weight field)", tag: null}
+  notes: The $84.99 extract names the fixed-focus (FF) variant; the AF variant price was not found.
+
+- id: rev2-luxonis-oak-ffc-ov9282
+  category: camera
+  name: Luxonis OAK-FFC-OV9282 1 MP global-shutter mono FFC module
+  vendor: Luxonis
+  price_usd: 59.99
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://shop.luxonis.com/products/oak-ffc-ov9282 (US $59.99)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 80, src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (DFOV / HFOV / VFOV 89.5 / 80 / 55 deg; read 2026-12-04)", tag: null}
+    shutter: {v: global, src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (Shutter: Global; Focus: Fixed)", tag: null}
+    mass_g: {v: "not published", src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (no weight field)", tag: null}
+  notes: Two needed for stereo tracking on the OAK-FFC 4P.
+
+# ------------------------------------------------------------------------------ Part C: head mass and runtime
+- id: rev2-3m-goggle-gear-500
+  category: other
+  name: 3M GoggleGear 500 safety goggle (not an over-the-glasses model)
+  vendor: 3M
+  price_usd: null
+  price_src: "UNVERIFIED: not found"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    mass_g: {v: 49, src: "UNVERIFIED: 3M datasheet search extract via scout c2 2026-12-04 (not read)", tag: UNVERIFIED}
+    otg: {v: false, src: "UNVERIFIED: scout c2 2026-12-04 (3M lists it as a goggle, not an OTG goggle)", tag: UNVERIFIED}
+  notes: >-
+    Saves 47 g against the 96 g Uvex Stealth OTG (itself CONFLICT 96 vs 68 g). Internal clearance for two 47 x 22 x
+    19 mm engines, the push-pull lenses and a tracker is not published for either goggle (FM-1).
+
+- id: rev2-orin-nx-power-modes
+  category: compute
+  name: Jetson Orin NX 16GB power modes (GPU, TPC, EMC caps) and measured power-mode slowdowns
+  vendor: NVIDIA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    gpu_mhz_maxn: {v: 918, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 1, Orin NX 16GB original: 1024 CUDA cores, 918 MHz; read 2026-12-04); also https://raw.githubusercontent.com/ultralytics/ultralytics/main/docs/en/guides/nvidia-jetson.md (spec table: GPU Max Frequency 918 MHz)", tag: null}
+    gpu_mhz_maxn_super: {v: 1173, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 1, Orin NX 16GB Super: 1173 MHz)", tag: null}
+    gpu_mhz_25w: {v: 408, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (third-party copy of an NVIDIA 2024 nvpmodel file: POWER_MODEL ID=3 NAME=25W, GPU MAX_FREQ 408000000, TPC_PG_MASK 240)", tag: UNVERIFIED}
+    gpu_mhz_15w: {v: 612, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (POWER_MODEL ID=2 NAME=15W: GPU MAX_FREQ 612000000, TPC_PG_MASK 252, 4 CPU cores online, EMC uncapped)", tag: UNVERIFIED}
+    gpu_mhz_10w: {v: 612, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (POWER_MODEL ID=1 NAME=10W: GPU MAX_FREQ 612000000, TPC_PG_MASK 252, EMC MAX_FREQ 2133000000)", tag: UNVERIFIED}
+    tpc_active_25w: {v: 4, src: "derived: TPC_PG_MASK 240 gates bits 4-7 only, so all 4 TPCs of the 1024-core GPU stay on (nvpmodel.conf above)", tag: UNVERIFIED}
+    tpc_active_15w: {v: 2, src: "derived: TPC_PG_MASK 252 gates bits 2-7, leaving 2 of 4 TPCs (nvpmodel.conf above)", tag: UNVERIFIED}
+    emc_mhz_10w: {v: 2133, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (10W: EMC MAX_FREQ 2133000000)", tag: UNVERIFIED}
+    mem_bw_gbps: {v: 102.4, src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: 16GB 128-bit LPDDR5 102.4GB/s)", tag: null}
+    vlm_power_w_15w_mode: {v: [14.1, 14.8], src: "https://arxiv.org/pdf/2607.09520 (Jetson Orin NX in 15 W mode: average VLM inference power 14.1-14.8 W across InternVL3-1B and Qwen2.5-VL-3B and both prompts, Sec. 4 / Fig. 4; read 2026-12-04)", tag: null}
+    llm_gen_latency_s_maxn: {v: 32.704, src: "https://arxiv.org/pdf/2412.15352 (Table III, Orin NX 16GB, Pythia-1.4b, median generation latency MAXN 32.704 s; read 2026-12-04)", tag: null}
+    llm_gen_latency_s_25w: {v: 51.132, src: "https://arxiv.org/pdf/2412.15352 (Table III: 25W 51.132 s, 1.56x MAXN)", tag: null}
+    llm_gen_latency_s_15w: {v: 62.216, src: "https://arxiv.org/pdf/2412.15352 (Table III: 15W 62.216 s, 1.90x MAXN)", tag: null}
+    llm_gen_latency_s_10w: {v: 62.81, src: "https://arxiv.org/pdf/2412.15352 (Table III: 10W 62.810 s)", tag: null}
+  notes: >-
+    The nvpmodel copy is third-party (UNVERIFIED); NVIDIA's own module power-mode table was not read. Seeed's wiki says
+    MAXN SUPER must not be enabled on the J401. arXiv 2607.09520 also finds output tokens dominate VLM latency and energy
+    (each output token costs 11-39x an input token), which backs a short-answer cap.
+
+- id: rev2-vlm-latency-per-power-mode
+  category: statistic
+  name: R-AI-2 VLM check latency per Orin NX power mode (derived)
+  vendor: derived (this note)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    vit_ms_15w_maxn_basis: {v: 232.2, src: "derived: 77.4 ms (Edge-LLM Orin NX benchmark) x (4 TPC x 918 MHz) / (2 TPC x 612 MHz) = x3.000, assuming the benchmark ran at MAXN (918 MHz) and the 15 W caps of rev2-orin-nx-power-modes (UNVERIFIED)", tag: UNVERIFIED}
+    prefill_ms_15w_maxn_basis: {v: 651.6, src: "derived: 217.2 ms x 3.000 (same scaling)", tag: UNVERIFIED}
+    vit_ms_15w_super_basis: {v: 296.7, src: "derived: 77.4 ms x (4 x 1173) / (2 x 612) = x3.833, if the benchmark ran at MAXN SUPER", tag: UNVERIFIED}
+    prefill_ms_15w_super_basis: {v: 832.6, src: "derived: 217.2 ms x 3.833", tag: UNVERIFIED}
+    decode_ms_5_tokens: {v: 157.7, src: "derived: 5 tokens / 31.7 tok/s (Edge-LLM Orin NX Qwen3-VL-4B decode); EMC is uncapped at 15 W, so decode is not scaled", tag: UNVERIFIED}
+    total_ms_25w_maxn_basis: {v: 1441.5, src: "derived: 111.1 capture + 20 transfer + 16.7 render + (77.4 + 217.2) x (918 / 408) + 630.9 decode (20 tokens)", tag: UNVERIFIED}
+    total_ms_25w_super_basis: {v: 1625.7, src: "derived: as above with x (1173 / 408)", tag: UNVERIFIED}
+    total_ms_15w_maxn_basis: {v: 1662.5, src: "derived: 147.8 + 294.6 x 3.000 + 630.9", tag: UNVERIFIED}
+    total_ms_15w_super_basis: {v: 1908.0, src: "derived: 147.8 + 294.6 x 3.833 + 630.9", tag: UNVERIFIED}
+    total_ms_10w_maxn_basis: {v: 1978.1, src: "derived: 147.8 + 294.6 x 3.000 + 630.9 x 3200 / 2133 (EMC cap; 3200 MHz = 102.4 GB/s / 16 B / 2)", tag: UNVERIFIED}
+    total_ms_15w_5tok_maxn_basis: {v: 1189.3, src: "derived: 147.8 + 883.8 + 157.7", tag: UNVERIFIED}
+    total_ms_15w_5tok_super_basis: {v: 1434.8, src: "derived: 147.8 + 1129.3 + 157.7", tag: UNVERIFIED}
+  notes: >-
+    The design's 1,073 ms uses benchmark clocks while claiming the 25 W mode, whose GPU cap (408 MHz) is far below
+    either benchmark clock; in the same table Orin Nano 8GB (1024 cores, 625 MHz or more) is 1.79x slower than Orin NX on
+    Qwen3-VL-2B prefill, so the NX benchmark ran well above 408 MHz. arXiv 2412.15352 measured 1.90x slower generation
+    at 15 W than MAXN, so decode may also slow at 15 W; FM-20 measures it.
+
+- id: rev2-runtime-options
+  category: statistic
+  name: R-WER-2 runtime per 99.75 Wh bank for rev 2 power options (derived)
+  vendor: derived (this note)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    load_w_max_for_3h: {v: 28.26, src: "derived: 99.75 Wh x 0.85 / 3 h (design battery and conversion efficiency)", tag: null}
+    runtime_h_25w_depth_off: {v: 2.531, src: "derived: 84.79 Wh / 33.5 W (tracker 3.5 -> 3.0 W: OAK-D SR base 2.5-3 W, stereo depth subsystem up to 0.5 W, https://docs.luxonis.com/hardware/products/OAK-D%20SR.md)", tag: null}
+    runtime_h_15w: {v: 3.533, src: "derived: 84.79 Wh / 24.0 W (compute 25 -> 15 W, data/sensing-compute-power.yaml#seeed-recomputer-j4012.power_modes_w)", tag: null}
+    runtime_h_15w_depth_off: {v: 3.608, src: "derived: 84.79 Wh / 23.5 W", tag: null}
+    runtime_h_10w: {v: 4.462, src: "derived: 84.79 Wh / 19.0 W", tag: null}
+    runtime_h_15w_oak_d_pro: {v: 3.391, src: "derived: 84.79 Wh / 25.0 W (OAK-D Pro AF 6 W typ, datasheet, replacing tracker 3.5 W + camera 1.5 W)", tag: null}
+    runtime_h_max_at_34w_faa: {v: 2.50, src: "derived: 100 Wh FAA carry-on cap (data/sensing-compute-power.yaml#faa-lithium-battery-carry-on) x 0.85 / 34 W", tag: null}
+  notes: >-
+    The 15 W items are a module power cap, not a measured draw; arXiv 2607.09520 measured 14.1-14.8 W during VLM
+    inference in that mode (rev2-orin-nx-power-modes.vlm_power_w_15w_mode). No bank under the 100 Wh cap reaches 3 h
+    at 34 W.
+
+# ------------------------------------------------------------------------------ Part D: R-AI-5 / R-AI-8 options
+- id: rev2-sartorius-picus-2-lh-747041
+  category: connected_tool
+  name: Sartorius Picus 2 electronic pipette, 1-channel, 5-120 uL (LH-747041)
+  vendor: Sartorius
+  price_usd: 1170
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://pipette.com/LH-747041.html (original price $1,170.00, sale $1,116.41); other US listings $988 (pipettesupplies.com) to $1,716.04 (Cenmed) and $1,698 (Fisher punchout); Sartorius 2024 US promo PDF list $1,150"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    pipette_volume_range: {v: [5, 120], src: "https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (product table: LH-747041 Picus 2, 1-Ch, 5-120 ul; read 2026-12-04)", tag: null}
+    list_price_usd_2024: {v: 1150, src: "https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (product table: Sugg. List $1,150.00, special $805.00; 'Special offer valid only for the US from January 1, 2024 to December 31, 2024')", tag: null}
+    market_price_usd: {v: [988, 1716.04], src: "UNVERIFIED: search extracts 2026-12-04 (pipettesupplies.com $988, pipette.com $1,170 / $1,116.41, Genesee $1,403.02, Fisher US punchout $1,698.00, Cenmed $1,716.04)", tag: CONFLICT}
+    interface: {v: "Bluetooth and wired USB", src: "https://www.sartorius.com/en/products/oem/dispensing ('connected both wireless via Bluetooth and wired with USB'; 'Contact Us for Integration Help and Documentation'; read 2026-12-04)", tag: null}
+    external_control: {v: "receives commands from an external system and reports back completed actions; semi-automated mode waits for user input", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (FAQ: 'can receive commands / instructions from an external system and report back completed actions'); https://www.sartorius.com/en/products/oem/dispensing ('the pipette waits for user input to complete the commands')", tag: null}
+    open_driver: {v: "line-based JSON over USB-CDC or Bluetooth SPP at 230400 baud (third-party MIT driver; vendor API Integration Manual not redistributed)", src: "https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md (read 2026-12-04)", tag: UNVERIFIED}
+    mass_g: {v: 100, src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 ('only 100 grams, single-channel 1,000 uL'; the 5-120 uL model's mass is not stated)", tag: UNVERIFIED}
+    battery: {v: "a full working day; recharged in an hour", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (battery text)", tag: null}
+  notes: >-
+    Hand-held, not head-worn (head mass 0). Covers the WL-1 small volumes (84.5 uL expected, 8.45 / 42.2 uL wrong
+    values). The live read is the set volume and the completed-action acknowledgement, not a gravimetric check. Latency
+    not published. A connected-tool entry citing this record gets its sim range from pipette_volume_range.
+
+- id: rev2-sartorius-picus-2-lh-747101
+  category: connected_tool
+  name: Sartorius Picus 2 electronic pipette, 1-channel, 100-5000 uL (LH-747101)
+  vendor: Sartorius
+  price_usd: 1150
+  price_src: "UNVERIFIED: Sartorius 2024 US suggested list $1,150.00 from https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (promotion valid to 2024-12-31); no 2026 listing for this SKU was read; Fisher US lists the 50-1000 uL LH-747081 at $1,751.00 (search extract)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    pipette_volume_range: {v: [100, 5000], src: "https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (product table: LH-747101 Picus 2, 1-Ch, 100-5,000 ul)", tag: null}
+    list_price_usd_2024: {v: 1150, src: "https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (Sugg. List $1,150.00)", tag: null}
+    interface: {v: "Bluetooth and wired USB", src: "https://www.sartorius.com/en/products/oem/dispensing ('connected both wireless via Bluetooth and wired with USB')", tag: null}
+    mass_g: {v: 100, src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 ('only 100 grams, single-channel 1,000 uL'; not stated for 5,000 uL)", tag: UNVERIFIED}
+  notes: Covers the WL-1 422 uL and 1056 uL volumes (wrong 528 uL) and WL-2 100 uL. Hand-held, not head-worn.
+
+- id: rev2-ir-marker-tracking-hololens2
+  category: statistic
+  name: Retro-reflective marker tracking with the HoloLens 2 depth camera vs an NDI Polaris reference (von Haxthausen et al. 2022)
+  vendor: UltrARsound, Int J CARS 2022 (PMC9515035)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    err_mm_static_median_kalman: {v: 1.98, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: translation error, static, with Kalman filter: median 1.98 mm, 75th p 2.58, max 4.70, RMS 2.14; read 2026-12-04)", tag: null}
+    err_deg_static_median_kalman: {v: 1.81, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: rotation error, static, with Kalman filter: median 1.81 deg)", tag: null}
+    err_mm_dynamic_median_kalman: {v: 2.81, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: translation error, dynamic, with Kalman filter: median 2.81 mm, max 16.15, RMS 3.76)", tag: null}
+    err_deg_dynamic_median_kalman: {v: 1.70, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: rotation error, dynamic, with Kalman filter: median 1.70 deg)", tag: null}
+    sigma_mm_per_event_static: {v: 1.29, src: "derived: 1.98 mm median 3D error / 1.538 (median of a 3D Maxwell error = 1.538 sigma per axis); excludes the pipette-tip lever arm", tag: null}
+    sigma_mm_per_event_dynamic: {v: 1.83, src: "derived: 2.81 mm / 1.538; excludes the tip lever arm", tag: null}
+    sigma_mm_sim_equiv_static: {v: 1.725, src: "derived: per-event sigma 1.29 mm gives p_wrong = 0.5 x (1 - erf(4.5 / (1.29 sqrt 2))^2) per well; the simulator's 2-of-3 vote gives that p_wrong at sigma 1.725 (method of data/perception-channels.yaml#chan-well-marker-tool.sigma_mm)", tag: null}
+    sigma_mm_sim_equiv_dynamic: {v: 2.306, src: "derived: per-event sigma 1.83 mm, same method", tag: null}
+    sigma_mm_sim_equiv_bound: {v: 2.069, src: "derived: per-event sigma 1.6 mm (the designs/hifi/params.yaml ai.policy.well_alerts bound), same method", tag: null}
+  notes: >-
+    Tracker-only error of a marker seen by a head-worn IR depth camera; no pipette, no plate. A tip 100 mm from the
+    marker (lever arm ASSUMED) adds about 100 mm x sin(1.7-1.8 deg) = 3.0-3.2 mm, which would put the per-event error
+    above the 1.6 mm bound. The OAK-D Pro's IR stereo pair is a different sensor; its marker accuracy is not
+    published (FM-18).
+
+- id: rev2-oak-d-pro-ir-flood-iec62471-check
+  category: statistic
+  name: IEC 62471 exempt-group screening of the OAK-D Pro IR flood LED at a bystander's eye (derived)
+  vendor: derived (this note)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    e_ir_w_m2_at_100mm: {v: 45.2, src: "derived: 1 W (docs 'up to 1W', taken as the optical output, an upper bound ASSUMED) spread uniformly over the 80 deg FOI cone (datasheet sec. 6.2; uniform spread ASSUMED): 1 / (pi x (0.1 x tan 40 deg)^2) W/m2", tag: ASSUMED}
+    e_ir_w_m2_at_300mm: {v: 5.0, src: "derived: same at 0.3 m (ASSUMED uniform spread and optical = electrical power)", tag: ASSUMED}
+    min_distance_mm_for_exempt: {v: 67, src: "derived: distance at which the same ASSUMED model reaches the 100 W/m2 exempt E_IR limit (data/optics-components-diy.yaml#iec-62471-exempt-ir-eye-limit.e_ir_exempt_w_m2)", tag: ASSUMED}
+    vendor_compliance: {v: "IEC 62471:2006 (risk group not stated)", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 6.2 table: Compliance IEC 62471:2006)", tag: null}
+  notes: >-
+    Screening only: the LED points away from the wearer, and the closest eye is a bystander's at the bench. The
+    retinal-thermal weak-visual-stimulus limit needs the LED source size and radiance, which were not read (the SFH
+    4725AS datasheet would give them). Running the flood at a reduced duty cycle lowers the mean irradiance further.
+    The flood and the dot projector are 'disabled by default' and set through the API.
+
+- id: rev2-sim-r-ai-options
+  category: statistic
+  name: Scratch simulator results for rev 2 R-AI options (HiFi, 300 runs, seed 7, same scratch copy)
+  vendor: derived (this note)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    sim_code_sha256: {v: "engine.py 34dcb178dd03eb76c87ca472de542b99c2f3b281253ceddc21ebad0f336ff404; sim/perception.py 8731b4279583d18090296a5ee18d07f5ed7f8296fe3d67fda81aab7e8a643d8c; sim/run.py ba06c2c23d6bfa02eb0bf39aad929d3b75f665a72c304816a1b3498791cb94de; sim/trace.py 54df5c725d54d59cc19e70f9bc363dda680423fc3c2216d2fffe71f8575859a2; sim/model.yaml 16ab198f09be1be09cd10c81cd0889192207cf570d5b555acf800c0c717f3229", src: "derived: sha256sum of the scratch copy taken 2026-12-04 (working tree including other items' in-progress edits)", tag: null}
+    cbc_base: {v: 0.794, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on the unmodified scratch params (caught_before_commit)", tag: null}
+    protected_base: {v: 0.816, src: "derived: same run (protected)", tag: null}
+    cbc_pip2: {v: 0.822, src: "derived: same copy, two Picus 2 entries (5-120 and 100-5000 uL) added to connected_tools", tag: null}
+    protected_pip2: {v: 0.838, src: "derived: same run", tag: null}
+    cbc_voice95: {v: 0.838, src: "derived: same copy, ai.channels.voice.compliance 0.74 -> 0.95", tag: null}
+    protected_voice95: {v: 0.861, src: "derived: same run", tag: null}
+    cbc_pip2_voice95: {v: 0.865, src: "derived: same copy, both changes", tag: null}
+    protected_pip2_voice95: {v: 0.881, src: "derived: same run", tag: null}
+    cbc_pip2_voice95_well_bound: {v: 0.899, src: "derived: same copy, both changes + well.sigma_mm 2.069 and well_alerts true", tag: null}
+    protected_pip2_voice95_well_bound: {v: 0.914, src: "derived: same run", tag: null}
+  notes: >-
+    Full table, including nobal (ME203E removed) and well variants, in research/hifi-rev2-trades.md Part D. The
+    scratch baseline (0.794 / 0.816) differs from eval/ (0.802 / 0.826) because other items' simulator edits were in
+    the copied working tree; compare variants against cbc_base / protected_base only.

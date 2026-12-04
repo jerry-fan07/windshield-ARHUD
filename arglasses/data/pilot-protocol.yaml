@@ -1,0 +1,462 @@
+# Seeded-error pilot protocol: derived sample sizes, the study designs they borrow from, and the rules the settings
+# must meet. Research note: research/pilot-protocol.md (cycle 2 side lane seeded-error-pilot-protocol, 2026-12-04).
+# Every number is {v, src}. Sample sizes are "derived:" from formulas whose sources are given in the src text and
+# computed with scipy 1.18.1 by the code in research/pilot-protocol.md section 6.7 (re-run 2026-12-04 by the worker;
+# they reproduce the scout's numbers within one grid step). Planning inputs nobody publishes (the true value under the
+# alternative, the intra-participant correlation rho, the overdispersion kappa, the conversion rate of embedded
+# seeds) are ASSUMED and say what replaces them. A derived number built on an ASSUMED input grades no better than
+# ASSUMED (calc/sources.py); the records are plans, not evidence for a design.
+# "first n" = smallest n whose exact power reaches the target; "stable n" = smallest n from which exact power stays at
+# or above the target (exact binomial / Poisson power is saw-toothed: Chernick & Liu 2002, doi
+# 10.1198/000313002317572835, metadata only; arXiv:2303.17091 p.14). The protocol uses stable n.
+
+# ---------------------------------------------------------------- study designs the protocol borrows from
+- id: pilot-src-white-2010-planted-errors
+  category: statistic
+  name: White et al. 2010, planted medication errors in a simulated chemotherapy double check (10 nurses, crossover)
+  vendor: Qual Saf Health Care 19(6):562-567, doi 10.1136/qshc.2009.032862
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    participants: {v: 10, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Methods, Procedure: 'Ten nurses from the unit were recruited'; read via the PMC OAI API 2026-12-04)", tag: null}
+    pumps_per_participant: {v: 14, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Procedure: 'each participant checked 14 pumps (seven with each double checking method)')", tag: null}
+    planted_errors_per_checklist: {v: 130, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: '71/130' and '49/130', the denominators later withdrawn as a pooled statistic, see pooled_fraction_withdrawn)", tag: null}
+    planted_pump_errors: {v: 60, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 48/60 new checklist) and https://pmc.ncbi.nlm.nih.gov/articles/PMC3252590/ (correction: 54/60 old checklist)", tag: null}
+    planted_id_errors: {v: 20, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 3/20 old vs 16/20 new)", tag: null}
+    planted_mismatch_errors: {v: 20, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 9/20 old vs 12/20 new)", tag: null}
+    planted_clinical_errors: {v: 30, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 'none of these was detected; 0/30')", tag: null}
+    planted_errors_per_nurse_per_checklist: {v: 13, src: "derived: 130 planted errors per checklist / 10 nurses (PMC3002832 Results)", tag: null}
+    detect_pump_old_frac: {v: 0.90, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252590/ (correction: 'should read 54/60 ... The percentage value reported was correct (90%)')", tag: null}
+    detect_id_new_frac: {v: 0.80, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 16/20 with the new, specific checklist item)", tag: null}
+    detect_id_old_frac: {v: 0.15, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 3/20 with the old checklist)", tag: null}
+    detect_mismatch_old_frac: {v: 0.45, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (Results: 'old checklist (45%; 9/20)')", tag: null}
+    pooled_fraction_withdrawn: {v: true, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252590/ ('These fractions should not have been included because they are not a logical statistic to report. There were different numbers of planted errors in each category ... The percentages reported are accurate because the authors took the average error detection percentage across each of the four types')", tag: null}
+  notes: >-
+    Seeding: a confederate 'nurse actor' programmed the pumps (pump errors); lookalike wristband name and MRN (ID);
+    56 mg ordered vs 50 mg labelled (mismatch); a 10x dose consistent on every document (clinical). Errors were
+    counterbalanced between participants and matched between checklists; half used the old checklist first. Truth was
+    known by design; 'Two observers collected data on the number and type of errors detected and time taken to complete
+    each check' in a usability lab with one-way mirrors and cameras. Blinding of nurses or observers and what nurses were
+    told about planted errors are not published. Analysis: 2 x 4 repeated-measures ANOVA, Bonferroni post hoc. All
+    quoted text re-read by this worker on 2026-12-04 via the PMC OAI API (PMC3002832, PMC3252590). The lesson used in
+    the protocol: report detection per class and declare the weights of any pooled figure in advance. Note for the
+    model.yaml owner: p_notice's note says the paper reports 51/60 as 90% 'it is 85%'; the 2011 correction says 54/60 is
+    the right numerator, so 90% stands and the pooled specific checks become 118/140 = 0.843 (derived), not 115/140.
+
+- id: pilot-src-westbrook-2026-embedded-errors
+  category: statistic
+  name: Westbrook et al. 2026, embedded medication errors, single vs independent double checking (82 nurses, randomised simulation)
+  vendor: BMJ Qual Saf, online 2026-03-13, doi 10.1136/bmjqs-2025-019743, PMID 41825963
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    participants: {v: 82, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract, Methods: '82 nurses from two paediatric hospitals'; read 2026-12-04)", tag: null}
+    simulations: {v: 41, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: 'Forty-one 2-hour simulations each involved two nurses')", tag: null}
+    simulation_h: {v: 2, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract)", tag: null}
+    dose_administrations: {v: 1160, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract, Results)", tag: null}
+    detection_opportunities: {v: 640, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract, Results: '640 error detection opportunities')", tag: null}
+    detection_overall_frac: {v: 0.722, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: '72.2% (95% CI 68.6 to 75.5)')", tag: null}
+    detection_single_frac: {v: 0.663, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: '66.3% (95% CI 60.9 to 71.4) for single checks')", tag: null}
+    detection_idc_frac: {v: 0.777, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: '77.7% (95% CI 72.9 to 81.9) for IDC')", tag: null}
+    opportunities_per_session_h: {v: 7.8, src: "derived: 640 opportunities / (41 simulations x 2 h); the abstract does not define 'opportunity' (it may count each checker separately)", tag: null}
+  notes: >-
+    Only the abstract was read (Crossref metadata, 2026-12-04); qualitysafety.bmj.com is refused by the sandbox proxy.
+    Errors per medication set, error types, how detection was recorded, blinding, the sample-size calculation and the
+    count-model family ('multivariable models', adjusted incident rate ratios) are not in the abstract. Used in the
+    protocol for: embedded (participant-blind) errors in randomised matched sets with condition order randomised, a
+    seeding density benchmark (about 7.8 opportunities per session-hour) and the finding that the effect depends on
+    experience (aIRR 0.98 under 5 years vs 1.26 for experienced nurses), hence stratification by experience.
+
+- id: pilot-src-lange-2023-truth-capture
+  category: statistic
+  name: Lange 2023 truth capture for pipetting errors (uranine fluorescence against a calibration plate)
+  vendor: Universitat Wurzburg master's thesis (S. Lange), see data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    calibration_reads: {v: 3, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf (PDF p.61: a calibration plate 'created precisely following the protocol' is 'the source of truth'; 'The average of three measurements of this calibration plate')", tag: null}
+    flag_deviation_frac: {v: 0.15, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf (PDF p.63: 'threshold for labeling possible errors was set to the deviation of above 15%', then visual verification of the physical plate)", tag: null}
+    smallest_transfer_ul: {v: 24, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf (PDF p.57: two- and three-step transfers of 72 + 24 uL and 24 + 48 + 24 uL)", tag: null}
+    natural_errors_per_h_paper: {v: 2.2, src: "derived: 16 errors / (16 runs x 1633.2 s) = 2.2 per hour, data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.time_s_paper and .errors_per_run_paper", tag: null}
+  notes: >-
+    Re-read by this worker 2026-12-04 (pdftotext of the raw.githubusercontent.com copy). Participants 'were instructed
+    to prioritise accuracy over speed' and were debriefed on the study's objectives after the task (PDF p.45). The dye
+    readout gives which well went wrong but no time; the protocol adds an overhead camera for onset and commit times. No
+    blinding of the person verifying flagged wells and no a-priori power analysis were found by the scout.
+
+# ---------------------------------------------------------------- recall, before-commit and protected (proportions)
+- id: pilot-n-recall-lofi
+  category: statistic
+  name: Converted seeded errors needed to show LoFi recall (R-AI-4) has a one-sided 95% lower bound >= 0.75 if the true value is 0.85
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    target_p0: {v: 0.75, src: "derived: requirements/requirements.yaml R-AI-4 target.lofi (itself ASSUMED there)", tag: null}
+    planning_true_p1: {v: 0.85, src: "ASSUMED: planning alternative named in the item spec (target + 0.10); replace with the internal-pilot estimate (research/pilot-protocol.md 7.4)", tag: ASSUMED}
+    alpha_one_sided: {v: 0.05, src: "derived: one-sided 95% lower bound, the device performance-goal form ('a PG may be based on the upper (or lower) confidence limit', https://www.fda.gov/media/87363/download PDF p.33, section 7.6.2)", tag: null}
+    power: {v: 0.80, src: "ASSUMED: conventional planning power; 0.90 variant in n_stable_power90", tag: ASSUMED}
+    n_first: {v: 103, src: "derived: exact one-sided Clopper-Pearson design, lower bound Beta(alpha; x, n-x+1) (Thulin, https://arxiv.org/pdf/1303.1288 eqs 1-5), power = P(X >= k | n, 0.85), scipy 1.18.1", tag: null}
+    n_stable: {v: 117, src: "derived: as n_first; power >= 0.80 for every n from 117 to 3000", tag: null}
+    pass_min_caught_at_n_stable: {v: 96, src: "derived: smallest x with CP lower bound >= 0.75 at n = 117", tag: null}
+    attained_alpha_at_n_stable: {v: 0.045, src: "derived: P(X >= 96 | 117, 0.75)", tag: null}
+    attained_power_at_n_stable: {v: 0.847, src: "derived: P(X >= 96 | 117, 0.85)", tag: null}
+    n_normal_score: {v: 103, src: "derived: n = [z(0.95) sqrt(p0 q0) + z(0.80) sqrt(p1 q1)]^2 / (p1 - p0)^2 = 102.6 (score form, https://arxiv.org/pdf/2303.17091 PDF p.6)", tag: null}
+    n_stable_power90: {v: 153, src: "derived: as n_stable at power 0.90 (first n 139; pass >= 124)", tag: null}
+    n_stable_two_sided_cp: {v: 142, src: "derived: lower end of a two-sided 95% CP interval (alpha/2 = 0.025), power 0.80 (first n 132; pass >= 117)", tag: null}
+    n_stable_wilson_one_sided: {v: 106, src: "derived: one-sided Wilson score bound, power 0.80; attained alpha 0.0545 > 0.05 (one-sided Wilson bounds perform poorly: Cai 2005 cited in https://arxiv.org/pdf/1303.1288 p.15), so not used", tag: null}
+    n_stable_sim_truth: {v: 89, src: "derived: as n_stable with p1 = 0.862, the LoFi simulated value in eval/scorecard.md after cycle 1 (power 0.90: 117)", tag: null}
+  notes: >-
+    The same converted seeded errors feed R-AI-4, R-AI-5 and R-AI-8, so the largest n of the three governs the design
+    (pilot-n-before-commit-lofi, 157). Converted = the error actually happened (scripted seeds always; embedded seeds only
+    when the participant acted on the seeded item). Clustering by participant inflates n by the design effect
+    (pilot-design-effect-plan).
+
+- id: pilot-n-before-commit-lofi
+  category: statistic
+  name: Converted seeded errors needed to show LoFi caught-before-commit (R-AI-5) has a one-sided 95% lower bound >= 0.60 if the true value is 0.70
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    target_p0: {v: 0.60, src: "derived: requirements/requirements.yaml R-AI-5 target.lofi", tag: null}
+    planning_true_p1: {v: 0.70, src: "ASSUMED: target + 0.10, the item spec's convention for R-AI-4 applied to every proportion row; replace with the internal-pilot estimate", tag: ASSUMED}
+    n_first: {v: 143, src: "derived: exact one-sided CP design as pilot-n-recall-lofi.n_first", tag: null}
+    n_stable: {v: 157, src: "derived: exact one-sided CP design, power >= 0.80 from n = 157; pass >= 105 caught before commit; attained alpha 0.0455, power 0.827", tag: null}
+    pass_min_at_n_stable: {v: 105, src: "derived: smallest x with CP lower bound >= 0.60 at n = 157", tag: null}
+    n_stable_power90: {v: 211, src: "derived: as n_stable at power 0.90 (pass >= 139)", tag: null}
+    n_normal_score: {v: 142, src: "derived: score-form normal approximation, 142.0", tag: null}
+    n_stable_sim_truth: {v: 74, src: "derived: p1 = 0.746, the LoFi simulated value in eval/scorecard.md after cycle 1 (power 0.90: 96)", tag: null}
+  notes: >-
+    The governing proportion row under the item's planning convention: a true value of 0.6-0.7 has the largest binomial
+    variance of the three rows.
+
+- id: pilot-n-protected-lofi
+  category: statistic
+  name: Converted seeded errors needed to show LoFi protected (R-AI-8) has a one-sided 95% lower bound >= 0.70 if the true value is 0.80
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    target_p0: {v: 0.70, src: "derived: requirements/requirements.yaml R-AI-8 target.lofi", tag: null}
+    planning_true_p1: {v: 0.80, src: "ASSUMED: target + 0.10; replace with the internal-pilot estimate", tag: ASSUMED}
+    n_stable: {v: 130, src: "derived: exact one-sided CP design, power >= 0.80 from n = 130 (first n 119); pass >= 100", tag: null}
+    n_stable_power90: {v: 175, src: "derived: as n_stable at power 0.90 (first n 164)", tag: null}
+    n_stable_sim_truth: {v: 252, src: "derived: p1 = 0.773, the LoFi simulated value in eval/scorecard.md after cycle 1 (power 0.90: 331); the row that governs if the simulator is right", tag: null}
+    power_at_plan_sim_truth: {v: 0.67, src: "derived: exact power of the CP rule at the plan's effective n of 164-189 (pilot-plan-lofi) if the true value is 0.773: 0.669-0.678", tag: null}
+  notes: >-
+    Measured protected is composed as in assistant/sim/run.py: protected = p_prev + (1 - p_prev) x before, with p_prev
+    the measured cue_prevention applied to cued seeds of preventable types (pilot-prevention-ab) and before the observed
+    before-commit indicator. Because protected >= before, the CP bound on before-commit is a conservative bound for
+    protected.
+
+- id: pilot-n-recall-per-class
+  category: statistic
+  name: Converted seeded errors per error class needed for a per-class recall claim (lower one-sided 95% bound >= target)
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    lofi_per_class_no_correction: {v: 117, src: "derived: pilot-n-recall-lofi.n_stable applied to each class on its own (0.75 vs 0.85)", tag: null}
+    lofi_per_class_bonferroni_4: {v: 172, src: "derived: exact one-sided CP design at alpha 0.05/4 (first n 158; pass >= 142); Bonferroni, Bland & Altman 1995 BMJ 310:170 (PMID 7833759, citation only)", tag: null}
+    lofi_per_class_bonferroni_8: {v: 197, src: "derived: exact one-sided CP design at alpha 0.05/8 over the 8 error_type classes (first n 183; pass >= 163)", tag: null}
+    hifi_per_class_no_correction: {v: 203, src: "derived: exact one-sided CP design, 0.90 vs 0.95 (first n 179; pass >= 190)", tag: null}
+    hifi_per_class_bonferroni_8: {v: 348, src: "derived: exact one-sided CP design at alpha 0.05/8, 0.90 vs 0.95 (first n 322; pass >= 327)", tag: null}
+    error_type_classes: {v: 8, src: "derived: assistant/procedures/*.yaml errors[].type: wrong_object 12, wrong_value 12, detail 8, omission 7, count 4, wrong_well 2, aseptic 2, timing 1 (48 modes)", tag: null}
+    lofi_plan_converted_wrong_object: {v: 66, src: "derived: 2 converted seeds per severity unit x severity sum 33 of the 12 wrong_object modes", tag: null}
+    lofi_plan_converted_timing: {v: 4, src: "derived: 2 x severity 2 of the single timing mode (wl3 trypsin_overtime)", tag: null}
+    descriptive_n_halfwidth_010: {v: 49, src: "derived: Wilson/normal half-width 0.10 at p = 0.85: 1.96^2 x 0.85 x 0.15 / 0.10^2 = 49.0", tag: null}
+  notes: >-
+    Per-class confirmatory claims would need 8 x 197 = 1,576 converted seeds on LoFi (x the design effect), beyond a
+    pilot. The pilot therefore makes one claim per row on the simulator's own estimator (severity-weighted mean of
+    per-mode rates, weights declared in advance, White 2010 correction) and reports per-class and per-mode rates with
+    two-sided Wilson intervals as description only.
+
+- id: pilot-n-proportions-hifi
+  category: statistic
+  name: Converted seeded errors needed for the HiFi proportion rows (R-AI-4, R-AI-5, R-AI-8), one-sided 95% CP bound >= target
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    recall_p0: {v: 0.90, src: "derived: requirements/requirements.yaml R-AI-4 target.hifi", tag: null}
+    recall_p1: {v: 0.95, src: "ASSUMED: target + (1 - target)/2 (target + 0.10 exceeds 1 for the 0.90 targets); replace with the internal-pilot estimate", tag: ASSUMED}
+    recall_n_stable: {v: 203, src: "derived: exact one-sided CP design 0.90 vs 0.95, power 0.80 (first n 179; pass >= 190); power 0.90: 263", tag: null}
+    before_commit_p0: {v: 0.85, src: "derived: requirements/requirements.yaml R-AI-5 target.hifi", tag: null}
+    before_commit_p1: {v: 0.925, src: "ASSUMED: target + (1 - target)/2", tag: ASSUMED}
+    before_commit_n_stable: {v: 126, src: "derived: exact one-sided CP design 0.85 vs 0.925, power 0.80 (first n 118; pass >= 114)", tag: null}
+    protected_n_stable: {v: 203, src: "derived: exact one-sided CP design 0.90 vs 0.95 (R-AI-8 target.hifi 0.90)", tag: null}
+    sim_values_below_target: {v: true, src: "derived: eval/scorecard.md after cycle 1: HiFi R-AI-4 0.894 < 0.90, R-AI-5 0.802 < 0.85, R-AI-8 0.826 < 0.90", tag: null}
+  notes: >-
+    If the simulator is right, no sample size can show a HiFi lower bound >= target for these rows: the MEASURED rows
+    would record a shortfall with its interval. The HiFi phase runs after B-44 (rev 2 performance) for that reason.
+
+# ---------------------------------------------------------------- false alarms and ASKs (Poisson rates)
+- id: pilot-hours-fa-lofi
+  category: statistic
+  name: Hours of work needed to show LoFi false alarms per hour (R-AI-6) <= 2 with one-sided 95% confidence if the true rate is 1
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    target_per_h: {v: 2.0, src: "derived: requirements/requirements.yaml R-AI-6 target.lofi", tag: null}
+    planning_true_per_h: {v: 1.0, src: "ASSUMED: planning alternative named in the item spec; replace with the internal-pilot estimate", tag: ASSUMED}
+    hours_first: {v: 9.8, src: "derived: exact Poisson design; reject if the one-sided 95% Garwood upper bound chi2(0.95; 2(k+1))/(2T) <= 2 (Porter, https://arxiv.org/pdf/2509.02852 eq 35), power = P(K <= k_max | 1 x T); 0.1 h grid, scipy 1.18.1", tag: null}
+    hours_stable: {v: 11.0, src: "derived: as hours_first; power >= 0.80 for every T from 11.0 to 200 h; pass if <= 14 false alarms; attained alpha 0.048, power 0.854", tag: null}
+    pass_max_fa_at_hours_stable: {v: 14, src: "derived: largest k with Garwood upper bound <= 2/h at T = 11.0 h", tag: null}
+    hours_stable_power90: {v: 14.0, src: "derived: as hours_stable at power 0.90; pass if <= 19", tag: null}
+    hours_stable_sim_truth: {v: 9.2, src: "derived: true rate 0.92/h, the LoFi simulated value in eval/scorecard.md after cycle 1 (power 0.90: 11.6 h)", tag: null}
+    hours_stable_true_1_5: {v: 47.1, src: "derived: true rate 1.5/h (power 0.90: 63.4 h)", tag: null}
+    hours_zero_fa_for_2_per_h: {v: 1.5, src: "derived: with zero false alarms the one-sided 95% upper bound is -ln(0.05)/T = 2.996/T (rule of three), <= 2/h at T = 1.50 h", tag: null}
+    hours_with_overdispersion: {v: 16.5, src: "derived: hours_stable x (1 + kappa x lambda x t_s) with kappa 0.5 (ASSUMED, the worked value in Tang, https://arxiv.org/pdf/1704.04415 example), lambda 1/h and t_s 1 h per session (negative-binomial variance mu + kappa mu^2 per session)", tag: null}
+  notes: >-
+    False alarms are counted as assistant/sim/run.py counts them: every ALERT that matches no truth line. The rate is
+    reported over all session hours (the headline sim_fa_per_hour) and over clean steps (fa_per_hour_clean_steps), since
+    the basis of R-AI-6 is an open B-4 question.
+
+- id: pilot-hours-fa-hifi
+  category: statistic
+  name: Hours of work needed to show HiFi false alarms per hour (R-AI-6) <= 1 with one-sided 95% confidence if the true rate is 0.5
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    target_per_h: {v: 1.0, src: "derived: requirements/requirements.yaml R-AI-6 target.hifi", tag: null}
+    planning_true_per_h: {v: 0.5, src: "ASSUMED: half the target, the same ratio as the LoFi plan", tag: ASSUMED}
+    hours_stable: {v: 21.9, src: "derived: exact Poisson design with the one-sided Garwood bound (pilot-hours-fa-lofi method); pass if <= 14 false alarms (first T 19.5 h)", tag: null}
+    hours_stable_power90: {v: 27.9, src: "derived: as hours_stable at power 0.90; pass if <= 19", tag: null}
+    hours_stable_sim_truth: {v: 31.5, src: "derived: true rate 0.58/h, the HiFi simulated value in eval/scorecard.md after cycle 1 (power 0.90: 41.9 h)", tag: null}
+
+- id: pilot-hours-asks
+  category: statistic
+  name: Hours of work needed to show confirmation prompts per hour (R-AI-7) <= target with one-sided 95% confidence at half the target
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    lofi_target_per_h: {v: 10, src: "derived: requirements/requirements.yaml R-AI-7 target.lofi", tag: null}
+    lofi_hours_stable: {v: 2.1, src: "derived: exact Poisson design, Garwood one-sided bound, true 5/h (ASSUMED: half the target); pass if <= 13 ASKs; power 0.90: 2.7 h", tag: null}
+    lofi_hours_sim_truth: {v: 1.6, src: "derived: exact Poisson design as lofi_hours_stable with true 4.48/h, the LoFi simulated value in eval/scorecard.md after cycle 1; pass if <= 9 ASKs (power 0.90: 2.4 h)", tag: null}
+    hifi_target_per_h: {v: 5, src: "derived: requirements/requirements.yaml R-AI-7 target.hifi", tag: null}
+    hifi_hours_stable: {v: 4.2, src: "derived: exact Poisson design, true 2.5/h (ASSUMED: half the target); pass if <= 13 ASKs (first T 3.9 h); power 0.90: 5.6 h", tag: null}
+    hifi_hours_sim_truth: {v: 35.3, src: "derived: exact Poisson design as hifi_hours_stable with true 4.08/h, the HiFi simulated value in eval/scorecard.md after cycle 1; pass if <= 154 ASKs (power 0.90: 47.8 h)", tag: null}
+
+# ---------------------------------------------------------------- clustering, comparison arm, prevention, p_notice
+- id: pilot-design-effect-plan
+  category: statistic
+  name: Design effect for seeded errors clustered within participants, and the inflated converted-seed counts
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    formula_de: {v: "1 + (m - 1) x rho", src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1466680/ (Killip, Mahfoud & Pearce 2004; formula shown as an image; worked example m 32, rho 0.017 gives 1.527, read via WebFetch 2026-12-04)", tag: null}
+    rho_typical_human: {v: [0.01, 0.02], src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1466680/ ('Usually, values of r are between 0.01 and 0.02 in human studies', primary-care trials)", tag: null}
+    rho_plan: {v: 0.10, src: "ASSUMED: no published intra-participant correlation for seeded-error detection by an assistant; 5-10x the typical human-study value as a margin; replace with the internal-pilot estimate (ANOVA estimator over participants)", tag: ASSUMED}
+    m_converted_per_participant: {v: 5.6, src: "derived: plan of 246 converted seeds over 44 participants (pilot-plan-lofi)", tag: null}
+    de_plan: {v: 1.46, src: "derived: 1 + (5.59 - 1) x 0.10", tag: null}
+    n_governing_inflated: {v: 230, src: "derived: pilot-n-before-commit-lofi.n_stable 157 x 1.46 = 229.1, rounded up", tag: null}
+    rho_max_for_plan: {v: 0.12, src: "derived: the plan's 246 converted seeds keep n_eff >= 157 while 1 + 4.59 rho <= 246/157 = 1.567, i.e. rho <= 0.12", tag: null}
+
+- id: pilot-paper-arm-runs
+  category: statistic
+  name: WL-1 runs per arm to compare natural error counts, paper protocol vs assistant (Lange-style), two-sided alpha 0.05, power 0.80
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    paper_errors_per_run: {v: 1.0, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_paper", tag: null}
+    runs_per_arm_rr_0_7_poisson: {v: 150, src: "derived: n per arm = (1/lambda0 + 1/lambda1 + 2 kappa)(z(0.975) + z(0.80))^2 / ln^2(lambda0/lambda1) (Tang, https://arxiv.org/pdf/1704.04415 eq 7, equal allocation, one run of exposure), kappa 0: 149.8; rate ratio 0.7 = 1 - cue_prevention 0.3", tag: null}
+    runs_per_arm_rr_0_7_kappa_0_5: {v: 212, src: "derived: as above with kappa 0.5 (ASSUMED): 211.5", tag: null}
+    runs_per_arm_rr_0_5_poisson: {v: 49, src: "derived: as above, rate ratio 0.5, kappa 0 (kappa 0.5: 66)", tag: null}
+    runs_per_arm_rr_lange_ar: {v: 18, src: "derived: as above, rate ratio 3/16 = 0.1875 (Lange's AR vs paper), kappa 0: 17.7 (kappa 0.5: 21)", tag: null}
+    detectable_rr_at_22_runs: {v: 0.27, src: "derived: largest rate ratio detectable with 22 runs per arm (the plan), kappa 0 (kappa 0.5: 0.21)", tag: null}
+  notes: >-
+    The LoFi cue carries text, not a well highlight, and the simulator does not count wrong_well as preventable, so a
+    Lange-size effect on natural well errors is not expected from LoFi. The natural-error comparison is secondary;
+    cue_prevention is measured on embedded seeds (pilot-prevention-ab).
+
+- id: pilot-prevention-ab
+  category: statistic
+  name: Embedded-seed opportunities per arm to measure cue_prevention (conversion with vs without the assistant)
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    conversion_paper_plan: {v: 0.5, src: "ASSUMED: share of embedded lookalike seeds a performer acts on without help; checkers who were explicitly checking missed 85% (ID) and 55% (mismatch) of planted errors without a specific checklist item (data/pilot-protocol.yaml#pilot-src-white-2010-planted-errors.detect_id_old_frac and .detect_mismatch_old_frac), so a performer not told to check should convert at least half; replace with the internal-pilot estimate", tag: ASSUMED}
+    n_per_arm_prev_0_3: {v: 170, src: "derived: two-proportion n = [z(0.975) sqrt(2 pbar qbar) + z(0.80) sqrt(p1 q1 + p2 q2)]^2/(p1 - p2)^2 with 0.5 vs 0.35: 169.3", tag: null}
+    n_per_arm_prev_0_5: {v: 58, src: "derived: as above with 0.5 vs 0.25: 57.7", tag: null}
+    n_per_arm_prev_0_8: {v: 20, src: "derived: as above with 0.5 vs 0.10: 19.4", tag: null}
+    plan_opportunities_per_arm: {v: 112, src: "derived: pilot-plan-lofi: 88 wet-lab wrong_object seeds + 24 AM-2 seeds (fod_left, wrong_fastener) per arm", tag: null}
+    mde_prevention_at_plan: {v: 0.37, src: "derived: smallest prevention detectable at power 0.80 with 112 per arm at conversion 0.5 (0.26 at conversion 0.7; 0.40 with a 1.15 design effect)", tag: null}
+    expected_ci_if_0_3: {v: [0.04, 0.49], src: "derived: 95% CI of 1 - RR (log-RR delta method) at the expected counts, 112 per arm, conversion 0.5, prevention 0.3", tag: null}
+
+- id: pilot-p-notice-precision
+  category: statistic
+  name: Precision of p_notice from Wizard-of-Oz ASKs on blind converted seeds
+  vendor: research/pilot-protocol.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    plan_asked_seeds: {v: 56, src: "derived: arm-B converted embedded seeds at conversion 0.5: 88 wet + 24 AM-2 = 112 presented x 0.5", tag: null}
+    wilson_halfwidth_at_plan: {v: 0.10, src: "derived: Wilson 95% interval 0.682-0.887 for 45/56 (p 0.8), half-width 0.103", tag: null}
+    n_for_halfwidth_0_08: {v: 96, src: "derived: 1.96^2 x 0.8 x 0.2 / 0.08^2 = 96.0", tag: null}
+    fallback_bench_n: {v: 200, src: "derived: backlog.md B-50 (n >= 20 operators x 10 seeded errors)", tag: null}
+
+# ---------------------------------------------------------------- the plan
+- id: pilot-plan-lofi
+  category: statistic
+  name: LoFi pilot plan (seeded errors, participants, sessions and hours)
+  vendor: research/pilot-protocol.md sections 4 and 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    severity_sum_48_modes: {v: 123, src: "derived: sum of errors[].severity over assistant/procedures/*.yaml (wet lab 66, aircraft 57)", tag: null}
+    converted_per_severity_unit: {v: 2, src: "derived: smallest integer k with 123 k / DE >= 157 at rho 0.10 (pilot-design-effect-plan): 246 / 1.46 = 168.6", tag: null}
+    converted_seeds_arm_a: {v: 246, src: "derived: 2 x 123", tag: null}
+    presented_seeds_arm_a: {v: 330, src: "derived: scripted seeds 2 x severity (wet 88, aircraft 74) + embedded seeds 2 x severity / conversion 0.5 (wet 88, aircraft 80)", tag: null}
+    participants_wet: {v: 22, src: "derived: 176 wet-lab seeds presented in arm A / about 8 per session (WL-1 2.9, WL-2 1.7, WL-3 2.0, WL-4 1.4 per run)", tag: null}
+    participants_aircraft: {v: 22, src: "derived: 154 aircraft seeds presented in arm A / 22 participants = 7.0 each (AM-1 2.1, AM-2 1.5, AM-3 2.4, AM-4 1.1 per run)", tag: null}
+    seeds_per_session_h_wet: {v: 8.6, src: "derived: 8.0 seeds per 55.5 min arm-A wet session; compare data/pilot-protocol.yaml#pilot-src-westbrook-2026-embedded-errors.opportunities_per_session_h", tag: null}
+    arm_a_hours: {v: 69.9, src: "derived: 22 x 55.5 min (WL-1 19.9, WL-2 5.8, WL-3 14.0, WL-4 15.8 mean step durations, assistant/procedures/*.yaml dur_s midpoints) + 22 x 135.2 min (AM-1 40.5, AM-2 16.0, AM-3 39.2, AM-4 39.5)", tag: null}
+    arm_b_hours: {v: 26.2, src: "derived: 22 x 55.5 min wet + 22 x 16.0 min AM-2 = 26.2 h", tag: null}
+    fa_hours_margin: {v: 4.2, src: "derived: arm_a_hours 69.9 / pilot-hours-fa-lofi.hours_with_overdispersion 16.5", tag: null}
+
+- id: pilot-plan-hifi
+  category: statistic
+  name: HiFi pilot plan (seeded errors, participants and hours), after B-44
+  vendor: research/pilot-protocol.md sections 4 and 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    converted_per_severity_unit: {v: 3, src: "derived: smallest k with 123 k / DE >= 203 (pilot-n-proportions-hifi.recall_n_stable) at rho 0.10: 369 / 1.46 = 252.9", tag: null}
+    converted_seeds_arm_a: {v: 369, src: "derived: 3 x 123", tag: null}
+    presented_seeds_arm_a: {v: 495, src: "derived: scripted 3 x 81 + embedded 3 x 42 / 0.5", tag: null}
+    participants_per_setting: {v: 33, src: "derived: 1.5 x the LoFi 22, keeping about 5.6 converted seeds per participant", tag: null}
+    arm_a_hours: {v: 104.9, src: "derived: 33 x (55.5 + 135.2) min", tag: null}
+
+# ---------------------------------------------------------------- rules the settings must meet
+- id: pilot-reg-14cfr-147-13-equipment
+  category: standard
+  name: 14 CFR 147.13(a), AMT school facilities, equipment and materials (no airworthiness condition stated)
+  vendor: FAA (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-147
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    airworthy_training_equipment_required: {v: false, src: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-14?part=147&section=147.13 (147.13(a): 'must provide and maintain the facilities, equipment, and materials that are appropriate to the rating or ratings held by the school and the number of students taught'; read 2026-12-04)", tag: null}
+    shop_student_instructor_ratio_max: {v: 25, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-147/subpart-B/section-147.19 (147.19(c), scout read)", tag: null}
+  notes: >-
+    The pre-2022 147.17(b) said instructional equipment 'need not be in an airworthy condition' (scout read the
+    2022-09-01 eCFR version); the current rule is performance-based and silent on it. AC 147-3C 2.8.2.3: a school need
+    not hold an FAA-certificated aircraft (scout read).
+
+- id: pilot-reg-ac-147-3c-hazard-review
+  category: standard
+  name: AC 147-3C para 2.6.1, hazard evaluation of training equipment that can operate, actuate or store energy
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_147-3C.pdf
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    hazard_evaluation_recommended: {v: true, src: "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_147-3C.pdf (PDF p.22, 2.6.1: 'Any training equipment ... with the capability to operate, actuate, or store energy ... should be evaluated by the AMTS for hazards and safety risk'; checklists and briefings; read 2026-12-04)", tag: null}
+
+- id: pilot-reg-order-8900-2c-fault-mockups
+  category: standard
+  name: FAA Order 8900.2C Fig 6-17, examiner equipment list with introducible faults and defect samples (mock-ups allowed)
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.faa.gov/documentLibrary/media/Order/FAA_Order_8900.2C.pdf
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    introduce_fault_mockup: {v: true, src: "https://www.faa.gov/documentLibrary/media/Order/FAA_Order_8900.2C.pdf (PDF p.92: electrical circuit with 'Ability to introduce a fault (may be a mock-up)'; also 'System faults (opens, shorts)' and welded parts 'some with flaws'; read 2026-12-04)", tag: null}
+    mockups_for_testing: {v: true, src: "https://www.faa.gov/documentLibrary/media/Order/FAA_Order_8900.2C.pdf (PDF p.32: 'Use airworthy aircraft, other aircraft, aircraft subassemblies, operational mockups, or other aids for testing airman applicants')", tag: null}
+  notes: >-
+    Whether 8900.2C (6/26/18) Fig 6-17 is still the current list was not checked. The words 'seeded' and 'bugged' appear
+    in none of the FAA documents the scout searched; the FAA wording is 'simulated aircraft system malfunctions' (AC
+    147-3B App 6, cancelled) and 'Ability to introduce a fault'.
+
+- id: pilot-reg-ac-21-38-not-serviceable
+  category: standard
+  name: AC 21-38 para 5b, parts released for training marked NOT SERVICEABLE
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_21-38.pdf
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    permanent_not_serviceable_mark: {v: true, src: "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_21-38.pdf (PDF p.3, 5b: parts released for 'training and education' should be marked 'NOT SERVICEABLE' permanently, 'Ink stamping is not an acceptable method', P/N and data plate removed; read 2026-12-04)", tag: null}
+  notes: Whether AC 21-38 (7/5/94) is still active was not checked.
+
+- id: pilot-reg-29cfr-1910-1450-labels
+  category: standard
+  name: 29 CFR 1910.1450(h)(1)(i), labels on incoming containers of hazardous chemicals not removed or defaced
+  vendor: OSHA (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-Z/section-1910.1450
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    relabel_hazardous_containers_allowed: {v: false, src: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-29?part=1910&section=1910.1450 ((h)(1)(i): 'Employers shall ensure that labels on incoming containers of hazardous chemicals are not removed or defaced'; read 2026-12-04)", tag: null}
+  notes: Why the lookalike containers in the pilot hold non-hazardous surrogates, never relabelled real reagents.
+
+- id: pilot-reg-fda-nonbinding-futility
+  category: standard
+  name: FDA Adaptive Designs guidance (Nov 2019), non-binding futility rules do not increase the Type I error
+  vendor: FDA
+  price_usd: 0
+  price_src: https://www.fda.gov/media/78495/download
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    nonbinding_futility_inflates_alpha: {v: false, src: "https://www.fda.gov/media/78495/download (PDF p.16: 'The addition of such nonbinding futility guidelines to a fixed sample trial ... does not increase the Type I error probability'; read 2026-12-04)", tag: null}
+
+# ---------------------------------------------------------------- equipment priced from a readable page
+- id: pilot-eq-rpi-27w-psu
+  category: other
+  name: Raspberry Pi 27W USB-C PD power supply (black, US), for the reference-camera Pi 5
+  vendor: Seeed Studio (Raspberry Pi approved reseller)
+  price_usd: 12.00
+  price_src: "https://www.seeedstudio.com/27W-USB-C-PD-Power-Supply-Black-US-Version-p-5812.html (read via WebFetch 2026-12-04: 'USD$12.00', SKU 106990428, stock not stated; curl returned a 5 kB challenge page)"
+  seen: 2026-12-04
+  availability: unknown
+  specs: {}
+  notes: >-
+    A search extract of the same page mentioned a 100-unit minimum order, which the fetched page did not show
+    (UNVERIFIED). raspberrypi.com/products/27w-power-supply shows no price (WebFetch 2026-12-04).

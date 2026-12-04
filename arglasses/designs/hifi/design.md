@@ -1,46 +1,78 @@
-# HiFi rev 1 "Bench-Ramp": a buildable binocular design for $9,917
+# HiFi rev 1.1 "Bench-Ramp": a buildable binocular design for $9,403
 
 This is a binocular see-through head unit and a belt computer. It uses:
 
 - two DisplayModule DMGTX0068WUNA 50° array-waveguide engines;
-- a -2.00 / +2.00 D push-pull lens pair, which puts the overlay at the 45 cm work distance. The eye-side lens is polycarbonate (or Trivex), so it also shields the eye from the glass waveguide;
+- a -2.00 / +2.00 D push-pull lens pair, both **AR coated** (rev 1.1), which puts the overlay at the 45 cm work distance. The eye-side lens is polycarbonate (or Trivex), so it also shields the eye from the glass waveguide;
 - an OAK-D SR global-shutter stereo camera with an IMU, which tracks AprilTags on the plate or fixture;
 - an IMX519 16 MP autofocus camera for reading labels;
 - a Jetson Orin NX belt unit (owned reComputer J4012), which runs detection, OCR, ASR and a Qwen3-VL-4B VLM fully offline;
 - two worn 99.75 Wh banks, ORed for hot swap;
-- a certified Uvex Stealth OTG Z87.1 goggle over the whole head unit. A gray goggle of the same model is swapped in before going onto the ramp.
+- a certified Uvex Stealth OTG Z87.1 goggle over the whole head unit. A gray goggle of the same model is swapped in before going onto the ramp;
+- two live connected tools: a Norbar NorTronic 43536 BLE torque wrench and a Sartorius Entris II BCE323I-1S balance (rev 1.1, replaces the Mettler ME203E).
 
-Every number below is graded in `designs/hifi/params.yaml`. FM-n refers to the numbered first measurements in section 11. Section 15 lists what the cycle-1 red-team fix changed and why each claimed value fell.
+Every number below is graded in `designs/hifi/params.yaml`. FM-n refers to the numbered first measurements in section 11. Section 1a is the order sheet. Section 15 lists what the cycle-1 red-team fix changed; section 16 lists what cycle 2 (rev 1.1) changed and its before/after scores.
 
 ## 1. Budget (market price, owned items included)
 
-The ramp dimmer, the on-prem VLM host and the eye tracker are deliberately $0 (see section 3).
+The ramp dimmer, the on-prem VLM host and the eye tracker are deliberately $0 (see section 3). Every line is in `designs/hifi/bom.csv` and cites a record in `data/`; the order sheet (section 1a) gives vendor, SKU, URL, stock and lead time per line.
 
 | Group | Parts (BOM lines) | USD | Price grade |
 |---|---|---:|---|
-| Optics pair | 2x DMGTX0068WUNA $899 (store JSON read); USB-C binocular driver board $701 (quote only, proxy); DM-ADTTR-019 HDMI→USB-C $99 (read) | 2,598.00 | 1.0 / 0.5 / 1.0 |
-| Near-focus lenses | 2x Lensabl single-vision pair, $97 "starting at" each: -2.00 D polycarbonate/Trivex (eye side) and +2.00 D CR-39 54 x 45 mm (world side) | 194.00 | 0.5 (search extract) |
-| Dimmer | Uvex Stealth OTG S3971HS **gray** goggle, swapped in for the ramp (price proxy) | 30.38 | 0.5 |
-| Tracker | Luxonis OAK-D SR (2x OV9782 global shutter, BMI270 IMU) | 329.00 | 1.0 |
-| **Eye tracking** | **None**: per-user SPAAM stylus calibration plus a near virtual image (decision below) | 0.00 | n/a |
-| World camera | Arducam B0371 IMX519 AF $24.99 + LAN extension kit for Orin NX $49.99 | 74.98 | 0.5 (search extracts) |
-| Compute | reComputer J4012 Orin NX 16GB, **owned=true, at market price** $1,668.18 (highest figure seen; CONFLICT, see g1); Intel AX210 kit $27.99 | 1,696.17 | 0.5 (search extracts) |
-| On-prem VLM host | None: Qwen3-VL-4B INT4 runs on the belt Orin NX (6,023 MB, 31.7 tok/s) | 0.00 | n/a |
-| Batteries | 2x Anker Prime 26K 99.75 Wh $229.99; Pololu #5398 ideal-diode pair $9.95; 2x Adafruit HUSB238 $5.95 | 481.83 | 0.5 (search extracts) |
-| Audio | Shokz OpenComm2 boom-mic headset | 199.00 | 0.5 (record recall) |
-| Connected tools | Norbar NorTronic **43536** BLE wrench $1,677.95 (proxy: the 915 MHz 43506's price); Mettler Toledo ME203E RS232 balance $2,125.30 | 3,803.25 | 0.5 (proxy / search extract) |
-| Protector | Uvex Stealth OTG S3970HS clear, Z87.1 | 30.38 | 0.5 (search extract) |
-| Frame/CAD and cables | MJF PA12 frame and two lens carriers, 3 iterations (derived $144); StarTech 2 m USB-C 100 W 4K60 $35.99; CAD in-house $0 | 179.99 | 0.5 / 0.5 |
-| Small parts (not yet priced) | Norbar #43513 USB Bluetooth Smart adapter, USB-RS232 adapter, 2 m USB 3 cable for the OAK-D SR, 15 V→5 V 3 A USB-C supply for the DM-ADTTR-019, DC pigtail, Ethernet cable, J4012 splash pouch, AprilTag targets, SPAAM stylus, hardware | 300.00 | 0 (ASSUMED allowance) |
-| **Total** | 21 BOM lines | **9,916.98** | 22.4% of dollars grade 1.0; BOM grade 0.60 |
+| Optics pair | 2x DMGTX0068WUNA $899 (store JSON read); USB-C binocular driver board $701 (**blocking quote**, proxy); DM-ADTTR-019 HDMI→USB-C $99 (read) | 2,598.00 | 1.0 / 0.5 / 1.0 |
+| Video link and adapter supply | StarTech USB315CCV2M 2 m USB-C $35.99; DFRobot DFR0884 15 V→5 V 3 A buck $8.50; 2x Seeed USB-C to A 1 m $2.50 (read) | 49.49 | 0.5 / 0.5 / 1.0 |
+| Near-focus lenses | Lensabl -2.00 D polycarbonate/Trivex AR pair $127 (eye side); Lensabl +2.00 D CR-39 AR pair $127, 54 x 45 mm (world side) | 254.00 | 0.5 (search extracts; $77/$97/$127 CONFLICT, high used) |
+| Tracker | Luxonis OAK-D SR $329; StarTech USB315CCV2M 2 m $35.99; StarTech USB31CAADP C-to-A adapter $14.99 | 379.98 | 0.5 |
+| World camera | Arducam B0371 IMX519 AF $24.99; Arducam U6279 LAN extension kit $69.20 (high of three, CONFLICT) | 94.19 | 0.5 |
+| Protector and dimmer | Uvex Stealth OTG S3970HS clear $30.38 (Motion, In Stock); S3971HS gray $32.88 (derived proxy) | 63.26 | 0.5 |
+| Frame, targets, hardware | MJF PA12 frame and two lens carriers, 3 iterations $144 (derived); SPAAM stylus + 3 tag plates $44 (derived); 2x Seeed Grove M2 screw packs $2.20 (read) | 192.40 | 0.5 / 0.5 / 1.0 |
+| Audio | Shokz OpenComm2 2025 Upgrade (Bluetooth-only) | 159.95 | 0.5 |
+| Compute | reComputer J4012 Orin NX 16GB, **owned, at market** $1,451.99 (Seeed US warehouse, read); Intel AX210 kit $27.99 | 1,479.98 | 1.0 / 0.5 |
+| Batteries and power path | 2x Anker Prime 26K 99.75 Wh $229.99; Pololu #5398 $9.95; 2x Adafruit HUSB238 $5.95; Jameco 2.5 mm DC plug 5-pack $3.95; Adafruit #369 2.1 mm DC plug $2.00; Condor MA8-008 belt pouch $22.19 | 509.97 | 0.5 |
+| Connected tools | Norbar NorTronic 43536 BLE $1,677.95 (proxy: the 43506's price); Sartorius Entris II BCE323I-1S $1,920 (US list, read); Seeed isolated USB-RS232 $23.90 (read) | 3,621.85 | 0.5 / 1.0 / 1.0 |
+| **Total** | 30 BOM lines, no allowance line | **9,403.07** | **56.4% of dollars at grade 1.0; BOM grade 0.78** |
 
-The cap is $10,000, which leaves a margin of **$83**. R-BUD-1 (hard) fails if the driver-board quote plus the small parts exceed $701 + $300 + $83 = $1,084. Request the driver-board quote and price the small parts before ordering anything else. The J4012 is priced at the highest figure seen; at Seeed's own $1,451.99 list (search extract) the margin would be $299.
+**Margin.** At the prices used the margin is **$596.93**. With every CONFLICT at its high value the total is **$9,624.16** and the margin **$375.84**:
+
+| High-value sensitivity | Add |
+|---|---:|
+| J4012 at RobotShop US $1,668.18 (never re-found) instead of Seeed's $1,451.99 | +216.19 |
+| Seeed accessories ($33.30) at +3.79%, the J4012's US-over-CN/DE warehouse ratio (1,451.99 / 1,399), in case WebFetch showed a non-US price | +1.26 |
+| Adafruit #369 at DigiKey US $3.14 | +1.14 |
+| S3970HS at its $32.88 list instead of Motion's $30.38 | +2.50 |
+| Lensabl pairs, U6279, Pololu: already at the high of their conflicts | 0 |
+
+Not in any total because no figure exists: the Lensabl polycarbonate/Trivex upcharge, the Sartorius price today against its June 2024 list, any NorTronic 43536 premium over the 43506, a DB9 gender changer if the balance port needs one, hook-up wire, shipping and tax. R-BUD-1 (hard) holds if the **driver-board quote** stays under $701 + $375.84 = **$1,076.84** with conflicts high (or $1,297.93 at the prices used).
 
 Price evidence:
 
-- Read directly with curl on 2026-12-04: $2,226 (22.4%): the two engines, the adapter, and the OAK-D SR record's store URL.
-- Every other price was seen only in a search-engine extract of a vendor page the sandbox cannot fetch. Those prices now carry `UNVERIFIED: search extract of <URL>` and grade 0.5, like the specs from the same extracts. Before the cycle-1 fix they were stored URL-first and graded 1.0, which gave "88.8% of dollars at grade 1.0". That figure was not honest, and acceptance (3)'s 80% is not met.
-- The $300 small-parts allowance is ASSUMED and grades 0.
+- **Grade 1.0 (read on the vendor's page): $5,302.29, 56.4% of dollars**, below the 80% target. Read with curl: the two engines, the DM-ADTTR-019 and the J4012 (Seeed US warehouse, B-37). Read with WebFetch where curl got a Cloudflare or Akamai 403: the Sartorius price list PDF and the three Seeed accessories.
+- Grade 0.5: every other line. Most are prices seen only in a search-engine extract of a vendor page that the proxy refuses (`UNVERIFIED: search extract of <URL>`); three are derived (driver-board proxy, MJF prints, gray goggle).
+- The cycle-1 $300 ASSUMED small-parts allowance is gone: it is itemised into ten priced lines (section 1a). No line grades 0.
+
+**Blocking hosts.** Each line below grade 1.0 and the host that would lift it (all refused by the proxy or by the site):
+
+| Line(s) | USD | Host that would verify it |
+|---|---:|---|
+| NorTronic 43536 | 1,677.95 | www.norbar.com (403 to curl), protorquetools.com, a US distributor quote |
+| Binocular driver board | 701.00 | none: quote only (DisplayModule sales) |
+| 2x Anker Prime 26K | 459.98 | anker.com |
+| OAK-D SR | 329.00 | shop.luxonis.com, new-store.luxonis.com (does not resolve) |
+| Lensabl pairs | 254.00 | lensabl.com, lensabl.zendesk.com |
+| MJF frame, stylus and plates (derived) | 188.00 | team.ucdavis.edu, jlc3dp.com (or a print quote) |
+| Shokz OpenComm2 2025 Upgrade | 159.95 | shokz.com |
+| StarTech USB315CCV2M x2 | 71.98 | staples.com (or www.startech.com) |
+| Arducam U6279, B0371 | 94.19 | robotshop.com, www.arducam.com (403), uctronics.com |
+| Uvex S3970HS, S3971HS | 63.26 | www.motion.com, zoro.com, ca.pipglobal.com, sps.honeywell.com |
+| Intel AX210 kit | 27.99 | cdw.com |
+| Condor pouch | 22.19 | zoro.com |
+| StarTech USB31CAADP | 14.99 | newegg.com |
+| Pololu #5398 | 9.95 | www.pololu.com |
+| HUSB238 x2, #369 | 13.90 | www.adafruit.com |
+| DFR0884 | 8.50 | www.dfrobot.com |
+| Jameco 5-pack | 3.95 | www.jameco.com |
+
+Reading the NorTronic and Anker prices on a vendor page would lift the share to 79.1%; adding the OAK-D SR would reach 82.6%, past the 80% target.
 
 ### Eye-tracking decision: none
 
@@ -48,7 +80,7 @@ Gaze cannot close registration, and the parallax that eye tracking would fix is 
 
 **Cost.**
 
-- Pupil Neon starts at EUR 6,250 (item brief; the record `pupil-labs-neon` has no price). Adding it to this BOM's $2,598 optics path and $1,668 compute passes $10,000 at any rate above 0.92 USD/EUR.
+- Pupil Neon starts at EUR 6,250 (item brief; the record `pupil-labs-neon` has no price). Adding it to this BOM's $2,598 optics path and $1,451.99 compute alone passes $10,000 at any rate above 0.95 USD/EUR; added to the $9,403 total it passes the cap at any rate above 0.10 USD/EUR.
 - A DIY IR rig (`pupil-core-diy-ir`) costs little, but its accuracy is not published, and it adds an IR illuminator next to the eye (section 8).
 
 **Accuracy.** Gaze accuracy is worse than the 0.3° R-DSP-7 budget:
@@ -69,6 +101,60 @@ Registration needs the eye's position more than its gaze direction, so this comp
 2. **No gaze-intent signal for the assistant.** It cannot know which well or fastener the user is looking at.
 3. **SPAAM must be repeated at each donning** and after a goggle swap. This takes about 1-2 min (FM-4).
 
+## 1a. Order sheet
+
+Seen date 2026-12-04 for every line. "Read" = the price was read on the vendor's own page (curl, or WebFetch where curl got a 403); "extract" = seen only in a search-engine extract. Stock is as shown in the source; "not shown" means the source gives no stock wording. Lead times are not published by any source unless stated.
+
+| # | Vendor | SKU | URL | Qty | Unit USD | Read / extract | Stock | Lead time |
+|---|---|---|---|---:|---:|---|---|---|
+| 1 | DisplayModule | DMGTX0068WUNA | https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses | 2 | 899.00 | read (store JSON) | available | not published; ask with the quote |
+| 2 | DisplayModule | **binocular USB-C driver board (quote)** | sales quote; proxy from https://www.displaymodule.com/products/ar-module-arm-101 | 1 | 701.00 (proxy) | derived | quote | **blocking**: see purchase conditions below |
+| 3 | DisplayModule | DM-ADTTR-019 | https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-type-c-with-dp-and-pd-function | 1 | 99.00 | read | available | not published |
+| 4 | Staples (StarTech) | USB315CCV2M | https://www.staples.com/startech-com-6-56-display-port-power-cable-black-gray-usb315ccv2m/product_IM19RG263 | 2 | 35.99 | extract | not shown | not published |
+| 5 | DFRobot | DFR0884 | https://www.dfrobot.com/product-2375.html | 1 | 8.50 | extract | not shown | not published |
+| 6 | Seeed Studio | 106990248 | https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html | 2 | 2.50 | read (WebFetch) | not shown | not published |
+| 7 | Lensabl | SV -2.00 D polycarbonate/Trivex, AR | https://www.lensabl.com/choose-my-lenses | 1 pair | 127.00 | extract | made to order | about 10 days (cycle-1 Lensabl FAQ extract); confirm |
+| 8 | Lensabl | SV +2.00 D CR-39, AR, 54 x 45 mm | https://www.lensabl.com/choose-my-lenses | 1 pair | 127.00 | extract | made to order | as line 7 |
+| 9 | Luxonis | OAK-D SR | https://new-store.luxonis.com/products/oak-d-sr | 1 | 329.00 | extract | not confirmed | not published |
+| 10 | Newegg (StarTech) | USB31CAADP | https://www.newegg.com/STARTECH-USB-Cables/BrandSubCat/ID-1762-2840 | 1 | 14.99 | extract | not shown | not published |
+| 11 | Arducam | B0371 | https://www.arducam.com/imx519-autofocus-camera-module-for-raspberry-pi-arducam-b0371.html | 1 | 24.99 | extract | DigiKey US out of stock; The Pi Hut 4 left (scout 1) | not published |
+| 12 | RobotShop (Arducam) | U6279 | https://robotshop.com/products/arducam-lan-cable-extension-kit-camera-module-on-nvidia-jetson-orin-nano-nx | 1 | 69.20 | extract | RobotShop CA "re-stocking soon" | not published |
+| 13 | Motion (PIP/Uvex) | S3970HS (Motion 07476735) | https://www.motion.com/products/sku/07476735 | 1 | 30.38 | extract | **In Stock** | "shipping time may vary"; fallback Uline S-20753 $27 "ships today" |
+| 14 | PIP/Uvex (Fisher, GoVets) | S3971HS | no priced listing; proxy https://www.motion.com/products/sku/07476735 | 1 | 32.88 (proxy) | derived | GoVets "In stock" (extract) | not published |
+| 15 | MJF print service | frame + 2 carriers, 3 iterations | https://team.ucdavis.edu/mjf-3d-printing (rate) | 1 | 144.00 | derived | print to order | about 72 h turnaround (cycle-1 JLC3DP extract) |
+| 16 | MJF print service | SPAAM stylus + 3 tag plates | as line 15 | 1 | 44.00 | derived | print to order | as line 15 |
+| 17 | Seeed Studio | 114020101 | https://www.seeedstudio.com/Grove-Screw-Nut-Pack-20-Sets-p-2913.html | 2 | 2.20 | read (WebFetch) | not shown | not published |
+| 18 | Shokz | OpenComm2 2025 Upgrade | https://shokz.com/products/opencomm2-2025-upgrade | 1 | 159.95 | extract | not shown | not published |
+| 19 | Seeed Studio (owned) | reComputer J4012, 110110145 | https://www.seeedstudio.com/reComputer-J4012-p-5586.html | 1 | 1,451.99 | read | in stock (US warehouse) | owned; market price only |
+| 20 | Anker | A110A Prime 26K 300W | https://www.anker.com/products/a110a-anker-prime-26k-300w-power-bank | 2 | 229.99 | extract | not shown | not published |
+| 21 | Pololu | 5398 | https://www.pololu.com/product/5398 | 1 | 9.95 | extract | not shown | not published |
+| 22 | Adafruit | 5807 | https://www.adafruit.com/product/5807 | 2 | 5.95 | extract | not shown | not published |
+| 23 | Jameco | AT-03042B-5PK (2153887) | https://www.jameco.com/z/AT-03042B-5PK-Jameco-ValuePro-2-5mm-x-5-5mm-Male-DC-Jack-to-Screw-Terminal-5-Pack-_2153887.html | 1 | 3.95 | extract | not shown | not published |
+| 24 | Adafruit | 369 | https://www.adafruit.com/products/369 | 1 | 2.00 | extract | some resellers list it retired | not published |
+| 25 | Zoro (Condor) | MA8-008 (Zoro G108106540) | https://zoro.com/condor-outdoor-products-utility-pouch-multicam-ma8-008/i/G108106540 | 1 | 22.19 | extract | not shown (Evike sold out) | not published |
+| 26 | CDW (Intel) | AX210 IoT kit (CDW 8157144) | https://www.cdw.com/product/intel-wi-fi-6e-ax210-iot-embedded-kit-network-adapter-m.2-2230/8157144 | 1 | 27.99 | extract | restock 9-11 days on the bare-card listing | 9-11 days if out |
+| 27 | Pro Torque Tools (Norbar) | 43536 (priced as 43506) | https://protorquetools.com/1-2-dr-14-75-147-5-ft-lbs-20-200-nm-norbar-nortronic-electronic-torque-wrench-43506 | 1 | 1,677.95 (proxy) | extract | not shown | not published; distributor confirms |
+| 28 | Sartorius | BCE323I-1S | https://www.sartorius.com/resource/blob/1589380/93cc5d27f85aa4979a91cd58f3c8c479/link-promo-entris-ii-pricing-data.pdf | 1 | 1,920.00 | read (WebFetch, PDF of 2024-06-14) | not shown | not published; confirm at order |
+| 29 | Seeed Studio | 103990383 | https://www.seeedstudio.com/USB-TO-RS232--RS485--TTL-Industrial-Isolated-Converter-p-3231.html | 1 | 23.90 | read (WebFetch) | not shown | not published |
+
+Lines 4 and 9-10 are one BOM row each per use (bom.csv has 30 rows; the StarTech cable appears twice).
+
+**The blocking quote (line 2, backlog B-53).** It is the only line that cannot be ordered from a page. Purchase conditions, all in writing from DisplayModule before the DMGTX pair is ordered:
+
+1. price, and lead time for the board and the two engines together;
+2. input mode: side-by-side 3840x1200 (or two inputs) at 60 Hz giving each eye its own image (a6); a mirror-only board is refused;
+3. no frame buffering (line-buffered), or its added latency in ms (section 6);
+4. power draw at 5 V (the design carries the $149 DM-ADTTR-028's 2 W as a proxy) and mass (FM-2);
+5. whether the DM-ADTTR-028 dual-LVDS board drives the ECX343 (open question 9), which could replace lines 2 and 3.
+
+If the quote exceeds $1,076.84 (conflicts high) or $1,297.93 (prices used), R-BUD-1 fails. The cheapest recovery found is the external-calibration BCE323-1S ($1,630 list in the same PDF, $290 less) plus a calibration weight that is not priced here.
+
+Other order conditions:
+
+- Lensabl (lines 7-8): a written yes that it edges into a 3D-printed full-rim carrier, and the polycarbonate/Trivex upcharge. Fallback: a local optical lab, or Newport KPC064 / Edmund #45-289 blanks.
+- Norbar (line 27): the distributor confirms the 43536 price, and Norbar supplies the BLE data profile with the order (FM-12). The USB Bluetooth Smart adapter #43513 is quoted with the wrench as the fallback; it is not a BOM line.
+- Sartorius (line 28): current US price and lead time (the eShop is refused by the proxy).
+
 ## 2. What and why
 
 | Requirement | How this design meets it |
@@ -78,7 +164,7 @@ Registration needs the eye's position more than its gaze direction, so this comp
 | R-DSP-7: registration | AprilTags on the plate or fixture are tracked by a global-shutter stereo camera with an IMU, and a stylus SPAAM calibration is done per user. The honest budget **misses** 0.3° (0.504°, section 6); the mitigation is to cut motion-to-photon latency. |
 | R-AI-3: offline | An on-device VLM is benchmarked by NVIDIA on exactly this module. |
 | R-SAF-1: Z87.1 | It is met only by wearing a certified goggle over everything. A custom frame cannot claim Z87.1. |
-| R-BUD-1 | The two connected tools take 38% of the budget. They are what makes R-SNS-5 and the tool channel real. |
+| R-BUD-1 | The two connected tools and the RS232 converter take $3,621.85, 36% of the cap. They are what makes R-SNS-5 and the tool channel real. |
 
 ### Connected tools
 
@@ -86,8 +172,10 @@ Both tools are live, not record-only. Each is a `connected_tools` entry in param
 
 | Tool | ref_id (parent record) | kinds | Live interface | BOM line |
 |---|---|---|---|---|
-| Norbar NorTronic **43536**, 1/2 in, 20-200 N·m (14.75-147.5 lbf·ft), Bluetooth LE | `norbar-nortronic`; SKU record `data/hifi-parts.yaml#norbar-nortronic-43536` | `{v: [torque_ftlb], src: data/hifi-parts.yaml#norbar-nortronic-43536, tag: UNVERIFIED}` | "ASCII mode" through Norbar's USB Bluetooth Smart adapter #43513, read as a USB serial stream on the J4012 (handbook 34472, search extract). Direct BLE from the AX210 only if Norbar supplies the GATT profile (one search extract says "on request"). Norbar documents (search extracts) list the same-range **43506** as the 915 MHz radio version, which the worker had picked: it cannot talk BLE. | $1,677.95 (43506 price as a proxy) |
-| Mettler Toledo ME203E, 220 g x 1 mg | `mettler-toledo-mt-sics`; SKU record `data/hifi-parts.yaml#mettler-toledo-me203e` | `{v: [mass_g], src: data/hifi-parts.yaml#mettler-toledo-me203e, tag: UNVERIFIED}` | RS-232 MT-SICS at 9600 8N1, CR LF, with stable/immediate weight commands, from an open-source driver README (raw.githubusercontent.com/Atlantis-Software/mt-sics). That this model answers MT-SICS is FM-12. | $2,125.30 |
+| Norbar NorTronic **43536**, 1/2 in, 20-200 N·m (14.75-147.5 lbf·ft), Bluetooth LE | `norbar-nortronic`; SKU record `data/hifi-parts.yaml#norbar-nortronic-43536` | `{v: [torque_ftlb], src: data/hifi-parts.yaml#norbar-nortronic-43536, tag: UNVERIFIED}` | Rev 1.1: **direct BLE** from the J4012's AX210, with Norbar's data profile requested with the order (one search extract says Norbar gives the GATT profile on request). The ASCII-mode USB Bluetooth Smart adapter #43513 (handbook 34472, search extract) has no price anywhere found, so it is the quoted fallback, not a BOM line. Norbar documents (search extracts) list the same-range **43506** as the 915 MHz radio version: it cannot talk BLE. | $1,677.95 (43506 price as a proxy) |
+| Sartorius Entris II Essential **BCE323I-1S**, 320 g x 1 mg, internal isoCAL adjustment | `sartorius-entris-ii-sbi`; SKU record `data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s` | `{v: [mass_g], src: data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s, tag: UNVERIFIED}` | SBI over the RS232 9-pin port (default 9600 baud; data output to the PC, ESC commands from it) through the Seeed isolated USB-RS232 converter; the same SBI menu exists on the USB-C port (fallback, via the Seeed C-to-A cable). Read in the Entris II brochure and the BCE precision-model manual (www.sartorius.com, WebFetch); the BCE323I's own manual was not read, so FM-12 sends an SBI print command on arrival. | $1,920 (US list, read) + $23.90 converter (read) |
+
+**Why the balance changed (rev 1.1).** The Mettler ME203E's $2,125.30 is Fisher's web promotional price (search extract), Mettler's own list was not readable, and MT-SICS on that model was unconfirmed. The Entris II BCE323I-1S is $205.30 cheaper at Sartorius's own US list, its capacity, readability and price are read on the maker's pages, and its PC protocol is documented for the line. Its 320 g capacity and 1 mg readability cover WL-4's 0.02 g and 0.05 g tolerances. The `mass_g_range` [0.001, 320] the simulator reads comes from the brochure row.
 
 The tool channel's `tool.p` 0.99 holds only if a step stays open until its reading arrives, or the tool buffers and resends (research/perception-channels.md F8). The engine is configured to gate the torque and mass steps on the reading.
 
@@ -107,15 +195,16 @@ The tool channel's `tool.p` 0.99 holds only if a step stays open until its readi
 
 | Option | Why not (numbers) | Source |
 |---|---|---|
-| Magic Leap 2 as the base ($3,999 reseller) | End of life: resellers until 2026-12-31, support ends 2027-12-31. z87 is false. | `research/enterprise-ar-headsets.md` (Summary, F1); `data/enterprise-ar-headsets.yaml#magicleap-ml2` |
-| HoloLens 2 / Industrial ($3,500 / $4,950) | Production ended Oct 2024; updates stop 2027-12-31. 566 g. | `research/enterprise-ar-headsets.md` F1; `#microsoft-hololens-2` |
+| Magic Leap 2 as the base ($3,999 reseller) | End of life: resellers until 2026-12-31, support ends 2027-12-31 (dates and price rest on search extracts). FOV 44° x 53° (H x V), 33 ppd (PMC10088349 Table 1, read via the PMC API). z87 is false. | `research/enterprise-ar-headsets.md` (Summary, F1); `data/enterprise-ar-headsets.yaml#magicleap-ml2` |
+| HoloLens 2 / Industrial ($3,500 / $4,950) | No longer manufactured as of December 2024, serviced through December 2027 (Microsoft Learn, read). 566 g. | `research/enterprise-ar-headsets.md` F1; `data/enterprise-ar-headsets.yaml#microsoft-hololens-2` |
 | 2x ARM-105 (stack-hifi-a) | Not in the store listing on 2026-12-04, so not buildable. 40° anyway. | store JSON read; `data/optics-components-diy.yaml#stack-hifi-a-2x-arm-105` |
 | ARM-101 binocular kit ($2,699, kit includes a driver) | 30° diagonal: fails R-DSP-1 (target 45, zero 25). | `data/optics-components-diy.yaml#displaymodule-arm-101.fov_diag_deg` |
-| DisplayModule DM-ADTTR-028 HDMI→dual-LVDS adapter ($149, read) instead of the quoted USB-C board + DM-ADTTR-019 ($800) | Listed only for the DM-OLEDC070-661 1920x1080 panel, not the DMGTX's ECX343. Would save about $650 if DisplayModule confirms ECX343 support (open question 9). | https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (read 2026-12-04) |
+| DisplayModule DM-ADTTR-028 HDMI→dual-LVDS adapter ($149, read) instead of the quoted USB-C board + DM-ADTTR-019 ($800) | Listed only for the DM-OLEDC070-661 1920x1080 panel, not the DMGTX's ECX343. Would save about $650 if DisplayModule confirms ECX343 support (open question 9). Its published 2 W typical draw is the rev 1.1 power proxy for the quoted board. | https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (read 2026-12-04) |
 | Electrochromic or LC dimmer film | EC clear state about 0.6 caps R-DSP-5 below 0.5 with the waveguide; response about 5 s. The LC-Tec ND212-AR clear state is 0.125. No buyable eyewear-size dimmer was found. | `data/optics-components-diy.yaml#stat-ar-dimmer-ec-vs-lc`, `#lc-tec-polarview-nd212-ar` |
-| On-prem VLM host: AGX Orin dev kit $3,499 | $9,917 + $3,499 is over the cap. It is kept as the upgrade if GPU contention on the NX is measured (FM-10). | https://developer.nvidia.com/embedded/faq (read) |
+| On-prem VLM host: AGX Orin dev kit $3,499 | $9,403 + $3,499 = $12,902 is over the cap. It is kept as the upgrade if GPU contention on the NX is measured (FM-10). | https://developer.nvidia.com/embedded/faq (read) |
 | Pupil Neon or DIY IR eye tracking | See section 1. | — |
-| NorTronic 43537 (33-330 N·m, covers 150 lbf·ft; BLE per the catalogue extract) | $2,506.94: with the balance the total is about $10,746. | `data/hifi-parts.yaml#norbar-nortronic-43536` notes |
+| NorTronic 43537 (33-330 N·m, covers 150 lbf·ft; BLE per the catalogue extract) | $2,506.94: in place of the 43536 the total is $10,232.06, over the cap. | `data/hifi-parts.yaml#norbar-nortronic-43536` notes |
+| Mettler Toledo ME203E balance ($2,125.30, the cycle-1 choice) | Fisher web promotional price (extract); Mettler's list not readable; MT-SICS on this model unconfirmed. The Entris II BCE323I-1S is $205.30 cheaper at a read list price with a documented SBI protocol. | `data/hifi-parts.yaml#mettler-toledo-me203e`, `#sartorius-entris-ii-bce323i-1s` |
 | Connected pipette (Gilson PIPETMAN M Connected, Sartorius Picus 2) | No public live API found. Record-only, so not listed as a live tool. | `data/sensing-compute-power.yaml#gilson-pipetman-m-connected`, `#sartorius-picus-2` |
 | Snap-on ConnecTorq, Atlas Copco Saltus | No public API, or controller-only Open Protocol with an industrial quote. | `#snap-on-connectorq`, `#atlas-copco-saltus-mwr-ta` |
 
@@ -132,9 +221,10 @@ The tool channel's `tool.p` 0.99 holds only if a step stays open until its readi
  | OAK-D SR (stereo GS + BMI270 IMU) ----------------|------------->|  USB-A: OAK-D SR; M.2 E: AX210 (BT)     |
  | IMX519 AF 16 MP -> LAN adapter -------------------|--Ethernet--->|  CSI: LAN adapter -> IMX519             |
  | Shokz OpenComm2 (Bluetooth)  <~~~~~~~~~~~~~~~~~~~~|~~~~~ BT ~~~~>|  AX210 Bluetooth <- Shokz              |
- +---------------------------------------------------+              |  USB-RS232 -> ME203E balance (MT-SICS)  |
-                                                                    |  USB #43513 BLE <~~ NorTronic 43536     |
+ +---------------------------------------------------+              |  USB-RS232 (Seeed) -> Entris II (SBI)   |
+                                                                    |  AX210 BLE <~~ NorTronic 43536 (direct) |
                                                                     | 15 V bus <- Pololu #5398 OR <- 2x HUSB238 <- 2x Anker 99.75 Wh |
+                                                                    | 15 V bus -> DFR0884 5 V 3 A -> DM-ADTTR-019 |
                                                                     +-----------------------------------------+
 ```
 

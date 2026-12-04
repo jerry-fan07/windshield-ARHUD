@@ -1,0 +1,360 @@
+# CDC 2019-nCoV Real-Time RT-PCR Diagnostic Panel: reaction master mix and plate set-up, as a task graph.
+#
+# Source document (read in full for pp.5-20 and pp.26-37 on 2026-12-04, HTTP 200, 80 pages, 1,792,123 bytes):
+#   CDC-006-00019, Revision 08, effective 03/07/2023, "CDC 2019-nCoV Real-Time RT-PCR Diagnostic Panel - Instructions
+#   for Use" (IFU), https://www.fda.gov/media/134922/download
+#   Page references read "p.N (PDF N+1)": the printed page number, then the PDF page that #page= opens.
+#
+# This is a hand-authored gold reference (backlog B-10): every step maps to a numbered IFU step, every expected value
+# to an IFU page. It lives in procedures/real/ so load_all() and the simulator's 8 procedures are unchanged.
+#
+# Choices this file makes (each is a reading of the IFU, not an IFU statement):
+#   - Master mix: Thermo Fisher TaqPath 1-Step RT-qPCR Master Mix, the first of the four options (p.17, PDF 18).
+#   - Plate: the Figure 1 / Figure 2 example (p.18-19, PDF 19-20): rows A-C, NTC in column 1, samples S1-S10 in
+#     columns 2-11, nCoVPC in column 12. So n = 12 reactions per primer/probe set and N = n + 1 = 13 (step 5).
+#     Reading n as "per primer/probe set" is an interpretation: the IFU says "number of samples (n) including controls"
+#     and makes one tube per set. A run with more than 10 samples has no published layout ("can vary", p.16).
+#   - Order inside each master-mix tube: water, primer/probe, master mix, as the IFU tables number them 'Step #' 1-3.
+#     The IFU never says that order is mandatory; the format can only hold one strict order (README gap G4).
+#   - The glove rule is stated two ways: "Change gloves between samples" (p.11, PDF 12) and "Change gloves often and
+#     when necessary" (p.19, PDF 20). The stricter one applies; the format cannot hold either (README gap G8).
+#
+# Conventions:
+#   - src inside a check dict sources its expected value (or label / count / feature); tol_src sources the tolerance;
+#     wrong_src sources the value or label the simulator injects; sense_src sources char_mm / dist_mm / size_mm /
+#     barcode, which only the simulated camera uses. The engine and simulator ignore these keys.
+#   - The IFU publishes no pipetting tolerance (pp.16-19 read in full), so every tol is ASSUMED.
+#   - dur_s (the simulator's step duration range) is ASSUMED for every step: no source gives handling times.
+#   - severity (ASSUMED scale, as in the illustrative procedures): 3 = a silent wrong result (a patient result is wrong
+#     and no control shows it); 2 = the run is lost or repeated but a control or the analysis catches it (pp.34-36,
+#     PDF 35-37: "Invalidate the run and re-test").
+#   - rate: per run in real work. Every rate is a bare number, i.e. ASSUMED; no source gives these error rates.
+#   - Gates: the step named as an error's commit point lists that error's step in `verify` (the procedure.py
+#     convention, "a commit step lists in verify the earlier steps whose evidence must exist before it may start"), so
+#     the engine asks before the commit, not after it. The one exception is wrong_well_tpl, whose commit is inside
+#     tpl_add (README gap G10).
+id: CDC-RTPCR
+title: "CDC 2019-nCoV rRT-PCR panel: master mix and plate set-up (TaqPath, Figure 1/2 layout, 10 samples)"
+setting: lab_bench
+source: >-
+  CDC-006-00019 Rev 08 (2023-03-07) IFU, https://www.fda.gov/media/134922/download pp.11, 14, 16-19, 26, 31, 34-36
+  (PDF 12, 15, 17-20, 27, 32, 35-37). Hand-authored gold reference; README.md lists what the format cannot hold.
+steps:
+  # General preparation, Equipment Preparation, p.14 (PDF 15): "Clean and decontaminate all work surfaces, pipettes,
+  # centrifuges, and other equipment prior to use" with 10% bleach, 70% ethanol, DNAZap or RNase AWAY; p.11 (PDF 12):
+  # "Residual bleach should be removed using 70% ethanol." No check dict: nothing to read; only the step recogniser
+  # and the gate at reagents_cold can see it.
+  - {id: decon, name: "Decontaminate surfaces, pipettes and centrifuges (10% bleach / DNAZap / RNase AWAY, then 70% ethanol)", dur_s: [180, 420]}
+  # Step 1, p.16 (PDF 17): "In the reagent set-up room clean hood, place rRT-PCR buffer, enzyme, and primer/probes on
+  # ice or cold-block. Keep cold during preparation and use." "Keep cold" is a standing condition the format cannot
+  # hold (README gap G11).
+  - {id: reagents_cold, name: "In the reagent set-up clean hood, put buffer, enzyme and primer/probes on ice or a cold block", dur_s: [60, 180], verify: [decon]}
+  # Steps 2-3, p.17 (PDF 18): "Mix buffer, enzyme, and primer/probes by inversion 5 times." "Centrifuge reagents and
+  # primers/probes for 5 seconds ... then place the tube in a cold rack."
+  - {id: invert_spin, name: "Mix reagents and primer/probes by inversion 5 times, spin 5 s, put in a cold rack", dur_s: [60, 120]}
+  # Step 4, p.17 (PDF 18): "Label one 1.5 mL microcentrifuge tube for each primer/probe set." Three sets: N1, N2, RP
+  # (p.6, PDF 7). Tube labels are written by hand here; no label text to check.
+  - {id: label_tubes, name: "Label one 1.5 mL tube for each primer/probe set (N1, N2, RP)", dur_s: [30, 90]}
+  # Steps 5-6, p.17 (PDF 18): "Determine the number of reactions (N) ... If number of samples (n) including controls
+  # equals 1 through 14, then N = n + 1; ... 15 or greater, then N = n + 2." "For each primer/probe set, calculate the
+  # amount of each reagent". The format has no computed quantities (README gap G3): the N = 13 volumes below are
+  # written out by hand for n = 12.
+  - {id: calc_n, name: "Determine N (n = 12 per set -> N = 13) and calculate each reagent volume", dur_s: [30, 120]}
+  # Step 7 + TaqPath table, p.17 (PDF 18). One pipette setting serves all three tubes; the format has one value per
+  # step and cannot check three dispenses (README gap G7).
+  - id: mm_water
+    name: "Add nuclease-free water, N x 8.5 = 110.5 uL, to each of the N1, N2 and RP tubes"
+    dur_s: [30, 90]
+    object:
+      label: Nuclease-free water
+      char_mm: 2.5
+      dist_mm: 400
+      barcode: false
+      src: "IFU p.17 (PDF 18) TaqPath table Step 1 'Nuclease-free Water'; https://www.fda.gov/media/134922/download#page=18. Label text on the lab's own water aliquot is ASSUMED: the lab's tube label replaces it"
+      sense_src: "ASSUMED: label text 2.5 mm at 400 mm, no 2D code, as wl1_qpcr.yaml (use-cases.md WL-1: tube labels at 30-40 cm); measure on the bench"
+    value:
+      kind: pipette_volume
+      expected: 110.5
+      tol: 1.0
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 8.5
+      src: "derived: N x 8.5 uL with N = 13 (IFU p.17 step 5 rule, n = 12 per set from Figure 2) and 8.5 uL per reaction (IFU p.17 TaqPath table Step 1); https://www.fda.gov/media/134922/download#page=18"
+      tol_src: "ASSUMED: the IFU publishes no volume tolerance. A set value is digital, so tol only absorbs reading error; 1.0 uL (0.9%) is about the ISO 8655-2:2002 systematic MPE at 100 uL (0.8%, data/wetlab-domain.yaml#iso-8655-2-pipette-mpe.mpe_systematic_pct_100ul, UNVERIFIED). The lab's SOP replaces it"
+      wrong_src: "ASSUMED: the per-reaction 8.5 uL set instead of N x 8.5 (the 'calculation' error of research/wetlab-domain.md master-mix row)"
+      sense_src: "ASSUMED: pipette display digits 3.5 mm at 300 mm, as use-cases.md WL-1 ('digits about 3-4 mm high at 30 cm')"
+  - id: mm_pp_n1
+    name: "Add N1 Combined Primer/Probe Mix, N x 1.5 = 19.5 uL, to the N1 tube"
+    dur_s: [20, 45]
+    object:
+      label: 2019-nCoV_N1
+      char_mm: 2.0
+      dist_mm: 400
+      barcode: false
+      lookalike: 2019-nCoV_N2
+      src: "IFU p.6 (PDF 7) Reagent Label '2019-nCoV_N1', part RV202001/RV202015, 'Combined Primer/Probe Mix'; https://www.fda.gov/media/134922/download#page=7"
+      wrong_src: "IFU p.6 (PDF 7): the N2 tube's Reagent Label '2019-nCoV_N2' differs by one character and sits on the same cold block (step 1)"
+      sense_src: "ASSUMED: 2.0 mm label text at 400 mm, no 2D code (as wl1 primer tubes); measure the IRR tube labels"
+    value:
+      kind: pipette_volume
+      expected: 19.5
+      tol: 0.2
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 1.5
+      src: "derived: N x 1.5 uL, N = 13 (IFU p.17 step 5) and 1.5 uL per reaction (TaqPath table Step 2); https://www.fda.gov/media/134922/download#page=18"
+      tol_src: "ASSUMED: no IFU tolerance; 0.2 uL (1.0%) is about the ISO 8655-2:2002 systematic MPE at 10 uL (1.2%, data/wetlab-domain.yaml#iso-8655-2-pipette-mpe.mpe_systematic_pct_10ul, UNVERIFIED)"
+      wrong_src: "ASSUMED: per-reaction 1.5 uL set instead of N x 1.5"
+      sense_src: "ASSUMED: as mm_water"
+    verify: [mm_water]
+  - id: mm_pp_n2
+    name: "Add N2 Combined Primer/Probe Mix, 19.5 uL, to the N2 tube"
+    dur_s: [20, 45]
+    object:
+      label: 2019-nCoV_N2
+      char_mm: 2.0
+      dist_mm: 400
+      barcode: false
+      lookalike: 2019-nCoV_N1
+      src: "IFU p.6 (PDF 7) Reagent Label '2019-nCoV_N2', part RV202002/RV202016; https://www.fda.gov/media/134922/download#page=7"
+      wrong_src: "IFU p.6 (PDF 7): the N1 label differs by one character"
+      sense_src: "ASSUMED: as mm_pp_n1"
+    value:
+      kind: pipette_volume
+      expected: 19.5
+      tol: 0.2
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 1.5
+      src: "derived: N x 1.5 uL, N = 13 (IFU p.17 steps 5-6 and TaqPath table); https://www.fda.gov/media/134922/download#page=18"
+      tol_src: "ASSUMED: as mm_pp_n1"
+      wrong_src: "ASSUMED: per-reaction volume set instead of N x 1.5"
+      sense_src: "ASSUMED: as mm_water"
+    verify: [mm_pp_n1]
+  - id: mm_pp_rp
+    name: "Add RP Combined Primer/Probe Mix, 19.5 uL, to the RP tube"
+    dur_s: [20, 45]
+    object:
+      label: RP
+      char_mm: 2.0
+      dist_mm: 400
+      barcode: false
+      lookalike: 2019-nCoV_N2
+      src: "IFU p.6 (PDF 7) Reagent Label 'RP', 'Human RNase P Combined Primer/Probe Mix', part RV202004/RV202018; https://www.fda.gov/media/134922/download#page=7"
+      wrong_src: "ASSUMED: one of the other two sets on the same cold block is picked"
+      sense_src: "ASSUMED: as mm_pp_n1"
+    value:
+      kind: pipette_volume
+      expected: 19.5
+      tol: 0.2
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 1.5
+      src: "derived: N x 1.5 uL, N = 13 (IFU p.17 steps 5-6 and TaqPath table); https://www.fda.gov/media/134922/download#page=18"
+      tol_src: "ASSUMED: as mm_pp_n1"
+      wrong_src: "ASSUMED: per-reaction volume set instead of N x 1.5"
+      sense_src: "ASSUMED: as mm_water"
+  - id: mm_enzyme
+    name: "Add TaqPath 1-Step RT-qPCR Master Mix (4x), N x 5.0 = 65.0 uL, to each of the three tubes"
+    dur_s: [30, 90]
+    object:
+      label: "TaqPath 1-Step RT-qPCR Master Mix, CG"
+      char_mm: 2.5
+      dist_mm: 400
+      barcode: false
+      lookalike: qScript XLT One-Step RT-qPCR ToughMix
+      src: "IFU p.8 (PDF 9) master-mix options table 'Thermofisher TaqPath 1-Step RT-qPCR Master Mix, CG', A15299/A15300; TaqPath table Step 3, p.17; https://www.fda.gov/media/134922/download#page=9"
+      wrong_src: "ASSUMED that the lab stocks more than one of the IFU's listed mixes (p.8); the 2X qScript XLT ToughMix needs 10.0 uL per reaction, not 5.0 (p.17), and p.11 says 'Do not substitute or mix reagents from different kit lots or from other manufacturers'"
+      sense_src: "ASSUMED: 2.5 mm text at 400 mm, no 2D code; measure the bottle"
+    value:
+      kind: pipette_volume
+      expected: 65.0
+      tol: 0.5
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 5.0
+      src: "derived: N x 5.0 uL, N = 13 (IFU p.17 step 5) and 5.0 uL per reaction (TaqPath table Step 3); https://www.fda.gov/media/134922/download#page=18"
+      tol_src: "ASSUMED: no IFU tolerance; 0.5 uL (0.8%) is the ISO 8655-2:2002 systematic MPE at 100 uL (data/wetlab-domain.yaml#iso-8655-2-pipette-mpe.mpe_systematic_pct_100ul, UNVERIFIED)"
+      wrong_src: "ASSUMED: per-reaction 5.0 uL set instead of N x 5.0"
+      sense_src: "ASSUMED: as mm_water"
+  # Steps 7-8, p.18 (PDF 19): "mix reaction mixtures by pipetting up and down. Do not vortex." "Centrifuge for 5
+  # seconds ... then place the tube in a cold rack." "Do not vortex" is a prohibited action the format cannot hold
+  # (README gap G12).
+  - {id: mm_mix, name: "Mix each tube by pipetting up and down (do not vortex), spin 5 s, put in a cold rack", dur_s: [45, 120], verify: [mm_enzyme]}
+  # Step 9, p.18 (PDF 19): "Set up reaction strip tubes or plates in a 96-well cooler rack."
+  - {id: rack, name: "Set up strip tubes or the plate in a 96-well cooler rack", dur_s: [20, 60]}
+  # Step 10 split in two: the pipette setting is checked here, before the first well is filled, because the format has
+  # no commit point inside a step (README gap G10). Without the split, a wrong setting's deadline would be the end of
+  # 36 dispenses instead of the first one.
+  - id: mm_set_vol
+    name: "Set the pipette to 15 uL for the master-mix dispense"
+    dur_s: [5, 20]
+    value:
+      kind: pipette_volume
+      expected: 15.0
+      tol: 0.2
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 1.5
+      src: "IFU p.18 (PDF 19) step 10: 'Dispense 15 uL of each master mix into the appropriate wells'; https://www.fda.gov/media/134922/download#page=19"
+      tol_src: "ASSUMED: no IFU tolerance; 0.2 uL (1.3%) is about the ISO 8655-2:2002 systematic MPE at 10 uL (1.2%, data/wetlab-domain.yaml#iso-8655-2-pipette-mpe.mpe_systematic_pct_10ul, UNVERIFIED)"
+      wrong_src: "ASSUMED: decimal slip, the pattern of use-cases.md WL-1 ('20 uL vs 2.0 uL')"
+      sense_src: "ASSUMED: as mm_water"
+  # Step 10 + Figure 1, p.18 (PDF 19): row A = N1, row B = N2, row C = RP, columns 1-12, "going across the row".
+  # wells holds only a count: which mix belongs in which row is not expressible (README gap G2).
+  - id: dispense_mm
+    name: "Dispense 15 uL master mix across each row: A = N1, B = N2, C = RP, columns 1-12"
+    dur_s: [240, 480]
+    wells:
+      n: 36
+      src: "IFU p.18 (PDF 19) Figure 1: three rows (N1, N2, RP) x 12 columns; https://www.fda.gov/media/134922/download#page=19"
+    verify: [mm_water, mm_pp_n1, mm_pp_n2, mm_pp_rp, mm_enzyme, mm_set_vol]
+  # Steps 11-12, p.18 (PDF 19): "Prior to moving to the nucleic acid handling area, prepare the No Template Control
+  # (NTC) reactions for column #1 in the assay preparation area." "Pipette 5 uL of nuclease-free water into the NTC
+  # sample wells (Figure 2, column 1)." NTC = "Sterile, nuclease-free water ... Aliquot in small volumes" (p.14).
+  - id: ntc
+    name: "In the assay preparation area, pipette 5 uL nuclease-free water into the NTC wells (column 1, A-C)"
+    dur_s: [30, 90]
+    wells:
+      n: 3
+      src: "IFU p.19 (PDF 20) Figure 2: NTC in column 1, rows A-C; https://www.fda.gov/media/134922/download#page=20"
+    value:
+      kind: pipette_volume
+      expected: 5.0
+      tol: 0.1
+      char_mm: 3.5
+      dist_mm: 300
+      src: "IFU p.18 (PDF 19) step 12: 'Pipette 5 uL of nuclease-free water into the NTC sample wells'; https://www.fda.gov/media/134922/download#page=19"
+      tol_src: "ASSUMED: no IFU tolerance; 0.1 uL (2%) sits between the ISO 8655-2:2002 systematic MPEs at 2 uL (4%) and 10 uL (1.2%) (data/wetlab-domain.yaml#iso-8655-2-pipette-mpe, UNVERIFIED)"
+      sense_src: "ASSUMED: as mm_water"
+    verify: [dispense_mm]
+  # Step 12, p.18 (PDF 19): "Securely cap NTC wells before proceeding."
+  - id: cap_ntc
+    name: "Securely cap the NTC wells before proceeding"
+    dur_s: [10, 40]
+    detail:
+      what: caps seated on NTC wells A1-C1
+      size_mm: 2.0
+      dist_mm: 400
+      src: "IFU p.18 (PDF 19) step 12; https://www.fda.gov/media/134922/download#page=19"
+      sense_src: "ASSUMED: a 2 mm cap-rim feature at 400 mm; measure the MicroAmp 8-cap strip (IFU p.10 cat. 4323032)"
+  # Step 13, p.18 (PDF 19): "Cover the entire reaction plate and move the reaction plate to the specimen nucleic acid
+  # handling area." The move between areas is the commit point for everything done in the clean area; the format has
+  # no notion of areas or one-way flow (README gap G9).
+  - {id: move_na, name: "Cover the plate and move it to the specimen nucleic acid handling area", dur_s: [30, 120], verify: [ntc, cap_ntc]}
+  # Template addition steps 1-3, pp.18-19 (PDF 19-20): "Gently vortex nucleic acid sample tubes for approximately 5
+  # seconds." "Centrifuge for 5 seconds" "place extracted nucleic acid sample tubes in the cold rack."
+  - {id: prep_samples, name: "Gently vortex the sample tubes about 5 s, spin 5 s, put them in the cold rack", dur_s: [60, 180]}
+  # Template step 4 split as at step 10: the 5.0 uL setting is checked before the first sample is added.
+  - id: tpl_set_vol
+    name: "Set the template pipette to 5.0 uL"
+    dur_s: [5, 20]
+    value:
+      kind: pipette_volume
+      expected: 5.0
+      tol: 0.1
+      char_mm: 3.5
+      dist_mm: 300
+      wrong: 0.5
+      src: "IFU p.19 (PDF 20) template step 4: 'Carefully pipette 5.0 uL of the first sample'; https://www.fda.gov/media/134922/download#page=20"
+      tol_src: "ASSUMED: as ntc"
+      wrong_src: "ASSUMED: decimal slip (use-cases.md WL-1)"
+      sense_src: "ASSUMED: as mm_water"
+  # Template steps 4-7, p.19 (PDF 20): "Samples should be added to columns 2-11 (column 1 and 12 are for controls)".
+  # "Carefully pipette 5.0 uL of the first sample into all the wells labeled for that sample (i.e. Sample 'S1' down
+  # column #2). Keep other sample wells covered during addition. Change tips after each addition." "Securely cap the
+  # column to which the sample has been added to prevent cross contamination and to ensure sample tracking." "Change
+  # gloves often and when necessary to avoid contamination." "Repeat steps #4 and #5 for the remaining samples."
+  # One step stands for a 10-sample loop: per-sample identity (G1), the well-to-sample map (G2), tip and glove changes
+  # and covered wells (G8), and the per-column cap as commit point (G10) are not expressible.
+  - id: tpl_add
+    name: "Add 5.0 uL of each sample down its column (S1 -> col 2 ... S10 -> col 11), new tip per addition, cap each column"
+    dur_s: [600, 1200]
+    wells:
+      n: 30
+      src: "IFU p.19 (PDF 20) template step 4 and Figure 2: S1-S10 in columns 2-11, rows A-C; https://www.fda.gov/media/134922/download#page=20"
+    verify: [tpl_set_vol]
+  # Template step 8, p.19 (PDF 20): "If necessary, add 5 uL of Human Specimen Control (HSC) extracted sample to the HSC
+  # wells (Figure 2, column 11). Securely cap wells after addition. NOTE: Per CLIA regulations, HSC must be tested at
+  # least once per day." Figure 2 footnote a: "Replace the sample in this column with extracted HSC if necessary".
+  # Optional (required: false); the format cannot change the plate map when it applies (README gap G13).
+  - {id: hsc, name: "If needed, add 5 uL extracted HSC to column 11 (in place of S10) and cap", dur_s: [30, 90], required: false}
+  # Template step 9, p.19 (PDF 20): "Cover the entire reaction plate and move the reaction plate to the positive
+  # template control handling area."
+  - {id: move_pc, name: "Cover the plate and move it to the positive template control handling area", dur_s: [30, 120], verify: [tpl_add]}
+  # Assay control addition step 1, p.19 (PDF 20): "Pipette 5 uL of nCoVPC RNA to the sample wells of column 12
+  # (Figure 2). Securely cap wells after addition of the control RNA." nCoVPC: single-use ~30 uL aliquot, thawed and
+  # held on ice until added, unused portion discarded (p.14, PDF 15).
+  - id: pc_add
+    name: "Add 5 uL nCoVPC RNA to column 12 (A-C) and cap"
+    dur_s: [30, 90]
+    object:
+      label: nCoVPC
+      char_mm: 2.0
+      dist_mm: 400
+      barcode: false
+      src: "IFU p.6 (PDF 7) Reagent Label 'nCoVPC', part RV202005; https://www.fda.gov/media/134922/download#page=7. ASSUMED that the lab's single-use aliquot (p.14) carries this label"
+      sense_src: "ASSUMED: as mm_pp_n1"
+    value:
+      kind: pipette_volume
+      expected: 5.0
+      tol: 0.1
+      char_mm: 3.5
+      dist_mm: 300
+      src: "IFU p.19 (PDF 20) assay control addition step 1: 'Pipette 5 uL of nCoVPC RNA'; https://www.fda.gov/media/134922/download#page=20"
+      tol_src: "ASSUMED: as ntc"
+      sense_src: "ASSUMED: as mm_water"
+    wells:
+      n: 3
+      src: "IFU p.19 (PDF 20) Figure 2: nCoV PC in column 12, rows A-C; https://www.fda.gov/media/134922/download#page=20"
+  # Assay control addition step 2, p.19 (PDF 20): "Briefly centrifuge reaction tube strips for 10-15 seconds."
+  # "NOTE: If using 96-well plates, centrifuge plates for 30 seconds at 500 x g, 4 C." Strip or plate is a choice the
+  # format cannot branch on (README gap G13); no check dict.
+  - {id: spin, name: "Centrifuge: strips 10-15 s, or the plate 30 s at 500 x g, 4 C; return to the cold rack", dur_s: [60, 150], verify: [pc_add]}
+  # Running a test steps 17-18, p.31 (PDF 32): "Load the plate into the plate holder in the instrument. Ensure that the
+  # plate is properly aligned in the holder." "Once the run file is saved, click the Start button."
+  - {id: load, name: "Load the plate aligned in the 7500 Fast Dx holder and start the saved run", dur_s: [60, 180], verify: [tpl_add, pc_add]}
+errors:
+  # Wipe-down skipped: p.14 'prior to use'. Contamination shows as an NTC curve and the run is repeated (p.34, PDF 35),
+  # so severity 2. Commit: the reagents are opened in the hood at the next step.
+  - {id: decon_skipped, type: omission, step: decon, commit: reagents_cold, severity: 2, rate: 0.01, note: "IFU p.14 (PDF 15) Equipment Preparation; rate ASSUMED"}
+  # Wrong primer/probe set into a tube: N1 and N2 labels differ by one character (p.6). N2 mix in the N1 tube gives an
+  # N2 result in row A; the nCoVPC is positive for both, so no control shows it: severity 3. Commit: the mix is split
+  # into wells (dispense_mm); until then one tube can be remade (use-cases.md WL-1 'Component omitted' commit).
+  - {id: wrong_pp_n1, type: wrong_object, step: mm_pp_n1, commit: dispense_mm, severity: 3, rate: 0.005, note: "IFU p.6 labels; p.34 nCoVPC is +ve for N1, N2 and RP so a N1/N2 swap is silent; rate ASSUMED"}
+  - {id: wrong_pp_n2, type: wrong_object, step: mm_pp_n2, commit: dispense_mm, severity: 3, rate: 0.005, note: "as wrong_pp_n1; rate ASSUMED"}
+  # An N1 or N2 set in the RP tube makes the HSC fail its RP+ / N- pattern and clinical RP fail (pp.34-36): severity 2.
+  - {id: wrong_pp_rp, type: wrong_object, step: mm_pp_rp, commit: dispense_mm, severity: 2, rate: 0.005, note: "IFU pp.34-36 (PDF 35-37): HSC must be RP+ and N1/N2-; failed control -> invalidate and re-test; rate ASSUMED"}
+  # A set left out: the nCoVPC fails that marker (p.34), the run is invalidated: severity 2.
+  - {id: omit_pp_n2, type: omission, step: mm_pp_n2, commit: dispense_mm, severity: 2, rate: 0.005, note: "IFU p.35 (PDF 36): control not as expected -> 'Invalidate the run and re-test'; rate ASSUMED"}
+  # Calculation slips (per-reaction volume set instead of N x). Commit: the next addition to the same tubes; the
+  # format has no commit at the aspirate itself (use-cases.md WL-1 'at aspirate'), so this is optimistic by one step
+  # (README gap G10). A short reaction shifts Ct and can pass the controls: severity 2.
+  - {id: vol_water, type: wrong_value, step: mm_water, commit: mm_pp_n1, severity: 2, rate: 0.01, note: "IFU p.17 table; rate ASSUMED"}
+  - {id: vol_pp_n1, type: wrong_value, step: mm_pp_n1, commit: mm_pp_n2, severity: 2, rate: 0.01, note: "IFU p.17 table; rate ASSUMED"}
+  - {id: vol_enzyme, type: wrong_value, step: mm_enzyme, commit: mm_mix, severity: 2, rate: 0.01, note: "IFU p.17 table; rate ASSUMED"}
+  # Wrong master mix: p.11 'Do not substitute or mix reagents ... from other manufacturers'. A 2X mix at the 4X volume
+  # halves the enzyme; the controls are expected to fail: severity 2 (ASSUMED). Commit as wrong_pp_n1.
+  - {id: wrong_enzyme, type: wrong_object, step: mm_enzyme, commit: dispense_mm, severity: 2, rate: 0.003, note: "IFU p.11 (PDF 12), p.17; severity and rate ASSUMED"}
+  # Dispense volume slip. Commit: the first well is filled at the start of dispense_mm.
+  - {id: vol_dispense, type: wrong_value, step: mm_set_vol, commit: dispense_mm, severity: 2, rate: 0.01, note: "IFU p.18 step 10; rate ASSUMED"}
+  # A mix in the wrong row or well: that sample's marker reads as another marker, unseen by the controls: severity 3.
+  # Commit: NTC water or template goes in on top (ntc). Rate ASSUMED; anchor: 0.0048 wrong/skipped/repeated wells per
+  # step on paper in a 208-step task (data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_rate_per_step_paper)
+  # would give about 0.16 for 36 dispenses if it transfers to this task (it may not).
+  - {id: wrong_well_mm, type: wrong_well, step: dispense_mm, commit: ntc, severity: 3, rate: 0.05, note: "IFU p.18 Figure 1; rate ASSUMED (see comment)"}
+  # NTC left out: 'NTCs and nCoVPCs must be included in each run' (p.16): run invalid at analysis, severity 2.
+  # Commit: the plate leaves the assay preparation area, where NTCs must be made (step 11).
+  - {id: omit_ntc, type: omission, step: ntc, commit: move_na, severity: 2, rate: 0.005, note: "IFU p.16 note, p.18 steps 11-12; rate ASSUMED"}
+  # NTC wells left open: 'Securely cap NTC wells before proceeding' (step 12). Contamination shows in the NTC and the
+  # run is repeated (p.34): severity 2. Commit: the plate leaves for the nucleic acid area.
+  - {id: ntc_uncapped, type: detail, step: cap_ntc, commit: move_na, severity: 2, rate: 0.01, note: "IFU p.18 step 12, p.34; rate ASSUMED"}
+  # Template volume slip: a 10x short template lowers sensitivity with no control to show it (the nCoVPC is added
+  # separately): severity 3 (ASSUMED). Commit: the first sample addition.
+  - {id: vol_tpl, type: wrong_value, step: tpl_set_vol, commit: tpl_add, severity: 3, rate: 0.01, note: "IFU p.19 template step 4; severity and rate ASSUMED"}
+  # Sample into the wrong column (or into the NTC column): a result is reported against the wrong sample: severity 3.
+  # True commit: the column cap right after each sample (step 5), inside this step; self_end is the nearest the format
+  # allows and is optimistic (README gap G10). Rate ASSUMED; the Lange per-step anchor gives about 0.13 for 30 adds.
+  - {id: wrong_well_tpl, type: wrong_well, step: tpl_add, commit: self_end, severity: 3, rate: 0.05, note: "IFU p.19 template steps 4-5; rate ASSUMED (see comment)"}
+  # nCoVPC left out: run invalid (p.16, p.35): severity 2. Commit: the plate is spun and goes to the instrument.
+  - {id: omit_pc, type: omission, step: pc_add, commit: spin, severity: 2, rate: 0.005, note: "IFU p.16 note, p.19, p.35; rate ASSUMED"}

@@ -1,0 +1,1034 @@
+# LoFi display path before the $599 G2 A purchase: enterprise enablement (M27), the Even Hub path, a Linux BLE host,
+# MentraOS, and fallback display glasses. Cycle 2, item g2-display-path, researched 2026-12-04. Narrative, decision tree
+# and the message to Even: research/g2-display-path.md.
+# "read 2026-12-04" means the page was fetched and read in full. "search extract" means the host was refused by the
+# sandbox proxy, so the value comes from a web-search extract and is UNVERIFIED. Computed values use the formulas of
+# calc/metrics.py (fov_h: diagonal split by pixel aspect in tangent space; display_ppd = res_h / fov_h;
+# cr = 1 + L / (bg x T) with bg_lab_cdm2 250 and bg_ramp_cdm2 8000 from requirements/requirements.yaml).
+
+# ---------------------------------------------------------------------------------------------------------------
+# Paths and SDK facts
+# ---------------------------------------------------------------------------------------------------------------
+- id: g2path-enterprise-enablement
+  category: software
+  name: What makes a G2 'enterprise-enabled' (Even Enterprise SDK, alpha)
+  vendor: Even Realities
+  price_usd: 0
+  price_src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('Each registered developer account includes three free device licenses for development and testing'; read 2026-12-04). Production licence price not published"
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    access_model:
+      v: "alpha, access by application: register on the Even Hub portal, apply under its Enterprise tab, then after approval obtain device licences and Enterprise-enabled firmware"
+      src: "https://raw.githubusercontent.com/even-realities/flutter_enterprise_sdk/HEAD/README.md ('The Enterprise SDK is currently in alpha, with access by application'; '3. After approval, follow the onboarding instructions to obtain device licenses and Enterprise-enabled firmware'; read 2026-12-04)"
+      tag: null
+    enterprise_firmware_required:
+      v: true
+      src: "https://raw.githubusercontent.com/even-realities/flutter_enterprise_sdk/HEAD/README.md ('Requirements: ... glasses firmware with the enterprise service enabled'; read 2026-12-04) and https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/README.md ('Firmware must expose the enterprise G2 service; a signed license for the exact glasses SN is required'; 'Examples require your own signed license file and physical enterprise glasses'; read 2026-12-04)"
+      tag: null
+    enterprise_gatt_service:
+      v: "00002760-08C2-11E1-9073-0E8AC72E8450 (business RX 8401, TX 8402, AUTH 8403)"
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (Connection and READY: 'The enterprise route uses service 00002760-08C2-11E1-9073-0E8AC72E8450 ... It does not use the old 5450/5401/5402/5403 entry'; read 2026-12-04)"
+      tag: null
+    old_service_fallback:
+      v: false
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-ios-sdk.md (troubleshooting row: 'enterpriseServiceMissing ... Check compatible enterprise firmware and transport diagnostics. No old-service fallback.'; read 2026-12-04)"
+      tag: null
+    stock_firmware_lists_enterprise_service:
+      v: "not in a community UUID map of stock firmware (lists 0000 main service, 5401, 5402, 5450 and 6402, plus an unidentified notify handle 0x0884; no 8450); the map is partial and undated"
+      src: "https://raw.githubusercontent.com/i-soxi/even-g2-protocol/HEAD/docs/ble-uuids.md (read 2026-12-04)"
+      tag: UNVERIFIED
+    retail_unit_enabled_out_of_box:
+      v: "unknown"
+      src: "ASSUMED: not published; replace with M27 step 2 (research/g2-display-path.md F5: GATT service list of the delivered G2 A, looking for service ...8450) and Even's written answer to question 1 (research/g2-display-path.md F4)"
+      tag: ASSUMED
+    first_enterprise_image_install_route:
+      v: "unknown"
+      src: "ASSUMED: not published; SDK startOta needs an already-READY enterprise pair (ota_requires_ready_pair), so it cannot install the first image on a unit without service 8450; replace with Even's written answer to question 2"
+      tag: ASSUMED
+    ota_requires_ready_pair:
+      v: true
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (G2 OTA: 'The pair must be READY, with no current OTA, Even Hub work or pending time-sync operation'; read 2026-12-04); iOS guide: 'Both temples must be READY and no page/business command may own transport'"
+      tag: null
+    ota_image_format:
+      v: "complete G2 firmware package whose s200_ image version matches the target version; not an APK or ZIP"
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (G2 OTA section; read 2026-12-04)"
+      tag: null
+    licence_sn_bytes:
+      v: 14
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md ('SN: exactly 14 ASCII bytes. Selection is exact and case-sensitive; there is no normalization or fallback to the first proof'; read 2026-12-04)"
+      tag: null
+    licence_checked_on_glasses:
+      v: "8403 result 0 accepted; 1 invalid proof format, 2 device/SN mismatch or not bound, 3 invalid signature (terminal); 4 firmware internal error, 6 invalid connection state (one retry)"
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (Enterprise 8403 result meanings; read 2026-12-04)"
+      tag: null
+    free_dev_device_licences:
+      v: 3
+      src: "https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk ('Each registered developer account includes three free device licenses for development and testing'; read 2026-12-04)"
+      tag: null
+    production_licence_price_usd:
+      v: "unknown"
+      src: "ASSUMED: not published on any page read 2026-12-04; replace with Even's written answer to question 3"
+      tag: ASSUMED
+    auth_wire_format_status:
+      v: "provisional-v1-awaiting-firmware-confirmation (minimum MTU 150, auth payload <= 145 B, auth timeout 3000 ms)"
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/native/protocol/contract.json (read 2026-12-04); native/protocol/README.md: 'The 8403 payload vector reflects the provisional encoder. Firmware has not ...'"
+      tag: null
+    real_device_ready_evidence:
+      v: "one unit, SN S200LABJ270010 (the 'LAB' in the serial suggests a lab unit; the page does not say), reached whole-pair READY from an Android phone (model PHB110) on local beta.14; the EvenHub section also records iOS real-device user feedback of 37 native heartbeat ACKs on beta.9 (tester and firmware not stated); real-device dual-temple OTA, and Android real-device acceptance on official firmware, still pending"
+      src: "https://raw.githubusercontent.com/even-realities/flutter_enterprise_sdk/HEAD/docs/VALIDATION.md (Chinese text, read 2026-12-04: 'PHB110 手动连接 S200LABJ270010 后 ... 整机进入 READY' under 'G2 业务 AUTH（本地 beta.14）'; 'beta.9 的 iOS 用户真机反馈为 37 次原生心跳确认' under 'EvenHub'; 'Android 和 iOS 真机仍需按正式固件完成双腿升级' under 'G2 OTA')"
+      tag: null
+    android_sdk_latest:
+      v: "0.1.0-beta.15 on Maven Central (lastUpdated 2026-12-01)"
+      src: "https://repo.maven.apache.org/maven2/com/evenrealities/devices/even-devices-native-android/maven-metadata.xml (latest and release 0.1.0-beta.15; read 2026-12-04). The flutter_enterprise_sdk README also pins Android 0.1.0-beta.15 from Maven Central (https://raw.githubusercontent.com/even-realities/flutter_enterprise_sdk/HEAD/README.md, read 2026-12-04); only the enterprise_sdk README (Android 0.1.0-beta.14) and its release.json (Android publication 'pending') lag"
+      tag: null
+    sdk_host_platforms:
+      v: "Android (minSdk 21 per Flutter README; AAR) and iOS 15+; Linux not documented"
+      src: "https://raw.githubusercontent.com/even-realities/flutter_enterprise_sdk/HEAD/README.md ('Requirements: Android 5.0+ (API 21), iOS 15+'; read 2026-12-04)"
+      tag: null
+    update_text_max_bytes:
+      v: 1999
+      src: "https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/docs/enterprise/enterprise-android-sdk.md (updateText content 0-1,999 UTF-8 bytes; read 2026-12-04)"
+      tag: null
+    text_update_latency_ms:
+      v: "not published"
+      src: "ASSUMED: no figure in the Android or iOS guides or the protocol contract (read 2026-12-04); replace with M1 (photodiode or 240 fps video, 100 updates)"
+      tag: ASSUMED
+    enterprise_purchase_channel:
+      v: "web form for bulk orders and tailored solutions; whether it can supply a unit already on Enterprise-enabled firmware is not stated"
+      src: "https://www.evenrealities.com/enterprise-purchase ('Bulk orders and tailored solutions for enterprises and institutions'; read 2026-12-04)"
+      tag: null
+  notes: "The enterprise route is a different GATT service (8450) from the consumer one (5450), with no fallback, so a retail G2 A can only use the SDK if its firmware exposes 8450. The Flutter README makes Enterprise-enabled firmware a post-approval onboarding item, separate from the licence. The SDK's own OTA cannot be the first-install route because it needs READY, which needs 8450. The SDK scope excludes 'consumer G2 connection entry points' (Android guide, Scope table). Whether enterprise firmware keeps consumer features, and whether a unit can return to consumer firmware, is not published. Even's enterprise sign-up hosts (hub.evenrealities.com, enterprise.evenrealities.com) were not reachable from this sandbox. Vendor blog: the SDK 'supports over-the-air firmware updates delivered through your app'; 'our servers are not part of the runtime connection'."
+
+- id: g2path-g2a-purchase-terms
+  category: other
+  name: Even G2 A purchase terms that bound the M27 test window
+  vendor: Even Realities
+  price_usd: 599
+  price_src: "data/cots-display-glasses.yaml#even-realities-g2.price_usd (schema.org Offer 599 USD InStock on /products/g2-a, read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    return_window_days:
+      v: 14
+      src: "https://www.evenrealities.com/products/g2-a (Services and policy: 'Non-prescription glasses are eligible for returns within 14 days of receipt. As prescription glasses are custom-crafted, cancellations are only possible within 24 hours of purchase'; order summary '14-day returns *Non-prescription only'; read 2026-12-04)"
+      tag: null
+    warranty_years:
+      v: 1
+      src: "https://www.evenrealities.com/products/g2-a (order summary '1-year warranty'; read 2026-12-04)"
+      tag: null
+    return_condition:
+      v: "like-new condition with original packaging intact"
+      src: "https://www.evenrealities.com/products/g2-a (schema.org hasMerchantReturnPolicy additionalProperty 'Return Condition': 'Product must be in like-new condition with original packaging intact'; read 2026-12-04)"
+      tag: null
+    used_unit_refund:
+      v: "restocking fee or reduced refund may apply if the product is used, damaged or missing parts"
+      src: "https://www.evenrealities.com/products/g2-a (hasMerchantReturnPolicy 'Conditional Charges': 'Restocking fee or reduced refund may apply if product is used, damaged, or missing parts'; read 2026-12-04)"
+      tag: null
+    restocking_fee_usd:
+      v: "not published"
+      src: "ASSUMED: the amount is not stated on the product page; the full Return Policy (support.evenrealities.com) is refused by the proxy; replace with Even support's written answer (research/g2-display-path.md F4 question 2)"
+      tag: ASSUMED
+    shipping_refunded:
+      v: false
+      src: "https://www.evenrealities.com/products/g2-a (hasMerchantReturnPolicy 'Non-Refundable Fees': 'Shipping fees, handling fees, and customs fees are non-refundable'; read 2026-12-04)"
+      tag: null
+    return_shipping_paid_by_buyer:
+      v: true
+      src: "https://www.evenrealities.com/products/g2-a (hasMerchantReturnPolicy 'Return Shipping': 'Customer responsible for return shipping costs for non-quality issues'; read 2026-12-04)"
+      tag: null
+    return_authorization:
+      v: "contact support@evenrealities.com or evenrealities.com/support before returning"
+      src: "https://www.evenrealities.com/products/g2-a (hasMerchantReturnPolicy 'Return Authorization'; read 2026-12-04)"
+      tag: null
+    handling_time_business_days:
+      v: [10, 15]
+      src: "https://www.evenrealities.com/products/g2-a (schema.org Offer shippingDetails handlingTime minValue 10, maxValue 15, unitCode DAY, business days; read 2026-12-04)"
+      tag: null
+    holiday_return_extension:
+      v: "none found"
+      src: "https://www.evenrealities.com/holiday-season-2026 (read 2026-12-04: no return terms on the page). The product page's own schema.org return terms are recorded above; the full Return Policy text (support.evenrealities.com) is refused by the proxy"
+      tag: UNVERIFIED
+  notes: "Consequence for B-53: order the G2 A without prescription lenses, so the 14-day return applies, and run M27 inside that window; a prescription G2 cannot be returned after 24 hours. The return is not free: a used unit may draw a restocking fee or reduced refund (amount unpublished), the $15 outbound shipping (data/cots-display-glasses.yaml#even-realities-g2 price_src) and the return postage are lost, and the box and packaging must be kept. schema.org also lists refundType FullRefund, which the conditional-charges line qualifies. A firmware flash before the keep-or-return decision may count as use; ask Even first (F4 question 2). The rental record g2path-g2a-rental is a cheaper test route in the contiguous US."
+
+- id: g2path-g2a-rental
+  category: other
+  name: Even G2 A monthly rental through Whim (M27 test route, not a BOM line)
+  vendor: Whim (rental administrator) for Even Realities
+  price_usd: 49
+  price_src: "https://www.evenrealities.com/products/g2-a-rent ('$49/mo', per month; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    rent_usd_per_month:
+      v: 49
+      src: "https://www.evenrealities.com/products/g2-a-rent ('Rent monthly', '$49/mo'; read 2026-12-04)"
+      tag: null
+    cancel_and_return_anytime:
+      v: true
+      src: "https://www.evenrealities.com/products/g2-a-rent ('Cancel and return anytime'; 'Request a purchase quote anytime'; read 2026-12-04)"
+      tag: null
+    unit_condition:
+      v: "new or like new"
+      src: "https://www.evenrealities.com/products/g2-a-rent ('New or like new'; read 2026-12-04)"
+      tag: null
+    region:
+      v: "contiguous United States only"
+      src: "https://www.evenrealities.com/products/g2-a-rent ('Rental offering is only available in the contiguous United States.'; read 2026-12-04)"
+      tag: null
+    lenses:
+      v: "non-prescription only"
+      src: "https://www.evenrealities.com/products/g2-a-rent ('Rentals come with non-prescription lenses only.'; read 2026-12-04)"
+      tag: null
+    administrator:
+      v: "Whim administers transactions and after-sales support; Even's standard after-sales policies do not apply to rented units"
+      src: "https://www.evenrealities.com/products/g2-a-rent (checkout confirmation text: 'This rental service is administered solely by Whim ... Even's standard after-sales policies do not apply to products or services rented through Whim', contact support@whim.com; read 2026-12-04)"
+      tag: null
+    rental_terms:
+      v: "not read (minimum term, damage fees, and whether firmware may be changed on a rented unit)"
+      src: "ASSUMED: Whim's terms are on a host this sandbox does not allow; replace with Whim's written terms (support@whim.com)"
+      tag: ASSUMED
+    enterprise_enablement_on_rental:
+      v: "unknown"
+      src: "ASSUMED: not stated; replace with Even's answer to research/g2-display-path.md F4 question 9"
+      tag: ASSUMED
+  notes: "A test route for M27, not a BOM change: R-BUD-1 still prices the G2 A at its $599 market price (designs/lofi/bom.csv). It removes the 14-day deadline and the used-unit refund exposure of g2path-g2a-purchase-terms, for $49 a month. Catches: contiguous US only; Whim, not Even, administers it; a development licence issued for a rented serial uses one of the three free ones; whether a rented unit may be enterprise-flashed is unknown, so the community Pi path (no firmware change) is the safe first test on a rental. The 'first month free' line on the page applies to an Even R1 ring add-on, not the G2."
+
+- id: g2path-even-hub-path
+  category: software
+  name: Even Hub path for the G2 (option A-fallback)
+  vendor: Even Realities
+  price_usd: 0
+  price_src: "https://registry.npmjs.org/@evenrealities/even_hub_sdk (MIT, 0.0.16; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    even_app_in_runtime:
+      v: true
+      src: "https://registry.npmjs.org/@evenrealities/even_hub_sdk/-/even_hub_sdk-0.0.16.tgz (package/README.md: 'Runtime: Even App WebView with window.flutter_inappwebview.callHandler'; troubleshooting 'Run inside Even App WebView. Browser-only pages cannot call native APIs.'; read 2026-12-04)"
+      tag: null
+    min_even_app_version:
+      v: "2.2.10"
+      src: "https://registry.npmjs.org/@evenrealities/even_hub_sdk/-/even_hub_sdk-0.0.16.tgz (package/README.md: 'Even App: 2.2.10 or later'; read 2026-12-04)"
+      tag: null
+    phone_required:
+      v: true
+      src: "https://raw.githubusercontent.com/even-realities/everything-evenhub/HEAD/plugins/everything-evenhub/skills/build-and-deploy/SKILL.md ('The Even App runs your plugin inside a real browser engine (Chromium on Android, WKWebView on iOS)'; read 2026-12-04)"
+      tag: null
+    direct_bluetooth_access:
+      v: false
+      src: "https://raw.githubusercontent.com/even-realities/everything-evenhub/HEAD/plugins/everything-evenhub/skills/device-features/SKILL.md ('No direct Bluetooth access'; read 2026-12-04)"
+      tag: null
+    vendor_cloud_in_display_call:
+      v: "unknown"
+      src: "ASSUMED: the bridge is WebView message passing relayed over BLE (community, https://raw.githubusercontent.com/nickustinov/even-g2-notes/HEAD/docs/architecture.md: 'native WebView message passing, not HTTP'), but Even never states that its servers are outside the Hub runtime; replace with a bench test with the phone on LAN Wi-Fi and no internet (research/g2-display-path.md, M27 step 5)"
+      tag: ASSUMED
+    offline_use:
+      v: "Even support FAQ: not supported, all G2 functions need Bluetooth and internet; vendor AI-glasses FAQ: 'Limited offline functionality is available'"
+      src: "https://www.evenrealities.com/ai-glasses (FAQPage 'Can AI glasses work offline? Limited offline functionality is available, but most AI features require an internet connection through your paired smartphone', per scout read 2026-12-04) vs https://support.evenrealities.com/hc/en-us/articles/14601104557839 (search extract; host refused)"
+      tag: CONFLICT
+    lan_text_from_pi:
+      v: "possible in a web page (fetch/WebSocket to a whitelisted full origin); one community example drives a G2 text container from a LAN WebSocket, tested in the simulator only"
+      src: "https://raw.githubusercontent.com/TakaakiIchijo/EvenG2_GameEngineDebugBridge/HEAD/README.md (ws://<LAN_IP>:8766, http://<LAN_IP>:8765, 880-byte truncation, simulator results; read 2026-12-04) and .../frontend/app.manifest.template.json (network whitelist ['__LOCAL_BRIDGE_ORIGIN__'])"
+      tag: UNVERIFIED
+    canvas_px:
+      v: "576 x 288, 4-bit greyscale (16 shades of green)"
+      src: "https://raw.githubusercontent.com/even-realities/evenhub-templates/HEAD/README.md ('Display | 576 x 288 px, 4-bit greyscale (16 shades of green)'; read 2026-12-04)"
+      tag: null
+    text_update_call_ms:
+      v: 83
+      src: "https://raw.githubusercontent.com/nickustinov/even-g2-notes/HEAD/docs/performance.md (textContainerUpgrade ~83 ms per call; G2 firmware 2.2.7.14, Even App 2.2.7, SDK 0.0.13, ~40 sends; 'The timing is the round trip from the JS call to the host's reply; whether the host resolves after the glasses have painted ... is unknown'; read 2026-12-04)"
+      tag: UNVERIFIED
+    image_frame_s:
+      v: [0.5, 2.0]
+      src: "https://raw.githubusercontent.com/even-realities/everything-evenhub/HEAD/plugins/everything-evenhub/skills/glasses-ui/SKILL.md ('Image frames cost ~0.5s to ~2s each over BLE'; 'Text updates are much faster than image updates'; read 2026-12-04)"
+      tag: null
+    bridge_call_hang_s:
+      v: 30
+      src: "https://raw.githubusercontent.com/even-realities/everything-evenhub/HEAD/plugins/everything-evenhub/skills/glasses-ui/SKILL.md ('a single flaky hop can hang ~30s; wrap calls in Promise.race with a few-second cap'; read 2026-12-04)"
+      tag: null
+  notes: "The Even consumer app is in the runtime path by construction (the SDK needs its WebView), so a vendor app sits in the runtime path (design.md option A-fallback, open question Q1), and whether a vendor cloud is in the path, which is what kill fact (a) tests ('Text path with no vendor cloud'), is unknown. Widgets and notifications are polled by the Even App at intervals of at least 60 s (everything-evenhub notifications and widgets skills), too slow for cues. Network whitelist entries are full origins and CORS applies (build-and-deploy skill). Dev sideload: 'evenhub qr --url http://<host>:<port>' (evenhub-cli 0.3.1 README, proprietary licence, free to install). Hosts refused: hub.evenrealities.com (docs on networking, local testing and offline use)."
+
+- id: g2path-community-ble-path
+  category: software
+  name: Community BLE host for a stock-firmware G2 (Linux / BlueZ, no phone)
+  vendor: community (several projects)
+  price_usd: 0
+  price_src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/LICENSE (MIT; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    phone_required:
+      v: false
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md ('No app, server or phone is involved; the browser talks to the glasses directly'; read 2026-12-04)"
+      tag: null
+    vendor_cloud_in_runtime:
+      v: false
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md ('no cloud, no internet required'; read 2026-12-04)"
+      tag: null
+    custom_firmware_required:
+      v: false
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md ('No custom firmware required. works on official firmware(v2.2.20)'; read 2026-12-04) and https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md ('Verified on firmware 2.4.0.24 from Chrome on macOS'; read 2026-12-04)"
+      tag: null
+    linux_bluez_host:
+      v: "code-level support: even-g2-rs (Rust, bluer, --ble) and eveng2-g2 (Python, bleak; MIT; BlueZ through bleak on Linux). No published text-display run from Linux on stock firmware; damage-wm's never-bonded BlueZ host connected and authenticated both arms of a stock 2.2.2.20 pair on hardware before flashing custom firmware"
+      src: "https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/README.md ('real Even G2 hardware over Linux BlueZ (BluezTransport ...)'; read 2026-12-04), https://raw.githubusercontent.com/ithinkthisiscool/even-g2-protocol/HEAD/pyproject.toml (dependencies 'bleak>=0.21' only; MIT; read 2026-12-04) and https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md (row 'The glasses require an encrypted/bonded link before GATT - NO ... beardos, never bonded, connected + discovered + authenticated on both arms with no pairing prompt', 2026-08-30; read 2026-12-04)"
+      tag: null
+    session_handshake:
+      v: "7-packet sid 0x80 handshake; without it the glasses drop the link about 27 s after connecting"
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md (read 2026-12-04)"
+      tag: null
+    one_host_at_a_time:
+      v: true
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md ('One host at a time: disconnect the Even app on your phone (or turn off the phone's Bluetooth) first'; read 2026-12-04)"
+      tag: null
+    bonding_required:
+      v: "sources disagree: never bonded (damage-wm, on hardware) vs both lenses OS-bonded (open-g2-hub) vs accept the pairing dialog or the link may drop (men-g2-ble-gateway)"
+      src: "https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md (row: 'The glasses require an encrypted/bonded link before GATT - NO', resolved on hardware 2026-08-30) vs https://raw.githubusercontent.com/ithinkthisiscool/open-g2-hub/HEAD/README.md ('Both must be bonded at the OS level') vs https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md (read 2026-12-04)"
+      tag: CONFLICT
+    desktop_ble_fragility:
+      v: "Desktop BLE stacks (Noble on macOS/Linux, WinRT, BlueZ) are fragile: pairings get lost on sleep, scans stall, MTU negotiation drifts"
+      src: "https://raw.githubusercontent.com/Commute773/g2-kit/HEAD/README.md (read 2026-12-04)"
+      tag: null
+    vendor_support:
+      v: false
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md ('This is unofficial, and builds on community reverse-engineering ... It's not affiliated with Even Realities'; read 2026-12-04)"
+      tag: null
+    firmware_update_risk:
+      v: "a stock OTA can break the protocol"
+      src: "https://raw.githubusercontent.com/ithinkthisiscool/open-g2-hub/HEAD/README.md ('I know that a firmware update could wipe all progress'; read 2026-12-04)"
+      tag: null
+    current_consumer_firmware:
+      v: "2.4.0 (G2 update of 2026-10-26)"
+      src: "https://9to5google.com/2026/10/26/even-realities-g2-glasses-update-adds-knowledge-based/ (search extract 2026-12-04: 'Even Realities G2 version 2.4.0 update'; host not on the allowlist)"
+      tag: UNVERIFIED
+    text_update_latency_stock_linux_ms:
+      v: "not published"
+      src: "ASSUMED: no project publishes text-update latency on stock firmware from a Linux host (READMEs read 2026-12-04); replace with M1 run from the Pi 5"
+      tag: ASSUMED
+    pi5_onboard_radio:
+      v: "one wireless module: dual-band 802.11ac Wi-Fi plus Bluetooth 5.0 and Bluetooth Low Energy (BLE)"
+      src: "https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/sbcs/sbc-models.adoc (Raspberry Pi 5 components, Wireless module: 'delivering Bluetooth 5.0 and Bluetooth Low Energy (BLE)'; read 2026-12-04)"
+      tag: null
+  notes: "A reverse-engineered path with no Even support. The Even Realities App Terms (effective 2026-07-25) reportedly prohibit reverse engineering Even services (search extract of support.evenrealities.com, UNVERIFIED); using published community code on owned glasses is a terms question for the user, not a technical one. Whether enterprise-enabled firmware still accepts the community handshake on 5450 is unknown. g2-kit notes that an early reverse-engineering session 'non-terminally bricked a pair by writing an unknown dev_config field' (ble/docs/gotchas.md line 137)."
+
+- id: g2path-men-g2-ble-gateway
+  category: software
+  name: men-g2-ble-gateway (Python G2 to HTTP/WebSocket/MCP gateway)
+  vendor: gpsnmeajp (community)
+  price_usd: 0
+  price_src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/LICENSE (MIT License, Copyright 2026 Segment (gpsnmeajp); read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence:
+      v: MIT
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/LICENSE (read 2026-12-04)"
+      tag: null
+    stock_firmware:
+      v: "official firmware v2.2.20 (version string as written)"
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md ('No custom firmware required. works on official firmware(v2.2.20)'; read 2026-12-04)"
+      tag: null
+    display_api:
+      v: "HTTP POST /api/display {text} (fast in-place text), layouts, WebSocket events, MCP, microphone frames over WebSocket"
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md (Features; POST /api/display 'Fast text (lowest latency)'; read 2026-12-04)"
+      tag: null
+    ble_stack:
+      v: "Bleak; BLE layer ported from MentraOS G2.kt"
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md (read 2026-12-04)"
+      tag: null
+    text_queue_interval_ms:
+      v: 100
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md (default config text_queue_interval_ms: 100, heartbeat_interval_sec: 5; read 2026-12-04) and https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/mentraos/g2/client.py (text_queue_interval_ms: int = 100; ble_packet_gap_ms: int = 8; read 2026-12-04)"
+      tag: null
+    text_queue_wait_max_ms:
+      v: 100
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/mentraos/g2/client.py (read 2026-12-04): _display_fast_text only enqueues (_queue_even_hub_command) and POST /api/display returns 'queued': True; _text_queue_loop runs asyncio.sleep(text_queue_interval_ms / 1000) before it pops the oldest pending text and sends it to the right temple, so each cue waits 0 to text_queue_interval_ms before the BLE write"
+      tag: null
+    linux_tested:
+      v: "not stated (usage steps written for Windows; Linux appears only in the liblc3 build steps)"
+      src: "https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/HEAD/README.md (read 2026-12-04)"
+      tag: null
+    latency_ms:
+      v: "not published"
+      src: "ASSUMED: the README gives no latency; replace with M1 run through this gateway on the Pi 5"
+      tag: ASSUMED
+  notes: "The closest drop-in for B-11's G2 display adapter on the Pi: the runtime would POST cue text to a local HTTP endpoint. At the default text_queue_interval_ms (100) the queue adds 0-100 ms (about 50 ms mean) to every cue before the BLE write, which no latency sum before this fix counted; lower it (ble_packet_gap_ms is 8; whether lower values are stable is not documented) or call the client's send path directly, and run M1 both at the minimum and at the default, timestamped at the POST call. The last text is resent once (_even_hub_resend_count = 1). Bleak drives BlueZ on Linux, but Linux is not documented as tested. Its bundled MentraOS licence copy says MIT, while the MentraOS repo LICENSE is Apache-2.0 (CONFLICT, scout 3; both permissive)."
+
+- id: g2path-even-g2-rs
+  category: software
+  name: even-g2-rs (Rust G2 stack with a Linux BlueZ transport)
+  vendor: kenh0u (community)
+  price_usd: 0
+  price_src: "https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/Cargo.toml (license = 'MIT OR Apache-2.0'; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence:
+      v: "MIT OR Apache-2.0"
+      src: "https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/Cargo.toml (read 2026-12-04)"
+      tag: null
+    linux_bluez_transport:
+      v: true
+      src: "https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/README.md ('real Even G2 hardware over Linux BlueZ (BluezTransport with active BLE scanning and writeWithoutResponse)'; 'pass --ble'; read 2026-12-04)"
+      tag: null
+    in_place_text_update:
+      v: "EvenHub Cmd=5 (g2-cli update-text)"
+      src: "https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/README.md (read 2026-12-04)"
+      tag: null
+    firmware_tested:
+      v: "not stated"
+      src: "https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/README.md (no firmware version or hardware test result; read 2026-12-04)"
+      tag: null
+  notes: "Version 0.1.0. The only stack read that names Linux BlueZ as its hardware transport. No latency published."
+
+- id: g2path-even-g2-js
+  category: software
+  name: even-g2-js (Web Bluetooth G2 driver, no phone)
+  vendor: mrahtz (community)
+  price_usd: 0
+  price_src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/LICENSE (MIT License, Copyright 2026 Matthew Rahtz; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    verified_firmware:
+      v: "2.4.0.24, from Chrome on macOS"
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md ('Verified on firmware 2.4.0.24 from Chrome on macOS: connecting, the handshake, text, animations, and tap/swipe gestures'; read 2026-12-04)"
+      tag: null
+    host_browsers:
+      v: "Chrome and Edge on macOS, Windows, Linux and Android"
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md (read 2026-12-04)"
+      tag: null
+    text_update_fps:
+      v: 16
+      src: "https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md ('In-place text updates run at about 16 frames per second'; read 2026-12-04)"
+      tag: UNVERIFIED
+    text_ack_roundtrip_max_ms:
+      v: 62.5
+      src: "derived: 1000 / 16. 16 fps is the g2.js animation cap, not a measured period (https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/g2.js: effects use 'fps: Math.min(16, cps)' and 'fps: Math.min(16, fps)', and 'setTimeout(tick, 1000 / effect.fps)'; read 2026-12-04). #renderText awaits each textUpgrade ack and #queueText coalesces pending text, so if the README's 'about 16 frames per second' is an observation, the ack round trip on macOS Chrome is at most about 62.5 ms. A timer bound, not an ack or photon latency"
+      tag: UNVERIFIED
+  notes: "The newest stock-firmware verification found (2.4.0.24). Linux is a listed browser host but not the verified one. Only the _R_ temple carries the display session and gestures (README)."
+
+- id: g2path-damage-wm-g2-latency
+  category: statistic
+  name: Community G2 ack latencies (damage-wm CLAIMS register)
+  vendor: expectbugs (community)
+  price_usd: null
+  price_src: "https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/README.md ('Licensing is deliberately undecided'; read 2026-12-04)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    image_ack_median_stock_ms:
+      v: 176
+      src: "https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md (row 'Image ack latency median 176 ms | M | capture, stock 2.2.2 only'; read 2026-12-04)"
+      tag: UNVERIFIED
+    ack_precedes_present:
+      v: true
+      src: "https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md (row 'The image success ack is sent BEFORE the decode/present step is queued (2.2.6.10)', graded V from a firmware decompile; read 2026-12-04); established for firmware 2.2.6.10, assumed to hold for the 2.2.2 capture behind the 176 ms figure"
+      tag: UNVERIFIED
+    unbonded_bluez_host_on_hardware:
+      v: "Intel AX201 / BlueZ 5.86, never bonded, both arms (custom-firmware flash and display; flash started from stock 2.2.2.20)"
+      src: "https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/overview.md (section 11 item 8: 'beardos's Intel AX201 / BlueZ 5.86 ran the whole flash PC-direct 2026-08-30'; read 2026-12-04)"
+      tag: UNVERIFIED
+    refresh_gate_drops_refresh:
+      v: "the stock display task asks a gate before every panel refresh and drops the refresh on a refusal; openCFW's reconstruction of the refusal conditions: an update running, in the case on 5 V, or wear detection on and not worn"
+      src: "https://raw.githubusercontent.com/expectbugs/damage-wm/HEAD/CLAIMS.md (row 'The display task asks a stock gate before every panel refresh and drops the refresh on a refusal', graded V for the call and drop branch, C for the conditions; read 2026-12-04)"
+      tag: UNVERIFIED
+  notes: "The 176 ms figure is what designs/lofi/params.yaml latency.fast.ble_display uses today. For M1, measure on a worn unit or with wear detection off, or a bench fixture may see dropped refreshes (refresh_gate_drops_refresh). It is an image ack, before the present step, so it is a lower bound on what the eye waits for. damage-wm itself runs custom firmware and has no licence, so its code is not reusable."
+
+- id: g2path-mentraos-g2-path
+  category: software
+  name: MentraOS paths to the G2 (Mentra App miniapps; Mentra Bluetooth SDK)
+  vendor: Mentra
+  price_usd: 0
+  price_src: "data/cots-display-glasses.yaml#mentraos.price_usd (Apache-2.0)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    g2_officially_supported:
+      v: true
+      src: "data/cots-display-glasses.yaml#mentraos.supported_glasses"
+      tag: null
+    bt_sdk_platforms:
+      v: "Android, iOS, native macOS, React Native, React Native macOS; no Linux"
+      src: "https://raw.githubusercontent.com/Mentra-Community/Mentra-Bluetooth-SDK-Starter-Kit/HEAD/README.md (platform table; 'works with MentraOS compatible glasses, including Mentra Live, Even Realities, Vuzix Z100, NIMO'; read 2026-12-04)"
+      tag: null
+    bt_sdk_analytics_default_on:
+      v: true
+      src: "https://docs.mentraglass.com/bluetooth-sdk/api-reference.md ('The SDK reports anonymous usage events to Mentra's PostHog project by default'; events carry the glasses serial and firmware versions; 'Analytics delivery never blocks Bluetooth SDK behavior'; read 2026-12-04)"
+      tag: null
+    miniapp_display_offline:
+      v: "unknown"
+      src: "ASSUMED: miniapps run inside the Mentra App, which keeps its own MentraOS cloud connection (https://docs.mentraglass.com/app-devs/core-concepts/cloud.md, per scout 3); whether display works with that cloud down is not stated; replace with a bench test with the phone offline"
+      tag: ASSUMED
+    latency_ms:
+      v: "not published"
+      src: "ASSUMED: no G2 latency in the Mentra docs or G2.kt; replace with M1 through the Mentra Bluetooth SDK"
+      tag: ASSUMED
+    bt_sdk_g2_documented:
+      v: "the starter-kit README lists Even Realities among compatible glasses; the SDK overview and API reference document Mentra Live only (scan examples use DeviceModel.MENTRA_LIVE; the SDK and Mentra Live software release versions must match)"
+      src: "https://docs.mentraglass.com/bluetooth-sdk/overview.md ('connects Android, iOS, macOS, and React Native apps to Mentra Live directly over Bluetooth'; 'The Bluetooth SDK and Mentra Live glasses software must use the same release version') and https://docs.mentraglass.com/bluetooth-sdk/api-reference.md ('sdk.scan(DeviceModel.MENTRA_LIVE, ...)') vs https://raw.githubusercontent.com/Mentra-Community/Mentra-Bluetooth-SDK-Starter-Kit/HEAD/README.md (read 2026-12-04)"
+      tag: CONFLICT
+    bt_sdk_update_check:
+      v: "one HTTPS request to core.mentraglass.com at every SDK start, whether or not analytics are disabled; Mentra records each check; a network that blocks the host loses only a console warning"
+      src: "https://docs.mentraglass.com/bluetooth-sdk/api-reference.md (Update check: 'the SDK checks for a newer SDK release every time it starts, whether or not analytics are disabled ... Mentra records each check'; read 2026-12-04)"
+      tag: null
+  notes: "Whether the Mentra Bluetooth SDK drives a G2 at all is a CONFLICT (bt_sdk_g2_documented): its own docs cover Mentra Live only. The Mentra Bluetooth SDK is a phone or Mac BLE host with no Mentra server in the display path, but analytics are on unless the app opts out. MentraOS G2.kt says text 'has no ACK' and resends once (scout 3), which conflicts with even-g2-js awaiting a text ack on 2.4.0.24. Not better than the enterprise SDK on phone dependency, and not better than the community Linux path on vendor independence (analytics on by default, and a vendor update check at every start even with analytics off)."
+
+- id: g2path-lofi-fast-latency-by-branch
+  category: statistic
+  name: LoFi R-AI-1 fast-path sum for each display-path branch
+  vendor: derived
+  price_usd: null
+  price_src: "derived: not a part"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fast_path_today_ms:
+      v: 543
+      src: "derived: designs/lofi/params.yaml latency.fast (rev 1.1, working tree 2026-12-04; the same 543 ms in rev 1) = capture 70 + transfer 15 + ocr_detect 183 + ocr_recognize 67 + decide 5 + relay_to_phone 10 + ble_display 176 + display_frame 17; transfer and decide are ASSUMED (M3, M4), relay_to_phone is derived in rev 1.1 (ASSUMED in rev 1) and ble_display is UNVERIFIED"
+      tag: ASSUMED
+    display_budget_with_relay_ms:
+      v: 233
+      src: "derived: 600 ms (requirements/requirements.yaml R-AI-1 LoFi target) - (543 - 176) = 233 ms; the largest ble_display term that keeps R-AI-1 met on the phone paths (enterprise, Hub, MentraOS) with every other term unchanged, display_frame (17 ms) kept as a separate term (the other terms include the ASSUMED transfer and decide)"
+      tag: ASSUMED
+    display_budget_pi_host_ms:
+      v: 243
+      src: "derived: 600 - (543 - 176 - 10) = 243 ms; the same with the Pi as BLE host (no relay_to_phone term; display_frame kept separate; transfer and decide stay ASSUMED)"
+      tag: ASSUMED
+    fast_path_pi_host_ms:
+      v: 533
+      src: "derived: 543 - relay_to_phone 10 (Pi 5 drives the G2 directly; ble_display kept at 176; transfer and decide stay ASSUMED)"
+      tag: ASSUMED
+    fast_path_hub_call_proxy_ms:
+      v: 450
+      src: "derived: 543 - 176 + 83 (g2path-even-hub-path text_update_call_ms, a JS-call round trip, not paint; UNVERIFIED); the Pi-to-phone WebSocket hop stays at the ASSUMED 10 ms"
+      tag: ASSUMED
+    photon_budget_with_relay_ms:
+      v: 250
+      src: "derived: 600 - (543 - 176 - 17) = 250 ms; the M1 pass line on the phone paths when M1's photon figure (host timestamp to light, design.md M1) replaces both ble_display and display_frame, since a photon measurement already contains the refresh wait that display_frame models (transfer and decide stay ASSUMED)"
+      tag: ASSUMED
+    photon_budget_pi_host_ms:
+      v: 260
+      src: "derived: 600 - (543 - 176 - 17 - 10) = 260 ms; the same with the Pi as BLE host (transfer and decide stay ASSUMED)"
+      tag: ASSUMED
+    fast_path_pi_host_proxy_ms:
+      v: 419.5
+      src: "derived: 543 - 10 - 176 + 62.5 = 419.5, if the text ack round trip equals the 62.5 ms bound of g2path-even-g2-js text_ack_roundtrip_max_ms (a g2.js timer cap, not an ack or photon latency; UNVERIFIED); transfer and decide stay ASSUMED"
+      tag: ASSUMED
+    fast_path_pi_gateway_default_mean_ms:
+      v: 583
+      src: "derived: 533 (fast_path_pi_host_ms) + 50, the mean wait in the men-g2-ble-gateway text queue at its default text_queue_interval_ms 100 (g2path-men-g2-ble-gateway text_queue_wait_max_ms; uniform arrival assumed); transfer and decide stay ASSUMED"
+      tag: ASSUMED
+    fast_path_pi_gateway_default_max_ms:
+      v: 633
+      src: "derived: 533 + 100, the longest wait in the gateway text queue at the default text_queue_interval_ms 100; over the 600 ms R-AI-1 target; transfer and decide stay ASSUMED"
+      tag: ASSUMED
+  notes: "Every branch stays under 600 ms on paper except the men-g2-ble-gateway at its default queue interval (583 ms mean, 633 ms worst); set that interval low or bypass the queue. Every display figure is an ack or call time, not a photon time. M1 decides. Pass lines: 250 ms (phone paths) and 260 ms (Pi host) when M1 is the photon figure from the host call (the M1 definition in design.md), which then replaces both ble_display and display_frame; 233 and 243 ms if the measured term replaces ble_display alone and display_frame stays, which is conservative by up to one 17 ms frame. Compare the median; report p95."
+
+- id: g2path-contrast-thresholds
+  category: statistic
+  name: Luminance needed at the eye for LoFi R-DSP-3 and R-DSP-4, per unit transmittance
+  vendor: derived
+  price_usd: null
+  price_src: "derived: not a part"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    l_min_cr_lab_per_t:
+      v: 125
+      src: "derived: R-DSP-3 needs 1 + L / (250 T) >= 1.5, so L >= 0.5 x 250 x T = 125 T (calc/metrics.py _contrast; bg_lab_cdm2 250 and the LoFi target 1.5 from requirements/requirements.yaml)"
+      tag: null
+    l_min_cr_ramp_per_t:
+      v: 1200
+      src: "derived: R-DSP-4 needs 1 + L / (8000 T) >= 1.15, so L >= 0.15 x 8000 x T = 1200 T (bg_ramp_cdm2 8000 and the LoFi target 1.15 from requirements/requirements.yaml)"
+      tag: null
+    t_glasses_min_for_r_dsp_5_with_protector:
+      v: 0.667
+      src: "derived: 0.6 (R-DSP-5 LoFi target, requirements/requirements.yaml) / 0.90 (data/lofi-parts.yaml#mcr-safety-og110af.transmittance, UNVERIFIED) = 0.667; every fallback is worn under the OG110AF, whose T the design folds into display.transmittance (designs/lofi/params.yaml)"
+      tag: UNVERIFIED
+  notes: "T here is the design transmittance, glasses T x 0.90 for the OG110AF protector, as designs/lofi/params.yaml display.transmittance does for the G2 (0.98 x 0.90 = 0.88). Because cr falls as T rises and T <= 0.90 with the protector, any glasses with L >= 1,080 nits at the eye (L >= 1,200 without the protector) meet both LoFi contrast targets whatever the glasses' T is. A glasses with unknown L cannot be scored on R-DSP-3/4 until L is measured (lux meter at the eye position). Physically the protector also dims the display light (cr = 1 + L / (bg x T_glasses)); the calc keeps L unattenuated, and the fallback rows follow the calc so they compare with the G2 row (a designer follow-up)."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Fallback display glasses (at or under about $650, open text API). Ranked in research/g2-display-path.md section 3.
+# head_mass_lofi_g = designs/lofi/params.yaml mass.head sum 132.2 g (LoFi rev 1.1 in the working tree, 2026-12-04; 144.4 g
+#   in rev 1, so add 12.2 g to every head mass if rev 1.1 does not land) - 36 g (G2) + this glasses' mass. The sum holds
+#   ASSUMED leaves (protector, tx_board, mount, cable_head_share), so every head_mass_lofi_g is tagged ASSUMED. R-WER-1
+#   LoFi target is <= 130 g (requirements/requirements.yaml): every candidate fails, and so does the G2 at 132.2 g.
+# bom_delta_usd = this price - 599 (G2 A), against the LoFi total $949.07 (designs/lofi/bom.csv rev 1.1; $988.57 in rev 1).
+# Transmittance and contrast follow designs/lofi/params.yaml: T_design = glasses T x 0.90 (OG110AF protector worn over
+#   every candidate); see g2path-contrast-thresholds. Every candidate must also fit under the Z87+ OG110AF (repeat M12);
+#   fit is unverified for all of them and is a gate.
+# ---------------------------------------------------------------------------------------------------------------
+- id: g2path-fb-brilliant-halo
+  category: display_glasses
+  name: Brilliant Labs Halo (fallback candidate)
+  vendor: Brilliant Labs
+  price_usd: 299
+  price_src: "data/cots-display-glasses.yaml#brilliant-labs-halo.price_usd (store not re-readable; that record tags 299 vs 349 vs 399 CONFLICT in its notes)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    res_h_px:
+      v: 256
+      src: "https://raw.githubusercontent.com/brilliantlabsAR/docs/main/halo/hardware.md ('0.2\" color OLEDoS micro-display (256x256px drawable area)'; read 2026-12-04)"
+      tag: null
+    res_v_px:
+      v: 256
+      src: "https://raw.githubusercontent.com/brilliantlabsAR/docs/main/halo/hardware.md (256x256 drawable area; read 2026-12-04)"
+      tag: null
+    fov_diag_deg:
+      v: "not published"
+      src: "ASSUMED: the hardware page gives only the camera's 81.2 deg FOV, no display FOV (read 2026-12-04); replace with a measurement of the drawable area's angular size"
+      tag: ASSUMED
+    ppd_if_fov_diag_20:
+      v: 18.0
+      src: "derived: a 256 x 256 square at 20 deg diagonal has fov_h = 2 atan(tan 10 deg / sqrt 2) = 14.21 deg, so 256 / 14.21 = 18.0 ppd (calc/metrics.py fov_h, display_ppd)"
+      tag: null
+    fov_diag_max_for_25_ppd:
+      v: 14.4
+      src: "derived: 25 ppd needs fov_h <= 256 / 25 = 10.24 deg, i.e. a diagonal <= 14.4 deg for a square field"
+      tag: null
+    luminance_eye_nits:
+      v: "not published"
+      src: "ASSUMED: only the panel's 'up to 5000 nit peak' is published (https://raw.githubusercontent.com/brilliantlabsAR/docs/main/halo/hardware.md); replace with a lux-meter reading at the eye position"
+      tag: ASSUMED
+    transmittance:
+      v: "not published"
+      src: "ASSUMED: no see-through transmittance on the hardware pages (read 2026-12-04); replace with a lux-meter reading through the lens"
+      tag: ASSUMED
+    mass_g:
+      v: 40
+      src: "data/cots-display-glasses.yaml#brilliant-labs-halo.mass_g"
+      tag: UNVERIFIED
+    head_mass_lofi_g:
+      v: 136.2
+      src: "derived: 132.2 - 36 + 40 (head sum includes ASSUMED leaves; mass_g UNVERIFIED)"
+      tag: ASSUMED
+    alcohol_wipe_permitted:
+      v: "not published (only 'Do not expose Brilliant Labs' devices to excess temperatures, fire or liquids')"
+      src: "https://raw.githubusercontent.com/brilliantlabsAR/docs/main/halo/hardware.md (Safety; read 2026-12-04)"
+      tag: null
+    display_focus_range_d:
+      v: [-6, 2]
+      src: "https://raw.githubusercontent.com/brilliantlabsAR/docs/main/halo/using-halo.md ('The focus range covers +2 to -6 diopters'; read 2026-12-04)"
+      tag: null
+    sdk_host:
+      v: "Python (Mac, Linux, Windows; brilliant-ble 3.5.1 BSD over Bleak), Flutter, Web Bluetooth; no phone, no vendor cloud"
+      src: "https://docs.brilliant.xyz/llms-full.txt ('Python (Mac, Linux, Windows)'; read 2026-12-04) and https://pypi.org/pypi/brilliant-ble/json (3.5.1, 2026-10-24, BSD; read 2026-12-04)"
+      tag: null
+    bom_delta_usd:
+      v: -300
+      src: "derived: 299 - 599"
+      tag: UNVERIFIED
+  notes: "Rank 2: ties Frame on vendor independence (Linux host, no app or cloud, BSD SDK) but loses on the display rows, since a 256-pixel-wide drawable square cannot meet both R-DSP-1 (>= 20 deg) and R-DSP-2 (>= 25 ppd) at any FOV. It is the Brilliant product currently sold (search extracts 2026-12-04 say batches are shipping after 2026 delays; price 299 vs 349 CONFLICT). Colour OLEDoS, monocular, top-of-frame display. Draw calls take effect at once (no double buffer; llms-full.txt 'Key differences from Frame'). Firmware updates through the Noa app (Android) or any SMP/MCUmgr tool. Firmware is Apache-2.0 plus Alif SLA parts (halo-firmware README)."
+
+- id: g2path-fb-brilliant-frame
+  category: display_glasses
+  name: Brilliant Labs Frame (fallback candidate)
+  vendor: Brilliant Labs
+  price_usd: 349
+  price_src: "data/cots-display-glasses.yaml#brilliant-labs-frame.price_usd (store not re-readable; a historical price: search extracts say sold out)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fov_diag_deg:
+      v: 20
+      src: "data/cots-display-glasses.yaml#brilliant-labs-frame.fov_diag_deg"
+      tag: null
+    res_h_px:
+      v: 640
+      src: "data/cots-display-glasses.yaml#brilliant-labs-frame.res_h_px"
+      tag: null
+    res_v_px:
+      v: 400
+      src: "data/cots-display-glasses.yaml#brilliant-labs-frame.res_v_px"
+      tag: null
+    fov_h_deg:
+      v: 17.0
+      src: "derived: 2 atan(tan 10 deg x 640 / hypot(640, 400)) = 17.01 deg (calc/metrics.py fov_h)"
+      tag: null
+    ppd:
+      v: 37.6
+      src: "derived: 640 / 17.01 = 37.6 (calc/metrics.py display_ppd)"
+      tag: null
+    luminance_eye_nits:
+      v: "not published"
+      src: "ASSUMED: https://raw.githubusercontent.com/brilliantlabsAR/docs/main/frame/hardware.md gives no luminance (read 2026-12-04); replace with a lux-meter reading at the eye position"
+      tag: ASSUMED
+    transmittance:
+      v: "not published"
+      src: "ASSUMED: no see-through transmittance on the hardware page (read 2026-12-04); replace with a lux-meter reading through the lens"
+      tag: ASSUMED
+    mass_g:
+      v: 39
+      src: "data/cots-display-glasses.yaml#brilliant-labs-frame.mass_g"
+      tag: UNVERIFIED
+    head_mass_lofi_g:
+      v: 135.2
+      src: "derived: 132.2 - 36 + 39 (head sum includes ASSUMED leaves; mass_g UNVERIFIED)"
+      tag: ASSUMED
+    alcohol_wipe_permitted:
+      v: "not published (only 'Do not expose ... to excess temperatures, fire or liquids')"
+      src: "https://raw.githubusercontent.com/brilliantlabsAR/docs/main/frame/hardware.md (read 2026-12-04)"
+      tag: null
+    prescription:
+      v: "optional personalised prescriptions; Rx clip"
+      src: "https://raw.githubusercontent.com/brilliantlabsAR/docs/main/frame/hardware.md ('Optional personalized prescriptions'; 'Prescription (Rx) clip'; read 2026-12-04)"
+      tag: null
+    sdk_host:
+      v: "Python (frame-ble 1.1.1, frame-msg 5.2.1, BSD; brilliant-ble also drives Frame) on Linux, no phone, no vendor cloud"
+      src: "https://pypi.org/pypi/frame-ble/json and https://pypi.org/pypi/frame-msg/json (BSD, OS Independent; read 2026-12-04)"
+      tag: null
+    new_stock:
+      v: "probably not sold new"
+      src: "UNVERIFIED: search extracts 2026-12-04 (host www.brilliant.xyz not allowed): https://yespress.io/brilliant-labs.md (Frame sold out before Halo), a 2026 buyer's guide (no current official Frame product page or 2026 stock found; $350 is historical) and https://www.ebay.com/itm/156937035471 (open-box Frame, US $260); verify on www.brilliant.xyz"
+      tag: UNVERIFIED
+    bom_delta_usd:
+      v: -250
+      src: "derived: 349 - 599 (a historical price, not re-read)"
+      tag: UNVERIFIED
+  notes: "Rank 1: the only BLE text-API, Linux-hosted fallback that computes a pass on both R-DSP-1 (20 deg, at the boundary; axis not stated) and R-DSP-2 (37.6 ppd); ties Halo on vendor independence and wins on the display rows. XREAL 1S also passes R-DSP-1/2, but as a wired video display that fails R-DSP-5. Monocular micro-OLED through a prism; L and T unpublished, so R-DSP-3/4/5 cannot be computed. Probably not buyable new (new_stock), so no new-stock fallback that passes R-DSP-1 and R-DSP-2 with a Linux text API is confirmed."
+
+- id: g2path-fb-engo-3
+  category: display_glasses
+  name: ENGO 3 (ActiveLook platform; fallback candidate)
+  vendor: ENGO Eyewear / ActiveLook (Microoled)
+  price_usd: 400
+  price_src: "https://www.t3.com/active/engo3-smart-glasses-running-launch-0426 (launch coverage, search extract; $400 standard, $450 photochromic; UK store GBP 299.95 / 349.95 per search extracts of uk.engoeyewear.com; host not on the allowlist)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    res_h_px:
+      v: 304
+      src: "https://raw.githubusercontent.com/ActiveLook/Activelook-API-Documentation/HEAD/ActiveLook_API.md ('MICROOLED memory based microdisplay with a resolution of 304 x 256 pixels (16 grey levels or 81 RG colors)'; read 2026-12-04); platform figure, ENGO 3 not named on that page"
+      tag: UNVERIFIED
+    res_v_px:
+      v: 256
+      src: "https://raw.githubusercontent.com/ActiveLook/Activelook-API-Documentation/HEAD/ActiveLook_API.md (read 2026-12-04)"
+      tag: UNVERIFIED
+    fov_diag_deg:
+      v: "not published"
+      src: "ASSUMED: no FOV in the API doc or the press read via search (the vendor gives only an image distance of 3-5 m); replace with a measurement"
+      tag: ASSUMED
+    ppd_if_fov_diag_20:
+      v: 19.8
+      src: "derived: 304 x 256 at 20 deg diagonal gives fov_h = 2 atan(tan 10 deg x 304 / hypot(304, 256)) = 15.36 deg, so 304 / 15.36 = 19.8 ppd"
+      tag: UNVERIFIED
+    fov_diag_max_for_25_ppd:
+      v: 15.9
+      src: "derived: 25 ppd needs fov_h <= 304 / 25 = 12.16 deg, i.e. a diagonal <= 15.9 deg at 304:256"
+      tag: UNVERIFIED
+    luminance_claim_nits:
+      v: 3000
+      src: "https://www.t3.com/active/engo3-smart-glasses-running-launch-0426 ('over 3,000 nits', search extract; whether at the eye or the panel is not stated, so the key does not say luminance_eye)"
+      tag: UNVERIFIED
+    transmittance:
+      v: "not published; standard lens tinted, photochromic option, no clear lens found"
+      src: "ASSUMED: lens category not published in any extract (search 2026-12-04); replace with the vendor lens category or a lux-meter reading. A category-2 or darker lens transmits at most 0.43, since category 1 starts above 0.43 (data/display-human-factors.yaml#iso-12312-1-sunglass-categories.transmittance_cat1_min), so it fails R-DSP-5 (0.6)"
+      tag: ASSUMED
+    cr_lab_min:
+      v: 14.3
+      src: "derived: if 3,000 nits is at the eye: 1 + 3000 / (250 x 0.90) = 14.3, a lower bound for any glasses T <= 1 under the OG110AF (0.90, g2path-contrast-thresholds); L UNVERIFIED"
+      tag: UNVERIFIED
+    cr_ramp_min:
+      v: 1.42
+      src: "derived: if 3,000 nits is at the eye: 1 + 3000 / (8000 x 0.90) = 1.42, a lower bound for any glasses T <= 1 under the OG110AF; L UNVERIFIED"
+      tag: UNVERIFIED
+    mass_g:
+      v: 39
+      src: "https://us.engoeyewear.com/products/engo-3 (vendor page, search extract: 39 g; launch coverage says 38.5 g; host not on the allowlist)"
+      tag: UNVERIFIED
+    head_mass_lofi_g:
+      v: 135.2
+      src: "derived: 132.2 - 36 + 39 (head sum includes ASSUMED leaves; mass_g UNVERIFIED)"
+      tag: ASSUMED
+    alcohol_wipe_permitted:
+      v: "not published"
+      src: "ASSUMED: no cleaning rule found in search extracts; IP55 reported (search extract); replace with the vendor care instructions"
+      tag: ASSUMED
+    sdk_host:
+      v: "any BLE central over the public ActiveLook GATT API (service 0783B03E-8535-B5A0-7140-A304D2495CB7); Android and iOS SDKs; community Web Bluetooth library calibrated on an ENGO 3; Linux host not documented"
+      src: "https://raw.githubusercontent.com/ActiveLook/Activelook-API-Documentation/HEAD/ActiveLook_API.md (GATT table; read 2026-12-04) and https://raw.githubusercontent.com/Pranen/activelook/HEAD/README.md ('calibration with a real ENGO 3'; read 2026-12-04)"
+      tag: null
+    bom_delta_usd:
+      v: -199
+      src: "derived: 400 - 599"
+      tag: UNVERIFIED
+  notes: "Rank 3: open, documented BLE protocol any host can drive, but sport sunglasses: the tinted standard lens probably fails R-DSP-5 indoors, and 304 px wide (an ActiveLook platform figure, UNVERIFIED for ENGO 3) cannot meet both R-DSP-1 and R-DSP-2. Only part of the panel is visible on an ENGO 3: about x 0-267, y 0-249 of the 304 x 256 panel at picture shift (0, 0) (https://raw.githubusercontent.com/Pranen/activelook/HEAD/README.md, read 2026-12-04), so about 268 px wide in practice, which makes R-DSP-2 worse (18.2 ppd at a 20 deg diagonal). Fit under the OTG protector is doubtful for a sport frame. Hosts to allow to verify: us.engoeyewear.com (lens category, FOV, nits, care)."
+
+- id: g2path-fb-vuzix-z100
+  category: display_glasses
+  name: Vuzix Z100 (fallback candidate)
+  vendor: Vuzix
+  price_usd: 499.99
+  price_src: "data/cots-display-glasses.yaml#vuzix-z100.price_usd (earlier listing; the product URL 301-redirects to /pages/smart-glasses, re-checked 2026-12-04)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fov_diag_deg:
+      v: 30
+      src: "data/cots-display-glasses.yaml#vuzix-z100.fov_diag_deg"
+      tag: UNVERIFIED
+    res_h_px:
+      v: 640
+      src: "data/cots-display-glasses.yaml#vuzix-z100.res_h_px"
+      tag: UNVERIFIED
+    res_v_px:
+      v: 480
+      src: "data/cots-display-glasses.yaml#vuzix-z100.res_v_px"
+      tag: UNVERIFIED
+    fov_h_deg:
+      v: 24.2
+      src: "derived: 2 atan(tan 15 deg x 640 / 800) = 24.20 deg (calc/metrics.py fov_h)"
+      tag: UNVERIFIED
+    ppd:
+      v: 26.4
+      src: "derived: 640 / 24.20 = 26.4 (calc/metrics.py display_ppd)"
+      tag: UNVERIFIED
+    luminance_eye_nits:
+      v: 1200
+      src: "https://www.vuzix.com/pages/compare-smart-glasses (search extract of an older version: a 30 deg 4:3 green microLED model 'Brightness: > 1200 nits' without naming the Z100; the page read 2026-12-04 lists only the LX1 and M400) vs 2000 nits peak (https://unboundxr.eu/vuzix-z100-smart-glasses-developer-s-edition, retailer, search extract)"
+      tag: CONFLICT
+    transmittance:
+      v: [0.80, 0.98]
+      src: "ASSUMED: Vuzix publishes no see-through figure (search 2026-12-04). Class range for waveguide see-through glasses from two records: data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.transmittance (0.80, 'Waveguide Transmittance > 80%') to data/cots-display-glasses.yaml#even-realities-g2.transmittance (0.98, a microLED + waveguide like the Z100); replace with a lux-meter reading through the lens (M13 method)"
+      tag: ASSUMED
+    transmittance_with_protector:
+      v: [0.72, 0.882]
+      src: "derived: the ASSUMED class range x 0.90 (data/lofi-parts.yaml#mcr-safety-og110af.transmittance); R-DSP-5 (>= 0.6) passes at both ends"
+      tag: ASSUMED
+    cr_lab:
+      v: 6.44
+      src: "derived: 1 + 1200 / (250 x 0.882) = 6.44 at the high-T end of the ASSUMED range (lower T gives more contrast: 7.67 at 0.72); L at the low side of the luminance CONFLICT"
+      tag: ASSUMED
+    cr_ramp:
+      v: 1.17
+      src: "derived: 1 + 1200 / (8000 x 0.882) = 1.170 at the high-T end (1.21 at 0.72); passes 1.15; L at the low side of the luminance CONFLICT"
+      tag: ASSUMED
+    mass_g:
+      v: 35
+      src: "data/cots-display-glasses.yaml#vuzix-z100.mass_g"
+      tag: CONFLICT
+    head_mass_lofi_g:
+      v: 131.2
+      src: "derived: 132.2 - 36 + 35 (head sum includes ASSUMED leaves; mass_g CONFLICT 35/36/38)"
+      tag: ASSUMED
+    alcohol_wipe_permitted:
+      v: "not published"
+      src: "ASSUMED: no care rule found; replace with the vendor care instructions"
+      tag: ASSUMED
+    sdk_host:
+      v: "Android 12+ app with the Vuzix Connect app installed (vendor app in the runtime path); proprietary SDK licence; iOS/macOS SDK; no Linux"
+      src: "https://raw.githubusercontent.com/Vuzix/ultralite-sdk-android/HEAD/README.md ('Android device running Android 12 or later'; 'Vuzix Connect app installed'; 'VUZIX SOFTWARE DEVELOPMENT KIT LICENSE AND CONFIDENTIALITY AGREEMENT'; read 2026-12-04)"
+      tag: null
+    vendor_cloud_in_runtime:
+      v: "unknown"
+      src: "ASSUMED: whether Vuzix Connect calls a Vuzix server is not stated in the SDK README; replace with an offline bench test"
+      tag: ASSUMED
+    bom_delta_usd:
+      v: -99.01
+      src: "derived: 499.99 - 599"
+      tag: UNVERIFIED
+  notes: "Rank 4: best computed display numbers of the fallbacks (26.4 ppd, 30 deg; with the ASSUMED waveguide-class T, contrast above both targets and R-DSP-5 passed), but not sold by Vuzix on 2026-12-04, phone-bound, proprietary, and a vendor app sits in the runtime path. Closest to R-WER-1 (131.2 g vs 130 g). Monocular (right eye). Rx-insert page gone."
+
+- id: g2path-fb-xreal-1s
+  category: display_glasses
+  name: XREAL 1S tethered video glasses (fallback candidate)
+  vendor: XREAL
+  price_usd: 449
+  price_src: "data/cots-display-glasses.yaml#xreal-1s.price_usd"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    fov_diag_deg:
+      v: 52
+      src: "data/cots-display-glasses.yaml#xreal-1s.fov_diag_deg"
+      tag: null
+    res_h_px:
+      v: 1920
+      src: "data/cots-display-glasses.yaml#xreal-1s.res_h_px"
+      tag: null
+    res_v_px:
+      v: 1200
+      src: "data/cots-display-glasses.yaml#xreal-1s.res_v_px"
+      tag: null
+    fov_h_deg:
+      v: 44.9
+      src: "derived: 2 atan(tan 26 deg x 1920 / hypot(1920, 1200)) = 44.94 deg (calc/metrics.py fov_h)"
+      tag: null
+    ppd:
+      v: 42.7
+      src: "derived: 1920 / 44.94 = 42.7"
+      tag: null
+    luminance_eye_nits:
+      v: 700
+      src: "data/cots-display-glasses.yaml#xreal-1s.luminance_eye_nits"
+      tag: null
+    transmittance:
+      v: 0.25
+      src: "data/cots-display-glasses.yaml#xreal-1s.transmittance"
+      tag: ASSUMED
+    transmittance_with_protector:
+      v: 0.225
+      src: "derived: 0.25 (ASSUMED) x 0.90 (data/lofi-parts.yaml#mcr-safety-og110af.transmittance); fails R-DSP-5 (0.6)"
+      tag: ASSUMED
+    cr_lab:
+      v: 13.4
+      src: "derived: 1 + 700 / (250 x 0.225) = 13.4 (T ASSUMED; 12.2 without the protector)"
+      tag: ASSUMED
+    cr_ramp:
+      v: 1.39
+      src: "derived: 1 + 700 / (8000 x 0.225) = 1.39 (T ASSUMED; 1.35 without the protector)"
+      tag: ASSUMED
+    mass_g:
+      v: 82
+      src: "data/cots-display-glasses.yaml#xreal-1s.mass_g"
+      tag: null
+    head_mass_lofi_g:
+      v: 178.2
+      src: "derived: 132.2 - 36 + 82 (head sum includes ASSUMED leaves); the USB-C video cable's head share is not counted (ASSUMED: weigh it, M10 method)"
+      tag: ASSUMED
+    alcohol_wipe_permitted:
+      v: "not published"
+      src: "ASSUMED: no care rule read; replace with the vendor care instructions"
+      tag: ASSUMED
+    sdk_host:
+      v: "a USB-C video display: any host that renders text to it; no SDK, no app, no cloud needed for video. Needs a USB-C DisplayPort-alt-mode input, so the Pi 5 (pi5_video_out) needs an HDMI-to-USB-C adapter (not priced)"
+      src: "ASSUMED: the DP-alt-mode input is assumed in data/cots-display-glasses.yaml#xreal-1s notes ('Tethered USB-C display (DP alt assumed)'); replace with XREAL's connection spec and a priced adapter"
+      tag: ASSUMED
+    pi5_video_out:
+      v: "two micro-HDMI ports (up to two 4K displays at 60 Hz); the USB-C port is a power input"
+      src: "https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/sbcs/sbc-models.adoc (Raspberry Pi 5 ports: 'Two micro-HDMI ports ... supporting up to two 4K displays at 60 Hz simultaneously'; 'USB Type-C power port'; read 2026-12-04)"
+      tag: null
+    bom_delta_usd:
+      v: -150
+      src: "derived: 449 - 599 = -150, plus an HDMI-to-USB-C adapter for the Pi 5 (ASSUMED: unpriced; replace with a priced adapter record)"
+      tag: ASSUMED
+  notes: "Rank 5: every R-DSP value computes and R-DSP-1/2/3/4 pass, but the birdbath-class T (0.25, ASSUMED; 0.225 under the protector) fails R-DSP-5 (0.6) and a dark see-through view at a wet bench is a safety problem; 82 g takes head mass to 178 g before its cable; a second cable from the head is needed (the LoFi already runs a LAN cable to the belt). Fit of a birdbath frame under the OTG protector is doubtful (gate)."
+
+- id: g2path-fb-everysight-maverick-sport
+  category: display_glasses
+  name: Everysight Maverick Sport (fallback candidate)
+  vendor: Everysight
+  price_usd: 399
+  price_src: "https://www.everysight.com/maverick (vendor page, search extract; host not on the allowlist)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    fov_diag_deg:
+      v: 22
+      src: "https://www.everysight.com/maverick (search extract: 22 deg FOV; host not on the allowlist)"
+      tag: UNVERIFIED
+    res_h_px:
+      v: "not published ('retinal level resolution')"
+      src: "ASSUMED: no pixel count in any extract (search 2026-12-04); replace with the developer docs (everysight.github.io, refused by the proxy)"
+      tag: ASSUMED
+    res_h_needed_for_25_ppd_max:
+      v: 550
+      src: "derived: 25 x fov_h, and fov_h < the 22 deg diagonal, so at most 550 px is needed (550 suffices): 442 px at 4:3 (fov_h 17.7 deg), 481 px at 16:9 (fov_h 19.2 deg) (calc/metrics.py fov_h); the aspect is not published"
+      tag: UNVERIFIED
+    luminance_eye_nits:
+      v: 1000
+      src: "https://www.everysight.com/pages/technology ('>1000 nits to eye', search extract) vs 5,000 nits (https://www.everysight.com/maverick, search extract)"
+      tag: CONFLICT
+    transmittance:
+      v: "not published; the Sport model is a sunglass"
+      src: "ASSUMED: replace with the lens category or a lux-meter reading"
+      tag: ASSUMED
+    cr_lab_min:
+      v: 5.44
+      src: "derived: 1 + 1000 / (250 x 0.90) = 5.44, lower bound for any glasses T <= 1 under the OG110AF (g2path-contrast-thresholds), at the low side of the luminance CONFLICT"
+      tag: UNVERIFIED
+    cr_ramp_min:
+      v: 1.14
+      src: "derived: 1 + 1000 / (8000 x 0.90) = 1.139; below 1.15 unless the design T < 0.833 (glasses T < 0.926) or L is above 1,000"
+      tag: UNVERIFIED
+    mass_g:
+      v: 43
+      src: "https://www.everysight.com/pages/maverick-sport (search extract: 43 g; host not on the allowlist)"
+      tag: UNVERIFIED
+    head_mass_lofi_g:
+      v: 139.2
+      src: "derived: 132.2 - 36 + 43 (head sum includes ASSUMED leaves; mass_g UNVERIFIED)"
+      tag: ASSUMED
+    alcohol_wipe_permitted:
+      v: "not published (a cleaning cloth is included)"
+      src: "ASSUMED: no cleaning rule found in extracts; replace with the vendor care instructions"
+      tag: ASSUMED
+    sdk_host:
+      v: "Android API 30+ and iOS 16 only; sdk.key ties an app to one specific pair; companion app required"
+      src: "https://everysight.github.io/maverick-ai-docs/getting-started/start-development/ (search extract; host refused by the proxy)"
+      tag: UNVERIFIED
+    bom_delta_usd:
+      v: -200
+      src: "derived: 399 - 599"
+      tag: UNVERIFIED
+  notes: "Rank 6: phone-bound, companion app required, and the sdk.key binds an app to one pair, the same serial-lock risk as the G2 enterprise path. Sunglass lens probably fails R-DSP-5. Colour Sony OLED, monocular."
+
+- id: g2path-fb-rokid-glasses
+  category: display_glasses
+  name: Rokid Glasses (reference only, above the ~$650 cap)
+  vendor: Rokid
+  price_usd: 699
+  price_src: "data/cots-display-glasses.yaml#rokid-glasses.price_usd"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    fov_diag_deg:
+      v: 30
+      src: "data/cots-display-glasses.yaml#rokid-glasses.fov_diag_deg"
+      tag: null
+    res_h_px:
+      v: 480
+      src: "data/cots-display-glasses.yaml#rokid-glasses.res_h_px"
+      tag: null
+    res_v_px:
+      v: 640
+      src: "data/cots-display-glasses.yaml#rokid-glasses.res_v_px"
+      tag: null
+    fov_h_deg:
+      v: 18.3
+      src: "derived: 2 atan(tan 15 deg x 480 / 800) = 18.27 deg (orientation as the vendor writes it)"
+      tag: null
+    ppd:
+      v: 26.3
+      src: "derived: 480 / 18.27 = 26.3"
+      tag: null
+    luminance_eye_nits:
+      v: 1500
+      src: "data/cots-display-glasses.yaml#rokid-glasses.luminance_eye_nits"
+      tag: null
+    transmittance:
+      v: [0.80, 0.98]
+      src: "ASSUMED: no transmittance on https://global.rokid.com/products/rokid-glasses (read by scout 4 2026-12-04). Class range for waveguide see-through glasses: data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.transmittance (0.80) to data/cots-display-glasses.yaml#even-realities-g2.transmittance (0.98, a microLED + waveguide like the Rokid); replace with a lux-meter reading"
+      tag: ASSUMED
+    transmittance_with_protector:
+      v: [0.72, 0.882]
+      src: "derived: the ASSUMED class range x 0.90 (data/lofi-parts.yaml#mcr-safety-og110af.transmittance); R-DSP-5 (>= 0.6) passes at both ends"
+      tag: ASSUMED
+    cr_lab:
+      v: 7.80
+      src: "derived: 1 + 1500 / (250 x 0.882) = 7.80 at the high-T end of the ASSUMED range (9.33 at 0.72)"
+      tag: ASSUMED
+    cr_ramp:
+      v: 1.21
+      src: "derived: 1 + 1500 / (8000 x 0.882) = 1.213 at the high-T end (1.26 at 0.72)"
+      tag: ASSUMED
+    mass_g:
+      v: 49
+      src: "data/cots-display-glasses.yaml#rokid-glasses.mass_g"
+      tag: null
+    head_mass_lofi_g:
+      v: 145.2
+      src: "derived: 132.2 - 36 + 49 (head sum includes ASSUMED leaves)"
+      tag: ASSUMED
+    sdk_host:
+      v: "phone app (CXR-M); vendor FAQ: 'Do I need the Rokid app? Yes.'"
+      src: "https://global.rokid.com/products/rokid-glasses (FAQ, per scout 4 read 2026-12-04)"
+      tag: null
+    bom_delta_usd:
+      v: 100
+      src: "derived: 699 - 599; the LoFi total would be $1,049.07 (rev 1.1 BOM $949.07 + 100; $1,088.57 on the rev 1 BOM), over the hard $1,000 R-BUD-1 limit"
+      tag: null
+  notes: "Excluded: over the cap and over the LoFi budget; vendor app required. Listed because it is the only sub-$700 option with published L, FOV, resolution and mass from the vendor."

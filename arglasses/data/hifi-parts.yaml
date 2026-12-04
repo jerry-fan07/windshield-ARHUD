@@ -1,6 +1,7 @@
 # HiFi rev 1 parts and evidence records (owned by the designer-hifi item). Schema: data/README.md.
 # Source convention used here:
-#   - a bare URL in src / price_src means the page was read with curl on 2026-12-04;
+#   - a bare URL in src / price_src means the page was read with curl on 2026-12-04 (or with WebFetch where curl got
+#     a Cloudflare/Akamai 403: www.seeedstudio.com and the www.sartorius.com PDFs; the note says which);
 #   - "<URL> (search extract ...)" means the host refused curl or WebFetch, so the value is the search engine's extract
 #     of that page; such specs carry tag UNVERIFIED;
 #   - a price seen only in a search extract has price_src "UNVERIFIED: search extract of <URL> ..." so that it grades
@@ -55,20 +56,63 @@
   specs:
     length_m: {v: 2, src: "https://www.staples.com/startech-com-6-56-display-port-power-cable-black-gray-usb315ccv2m/product_IM19RG263 (search extract: 6.56 ft)", tag: UNVERIFIED}
     pd_w: {v: 100, src: "https://www.staples.com/startech-com-6-56-display-port-power-cable-black-gray-usb315ccv2m/product_IM19RG263 (search extract)", tag: UNVERIFIED}
-  notes: Belt-to-head video and power link (DM-ADTTR-019 on the belt to the binocular driver board on the head).
+  notes: >-
+    Belt-to-head video and power link (DM-ADTTR-019 on the belt to the binocular driver board on the head). Rev 1.1
+    buys a second one for the OAK-D SR (its own 1 m USB-C to USB-A cable does not reach the belt) with the StarTech
+    USB31CAADP adapter (record startech-usb31caadp) on the J4012's USB-A port.
+
+- id: startech-usb31caadp
+  category: other
+  name: StarTech USB31CAADP USB-C (female) to USB-A (male) adapter, USB 3.1 Gen 1, about 6 in
+  vendor: StarTech.com
+  price_usd: 14.99
+  price_src: "UNVERIFIED: search extract of https://www.newegg.com/STARTECH-USB-Cables/BrandSubCat/ID-1762-2840 (2026-12-04: 'USB31CAADP ... 6-inch USB-C to USB-A adapter (USB 3.1 Gen 1), $14.99 with free shipping'; newegg.com is not an allowed host)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    usb_gen: {v: "USB 3.1 Gen 1", src: "https://www.newegg.com/STARTECH-USB-Cables/BrandSubCat/ID-1762-2840 (search extract)", tag: UNVERIFIED}
+  notes: >-
+    Joins the second USB315CCV2M (OAK-D SR, USB-C) to a J4012 USB host port. The wiki (reComputer J4012 page, read
+    2026-12-04) gives 4x USB 3.2 ports but the text read does not name the connector type; this BOM takes them as
+    Type-A (as the cycle-1 design did) and the build checks it on arrival. Stock not shown in the extract. A 2 m USB-C
+    to USB-A USB 3 cable would remove the adapter, but no 2 m price was found (scout 1).
+
+- id: seeed-usb31-c-to-a-1m-106990248
+  category: other
+  name: Seeed USB 3.1 Type C to A Cable 1 Meter - 3.1A (SKU 106990248)
+  vendor: Seeed Studio
+  price_usd: 2.50
+  price_src: https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    length_m: {v: 1, src: "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html"}
+    current_a: {v: 3.1, src: "https://www.seeedstudio.com/USB-3-1-Type-C-to-A-Cable-1-Meter-3-1A-p-4085.html"}
+  notes: >-
+    Read with WebFetch 2026-12-04 ('USD$2.50', no stock wording; curl gets a Cloudflare challenge). Seeed's WebFetch
+    path showed the CN/DE warehouse price for the J4012 ($1,399 against the US $1,451.99), so the US price may be a few
+    percent higher. Two are bought: (1) DFR0884 USB-A 5 V output to the DM-ADTTR-019 USB-C power input; (2) the
+    Sartorius balance's USB-C port to the J4012 (the fallback to its RS232 port).
 
 # ------------------------------------------------------------------------------------------------ near-focus lenses
 - id: lensabl-sv-cr39-ar-pair
   category: other
   name: Lensabl single-vision lens pair (CR-39 or polycarbonate), edged into a customer-supplied frame
   vendor: Lensabl
-  price_usd: 97
-  price_src: "UNVERIFIED: search extract of https://lensabl.com/choose-my-lenses (2026-12-04: 'Starting at $97', coatings and material upgrades not broken out; lensabl.com is not an allowed host)"
+  price_usd: 127
+  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): three starting prices CONFLICT, 'Starting at $97' (lensabl.com), 'From $127' with AR (a Lensabl-domain comparison page) and $77 (https://top10.com/online-glasses/reviews/lensabl); the high, $127, is used; lensabl.com is not an allowed host"
   seen: 2026-12-04
   availability: shipping
   specs:
     material: {v: CR-39, src: "https://lensabl.com/choose-my-lenses (search extract)", tag: UNVERIFIED}
+    ar_coating_standard: {v: true, src: "https://www.lensabl.com/choose-my-lenses (search extract 2026-12-04: 'each of our lenses come standard with anti-reflective coatings, anti-scratch coatings and UV protection coatings')", tag: UNVERIFIED}
+    alcohol_cleaning_covered: {v: false, src: "https://lensabl.zendesk.com/hc/en-us/articles/360043944391-What-does-the-lens-protection-plan-cover (search extract 2026-12-04: the plan does not cover damage 'from lens cleaning with any substance and accessory other than a non-alcohol spray solution and a microfiber cloth'; host not allowed)", tag: UNVERIFIED}
   notes: >-
+    Rev 1.1 (2026-12-04): this record is the world-side +2.00 D CR-39 pair; the eye-side polycarbonate pair is record
+    lensabl-sv-pc-ar-pair. AR is standard (extract), so both pairs are AR coated; the coating's own reflectance is not
+    published and display.transmittance uses the published range in record ar-coating-reflectance-spectacle-lens.
+    Lensabl eligibility (extract): rimless and semi-rimless frames cannot take CR-39, so the world-side carrier is a
+    full-rim print. Cycle-1 notes follow.
     Two orders: one pair at -2.00 D sphere (eye side, both eyes) and one pair at +2.00 D sphere (world side). The
     Lensabl FAQ (reviewer search extract 2026-12-04) says "You can only order one set of lenses per frame", so the
     design prints two separate lens carriers and mails each as its own frame. $97 is the "starting at" price: whether
@@ -76,6 +120,48 @@
     shield, are not confirmed. Whether Lensabl will edge into a 3D-printed carrier is not confirmed (open question); a
     local optical lab is the fallback. Lens mass and AR transmittance are not published: first measurements. Search
     extract also named EZContacts at about $99 base (https://www.ezcontacts.com/product/lens-replacement).
+
+- id: lensabl-sv-pc-ar-pair
+  category: other
+  name: Lensabl single-vision lens pair, polycarbonate (or Trivex), -2.00 D sphere, AR coated, edged into a customer-supplied frame (eye side)
+  vendor: Lensabl
+  price_usd: 127
+  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): starting prices $77, $97 and $127 (CONFLICT), the high $127 used; the polycarbonate or Trivex upcharge is not published in any extract; lensabl.com is not an allowed host"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    material_options: {v: "CR-39 standard; polycarbonate, Trivex and high-index as options", src: "https://top10.com/online-glasses/reviews/lensabl (search extract 2026-12-04)", tag: UNVERIFIED}
+    ar_coating_standard: {v: true, src: "https://www.lensabl.com/choose-my-lenses (search extract 2026-12-04: lenses 'come standard with anti-reflective coatings')", tag: UNVERIFIED}
+    alcohol_cleaning_covered: {v: false, src: "https://lensabl.zendesk.com/hc/en-us/articles/360043944391-What-does-the-lens-protection-plan-cover (search extract 2026-12-04: damage from cleaning with anything other than a non-alcohol spray and a microfiber cloth is not covered)", tag: UNVERIFIED}
+  notes: >-
+    The eye-side push lens and impact shield of the near-focus pair. Lenses are made to the size and shape of the frame
+    sent in (eligibility page, extract); one set of lenses per frame, so this pair is mailed in its own printed full-rim
+    carrier. No policy on 3D-printed frames is published: the order condition is a written yes from Lensabl before the
+    carriers are mailed (fallback: a local optical lab, or Newport KPC064). The polycarbonate or Trivex upcharge is not
+    published and is not in the $127; it comes out of the budget margin.
+
+- id: ar-coating-reflectance-spectacle-lens
+  category: statistic
+  name: Per-surface luminous reflectance of anti-reflection coatings on lenses (published values)
+  vendor: Revak 1979 (Radiology 131:793, PMID 441392); J Sol-Gel Sci Technol 2022 (PMC9716534)
+  price_usd: null
+  price_src: not sold
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    reflectance_uncoated_per_surface: {v: 0.0425, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=441392 (abstract: 'reduced from 4.25% for uncoated lenses to 0.5% for multi-layer coated lenses')"}
+    reflectance_multilayer_per_surface: {v: 0.005, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=441392 (abstract, eyeglass lenses)"}
+    reflectance_three_layer_per_surface_max: {v: 0.0060, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9716534&metadataPrefix=pmc (Table: three-layer AR 1 and 2, single side R 0.60 and 0.59 %)"}
+    reflectance_two_layer_per_surface_max: {v: 0.0098, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9716534&metadataPrefix=pmc (Table: two-layer AR 1 and 2, single side R 0.95 and 0.98 %)"}
+    lens_t_two_surfaces_at_two_layer_max: {v: 0.9805, src: "derived: (1 - 0.0098)^2 = 0.98050, both faces of one lens at the worst published two-layer value above; bulk absorption not included"}
+  notes: >-
+    Both sources were read on 2026-12-04 (Revak through the PubMed eutils API; PMC9716534 through the PMC OAI API).
+    PMC9716534 measured sol-gel AR on glass with the back face blacked out (single-side R; uncoated glass 4.23-4.24 %,
+    T 91.83-91.88 %); its hard coat is described on a CR-39 substrate. Neither is Lensabl's coating, whose reflectance is
+    not published: FM-6 measures the delivered lenses. A Hoya white-paper extract (not read) says ISO 8980-4 caps an AR
+    surface below 2.5 % luminous reflectance; at that cap display.transmittance would be 0.665, below R-DSP-5's 0.70.
+    The break-even is 1.246 % per surface. Bulk absorption of 2 mm polycarbonate and 2.5 mm CR-39 is not sourced and is
+    left out, as in cycle 1.
 
 - id: newport-kpc064
   category: other
@@ -138,13 +224,20 @@
   category: other
   name: Arducam LAN Cable Extension Kit for camera modules on Jetson Orin Nano / Orin NX
   vendor: Arducam
-  price_usd: 49.99
-  price_src: "UNVERIFIED: search extract of https://www.arducam.com/blog/?p=95847 (2026-12-04; www.arducam.com answered 403 to curl)"
+  price_usd: 69.20
+  price_src: "UNVERIFIED: search extract of https://robotshop.com/products/arducam-lan-cable-extension-kit-camera-module-on-nvidia-jetson-orin-nano-nx (2026-12-04, scout 1: RobotShop US $69.20; CONFLICT with $49.99 on https://www.arducam.com/blog/?p=95847, Robotstore US $60.45 and RobotShop CA $69.38 're-stocking soon'; the high US figure is used; robotshop.com and www.arducam.com are not readable)"
   seen: 2026-12-04
   availability: shipping
   specs:
     max_length_m: {v: 10, src: "https://www.arducam.com/blog/?p=95847 (search extract: up to 10 m)", tag: UNVERIFIED}
+    sku: {v: U6279, src: "https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/ (read with curl 2026-12-04 by scout 1: 'Ethernet Extension Kit for NVIDIA Jetson', SKU U6279, Orin Nano / Orin NX / AGX Orin, works with the Arducam 16MP IMX519 series)"}
+    lan_cable_included_m: {v: 1, src: "https://robotshop.com/products/arducam-lan-cable-extension-kit-camera-module-on-nvidia-jetson-orin-nano-nx (search extract: 1 Rx, 1 Tx, 1 m LAN cable, 2 x 8 cm ribbon, 2 x 7.3 cm 15-22 pin FPC)", tag: UNVERIFIED}
   notes: >-
+    Rev 1.1: SKU U6279 (docs read by scout 1). The docs say 'Please ensure that you are using NVIDIA official carrier
+    boards instead of third-party carrier boards'; the J4012's J401 carrier is Seeed's (2x 15-pin CSI), so support on the
+    J4012 is a first measurement (design.md build step 4), and the docs give 'up to 15 meters' against the blog's 10 m (CONFLICT,
+    not used by the design). The included LAN cable is 1 m; whether 1 m reaches from the head to the belt is checked at
+    fit (a longer Cat6 cable is not priced). Cycle-1 notes follow.
     Carries the IMX519 CSI-2 link from the head to the belt over an Ethernet cable. The extract says a longer 15-22 pin
     FPC is needed on Orin Nano/NX. Whether the Ethernet cable is included, and IMX519 compatibility at 4656x3496, are
     not confirmed (first measurement).
@@ -155,13 +248,13 @@
   name: Uvex Stealth OTG goggle S3970HS (navy frame, clear lens, HydroShield anti-fog, neoprene band)
   vendor: PIP (Uvex brand, formerly Honeywell)
   price_usd: 30.38
-  price_src: "UNVERIFIED: search extract of https://www.motion.com/products/sku/07476735 (2026-12-04; Fisher CA lists $26.63-28.96)"
+  price_src: "UNVERIFIED: search extract of https://www.motion.com/products/sku/07476735 (2026-12-04: $30.38 each, list $32.88, 'In Stock', shipping time may vary; Fisher CA lists $26.63-28.96; www.motion.com is not an allowed host)"
   seen: 2026-12-04
-  availability: unknown
+  availability: shipping
   specs:
     z87: {v: true, src: "https://sps.honeywell.com/ca/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (search extract: meets ANSI Z87+ High Impact, CSA Z94.3 tested; host refused)", tag: UNVERIFIED}
     d3_splash: {v: true, src: "https://sps.honeywell.com/us/en/products/safety/healthcare-and-government/eye-protection/honeywell-uvex-stealth-goggles (search extract: line meets D3)", tag: UNVERIFIED}
-    mass_g: {v: 96, src: "https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-e340cbd2-b160-4bfe-a2be-698263d13304.pdf (search extract: 3.38 oz); safetycompany.com lists the S3970D at 0.15 lb (68 g)", tag: CONFLICT}
+    mass_g: {v: 96, src: "https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-e340cbd2-b160-4bfe-a2be-698263d13304.pdf (search extract: Honeywell product sheet, unit weight (goggle) 3.38 oz); safetycompany.com lists the S3970D at 0.15 lb (68 g); a S3970HSF listing gives 'item weight 3.83 oz' (109 g, search extract 2026-12-04, likely with packaging)", tag: CONFLICT}
     transmittance: {v: 0.92, src: "https://www.scribd.com/doc/289980179/Uvex-Lens-Technology-Brochure (search extract of a secondary copy: uvex clear 92%)", tag: UNVERIFIED}
   notes: >-
     The certified protector worn in front of the whole head unit (over-the-glasses goggle). A custom frame cannot claim
@@ -171,15 +264,24 @@
     and CSA Z94.3 but no extract names the "Z87+" mark or D3 for this SKU; Honeywell's PPE business now trades as PIP
     (Protective Industrial Products) and listings carry "PIP S3970HS". Availability CONFLICT: Zoro marks S3970HS
     discontinued, Motion shows stock. ca.pipglobal.com is the likely primary source (host not allowed).
+    Rev 1.1 availability (search extracts 2026-12-04): Motion shows the S3970HS 'In Stock' at $30.38 (list $32.88), so it
+    is orderable; Zoro's 'discontinued' is Zoro's own listing status. Like-for-like fallbacks, also orderable: S3970HSF
+    (fabric band) at Airgas $25.35 (https://www.airgas.com/product/Safety-Products/Head%2C-Eye-%26-Face-Protection/Safety-Goggles/p/HONS3970HSF)
+    and Zoro $27.59; Uline S-20753 'Uvex OTG Stealth Goggles', clear, $27, in stock, ships today
+    (https://www.uline.com/Product/Detail/S-20753/Safety-Glasses/Uvex-OTG-Stealth-Safety-Goggles). The 0.92 clear VLT
+    is Honeywell's Uvex clear-lens figure (lens guide), not a per-SKU test; the clear-lens floor in ANSI Z87.1 is 0.85
+    (record eyepro-ansi-isea-z87-1-2020-text of this cycle's eye-protection-integration side item, from the standard
+    text at law.resource.org), which would give display.transmittance 0.654 (fails R-DSP-5), so FM-6 measures the
+    goggle lens.
 
 - id: uvex-stealth-otg-s3971hs
   category: other
   name: Uvex Stealth OTG goggle S3971HS (navy frame, gray lens, HydroShield anti-fog) - ramp shade
   vendor: PIP (Uvex brand, formerly Honeywell)
-  price_usd: 30.38
-  price_src: "derived: S3971HS price not found (Fisher CA lists catalog 19-185-680 without a price); proxy = the S3970HS clear price at https://www.motion.com/products/sku/07476735, same goggle body with a gray lens"
+  price_usd: 32.88
+  price_src: "derived: no S3971HS price in any listing seen (Fisher US and CA, GoVets 'In stock', the Honeywell Store and OpticsPlanet list it without a price; scout 2 and worker search extracts 2026-12-04); proxy = the S3970HS list price $32.88 at https://www.motion.com/products/sku/07476735 (search extract), the same Stealth OTG body with a gray lens; the list price, not Motion's $30.38, is used as the high value"
   seen: 2026-12-04
-  availability: unknown
+  availability: shipping
   specs:
     transmittance: {v: 0.15, src: "UNVERIFIED: search extract of Honeywell's Uvex lens-tint trifold, https://explore.honeywell.com/rs/510-REI-219/images/Trifold%20Tint%20Lens_final%205-12-17_Final_v4.pdf (standard gray about 15% VLT; not stated for the S3971HS itself; host not allowed)", tag: UNVERIFIED}
     z87: {v: true, src: "https://sps.honeywell.com/ca/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (search extract)", tag: UNVERIFIED}
@@ -245,6 +347,102 @@
     bluetooth: {v: "5.2 (Intel) / 5.3 (some resellers)", src: "https://intel.com/content/www/us/en/products/sku/239216/intel-wifi-6e-ax210-gig-embedded/ordering.html (search extract)", tag: CONFLICT}
   notes: BLE link to the NorTronic wrench from the belt computer. Fit in the J4012 M.2 Key E slot and its Linux driver are first measurements.
 
+- id: dfrobot-dfr0884-buck-5v3a
+  category: other
+  name: DFRobot DFR0884 5V 3A dual USB step-down buck converter, 12-24 V in (DM-ADTTR-019 supply)
+  vendor: DFRobot
+  price_usd: 8.50
+  price_src: "UNVERIFIED: search extract of https://www.dfrobot.com/product-2375.html (2026-12-04, scout 1: $8.50, $7.90 at 10+; www.dfrobot.com is not an allowed host)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    input_v: {v: [12, 24], src: "https://www.dfrobot.com/product-2375.html (search extract)", tag: UNVERIFIED}
+    output: {v: "5 V 3 A, two USB-A", src: "https://www.dfrobot.com/product-2375.html (search extract)", tag: UNVERIFIED}
+  notes: >-
+    Feeds the DM-ADTTR-019 (which needs a 5 V USB-C supply and passes 5 V / 3 A PD to the head) from the 15 V ORed bus
+    through the Seeed USB-C to A cable. Its efficiency is not published (FM-8). A USB-A source gives no PD contract, so
+    whether the 019 accepts 3 A from it is checked at design.md build step 5 (fallback: the 15.99 USD class of unbranded
+    12/24 V to 5 V 3 A USB-C modules seen on Newegg, not priced here).
+
+- id: jameco-dc-plug-2-5x5-5-screw-terminal-5pk
+  category: other
+  name: Jameco ValuePro AT-03042B-5PK 2.5 x 5.5 mm male DC plug to screw terminal, 5-pack (J4012 power input)
+  vendor: Jameco
+  price_usd: 3.95
+  price_src: "UNVERIFIED: search extract of https://www.jameco.com/z/AT-03042B-5PK-Jameco-ValuePro-2-5mm-x-5-5mm-Male-DC-Jack-to-Screw-Terminal-5-Pack-_2153887.html (2026-12-04: 5-pack 1+ $3.95; www.jameco.com is not an allowed host)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    plug_mm: {v: "5.5 OD x 2.5 ID", src: "https://www.jameco.com/z/AT-03042B-5PK-Jameco-ValuePro-2-5mm-x-5-5mm-Male-DC-Jack-to-Screw-Terminal-5-Pack-_2153887.html (search extract: listing title)", tag: UNVERIFIED}
+  notes: >-
+    Joins the Pololu #5398 output to the J4012 DC input. The J4012 barrel size is not published on the wiki pages read
+    (reComputer J4012 and J401 carrier, 2026-12-04; 'Power 9-19V, Power adapter not included'), so this 2.5 mm pack
+    and the Adafruit #369 2.1 mm plug are both bought and the one that fits is used. Hook-up wire is not priced.
+
+- id: adafruit-369-dc-plug-2-1-screw-terminal
+  category: other
+  name: Adafruit #369 male DC power adapter, 2.1 mm plug to screw terminal block
+  vendor: Adafruit
+  price_usd: 2.00
+  price_src: "UNVERIFIED: search extract of https://www.adafruit.com/products/369 (2026-12-04: $2.00, $1.80 at 10-99; DigiKey US $3.14; some resellers list it as retired; adafruit.com is not an allowed host)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    plug_mm: {v: "2.1 ID", src: "https://www.adafruit.com/products/369 (search extract: listing title)", tag: UNVERIFIED}
+  notes: The 2.1 mm alternative to record jameco-dc-plug-2-5x5-5-screw-terminal-5pk; DigiKey $3.14 is the higher price seen and is the sensitivity value.
+
+- id: condor-ma8-008-utility-pouch
+  category: other
+  name: Condor Utility Pouch MA8-008, MOLLE, 4.5 in H x 8.5 in W x 3.5 in D (J4012 belt splash cover)
+  vendor: Condor Outdoor Products
+  price_usd: 22.19
+  price_src: "UNVERIFIED: search extract of https://zoro.com/condor-outdoor-products-utility-pouch-multicam-ma8-008/i/G108106540 (2026-12-04: $22.19; Evike $25.55 sold out; zoro.com is not an allowed host)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    size_in: {v: [4.5, 8.5, 3.5], src: "https://zoro.com/condor-outdoor-products-utility-pouch-multicam-ma8-008/i/G108106540 (search extract: 4.5 in H x 8.5 in W x 3.5 in D)", tag: UNVERIFIED}
+  notes: >-
+    114 x 216 x 89 mm. The J4012 is 130 x 120 x 58.5 mm (wiki, read): it lies with 130 mm along the 216 mm width and
+    58.5 mm in the 89 mm depth, but its 120 mm side is 6 mm taller than the 114 mm pouch, so the flap closes over a
+    6 mm proud edge. The J4012 has a fan: the pouch is a splash cover with the fan side left open, not a closed bag;
+    its fit and the J4012 temperature under it are checked at design.md build step 9 (FM-14 and FM-21). Not part of the
+    head-worn IP code (R-SAF-3).
+
+- id: displaymodule-dm-adttr-028-power-proxy
+  category: other
+  name: DisplayModule Display Adapter for HDMI to LVDS (DM-ADTTR-028, dual LVDS) - power figure used as the binocular driver-board proxy
+  vendor: DisplayModule
+  price_usd: 149
+  price_src: https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    power_w_typical: {v: 2, src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1 (store JSON read 2026-12-04: '2W typical power consumption', 3.6-5V supply, Micro-HDMI in, dual LVDS out)"}
+    supply_v: {v: [3.6, 5], src: "https://www.displaymodule.com/products/display-adapter-for-hdmi-to-lvds-1"}
+  notes: >-
+    Not bought. The closest DisplayModule board to the quote-only DMGTX binocular driver (HDMI in, dual LVDS out to two
+    micro-OLEDs, listed for the 0.71 in 1920x1080 OLED); variants Double Screen $149 (DM-ADTTR-028) and Single Screen
+    $99. Its 2 W is the proxy for the driver board's power until the B-53 quote gives the real figure. Whether 2 W
+    includes a panel is not stated; the design adds the DMGTX panels' own 0.85 W each on top, so the proxy errs high
+    if it does.
+
+- id: displaymodule-dm-adttr-016-power-proxy
+  category: other
+  name: DisplayModule HDMI to MIPI DSI display adapter (DM-ADTTR-016, TC358870XGB) - current figure used as the DM-ADTTR-019 proxy
+  vendor: DisplayModule
+  price_usd: 109
+  price_src: https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-mipi-dsi-single-screen-or-dual-screen
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    current_ma_typical: {v: 500, src: "https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-mipi-dsi-single-screen-or-dual-screen (store JSON read 2026-12-04: 'Micro USB power input, 500mA typical current consumption', 4.5-5.5V input, Toshiba TC358870XGB)"}
+    supply_v: {v: [4.5, 5.5], src: "https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-mipi-dsi-single-screen-or-dual-screen"}
+    power_w_typical_at_5v: {v: 2.5, src: "derived: 500 mA x 5 V = 2.5 W, both from the DM-ADTTR-016 page above"}
+  notes: >-
+    Not bought. The DM-ADTTR-019 page lists only the 5 V / 3 A it passes to the head, not its own draw; this is the
+    nearest DisplayModule HDMI-input bridge board with a published current, used as the 019's proxy (2.5 W, above the
+    028's 2 W, so the higher of the two vendor bridge figures).
+
 # ------------------------------------------------------------------------------------------------ connected tools
 - id: norbar-nortronic-43536
   category: connected_tool
@@ -268,6 +466,13 @@
     The 33-330 N m wrench (43537, listed as BLE in the catalogue extract) covers 150 and 40 but not 18, at $2,506.94
     (https://westorque.com/products/43537, search extract); it does not fit the budget with the balance. Parent
     record: data/sensing-compute-power.yaml#norbar-nortronic.
+    Rev 1.1 (2026-12-04): no US price for the 43536 itself was found by scout 1 (3 searches) or this worker; RS UK lists
+    the 868 MHz 43502 at GBP 1,984.08 ex VAT and will no longer stock it (https://uk.rs-online.com/web/p/torque-wrenches/1750882,
+    search extract). The 43506 US price stays the proxy (grade 0.5); the distributor confirms the 43536 price at order.
+    A catalogue extract (07436) says 'NorTronic Bluetooth versions must be connected to TDS via USB lead' (TDS is
+    Norbar's data software). The #43513 adapter has no price anywhere found, so rev 1.1 takes the live link direct over
+    BLE from the AX210, with Norbar's GATT/ASCII profile requested with the order; #43513 is the fallback, quoted with
+    the wrench, and is not a BOM line.
 
 - id: mettler-toledo-me203e
   category: connected_tool
@@ -285,6 +490,54 @@
     Mettler's ME203E page lists RS232 (integrated/optional) and optional Bluetooth (search extract). That this model
     answers MT-SICS is not confirmed: send "I0" (list commands) on arrival (first measurement). Parent record:
     data/sensing-compute-power.yaml#mettler-toledo-mt-sics. Needs a USB-RS232 adapter on the J4012 (not priced).
+    Rev 1.1: replaced in the BOM by record sartorius-entris-ii-bce323i-1s. Scout 1 found the $2,125.30 is Fisher's web
+    promotional price ('applies to web orders only; contract pricing may differ', search extract), and Mettler's own
+    list price is not readable (www.mt.com refused). Kept for history.
+
+- id: sartorius-entris-ii-bce323i-1s
+  category: connected_tool
+  name: Sartorius Entris II Essential BCE323I-1S milligram balance, 320 g x 1 mg, internal isoCAL adjustment, RS232 9-pin + USB-C
+  vendor: Sartorius
+  price_usd: 1920
+  price_src: "https://www.sartorius.com/resource/blob/1589380/93cc5d27f85aa4979a91cd58f3c8c479/link-promo-entris-ii-pricing-data.pdf (US list price table 'BCE323I-1S Entris II Essential Balance int cal 320g, 1mg $1,920.00', special $1,344.00 'valid only for the US until December 31st, 2024'; PDF dated 2024-06-14; read with WebFetch and pdftotext 2026-12-04, curl got an Akamai 403)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    capacity_g: {v: 320, src: "https://www.sartorius.com/download/928708/entris-ii-laboratory-balances-brochure-en-l-sartorius-pdf-data.pdf (Milligram balances table, row BCE323i-1x: 320 g, readability 1 mg, repeatability typical 1 mg, stabilization <= 1.0 s, isoCAL internal; read with WebFetch and pdftotext 2026-12-04)"}
+    readability_mg: {v: 1, src: "https://www.sartorius.com/download/928708/entris-ii-laboratory-balances-brochure-en-l-sartorius-pdf-data.pdf (row BCE323i-1x)"}
+    repeatability_mg: {v: 1, src: "https://www.sartorius.com/download/928708/entris-ii-laboratory-balances-brochure-en-l-sartorius-pdf-data.pdf (row BCE323i-1x, repeatability typical)"}
+    mass_g_range: {v: [0.001, 320], src: "https://www.sartorius.com/download/928708/entris-ii-laboratory-balances-brochure-en-l-sartorius-pdf-data.pdf (row BCE323i-1x: readability 1 mg to capacity 320 g)"}
+    interfaces: {v: "USB-C and RS232 9-pin (Essential line); PC-direct", src: "https://www.sartorius.com/download/928708/entris-ii-laboratory-balances-brochure-en-l-sartorius-pdf-data.pdf ('Future-proof USB Type C interface', 'Industry-proof RS232 9-pin interface', listed for the Essential line; the Advanced line adds a second USB-C)"}
+    live_interface: {v: "SBI: data output to a PC; ESC commands from the PC; RS232 default 9600 baud (menu DEVICE / RS232: DAT.REC. SBI*, BAUD 9600*); the same SBI menu exists for the USB-C port", src: "https://www.sartorius.com/download/1207486/manual-entris-bce-precisionbalances-wbc6001av-pdf-62842--data.pdf (Entris BCE operating instructions 1000062928, menus 'DEVICE / RS232' and 'DEVICE / USB', section 15.8 interface specs; read with WebFetch and pdftotext 2026-12-04). This manual covers the BCE precision models (BCE622 to BCE8201); the BCE323's own manual was not read", tag: UNVERIFIED}
+  notes: >-
+    Replaces the Mettler ME203E (record mettler-toledo-me203e) as the connected balance: cheaper ($1,920 list against
+    the ME203E's $2,125.30 web promotional price), with its price and capacity read on the maker's own pages and a
+    documented PC protocol (SBI, ESC commands) for the Entris II Essential line. 1 mg readability matches WL-4's 0.02 g
+    and 0.05 g tolerances (assistant/procedures/wl4_buffer.yaml). The internal-adjustment 'I' model is chosen over the
+    BCE323-1S ($1,630 list, same PDF) because the external model needs a calibration weight that this BOM does not
+    price. Caveats: the price list is from June 2024 (shop.sartorius.com, the current eShop, is refused by the proxy),
+    so the order confirms the current price; stock and lead time are not shown. That the BCE323I speaks SBI is read
+    from the line brochure and a sibling-model manual, so the kinds leaf stays UNVERIFIED and FM-12 sends an SBI print
+    command on arrival.
+
+- id: seeed-usb-rs232-isolated-103990383
+  category: other
+  name: Seeed USB TO RS232 / RS485 / TTL Industrial Isolated Converter (SKU 103990383, FT232RL, DB9 male)
+  vendor: Seeed Studio
+  price_usd: 23.90
+  price_src: https://www.seeedstudio.com/USB-TO-RS232--RS485--TTL-Industrial-Isolated-Converter-p-3231.html
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    rs232_connector: {v: "DB9 male", src: "https://www.seeedstudio.com/USB-TO-RS232--RS485--TTL-Industrial-Isolated-Converter-p-3231.html ('Connector DR9 male')"}
+    usb_chip: {v: FT232RL, src: "https://www.seeedstudio.com/USB-TO-RS232--RS485--TTL-Industrial-Isolated-Converter-p-3231.html"}
+    baud_bps: {v: [300, 921600], src: "https://www.seeedstudio.com/USB-TO-RS232--RS485--TTL-Industrial-Isolated-Converter-p-3231.html"}
+  notes: >-
+    Read with WebFetch 2026-12-04 ('USD$23.90', part list: converter and USB cable; no stock wording; curl gets a
+    Cloudflare challenge). Links the J4012 to the balance's RS232 9-pin port. The balance's connector gender and pinout
+    (manual section 15.8.1) decide whether a DB9 gender changer or null-modem adapter is also needed (not priced; the
+    USB-C port with SBI is the fallback). Seeed's WebFetch path may show a non-US warehouse price (see the J4012 note
+    in record seeed-usb31-c-to-a-1m-106990248).
 
 # ------------------------------------------------------------------------------------------------ frame
 - id: hifi-frame-mjf-pa12
@@ -300,6 +553,54 @@
   notes: >-
     PA12 is chosen for its alcohol resistance (claim not read from a primary page; ethanol wipe test is a first
     measurement). The per-gram rate is an academic core facility's, used as a market benchmark.
+
+- id: hifi-mjf-stylus-and-tag-plates
+  category: other
+  name: SPAAM stylus and three AprilTag target plates (two plate or fixture plates, one camera-calibration plate), MJF PA12 print
+  vendor: any MJF print service
+  price_usd: 44
+  price_src: "derived: (10 g stylus + 3 x 15 g plates) design caps = 55 g x $0.80/g external MJF rate published at https://team.ucdavis.edu/mjf-3d-printing (search extract, the rate record hifi-frame-mjf-pa12 uses)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    mass_g_cap: {v: 55, src: "derived: design caps, 10 g stylus + 3 x 15 g flat plates; the printed masses are first measurements"}
+  notes: >-
+    The AprilTag 36h11 patterns (and a checkerboard on the calibration plate) are printed in-house on a laser printer
+    and bonded flat to the plates, as the WPILib AprilTag docs advise (rigid backing, measure the printed squares;
+    search extract of https://docs.wpilib.org/en/latest/docs/software/vision-processing/apriltag/apriltag-intro.html).
+    Paper, toner and adhesive are consumables and are not priced. No ready-made AprilTag target with a price was
+    found (one search, 2026-12-04); the AndyMark ChArUco board ($51, pre-order, scout 1 extract) is the alternative
+    calibration target.
+
+- id: seeed-grove-screw-nut-pack-114020101
+  category: other
+  name: Seeed Grove - Screw&Nut Pack (20 Sets), M2 nylon (SKU 114020101)
+  vendor: Seeed Studio
+  price_usd: 2.20
+  price_src: https://www.seeedstudio.com/Grove-Screw-Nut-Pack-20-Sets-p-2913.html
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    contents: {v: "PM2.0xH5.0mm nylon screw x20, M2.0xH6.0mm nylon nut x10, M2.0xH10.0mm nylon nut x10", src: "https://www.seeedstudio.com/Grove-Screw-Nut-Pack-20-Sets-p-2913.html (part list)"}
+  notes: >-
+    Read with WebFetch 2026-12-04 ('USD$2.20', no stock wording). Two packs mount the B0371, the LAN-kit head board and
+    the driver board on the printed frame; the engines, OAK-D SR and lenses sit in printed clamps, so no M3 hardware is
+    specified. Seeed's Basic Fastener Kit (M2/M3, $19.90) is discontinued (scout 1, read).
+
+- id: shokz-opencomm2-2025-upgrade
+  category: other
+  name: Shokz OpenComm2 2025 Upgrade bone-conduction headset with boom mic (Bluetooth only)
+  vendor: Shokz
+  price_usd: 159.95
+  price_src: "UNVERIFIED: search extract of https://shokz.com/products/opencomm2-2025-upgrade (US regular price $159.95 for the Bluetooth-only 2025 Upgrade; $199.95 for the UC version with USB dongle at https://shokz.com/products/opencomm2uc-2025-upgrade; CDW $155.99 at https://www.cdw.com/product/shokz-opencomm2-2025-upgrade-binaural-wireless-headset-black/8210310; extracts 2026-12-04; shokz.com refused)"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    connection: {v: Bluetooth, src: "https://shokz.com/products/opencomm2-2025-upgrade (search extract: Bluetooth-only; the UC version adds a USB dongle)", tag: UNVERIFIED}
+  notes: >-
+    The headset pairs with the AX210 over Bluetooth, so the dongle of the UC version is not needed. The design's 35 g
+    mass leaf cites the OpenComm2 product page extract; the 2025 Upgrade's own mass was not read. Parent record:
+    data/sensing-compute-power.yaml#shokz-opencomm2 (recall $199).
 
 # ------------------------------------------------------------------------------------------------ evidence (benchmarks)
 - id: tensorrt-edge-llm-orin-nx-qwen3-vl-4b

@@ -1,0 +1,1515 @@
+# Error base rates for the 48 simulated failure modes, and the real error-class mix they should be weighed against.
+# Research note: research/error-base-rates.md (cycle 2, side lane error-base-rates-mix, 2026-12-04).
+# Records:
+#   nureg-cr-1278-ch20-heps          THERP per-opportunity HEPs read in the OSTI scan (the inputs of every mapping)
+#   heart-generic-task-types         HEART nominal values (UNVERIFIED secondary; not used in any rate)
+#   domrate-*                        domain rates with a denominator (clinical lab, IV compounding, media fills)
+#   mix-*                            error-class mixes with counts and denominators (aviation, wet lab, datasets)
+#   coverage-*, base-rates-*         derived summaries (in-scope shares, derived vs observed mix, totals)
+#   rate-<proc>-<error_id>           one record per failure mode in assistant/procedures/*.yaml (48)
+# per_run_rate = probability that the failure mode occurs in one run of the procedure, before any recovery or check
+# (the quantity assistant/sim/run.py multiplies by the matched-alert share to get TP per run). Derived rates are
+# 1 - (1 - HEP)^n with the HEP and the opportunity count n written in src; ASSUMED rates keep the procedure's number and
+# name the measurement that would replace it. Mapping choices (which THERP row fits a step) are judgements explained in
+# the note. Extra keys: method (text), verified_online (bool). Spec units: *_n counts, *_frac 0-1, *_per_1000.
+
+- id: nureg-cr-1278-ch20-heps
+  category: statistic
+  name: "THERP nominal human error probabilities used for the base rates (NUREG/CR-1278, Swain and Guttmann 1983, Chapter 20)"
+  vendor: "US NRC / Sandia (SAND80-0200)"
+  price_usd: 0
+  price_src: https://www.osti.gov/servlets/purl/5752058
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    hep_omit_short_list_checkoff: {v: 0.001, src: "https://www.osti.gov/servlets/purl/5752058#page=502 (NUREG/CR-1278 Table 20-7 item 1, EF 3; short list <= 10 items, check-off used correctly)", tag: null}
+    hep_omit_long_list_checkoff: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=502 (NUREG/CR-1278 Table 20-7 item 2, EF 3; long list > 10 items, check-off used correctly)", tag: null}
+    hep_omit_short_list_no_checkoff: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=502 (NUREG/CR-1278 Table 20-7 item 3, EF 3; short list, no check-off or check-off used wrongly)", tag: null}
+    hep_omit_long_list_no_checkoff: {v: 0.01, src: "https://www.osti.gov/servlets/purl/5752058#page=502 (NUREG/CR-1278 Table 20-7 item 4, EF 3; long list, no check-off or check-off used wrongly)", tag: null}
+    hep_omit_procedure_not_used: {v: 0.05, src: "https://www.osti.gov/servlets/purl/5752058#page=502 (NUREG/CR-1278 Table 20-7 item 5, EF 5; per item when a written procedure should be used but is not)", tag: null}
+    hep_nonuse_maintenance_procedures: {v: 0.3, src: "https://www.osti.gov/servlets/purl/5752058#page=501 (NUREG/CR-1278 Table 20-6 item 7, EF 5; fail to use written maintenance procedures)", tag: null}
+    hep_nonuse_test_calibration_procedures: {v: 0.05, src: "https://www.osti.gov/servlets/purl/5752058#page=501 (NUREG/CR-1278 Table 20-6 item 6, EF 5; fail to use written test or calibration procedures)", tag: null}
+    hep_nonuse_operations_procedures_normal: {v: 0.01, src: "https://www.osti.gov/servlets/purl/5752058#page=501 (NUREG/CR-1278 Table 20-6 item 3, EF 3; fail to use written operations procedures, normal conditions)", tag: null}
+    hep_checklist_not_used_properly: {v: 0.5, src: "https://www.osti.gov/servlets/purl/5752058#page=501 (NUREG/CR-1278 Table 20-6 item 8, EF 5; checklist not used properly)", tag: null}
+    hep_write_item_incorrectly: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=500 (NUREG/CR-1278 Table 20-5 item 3, EF 5; write an item incorrectly in a procedure or on a tag (<= 5 items))", tag: null}
+    hep_read_analog_meter: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=505 (NUREG/CR-1278 Table 20-10 item 1, EF 3; read and record an analog meter)", tag: null}
+    hep_read_digital_readout: {v: 0.001, src: "https://www.osti.gov/servlets/purl/5752058#page=505 (NUREG/CR-1278 Table 20-10 item 2, EF 3; read and record a digital readout (<= 4 digits))", tag: null}
+    hep_read_graph: {v: 0.01, src: "https://www.osti.gov/servlets/purl/5752058#page=505 (NUREG/CR-1278 Table 20-10 item 5, EF 3; read a graph)", tag: null}
+    hep_simple_arithmetic: {v: 0.01, src: "https://www.osti.gov/servlets/purl/5752058#page=505 (NUREG/CR-1278 Table 20-10 item 10, EF 3; simple arithmetic with or without a calculator)", tag: null}
+    hep_miss_out_of_range_calc: {v: 0.05, src: "https://www.osti.gov/servlets/purl/5752058#page=505 (NUREG/CR-1278 Table 20-10 item 11, EF 5; fail to detect an out-of-range arithmetic result)", tag: null}
+    hep_select_control_labels_only: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=507 (NUREG/CR-1278 Table 20-12 item 2, EF 3; wrong control from similar-appearing controls identified by labels only)", tag: null}
+    hep_select_control_functional_groups: {v: 0.001, src: "https://www.osti.gov/servlets/purl/5752058#page=507 (NUREG/CR-1278 Table 20-12 item 3, EF 3; same, in well-delineated functional groups)", tag: null}
+    hep_set_rotary_control_wrong: {v: 0.001, src: "https://www.osti.gov/servlets/purl/5752058#page=507 (NUREG/CR-1278 Table 20-12 item 9, EF 10; set a rotary control to an incorrect setting)", tag: null}
+    hep_mate_connector_improperly: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=507 (NUREG/CR-1278 Table 20-12 item 13, EF 3; improperly mate a connector, incl. failure to seat it completely or to test its locking features)", tag: null}
+    hep_select_valve_clear_label_group: {v: 0.003, src: "https://www.osti.gov/servlets/purl/5752058#page=508 (NUREG/CR-1278 Table 20-13 item 2, EF 3; clearly labelled, in a group similar in one feature)", tag: null}
+    hep_select_valve_ambiguous_similar_all: {v: 0.01, src: "https://www.osti.gov/servlets/purl/5752058#page=508 (NUREG/CR-1278 Table 20-13 item 5, EF 3; unclearly or ambiguously labelled, in a group similar in all features)", tag: null}
+    hep_checker_misses_routine_written: {v: 0.1, src: "https://www.osti.gov/servlets/purl/5752058#page=517 (NUREG/CR-1278 Table 20-22 item 1, EF 5; a checker using written materials misses an error made by another)", tag: null}
+    modifier_heavy_load_step_by_step_skilled: {v: 2, src: "https://www.osti.gov/servlets/purl/5752058#page=511 (NUREG/CR-1278 Table 20-16 item 4a, EF n/a; heavy task load, step-by-step task, skilled (>= 6 months))", tag: null}
+    modifier_heavy_load_step_by_step_novice: {v: 4, src: "https://www.osti.gov/servlets/purl/5752058#page=511 (NUREG/CR-1278 Table 20-16 item 4b, EF n/a; same, novice)", tag: null}
+  notes: >-
+    Read 2026-12-04 in the OSTI scan https://www.osti.gov/servlets/purl/5752058 (record
+    https://www.osti.gov/biblio/5752058, DOI 10.2172/5752058; 711 pages, 35,180,884 bytes, sha256
+    38e562f973f64c58954bb6b0363ef1262743cd346ef0feda59e713b06c639d71; printed August 1983, with Addendum #1 of
+    1985). Values checked in the OCR text and, for Tables 20-10 and 20-12, against the page images. Each nominal HEP
+    is the median of a lognormal distribution: lower bound HEP/EF (5th percentile), upper bound HEP x EF (95th) (p.
+    6-19 to 6-20, PDF pages 210-211). The values are set for US nuclear power plant operators; applying them to a
+    bench or a hangar is a mapping judgement checked against the domain rates in this file. Nominal HEPs exclude
+    recovery factors and assume zero dependence between items. Table 20-20 (PDF p. 515): for routine step-by-step
+    tasks at optimal stress, EF 10 below 0.001, EF 3 for 0.001-0.01, EF 5 above 0.01; values apply to experienced
+    staff. The six values in data/wetlab-domain.yaml#nureg-cr-1278-therp match this source; that record still says
+    UNVERIFIED and cites 'Table 20-10/20-12' for the digital readout, which is Table 20-10 item 2 (or 20-11 item 1).
+    The www.nrc.gov ADAMS copy answers plain curl with HTTP 403.
+
+- id: heart-generic-task-types
+  category: statistic
+  name: "HEART generic task type nominal error probabilities (Williams 1986/1988), as tabulated in PLOS ONE 2021"
+  vendor: "Williams (HEART); reproduced by Aghaei et al., PLOS ONE 16(7):e0253827"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    gtt_a_nominal: {v: 0.55, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1, secondary reproduction citing Williams 1988)", tag: UNVERIFIED}
+    gtt_b_nominal: {v: 0.26, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1)", tag: UNVERIFIED}
+    gtt_c_nominal: {v: 0.16, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1); also 0.16 in NASA NTRS 20170010693 slide 20", tag: UNVERIFIED}
+    gtt_d_nominal: {v: 0.09, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1)", tag: UNVERIFIED}
+    gtt_e_nominal: {v: 0.02, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1; its bound is printed 0.07-0.045, an evident typo)", tag: UNVERIFIED}
+    gtt_f_nominal: {v: 0.003, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1)", tag: UNVERIFIED}
+    gtt_g_nominal: {v: 0.0004, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1)", tag: UNVERIFIED}
+    gtt_m_nominal: {v: 0.03, src: "UNVERIFIED: https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8248607&metadataPrefix=pmc (Table 1)", tag: UNVERIFIED}
+  notes: >-
+    Read 2026-12-04 through the PMC OAI service (PMC8248607; DOI 10.1371/journal.pone.0253827). Secondary: the
+    primary HEART sources (Williams 1986, 1988; Kirwan 1994) were not reachable, hence UNVERIFIED. GTT D = 'fairly
+    simple task performed rapidly or given scant attention'; E = 'routine, highly practised, rapid task involving a
+    relatively low skill level'; F = 'restore or shift a system following procedures, with some checking'. Not used
+    for any per_run_rate: no generic task type describes a timing or aseptic failure mode, so those modes stay
+    ASSUMED.
+
+- id: domrate-terkola-2017-gravimetric-dose-deviation
+  category: statistic
+  name: "Gravimetric dose-volume deviations in manual antineoplastic compounding, 10 European centres (Terkola et al. 2017)"
+  vendor: "J Clin Pharm Ther 42:446-453"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    doses_n: {v: 759060, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=28429389", tag: null}
+    outside_tolerance_frac: {v: 0.0789, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=28429389", tag: null}
+    deviation_gt10pct_frac_mean: {v: 0.0225, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=28429389", tag: null}
+    deviation_gt10pct_frac_range: {v: [0.0049, 0.0504], src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=28429389", tag: null}
+    deviation_gt20pct_frac_mean: {v: 0.0071, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=28429389", tag: null}
+    deviation_gt20pct_frac_range: {v: [0.0021, 0.0127], src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=28429389", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 28429389, DOI 10.1111/jcpt.12529). Syringe volumes weighed during
+    preparation by trained pharmacy staff, July 2011 to October 2015. The nearest measured proxy for a gross
+    pipette-volume error; a syringe is not an adjustable pipette, and a >20% deviation includes technique error as
+    well as setting slips. Used only as a cross-check on the THERP setting HEP (0.001).
+
+- id: domrate-reece-2016-iv-compounding-errors
+  category: statistic
+  name: "Errors caught by barcode and gravimetric checks in IV compounding (Reece et al. 2016), counts by class"
+  vendor: "Am J Health Syst Pharm 73:165-173"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    doses_n: {v: 15843, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26796911", tag: null}
+    errors_n: {v: 1126, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26796911", tag: null}
+    barcode_wrong_item_n: {v: 292, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26796911", tag: null}
+    gravimetric_volume_n: {v: 797, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26796911", tag: null}
+    reconstitution_n: {v: 37, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26796911", tag: null}
+    wrong_item_per_dose_frac: {v: 0.0184, src: "derived: 292 / 15,843 doses", tag: null}
+    volume_per_dose_frac: {v: 0.0503, src: "derived: 797 / 15,843 doses", tag: null}
+    wrong_item_share_frac: {v: 0.259, src: "derived: 292 / 1,126 errors", tag: null}
+    volume_share_frac: {v: 0.708, src: "derived: 797 / 1,126 errors", tag: null}
+    reconstitution_share_frac: {v: 0.0329, src: "derived: 37 / 1,126 errors", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 26796911, DOI 10.2146/ajhp150169), MD Anderson oncology ambulatory
+    pharmacy. The only bench liquid-handling source found with a class split and a denominator: wrong item (barcode
+    catches) 26%, volume deviations 71%, reconstitution 3%. Barcode catches may include scanning slips as well as
+    wrong picks, and each dose involves more than one pick. Scout 3 reported that the Hedlund 2017 review
+    (PMC5770837, Table 3) gives a software-reported denominator of 51,037 doses for this study (CONFLICT with the
+    abstract's 15,843); not re-read here, the abstract is used.
+
+- id: domrate-moniz-2014-iv-compounding
+  category: statistic
+  name: "Preparation or documentation errors per dose in IV compounding with a workflow system (Moniz et al. 2014)"
+  vendor: "Am J Health Syst Pharm 71:1311-1317"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    doses_n: {v: 425683, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=25027539", tag: null}
+    errors_n: {v: 2900, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=25027539", tag: null}
+    error_per_dose_frac: {v: 0.0068, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=25027539", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 25027539, DOI 10.2146/ajhp130649), Boston Children's Hospital, about 13
+    months; 1,223 doses reworked and 1,677 rejected. No class split in the abstract.
+
+- id: domrate-trissel-2005-media-fill
+  category: statistic
+  name: "Microbial growth in simulated complex medium-risk compounding (media-fill test), Trissel et al. 2005"
+  vendor: "Am J Health Syst Pharm 62:285-288"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    evaluations_n: {v: 539, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=15719586", tag: null}
+    contaminated_n: {v: 28, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=15719586", tag: null}
+    contaminated_frac: {v: 0.052, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=15719586", tag: null}
+    contaminated_frac_pharmacists: {v: 0.044, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=15719586", tag: null}
+    contaminated_frac_technicians: {v: 0.062, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=15719586", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 15719586, DOI 10.1093/ajhp/62.3.285). Reconstitution of growth medium and
+    a series of complicated transfers from vials and ampuls to IV bags, 2002-2003, one institution; inadvertent
+    touch contamination may have been the principal source. An outcome per complex preparation, not a breach rate
+    per step: the WL-3 aseptic modes stay ASSUMED and this is their cross-check.
+
+- id: domrate-plebani-carraro-1997-stat-lab
+  category: statistic
+  name: "Mistakes in a stat laboratory, by phase (Plebani and Carraro 1997)"
+  vendor: "Clin Chem 43:1348-1351"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    analyses_n: {v: 40490, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=9267312", tag: null}
+    mistakes_n: {v: 189, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=9267312", tag: null}
+    mistake_per_analysis_frac: {v: 0.0047, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=9267312", tag: null}
+    preanalytical_share_frac: {v: 0.682, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=9267312", tag: null}
+    analytical_share_frac: {v: 0.133, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=9267312", tag: null}
+    postanalytical_share_frac: {v: 0.185, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=9267312", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 9267312). Four departments of the Padova University Hospital, 3 months. A
+    phase mix, not an error-class mix: pre-analytical errors include identification, labelling and sample handling.
+    Clinical-lab proxy for the bench.
+
+- id: domrate-carraro-plebani-2007-stat-lab
+  category: statistic
+  name: "Errors in a stat laboratory 10 years later, by phase (Carraro and Plebani 2007)"
+  vendor: "Clin Chem 53:1338-1342"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    analyses_n: {v: 51746, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=17525103", tag: null}
+    errors_n: {v: 160, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=17525103", tag: null}
+    errors_per_million: {v: 3092, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=17525103", tag: null}
+    preanalytical_share_frac: {v: 0.619, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=17525103", tag: null}
+    analytical_share_frac: {v: 0.15, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=17525103", tag: null}
+    postanalytical_share_frac: {v: 0.231, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=17525103", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 17525103, DOI 10.1373/clinchem.2007.088344). 393 questionable findings,
+    160 confirmed; 4,700 ppm in 1996.
+
+- id: domrate-nakhleh-2011-mislabelling
+  category: statistic
+  name: "Mislabelling of cases, specimens, blocks and slides in surgical pathology, 136 institutions (Nakhleh et al. 2011)"
+  vendor: "Arch Pathol Lab Med 135:969-974"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    events_n: {v: 1811, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=21809987", tag: null}
+    mislabelled_cases_per_1000: {v: 1.1, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=21809987", tag: null}
+    mislabelled_specimens_per_1000: {v: 1.0, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=21809987", tag: null}
+    mislabelled_blocks_per_1000: {v: 1.7, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=21809987", tag: null}
+    mislabelled_slides_per_1000: {v: 1.1, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=21809987", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 21809987, DOI 10.5858/2010-0726-CPR). Where the errors occurred: before
+    accessioning 20.9%, accessioning 12.4%, block labelling 21.7%, gross 10.2%, tissue cutting 30.4%; 96.7% were
+    corrected before the report. Cross-check for the label modes (derived 0.0083 per label): THERP gives about five
+    times the pathology mislabelling rate, which is measured after the lab's own checks.
+
+- id: domrate-valenstein-2006-identification
+  category: statistic
+  name: "Patient and specimen identification errors in clinical laboratories, 120 institutions (Valenstein et al. 2006)"
+  vendor: "Arch Pathol Lab Med 130:1106-1113"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    released_id_errors_per_million_tests: {v: 55, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=16879009", tag: null}
+    caught_before_release_frac: {v: 0.85, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=16879009", tag: null}
+    id_errors_per_million_tests_all: {v: 367.0, src: "derived: 55 released per million / (1 - 0.85 caught before release)", tag: null}
+  notes: >-
+    PubMed abstract read 2026-12-04 (PMID 16879009). 345 adverse events; 1 in 18 identification errors led to one.
+    The derived all-errors rate assumes the 85% applies to the same denominator.
+
+- id: mix-aviation-ukcaa-cap1367-large-aircraft
+  category: statistic
+  name: "Maintenance-error MORs by error type, UK large aircraft 2005-2011 (UK CAA CAP 1367)"
+  vendor: "UK Civil Aviation Authority (CHIRP / UK-MEMS analysis)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    mors_n: {v: 1890, src: "https://www.caa.co.uk/publication/download/15541#page=27 (para 4.39: 1,890 large-aircraft maintenance-error MORs)", tag: null}
+    installation_n: {v: 834, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    approved_data_not_followed_n: {v: 534, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    servicing_n: {v: 222, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    poor_maintenance_practices_n: {v: 147, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    poor_inspection_n: {v: 104, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    misinterpretation_of_data_n: {v: 41, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    poor_troubleshooting_n: {v: 14, src: "https://www.caa.co.uk/publication/download/15541#page=33 (Fig. 14)", tag: null}
+    categories_sum_n: {v: 1896, src: "derived: sum of the seven Fig. 14 counts; the text gives n = 1,890", tag: CONFLICT}
+    wrong_part_fitted_n: {v: 96, src: "https://www.caa.co.uk/publication/download/15541#page=33 (para 5.14, factors in the 834 installation errors)", tag: null}
+    part_not_fitted_n: {v: 73, src: "https://www.caa.co.uk/publication/download/15541#page=33 (para 5.14)", tag: null}
+    wrong_orientation_n: {v: 54, src: "https://www.caa.co.uk/publication/download/15541#page=34 (para 5.14 continued)", tag: null}
+    cross_connection_n: {v: 35, src: "https://www.caa.co.uk/publication/download/15541#page=34 (para 5.14)", tag: null}
+    wrong_location_n: {v: 10, src: "https://www.caa.co.uk/publication/download/15541#page=34 (para 5.14)", tag: null}
+    instruction_nonadherence_n: {v: 325, src: "https://www.caa.co.uk/publication/download/15541#page=33 (para 5.14)", tag: null}
+    foreign_objects_n: {v: 78, src: "https://www.caa.co.uk/publication/download/15541#page=35 (para 5.20, within poor maintenance practices)", tag: null}
+    unrecorded_work_n: {v: 14, src: "https://www.caa.co.uk/publication/download/15541#page=35 (para 5.20)", tag: null}
+    installation_frac: {v: 0.441, src: "derived: 834 / 1,890", tag: null}
+    approved_data_not_followed_frac: {v: 0.283, src: "derived: 534 / 1,890", tag: null}
+    servicing_frac: {v: 0.117, src: "derived: 222 / 1,890", tag: null}
+    wrong_part_fitted_frac: {v: 0.0508, src: "derived: 96 / 1,890", tag: null}
+    foreign_objects_frac: {v: 0.0413, src: "derived: 78 / 1,890", tag: null}
+  notes: >-
+    Read 2026-12-04 in https://www.caa.co.uk/publication/download/15541 (CAP 1367, January 2016, 60 pages, sha256
+    28b40d49fe7d6a53519c7d7a6590ba7494575fdcc6e46748ee2534663e8787d3). Reported occurrences, not rates: no exposure
+    denominator. The installation factors (para 5.14) sum to 829 ('a few random events are not included'); they give
+    the key underlying factor per event. Servicing errors (para 5.18-5.19) are mostly engine-oil overfills; they
+    also include incorrect filters installed and chip-detector plugs not fitted. Complements
+    data/aviation-mx-domain.yaml#ukcaa-cap1367, whose specs are still empty (that file belongs to another lane).
+
+- id: mix-aviation-ukcaa-paper-2009-05
+  category: statistic
+  name: "Maintenance-error MORs by type, UK jets over 5,700 kg 1996-2006 (CAA Paper 2009/05)"
+  vendor: "UK Civil Aviation Authority"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    mors_n: {v: 3982, src: "https://www.caa.co.uk/publication/download/13757#page=16 (para 4.1.1, Fig. 2)", tag: null}
+    in_scope_n: {v: 3284, src: "https://www.caa.co.uk/publication/download/13757#page=16 (para 4.1.2: 698 excluded)", tag: null}
+    incorrect_maintenance_action_n: {v: 1744, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incomplete_maintenance_n: {v: 679, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    maintenance_control_n: {v: 861, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incomplete_not_fitted_n: {v: 308, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incomplete_not_set_correctly_n: {v: 254, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incomplete_not_removed_n: {v: 117, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_fit_n: {v: 666, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_not_set_correctly_n: {v: 493, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_part_n: {v: 172, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_poor_practice_n: {v: 108, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_procedure_not_adhered_n: {v: 90, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_not_fitted_n: {v: 88, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_repair_n: {v: 72, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_procedure_n: {v: 30, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    incorrect_not_removed_n: {v: 25, src: "https://www.caa.co.uk/publication/download/13757#page=17", tag: null}
+    inadequate_tool_control_n: {v: 89, src: "https://www.caa.co.uk/publication/download/13757#page=17 (within maintenance control)", tag: null}
+    not_fitted_frac: {v: 0.121, src: "derived: (308 + 88) / 3,284", tag: null}
+    not_set_correctly_frac: {v: 0.227, src: "derived: (254 + 493) / 3,284", tag: null}
+    not_removed_frac: {v: 0.0432, src: "derived: (117 + 25) / 3,284", tag: null}
+    incorrect_part_frac: {v: 0.0524, src: "derived: 172 / 3,284", tag: null}
+    inadequate_tool_control_frac: {v: 0.0271, src: "derived: 89 / 3,284", tag: null}
+  notes: >-
+    Read 2026-12-04 in https://www.caa.co.uk/publication/download/13757 (CAA Paper 2009/05, July 2009, 48 pages,
+    sha256 8a4dc0978e522cb57973969ef6681aed3bd85095ab4fc0b1fef459e3aeab4f80). 698 MORs excluded (component failure
+    207, non-maintenance 486, excluded aircraft 5). Appendix 2 examples (PDF p. 47-48): not fitted = panels not
+    properly closed, wire locking omitted, loose caps; not set correctly = valves left in the wrong position,
+    latches in test position; not removed = blanks, landing-gear pins (these come at the end of a procedure);
+    incorrect fit = seals damaged on fit, cross connections; incorrect part = incorrect bolts and retainers;
+    inadequate tool control = hammers, torches, pliers left in the aircraft. Reported occurrences; no exposure
+    denominator.
+
+- id: mix-aviation-faa-am-02-23-ga-installation
+  category: statistic
+  name: "Installation-error types in maintenance-related general-aviation accidents, NTSB 1988-1997 (FAA DOT/FAA/AM-02/23)"
+  vendor: "FAA Civil Aerospace Medical Institute (Goldman, Fiedler and King 2002)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    ga_accidents_n: {v: 20884, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=6", tag: null}
+    maintenance_related_n: {v: 1474, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=6 (7.1% cited at least one maintenance-related error)", tag: null}
+    installation_activity_n: {v: 295, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=8 (Table 3, 20.0%)", tag: null}
+    incorrect_attachment_n: {v: 83, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=9 (Table 4)", tag: null}
+    incorrect_connection_n: {v: 64, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=9 (Table 4)", tag: null}
+    omission_n: {v: 63, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=9 (Table 4)", tag: null}
+    wrong_part_n: {v: 49, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=9 (Table 4)", tag: null}
+    reversed_installation_n: {v: 29, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=9 (Table 4)", tag: null}
+    type_total_printed_n: {v: 290, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf#page=9 (Table 4 total; the five counts sum to 288; the text's chi-square uses N = 288)", tag: CONFLICT}
+  notes: >-
+    Read 2026-12-04
+    (https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0223.pdf, 10 pages,
+    sha256 8ba28fd0a3cc946c5319d66bcea84cd03c75463891d75c2cef873ddb698aadb3). Accidents only, so the mix is weighted
+    by severity. Installation was the most frequent activity (295 of 1,474 maintenance-related accidents);
+    powerplant 163 of the installation cases.
+
+- id: mix-captaincook4d-error-tags
+  category: statistic
+  name: "CaptainCook4D error-tag counts by category, recomputed from error_annotations.json"
+  vendor: "UT Dallas (CaptainCook4D annotations repo)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    recordings_n: {v: 384, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount 2026-12-04)", tag: null}
+    error_recordings_n: {v: 220, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount: is_error true)", tag: null}
+    step_entries_n: {v: 5700, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount; the paper says 5.3K step annotations, see notes)", tag: CONFLICT}
+    error_steps_n: {v: 1964, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount: steps with an errors[] list; none in normal recordings)", tag: null}
+    error_tags_n: {v: 2574, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount)", tag: null}
+    order_tags_n: {v: 795, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    technique_tags_n: {v: 502, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    preparation_tags_n: {v: 410, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    measurement_tags_n: {v: 331, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    missing_step_tags_n: {v: 285, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    timing_tags_n: {v: 177, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    temperature_tags_n: {v: 66, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); equals the paper's Fig. 3 count", tag: null}
+    other_tags_n: {v: 8, src: "https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json (recount); not in the paper's table", tag: null}
+    order_share_frac: {v: 0.309, src: "derived: 795 / 2574 tags", tag: null}
+    technique_share_frac: {v: 0.195, src: "derived: 502 / 2574 tags", tag: null}
+    preparation_share_frac: {v: 0.159, src: "derived: 410 / 2574 tags", tag: null}
+    measurement_share_frac: {v: 0.129, src: "derived: 331 / 2574 tags", tag: null}
+    missing_step_share_frac: {v: 0.111, src: "derived: 285 / 2574 tags", tag: null}
+    timing_share_frac: {v: 0.0688, src: "derived: 177 / 2574 tags", tag: null}
+    temperature_share_frac: {v: 0.0256, src: "derived: 66 / 2574 tags", tag: null}
+    other_share_frac: {v: 0.00311, src: "derived: 8 / 2574 tags", tag: null}
+    error_steps_share_in_error_recordings_frac: {v: 0.601, src: "derived: 1,964 errored steps / 3,267 steps in error recordings", tag: null}
+  notes: >-
+    Recomputed 2026-12-04 from
+    https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json:
+    2,031,765 bytes, sha256 52a9c304a32bb7f01aebe0b9c28ed5b93ad291487ee4b15f6c057023e6cacc53, git blob
+    238867b58b88eeac262b2c7e361168c815343247 at repo HEAD a8a920a3293c4db27099a20ddbe3a3a9be1283e3 (2024-08-06, git
+    clone of github.com/CaptainCook4D/annotations). Counted every errors[].tag in step_annotations of all 384
+    recordings. Tags per errored step: 1 on 1,432 steps, 2 on 458, 3 on 70, 4 on 4. Errored steps per category:
+    Order 794, Technique 498, Preparation 394, Measurement 331, Missing Step 285, Timing 177, Temperature 65, Other
+    8. The seven named counts equal the paper's Fig. 3 table (https://arxiv.org/pdf/2312.14556v4#page=5, sum 2,566).
+    Category definitions (https://arxiv.org/pdf/2312.14556v4#page=5): preparation = soiled utensils or hands, wrong
+    utensil or ingredient, insufficient draining, cutting without peeling; measurement = wrong count, quantity or
+    size; technique = wrong cutting, peeling, stirring, spilling; temperature = wrong cooking temperature or
+    microwave power; timing = wrong cooking time. The errors were induced on purpose (Impromptu, Disordered Steps,
+    Induct Error strategies, https://arxiv.org/pdf/2312.14556v4#page=4) and 60% of steps in error recordings carry
+    an error, so the mix reflects the protocol: use it for class shares only, never for rates. CONFLICT: 5,700 step
+    entries in the JSON vs '5.3K' in the paper (287 entries have start_time -1, 281 of them tagged Missing Step).
+    Licence CONFLICT: the repo LICENSE is MIT, the README says Apache 2.0.
+
+- id: mix-assembly101-mistakes
+  category: statistic
+  name: "Assembly101 mistake annotations by remark, recounted from the released CSVs"
+  vendor: "NUS / Meta Reality Labs (assembly101-mistake-detection repo)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    sequences_n: {v: 328, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/, 328 CSV files, recount 2026-12-04)", tag: null}
+    coarse_actions_n: {v: 3964, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount)", tag: null}
+    correct_n: {v: 2927, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount)", tag: null}
+    mistake_n: {v: 707, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount)", tag: CONFLICT}
+    correction_n: {v: 330, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount)", tag: null}
+    sequences_with_mistake_n: {v: 190, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount)", tag: null}
+    unnecessary_n: {v: 377, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount; remark spelling variants merged)", tag: null}
+    wrong_order_n: {v: 163, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount; remark spelling variants merged)", tag: null}
+    wrong_position_n: {v: 108, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount; remark spelling variants merged)", tag: null}
+    previous_is_mistake_n: {v: 59, src: "https://github.com/assembly-101/assembly101-mistake-detection (annots/ recount; remark spelling variants merged)", tag: null}
+    unnecessary_share_frac: {v: 0.533, src: "derived: 377 / 707 mistakes", tag: null}
+    wrong_order_share_frac: {v: 0.231, src: "derived: 163 / 707 mistakes", tag: null}
+    wrong_position_share_frac: {v: 0.153, src: "derived: 108 / 707 mistakes", tag: null}
+    previous_is_mistake_share_frac: {v: 0.0835, src: "derived: 59 / 707 mistakes", tag: null}
+    paper_mistakes_n: {v: 726, src: "https://arxiv.org/pdf/2307.16453#page=4 (Table 1: 153 + 46 + 156 + 371)", tag: CONFLICT}
+    paper_order_share_frac: {v: 0.274, src: "https://arxiv.org/pdf/2307.16453#page=1 (introduction)", tag: null}
+  notes: >-
+    Recounted 2026-12-04 from a git clone of github.com/assembly-101/assembly101-mistake-detection at HEAD
+    6f3a953267ffb86cdeabf6751af05a75a011a4f8 (2023-08-03), tree of annots/ a324f9602b4498b4857ad3e8793b344c47f4a7a1
+    (328 CSVs, columns start, end, verb, this, that, label, remark; no header). Remarks merged: 'shouldn't have
+    happened' 376 + 'shouln't have happened' 1 (372 on detach, 5 on attach); 'wrong order' 162 + 'worng order' 1;
+    'previous one is a mistake' 44 + 'previous one is mistake' 9 + 'previous is a mistake' 4 + 'previous one was
+    mistake' 2. CONFLICT with the paper (https://arxiv.org/pdf/2307.16453#page=4, Table 1): correct 2,914, generic
+    order 153, accumulated 46, misorientation 156, unnecessary 371, correction 348 (726 mistakes). The paper's order
+    share (153 + 46) / 726 = 27.4% matches its introduction; the files give (163 + 59) / 707 = 31.4%. 190 of 328
+    sequences (57.9%) have a mistake (paper: 'nearly 60%'). Natural, unscripted errors of adults assembling a toy;
+    17.8% of coarse actions are mistakes. Licence CC BY-NC 4.0.
+
+- id: mix-egoper-error-counts
+  category: statistic
+  name: "EgoPER error videos and errors per error video (no per-type counts published)"
+  vendor: "Northeastern University (Lee et al., CVPR 2024)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    normal_videos_n: {v: 213, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1)", tag: null}
+    error_videos_n: {v: 173, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1)", tag: null}
+    coffee_error_videos_n: {v: 35, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    coffee_errors_per_error_video: {v: 2.2, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    pinwheels_error_videos_n: {v: 42, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    pinwheels_errors_per_error_video: {v: 10.8, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    tea_error_videos_n: {v: 32, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    tea_errors_per_error_video: {v: 4.9, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    quesadilla_error_videos_n: {v: 32, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    quesadilla_errors_per_error_video: {v: 4.9, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    oatmeal_error_videos_n: {v: 32, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    oatmeal_errors_per_error_video: {v: 4.6, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Table 1)", tag: null}
+    error_instances_n_est: {v: 991, src: "derived: sum over tasks of error videos x average errors per error video (Table 1)", tag: null}
+  notes: >-
+    Read 2026-12-04 in
+    https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf
+    (sha256 779d37d28afe7d94e03376bc4ced76c5630d8449259782437d48cda1f7af596f). Error types: omission, addition,
+    modification, slip, correction (#page=4); repeated actions count each time. The paper and supplement publish no
+    counts per type; annotation.json is released on e-mail request only. Errors were scripted from task graphs
+    before recording, so the totals are not natural rates.
+
+- id: base-rates-summary
+  category: statistic
+  name: "Summary of the 48 per-run base rates: expected errors per run by procedure, now vs sourced"
+  vendor: "research/error-base-rates.md"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    am1_expected_errors_per_run_now: {v: 0.075, src: "derived: sum of the 6 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    am1_expected_errors_per_run_sourced: {v: 0.0421, src: "derived: sum of the 6 rate-am1-* per_run_rate values (1 of them ASSUMED)", tag: null}
+    am2_expected_errors_per_run_now: {v: 0.09, src: "derived: sum of the 4 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    am2_expected_errors_per_run_sourced: {v: 0.061, src: "derived: sum of the 4 rate-am2-* per_run_rate values (2 of them ASSUMED)", tag: null}
+    am3_expected_errors_per_run_now: {v: 0.085, src: "derived: sum of the 7 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    am3_expected_errors_per_run_sourced: {v: 0.0421, src: "derived: sum of the 7 rate-am3-* per_run_rate values (1 of them ASSUMED)", tag: null}
+    am4_expected_errors_per_run_now: {v: 0.06, src: "derived: sum of the 4 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    am4_expected_errors_per_run_sourced: {v: 0.0591, src: "derived: sum of the 4 rate-am4-* per_run_rate values (0 of them ASSUMED)", tag: null}
+    wl1_expected_errors_per_run_now: {v: 0.18, src: "derived: sum of the 9 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    wl1_expected_errors_per_run_sourced: {v: 0.789, src: "derived: sum of the 9 rate-wl1-* per_run_rate values (0 of them ASSUMED)", tag: null}
+    wl2_expected_errors_per_run_now: {v: 0.17, src: "derived: sum of the 6 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    wl2_expected_errors_per_run_sourced: {v: 0.0327, src: "derived: sum of the 6 rate-wl2-* per_run_rate values (0 of them ASSUMED)", tag: null}
+    wl3_expected_errors_per_run_now: {v: 0.26, src: "derived: sum of the 7 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    wl3_expected_errors_per_run_sourced: {v: 0.194, src: "derived: sum of the 7 rate-wl3-* per_run_rate values (3 of them ASSUMED)", tag: null}
+    wl4_expected_errors_per_run_now: {v: 0.14, src: "derived: sum of the 5 errors[].rate values in assistant/procedures (all ASSUMED)", tag: ASSUMED}
+    wl4_expected_errors_per_run_sourced: {v: 0.0477, src: "derived: sum of the 5 rate-wl4-* per_run_rate values (1 of them ASSUMED)", tag: null}
+    modes_n: {v: 48, src: "derived: count of errors[] in assistant/procedures/*.yaml", tag: null}
+    modes_derived_n: {v: 40, src: "derived: rate-* records whose per_run_rate is derived", tag: null}
+    modes_assumed_n: {v: 8, src: "derived: count of rate-* records whose per_run_rate src is not a derivation", tag: null}
+  notes: >-
+    Sum of per-run rates = expected number of the modelled errors per run (the modes are not exclusive). The ASSUMED
+    modes enter the sourced sums at their current values.
+
+- id: mix-aviation-derived-vs-graeber-marx
+  category: statistic
+  name: "Check: the derived AM-* rate mass by error class vs the observed Graeber & Marx (1993) mix"
+  vendor: "research/error-base-rates.md"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    omission_share_derived_only_frac: {v: 0.62, src: "derived: per-run rate mass of the derived AM-* modes in this class / all derived AM-* modes (seat_skipped, cap_skipped, tension_skipped_dn, travel_skipped, no_cotter, cap_off, unsafetied)", tag: null}
+    omission_share_with_assumed_frac: {v: 0.716, src: "derived: same, with the ASSUMED AM-* modes at their procedure values (ASSUMED inputs)", tag: ASSUMED}
+    incorrect_installation_share_derived_only_frac: {v: 0.144, src: "derived: per-run rate mass of the derived AM-* modes in this class / all derived AM-* modes (seat_torque_wrong, final_torque_wrong, torque_wrong, filter_torque, tension_low_up, bad_wire)", tag: null}
+    incorrect_installation_share_with_assumed_frac: {v: 0.122, src: "derived: same, with the ASSUMED AM-* modes at their procedure values (ASSUMED inputs)", tag: ASSUMED}
+    wrong_parts_share_derived_only_frac: {v: 0.237, src: "derived: per-run rate mass of the derived AM-* modes in this class / all derived AM-* modes (wrong_wheel, wrong_fastener, wrong_filter, wrong_oil)", tag: null}
+    wrong_parts_share_with_assumed_frac: {v: 0.162, src: "derived: same, with the ASSUMED AM-* modes at their procedure values (ASSUMED inputs)", tag: ASSUMED}
+    omission_share_observed_frac: {v: 0.596, src: "derived: 56 / (56 + 30 + 8) from data/aviation-mx-domain.yaml#graeber-marx-1993-maintenance-error-types.omission_pct, .incorrect_installation_pct, .wrong_parts_pct", tag: null}
+    incorrect_installation_share_observed_frac: {v: 0.319, src: "derived: 30 / 94 from data/aviation-mx-domain.yaml#graeber-marx-1993-maintenance-error-types.incorrect_installation_pct", tag: null}
+    wrong_parts_share_observed_frac: {v: 0.0851, src: "derived: 8 / 94 from data/aviation-mx-domain.yaml#graeber-marx-1993-maintenance-error-types.wrong_parts_pct", tag: null}
+  notes: >-
+    Classes as in Graeber & Marx; Reason's omission sub-types (fastenings incomplete, caps loose or missing, tools
+    not removed) count as omission, so no_cotter, cap_off, unsafetied, missing_fastener, tool_left and fod_left are
+    omissions. The comparison is indicative only: the 21 AM-* modes were chosen as notable failure modes, not
+    sampled from real work, and the observed mix (122 errors at one airline) has no per-task denominator.
+
+- id: coverage-sim-error-types-in-real-mixes
+  category: statistic
+  name: "Share of each real error-class mix that the engine's error types and the 48 simulated modes can represent"
+  vendor: "research/error-base-rates.md (coverage table)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    captaincook4d_engine_scope_strict_frac: {v: 0.617, src: "derived: 1588 / 2574 from data/error-base-rates.yaml#mix-captaincook4d-error-tags: Missing 285 (omission) + Order 795 (wrong_order) + Measurement 331 (wrong_value, count) + Timing 177 (timing)", tag: null}
+    captaincook4d_engine_scope_broad_frac: {v: 0.802, src: "derived: 2064 / 2574: strict + Preparation 410 (wrong_object, aseptic or omission in part) + Temperature 66 (wrong_value as a set point)", tag: null}
+    captaincook4d_sim_modes_scope_strict_frac: {v: 0.308, src: "derived: 793 / 2574: strict minus Order 795: no mode has type wrong_order", tag: null}
+    captaincook4d_sim_modes_scope_broad_frac: {v: 0.493, src: "derived: 1269 / 2574: broad minus Order 795", tag: null}
+    assembly101_engine_scope_strict_frac: {v: 0.467, src: "derived: 330 / 707 from data/error-base-rates.yaml#mix-assembly101-mistakes: wrong order 163 + previous-is-mistake 59 (wrong_order) + wrong position 108 (detail)", tag: null}
+    assembly101_engine_scope_broad_frac: {v: 0.467, src: "derived: 330 / 707: as strict; unnecessary detach (377) has no engine type", tag: null}
+    assembly101_sim_modes_scope_strict_frac: {v: 0.153, src: "derived: 108 / 707: wrong position 108 (detail) only: no wrong_order mode", tag: null}
+    assembly101_sim_modes_scope_broad_frac: {v: 0.153, src: "derived: 108 / 707: as strict", tag: null}
+    graeber_marx_engine_scope_strict_frac: {v: 0.94, src: "derived: 94 / 100 from data/aviation-mx-domain.yaml#graeber-marx-1993-maintenance-error-types: omission 56 (omission, count, detail) + incorrect installation 30 (wrong_value, detail) + wrong parts 8 (wrong_object); other 6 out", tag: null}
+    graeber_marx_engine_scope_broad_frac: {v: 0.94, src: "derived: 94 / 100: as strict", tag: null}
+    graeber_marx_sim_modes_scope_strict_frac: {v: 0.94, src: "derived: 94 / 100: all three types have modes", tag: null}
+    graeber_marx_sim_modes_scope_broad_frac: {v: 0.94, src: "derived: 94 / 100: as strict", tag: null}
+    caa_2009_05_engine_scope_strict_frac: {v: 0.471, src: "derived: 1546 / 3284 from data/error-base-rates.yaml#mix-aviation-ukcaa-paper-2009-05: not fitted 396 + not set correctly 747 + not removed 142 + incorrect part 172 + tool control 89", tag: null}
+    caa_2009_05_engine_scope_broad_frac: {v: 0.701, src: "derived: 2302 / 3284: strict + incorrect fit 666 (detail in part) + procedure not adhered 90 (omission or order in part)", tag: null}
+    caa_2009_05_sim_modes_scope_strict_frac: {v: 0.471, src: "derived: 1546 / 3284: as engine strict (all types have modes)", tag: null}
+    caa_2009_05_sim_modes_scope_broad_frac: {v: 0.701, src: "derived: 2302 / 3284: as engine broad", tag: null}
+    cap1367_large_engine_scope_strict_frac: {v: 0.301, src: "derived: 568 / 1890 from data/error-base-rates.yaml#mix-aviation-ukcaa-cap1367-large-aircraft: wrong part 96 + part not fitted 73 + wrong orientation 54 + cross connection 35 + wrong location 10 + foreign objects 78 + servicing 222", tag: null}
+    cap1367_large_engine_scope_broad_frac: {v: 0.6, src: "derived: 1134 / 1890: installation 834 (all factors) + servicing 222 + foreign objects 78; approved-data-not-followed 534 is a cause category and stays out", tag: null}
+    cap1367_large_sim_modes_scope_strict_frac: {v: 0.301, src: "derived: 568 / 1890: as engine strict", tag: null}
+    cap1367_large_sim_modes_scope_broad_frac: {v: 0.6, src: "derived: 1134 / 1890: as engine broad", tag: null}
+    faa_ga_installation_engine_scope_strict_frac: {v: 1.0, src: "derived: 288 / 288 from data/error-base-rates.yaml#mix-aviation-faa-am-02-23-ga-installation: attachment 83 + connection 64 (detail) + omission 63 + wrong part 49 (wrong_object) + reversed 29 (detail); installation accidents only", tag: null}
+    faa_ga_installation_engine_scope_broad_frac: {v: 1.0, src: "derived: 288 / 288: as strict", tag: null}
+    faa_ga_installation_sim_modes_scope_strict_frac: {v: 1.0, src: "derived: 288 / 288: as strict", tag: null}
+    faa_ga_installation_sim_modes_scope_broad_frac: {v: 1.0, src: "derived: 288 / 288: as strict", tag: null}
+    reece_iv_compounding_engine_scope_strict_frac: {v: 1.0, src: "derived: 1126 / 1126 from data/error-base-rates.yaml#domrate-reece-2016-iv-compounding-errors: wrong item 292 (wrong_object) + volume 797 + reconstitution 37 (wrong_value)", tag: null}
+    reece_iv_compounding_engine_scope_broad_frac: {v: 1.0, src: "derived: 1126 / 1126: as strict", tag: null}
+    reece_iv_compounding_sim_modes_scope_strict_frac: {v: 1.0, src: "derived: 1126 / 1126: as strict", tag: null}
+    reece_iv_compounding_sim_modes_scope_broad_frac: {v: 1.0, src: "derived: 1126 / 1126: as strict", tag: null}
+  notes: >-
+    Engine scope = the class maps to one of assistant/procedure.py ERROR_TYPES (omission, wrong_order, wrong_object,
+    wrong_value, timing, aseptic, wrong_well, count, detail). Sim-modes scope = it maps to a type that at least one
+    of the 48 modes uses (all but wrong_order). Strict counts only classes whose definition maps wholly onto a type;
+    broad adds classes that map in part. The class-to-type mapping is a judgement written out in the note's coverage
+    table. Shares, not rates: CaptainCook4D errors were induced and its mix reflects the protocol.
+
+- id: rate-am1-wrong_wheel
+  category: statistic
+  name: "Per-run base rate of AM-1 wrong_wheel (wrong_object, step install, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/am1_wheel.yaml step install); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am1_wheel.yaml step install (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.005, src: "ASSUMED: bare number in assistant/procedures/am1_wheel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    P/N 5011625-1 vs 5011625-2: the labels differ in 1 character and the wheels look alike, so 'ambiguously
+    labelled, similar in all features'. Per-run = probability the error is made in one run, before any recovery or
+    check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am1-seat_torque_wrong
+  category: statistic
+  name: "Per-run base rate of AM-1 seat_torque_wrong (wrong_value, step torque_seat, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/am1_wheel.yaml step torque_seat); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am1_wheel.yaml step torque_seat (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am1_wheel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One torque-wrench setting (150 ft-lb) read from the AMM and dialled in; a click wrench setting is a
+    rotary/micrometer setting. Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am1-final_torque_wrong
+  category: statistic
+  name: "Per-run base rate of AM-1 final_torque_wrong (wrong_value, step torque_final, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/am1_wheel.yaml step torque_final); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am1_wheel.yaml step torque_final (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am1_wheel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One re-setting of the wrench from 150 to 40 ft-lb; the simulated wrong value (150) is the seat torque left on
+    the wrench. Per-run = probability the error is made in one run, before any recovery or check (THERP nominal HEPs
+    exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am1-seat_skipped
+  category: statistic
+  name: "Per-run base rate of AM-1 seat_skipped (omission, step torque_seat, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.0171, src: "derived: per-run = HEP for one act per run (assistant/procedures/am1_wheel.yaml step torque_seat); HEP 0.0171 from P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    per_opportunity_hep: {v: 0.0171, src: "derived: P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am1_wheel.yaml step torque_seat (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0015, 0.25], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am1_wheel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    AM-1 has 10 steps (short list), no per-step check-off on the task card. Per-run = probability the error is made
+    in one run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum
+    load (Table 20-16 item 2, x1).
+
+- id: rate-am1-no_cotter
+  category: statistic
+  name: "Per-run base rate of AM-1 no_cotter (detail, step lock, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP locking feature (Table 20-12 item 13)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/am1_wheel.yaml step lock); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am1_wheel.yaml step lock (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am1_wheel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One cotter pin; a locking feature not installed or not spread is read as Table 20-12 item 13 ('failure to seat
+    completely or to test locking features'). Per-run = probability the error is made in one run, before any
+    recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item
+    2, x1).
+
+- id: rate-am1-tool_left
+  category: statistic
+  name: "Per-run base rate of AM-1 tool_left (count, step tools, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.01, src: "ASSUMED: replace with tool-control audits: share of AM-1 jobs closed with a tool missing from the shadow board (hangar tool-crib or shadow-board log, >= 200 jobs)", tag: ASSUMED}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am1_wheel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. Cross-checks (shares, not rates): tools or spare fastenings not removed = 10% of
+    omissions (Reason 1997 via CAP 716 App. D); inadequate tool control 89 of 3,284 MORs = 2.7% (CAA Paper 2009/05).
+    No per-job denominator exists in either.
+
+- id: rate-am2-fod_left
+  category: statistic
+  name: "Per-run base rate of AM-2 fod_left (count, step fod, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.02, src: "ASSUMED: replace with FOD/closure-check findings per access-panel close-up from a shop's QA or FOD log (loose items found per close-up, >= 200 close-ups)", tag: ASSUMED}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am2_panel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. Cross-check (share, not rate): foreign objects 78 of 1,890 large-aircraft
+    maintenance-error MORs = 4.1% (CAP 1367 para 5.20). No per-task denominator.
+
+- id: rate-am2-wrong_fastener
+  category: statistic
+  name: "Per-run base rate of AM-2 wrong_fastener (wrong_object, step fastener_pick, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/am2_panel.yaml step fastener_pick); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am2_panel.yaml step fastener_pick (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am2_panel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    AN3-5A vs AN3-4A (the bolt part of the label): 1 character; bolts that differ only in length are similar in all
+    features. Per-run = probability the error is made in one run, before any recovery or check (THERP nominal HEPs
+    exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am2-missing_fastener
+  category: statistic
+  name: "Per-run base rate of AM-2 missing_fastener (count, step install, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.03, src: "ASSUMED: replace with independent-inspection or QA buy-back findings: panels closed with fewer than the 24 fasteners, per close-up (>= 200 close-ups)", tag: ASSUMED}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/am2_panel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. Cross-checks: fastenings undone or incomplete are the largest omission sub-type,
+    22% of omissions (Reason 1997 via CAP 716 App. D). Transferring Lange's 0.0048 per bench act to 24 fastener acts
+    would give 1 - (1 - 0.0048)^24 = 0.109 per close-up; that transfer across domains is not used. THERP has no row
+    for leaving out one act of a repeated series.
+
+- id: rate-am2-torque_wrong
+  category: statistic
+  name: "Per-run base rate of AM-2 torque_wrong (wrong_value, step torque, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/am2_panel.yaml step torque); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am2_panel.yaml step torque (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am2_panel.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One torque-wrench setting (25 in-lb). Per-run = probability the error is made in one run, before any recovery or
+    check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am3-double_gasket
+  category: statistic
+  name: "Per-run base rate of AM-3 double_gasket (detail, step gasket_check, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.005, src: "ASSUMED: replace with shop log of filter changes where the old gasket stayed on the mount, times the share not noticed at the gasket check (>= 300 filter changes)", tag: ASSUMED}
+    procedure_rate_now: {v: 0.005, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. No source gives how often the old gasket sticks. THERP Table 20-22 item 1 (a
+    routine check with written materials misses an error 0.1 of the time) would only give the miss share, not the
+    sticking rate.
+
+- id: rate-am3-wrong_filter
+  category: statistic
+  name: "Per-run base rate of AM-3 wrong_filter (wrong_object, step install_filter, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/am3_oil.yaml step install_filter); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am3_oil.yaml step install_filter (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    CH48110-1 vs CH48108-1: 2 characters; boxed filters look alike. Per-run = probability the error is made in one
+    run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load
+    (Table 20-16 item 2, x1).
+
+- id: rate-am3-filter_torque
+  category: statistic
+  name: "Per-run base rate of AM-3 filter_torque (wrong_value, step install_filter, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/am3_oil.yaml step install_filter); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am3_oil.yaml step install_filter (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One torque setting (18 ft-lb). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am3-bad_wire
+  category: statistic
+  name: "Per-run base rate of AM-3 bad_wire (detail, step safety_wire, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP locking feature (Table 20-12 item 13)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/am3_oil.yaml step safety_wire); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am3_oil.yaml step safety_wire (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One safety-wire installation (direction and twist) read as a locking feature not correctly engaged (Table 20-12
+    item 13). Per-run = probability the error is made in one run, before any recovery or check (THERP nominal HEPs
+    exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am3-wrong_oil
+  category: statistic
+  name: "Per-run base rate of AM-3 wrong_oil (wrong_object, step refill, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, labels only (Table 20-12 item 2)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/am3_oil.yaml step refill); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am3_oil.yaml step refill (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Aeroshell W100 Plus vs Aeroshell 100: the labels differ by a word (edit distance 6), so 'labels only' rather
+    than ambiguous. Per-run = probability the error is made in one run, before any recovery or check (THERP nominal
+    HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am3-cap_off
+  category: statistic
+  name: "Per-run base rate of AM-3 cap_off (detail, step cap, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP locking feature (Table 20-12 item 13)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/am3_oil.yaml step cap); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am3_oil.yaml step cap (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.005, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Oil cap fitted but not locked: 'failure to seat completely or to test locking features' (Table 20-12 item 13).
+    Per-run = probability the error is made in one run, before any recovery or check (THERP nominal HEPs exclude
+    recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am3-cap_skipped
+  category: statistic
+  name: "Per-run base rate of AM-3 cap_skipped (omission, step cap, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.0171, src: "derived: per-run = HEP for one act per run (assistant/procedures/am3_oil.yaml step cap); HEP 0.0171 from P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    per_opportunity_hep: {v: 0.0171, src: "derived: P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am3_oil.yaml step cap (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0015, 0.25], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.005, src: "ASSUMED: bare number in assistant/procedures/am3_oil.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    AM-3 has 8 steps (short list). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am4-tension_low_up
+  category: statistic
+  name: "Per-run base rate of AM-4 tension_low_up (wrong_value, step tension_up, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP reading: analog meter + graph (Table 20-10 items 1 and 5)"
+  specs:
+    per_run_rate: {v: 0.013, src: "derived: per-run = HEP for one act per run (assistant/procedures/am4_rigging.yaml step tension_up); HEP 0.013 from 1 - (1 - 0.003)(1 - 0.01) = 0.013; 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_analog_meter (tensiometer dial), 0.01 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_graph (tension-for-temperature chart)", tag: null}
+    per_opportunity_hep: {v: 0.013, src: "derived: 1 - (1 - 0.003)(1 - 0.01) = 0.013; 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_analog_meter (tensiometer dial), 0.01 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_graph (tension-for-temperature chart)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am4_rigging.yaml step tension_up (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0043, 0.039], src: "derived: both inputs at HEP/3, then HEP x 3 (EF 3 each); corner range", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am4_rigging.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Tensiometer dial read (analog meter, Table 20-10 item 1) plus the tension-for-temperature lookup on the
+    manufacturer's rigging chart, read as a graph (Table 20-10 item 5). AC 43.13-1B para 7-153 requires the
+    temperature correction. Per-run = probability the error is made in one run, before any recovery or check (THERP
+    nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am4-tension_skipped_dn
+  category: statistic
+  name: "Per-run base rate of AM-4 tension_skipped_dn (omission, step tension_dn, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.0171, src: "derived: per-run = HEP for one act per run (assistant/procedures/am4_rigging.yaml step tension_dn); HEP 0.0171 from P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    per_opportunity_hep: {v: 0.0171, src: "derived: P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am4_rigging.yaml step tension_dn (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0015, 0.25], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am4_rigging.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    AM-4 has 7 steps (short list). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am4-travel_skipped
+  category: statistic
+  name: "Per-run base rate of AM-4 travel_skipped (omission, step travel, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.0171, src: "derived: per-run = HEP for one act per run (assistant/procedures/am4_rigging.yaml step travel); HEP 0.0171 from P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    per_opportunity_hep: {v: 0.0171, src: "derived: P(omit) = p_nonuse x 0.05 + (1 - p_nonuse) x 0.003 = 0.3 x 0.05 + 0.7 x 0.003 = 0.0171; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_maintenance_procedures (Table 20-6 item 7), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used (Table 20-7 item 5), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (Table 20-7 item 3; the task has <= 10 steps and no per-step check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/am4_rigging.yaml step travel (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0015, 0.25], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/am4_rigging.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    AM-4 has 7 steps (short list). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-am4-unsafetied
+  category: statistic
+  name: "Per-run base rate of AM-4 unsafetied (count, step safety, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP locking feature (Table 20-12 item 13)"
+  specs:
+    per_run_rate: {v: 0.0119, src: "derived: 1 - (1 - 0.003)^4 = 0.0119; n = 4 acts (assistant/procedures/am4_rigging.yaml step safety); HEP from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_mate_connector_improperly", tag: null}
+    opportunities_per_run: {v: 4, src: "derived: assistant/procedures/am4_rigging.yaml step safety (4 acts per run)", tag: null}
+    per_run_rate_bounds: {v: [0.004, 0.036], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/am4_rigging.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    4 turnbuckles, each a locking feature (Table 20-12 item 13); n = the step's expected count. Per-run =
+    probability the error is made in one run, before any recovery or check (THERP nominal HEPs exclude recovery
+    factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-wrong_primer_f
+  category: statistic
+  name: "Per-run base rate of WL-1 wrong_primer_f (wrong_object, step mm_primer_f, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, labels only (Table 20-12 item 2)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step mm_primer_f); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step mm_primer_f (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    GAPDH-F vs ACTB-F: the gene names differ (edit distance 4), so 'labels only'. Per-run = probability the error is
+    made in one run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at
+    optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-wrong_primer_r
+  category: statistic
+  name: "Per-run base rate of WL-1 wrong_primer_r (wrong_object, step mm_primer_r, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step mm_primer_r); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step mm_primer_r (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    GAPDH-R vs GAPDH-F: 1 character on identical tubes. Per-run = probability the error is made in one run, before
+    any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16
+    item 2, x1).
+
+- id: rate-wl1-wrong_mix
+  category: statistic
+  name: "Per-run base rate of WL-1 wrong_mix (wrong_object, step mm_mix, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step mm_mix); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step mm_mix (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.005, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    2x qPCR Master Mix vs 2x PCR Master Mix: 1 character. The tube carries a 2D code, but an unaided person reads
+    the text. Per-run = probability the error is made in one run, before any recovery or check (THERP nominal HEPs
+    exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-omit_probe
+  category: statistic
+  name: "Per-run base rate of WL-1 omit_probe (omission, step mm_probe, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.012, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step mm_probe); HEP 0.012 from P(omit) = 0.05 x 0.05 + 0.95 x 0.01 = 0.012; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.01 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_long_list_no_checkoff (WL-1 has 12 steps, > 10; no check-off)", tag: null}
+    per_opportunity_hep: {v: 0.012, src: "derived: P(omit) = 0.05 x 0.05 + 0.95 x 0.01 = 0.012; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.01 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_long_list_no_checkoff (WL-1 has 12 steps, > 10; no check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step mm_probe (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0034, 0.085], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    WL-1 has 12 steps (long list). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-vol_water
+  category: statistic
+  name: "Per-run base rate of WL-1 vol_water (wrong_value, step mm_water, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step mm_water); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step mm_water (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One pipette volume setting (422 uL); a pipette's volume dial is a rotary setting. Per-run = probability the
+    error is made in one run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled
+    staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-vol_primer_f
+  category: statistic
+  name: "Per-run base rate of WL-1 vol_primer_f (wrong_value, step mm_primer_f, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step mm_primer_f); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step mm_primer_f (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One pipette volume setting (84.5 uL). Per-run = probability the error is made in one run, before any recovery or
+    check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-wrong_well_mm
+  category: statistic
+  name: "Per-run base rate of WL-1 wrong_well_mm (wrong_well, step dispense_mm, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "Domain study: Lange 2023 paper-condition rate per plate step"
+  specs:
+    per_run_rate: {v: 0.37, src: "derived: 1 - (1 - 0.0048)^96 = 0.37; n = 96 acts (assistant/procedures/wl1_qpcr.yaml step dispense_mm); HEP from data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_rate_per_step_paper; upper bound for wrong-well alone (Lange counts wrong-well, skipped and repeated acts together) and per 208 steps that include non-transfer steps", tag: null}
+    per_opportunity_hep: {v: 0.0048, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_rate_per_step_paper", tag: null}
+    opportunities_per_run: {v: 96, src: "derived: assistant/procedures/wl1_qpcr.yaml step dispense_mm (96 acts per run)", tag: null}
+    per_run_rate_bounds: {v: [0.23, 0.53], src: "derived: exact Poisson 95% interval on 16 errors in 3,328 steps (9.15 to 25.98 errors) per step, then 1 - (1 - p)^96", tag: null}
+    procedure_rate_now: {v: 0.05, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    96 dispenses (wells n = 96 in the procedure). A uniform master-mix dispense can only skip or double a well, so
+    the plate-map rate may overstate this step. Per-run = probability the error is made in one run, before any
+    recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item
+    2, x1).
+
+- id: rate-wl1-wrong_well_tpl
+  category: statistic
+  name: "Per-run base rate of WL-1 wrong_well_tpl (wrong_well, step add_template, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "Domain study: Lange 2023 paper-condition rate per plate step"
+  specs:
+    per_run_rate: {v: 0.37, src: "derived: 1 - (1 - 0.0048)^96 = 0.37; n = 96 acts (assistant/procedures/wl1_qpcr.yaml step add_template); HEP from data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_rate_per_step_paper; upper bound for wrong-well alone (Lange counts wrong-well, skipped and repeated acts together) and per 208 steps that include non-transfer steps", tag: null}
+    per_opportunity_hep: {v: 0.0048, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_rate_per_step_paper", tag: null}
+    opportunities_per_run: {v: 96, src: "derived: assistant/procedures/wl1_qpcr.yaml step add_template (96 acts per run)", tag: null}
+    per_run_rate_bounds: {v: [0.23, 0.53], src: "derived: exact Poisson 95% interval on 16 errors in 3,328 steps (9.15 to 25.98 errors) per step, then 1 - (1 - p)^96", tag: null}
+    procedure_rate_now: {v: 0.05, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    96 template additions per the plate map, the closest match to Lange's task. Per-run = probability the error is
+    made in one run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at
+    optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl1-omit_seal
+  category: statistic
+  name: "Per-run base rate of WL-1 omit_seal (omission, step seal, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.012, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl1_qpcr.yaml step seal); HEP 0.012 from P(omit) = 0.05 x 0.05 + 0.95 x 0.01 = 0.012; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.01 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_long_list_no_checkoff (WL-1 has 12 steps, > 10; no check-off)", tag: null}
+    per_opportunity_hep: {v: 0.012, src: "derived: P(omit) = 0.05 x 0.05 + 0.95 x 0.01 = 0.012; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.01 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_long_list_no_checkoff (WL-1 has 12 steps, > 10; no check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl1_qpcr.yaml step seal (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0034, 0.085], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.005, src: "ASSUMED: bare number in assistant/procedures/wl1_qpcr.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    WL-1 has 12 steps (long list). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl2-wrong_stock
+  category: statistic
+  name: "Per-run base rate of WL-2 wrong_stock (wrong_object, step t1, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl2_dilution.yaml step t1); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl2_dilution.yaml step t1 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.01, src: "ASSUMED: bare number in assistant/procedures/wl2_dilution.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Stock 1 mg/mL vs Stock 10 mg/mL: 1 character on identical tubes. Per-run = probability the error is made in one
+    run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load
+    (Table 20-16 item 2, x1).
+
+- id: rate-wl2-vol_t1
+  category: statistic
+  name: "Per-run base rate of WL-2 vol_t1 (wrong_value, step t1, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl2_dilution.yaml step t1); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl2_dilution.yaml step t1 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl2_dilution.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One pipette volume setting (100 uL). Per-run = probability the error is made in one run, before any recovery or
+    check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl2-skip_mix1
+  category: statistic
+  name: "Per-run base rate of WL-2 skip_mix1 (detail, step mix1, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.00535, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl2_dilution.yaml step mix1); HEP 0.00535 from P(omit) = 0.05 x 0.05 + 0.95 x 0.003 = 0.00535; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6, a bench protocol read as a written test procedure), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (<= 10 steps, no check-off)", tag: null}
+    per_opportunity_hep: {v: 0.00535, src: "derived: P(omit) = 0.05 x 0.05 + 0.95 x 0.003 = 0.00535; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6, a bench protocol read as a written test procedure), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (<= 10 steps, no check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl2_dilution.yaml step mix1 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0011, 0.069], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.05, src: "ASSUMED: bare number in assistant/procedures/wl2_dilution.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Skipping the mix step is the omission of one item of instruction; WL-2 has 8 steps (short list). Per-run =
+    probability the error is made in one run, before any recovery or check (THERP nominal HEPs exclude recovery
+    factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl2-wrong_tube_t2
+  category: statistic
+  name: "Per-run base rate of WL-2 wrong_tube_t2 (wrong_object, step t2, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, ambiguous label (Table 20-13 item 5)"
+  specs:
+    per_run_rate: {v: 0.01, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl2_dilution.yaml step t2); HEP 0.01 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_valve_ambiguous_similar_all", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl2_dilution.yaml step t2 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0033, 0.03], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl2_dilution.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    S1 vs S2: 1 character on identical tubes. Per-run = probability the error is made in one run, before any
+    recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item
+    2, x1).
+
+- id: rate-wl2-skip_mix2
+  category: statistic
+  name: "Per-run base rate of WL-2 skip_mix2 (detail, step mix2, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.00535, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl2_dilution.yaml step mix2); HEP 0.00535 from P(omit) = 0.05 x 0.05 + 0.95 x 0.003 = 0.00535; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6, a bench protocol read as a written test procedure), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (<= 10 steps, no check-off)", tag: null}
+    per_opportunity_hep: {v: 0.00535, src: "derived: P(omit) = 0.05 x 0.05 + 0.95 x 0.003 = 0.00535; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6, a bench protocol read as a written test procedure), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (<= 10 steps, no check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl2_dilution.yaml step mix2 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0011, 0.069], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.05, src: "ASSUMED: bare number in assistant/procedures/wl2_dilution.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    As skip_mix1. Per-run = probability the error is made in one run, before any recovery or check (THERP nominal
+    HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl2-vol_t3
+  category: statistic
+  name: "Per-run base rate of WL-2 vol_t3 (wrong_value, step t3, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP setting (Table 20-12 item 9)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl2_dilution.yaml step t3); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_set_rotary_control_wrong", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl2_dilution.yaml step t3 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0001, 0.01], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl2_dilution.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One pipette volume setting for transfer t3. Per-run = probability the error is made in one run, before any
+    recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item
+    2, x1).
+
+- id: rate-wl3-wrong_pbs
+  category: statistic
+  name: "Per-run base rate of WL-3 wrong_pbs (wrong_object, step wash, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, labels only (Table 20-12 item 2)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl3_passage.yaml step wash); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl3_passage.yaml step wash (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    DPBS no Ca/Mg vs DPBS with Ca/Mg: the labels differ by a word (edit distance 4). Per-run = probability the error
+    is made in one run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at
+    optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl3-wrong_medium
+  category: statistic
+  name: "Per-run base rate of WL-3 wrong_medium (wrong_object, step neutralise, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, labels only (Table 20-12 item 2)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl3_passage.yaml step neutralise); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl3_passage.yaml step neutralise (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    DMEM + 10% FBS vs DMEM serum-free: edit distance 9. Per-run = probability the error is made in one run, before
+    any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16
+    item 2, x1).
+
+- id: rate-wl3-trypsin_overtime
+  category: statistic
+  name: "Per-run base rate of WL-3 trypsin_overtime (timing, step trypsin, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.1, src: "ASSUMED: replace with time-stamped bench observation of trypsin exposure against the protocol maximum (300 s) over >= 50 passages by >= 5 people", tag: ASSUMED}
+    procedure_rate_now: {v: 0.1, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. THERP has no timing table. HEART GTT D 'fairly simple task performed rapidly or
+    given scant attention' is 0.09 (data/error-base-rates.yaml#heart-generic-task-types.gtt_d_nominal, UNVERIFIED
+    secondary) but it is not a timing rate and is not used.
+
+- id: rate-wl3-breach_aspirate
+  category: statistic
+  name: "Per-run base rate of WL-3 breach_aspirate (aseptic, step aspirate, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.03, src: "ASSUMED: replace with video-coded BSC sessions: zone violations (hands or open vessel outside the clean zone) per aspirate step, >= 50 sessions", tag: ASSUMED}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. Outcome cross-check: 28 of 539 complex medium-risk media fills grew microbes,
+    5.2% per preparation, mostly from touch contamination (Trissel 2005). That is a contamination outcome over a
+    whole multi-transfer preparation, not a breach rate per step.
+
+- id: rate-wl3-breach_seed
+  category: statistic
+  name: "Per-run base rate of WL-3 breach_seed (aseptic, step seed, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.03, src: "ASSUMED: replace with as breach_aspirate, per seeding step", tag: ASSUMED}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. As breach_aspirate (Trissel 2005: 5.2% contaminated media fills per complex
+    preparation).
+
+- id: rate-wl3-seeding_math
+  category: statistic
+  name: "Per-run base rate of WL-3 seeding_math (wrong_value, step count, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP simple arithmetic (Table 20-10 item 10)"
+  specs:
+    per_run_rate: {v: 0.0199, src: "derived: 1 - (1 - 0.01)^2 = 0.0199; n = 2 acts (assistant/procedures/wl3_passage.yaml step count); HEP from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_simple_arithmetic", tag: null}
+    per_opportunity_hep: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_simple_arithmetic", tag: null}
+    opportunities_per_run: {v: 2, src: "derived: assistant/procedures/wl3_passage.yaml step count (2 acts per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0067, 0.059], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Two calculations: mean count to cells/mL (count x 10^4 x dilution), then cells/mL to seeding volume. Per-run =
+    probability the error is made in one run, before any recovery or check (THERP nominal HEPs exclude recovery
+    factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl3-unlabelled
+  category: statistic
+  name: "Per-run base rate of WL-3 unlabelled (detail, step label_flasks, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission + writing error (Tables 20-6, 20-7, 20-5)"
+  specs:
+    per_run_rate: {v: 0.00833, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl3_passage.yaml step label_flasks); HEP 0.00833 from 1 - (1 - 0.00535)(1 - 0.003) = 0.00833; 0.00535 = bench omission of the label step (0.05 x 0.05 + 0.95 x 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures, .hep_omit_procedure_not_used and .hep_omit_short_list_no_checkoff), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_write_item_incorrectly", tag: null}
+    per_opportunity_hep: {v: 0.00833, src: "derived: 1 - (1 - 0.00535)(1 - 0.003) = 0.00833; 0.00535 = bench omission of the label step (0.05 x 0.05 + 0.95 x 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures, .hep_omit_procedure_not_used and .hep_omit_short_list_no_checkoff), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_write_item_incorrectly", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl3_passage.yaml step label_flasks (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0017, 0.083], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/wl3_passage.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Label step omitted (Table 20-7 via the bench omission formula, WL-3 has 9 steps) or written wrong (Table 20-5
+    item 3, a label of <= 5 items read as a tag). Per-run = probability the error is made in one run, before any
+    recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item
+    2, x1).
+
+- id: rate-wl4-wrong_salt
+  category: statistic
+  name: "Per-run base rate of WL-4 wrong_salt (wrong_object, step weigh1, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP selection, labels only (Table 20-12 item 2)"
+  specs:
+    per_run_rate: {v: 0.003, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl4_buffer.yaml step weigh1); HEP 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    per_opportunity_hep: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_select_control_labels_only", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl4_buffer.yaml step weigh1 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.001, 0.009], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl4_buffer.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    monobasic vs dibasic: the labels differ by a word (edit distance 4). Per-run = probability the error is made in
+    one run, before any recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum
+    load (Table 20-16 item 2, x1).
+
+- id: rate-wl4-wrong_mass
+  category: statistic
+  name: "Per-run base rate of WL-4 wrong_mass (wrong_value, step weigh2, severity 3)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP digital readout (Table 20-10 item 2)"
+  specs:
+    per_run_rate: {v: 0.001, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl4_buffer.yaml step weigh2); HEP 0.001 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_digital_readout", tag: null}
+    per_opportunity_hep: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_digital_readout", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl4_buffer.yaml step weigh2 (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.00033, 0.003], src: "derived: HEP/EF to HEP x EF (lognormal 5th-95th percentile, https://www.osti.gov/servlets/purl/5752058#page=210), then 1 - (1 - p)^n", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl4_buffer.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    One balance reading (digital readout, Table 20-10 item 2). The recipe gives the mass; if it must be scaled, add
+    one calculation (0.01, Table 20-10 item 10). Per-run = probability the error is made in one run, before any
+    recovery or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item
+    2, x1).
+
+- id: rate-wl4-ph_wrong
+  category: statistic
+  name: "Per-run base rate of WL-4 ph_wrong (wrong_value, step ph, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "ASSUMED (no mapping covers this failure mode)"
+  specs:
+    per_run_rate: {v: 0.03, src: "ASSUMED: replace with pH-meter logs over >= 100 buffer preparations: final pH outside 7.35-7.45 by an independent calibrated meter, with calibration status recorded", tag: ASSUMED}
+    per_opportunity_hep_floor: {v: 0.001, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_read_digital_readout", tag: null}
+    procedure_rate_now: {v: 0.03, src: "ASSUMED: bare number in assistant/procedures/wl4_buffer.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    Kept at the procedure's value. Floor from reading alone: 0.001 (Table 20-10 item 2, digital readout). The likely
+    dominant causes (uncalibrated electrode, stopping before equilibrium) have no source, so the floor is not used
+    as the rate.
+
+- id: rate-wl4-ph_skipped
+  category: statistic
+  name: "Per-run base rate of WL-4 ph_skipped (omission, step ph, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission: Table 20-6 procedure non-use + Table 20-7 per-item omission"
+  specs:
+    per_run_rate: {v: 0.00535, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl4_buffer.yaml step ph); HEP 0.00535 from P(omit) = 0.05 x 0.05 + 0.95 x 0.003 = 0.00535; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6, a bench protocol read as a written test procedure), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (<= 10 steps, no check-off)", tag: null}
+    per_opportunity_hep: {v: 0.00535, src: "derived: P(omit) = 0.05 x 0.05 + 0.95 x 0.003 = 0.00535; p_nonuse = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures (Table 20-6 item 6, a bench protocol read as a written test procedure), 0.05 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_procedure_not_used, 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_short_list_no_checkoff (<= 10 steps, no check-off)", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl4_buffer.yaml step ph (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0011, 0.069], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.02, src: "ASSUMED: bare number in assistant/procedures/wl4_buffer.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    WL-4 has 7 steps (short list). Per-run = probability the error is made in one run, before any recovery or check
+    (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).
+
+- id: rate-wl4-no_label
+  category: statistic
+  name: "Per-run base rate of WL-4 no_label (detail, step label, severity 2)"
+  vendor: "research/error-base-rates.md mapping"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  method: "THERP omission + writing error (Tables 20-6, 20-7, 20-5)"
+  specs:
+    per_run_rate: {v: 0.00833, src: "derived: per-run = HEP for one act per run (assistant/procedures/wl4_buffer.yaml step label); HEP 0.00833 from 1 - (1 - 0.00535)(1 - 0.003) = 0.00833; 0.00535 = bench omission of the label step (0.05 x 0.05 + 0.95 x 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures, .hep_omit_procedure_not_used and .hep_omit_short_list_no_checkoff), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_write_item_incorrectly", tag: null}
+    per_opportunity_hep: {v: 0.00833, src: "derived: 1 - (1 - 0.00535)(1 - 0.003) = 0.00833; 0.00535 = bench omission of the label step (0.05 x 0.05 + 0.95 x 0.003 from data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_nonuse_test_calibration_procedures, .hep_omit_procedure_not_used and .hep_omit_short_list_no_checkoff), 0.003 = data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_write_item_incorrectly", tag: null}
+    opportunities_per_run: {v: 1, src: "derived: assistant/procedures/wl4_buffer.yaml step label (one act per run)", tag: null}
+    per_run_rate_bounds: {v: [0.0017, 0.083], src: "derived: every THERP input at its 5th, then 95th percentile bound (HEP/EF, HEP x EF, capped at 1); a corner range, wider than a 5-95% interval", tag: null}
+    procedure_rate_now: {v: 0.05, src: "ASSUMED: bare number in assistant/procedures/wl4_buffer.yaml errors[].rate", tag: ASSUMED}
+  notes: >-
+    As WL-3 unlabelled (WL-4 has 7 steps). Per-run = probability the error is made in one run, before any recovery
+    or check (THERP nominal HEPs exclude recovery factors); skilled staff at optimum load (Table 20-16 item 2, x1).

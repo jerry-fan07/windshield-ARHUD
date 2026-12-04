@@ -6,6 +6,13 @@
 Matching: an injected error is caught by the earliest ALERT (or a timing CUE) of a compatible type about the same
 step, or by an ASK about that step if the person then notices (P_NOTICE). It is caught before commit if that
 happens by the error's deadline. Every ALERT that matches no injected error is a false alarm.
+An alert may match an injection only if it fires at or after the error happened (alert.t >= inj.t; for an omission,
+inj.t is the start of the omitted step): an ASK or ALERT that fires before the step it is about has started cannot
+have seen the error (backlog B-23). Such an alert matches nothing; an early ALERT counts as a false alarm. The number
+refused is reported, unscored, as summary.early_alerts_refused (block early_alerts gives the detail).
+Whether the person notices an ASK is drawn once per check of the injected step, before matching, so the number of
+draws does not depend on which alerts fired (common random numbers: with the same seed, a change that only removes or
+adds alerts leaves every other draw unchanged).
 Recall and caught-before-commit are severity-weighted over error modes so each mode counts equally per run of its
 procedure regardless of how often the injector picked it.
 
@@ -37,7 +44,7 @@ from calc.params import ROOT, load_params, load_requirements, out_dir
 from ..engine import Engine, Policy
 from ..modality import SPEAK_MIN_SEVERITY, channel_of, modality
 from ..procedure import load_all
-from .perception import MODEL, Perception, _v
+from .perception import MODEL, Perception, _v, step_delay, tool_ranges
 from .trace import make_trace
 
 P_NOTICE = MODEL["p_notice"]  # see model.yaml
@@ -114,6 +121,9 @@ def score_run(tr, alerts, rng):
         steps = {e.step}
         best = None
         matched = []  # indices of every alert matched to this injection (an unnoticed ASK included)
+        early = []  # indices of compatible alerts refused because they fired before the error happened
+        # one notice draw per check of the step, whatever alerts fired (an engine asks each check at most once)
+        notice = {c: rng.random() for c in tr.proc.step(e.step).checks()}
         for ai, a in enumerate(alerts):
             if a.step not in steps:
                 continue
@@ -122,7 +132,10 @@ def score_run(tr, alerts, rng):
                 continue
             if not ok_type:
                 continue
-            if a.level == "ASK" and rng.random() >= P_NOTICE:
+            if a.t < inj.t:  # fired before the error happened: cannot have seen it (module docstring)
+                early.append(ai)
+                continue
+            if a.level == "ASK" and notice[a.evidence["check"]] >= P_NOTICE:
                 used.add(ai)
                 matched.append(ai)
                 continue
@@ -140,7 +153,7 @@ def score_run(tr, alerts, rng):
         results.append(dict(error=e.id, type=e.type, severity=e.severity, caught=best is not None, before=before,
                             p_prevented=p_prev, protected=p_prev + (1 - p_prev) * float(before),
                             latency=None if best is None else best.t - inj.t, matched=matched,
-                            deadline=inj.deadline))
+                            deadline=inj.deadline, early_refused=early))
     fa = [a for i, a in enumerate(alerts) if a.level == "ALERT" and i not in used]
     asks = [a for a in alerts if a.level == "ASK"]
     return results, fa, asks
@@ -348,9 +361,10 @@ def _split(total: float, parts: dict, nd: int = 2) -> dict:
     return {k: round(v / scale, nd) for k, v in out.items()}
 
 
-def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
-    """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it)."""
-    params = load_params(tier)
+def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=None):
+    """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it).
+    `params` replaces the design's params.yaml (an in-memory copy, for sweeps and tests)."""
+    params = params if params is not None else load_params(tier)
     ref = load_requirements()["reference"]
     rng = np.random.default_rng(seed)
     procs = load_all()
@@ -360,6 +374,7 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
     tot_hours = tot_fa = tot_asks = 0.0
     tot_alerts = 0  # counted here, independently of the per-channel accounting
     fa_types = defaultdict(int)
+    early = dict(refused=0, by_level=defaultdict(int), by_type=defaultdict(int), injections_only_early=0)
     for proc in procs:
         hours = fa = asks = 0.0
         for _ in range(runs):
@@ -378,6 +393,12 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
             for x in f:
                 fa_types[f"{proc.id}:{x.type}:{x.step}"] += 1
             for r in res:
+                if r["early_refused"]:
+                    early["refused"] += len(r["early_refused"])
+                    for ai in r["early_refused"]:
+                        early["by_level"][alerts[ai].level] += 1
+                    early["by_type"][r["type"]] += len(r["early_refused"])
+                    early["injections_only_early"] += not r["matched"]
                 m = per_mode[(proc.id, r["error"])]
                 m["n"] += 1
                 m["caught"] += r["caught"]
@@ -422,12 +443,19 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
     per_channel, asks_prec, mod, clean_tier = ins.report(per_mode, runs, tot_hours)
     split = _split(tot_fa / tot_hours, {k: ins.fa_tier.get(k, 0) / tot_hours for k in ("speech", "glance")})
     clean = _split(sum(clean_tier.values()), clean_tier)
-    summary.update(alerts=tot_alerts,
+    summary.update(alerts=tot_alerts, early_alerts_refused=early["refused"],
                    spoken_fa_per_hour=split["speech"], glance_fa_per_hour=split["glance"],
                    ask_precision_at_base_rates=asks_prec["precision_at_base_rates"],
                    fa_per_hour_clean_steps=round(sum(clean_tier.values()), 2),
                    spoken_fa_per_hour_clean_steps=clean["speech"], glance_fa_per_hour_clean_steps=clean["glance"])
-    out = dict(tier=tier, seed=seed, summary=summary,
+    delay_s, delay_src = step_delay(params)
+    out = dict(tier=tier, seed=seed, summary=summary, step_delay_s=delay_s, step_delay_src=delay_src,
+               tool_ranges=tool_ranges(params),
+               early_alerts=dict(refused=early["refused"], by_level=dict(sorted(early["by_level"].items())),
+                                 by_error_type=dict(sorted(early["by_type"].items())),
+                                 injections_with_only_early_alerts=early["injections_only_early"],
+                                 rule="an alert matches an injection only if alert.t >= inj.t (omission: the start "
+                                      "of the omitted step); unscored"),
                by_type={k: dict(recall=round(v[1] / v[0], 3), before_commit=round(v[2] / v[0], 3))
                         for k, v in sorted(by_type.items())},
                per_procedure=per_proc,

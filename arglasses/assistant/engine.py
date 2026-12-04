@@ -11,7 +11,27 @@ Policy (all knobs in Policy, set per design from the design's perception quality
   - At a gate (a step with `verify`), every verified step whose checks have no positive evidence and whose worst
     failure mode has severity >= `ask_min_severity` -> ASK, once per check.
   - Pre-cues: when a step with a failure mode of severity >= `cue_min_severity` starts, show its expected item/value.
-  - Timers: start on the first evidence of the step; warn (CUE) at warn_s.
+  - Timers: start on the first confirmed evidence of the step; warn (CUE) at warn_s.
+
+Confirmed position vs step recognitions (gate integrity, backlog B-23):
+  The engine's position `cur` (the furthest step known to be under way) moves only on a confirming signal: an explicit
+  step_start (the person said "next" or pressed the switch) or check evidence read from the work itself (an object,
+  value or well observation) for that step. Only a move of `cur` opens gates, shows pre-cues and starts timers; a move
+  to step j opens the gates of every step up to j, so a step skipped by the signal is still gated.
+  A step recognition (step_seen) is unconfirmed evidence. It marks the step seen (positive evidence for a step whose
+  only check is 'step'), feeds sequence alerts when `trust_sequence` is on, and moves `rec`, the furthest recognised
+  step, which is used only for the `max_jump` plausibility filter. It never moves `cur` by itself, so a gate whose
+  step was only recognised waits (its ASKs are deferred) until a confirming signal for that step or a later one
+  arrives. A second recognition does not confirm a first: the engine cannot tell a spurious recognition from a true
+  one, so two spurious recognitions would confirm each other and a noisier recogniser would open more gates on time.
+  Why: a spurious step_seen for a commit step used to open its gate before the verified steps were due. The gate
+  asked about work not yet done, added the check to `asked`, and the true gate later stayed silent; and a recogniser
+  with more false detections opened more gates before their deadlines, so step noise raised the catch rates. Published
+  recognisers also report a step only after it is complete (sim/perception.py: 15-22 s), too late to gate on. Cost: a
+  run whose gate step has no voice "next" and no check evidence opens that gate at the next confirmed step instead,
+  or never if none follows (count and detail observations do not confirm a position, as before).
+  With `trust_sequence` on, an unconfirmed recognition still raises sequence ALERTs at once: trusting the sequence
+  means trusting single recognitions, and each spurious one that matches no error is a false alarm.
 """
 from __future__ import annotations
 
@@ -48,7 +68,8 @@ class Engine:
         self.p = proc
         self.pol = policy or Policy()
         self.s = {st.id: StepState() for st in proc.steps}
-        self.cur = -1  # index of the furthest step with evidence of having started
+        self.cur = -1  # index of the furthest step with confirmed evidence of having started (see module docstring)
+        self.rec = -1  # index of the furthest step recognised (step_seen); used only by the max_jump filter
         self.alerts: list[Alert] = []
 
     # ------------------------------------------------------------------ helpers
@@ -58,7 +79,8 @@ class Engine:
         self.alerts.append(a)
 
     def _start(self, i: int, t: float, out: list, explicit: bool):
-        """Evidence that step i is under way. Explicit = the person said so (voice/switch)."""
+        """Confirmed evidence that step i is under way: explicit = the person said so (voice/switch), else a check read
+        from the work (object, value, well). Never called for a step recognition (module docstring)."""
         st = self.p.steps[i]
         ss = self.s[st.id]
         if ss.started_t is None:
@@ -126,7 +148,7 @@ class Engine:
         if o.kind == "step_start":
             self._start(i, o.t, out, explicit=True)
         elif o.kind == "step_seen":
-            if i > self.cur + self.pol.max_jump:
+            if i > max(self.cur, self.rec) + self.pol.max_jump:
                 return out  # implausible jump: ignore as a spurious recognition
             if self.pol.trust_sequence:
                 for j in range(i):
@@ -138,7 +160,8 @@ class Engine:
                         self._emit(out, o.t, "ALERT", "sequence", sj.id,
                                    f"'{st.name}' started but '{sj.name}' was not seen", seen=o.step)
             ss.seen = True
-            self._start(i, o.t, out, explicit=False)
+            self.rec = max(self.rec, i)
+            # unconfirmed: no _start, so no gate, cue or timer until a confirming signal (module docstring)
         elif o.kind == "object":
             exp = st.object.get("label") if st.object else None
             if exp is not None and o.data.get("label") != exp:

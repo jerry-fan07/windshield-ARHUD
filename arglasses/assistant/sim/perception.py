@@ -16,6 +16,32 @@ Channels:
   detail   fine visual check (gasket, cotter pin, safety wire), success from feature pixel size
 A reading is emitted only when k of the n frames in the step agree (k = ai.policy.k_confirm, n = channel frames).
 
+Step-report timing (backlog B-23). Published step recognisers report a step after it is complete: procedure step
+recognition (PSR) counts a report before completion as a false positive and publishes the mean delay of its true
+positives (data/perception-channels.yaml ...psr_delay_s). A true step_seen is emitted at s.end + delay + path latency,
+for path fast and path vlm alike. step_delay() resolves the delay, with no literal in code, in this order:
+  (i)   ai.channels.step.delay_s in the design (a {v, src} leaf). It must be >= 0: PSR counts a report before the
+        step is complete as a false positive (IndustReal, https://arxiv.org/pdf/2310.17323v1#page=4 Eq. 5);
+  (ii)  else the psr_delay_s spec of the data record cited by ai.channels.step.recall.src, read from the data file;
+  (iii) else FALLBACK_STEP_DELAY_REF: STORM-PSR on IndustReal, the delay of the best-F1 published recogniser (F1 0.901,
+        https://arxiv.org/pdf/2510.12385v1#page=14 Table 1) and the smallest psr_delay_s recorded in
+        data/perception-channels.yaml. It is not the smallest published delay: lower-F1 variants publish 14.2-14.9 s
+        (same Table 1, spatio-temporal stream; IndustReal Table 4 B1, https://arxiv.org/pdf/2310.17323v1#page=8), and
+        the same method reports 88.6 s on MECCANO. No completion-to-report delay is published for a VLM step
+        recogniser, so for a recall record without psr_delay_s this is a stand-in and its src is marked ASSUMED.
+The published delays are means over true positives only, with no spread published, so the delay is a constant.
+Spurious recognitions keep uniform times over the run and are drawn from their own generator (seeded by one draw of
+the main stream at a fixed point), so with the same seed a change of step.fp_per_min changes nothing else.
+
+Connected-tool ranges (B-23). A tool's range for a kind is the `<kind>_range` spec of the record the entry's `kinds.src`
+cites. An optional `range: {<kind>: [lo, hi]}` on the connected_tools entry can narrow it but never widen it (the two
+are intersected); the entry range is used alone only when the record has none. A kind with no range found gets no tool
+credit: an unknown range cannot show that the value lies inside it. A tool covers a step only if the step's expected
+value lies inside its range (otherwise the procedure needs another tool, and the connected one is not on the work), and
+it then delivers a reading only if the true value lies inside it too. Otherwise the tool channel delivers nothing and
+the reading falls back to the camera text path. tool_ranges() reports each range with its source (and the record's
+UNVERIFIED tag, if any) in the sim output.
+
 Coverage is drawn once per event, as model.yaml defines it ("at the moment of use"): one in_view draw per object event,
 shared by the label and its 2D code, and one in_view_display draw (or the step's own value.in_view) per value-display
 event. Only the frame-level OCR or decode success then goes through k-of-n, and a misread needs the item in view.
@@ -30,6 +56,7 @@ import numpy as np
 
 from calc.metrics import camera_ppd
 from calc.params import Params
+from calc.sources import DATA_SPEC, records
 
 from ..events import Obs
 from ..procedure import Procedure
@@ -52,6 +79,89 @@ ASR_OK_IN_SPEC = MODEL["asr_ok_in_spec"]
 ASR_OK_OVER_SPEC = MODEL["asr_ok_over_spec"]
 OCR_W = MODEL["ocr_logistic_width_px"]
 BARCODE_PPM = MODEL["barcode_min_ppm"]
+# rule (iii) of step_delay(): the completion-to-report delay of the best-F1 published recogniser (STORM-PSR on
+# IndustReal), read from the record at run time; ASSUMED for any recogniser whose record has no psr_delay_s
+FALLBACK_STEP_DELAY_REF = "data/perception-channels.yaml#chan-step-ondevice-stormpsr.psr_delay_s"
+
+
+def _record_spec(ref: str, key: str | None = None):
+    """(value, 'data/<file>#<id>.<key>') of a record spec named by a data/ reference, or (None, None).
+    `key` overrides the reference's own spec key; trailing text after the reference is ignored. A spec tag (e.g.
+    UNVERIFIED) is appended to the reference, so the sim output keeps it."""
+    m = DATA_SPEC.match((ref or "").strip().split()[0]) if (ref or "").strip() else None
+    if not m:
+        return None, None
+    rec = records().get(f"{m.group(1)}#{m.group(2)}")
+    key = key or m.group(3)
+    if rec is None or not key:
+        return None, None
+    spec = (rec.get("specs") or {}).get(key)
+    v = spec.get("v") if isinstance(spec, dict) else spec
+    if v is None:
+        return None, None
+    tag = spec.get("tag") if isinstance(spec, dict) else None
+    return v, f"data/{m.group(1)}#{m.group(2)}.{key}" + (f" ({tag})" if tag else "")
+
+
+def step_delay(params: Params) -> tuple[float | None, str | None]:
+    """(delay_s, src) from a step's completion to the recogniser's report; (None, None) without a step channel.
+    Rules (i)-(iii) in the module docstring."""
+    step = (params.raw.get("ai", {}).get("channels", {}) or {}).get("step")
+    if step is None:
+        return None, None
+    d = step.get("delay_s") if isinstance(step, dict) else None
+    if d is not None:
+        src = d.get("src") if isinstance(d, dict) else None
+        v = float(_v(d))
+        if v < 0:
+            raise ValueError("ai.channels.step.delay_s < 0: a step reported before it is complete is a false positive "
+                             "(https://arxiv.org/pdf/2310.17323v1#page=4 Eq. 5)")
+        return v, f"design ai.channels.step.delay_s ({src or 'ASSUMED: bare number in the design'})"
+    rec = step.get("recall") if isinstance(step, dict) else None
+    v, ref = _record_spec(rec.get("src") if isinstance(rec, dict) else None, "psr_delay_s")
+    if v is not None:
+        return float(v), f"{ref} (the record ai.channels.step.recall cites)"
+    v, ref = _record_spec(FALLBACK_STEP_DELAY_REF)
+    if v is None:
+        raise RuntimeError(f"step delay: no design delay_s, no psr_delay_s on the recall record, and "
+                           f"{FALLBACK_STEP_DELAY_REF} is missing or null")
+    return float(v), (f"ASSUMED: {ref} as a stand-in (fallback: the record ai.channels.step.recall cites has no "
+                      f"psr_delay_s, and no completion-to-report delay is published for a VLM step recogniser; "
+                      f"STORM-PSR on IndustReal is the best-F1 published PSR recogniser; the same method reports "
+                      f"88.6 s on MECCANO). Replace with a design ai.channels.step.delay_s from a bench log")
+
+
+def tool_ranges(params: Params) -> dict[str, list[dict]]:
+    """kind -> one entry per connected tool covering it: {tool, range: [lo, hi] or None, src}. The record's range,
+    narrowed (never widened) by an entry range; None = no range found, which gets no tool credit (module docstring)."""
+    def _span(r):
+        lo, hi = (float(x) for x in r)
+        return [min(lo, hi), max(lo, hi)]
+
+    out: dict[str, list[dict]] = {}
+    for t in params.raw.get("connected_tools") or []:
+        if not isinstance(t, dict):
+            continue
+        kinds_leaf = t.get("kinds", [])
+        kinds_src = kinds_leaf.get("src") if isinstance(kinds_leaf, dict) else None
+        explicit = _v(t.get("range")) or {}
+        for kind in _v(kinds_leaf) or []:
+            r, src = _record_spec(kinds_src, f"{kind}_range")
+            r = _span(r) if r is not None else None
+            if kind in explicit:
+                e = _span(_v(explicit[kind]))
+                s = explicit[kind].get("src") if isinstance(explicit[kind], dict) else None
+                esrc = f"design connected_tools range.{kind} ({s or 'ASSUMED: bare range in the design'})"
+                if r is None:
+                    r, src = e, esrc
+                else:  # an entry range can narrow the record's range, never widen it
+                    lo, hi = max(e[0], r[0]), min(e[1], r[1])
+                    r, src = [lo, hi], f"{esrc} within {src}" + ("" if lo <= hi else ": empty, nothing credited")
+            if r is None:
+                src = (f"none found (no range.{kind} on the entry, no {kind}_range spec on the record "
+                       f"{kinds_src or '(no kinds.src)'}): not credited (camera text path)")
+            out.setdefault(kind, []).append(dict(tool=t.get("ref_id") or t.get("name"), range=r, src=src))
+    return out
 
 
 def sigmoid(x):
@@ -60,6 +170,18 @@ def sigmoid(x):
 
 def p_at_least(k: int, n: int, p: float) -> float:
     return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
+
+
+def poisson_quantile(u: float, lam: float) -> int:
+    """Smallest k with P(Poisson(lam) <= k) >= u (inverse CDF; terms in log space, so no underflow at large lam).
+    Non-decreasing in lam for a fixed u, which keeps spurious events nested across a rate sweep."""
+    if lam <= 0:
+        return 0
+    k, c = 0, math.exp(-lam)
+    while c < u and k < lam + 50 * math.sqrt(lam) + 50:
+        k += 1
+        c += math.exp(k * math.log(lam) - lam - math.lgamma(k + 1))
+    return k
 
 
 class Perception:
@@ -79,6 +201,8 @@ class Perception:
         self.tool_kinds = set()
         for t in params.raw.get("connected_tools") or []:
             self.tool_kinds |= set(_v(t.get("kinds", [])) if isinstance(t, dict) else [])
+        self.tool_ranges = {k: [e["range"] for e in v] for k, v in tool_ranges(params).items()}
+        self.step_delay_s, self.step_delay_src = step_delay(params)
 
     # -------------------------------------------------------------- per-frame models
     def _px(self, size_mm, dist_mm):
@@ -114,15 +238,24 @@ class Perception:
         return IN_VIEW * sigmoid((px - self.ch["detail"].get("min_px", 12)) / 3.0)
 
     # -------------------------------------------------------------- helpers
-    def _lat(self, path):
+    def _lat(self, path, rng=None):
         base = self.lat.get(path) or 1000.0
-        return base / 1000 * float(self.rng.uniform(0.8, 1.25))
+        return base / 1000 * float((self.rng if rng is None else rng).uniform(0.8, 1.25))
 
     def _t_in(self, s, a=0.2, b=0.7):
         return s.start + float(self.rng.uniform(a, b)) * max(s.end - s.start, 0.5)
 
     def _frames(self, name, default=5):
         return int(self.ch.get(name, {}).get("frames", default))
+
+    def tool_reads(self, kind: str, value: float) -> bool:
+        """A connected tool covers this kind and the true value lies inside one covering tool's range (none = any)."""
+        if kind not in self.tool_kinds or "tool" not in self.ch:
+            return False
+        rs = self.tool_ranges.get(kind)
+        if not rs:
+            return True  # a tool set up without tool_ranges() (tests); no range known
+        return any(r is None or r[0] <= value <= r[1] for r in rs)
 
     # -------------------------------------------------------------- main
     def observe(self, tr: Trace) -> list[Obs]:
@@ -134,11 +267,11 @@ class Perception:
             if "voice" in self.ch:
                 if rng.random() < self.ch["voice"].get("compliance", 0.85) * self.asr_ok:
                     out.append(Obs(s.start + VOICE_LATENCY_S, "step_start", s.id, t_cap=s.start, channel="voice"))
-            # step recogniser
+            # step recogniser: reports the step after it is complete (module docstring, step-report timing)
             if "step" in self.ch and s.performed:
                 c = self.ch["step"]
                 if rng.random() < c.get("recall", 0.7):
-                    tc = self._t_in(s, 0.3, 0.9)
+                    tc = s.end + self.step_delay_s
                     out.append(Obs(tc + self._lat(c.get("path", "vlm")), "step_seen", s.id, t_cap=tc, channel="step"))
             if not s.performed:
                 continue
@@ -166,7 +299,7 @@ class Perception:
             # the set value
             if st.value:
                 v = st.value
-                if v["kind"] in self.tool_kinds and "tool" in self.ch:
+                if self.tool_reads(v["kind"], s.value):  # out of the tool's range: the camera text path below
                     if rng.random() < self.ch["tool"].get("p", 0.98):
                         tc = self._t_in(s, 0.5, 0.95)
                         out.append(Obs(tc + self._lat("fast"), "value", s.id, {"kind": v["kind"], "value": s.value},
@@ -235,14 +368,19 @@ class Perception:
                     out.append(Obs(tc + self._lat("vlm"), "detail", s.id, {"ok": s.detail_ok}, tc, "detail"))
                 elif s.detail_ok and rng.random() < self.ch["detail"].get("fp", 0.02):
                     out.append(Obs(tc + self._lat("vlm"), "detail", s.id, {"ok": False}, tc, "detail"))
-        # spurious step recognitions anywhere in the run
+        # spurious step recognitions anywhere in the run, from their own generator: the main stream gives one draw
+        # here whatever fp_per_min is, so a change of fp_per_min leaves every other draw of the run (and of later runs)
+        # unchanged (common random numbers). The Poisson count is the inverse CDF of one uniform, so it never falls
+        # as fp_per_min rises, and each event's draws follow in a fixed order: the events at a lower rate are the
+        # first events at a higher rate (nested), so a sweep of fp_per_min only ever adds spurious recognitions.
         if "step" in self.ch:
             c = self.ch["step"]
-            for _ in range(rng.poisson(c.get("fp_per_min", 0.05) * tr.duration / 60)):
-                tc = float(rng.uniform(0, tr.duration))
+            frng = np.random.default_rng(int(rng.integers(2 ** 63)))
+            for _ in range(poisson_quantile(float(frng.random()), c.get("fp_per_min", 0.05) * tr.duration / 60)):
+                tc = float(frng.uniform(0, tr.duration))
                 cur = next((i for i, s in enumerate(tr.steps) if s.start <= tc < s.end), 0)
-                j = int(np.clip(cur + rng.integers(-2, 3), 0, len(tr.steps) - 1))
-                out.append(Obs(tc + self._lat(c.get("path", "vlm")), "step_seen", tr.steps[j].id, t_cap=tc,
+                j = int(np.clip(cur + frng.integers(-2, 3), 0, len(tr.steps) - 1))
+                out.append(Obs(tc + self._lat(c.get("path", "vlm"), frng), "step_seen", tr.steps[j].id, t_cap=tc,
                                channel="step-fp"))
         out.sort(key=lambda o: o.t)
         return out
