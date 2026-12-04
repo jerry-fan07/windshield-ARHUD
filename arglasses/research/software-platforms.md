@@ -8,7 +8,7 @@
 
 ## Summary
 
-No glasses SDK under $1k gives full-rate raw camera, microphone and display to a Linux edge box without a phone app in the path. The closest are Brilliant Frame (Python BLE host on Linux; JPEG stills only, max 720x720) and MentraOS miniapps (Apache-2.0; streams can go directly to your own WHIP/RTMP/SRT ingest; the managed SRT relay adds 10–20 s). Meta DAT 1.1 (2026-11-20) streams up to 720x1280 at 30 fps, but photo, audio and speech are experimental and cannot yet ship. Cloud options: Gemini 3.8 Live (16 kHz audio in; Google's sample sends 1 JPEG/s); OpenAI gpt-realtime-2.1 and the Live API (gpt-live-1.1); Claude (images, no audio; a 1 MP frame costs 1,296 tokens, so Haiku 5.5 at 1 fps is $0.47/h). On-prem: Qwen3.5-4B and Gemma 4 E2B/E4B are listed for Orin NX 16, which has no published benchmark. Decode speed is 28–51 tok/s on AGX Orin and 10–21 tok/s on Orin Nano Super. Recommendation: deterministic procedure engine plus local VLM checks on the owned Jetson, with the cloud optional.
+No glasses SDK under $1k gives full-rate raw camera, mic and display to a Linux edge box without a phone app in between. Closest: Brilliant Frame (Python BLE host on Linux; JPEG stills ≤ 720x720) and MentraOS miniapps (Apache-2.0; streams go straight to your own WHIP/RTMP/SRT ingest; Mentra's managed SRT relay adds 10–20 s). Meta DAT 1.1 (2026-11-20) streams ≤ 720x1280 at 30 fps, but photo, audio and speech are experimental and cannot ship. Cloud: Gemini 4 Live (16 kHz audio, JPEG ≤ 1 fps), OpenAI gpt-realtime-2.1 and gpt-live-1.1, Claude (images only; a 1 MP frame is 1,296 tokens, so Haiku 5.5 at 1 fps costs $0.47/h). On-prem: Qwen3.5-4B and Gemma 4 E2B/E4B support Orin NX 16 but have no benchmark there; decode is 28–51 tok/s on AGX Orin and 10–21 on Orin Nano Super. Recommendation: deterministic procedure engine plus local VLM checks; cloud optional.
 
 ## Findings
 
@@ -43,6 +43,7 @@ No glasses SDK under $1k gives full-rate raw camera, microphone and display to a
 | Mentra `takePhoto` default timeout | 60 | s | — | [2] |
 | Mentra SDK design note | an assistant turn "racing a capture against a ~1s latency cap" | s | design intent, not a measurement | [2] |
 | Meta DAT stream | max 30 fps; floor 15 fps on bandwidth fallback; latency not published | fps | (sibling) | [19][20] |
+| Gemini Live input limit (Gemini 4 Live) | images/video as JPEG at ≤ 1 fps; audio 16-bit PCM, 16 kHz | fps, kHz | — | [71] |
 | Gemini Live reference sample | 1 frame/s, JPEG ≤ 1024 px long edge; audio in 16 kHz PCM, out 24 kHz, 1,024-sample chunks | fps, kHz | — | [39] |
 | Gemini Live context compression in sample | trigger 25,600 → target 12,800 | tokens | — | [39] |
 | OpenAI Realtime (Snap sample) | 24 kHz in and out | kHz | — | [26] |
@@ -67,7 +68,7 @@ No glasses SDK under $1k gives full-rate raw camera, microphone and display to a
 
 | API | Model IDs seen | Inputs → outputs | Price (USD per 1M tokens unless noted) | Retention, residency, on-prem | Src |
 |---|---|---|---|---|---|
-| **Gemini Live API** | `gemini-3.8-live`, `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview` (Google cookbook). `gemini-4-live` appears only in LiteLLM (`UNVERIFIED`) | Text, 16 kHz PCM audio, image/video frames → audio (24 kHz) + transcripts. Tools: Google Search, code execution, function calling; non-blocking async tools by default on 3.8. Session resumption; context-window compression | `UNVERIFIED`: text in 0.75; audio in 3.00; image in 1.00; video $0.12 per hour; text out 4.50; audio out 12.00; max input 131,072 tokens | Retention, free-tier data use and on-prem (Google Distributed Cloud) **not verified this cycle**. Vertex `gemini-live-2.5-flash-native-audio` deprecation 2026-12-13 (`UNVERIFIED`) shows how fast models are replaced | [39][40][41][42] |
+| **Gemini Live API** | `gemini-4-live` and `gemini-4-live-translate` (Google Live API examples). `gemini-3.8-live`, `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview` (Google cookbook). LiteLLM names `gemini-4-live` as the successor to 3.8 (`UNVERIFIED`) | Text, 16 kHz PCM audio, JPEG frames ≤ 1 fps → audio (24 kHz) + transcripts. Gemini 4 Live: `thinking_level` MINIMAL (default) to HIGH; proactive audio always on; optional `proactiveVideo` lets it speak unprompted on camera frames. Tools: Google Search, code execution, function calling; non-blocking async tools by default on 3.8. Session resumption; context-window compression | `UNVERIFIED`, same for 3.8 Live and 4 Live: text in 0.75; audio in 3.00; image in 1.00; text out 4.50; audio out 12.00; max input 131,072 tokens. 3.8 Live also lists video at $0.12 per hour | Retention, free-tier data use and on-prem (Google Distributed Cloud) **not verified this cycle**. Vertex `gemini-live-2.5-flash-native-audio` deprecation 2026-12-13 (`UNVERIFIED`) shows how fast models are replaced | [39][40][41][42][71] |
 | **OpenAI Realtime API** | `gpt-realtime-2.1`, `gpt-realtime-2.1-mini`, `gpt-realtime-2`, `gpt-realtime-1.5`, `gpt-realtime` (OpenAPI spec) | Text, audio, `input_image` (base64 PNG/JPEG data URL, detail low/high/auto) → audio + text. WebRTC, WebSocket, SIP | `UNVERIFIED`: 2.1 text 4 / 24, audio 32 / 64, image 5; 2.1-mini text 0.60 / 2.40, audio 10 / 20, image 0.80; max input 128,000. `gpt-realtime` deprecation 2027-01-20 | Retention, ZDR and residency **not verified this cycle**; no on-prem option found | [42][43] |
 | **OpenAI Live API** (`/v1/live/sessions`) | `gpt-live-1`, `gpt-live-1.1` | Voice sessions over WebRTC or SIP; Responses-style tools. Image/video input **not confirmed** | `UNVERIFIED`: $0.000833 per second = $3.00 per hour | as above | [42][43] |
 | **Claude API (Messages, vision)** | `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2` | Text + images (JPEG/PNG/GIF/WebP) → streamed text; tool use. **No audio input** (no audio, voice or speech page in the docs index) | Haiku 5.5: 0.10 / 0.50 for prompts ≤ 100k tokens, 0.50 / 2.50 above. Sonnet 5.5: 2 / 10. Opus 5.5: 4 / 20. Fable 5.2: 8 / 40. Batch −50%; US-only inference ×1.1 | Conversation content not retained by default, except "Covered Models" (Fable/Mythos), which need 30-day retention. Legacy ZDR by arrangement; HIPAA-ready with a BAA. Also on Bedrock, Vertex and Foundry. **No on-prem model**: the self-hosted Managed Agents server still calls the Claude API with a key | [44][45][46][47][48][49] |
@@ -165,7 +166,7 @@ Owned unit: the J4012 is the "Classic" variant. Its record says Super mode is no
 | Procedure engine | Deterministic state machine over the task card or protocol steps; the VLM only answers bounded checks ("is the tip on well A3?") | own code | Error-intolerant work needs auditable logic | — |
 | Local VLM | Gemma 4 E2B or Qwen3.5-4B (W4A16) on Orin NX via vLLM or llama.cpp | Apache-2.0 | Listed for Orin NX 16; Gemma 4 also takes audio | NX speed unmeasured; J4012 Classic cannot use Super mode |
 | Voice | Pipecat pipeline (local ASR/LLM; cloud optional) | BSD-2 | Swap between local and Gemini Live / OpenAI without rewriting | — |
-| Optional cloud | Gemini 3.8 Live (voice + 1 fps vision) or Claude Haiku 5.5 for per-step checks ($0.13–0.47/h at 1 fps) | proprietary | Better accuracy for hard frames | Data leaves site; retention terms vary; models replaced within months |
+| Optional cloud | Gemini 4 Live (voice + ≤ 1 fps vision) or Claude Haiku 5.5 for per-step checks ($0.13–0.47/h at 1 fps) | proprietary | Better accuracy for hard frames | Data leaves site; retention terms vary; models replaced within months |
 | Record | Benchling API (entries, results, workflow tasks) or eLabFTW self-hosted | SDK Apache-2.0 / AGPL | Writes steps, timestamps and photos into the ELN | Benchling rate limits unknown |
 
 **HiFi (≤ $10k; world-locked overlays, daylight, eye tracking, fully on-prem AI)**
@@ -186,7 +187,7 @@ Owned unit: the J4012 is the "Classic" variant. Its record says Super mode is no
 - Do **not** use Mentra's managed SRT relay for cues (10–20 s latency). Use `startUnmanaged` WHIP/RTMP to a local ingest, or WHIP managed only for remote viewing [2].
 - Budget for **stills, not video**, at the decision points (tip in well, torque value on a wrench display). Frame gives ≤ 720x720 JPEG [7]. Mentra has a "text" photo mode built for readable text [2]. Meta DAT at 720x1280 cannot read labels (sibling).
 - At ≈1 decision per second, the on-prem budget on an Orin-class box is about 10–50 tok/s decode [50]. Keep VLM answers to a few tokens (yes/no + reason code) and let a deterministic engine own the procedure state.
-- Cloud fallback is cheap for sparse checks: Claude Haiku 5.5 at 0.25 fps with 1 MP frames is about $0.12/h input [44][45]. Gemini Live video is $0.12/h (`UNVERIFIED`) [42]. Keep each Haiku prompt under 100k tokens to avoid the 5x price [44].
+- Cloud fallback is cheap for sparse checks: Claude Haiku 5.5 at 0.25 fps with 1 MP frames is about $0.12/h input [44][45]. Gemini 3.8 Live video is $0.12/h (`UNVERIFIED`) [42]. Keep each Haiku prompt under 100k tokens to avoid the 5x price [44].
 - Licences fit a closed product for MentraOS (Apache-2.0), Frame SDKs (MIT/BSD), Zenoh, vLLM, llama.cpp and Pipecat. Meta DAT is proprietary, analytics are on by default, and its experimental features cannot be published [17][18].
 
 **HiFi**
@@ -204,8 +205,8 @@ Owned unit: the J4012 is the "Classic" variant. Its record says Super mode is no
 3. What glass-to-host latency does Mentra `startUnmanaged` WHIP give into a local WHIP server (for example MediaMTX) at 1280x720 / 15 fps? Measure with an LED-flash rig.
 4. What decode tok/s and image time-to-first-token do Gemma 4 E2B/E4B and Qwen3.5-4B/0.8B reach on the owned J4012 (Orin NX 16, no Super mode) with vLLM W4A16 and llama.cpp Q4_0, with one 1 MP image? Run the Jetson AI Lab serve commands and log `prompt_tokens`, TTFT and decode rate.
 5. Does Seeed ship a JetPack 7.2 BSP for the reComputer J4012, so TensorRT Edge-LLM 0.12 can run? Check Seeed wiki/downloads; check the Edge-LLM Orin support matrix for JP 6.2.
-6. What are the Gemini 3.8 Live session limits (audio-only vs audio+video duration, frames per second processed, tokens per frame and per second of audio), data retention, and the on-prem / Google Distributed Cloud option? Read ai.google.dev/gemini-api/docs/live and /pricing once that host is allowed.
-7. Is `gemini-4-live` released, and at what price? LiteLLM lists it; Google's cookbook does not. Check ai.google.dev/gemini-api/docs/models.
+6. What are the Gemini 4 Live session limits (audio-only vs audio+video duration, frames per second processed, tokens per frame and per second of audio), data retention, and the on-prem / Google Distributed Cloud option? Read ai.google.dev/gemini-api/docs/live and /pricing once that host is allowed.
+7. What is `gemini-4-live`'s official price per hour of audio + 1 fps video, and is it GA or preview? Google's Live API examples name it; the price comes only from LiteLLM. Check ai.google.dev/gemini-api/docs/pricing#gemini-4-live and /docs/models. Also: what does `proactiveVideo` cost and how fast does it react?
 8. Does the OpenAI Live API (`gpt-live-1.1`) accept image or video input? What are OpenAI's retention and ZDR terms for Realtime/Live? Read developers.openai.com/api/docs/guides/live-prompting and the data-controls page.
 9. What are Benchling's numeric API rate limits, and does it offer event delivery other than webhooks (for example AWS EventBridge)? Read docs.benchling.com/docs/rate-limits and the events docs.
 10. Which ATA iSpec 2200 / Spec 2000 chapters and S1000D issue do the target MRO systems (CAMP, Trax, AMOS) import and export? Do those systems have APIs to read task cards and write sign-offs? Ask the vendors; check ata.org publications.
@@ -287,7 +288,7 @@ Owned unit: the J4012 is the "Classic" variant. Its record says Super mode is no
 68. https://github.com/senaite/senaite.core
 69. https://github.com/kibook/s1kd-tools (README.md, TUTORIAL.md)
 70. https://www.biorxiv.org/content/10.1101/2025.10.16.679418v1.full (sibling)
-71. (not used)
+71. https://github.com/google-gemini/gemini-live-api-examples (README.md)
 72. https://pypi.org/project/llama-cpp-python/
 73. https://pypi.org/project/google-genai/ , https://pypi.org/project/openai/ , https://pypi.org/project/anthropic/
 74. https://pypi.org/project/ultralytics/

@@ -12,7 +12,7 @@
 
 ## Summary
 
-Omissions dominate maintenance error. In a Boeing-studied set of 122 errors (Graeber & Marx), 56% were omissions, 30% incorrect installations and 8% wrong parts. Pratt & Whitney attributed 33% of 120 engine shutdowns to incomplete installation. The landmark accidents follow the same pattern and were visible at 30–80 cm before close-up: 47 screws not refitted (Continental Express 2574), 84 of 90 bolts undersize (BA5390), missing O-rings on all three engines (Eastern 855), a switch left in MAN (Helios 522), door-plug bolts not reinstalled (Alaska 1282). The core of the assistant is therefore a persistent step, part and fastener ledger with close-range presence checks at the commit point. World-locked graphics are not the core. US rules (14 CFR 43.9, 121.371) and EASA Part-145 145.A.48 make it an aid only: it never signs, approves return to service or acts as the required inspector. Export control (EAR/ITAR) and OEM data licences favour on-prem AI. Fuel-tank entry should be out of scope. All values are `UNVERIFIED` unless marked V.
+Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber & Marx), against 30% incorrect installation and 8% wrong parts. Incomplete installation caused 33% of 120 engine shutdowns (Pratt & Whitney). The landmark accidents follow the same pattern, and most were visible at 30–80 cm before close-up: 47 screws not refitted (Continental Express 2574), 84 of 90 bolts undersize (BA5390), O-rings missing on all three engines (Eastern 855), a switch left in MAN (Helios 522), door-plug bolts not reinstalled (Alaska 1282). The core of the assistant is therefore a persistent step, part and fastener ledger with close-range checks at the commit point, not world-locked graphics. 14 CFR 43.9 and 121.371 and EASA 145.A.48 make it an aid only: it never signs or acts as the required inspector. Export control and OEM data licences favour on-prem AI. Fuel-tank entry is out of scope. All values are `UNVERIFIED` unless marked V.
 
 ## Findings
 
@@ -49,7 +49,7 @@ Omissions dominate maintenance error. In a Boeing-studied set of 122 errors (Gra
 
 ### F2. Omission-prone task features (Reason & Hobbs) and the design rule each implies
 
-| Feature that makes a step easy to omit [1][2] (R) | Example | Assistant rule |
+| Feature that makes a step easy to omit [1][2][11] (R) | Example | Assistant rule |
 |---|---|---|
 | The step comes after the main goal is reached | Refit caps or covers and remove tools after the "real" job | Treat the close-out steps as the commit point. Pre-cue them every time |
 | The item is small, or invisible once assembly is complete | O-ring, washer, cotter pin, safety wire, chip-detector seal | Ask for a "show me" close-up before the part disappears (Eastern 855) |
@@ -181,7 +181,7 @@ Reading: no MRO program reports a measured reduction in maintenance error rate f
 | FOD cost to the aerospace industry (Boeing, 1998) | about 4 | billion USD/yr | R | [67] | Justifies tool-count and leftover-item checks economically |
 | Fluids on skin and equipment | Phosphate-ester hydraulic fluid (Skydrol-type), jet fuel, turbine oil, de-icing glycol | — | `ASSUMED` (materials compatibility not retrieved) | — | Housing, pads and lenses must resist these. Phosphate esters attack some plastics; open question 8 |
 | Gloves | Nitrile (fluids) or cut-resistant gloves are routine | — | `ASSUMED` | — | No touch-only UI. Confirm by voice, head gesture or gaze, with a large physical button as fallback |
-| Operating temperature of rated devices (bounds) | RealWear Navigator Z1 −20 to +55 °C; Magic Leap 2 `CONFLICT` 10–30 °C | °C | V | records `realwear-navigator-z1`, `magicleap-ml2` | Ramp needs about −20 to +45 °C (`ASSUMED`). Consumer glasses rarely state below 0 °C |
+| Operating temperature of rated devices (bounds) | RealWear Navigator Z1 −20 to +55 °C; Magic Leap 2 `CONFLICT` 10–30 °C | °C | V | [70] records `realwear-navigator-z1`, `magicleap-ml2` | Ramp needs about −20 to +45 °C (`ASSUMED`). Consumer glasses rarely state below 0 °C |
 | Postures | Wheel wells, nacelles, under-wing and overhead work at 20–80 cm; head pitched up 30–90° | — | `ASSUMED` | — | Camera must see the hands with the head pitched up. Nothing may protrude above the brow line to snag |
 
 ### F9. Ranked errors worth catching (frequency × consequence × detectability)

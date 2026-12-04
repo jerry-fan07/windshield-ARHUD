@@ -1,0 +1,904 @@
+# Aircraft maintenance domain: error statistics, maintenance accidents, regulations, export control, PPE and FOD standards.
+# Research note: research/aviation-mx-domain.md (cycle 0, compiled 2026-12-04).
+# METHOD: compiled with NO web access. The shared WebSearch budget was exhausted, and ecfr.gov / ntsb.gov were refused by
+# the session network policy. Every value is recalled from the cited primary document and was NOT re-read on 2026-12-04.
+# All are therefore tagged UNVERIFIED; derived arithmetic says so in src. verified_online: false on every record.
+# Where a deep link could not be confirmed, src is the publisher's index page and the document number is in notes.
+# Records verified online by other notes are cited, not duplicated: ge-aviation-skylight-torque-pilot,
+# telepresenz-mro-holdings-case, iium-aircraft-maintenance-ar-pilot, realwear-navigator-z1,
+# microsoft-hololens-2-industrial, microsoft-dynamics-365-guides (all in enterprise-ar-headsets.yaml).
+# Extra keys: verified_online (bool); accident records use category "other" with fatalities and case-specific specs.
+
+# ---------------------------------------------------------------- error statistics and taxonomies
+- id: graeber-marx-1993-maintenance-error-types
+  category: statistic
+  name: Boeing study of 122 maintenance errors at one major airline over 3 years (Graeber & Marx 1993)
+  vendor: Boeing (Graeber & Marx), as tabulated by Reason (1997) and Reason & Hobbs (2003)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    n_errors: {v: 122, src: "https://www.routledge.com", tag: UNVERIFIED}
+    omission_pct: {v: 56, src: "https://www.routledge.com", tag: UNVERIFIED}
+    incorrect_installation_pct: {v: 30, src: "https://www.routledge.com", tag: UNVERIFIED}
+    wrong_parts_pct: {v: 8, src: "https://www.routledge.com", tag: UNVERIFIED}
+    other_pct: {v: 6, src: "https://www.routledge.com", tag: UNVERIFIED}
+  notes: >-
+    Sources: Reason & Hobbs, Managing Maintenance Error (2003), and Reason, Managing the Risks of Organizational
+    Accidents (1997), both Ashgate, now Routledge; also ICAO Doc 9824. Original: Graeber & Marx, FSF IASS 1993.
+    Omission sub-types reported (shares and order to verify): fastenings undone or incomplete; items left locked or pins
+    not removed; caps loose or missing; items left loose or disconnected; spacers or washers missing; tools or spare
+    fastenings not removed; lack of lubrication; panels left off. This is the main frequency evidence for ranking
+    omissions first.
+
+- id: pw-1992-ifsd-maintenance-causes
+  category: statistic
+  name: Pratt & Whitney (1992) analysis of 120 in-flight engine shutdowns on B747s in 1991, by maintenance cause
+  vendor: Pratt & Whitney, as tabulated by Reason (1997) and ICAO Doc 9824
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    n_events: {v: 120, src: "https://www.icao.int", tag: UNVERIFIED}
+    incomplete_installation_pct: {v: 33, src: "https://www.icao.int", tag: UNVERIFIED}
+    damaged_on_installation_pct: {v: 14.5, src: "https://www.icao.int", tag: UNVERIFIED}
+    improper_installation_pct: {v: 11, src: "https://www.icao.int", tag: UNVERIFIED}
+    not_installed_or_missing_pct: {v: 11, src: "https://www.icao.int", tag: UNVERIFIED}
+    foreign_object_damage_pct: {v: 6.5, src: "https://www.icao.int", tag: UNVERIFIED}
+    fault_isolation_inspection_test_pct: {v: 6, src: "https://www.icao.int", tag: UNVERIFIED}
+    not_activated_or_deactivated_pct: {v: 4, src: "https://www.icao.int", tag: UNVERIFIED}
+  notes: >-
+    The seven listed causes sum to 86% (derived); the rest is other causes. ICAO Doc 9824 (Human Factors Guidelines for
+    Aircraft Maintenance Manual, 2003) and Reason (1997) reproduce the table. Verify against a primary copy.
+
+- id: boeing-meda-maintenance-error-share
+  category: statistic
+  name: Boeing MEDA figures on the share of accidents, IFSDs and delays caused by maintenance error
+  vendor: Boeing (Rankin et al.)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    accident_contribution_pct: {v: 15, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+    ifsd_share_pct_min: {v: 20, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+    ifsd_share_pct_max: {v: 30, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+    engine_delay_cancel_share_pct: {v: 50, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+  notes: >-
+    Rankin, 'MEDA Investigation Process', Boeing Aero Q2 2007; Rankin, Hibit, Allen & Sargent, Int. J. Industrial
+    Ergonomics 26(2):261-276 (2000). MEDA error types: installation; servicing; repair; fault isolation/test/inspection;
+    foreign object damage; airplane/equipment damage; personal injury; other. Contributing-factor groups: information;
+    equipment/tools/safety equipment; aircraft design/configuration/parts; job/task; technical knowledge/skills;
+    individual factors; environment/facilities; organizational factors; leadership/supervision; communication; other.
+    MEDA philosophy: errors come from contributing factors, so the error log must be non-punitive.
+
+- id: ukcaa-1992-top7-maintenance-errors
+  category: statistic
+  name: UK CAA (1992) seven most frequent maintenance problems from occurrence reports
+  vendor: UK Civil Aviation Authority
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    n_items: {v: 7, src: "https://www.caa.co.uk", tag: UNVERIFIED}
+  notes: >-
+    Rank order: (1) incorrect installation of components; (2) fitting of wrong parts; (3) electrical wiring
+    discrepancies incl. cross-connections; (4) loose objects (tools etc.) left in the aircraft; (5) inadequate
+    lubrication; (6) cowlings, access panels and fairings not secured; (7) landing gear ground lock pins not removed
+    before departure. Reproduced in UK CAA CAP 718 / ICAO HF Digest 12 and ICAO Doc 9824. No percentages given.
+
+- id: reason-reassembly-orderings
+  category: statistic
+  name: Reason's bolt-and-nuts example - removal has one order, reassembly has 8! orders
+  vendor: Reason (1997); Reason & Hobbs (2003)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    nuts: {v: 8, src: "https://www.routledge.com", tag: UNVERIFIED}
+    disassembly_orders: {v: 1, src: "https://www.routledge.com", tag: UNVERIFIED}
+    reassembly_orders: {v: 40320, src: "derived: 8! = 40320", tag: null}
+  notes: >-
+    Illustrates why installation and reassembly, not removal, produce most errors. Reason & Hobbs list omission-prone
+    step features: after the main goal; small or hidden once assembled; not cued by the previous step; repetitive;
+    interrupted. The assistant's commit-point checks target exactly these steps.
+
+- id: dupont-dirty-dozen
+  category: statistic
+  name: The "Dirty Dozen" maintenance human-factors preconditions (Dupont, Transport Canada, 1993)
+  vendor: Transport Canada / FAA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    n_items: {v: 12, src: "https://www.faa.gov", tag: UNVERIFIED}
+  notes: >-
+    Lack of communication, complacency, lack of knowledge, distraction, lack of teamwork, fatigue, lack of resources,
+    pressure, lack of assertiveness, stress, lack of awareness, norms. Taught via FAA-H-8083-30B ch. 14 (AMT General
+    Handbook), which also gives the PEAR model (People, Environment, Actions, Resources). Distraction/interruption and
+    norms (skipping steps) are the two the assistant can act on directly.
+
+- id: ukcaa-cap1367
+  category: statistic
+  name: UK CAA CAP 1367 - Aircraft Maintenance Incident Analysis (2016)
+  vendor: UK Civil Aviation Authority
+  price_usd: 0
+  price_src: https://www.caa.co.uk
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Analysis of UK maintenance occurrence reports by event type. Shares NOT retrieved this cycle (offline); open
+    question 3 in the note. Free download from the CAA (price_usd 0 assumes free publication; verify).
+
+- id: ukcaa-cap716
+  category: standard
+  name: UK CAA CAP 716 - Aviation Maintenance Human Factors (guidance for Part-145 organisations)
+  vendor: UK Civil Aviation Authority
+  price_usd: 0
+  price_src: https://www.caa.co.uk
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    HF programme guidance: training, error reporting and investigation (MEDA-style), just culture. Companion CAP 718
+    (= ICAO HF Digest 12) reproduces the CAA top-7 list. Free publication (assumed; verify).
+
+- id: icao-doc-9824
+  category: standard
+  name: ICAO Doc 9824 - Human Factors Guidelines for Aircraft Maintenance Manual (2003)
+  vendor: ICAO
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Source compilation of the maintenance-error statistics above (Graeber & Marx, P&W 1992, CAA 1992 top-7), MEDA and
+    error-management guidance. Price not retrieved. https://www.icao.int
+
+# ---------------------------------------------------------------- landmark accidents (maintenance causes)
+- id: accident-continental-express-2574
+  category: other
+  name: Continental Express 2574, EMB-120RT N33701, Eagle Lake TX, 1991-09-11
+  vendor: NTSB AAR-92/04
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 14, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf", tag: UNVERIFIED}
+    screws_removed_not_refitted: {v: 47, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf", tag: UNVERIFIED}
+  notes: >-
+    Screws were removed from the upper surface of the left horizontal-stabiliser leading edge during a de-ice boot job
+    on one shift. The task was not handed over properly and the screws were not refitted; the leading edge separated
+    in flight. Catchable by: per-panel fastener count persisted across a shift handover; screw-head presence at
+    close-up. Commit point: return to service.
+
+- id: accident-ba5390
+  category: other
+  name: British Airways 5390, BAC One-Eleven G-BJRT, windscreen blow-out, 1990-06-10
+  vendor: AAIB Report 1/92
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    bolts_total: {v: 90, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    bolts_undersize_diameter: {v: 84, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    bolts_too_short: {v: 6, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    diameter_shortfall_in: {v: 0.026, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    diameter_shortfall_mm: {v: 0.66, src: "derived: 0.026 in x 25.4", tag: UNVERIFIED}
+    length_shortfall_in: {v: 0.1, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+  notes: >-
+    Specified A211-8D bolts; 84 were A211-7D (smaller diameter) and 6 were A211-8C (shorter). They were picked by eye
+    from an uncontrolled carousel and fitted with a torque-limiting screwdriver; the captain was partly drawn out of
+    the aircraft. Also https://en.wikipedia.org/wiki/British_Airways_Flight_5390. A 0.66 mm difference cannot be judged
+    by eye or a head camera at 50 cm: catch it with a P/N scan of the bin or bag against the IPC, plus a gauge prompt.
+
+- id: accident-air-midwest-5481
+  category: other
+  name: Air Midwest 5481, Beech 1900D N233YV, Charlotte NC, 2003-01-08
+  vendor: NTSB AAR-04/01
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 21, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf", tag: UNVERIFIED}
+    elevator_nose_down_travel_deg: {v: 7, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf", tag: UNVERIFIED}
+    travel_fraction_of_specified: {v: 0.5, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf", tag: UNVERIFIED}
+  notes: >-
+    Elevator cable tension was mis-rigged during a detail check about 2 days earlier. Rigging-procedure steps,
+    including the travel check, were skipped, and quality assurance did not catch it. Nose-down travel was limited to
+    about 7 deg, about half of the specified travel. Overweight and aft-CG loading also contributed. Catchable by: step
+    tracker (travel check not done) and measured travel/tension compared with the AMM table. Commit: RII and return to
+    service.
+
+- id: accident-alaska-261
+  category: other
+  name: Alaska Airlines 261, MD-83 N963AS, Pacific Ocean off Point Mugu, 2000-01-31
+  vendor: NTSB AAR-02/01
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 88, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf", tag: UNVERIFIED}
+    lube_interval_before_fh: {v: 500, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf", tag: UNVERIFIED}
+    lube_interval_after_fh: {v: 2550, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf", tag: UNVERIFIED}
+  notes: >-
+    The horizontal-stabiliser jackscrew acme nut threads wore away through insufficient lubrication, and the
+    stabiliser jammed and then failed. Lubrication and end-play check intervals had been extended; the after-value is
+    recalled as 8 months, about 2,550 FH. Catchable in part: grease coverage frame of the screw, grease-type label OCR,
+    end-play value logged against its limit and trend. Not catchable: interval decisions.
+
+- id: accident-emery-17
+  category: other
+  name: Emery Worldwide 17, DC-8-71F N8079U, Rancho Cordova CA, 2000-02-16
+  vendor: NTSB (AAR number not verified, 03/01 or 03/02)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 3, src: "https://en.wikipedia.org/wiki/Emery_Worldwide_Flight_17", tag: UNVERIFIED}
+  notes: >-
+    The right elevator control-tab pushrod disconnected because its attachment hardware (bolt, nut, washer, cotter pin)
+    had been improperly secured during maintenance. Catchable: nut and cotter pin presence at a flight-control joint,
+    with a frame for the dual inspection. Commit: RII.
+
+- id: accident-eastern-855
+  category: other
+  name: Eastern Air Lines 855, L-1011 N334EA, near Miami, 1983-05-05 (triple engine oil loss)
+  vendor: NTSB (AAR-84/04, number recalled)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Eastern_Air_Lines_Flight_855", tag: UNVERIFIED}
+    engines_affected: {v: 3, src: "https://en.wikipedia.org/wiki/Eastern_Air_Lines_Flight_855", tag: UNVERIFIED}
+  notes: >-
+    Master chip detectors were installed without O-rings on all three engines; oil was lost from all three and one
+    engine was restarted to land. A classic small-part omission. Catchable: a 'show me the O-ring' frame before
+    installation, and a warning when the same task is done on all engines in one visit.
+
+- id: accident-bmi-g-obmm-1995
+  category: other
+  name: British Midland B737-400 G-OBMM, dual oil loss after borescope inspection, 1995-02-23
+  vendor: AAIB Report 3/96
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    engines_affected: {v: 2, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+  notes: >-
+    After overnight borescope inspections of both engines, the HP rotor drive covers were not refitted; oil was lost
+    from both engines and the aircraft diverted to Luton. Catchable: borescope close-out checklist (covers refitted,
+    leak check run) and a same-task-on-both-engines warning.
+
+- id: accident-helios-522
+  category: other
+  name: Helios Airways 522, B737-300 5B-DBY, Grammatiko, 2005-08-14
+  vendor: AAIASB (Greece)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 121, src: "https://en.wikipedia.org/wiki/Helios_Airways_Flight_522", tag: UNVERIFIED}
+  notes: >-
+    The pressurisation mode selector was left in MAN after a cabin-pressure leak check by maintenance, and the crew did
+    not detect it. Catchable: a ledger of temporary changes that creates a restore item, plus a camera read of the
+    selector at the end of the task.
+
+- id: accident-excalibur-g-kmam-1993
+  category: other
+  name: Excalibur Airways A320 G-KMAM, uncommanded roll after flap change, 1993-08-26
+  vendor: AAIB Report 2/95
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+  notes: >-
+    Spoilers were left in maintenance mode after a flap change, and the functional check was not done properly.
+    Catchable: restore ledger and a functional-check step tracker.
+
+- id: accident-aeroperu-603
+  category: other
+  name: Aeroperu 603, B757-200, off Lima, 1996-10-02
+  vendor: Peru CIAA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 70, src: "https://en.wikipedia.org/wiki/Aeroper%C3%BA_Flight_603", tag: UNVERIFIED}
+  notes: >-
+    Masking tape was left over the left static ports after washing. Catchable: count temporary items in and out (tape,
+    covers, plugs, flags) and sweep the fuselage at close-out.
+
+- id: accident-air-astana-1388
+  category: other
+  name: Air Astana 1388, Embraer ERJ-190, near-loss of control over Portugal, 2018-11-11
+  vendor: GPIAAF (Portugal)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Air_Astana_Flight_1388", tag: UNVERIFIED}
+  notes: >-
+    Aileron cables were connected in reverse during heavy maintenance. Catchable: surface direction vs control input,
+    seen on video during the operational check.
+
+- id: accident-air-transat-236
+  category: other
+  name: Air Transat 236, A330 C-GITS, dual flameout and glide to Lajes, 2001-08-24
+  vendor: GPIAA (Portugal)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Air_Transat_Flight_236", tag: UNVERIFIED}
+  notes: >-
+    A pump from a pre-modification engine was fitted to a post-modification engine. A fuel line chafed against a
+    hydraulic line, causing a fuel leak and fuel exhaustion. Catchable: P/N and mod status checked against IPC
+    effectivity, plus a clearance-check prompt.
+
+- id: accident-jal-123
+  category: other
+  name: Japan Air Lines 123, B747SR JA8119, Mt Osutaka, 1985-08-12
+  vendor: Japan AAIC
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 520, src: "https://en.wikipedia.org/wiki/Japan_Air_Lines_Flight_123", tag: UNVERIFIED}
+  notes: >-
+    The 1978 repair of the aft pressure bulkhead used a splice plate cut in two, so one row of rivets carried the load
+    instead of two. Catchable only as a conformity check of the repair against its drawing before it is closed.
+
+- id: accident-american-191
+  category: other
+  name: American Airlines 191, DC-10 N110AA, Chicago, 1979-05-25
+  vendor: NTSB AAR-79-17
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 273, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR7917.pdf", tag: UNVERIFIED}
+  notes: >-
+    Engine and pylon were removed as one unit with a forklift, a method not from the manufacturer; the pylon flange
+    cracked and the pylon separated. 271 aboard plus 2 on the ground. The assistant can flag a deviation from the
+    loaded procedure but cannot judge whether a method is acceptable.
+
+- id: accident-aloha-243
+  category: other
+  name: Aloha Airlines 243, B737-200 N73711, Maui, 1988-04-28
+  vendor: NTSB AAR-89/03
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 1, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR8903.pdf", tag: UNVERIFIED}
+  notes: >-
+    Lap-joint disbonding and multiple-site fatigue cracking were missed in inspections. An inspection miss: glasses can
+    at most track inspection coverage (gaze and time on each zone), not detect cracks.
+
+- id: accident-united-232
+  category: other
+  name: United Airlines 232, DC-10 N1819U, Sioux City, 1989-07-19
+  vendor: NTSB AAR-90/06
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 111, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9006.pdf", tag: CONFLICT}
+  notes: >-
+    Fatalities CONFLICT: 111 (NTSB) vs 112 (includes a later death). A fan-disk fatigue crack from a hard-alpha
+    inclusion was missed at a fluorescent penetrant inspection. Inspection miss; glasses could check process timing and
+    coverage only.
+
+- id: accident-chalks-101
+  category: other
+  name: Chalk's Ocean Airways 101, Grumman G-73T N2969, Miami, 2005-12-19
+  vendor: NTSB
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 20, src: "https://en.wikipedia.org/wiki/Chalk%27s_Ocean_Airways_Flight_101", tag: UNVERIFIED}
+  notes: >-
+    The right wing separated from fatigue cracking in the spar, with ineffective repairs that maintenance did not
+    detect. Hidden structure: not catchable by glasses.
+
+- id: accident-lion-air-610
+  category: other
+  name: Lion Air 610, B737 MAX 8 PK-LQP, Java Sea, 2018-10-29
+  vendor: KNKT (Indonesia)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 189, src: "https://en.wikipedia.org/wiki/Lion_Air_Flight_610", tag: UNVERIFIED}
+    aoa_sensor_bias_deg: {v: 21, src: "https://en.wikipedia.org/wiki/Lion_Air_Flight_610", tag: UNVERIFIED}
+  notes: >-
+    The replacement AOA sensor, repaired off-site, carried a 21 deg bias that the post-installation test did not
+    reveal. Design factors (MCAS) dominate. Maintenance angle: log test values and compare them with the other side.
+
+- id: accident-alaska-1282
+  category: other
+  name: Alaska Airlines 1282, B737-9 N704AL, door plug departure, 2024-01-05
+  vendor: NTSB DCA24MA063
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    fatalities: {v: 0, src: "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx", tag: UNVERIFIED}
+    retaining_bolts_missing: {v: 4, src: "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx", tag: UNVERIFIED}
+  notes: >-
+    The 4 bolts that keep the plug from moving vertically were not reinstalled after the plug was opened for rivet
+    rework at the factory, and the opening was not recorded. Also https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282.
+    A production case, but the same pattern as MRO: an undocumented removal, then an omission at reinstallation.
+    Catchable: an 'opened, so must be closed' ledger, bolt and cotter pin count, and an auto-drafted removal record.
+
+- id: accident-ups-2976
+  category: other
+  name: UPS Airlines 2976, MD-11F, Louisville KY, 2025-11-04 (investigation open)
+  vendor: NTSB
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs: {}
+  notes: >-
+    The left engine and pylon separated on take-off. Preliminary findings reported fatigue cracking in the pylon aft
+    mount (UNVERIFIED). Fatality count and the role of maintenance or inspection were not verified this cycle. Source:
+    https://en.wikipedia.org/wiki/UPS_Airlines_Flight_2976. Re-check the NTSB docket in cycle 1.
+
+# ---------------------------------------------------------------- regulations: roles and records (US)
+- id: faa-14cfr-43-maintenance-records
+  category: standard
+  name: 14 CFR Part 43 - maintenance, rebuilding and alteration (43.3, 43.7, 43.9, 43.11, 43.12, 43.13)
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    record_elements_43_9: {v: 4, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43", tag: UNVERIFIED}
+  notes: >-
+    43.9(a) record content: (1) description of the work or reference to acceptable data; (2) completion date; (3) name
+    of the performer; (4) for return to service, signature, certificate number and kind of certificate. 43.3/43.7: who
+    may perform maintenance / approve return to service. 43.11: inspection records. 43.12: no fraudulent or
+    intentionally false entries or alterations. 43.13(a): use the methods in the current manufacturer's manual/ICA (or
+    other acceptable methods) and the necessary tools. Assistant consequence: it may pre-fill (1)-(3) for human
+    review; it never signs; every value it shows comes from current approved data with a revision ID.
+
+- id: faa-14cfr-65-mechanic-privileges
+  category: standard
+  name: 14 CFR Part 65 subpart D - mechanic privileges (65.81, 65.85, 65.87) and inspection authorization (65.95)
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-65
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    65.81: a mechanic may not exercise privileges unless they understand the manufacturer's current instructions and
+    maintenance manuals for the task, plus rules on prior experience and supervision. 65.85/65.87: airframe and
+    powerplant privileges; 65.95: IA. Responsibility stays with the certificated person.
+
+- id: faa-14cfr-121-rii
+  category: standard
+  name: 14 CFR 121.369 / 121.371 - required inspection items (RII) and the persons who perform them
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    121.369(b): the manual designates RIIs, including at least items whose improper performance, or use of improper
+    parts or materials, could endanger safe operation. 121.371(c): no person may perform a required inspection of work
+    they performed. 135.427/135.429 are the Part 135 equivalents. Consequence: the assistant is never the inspector or
+    the second person. RII steps trigger 'evidence package' mode, handing frames and values to the human inspector.
+
+- id: faa-14cfr-121-380-records
+  category: standard
+  name: 14 CFR 121.380 / 91.417 - maintenance record retention
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    retention_years: {v: 1, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121", tag: UNVERIFIED}
+  notes: >-
+    Records of the work are kept until the work is repeated or superseded, or for 1 year after it was done.
+    Status-type records (total time, life-limited parts, AD status) transfer with the aircraft. 91.417 is similar for
+    Part 91 (https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91).
+
+- id: faa-14cfr-145-repair-station
+  category: standard
+  name: 14 CFR Part 145 - repair stations (145.109 tools and calibration, 145.157 RTS persons, 145.219 records)
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    record_retention_years: {v: 2, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145", tag: UNVERIFIED}
+  notes: >-
+    145.109: test and inspection equipment calibrated to standards traceable to NIST (or acceptable to the FAA), so a
+    connected wrench's calibration status matters. 145.157: persons authorised to approve return to service.
+    145.213: inspection of maintenance. 145.219: records in English, kept at least 2 years from return to service.
+
+- id: faa-ac-120-78a
+  category: standard
+  name: FAA AC 120-78A - electronic signatures, electronic recordkeeping systems and electronic manuals (2016)
+  vendor: FAA
+  price_usd: 0
+  price_src: https://drs.faa.gov
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Acceptable means for e-signatures and e-records. A signature must be unique to, and under the sole control of,
+    the signer; capture intent; and be linked to the record so later changes are evident. The system needs an audit
+    trail, access control and backup. If the glasses' evidence log becomes part of the record system it must meet
+    this; otherwise keep it as supporting evidence exported to the customer's accepted system.
+
+- id: faa-ac-120-72-mrm
+  category: standard
+  name: FAA AC 120-72 - Maintenance Resource Management Training (2000); 120-72A revision status not verified
+  vendor: FAA
+  price_usd: 0
+  price_src: https://drs.faa.gov
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs: {}
+  notes: >-
+    MRM training (communication, teamwork, shift handover, assertiveness). The brief cites AC 120-72A; whether and
+    when the 'A' revision was issued was not verified this cycle (open question 4).
+
+- id: faa-ac-43-13-1b
+  category: standard
+  name: FAA AC 43.13-1B - Acceptable Methods, Techniques and Practices - Aircraft Inspection and Repair
+  vendor: FAA
+  price_usd: 0
+  price_src: https://drs.faa.gov
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Chapter 7 covers hardware, safetying (safety wire, cotter pins), turnbuckles and torque. Use it as the generic
+    rule source for detectors (wire direction, cotter-leg spread, thread engagement) where the AMM is silent. The rule
+    'no more than 3 threads exposed' at turnbuckles is recalled, UNVERIFIED.
+
+- id: faa-ai-safety-assurance-roadmap-2024
+  category: standard
+  name: FAA Roadmap for Artificial Intelligence Safety Assurance (2024)
+  vendor: FAA
+  price_usd: 0
+  price_src: https://www.faa.gov
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    FAA's approach to assuring AI in aviation. No FAA document was found (offline cycle) that specifically approves or
+    prohibits an AR or AI aid in maintenance used under a certificated person's control. Verify the current version
+    and any maintenance-specific content.
+
+# ---------------------------------------------------------------- regulations (EU) and AI
+- id: easa-part145-145a48-independent-inspection
+  category: standard
+  name: EASA Part-145 145.A.45 / 145.A.48 / 145.A.55 - maintenance data, critical tasks and independent inspection, records
+  vendor: EASA (Annex II to Reg (EU) No 1321/2014)
+  price_usd: 0
+  price_src: https://www.easa.europa.eu/en/document-library/easy-access-rules
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    record_retention_years: {v: 3, src: "https://www.easa.europa.eu/en/document-library/easy-access-rules", tag: UNVERIFIED}
+  notes: >-
+    145.A.45: use current maintenance data and transcribe it accurately onto work cards. 145.A.48: after critical
+    maintenance tasks, apply error-capturing methods, including independent inspection by a second qualified person.
+    145.A.55: records kept 3 years. The assistant can supply evidence to the independent inspector but cannot be one.
+
+- id: easa-ai-concept-paper-issue2
+  category: standard
+  name: EASA AI Concept Paper Issue 02 (2024) and AI Roadmap 2.0 (2023) - AI levels 1A to 3B
+  vendor: EASA
+  price_usd: 0
+  price_src: https://www.easa.europa.eu/en/document-library
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Levels: 1A human augmentation; 1B human cognitive assistance; 2A human-AI cooperation; 2B human-AI collaboration;
+    3A safeguarded advanced automation; 3B non-supervised advanced automation. Keep the assistant at Level 1B: it
+    advises and the human decides and signs. Whether EASA has since issued AI rulemaking (an NPA on AI
+    trustworthiness) that touches maintenance tools was not verified.
+
+- id: eu-ai-act-2024-1689
+  category: standard
+  name: Regulation (EU) 2024/1689 (AI Act) - workplace emotion-recognition ban and aviation scope
+  vendor: European Union
+  price_usd: 0
+  price_src: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    prohibitions_apply_from: {v: "2025-02-02", src: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj", tag: UNVERIFIED}
+  notes: >-
+    Art. 5(1)(f) prohibits AI that infers emotions of people in the workplace, except for medical or safety reasons.
+    Inferring fatigue or stress from eye tracking needs legal review before EU deployment. Civil-aviation legislation
+    (Reg (EU) 2018/1139) is listed in Annex I Section B, so aviation AI obligations arrive via EASA rules.
+
+# ---------------------------------------------------------------- export control and data handling
+- id: ear-734-18-a5-cloud-encryption
+  category: standard
+  name: EAR 15 CFR 734.18(a)(5) - end-to-end encrypted transmission or storage is not an export
+  vendor: US BIS
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-734/section-734.18
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Conditions: unclassified technology or software; end-to-end encrypted; FIPS 140-2 (or successor) validated or
+    equivalent crypto; not intentionally stored in a Country Group D:5 country or Russia. In force since 2016. A
+    cloud AI must decrypt frames to process them, so the carve-out covers storage and transit, not processing
+    (derived). Processor location and staff nationality then decide whether an export occurs.
+
+- id: ear-eccn-9e991-civil-aircraft-use-technology
+  category: standard
+  name: EAR ECCN 9E991 - technology for the use (incl. maintenance and repair) of 9A991 civil aircraft and parts
+  vendor: US BIS (15 CFR 774 Supp. 1; 'use' defined in 15 CFR 772)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-774
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    'Use' = operation, installation, maintenance (checking), repair, overhaul and refurbishing. 9E991 is controlled
+    for anti-terrorism reasons only, so a licence is needed for embargoed destinations and end users. Some data is
+    EAR99. Engine hot-section repair technology can fall in more tightly controlled 9E0xx entries. Classify per data
+    type before any cloud use.
+
+- id: itar-120-54-a5-cloud-encryption
+  category: standard
+  name: ITAR 22 CFR 120.54(a)(5) - end-to-end encrypted ITAR technical data is not an export
+  vendor: US State Department DDTC
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120/section-120.54
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    In force since 2020, similar to the EAR rule. Military aircraft (USML Cat. VIII) and engines (XIX): plaintext
+    processing of technical data by foreign persons is an export. Defence MRO work needs on-prem AI or a US-person-only
+    environment. Supports R-AI-3 (HiFi offline-capable).
+
+- id: dfars-252-204-7012
+  category: standard
+  name: DFARS 252.204-7012 - safeguarding covered defense information (cloud must meet FedRAMP Moderate equivalent)
+  vendor: US DoD
+  price_usd: 0
+  price_src: https://www.acquisition.gov
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    DoD contractors (incl. defence MROs) holding covered defense information may use only cloud services meeting
+    FedRAMP Moderate-equivalent security, and must report cyber incidents. Rules out consumer cloud AI for those
+    customers.
+
+# ---------------------------------------------------------------- PPE, noise, hazardous locations, FOD, tools
+- id: osha-1910-95-appb-nrr-derating
+  category: standard
+  name: OSHA 29 CFR 1910.95 Appendix B - derating a hearing protector's NRR for A-weighted exposure
+  vendor: US OSHA (NRR labels per EPA 40 CFR 211)
+  price_usd: 0
+  price_src: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    nrr_dba_correction_db: {v: 7, src: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95", tag: UNVERIFIED}
+  notes: >-
+    Estimated A-weighted exposure under a protector = TWA(dBA) - (NRR - 7). The PEL, action level and NIOSH REL are
+    already recorded as osha-1910-95-noise and niosh-rel-noise in sensing-compute-power.yaml (90 / 85 dBA, 5 / 3 dB
+    exchange); they are not duplicated here. Mechanics in hangars and on ramps routinely wear plugs or muffs, so
+    alert audio must work through or under hearing protection (in-ear comms or bone conduction). Measured hangar and
+    ramp levels were not retrieved; requirements use 75-95 dBA (hangar) and 85-110 dBA (ramp), both ASSUMED. EPA
+    label rule: https://www.ecfr.gov/current/title-40/chapter-I/subchapter-G/part-211.
+
+- id: ansi-isea-z87-1-2020-impact-tests
+  category: standard
+  name: ANSI/ISEA Z87.1-2020 - impact test parameters (basic, high-velocity, high-mass) and markings
+  vendor: ISEA / ANSI
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    basic_impact_ball_mm: {v: 25.4, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    basic_impact_drop_cm: {v: 127, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    hv_ball_mm: {v: 6.35, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    hv_spectacle_mps: {v: 45.7, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    hv_goggle_mps: {v: 68.6, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    hv_faceshield_mps: {v: 91.4, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    high_mass_g: {v: 500, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    high_mass_drop_cm: {v: 127, src: "https://safetyequipment.org", tag: UNVERIFIED}
+  notes: >-
+    The general record for this standard, with clear-lens transmittance, is ansi-isea-z87-1-2020 in
+    display-human-factors.yaml; this record adds only the impact tests. Markings: Z87 = basic impact, Z87+ = high
+    impact, Z87-2 = prescription. OSHA 1910.133 incorporates Z87.1-2010 /
+    2003 / 1989(R1998), with later editions accepted as equivalent
+    (https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.133). Whether a newer edition (2025) exists was
+    not verified. Safety-wire clippings and drilling or rivet debris are real projectiles in MRO. Display glasses must
+    be rated, or worn under rated protection without gaps (R-SAF-1). Standard price not retrieved.
+
+- id: osha-1910-146-confined-space
+  category: standard
+  name: OSHA 29 CFR 1910.146 - permit-required confined spaces (applies to aircraft fuel-tank entry)
+  vendor: US OSHA
+  price_usd: 0
+  price_src: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Fuel tanks are permit-required confined spaces with flammable atmospheres. Recommendation: exclude fuel-tank entry
+    from both LoFi and HiFi scope. If ever needed, the only rated head-worn device in the repo is
+    realwear-navigator-z1 (ATEX Zone 1), in enterprise-ar-headsets.yaml.
+
+- id: nfpa-70-art-513-aircraft-hangars
+  category: standard
+  name: NFPA 70 (NEC) Article 513 - hazardous (classified) locations in aircraft hangars
+  vendor: NFPA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    div2_horizontal_from_engines_tanks_m: {v: 1.5, src: "https://www.nfpa.org", tag: UNVERIFIED}
+    div2_above_wings_engines_m: {v: 1.5, src: "https://www.nfpa.org", tag: UNVERIFIED}
+    div2_above_floor_m: {v: 0.45, src: "https://www.nfpa.org", tag: UNVERIFIED}
+  notes: >-
+    Class I Div 2 within 1.5 m horizontally of engines or fuel tanks, from the floor to 1.5 m above wings and engine
+    enclosures, and from the floor to 0.45 m across the hangar; pits below the floor are Div 1. Unrated wearables at
+    the engine or tank zone are an MRO policy question. Related: NFPA 409 (aircraft hangars) and NFPA 410 (aircraft
+    maintenance, incl. fuel-system work).
+
+- id: sae-as9146-fod-prevention
+  category: standard
+  name: SAE AS9146 - FOD prevention program requirements (aviation, space, defence); with AIA NAS 412
+  vendor: SAE / IAQG; AIA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Requires FOD prevention including tool and hardware accountability and control of personal items in FOD-critical
+    areas. A head-worn device should be tethered, have captive parts (nose pads, clips, battery doors, screws) and be
+    serialised and counted like a tool (R-SAF-4). https://www.sae.org ; https://www.aia-aerospace.org.
+    FAA AC 150/5210-24 covers airport FOD management (https://drs.faa.gov).
+
+- id: boeing-fod-industry-cost
+  category: statistic
+  name: Estimated annual cost of FOD to the aerospace industry (Boeing Aero 01, 1998)
+  vendor: Boeing
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    cost_busd_per_year: {v: 4, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+  notes: >-
+    'Foreign Object Debris and Damage Prevention', Boeing Aero no. 1 (1998). A 1998 figure, not inflation-adjusted.
+
+- id: iso-6789-1-2017-torque-tools
+  category: standard
+  name: ISO 6789-1:2017 - hand torque tools, requirements and conformance (permissible deviation)
+  vendor: ISO
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    permissible_deviation_pct_over_10nm: {v: 4, src: "https://www.iso.org", tag: UNVERIFIED}
+    permissible_deviation_pct_le_10nm: {v: 6, src: "https://www.iso.org", tag: UNVERIFIED}
+  notes: >-
+    Typical permissible deviation for most wrench types and classes; class-by-class values not re-checked. Use it as
+    the floor for checker tolerance: do not flag a torque reading within the tool's own tolerance of the AMM value.
+    Calibration interval and traceability per 14 CFR 145.109.
+
+- id: en-812-bump-cap
+  category: standard
+  name: EN 812:2012 - industrial bump caps
+  vendor: CEN
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Bump caps protect against striking fixed objects, not falling objects (hard hats are ANSI/ISEA Z89.1 / EN 397).
+    They are common in wheel wells and under wings. Head-top hardware such as a battery or compute pod must fit under
+    or around the cap brim. https://www.cencenelec.eu

@@ -1,0 +1,682 @@
+# Human-factors records for see-through head-worn displays at 30-60 cm. Researched 2026-12-04, cycle 0.
+# See research/display-human-factors.md. No web page could be read for this topic (shared search budget used up;
+# WebFetch DNS failures), so:
+#   - src "derived: ..."     = arithmetic in the note; tag null when exact for the stated condition, ASSUMED when an
+#                               input (reflectance, pitch, head speed) is an assumption.
+#   - src "https://doi.org/..." or "UNVERIFIED: recall ..." with tag UNVERIFIED = a standard or paper recalled from
+#                               background knowledge and NOT re-read on 2026-12-04. DOIs were not resolved.
+#   - values carried from sibling notes cite the sibling's URL and keep its tag.
+# Verify every UNVERIFIED value before a design relies on it (research note, open question 1).
+
+# ---------------------------------------------------------------- background luminance (F1)
+
+- id: stat-bg-luminance-lab-bench
+  category: statistic
+  name: Background luminance at a wet-lab bench (500-1,000 lx)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    illuminance_lx_min: {v: 500, src: "UNVERIFIED: recall, EN 12464-1 laboratories 500 lx; range from requirements/use-cases.md", tag: UNVERIFIED}
+    illuminance_lx_max: {v: 1000, src: "ASSUMED: requirements/use-cases.md environment table", tag: ASSUMED}
+    reflectance_white: {v: 0.85, src: "ASSUMED: white paper / white bench", tag: ASSUMED}
+    luminance_bg_cdm2_min: {v: 135, src: "derived: 500 lx x 0.85 / pi", tag: ASSUMED}
+    luminance_bg_cdm2_max: {v: 271, src: "derived: 1000 lx x 0.85 / pi", tag: ASSUMED}
+    luminance_bg_black_bench_cdm2_min: {v: 8, src: "derived: 500 lx x 0.05 / pi (black epoxy, reflectance ASSUMED)", tag: ASSUMED}
+    luminance_bg_black_bench_cdm2_max: {v: 16, src: "derived: 1000 lx x 0.05 / pi", tag: ASSUMED}
+  notes: >-
+    Lambertian approximation L = rho x E / pi. requirements.yaml uses bg_lab_cdm2 = 250 (ASSUMED), inside this range.
+    A dark epoxy bench top is ~15x darker than paper, so overlays look much brighter over the bench than over a
+    white plate or paper protocol. Measure with a spot meter at our benches (open question 3).
+
+- id: stat-bg-luminance-biosafety-cabinet
+  category: statistic
+  name: Background luminance inside a Class II biosafety cabinet
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    illuminance_lx_min: {v: 800, src: "ASSUMED: requirements/use-cases.md environment table", tag: ASSUMED}
+    illuminance_lx_max: {v: 1200, src: "ASSUMED: requirements/use-cases.md environment table", tag: ASSUMED}
+    luminance_bg_cdm2_min: {v: 127, src: "derived: 800 lx x 0.5 / pi (stainless, diffuse reflectance 0.5 ASSUMED)", tag: ASSUMED}
+    luminance_bg_cdm2_max: {v: 191, src: "derived: 1200 lx x 0.5 / pi", tag: ASSUMED}
+  notes: >-
+    use-cases.md gives 200-350 cd/m2 (ASSUMED). Stainless is specular, so glare spots from the cabinet lamp can be far
+    brighter than this diffuse estimate. The NSF/ANSI 49 lighting requirement and sash-glass transmittance were not
+    retrieved (open question 4).
+
+- id: stat-bg-luminance-hangar
+  category: statistic
+  name: Background luminance in an aircraft hangar (300-1,000 lx)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    illuminance_lx_min: {v: 300, src: "ASSUMED: requirements/use-cases.md environment table", tag: ASSUMED}
+    illuminance_lx_max: {v: 1000, src: "ASSUMED: requirements/use-cases.md environment table", tag: ASSUMED}
+    luminance_bg_white_paint_cdm2_min: {v: 76, src: "derived: 300 lx x 0.8 / pi", tag: ASSUMED}
+    luminance_bg_white_paint_cdm2_max: {v: 255, src: "derived: 1000 lx x 0.8 / pi", tag: ASSUMED}
+    luminance_bg_primer_cdm2_min: {v: 29, src: "derived: 300 lx x 0.3 / pi", tag: ASSUMED}
+    luminance_bg_primer_cdm2_max: {v: 95, src: "derived: 1000 lx x 0.3 / pi", tag: ASSUMED}
+  notes: >-
+    Painted skin under general lighting; task lights add glare spots. Hangar lighting norms (FAA maintenance human
+    factors guide, IES) not retrieved (open question 5).
+
+- id: stat-bg-luminance-ramp-daylight
+  category: statistic
+  name: Background luminance on a sunlit outdoor ramp
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    illuminance_lx: {v: 100000, src: "ASSUMED: requirements/use-cases.md (up to 100,000 lx)", tag: ASSUMED}
+    luminance_bg_asphalt_cdm2: {v: 3180, src: "derived: 100000 lx x 0.10 / pi", tag: ASSUMED}
+    luminance_bg_concrete_cdm2_min: {v: 7960, src: "derived: 100000 lx x 0.25 / pi", tag: ASSUMED}
+    luminance_bg_concrete_cdm2_max: {v: 11140, src: "derived: 100000 lx x 0.35 / pi", tag: ASSUMED}
+    luminance_bg_white_fuselage_cdm2: {v: 25500, src: "derived: 100000 lx x 0.8 / pi (Lambertian approximation)", tag: ASSUMED}
+    luminance_bg_sky_cdm2_min: {v: 5000, src: "ASSUMED: requirements/use-cases.md", tag: ASSUMED}
+    luminance_bg_sky_cdm2_max: {v: 10000, src: "ASSUMED: requirements/use-cases.md", tag: ASSUMED}
+  notes: >-
+    requirements.yaml uses bg_ramp_cdm2 = 8,000. A sunlit white fuselage is about 3x brighter than concrete and is a
+    realistic background when working on an aircraft outdoors.
+
+- id: sae-as8055-hud
+  category: standard
+  name: SAE AS8055 Minimum performance standard for airborne head up display (HUD)
+  vendor: SAE International
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    ambient_fl: {v: 10000, src: "UNVERIFIED: recall, SAE AS8055 design ambient 10,000 fL", tag: UNVERIFIED}
+    luminance_bg_cdm2: {v: 34263, src: "derived: 10000 fL x 3.4263 cd/m2 per fL", tag: UNVERIFIED}
+    contrast_ratio_min: {v: 1.2, src: "UNVERIFIED: recall, SAE AS8055 HUD contrast ratio against 10,000 fL", tag: UNVERIFIED}
+  notes: >-
+    Not opened this cycle. Commonly quoted HMD design values of 1.3 (minimum) and 1.5 (desirable) could not be
+    attributed to a document. The windshield HUD plan in this repository uses 1.15 against 10,000 cd/m2
+    (docs/ARHUD-PLAN-TFT-SPEC.md, ASSUMED there). Price of the standard not researched.
+
+# ---------------------------------------------------------------- contrast (F2, F3)
+
+- id: formula-see-through-contrast-ratio
+  category: other
+  name: See-through (additive) display contrast ratio and required luminance
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    cr_detect_hud_plan: {v: 1.15, src: "ASSUMED: docs/ARHUD-PLAN-TFT-SPEC.md (windshield HUD plan in this repository)", tag: ASSUMED}
+    cr_text_indoor_target: {v: 3.0, src: "ASSUMED: between the HUD floor and WCAG large-text 3:1 (research/display-human-factors.md F2)", tag: ASSUMED}
+    l_eye_nits_cr3_bg250_t080: {v: 400, src: "derived: (3 - 1) x 0.80 x 250", tag: null}
+    l_eye_nits_cr1_5_bg250_t080: {v: 100, src: "derived: (1.5 - 1) x 0.80 x 250", tag: null}
+    l_eye_nits_cr1_2_bg8000_t080: {v: 1280, src: "derived: (1.2 - 1) x 0.80 x 8000", tag: null}
+    l_eye_nits_cr1_5_bg8000_t080: {v: 3200, src: "derived: (1.5 - 1) x 0.80 x 8000", tag: null}
+    l_eye_nits_cr1_5_bg10000_t080: {v: 4000, src: "derived: (1.5 - 1) x 0.80 x 10000", tag: null}
+    l_eye_nits_cr1_5_bg10000_t015: {v: 750, src: "derived: (1.5 - 1) x 0.15 x 10000", tag: null}
+    l_eye_nits_cr1_5_bg34263_t015: {v: 2570, src: "derived: (1.5 - 1) x 0.15 x 34263", tag: null}
+    l_eye_nits_cr1_5_bg34263_t080: {v: 13705, src: "derived: (1.5 - 1) x 0.80 x 34263", tag: null}
+  notes: >-
+    CR = (L_d + T x L_bg) / (T x L_bg) = 1 + L_d / (T x L_bg), the form used by calc/metrics.py; L_d is the virtual
+    image luminance at the eye, T the see-through transmittance. Required L_d = (CR - 1) x T x L_bg. Ignores veiling
+    glare, combiner haze, display black level and colour. Additive optics cannot render dark content; fills hide the
+    work underneath, so use outlines. Key-name pattern: l_eye_nits_cr<CR>_bg<cd/m2>_t<T>.
+
+- id: w3c-wcag-2-1-contrast
+  category: standard
+  name: W3C WCAG 2.1 text contrast minimums (emissive displays; reference only)
+  vendor: W3C
+  price_usd: 0
+  price_src: "https://www.w3.org/TR/WCAG21/"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    contrast_ratio_text_aa: {v: 4.5, src: "https://www.w3.org/TR/WCAG21/", tag: UNVERIFIED}
+    contrast_ratio_large_text_aa: {v: 3.0, src: "https://www.w3.org/TR/WCAG21/", tag: UNVERIFIED}
+    contrast_ratio_text_aaa: {v: 7.0, src: "https://www.w3.org/TR/WCAG21/", tag: UNVERIFIED}
+  notes: >-
+    Recalled, page not opened 2026-12-04. WCAG's ratio is (L1 + 0.05) / (L2 + 0.05) on relative luminance of an
+    emissive screen; it is not the same quantity as the see-through CR but bounds what "comfortable text" means.
+
+# ---------------------------------------------------------------- transmittance (F4)
+
+- id: ansi-isea-z87-1-2020-lens-transmittance
+  category: standard
+  name: ANSI/ISEA Z87.1-2020 clear-lens transmittance, side coverage and Rx marking
+  vendor: ISEA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    transmittance_clear_min: {v: 0.85, src: "UNVERIFIED: recall, Z87.1 clear-lens luminous transmittance >= 85%", tag: UNVERIFIED}
+  notes: >-
+    Recalled, not opened. Impact test values are in data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020; this record
+    holds only the optical and coverage points. Impact-rated spectacles need lateral (side) coverage; prescription safety lenses are marked
+    Z87-2. HoloLens 2 and Trimble XR10 visors claim basic-impact Z87.1 (data/enterprise-ar-headsets.yaml); the XR10
+    visor does not give full peripheral coverage. Price of the standard not researched.
+
+- id: iso-12312-1-sunglass-categories
+  category: standard
+  name: ISO 12312-1 sunglasses filter categories (luminous transmittance)
+  vendor: ISO
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    transmittance_cat0_min: {v: 0.80, src: "UNVERIFIED: recall, ISO 12312-1:2013 filter category 0 (80-100%)", tag: UNVERIFIED}
+    transmittance_cat1_min: {v: 0.43, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 1 (43-80%)", tag: UNVERIFIED}
+    transmittance_cat2_min: {v: 0.18, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 2 (18-43%)", tag: UNVERIFIED}
+    transmittance_cat3_min: {v: 0.08, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 3 (8-18%)", tag: UNVERIFIED}
+    transmittance_cat4_min: {v: 0.03, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 4 (3-8%, not for driving)", tag: UNVERIFIED}
+    transmittance_night_driving_min: {v: 0.75, src: "UNVERIFIED: recall, ISO 12312-1 twilight/night driving suitability", tag: UNVERIFIED}
+  notes: >-
+    Recalled, not opened. Birdbath glasses (~25%, stat-birdbath-transmittance) and the Magic Leap 2 clear state
+    (~20-22%) fall in category 2, i.e. ordinary sunglasses, which is why they are poor for indoor bench and hangar
+    work. The standard also has signal-light colour-recognition requirements for tinted lenses (not detailed here).
+
+- id: stat-effective-illuminance-through-combiner
+  category: statistic
+  name: Effective task illuminance seen through a combiner of transmittance T
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    effective_lx_t025_at_500lx: {v: 125, src: "derived: 500 lx x 0.25", tag: null}
+    effective_lx_t040_at_500lx: {v: 200, src: "derived: 500 lx x 0.40", tag: null}
+    effective_lx_t085_at_500lx: {v: 425, src: "derived: 500 lx x 0.85", tag: null}
+    transmittance_min_for_500lx_at_800lx: {v: 0.625, src: "derived: 500 / 800", tag: null}
+    transmittance_min_for_500lx_at_1000lx: {v: 0.50, src: "derived: 500 / 1000", tag: null}
+  notes: >-
+    500 lx is the EN 12464-1 laboratory level (recalled, UNVERIFIED). A 25% combiner turns a 500 lx bench into a
+    125 lx scene: pupils dilate, depth of field at 30-40 cm shrinks, dark low-contrast details are lost first. Any
+    dimmer must fail clear.
+
+# ---------------------------------------------------------------- focus and VAC (F5)
+
+- id: shibata-2011-zone-of-comfort
+  category: statistic
+  name: Stereo display zone of comfort (Shibata, Kim, Hoffman, Banks 2011)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    near_slope: {v: 1.129, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
+    near_intercept_d: {v: 0.442, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
+    far_slope: {v: 1.035, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
+    far_intercept_d: {v: -0.626, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
+    comfort_near_cm_vid_0_45m: {v: 34, src: "derived: 1 / (1.129 x 2.222 + 0.442) m", tag: UNVERIFIED}
+    comfort_far_cm_vid_0_45m: {v: 60, src: "derived: 1 / (1.035 x 2.222 - 0.626) m", tag: UNVERIFIED}
+    comfort_near_cm_vid_0_5m: {v: 37, src: "derived: 1 / (1.129 x 2 + 0.442) m", tag: UNVERIFIED}
+    comfort_far_cm_vid_0_5m: {v: 69, src: "derived: 1 / (1.035 x 2 - 0.626) m", tag: UNVERIFIED}
+    comfort_near_cm_vid_2m: {v: 99, src: "derived: 1 / (1.129 x 0.5 + 0.442) m", tag: UNVERIFIED}
+  notes: >-
+    Coefficients recalled (J Vis 2011;11(8):11), not re-read; DOI not resolved. Model: comfortable vergence v (D) lies
+    between far limit 1.035*A - 0.626 and near limit 1.129*A + 0.442 for focal distance A (D). About +-0.5 D at far
+    distances ("0.5 D rule"), wider in dioptres at near. A 2 m focal plane (HoloLens 2 class) cannot place comfortable
+    stereo content nearer than about 1 m; a 0.45 m plane covers about 34-60 cm.
+
+- id: eye-depth-of-focus-campbell-1957
+  category: statistic
+  name: Depth of focus of the human eye (Campbell 1957)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    depth_of_focus_half_d: {v: 0.3, src: "UNVERIFIED: recall, Campbell FW, Optica Acta 1957;4:157-164 (about +-0.3 D, ~3 mm pupil)", tag: UNVERIFIED}
+  notes: >-
+    Recalled, not opened. Depends on pupil size: shrinks when pupils dilate behind a dark combiner. A virtual image
+    within about 0.3 D of the work is in focus without re-accommodating.
+
+- id: accommodation-dynamics-campbell-westheimer-1960
+  category: statistic
+  name: Accommodation response time (Campbell & Westheimer 1960)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    latency_s_min: {v: 0.3, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
+    latency_s_max: {v: 0.4, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
+    settle_s_min: {v: 0.5, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
+    settle_s_max: {v: 1.0, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
+  notes: >-
+    Recalled ranges, not re-read. Implies roughly 1 s or more per glance round trip when the virtual image and the work
+    differ by ~2 D, and none at all for presbyopes who cannot span the range.
+
+- id: hofstetter-accommodation-amplitude
+  category: statistic
+  name: Amplitude of accommodation vs age (Hofstetter formulas)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    mean_intercept_d: {v: 18.5, src: "UNVERIFIED: recall, Hofstetter 1950 (mean = 18.5 - 0.30 x age)", tag: UNVERIFIED}
+    mean_slope_d_per_year: {v: 0.30, src: "UNVERIFIED: recall, Hofstetter 1950", tag: UNVERIFIED}
+    min_intercept_d: {v: 15.0, src: "UNVERIFIED: recall, Hofstetter 1950 (min = 15 - 0.25 x age)", tag: UNVERIFIED}
+    min_slope_d_per_year: {v: 0.25, src: "UNVERIFIED: recall, Hofstetter 1950", tag: UNVERIFIED}
+    max_intercept_d: {v: 25.0, src: "UNVERIFIED: recall, Hofstetter 1950 (max = 25 - 0.40 x age)", tag: UNVERIFIED}
+    max_slope_d_per_year: {v: 0.40, src: "UNVERIFIED: recall, Hofstetter 1950", tag: UNVERIFIED}
+    age_limit_40cm_sustained_mean_y: {v: 45, src: "derived: half of mean amplitude = 2.5 D at age 45", tag: UNVERIFIED}
+    age_limit_40cm_sustained_min_y: {v: 40, src: "derived: half of minimum amplitude = 2.5 D at age 40", tag: UNVERIFIED}
+  notes: >-
+    Rule of thumb (recalled): sustained near work uses no more than half the amplitude. Older technicians use reading
+    adds; with readers, a far (2-6 m) virtual image is blurred by ~2 D, so a near virtual image serves them best.
+
+- id: microsoft-hololens-2-focal-guidance
+  category: other
+  name: Microsoft mixed-reality comfort guidance (HoloLens focal distance and hologram placement)
+  vendor: Microsoft
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    virtual_image_m: {v: 2.0, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort", tag: UNVERIFIED}
+    hologram_zone_min_m: {v: 1.25, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort", tag: UNVERIFIED}
+    hologram_zone_max_m: {v: 5.0, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort", tag: UNVERIFIED}
+  notes: >-
+    URL and values recalled, page not opened 2026-12-04. If right, the reference OST headset is designed for content at
+    1.25-5 m, not for a 40 cm bench (2.0 D mismatch at 40 cm).
+
+- id: stat-focus-mismatch-cots-vs-near
+  category: statistic
+  name: Focus mismatch between virtual image and work at 0.45 m for typical VIDs
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    mismatch_d_vid_6m: {v: 2.06, src: "derived: |1/6 - 1/0.45| (RayNeo Air 4 Pro upper VID, UNVERIFIED)", tag: UNVERIFIED}
+    mismatch_d_vid_4m: {v: 1.97, src: "derived: |1/4 - 1/0.45| using data/cots-display-glasses.yaml#xreal-one-pro.virtual_image_m", tag: CONFLICT}
+    mismatch_d_vid_2m: {v: 1.72, src: "derived: |1/2 - 1/0.45| (HoloLens 2 class)", tag: null}
+    mismatch_d_vid_1m: {v: 1.22, src: "derived: |1/1 - 1/0.45|", tag: null}
+    mismatch_d_vid_0_75m: {v: 0.89, src: "derived: |1/0.75 - 1/0.45|", tag: null}
+    mismatch_d_vid_0_5m: {v: 0.22, src: "derived: |1/0.5 - 1/0.45|", tag: null}
+  notes: >-
+    The calc metric focus_mismatch uses working_distance_m = 0.45. XREAL One Pro VID is 4 m per XREAL, 6 m per heise
+    (CONFLICT). Even G2, Rokid Glasses, Meta Ray-Ban Display and Vuzix Z100 VIDs are not published.
+
+# ---------------------------------------------------------------- text, ppd (F7)
+
+- id: ansi-hfes-100-2007-character-height
+  category: standard
+  name: ANSI/HFES 100-2007 (and ISO 9241-303) character height for displays
+  vendor: HFES / ISO
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    char_height_min_arcmin: {v: 16, src: "UNVERIFIED: recall, ANSI/HFES 100-2007; ISO 9241-303:2011", tag: UNVERIFIED}
+    char_height_pref_min_arcmin: {v: 20, src: "UNVERIFIED: recall, ANSI/HFES 100-2007", tag: UNVERIFIED}
+    char_height_pref_max_arcmin: {v: 22, src: "UNVERIFIED: recall, ANSI/HFES 100-2007", tag: UNVERIFIED}
+    glyph_height_text_px: {v: 9, src: "UNVERIFIED: recall, 7x9 matrix for continuous text", tag: UNVERIFIED}
+    glyph_height_numeric_px: {v: 7, src: "UNVERIFIED: recall, 5x7 matrix minimum", tag: UNVERIFIED}
+  notes: >-
+    Recalled office-display norms, not re-read. Glanceable cues read in under 1 s should be larger (24-30 arcmin,
+    ASSUMED). 16 arcmin = 2.1 mm and 24 arcmin = 3.1 mm at 0.45 m.
+
+- id: stat-ppd-for-legible-text
+  category: statistic
+  name: Display ppd needed to render legible text
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    ppd_20_20: {v: 60, src: "derived: 1 px per arcmin (Snellen 20/20 detail size)", tag: null}
+    ppd_min_7px_16arcmin: {v: 26.2, src: "derived: 7 px / (16/60 deg)", tag: UNVERIFIED}
+    ppd_min_9px_16arcmin: {v: 33.8, src: "derived: 9 px / (16/60 deg)", tag: UNVERIFIED}
+    ppd_min_9px_20arcmin: {v: 27.0, src: "derived: 9 px / (20/60 deg)", tag: UNVERIFIED}
+    ppd_min_7px_24arcmin: {v: 17.5, src: "derived: 7 px / (24/60 deg)", tag: UNVERIFIED}
+  notes: >-
+    Tagged UNVERIFIED because the glyph sizes and character heights come from recalled standards
+    (ansi-hfes-100-2007-character-height). Derived device ppd: Meta Ray-Ban Display 42 (published), XREAL 1S ~43,
+    Vuzix M4000 ~35, Magic Leap 2 ~32, Rokid Glasses ~27, RayNeo X3 Pro ~26, Even G2 ~23-26.
+
+# ---------------------------------------------------------------- FOV, registration, latency (F8, F9)
+
+- id: ansi-slas-microplate-standards
+  category: standard
+  name: ANSI/SLAS 1-2004 (footprint) and 4-2004 (well positions) microplate standards
+  vendor: SLAS
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    footprint_l_mm: {v: 127.76, src: "UNVERIFIED: recall, ANSI/SLAS 1-2004", tag: UNVERIFIED}
+    footprint_w_mm: {v: 85.48, src: "UNVERIFIED: recall, ANSI/SLAS 1-2004", tag: UNVERIFIED}
+    well_pitch_96_mm: {v: 9.0, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004 (also requirements.yaml well_pitch_mm)", tag: UNVERIFIED}
+    well_pitch_384_mm: {v: 4.5, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004", tag: UNVERIFIED}
+    well_pitch_1536_mm: {v: 2.25, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004", tag: UNVERIFIED}
+  notes: Recalled; well diameter is vendor-specific (about 6.4-6.9 mm at the top for 96-well, ASSUMED).
+
+- id: stat-registration-budget-96-well-40cm
+  category: statistic
+  name: Angular registration budget for well-level pointing on a 96-well plate at 40 cm
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    pitch_angle_deg: {v: 1.29, src: "derived: atan(9 / 400)", tag: null}
+    half_pitch_angle_deg: {v: 0.64, src: "derived: atan(4.5 / 400)", tag: null}
+    registration_err_target_deg: {v: 0.30, src: "derived: atan(2 / 400); keeps the marker inside a ~6.4 mm well", tag: null}
+    half_pitch_angle_384_deg: {v: 0.32, src: "derived: atan(2.25 / 400)", tag: null}
+    fov_h_deg_plate: {v: 18.1, src: "derived: 2 atan(63.88 / 400)", tag: null}
+    fov_v_deg_plate: {v: 12.2, src: "derived: 2 atan(42.74 / 400)", tag: null}
+    fov_diag_deg_plate: {v: 21.8, src: "derived: 2 atan(76.86 / 400)", tag: null}
+    fov_diag_deg_plate_30cm: {v: 28.6, src: "derived: 2 atan(76.86 / 300)", tag: null}
+  notes: >-
+    Matches requirement R-DSP-7 (HiFi 0.3 deg). 1 / 2 / 3 mm at 40 cm = 0.14 / 0.29 / 0.43 deg. 384- and
+    1536-well plates (half pitch 0.32 and 0.16 deg; same-margin targets 0.16 and 0.08 deg) are beyond any cycle-1 target.
+
+- id: stat-registration-budget-fastener-60cm
+  category: statistic
+  name: Angular registration budget for fastener-level pointing at 60 cm
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fastener_pitch_mm: {v: 25, src: "ASSUMED: typical panel fastener spacing", tag: ASSUMED}
+    half_pitch_angle_deg: {v: 1.19, src: "derived: atan(12.5 / 600)", tag: ASSUMED}
+    half_pitch_angle_12_5mm_pitch_deg: {v: 0.60, src: "derived: atan(6.25 / 600)", tag: ASSUMED}
+    fov_diag_deg_500mm_panel: {v: 45.2, src: "derived: 2 atan(250 / 600)", tag: ASSUMED}
+  notes: Fastener pitch is an assumption; measure on representative panels and task cards.
+
+- id: stat-latency-budget-registration
+  category: statistic
+  name: Motion-to-photon latency allowed by a registration error budget
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    err_deg_per_ms_at_50dps: {v: 0.05, src: "https://doi.org/10.1162/pres.1997.6.4.355", tag: UNVERIFIED}
+    latency_ms_0_3deg_at_10dps: {v: 30, src: "derived: 0.3 deg / 10 deg/s", tag: null}
+    latency_ms_0_3deg_at_30dps: {v: 10, src: "derived: 0.3 deg / 30 deg/s", tag: null}
+    latency_ms_0_3deg_at_50dps: {v: 6, src: "derived: 0.3 deg / 50 deg/s", tag: null}
+    latency_ms_0_64deg_at_30dps: {v: 21, src: "derived: 0.64 deg / 30 deg/s", tag: null}
+    mtp_ms_max_with_70pct_prediction: {v: 25, src: "derived: sqrt(0.3^2 - 0.2^2) / 30 deg/s / 0.3 residual", tag: ASSUMED}
+    translation_err_deg_0_1mps_10ms_40cm: {v: 0.14, src: "derived: atan(1 mm / 400 mm); head translation 0.1 m/s ASSUMED", tag: ASSUMED}
+  notes: >-
+    Azuma 1997 (recalled): 50 deg/s x 1 ms = 0.05 deg. Holloway 1997 (recalled, DOI 10.1162/pres.1997.6.4.413): delay
+    is the dominant registration error source. The 25 ms figure assumes 0.2 deg static pose+calibration error and
+    prediction that removes 70% of lag error (same model as calc/metrics.py registration_err). Benchmarks: Snap
+    Spectacles 5 claims 13 ms (data/enterprise-ar-headsets.yaml#snap-spectacles-5). Head rates are ASSUMED until
+    measured (open question 6).
+
+- id: stat-eye-position-parallax-error
+  category: statistic
+  name: Misregistration from eye-position error in an optical see-through display
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    err_deg_3mm_vid_inf_obj_0_4m: {v: 0.43, src: "derived: 3 mm x |1/0.4 - 0| rad", tag: null}
+    err_deg_3mm_vid_2m_obj_0_4m: {v: 0.34, src: "derived: 3 mm x |1/0.4 - 1/2| rad", tag: null}
+    err_deg_3mm_vid_1m_obj_0_4m: {v: 0.26, src: "derived: 3 mm x |1/0.4 - 1/1| rad", tag: null}
+    err_deg_3mm_vid_0_5m_obj_0_4m: {v: 0.09, src: "derived: 3 mm x |1/0.4 - 1/0.5| rad", tag: null}
+    err_deg_3mm_vid_0_45m_obj_0_4m: {v: 0.05, src: "derived: 3 mm x |1/0.4 - 1/0.45| rad", tag: null}
+    err_deg_3mm_vid_0_45m_obj_0_6m: {v: 0.095, src: "derived: 3 mm x |1/0.6 - 1/0.45| rad", tag: null}
+  notes: >-
+    Small-angle geometry, same formula as the windshield HUD plan's head-shift parallax. A virtual image plane near the
+    work makes registration tolerant of eye-position error (no eye tracking needed for ~5 mm error at 0.45 m).
+
+# ---------------------------------------------------------------- peripheral vision, eye protection (F10)
+
+- id: eu-directive-2006-126-visual-field
+  category: standard
+  name: EU driving licence Directive 2006/126/EC Annex III, group 1 visual field
+  vendor: European Union
+  price_usd: 0
+  price_src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    field_h_min_deg: {v: 120, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
+    field_lateral_min_deg: {v: 50, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
+    field_vertical_min_deg: {v: 20, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
+    central_defect_free_radius_deg: {v: 20, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
+  notes: >-
+    Recalled, not opened. Used only by analogy as a floor for peripheral field kept clear by a head-worn display; no
+    HMD-specific peripheral-occlusion limit was retrieved (open question 15).
+
+# ---------------------------------------------------------------- prescription and age (F12)
+
+- id: holden-2016-myopia-prevalence
+  category: statistic
+  name: Global prevalence of myopia 2000-2050 (Holden et al. 2016)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    myopia_prevalence_2000: {v: 0.229, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
+    myopia_prevalence_2050: {v: 0.498, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
+    high_myopia_prevalence_2050: {v: 0.098, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
+    myopes_2050_billion: {v: 4.758, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
+  notes: Recalled; about 34% in 2020 (also recalled). Plan Rx inserts for a large minority of users.
+
+- id: fricke-2018-presbyopia-prevalence
+  category: statistic
+  name: Global prevalence of presbyopia (Fricke et al. 2018)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    presbyopes_2015_billion: {v: 1.8, src: "https://doi.org/10.1016/j.ophtha.2018.04.013", tag: UNVERIFIED}
+    near_vision_impaired_uncorrected_2015_million: {v: 826, src: "https://doi.org/10.1016/j.ophtha.2018.04.013", tag: UNVERIFIED}
+  notes: Recalled. The age mix of target users (aircraft mechanics, lab technicians) is open question 11.
+
+# ---------------------------------------------------------------- IR eye safety (F13)
+
+- id: iec-62471-photobiological-safety
+  category: standard
+  name: IEC 62471:2006 / CIE S 009 Photobiological safety of lamps and lamp systems
+  vendor: IEC / CIE
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    e_ir_exempt_w_m2: {v: 100, src: "UNVERIFIED: recall, IEC 62471 Exempt group IR eye hazard (cornea/lens, 780-3000 nm, t > 1000 s)", tag: UNVERIFIED}
+    l_ir_weak_stimulus_coeff_w_m2_sr_rad: {v: 6000, src: "UNVERIFIED: recall, IEC 62471 retinal thermal weak visual stimulus L_IR <= 6000/alpha", tag: UNVERIFIED}
+    measurement_distance_mm: {v: 200, src: "UNVERIFIED: recall, IEC 62471 evaluation distance for non-GLS sources", tag: UNVERIFIED}
+    design_corneal_ir_w_m2_max: {v: 10, src: "ASSUMED: 10x margin below the Exempt limit (design choice)", tag: ASSUMED}
+  notes: >-
+    Recalled, not opened. A near-eye eye-tracking illuminator 15-30 mm from the cornea must be assessed at the real eye
+    position, not at 200 mm. VCSEL/laser illuminators fall under IEC 60825-1 (Class 1). Candidate module irradiance
+    not published (open question 9).
+
+- id: icnirp-2013-incoherent-optical-radiation
+  category: standard
+  name: ICNIRP 2013 guidelines on limits of exposure to incoherent visible and infrared radiation
+  vendor: ICNIRP
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    e_ir_cornea_long_exposure_w_m2: {v: 100, src: "https://doi.org/10.1097/HP.0b013e318289a611", tag: UNVERIFIED}
+  notes: Recalled (Health Phys 2013;105(1):74-96); DOI not resolved.
+
+# ---------------------------------------------------------------- attention and AR errors (F14)
+
+- id: tang-2003-ar-assembly-errors
+  category: statistic
+  name: Comparative effectiveness of AR in object assembly (Tang et al. 2003)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    error_reduction_vs_paper: {v: 0.82, src: "https://doi.org/10.1145/642611.642626", tag: UNVERIFIED}
+  notes: >-
+    Recalled (CHI 2003). Spatially registered AR instructions in an HMD cut assembly errors by ~82% vs a paper manual
+    and lowered workload; the authors also flag attention tunnelling. Lab assembly task, not aviation or wet lab.
+
+# ---------------------------------------------------------------- alerts and interruptions (F15)
+
+- id: iso-7731-auditory-danger-signals
+  category: standard
+  name: ISO 7731:2003 Auditory danger signals for public and work areas
+  vendor: ISO
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    margin_over_ambient_dba: {v: 15, src: "UNVERIFIED: recall, ISO 7731 signal A-weighted level more than 15 dB above ambient", tag: UNVERIFIED}
+  notes: >-
+    Recalled; the standard also has masked-threshold criteria per octave / one-third-octave band. At 95 dBA an open-air
+    alert would need more than 110 dBA, which is not acceptable at the ear. OSHA limits (85 dBA action level, 90 dBA
+    PEL) are in data/sensing-compute-power.yaml#osha-1910-95-noise.
+
+- id: faa-14cfr-25-1322-alerting
+  category: standard
+  name: 14 CFR 25.1322 Flightcrew alerting (warning / caution / advisory)
+  vendor: US FAA
+  price_usd: 0
+  price_src: "https://www.ecfr.gov/current/title-14/section-25.1322"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    alert_levels: {v: 3, src: "https://www.ecfr.gov/current/title-14/section-25.1322", tag: UNVERIFIED}
+  notes: >-
+    Recalled: warning = immediate awareness and immediate response (red); caution = immediate awareness, subsequent
+    response (amber/yellow); advisory = awareness, may need subsequent response; minimise false and nuisance alerts.
+    Used as the template for the assistant's alert hierarchy.
+
+- id: westbrook-2010-interruption-errors
+  category: statistic
+  name: Interruptions and medication administration errors (Westbrook et al. 2010)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    procedural_failure_increase_per_interruption: {v: 0.121, src: "https://doi.org/10.1001/archinternmed.2010.65", tag: UNVERIFIED}
+    clinical_error_increase_per_interruption: {v: 0.127, src: "https://doi.org/10.1001/archinternmed.2010.65", tag: UNVERIFIED}
+  notes: >-
+    Recalled (Arch Intern Med 2010;170(8):683-690). Nurses' medication rounds, not AR; supports "silence is the
+    default" and never interrupting a commit motion except for a warning.
+
+- id: sendelbach-2013-alarm-fatigue
+  category: statistic
+  name: Share of false clinical alarms (Sendelbach & Funk 2013)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    false_alarm_share_min: {v: 0.72, src: "UNVERIFIED: recall, Sendelbach & Funk, AACN Adv Crit Care 2013;24(4):378-386", tag: UNVERIFIED}
+    false_alarm_share_max: {v: 0.99, src: "UNVERIFIED: recall, Sendelbach & Funk, AACN Adv Crit Care 2013;24(4):378-386", tag: UNVERIFIED}
+  notes: Recalled review figure; supports the false-alarm-per-hour requirement (R-AI-6).
+
+- id: nhtsa-2013-visual-manual-glance
+  category: standard
+  name: NHTSA visual-manual driver distraction guidelines (glance limits)
+  vendor: US NHTSA
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    single_glance_max_s: {v: 2.0, src: "UNVERIFIED: recall, NHTSA guidelines 78 FR 24818 (2013-04-26)", tag: UNVERIFIED}
+    total_eyes_off_max_s: {v: 12.0, src: "UNVERIFIED: recall, NHTSA guidelines 78 FR 24818 (2013-04-26)", tag: UNVERIFIED}
+  notes: In-vehicle guideline, used by analogy as a ceiling for reading a glanceable cue (design target 1 s).
+
+- id: stat-vibrotactile-peak-sensitivity
+  category: statistic
+  name: Frequency of peak vibrotactile sensitivity (Pacinian channel)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    peak_sensitivity_hz: {v: 250, src: "UNVERIFIED: recall, Verrillo 1966 (peak about 200-300 Hz)", tag: UNVERIFIED}
+  notes: Choose haptic actuators (ERM/LRA) that drive near 200-300 Hz; skin site (wrist vs temple) not researched.
+
+# ---------------------------------------------------------------- design targets (F16)
+
+- id: stat-display-hf-design-targets
+  category: other
+  name: Human-factors design targets for the display (LoFi and HiFi), cycle 0
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    lofi_virtual_image_m: {v: 0.5, src: "derived: shibata-2011-zone-of-comfort coverage 37-69 cm", tag: UNVERIFIED}
+    hifi_virtual_image_m: {v: 0.45, src: "derived: shibata-2011-zone-of-comfort coverage 34-60 cm", tag: UNVERIFIED}
+    lofi_focus_mismatch_d_max: {v: 0.5, src: "derived: 0.5 D rule (shibata-2011-zone-of-comfort)", tag: UNVERIFIED}
+    hifi_focus_mismatch_d_max: {v: 0.3, src: "derived: depth of focus (eye-depth-of-focus-campbell-1957)", tag: UNVERIFIED}
+    lofi_luminance_eye_nits_min: {v: 400, src: "derived: CR 3 at 250 cd/m2, T 0.8", tag: null}
+    lofi_ramp_luminance_eye_nits_min: {v: 1500, src: "derived: CR 1.23 at 8000 cd/m2, T 0.8", tag: null}
+    hifi_ramp_luminance_eye_nits_min: {v: 3000, src: "derived: with dimming to T 0.15, CR 3.0 at 10000 and 1.58 at 34263 cd/m2", tag: null}
+    hifi_dimming_min_transmittance: {v: 0.15, src: "derived: formula-see-through-contrast-ratio", tag: null}
+    lofi_transmittance_min: {v: 0.6, src: "derived: stat-effective-illuminance-through-combiner (0.63 keeps 500 lx at 800 lx)", tag: null}
+    hifi_transmittance_min: {v: 0.80, src: "UNVERIFIED: ISO 12312-1 category 0 lower bound (recall)", tag: UNVERIFIED}
+    lofi_ppd_min: {v: 26, src: "derived: stat-ppd-for-legible-text 7 px at 16 arcmin", tag: UNVERIFIED}
+    hifi_ppd_min: {v: 34, src: "derived: stat-ppd-for-legible-text 9 px at 16 arcmin", tag: UNVERIFIED}
+    lofi_text_height_min_arcmin: {v: 24, src: "ASSUMED: glance reading margin over 16-22 arcmin norms", tag: ASSUMED}
+    hifi_text_height_min_arcmin: {v: 20, src: "UNVERIFIED: ANSI/HFES 100-2007 preferred (recall)", tag: UNVERIFIED}
+    lofi_fov_diag_deg_min: {v: 15, src: "derived: 3-line glance block ~7 x 2 deg plus margin", tag: ASSUMED}
+    hifi_fov_diag_deg_min: {v: 30, src: "derived: 96-well plate 21.8 deg at 40 cm, 28.6 deg at 30 cm", tag: null}
+    hifi_registration_err_deg_max: {v: 0.3, src: "derived: stat-registration-budget-96-well-40cm", tag: null}
+    hifi_motion_to_photon_ms_max_uncompensated: {v: 10, src: "derived: stat-latency-budget-registration (0.3 deg at 30 deg/s)", tag: ASSUMED}
+    hifi_motion_to_photon_ms_max_predicted: {v: 25, src: "derived: stat-latency-budget-registration", tag: ASSUMED}
+    hifi_eye_position_err_mm_max_far_vid: {v: 1, src: "derived: stat-eye-position-parallax-error", tag: null}
+    hifi_eye_position_err_mm_max_near_vid: {v: 5, src: "derived: stat-eye-position-parallax-error", tag: null}
+    lofi_mass_g_max_nose_borne: {v: 50, src: "ASSUMED: all-day display glasses cluster at 35-50 g (data/cots-display-glasses.yaml)", tag: ASSUMED}
+    hifi_mass_g_max_with_band: {v: 200, src: "ASSUMED: requirements.yaml R-WER-1", tag: ASSUMED}
+    peripheral_field_h_min_deg: {v: 120, src: "UNVERIFIED: by analogy to eu-directive-2006-126-visual-field", tag: UNVERIFIED}
+    hifi_corneal_ir_w_m2_max: {v: 10, src: "ASSUMED: 10x margin below IEC 62471 Exempt 100 W/m2", tag: ASSUMED}
+    false_alarms_per_hour_lofi_max: {v: 2, src: "ASSUMED: requirements.yaml R-AI-6", tag: ASSUMED}
+    false_alarms_per_hour_hifi_max: {v: 1, src: "ASSUMED: requirements.yaml R-AI-6", tag: ASSUMED}
+    cue_read_time_s_max: {v: 1.0, src: "ASSUMED: half the NHTSA 2 s single-glance ceiling", tag: ASSUMED}
+  notes: >-
+    Full table with rationale in research/display-human-factors.md F16. Proposed changes to requirements.yaml (not
+    made here): R-DSP-6 LoFi target 1.5 D -> 0.5 D and HiFi 0.6 D -> 0.3 D; R-DSP-5 HiFi 0.7 -> 0.8; R-WER-1 split
+    into nose-borne (<= 50 g) and banded forms. Alert mapping: warning = visual + haptic (+ audio indoors);
+    caution = visual + haptic tick; advisory = visual, pulled by the user; no interruption during a commit motion
+    except warnings. Dimmers must fail clear.
