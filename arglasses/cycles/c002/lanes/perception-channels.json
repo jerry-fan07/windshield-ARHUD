@@ -1,0 +1,25 @@
+{
+ "slug": "perception-channels",
+ "counts": {
+  "confirmed": 57,
+  "corrected": 14,
+  "not_found": 1,
+  "unreachable": 2
+ },
+ "searches": 4,
+ "hosts_wanted": [
+  "media.norbar.com: current NorTronic operator's handbook (part 34399 per a search extract), to verify 2,400 stored time-stamped readings and BLE streaming/resend behaviour (proxy refuses the host; www.norbar.com paths return 404)",
+  "norbar.com (bare domain, also refused): same handbook at the legacy Portals path",
+  "link.springer.com (reachable but serves a JavaScript challenge to curl): CCF-YOLOv7 lock-wire chapter doi 10.1007/978-981-96-5006-4_78, to verify the 83.33% twist-direction accuracy and its dataset"
+ ],
+ "audit": {
+  "sampled": 39,
+  "upheld": 38,
+  "reverted_or_fixed": [
+   "chan-tool-ble notes and research F8 row (Sartorius Cubis MCA manual): verifier B wrote that the manual does not name xBPI. That is wrong. The manual (fetched with WebFetch because curl got HTTP 403 at audit time) lists xBPI as a protocol setting in the Ethernet, COM-RS232 and USB-B interface menus, PDF pp. 63-65; p. 52 lists downloadable descriptions for SBI, SICS and miniSICS only. Fixed in data/perception-channels.yaml and research/perception-channels.md. The p. 35 'with or without stability' wording was confirmed and kept.",
+   "research/perception-channels.md open question 14 (Sartorius host): changed 'this host is no longer needed' to say access is intermittent. Curl got Access Denied again at audit time; WebFetch worked."
+  ],
+  "lint_ok": true,
+  "summary": "Audited the B-55 verification of research/perception-channels.md and data/perception-channels.yaml. The verifiers reported 74 checks: 57 confirmed, 14 corrected, 2 unreachable (Norbar NorTronic handbook, CCF-YOLOv7 lock-wire chapter) and 1 not found (the missing-screw paper).\n\nI re-opened 39 confirmed or corrected checks myself. I took the values the designs cite first. I used curl on arxiv.org, openaccess.thecvf.com, the PMC OAI API and api.crossref.org, plus WebFetch for sartorius.com. I used no web searches. 38 were upheld and 1 was partly wrong and is now fixed.\n\nUpheld, with arithmetic recomputed where it applies:\n- IndustReal Table 4 p. 8 (0.816 / 20.4 s / 0.883 / 22.4 s). The program step rate recomputed from assistant/procedures/*.yaml is 66 steps / 190.54 min = 0.346 per min, giving 0.064 and 0.041.\n- STTAR p. 11: the metric is the translation error between the planned and real k-wire trajectory; the paper never says tip-to-target. The correction 2.4 to 2.45 mm per event and 2.84 to 2.89 simulator-equivalent reproduces with the perception.py well formula (2.887).\n- SODA-D: 800-px patches are resized to 1200 px (PDF p. 13), so the scale caveat on the tiled 14 px is right. The Table 6 and AI-TOD-v2 Table 4 values also match.\n- Other values:\n  - WHO audio audit 74% and sections 89 / 81 / 39.\n  - Chen 2016: 368 touches, 5 false positives in 945 s (0.32 per min); the scenario-3 false positive is an extra touch, not a merge.\n  - BaGLM R@1 43.3 / 57.4 and 2.1 s per segment.\n  - HOT3D 15.4 / 10.9 mm.\n  - MMAD Table 8; its accuracy equals the Table 2 discrimination accuracy, so the per-model fp values reproduce and the median is 0.30.\n  - HANNDI clean-hole recall 0.926, 8.0 cm standoff, 16-frame focal stack, single-bounding-box mode, first author Madison (Crossref).\n  - HoloCount Table 3 column order (by header position) and A.3 19.3 px.\n  - BLE advertising loss 16.24%.\n  - HoloLens 2 speech paper: 'quiet' and 'noise' appear nowhere, so removing 'quiet room' was right.\n  - HoloAssist Table 7, AVSCNet Table VI on PDF p. 10, BCMA 243 of 255, Picus 2 page.\n\nThe one partly wrong edit: verifier B's claim that the Cubis MCA manual does not name xBPI. It does, on PDF pp. 63-65. I fixed this in both files.\n\nI appended '## Verification log (2026-12-04)' to research/perception-channels.md. It has the outcome counts, the sample table, the hosts the verifiers wanted (media.norbar.com, norbar.com, link.springer.com), a note that sartorius.com is intermittent (curl got 403, WebFetch worked), and what stays UNVERIFIED:\n- Five search-extract claims: Norbar 2,400 readings and BLE protocol, KTC resend, Gilson, the lock-wire 83.33%, and the missing-screw 0.627 / 0.879.\n- 43 mapped or derived specs tagged UNVERIFIED, plus 1 CONFLICT (self_reported_pct, 96.8% in the body vs 97.6% in the abstract).\n\nChecks: the YAML parses; `python3 -m calc.sources` reports 0 source errors (454 records); `python3 -m pytest -q eval` gives 6 passed.\n\nNeeds another owner: designs/hifi/params.yaml well.sigma_mm still says 2.84, and its note and the well_alerts src say '2.4 mm per event'; designs/hifi/design.md line 455 says the same. The record now stores 2.89 (2.45 per event). Lint accepts it within its 2% tolerance, but the HiFi designer should update the value and the text."
+ }
+}
