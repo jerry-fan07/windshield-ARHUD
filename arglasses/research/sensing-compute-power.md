@@ -463,3 +463,31 @@ Scope: records 35-69 of `data/sensing-compute-power.yaml` that no design, requir
   - F5 Hailo-10H vs CPU: www.jeffgeerling.com is not allowed, and the GitHub issue [85] has no figures.
   - NorTronic part numbers 43506 / 43536 / #43513: www.norbar.com answers 403 to curl and to WebFetch, and one search found nothing. The record is cited by the HiFi design, so it is left to verifier A.
 - **Values cited by designs:** none changed by this pass.
+
+## Verification log (verifier A, B-37 pass, 2026-12-04)
+
+Scope: every value of this note and `data/sensing-compute-power.yaml` that `designs/*/params.yaml`, `designs/*/bom.csv`, `requirements/requirements.yaml` or `assistant/sim/model.yaml` cites, the B-37 list, then records 1-35 of the data file (`rpi-camera-module-3` to `nvidia-jetson-agx-thor-devkit`). Tools: curl on www.seeedstudio.com (schema.org offers, per warehouse), raw.githubusercontent.com (Raspberry Pi docs), docs.arducam.com, docs.luxonis.com, developer.nvidia.com, arxiv.org and api.crossref.org; WebFetch on www.raspberrypi.com; 5 web searches, used only to find where a fact lives.
+
+- **Confirmed:**
+  - Design-cited values: Camera Module 3 4608 px, 66 deg HFOV, motorised AF, about 10 cm near focus, F1.8, 4 g (docs table); `rpi-5-8gb.power_typical_bare_w` 4.0 (800 mA typical bare board); `seeed-recomputer-j4012.power_w` 25 (NVIDIA JetPack 6.2 post, Table 1: Orin NX 16GB "10W, 15W, 25W, MAXN"); OAK-D SR power 2.5-3 W base (Luxonis docs).
+  - Camera Module 3: full-resolution 14.35 fps and the 56.03 / 120.13 fps modes ([70], tag dropped); rolling shutter for Camera Module 3, 3 Wide, 2 and the HQ Camera ("Most digital cameras, including our other Camera Modules, use a rolling shutter", [70], tags dropped).
+  - Prices on Seeed's pages [69]: Camera Module 3 Wide $35, HQ $50, GS $50, AI HAT+ 26 TOPS $110 (all four were `UNVERIFIED` recalls), AI HAT+ 13 TOPS $70 per variant, AI HAT+ 2 $200, AI Camera $70, Camera Module 3 $25, NoIR variants at the same prices. Seeed's China and Germany warehouse prices equal the Raspberry Pi list; its US warehouse charges 8-13% more on these parts (derived).
+  - Pupil Core 0.6 deg accuracy (Pupil platform paper, arXiv:1405.0006 [71]; tag dropped).
+  - `faa-lithium-battery-carry-on.battery_wh` 100, cited by the HiFi design (g3). Read with curl on https://www.faa.gov/hazmat/packsafe/lithium-batteries: "Lithium ion (rechargeable) batteries are limited to a rating of 100 watt hours (Wh) per battery". The page also gives 101-160 Wh with airline approval, at most two spares. Tag dropped.
+- **Corrected or added:**
+  - `rpi-5-8gb` price $175 (official list, derived) → $192.50, in stock at Seeed, a Raspberry Pi approved reseller, read on the page. No Raspberry Pi page states the 8 GB price. Seeed charges 1.1x list on the 1-8 GB boards, which corroborates the $175 list chain.
+  - `rpi-camera-module-2-imx219` price $25 (recalled) → $15 (Seeed, IMX219 V2, out of stock).
+  - `seeed-recomputer-j4012` price null ("owned, $0") → $1,451.99 at market (Seeed's own page, US warehouse, in stock; $1,399 CN/DE). This settles the HiFi design's `CONFLICT` ($1,451.99 vs $1,668.18) in favour of the vendor figure.
+  - `intel-realsense-d405` price null → $467.99 (Seeed US warehouse; $419.99 CN/DE). Its range, FOV, shutter, 60 g and 42 x 42 x 23 mm match the Seeed spec table, but Seeed is a reseller, so those specs keep `UNVERIFIED`.
+  - `arducam-imx519-16mp-af`: FOV 66 x 49.5 deg added for the AF B0371 (docs "Guide for Autofocus Cameras" table [72]).
+  - `rpi-camera-module-3.power_w` null → 1.25 W, derived from the Pi docs' generic 250 mA "Camera Module" draw at 5 V.
+  - Stacks: verifier B itemised all three in the same pass with the prices above (see B's log). Verifier A's own LoFi-A note was withdrawn to avoid two versions.
+- **Not found / unreachable (kept `UNVERIFIED`, reason in src):**
+  - OAK-D SR price, mass and size: shop.luxonis.com and cdn.shopify.com (Luxonis spec-sheet PDF) are refused, www.arducam.com product pages show a Cloudflare challenge, and Seeed lists no OAK. A search extract agrees on 72 g and 56 x 36 x 25.5 mm.
+  - Shokz OpenComm2: Shokz's own pages, as extracted by search, show a `CONFLICT`: $159.95 for the Bluetooth 2025 Upgrade vs $199.95 for the UC version. 33-35 g has been added as `UNVERIFIED`. All shokz.com hosts are refused.
+  - NorTronic 43536 / 43506 / #43513: www.norbar.com has moved to a new store where every page is behind a Cloudflare 403, and the old PDF paths return 404. A search found only Norbar's 868/915 MHz USB Wireless Adapter sheet 34400 and RS's 43508. Part numbers stay as search extracts; the record's notes list them.
+  - ANSI S3.5 speech levels (paywalled; not in the law.resource.org CFR manifest); Neon 1.8 deg (zenodo.org refused; a second extract agrees); Pupil Core 0.02 deg precision (`CONFLICT` with the paper's 0.08 deg); AI HAT+ 2 20 INT8 TOPS (not in the Pi docs); Hailo-8 / 10H power (no Hailo GitHub page gives it); OV9281 fps (not on the Arducam page); Arducam prices (Cloudflare).
+- **Values cited by designs:** none changed. For designers (no design file edited):
+  - `designs/hifi/bom.csv`, J4012 row: it could cite `data/sensing-compute-power.yaml#seeed-recomputer-j4012.price_usd` at $1,451.99 (grade 1.0) instead of the $1,668.18 RobotShop extract. That would lower the BOM by $216.19 and raise the $83 margin to $299.19.
+  - `designs/lofi/bom.csv`, Camera Module 3 row: the note calls the record's $25 "a recall"; it is the vendor's "from $25", and Seeed lists the same price.
+  - `designs/hifi/bom.csv`, OAK-D SR row: "docs read: 72 g" is still wrong. The Luxonis docs give no mass.

@@ -1219,10 +1219,13 @@
   availability: shipping
   evidence: recall
   specs:
-    battery_wh: {v: 100, src: "https://www.faa.gov/hazmat/packsafe/lithium-batteries", tag: UNVERIFIED}
+    battery_wh: {v: 100, src: "https://www.faa.gov/hazmat/packsafe/lithium-batteries ('Lithium ion (rechargeable) batteries are limited to a rating of 100 watt hours (Wh) per battery'; read with curl by verifier A, B-37 pass 2026-12-04)", tag: null}
   notes: >-
     Up to 100 Wh per battery without airline approval; 101-160 Wh with approval (max two spares); spares in carry-on
-    only (recall). Keeps belt packs at <= 99 Wh so field teams can fly with them.
+    only (recall). Keeps belt packs at <= 99 Wh so field teams can fly with them. Verifier A, B-37 pass 2026-12-04:
+    the FAA page read with curl states the 100 Wh limit, "With airline approval, passengers may also carry up to two
+    spare larger lithium ion batteries (exceeding 101–160 Wh)", and "a limit of two spare batteries per person for the
+    larger lithium ion batteries", so battery_wh 100 loses UNVERIFIED.
 
 - id: stat-power-bank-energy
   category: statistic

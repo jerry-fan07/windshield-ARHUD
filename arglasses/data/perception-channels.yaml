@@ -666,8 +666,11 @@
     commands / instructions from an external system and report back completed actions" (FAQ), and charges over a USB
     cable (USB is named for charging, not data; that a completed action reports the programmed rather than a measured
     volume is an inference, not stated); the Cubis MCA manual has an SBI-protocol "Output" setting that defines
-    "whether the output takes place with or without stability" (PDF p. 35), over Ethernet, COM-RS232 or USB-B, with
-    SBI, SICS and miniSICS protocol descriptions (PDF p. 52; xBPI is not named in that manual). Connected-mode link delivery is one factor of three and the field rate is not published, so
+    "whether the output takes place with or without stability" (PDF p. 35); its Ethernet, COM-RS232 and USB-B
+    interface menus each offer SBI, SICS, xBPI, miniSICS and QAPP direct as the protocol (PDF pp. 63-65), and p. 52
+    lists downloadable descriptions for SBI, SICS and miniSICS only. (Auditor, 2026-12-04: verifier B wrote "xBPI is
+    not named in that manual"; the manual, fetched with WebFetch while curl got Access Denied, names it on pp.
+    63-65, so the worker's SBI / SICS / xBPI was right.) Connected-mode link delivery is one factor of three and the field rate is not published, so
     tool.p stays ASSUMED until measured (research/perception-channels.md, open question 12). Gating the step on the
     reading (data/enterprise-ar-headsets.yaml#ge-aviation-skylight-torque-pilot) or buffering and resending is a
     design mitigation, not evidence for a value.
