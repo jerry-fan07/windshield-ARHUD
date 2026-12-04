@@ -1,0 +1,128 @@
+{
+ "rows": [
+  {
+   "key": "lofi:aseptic",
+   "track": "lofi",
+   "error_type": "aseptic",
+   "recall": 0.516,
+   "before_commit": 0.516
+  },
+  {
+   "key": "lofi:count",
+   "track": "lofi",
+   "error_type": "count",
+   "recall": 0.964,
+   "before_commit": 0.912
+  },
+  {
+   "key": "lofi:detail",
+   "track": "lofi",
+   "error_type": "detail",
+   "recall": 0.92,
+   "before_commit": 0.804
+  },
+  {
+   "key": "lofi:omission",
+   "track": "lofi",
+   "error_type": "omission",
+   "recall": 0.724,
+   "before_commit": 0.502
+  },
+  {
+   "key": "lofi:timing",
+   "track": "lofi",
+   "error_type": "timing",
+   "recall": 1.0,
+   "before_commit": 0.796
+  },
+  {
+   "key": "lofi:wrong_object",
+   "track": "lofi",
+   "error_type": "wrong object",
+   "recall": 0.999,
+   "before_commit": 0.997
+  },
+  {
+   "key": "lofi:wrong_value",
+   "track": "lofi",
+   "error_type": "wrong value",
+   "recall": 0.96,
+   "before_commit": 0.922
+  },
+  {
+   "key": "lofi:wrong_well",
+   "track": "lofi",
+   "error_type": "wrong well",
+   "recall": 0.442,
+   "before_commit": 0.327
+  },
+  {
+   "key": "hifi:aseptic",
+   "track": "hifi",
+   "error_type": "aseptic",
+   "recall": 0.826,
+   "before_commit": 0.826
+  },
+  {
+   "key": "hifi:count",
+   "track": "hifi",
+   "error_type": "count",
+   "recall": 0.958,
+   "before_commit": 0.939
+  },
+  {
+   "key": "hifi:detail",
+   "track": "hifi",
+   "error_type": "detail",
+   "recall": 0.947,
+   "before_commit": 0.899
+  },
+  {
+   "key": "hifi:omission",
+   "track": "hifi",
+   "error_type": "omission",
+   "recall": 0.789,
+   "before_commit": 0.698
+  },
+  {
+   "key": "hifi:timing",
+   "track": "hifi",
+   "error_type": "timing",
+   "recall": 1.0,
+   "before_commit": 0.886
+  },
+  {
+   "key": "hifi:wrong_object",
+   "track": "hifi",
+   "error_type": "wrong object",
+   "recall": 1.0,
+   "before_commit": 1.0
+  },
+  {
+   "key": "hifi:wrong_value",
+   "track": "hifi",
+   "error_type": "wrong value",
+   "recall": 0.999,
+   "before_commit": 0.995
+  },
+  {
+   "key": "hifi:wrong_well",
+   "track": "hifi",
+   "error_type": "wrong well",
+   "recall": 1.0,
+   "before_commit": 1.0
+  }
+ ],
+ "meta": [
+  {
+   "label": "export_dashboard.py",
+   "value": "\"\"\"Write the dashboard's datasets (eval/dashboard/*.json, each {rows, meta}) from history, scorecard and simulator.\n\n    python3 -m eval.export_dashboard\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nfrom pathlib import Path\n\nfrom calc.params import ROOT, load_requirements\nfrom eval.score import TIERS, score_tier\n\nOUT = ROOT / \"eval\" / \"dashboard\"\nCODE = Path(__file__).read_text()\n\n\ndef dump(name, rows, inputs):\n    meta = [{\"label\": \"export_dashboard.py\", \"value\": CODE, \"type\": \"code\", \"lang\": \"python\"},\n            {\"label\": \"Input\", \"value\": inputs}]\n    (OUT / f\"{name}.json\").write_text(json.dumps({\"rows\": rows, \"meta\": meta}, indent=1) + \"\\n\")\n\n\ndef main():\n    OUT.mkdir(parents=True, exist_ok=True)\n    hist = []\n    for line in (ROOT / \"eval\" / \"history.jsonl\").read_text().splitlines():\n        d = json.loads(line)\n        for t, v in d[\"tiers\"].items():\n            hist.append(dict(key=f\"{d['cycle']}:{t}\", cycle=d[\"cycle\"], track=t, date=d[\"date\"], score=v[\"score\"],\n                             claimed=v.get(\"claimed\"), evidence=v[\"evidence\"], bom=v.get(\"bom\")))\n    # keep the last line per (cycle, track)\n    dedup = {}\n    for r in hist:\n        dedup[r[\"key\"]] = r\n    hist = sorted(dedup.values(), key=lambda r: (r[\"cycle\"], r[\"track\"]))\n    dump(\"history\", hist, \"eval/history.jsonl\")\n\n    reqs = load_requirements()\n    latest, gaps, sim = [], [], []\n    for t in TIERS:\n        if not (ROOT / \"designs\" / t / \"params.yaml\").exists():\n            continue\n        r = score_tier(t, reqs)\n        s = json.loads((ROOT / \"eval\" / f\"sim_{t}.json\").read_text())\n        ss = s[\"summary\"]\n        latest.append(dict(track=t, design=r[\"name\"], revision=r[\"revision\"], score=r[\"score\"], claimed=r[\"claimed\"],\n                           evidence=r[\"evidence\"], bom=round(r[\"bom_total\"] or 0),\n                           budget=1000 if t == \"lofi\" else 10000, recall=ss[\"recall\"],\n                           before_commit=ss[\"caught_before_commit\"], protected=ss.get(\"protected\"),\n                           fa_per_hour=ss[\"fa_per_hour\"], asks_per_hour=ss[\"asks_per_hour\"],\n                           cycle=hist[-1][\"cycle\"] if hist else None))\n        for x in r[\"rows\"]:\n            gap = round((1 - x[\"credit\"] * x[\"conf\"]) * x[\"weight\"], 2)\n            v = x[\"value\"]\n            gaps.append(dict(key=f\"{t}:{x['id']}\", track=t, req=x[\"id\"], title=x[\"title\"],\n                             value=v if isinstance(v, (int, float, str)) or v is None else str(v),\n                             target=f\"{x['op']} {x['target']}\", credit=round(x[\"credit\"], 2),\n                             evidence=round(x[\"grade\"], 2), weight=x[\"weight\"], gap=gap,\n                             kind=\"performance\" if x[\"credit\"] < 1 else (\"evidence\" if gap > 0 else \"met\")))\n        for et, v in s[\"by_type\"].items():\n            sim.append(dict(key=f\"{t}:{et}\", track=t, error_type=et.replace(\"_\", \" \"), recall=v[\"recall\"],\n                            before_commit=v[\"before_commit\"]))\n    dump(\"latest\", latest, \"eval/scorecard (python3 -m eval.score), eval/sim_*.json\")\n    dump(\"gaps\", sorted(gaps, key=lambda g: -g[\"gap\"]), \"requirements.yaml, designs/*, eval/sim_*.json\")\n    dump(\"sim\", sim, \"eval/sim_*.json (python3 -m assistant.sim.run)\")\n    print(f\"history {len(hist)}, latest {len(latest)}, gaps {len(gaps)}, sim {len(sim)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "type": "code",
+   "lang": "python"
+  },
+  {
+   "label": "Input",
+   "value": "eval/sim_*.json (python3 -m assistant.sim.run)"
+  }
+ ]
+}

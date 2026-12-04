@@ -1,0 +1,252 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.ag { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); }
+.ag-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.ag-take { margin: 0; font-size: var(--cds-font-size-body); color: var(--color-fg); max-width: 72ch; }
+.ag-take b { font-variant-numeric: tabular-nums; }
+.ag-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); }
+.ag-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-sm); }
+.ag-card h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.ag-design { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ag-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ag-big small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: var(--cds-gap-xs); }
+.ag-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--cds-gap-sm); margin: 0; }
+.ag-stats div { display: grid; gap: 2px; }
+.ag-stats dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ag-stats dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.ag-sec { display: grid; gap: var(--cds-gap-sm); }
+.ag-sec h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.ag-sec p { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; }
+.ag-chart { position: relative; min-height: 260px; width: 100%; }
+.ag-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.ag-chart .domain, .ag-chart .tick line { stroke: var(--cds-chart-axis); }
+.ag-chart .grid line { stroke: var(--cds-chart-grid); }
+.ag-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.ag-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.ag-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+.ag-sw { display: inline-block; width: 18px; height: 0; border-top-width: 2px; border-top-style: solid; }
+.ag-tablewrap { overflow-x: auto; }
+.ag-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.ag-table th, .ag-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.ag-table td.n, .ag-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.ag-kind-performance { color: var(--color-bad); }
+.ag-kind-evidence { color: var(--color-warn); }
+.ag-foot summary { cursor: pointer; color: var(--color-fg-muted); }
+.ag-foot dl { display: grid; gap: var(--cds-gap-xs); }
+.ag-foot dt { font-weight: var(--cds-font-weight-medium); }
+.ag-foot dd { margin: 0 0 var(--cds-gap-xs) 0; color: var(--color-fg-muted); }
+</style>
+
+<div class="ag">
+  <h1 class="ag-title" id="title">AR work glasses: improvement cycles</h1>
+  <p class="ag-take" id="takeaway">After cycle <b data-draw="kpi" data-k="cycle" data-t="lofi" data-source="latest" data-field="cycle" data-where="track=lofi" class="dash-skeleton">—</b>, the LoFi design (≤ $1,000) scores <b data-draw="kpi" data-k="score" data-t="lofi" data-source="latest" data-field="score" data-where="track=lofi" class="dash-skeleton">—</b> against a claimed <b data-draw="kpi" data-k="claimed" data-t="lofi" data-source="latest" data-field="claimed" data-where="track=lofi" class="dash-skeleton">—</b>, and the HiFi design (≤ $10,000) scores <b data-draw="kpi" data-k="score" data-t="hifi" data-source="latest" data-field="score" data-where="track=hifi" class="dash-skeleton">—</b> against <b data-draw="kpi" data-k="claimed" data-t="hifi" data-source="latest" data-field="claimed" data-where="track=hifi" class="dash-skeleton">—</b>. The difference is credit that still rests on assumptions rather than sources or measurements.</p>
+
+  <div class="ag-cards" id="cards">
+    <section class="ag-card" id="card-lofi">
+      <h2>LoFi track · budget $1,000</h2>
+      <p class="ag-design" data-draw="kpi" data-k="design" data-t="lofi" data-source="latest" data-field="design" data-where="track=lofi">—</p>
+      <div class="ag-big"><span data-draw="kpi" data-k="score" data-t="lofi" data-source="latest" data-field="score" data-where="track=lofi" class="dash-skeleton">—</span><small>score of 100</small></div>
+      <dl class="ag-stats">
+        <div><dt>Claimed</dt><dd data-draw="kpi" data-k="claimed" data-t="lofi" data-source="latest" data-field="claimed" data-where="track=lofi">—</dd></div>
+        <div><dt>Evidence</dt><dd data-draw="kpi" data-k="evidence" data-t="lofi" data-source="latest" data-field="evidence" data-where="track=lofi">—</dd></div>
+        <div><dt>Build cost</dt><dd data-draw="kpi" data-k="bom" data-t="lofi" data-source="latest" data-field="bom" data-where="track=lofi">—</dd></div>
+        <div><dt>Errors stopped in time</dt><dd data-draw="kpi" data-k="protected" data-t="lofi" data-source="latest" data-field="protected" data-where="track=lofi">—</dd></div>
+        <div><dt>False alarms / h</dt><dd data-draw="kpi" data-k="fa_per_hour" data-t="lofi" data-source="latest" data-field="fa_per_hour" data-where="track=lofi">—</dd></div>
+        <div><dt>Prompts / h</dt><dd data-draw="kpi" data-k="asks_per_hour" data-t="lofi" data-source="latest" data-field="asks_per_hour" data-where="track=lofi">—</dd></div>
+      </dl>
+    </section>
+    <section class="ag-card" id="card-hifi">
+      <h2>HiFi track · budget $10,000</h2>
+      <p class="ag-design" data-draw="kpi" data-k="design" data-t="hifi" data-source="latest" data-field="design" data-where="track=hifi">—</p>
+      <div class="ag-big"><span data-draw="kpi" data-k="score" data-t="hifi" data-source="latest" data-field="score" data-where="track=hifi" class="dash-skeleton">—</span><small>score of 100</small></div>
+      <dl class="ag-stats">
+        <div><dt>Claimed</dt><dd data-draw="kpi" data-k="claimed" data-t="hifi" data-source="latest" data-field="claimed" data-where="track=hifi">—</dd></div>
+        <div><dt>Evidence</dt><dd data-draw="kpi" data-k="evidence" data-t="hifi" data-source="latest" data-field="evidence" data-where="track=hifi">—</dd></div>
+        <div><dt>Build cost</dt><dd data-draw="kpi" data-k="bom" data-t="hifi" data-source="latest" data-field="bom" data-where="track=hifi">—</dd></div>
+        <div><dt>Errors stopped in time</dt><dd data-draw="kpi" data-k="protected" data-t="hifi" data-source="latest" data-field="protected" data-where="track=hifi">—</dd></div>
+        <div><dt>False alarms / h</dt><dd data-draw="kpi" data-k="fa_per_hour" data-t="hifi" data-source="latest" data-field="fa_per_hour" data-where="track=hifi">—</dd></div>
+        <div><dt>Prompts / h</dt><dd data-draw="kpi" data-k="asks_per_hour" data-t="hifi" data-source="latest" data-field="asks_per_hour" data-where="track=hifi">—</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="ag-sec" id="history">
+    <h2>Score by cycle</h2>
+    <p>Solid lines are the score, where each requirement's credit is weighted by the evidence behind its inputs. Dashed lines are the claimed score, as if every number in the design were true.</p>
+    <div class="ag-chart dash-skeleton" data-draw="hist" data-source="history"></div>
+  </section>
+
+  <section class="ag-sec" id="gaps">
+    <h2>Largest weighted gaps now</h2>
+    <p>Gap = weight × (1 − credit × confidence). A performance gap means the design misses the target. An evidence gap means it meets the target only on assumptions.</p>
+    <div class="ag-tablewrap">
+      <table class="ag-table" data-source="gaps" data-row-key="key">
+        <thead><tr><th data-field="track">Track</th><th data-field="req">Req</th><th data-field="title">Requirement</th><th data-field="value" class="n">Value</th><th data-field="target">Target</th><th data-field="credit" class="n">Credit</th><th data-field="evidence" class="n">Evidence</th><th data-field="gap" class="n">Gap</th><th data-field="kind">Kind</th></tr></thead>
+        <tbody data-draw="gaps-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ag-sec" id="catch">
+    <h2>Simulated errors caught before their commit point, by error type</h2>
+    <p>From the error-injection simulator: the share of injected errors the assistant flags before the action that makes them irreversible. Its perception quality follows each design's camera, optics and sensors.</p>
+    <div class="ag-chart dash-skeleton" data-draw="sim" data-source="sim"></div>
+  </section>
+
+  <details class="ag-foot" id="defs">
+    <summary>What the numbers mean</summary>
+    <dl>
+      <dt>Score</dt><dd>Out of 100, against the program's requirements. Each requirement's credit is multiplied by 0.25 + 0.75 × the evidence grade of its inputs: 1 for a source or measurement, 0.5 unverified, 0 assumed. The score is halved if a hard requirement (budget, eye protection) fails.</dd>
+      <dt>Evidence</dt><dd>The share of a design's numbers that carry a checked source.</dd>
+      <dt>Errors stopped in time</dt><dd>Simulated share of errors that a timely pre-cue prevents or an alert catches before the commit point.</dd>
+      <dt>Prompts</dt><dd>"I could not confirm X, please check" requests. They are cheaper than false alarms, but still cost attention.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+window.agFmt = {
+  cycle: (v) => String(v),
+  score: (v) => d3.format('.1f')(+v),
+  claimed: (v) => d3.format('.1f')(+v),
+  evidence: (v) => d3.format('.0f')(+v) + '%',
+  bom: (v) => '$' + d3.format(',.0f')(+v),
+  protected: (v) => v == null ? '—' : d3.format('.0%')(+v),
+  fa_per_hour: (v) => d3.format('.2f')(+v),
+  asks_per_hour: (v) => d3.format('.1f')(+v),
+  design: (v) => v,
+};
+window.agTrackColor = (t) => (t === 'lofi' ? dash.colors[0] : dash.colors[1]);
+window.agTrackName = (t) => (t === 'lofi' ? 'LoFi' : 'HiFi');
+</script>
+
+<script>
+dash.draw('kpi', (el) => {
+  const d = dash.data('latest');
+  if (d.status === 'loading') { el.textContent = '—'; return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const row = d.data.find((r) => r.track === el.dataset.t);
+  const k = el.dataset.k;
+  el.textContent = row && row[k] != null ? window.agFmt[k](row[k]) : '—';
+});
+</script>
+
+<script>
+dash.draw('hist', (el) => {
+  const d = dash.data('history');
+  if (d.status === 'loading') { el.replaceChildren('—'); return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? 'The score history could not be loaded.' : '—'); return; }
+  const rows = d.data.map((r) => ({ cycle: +r.cycle, track: r.track, score: +r.score, claimed: +r.claimed, evidence: +r.evidence }));
+  el.replaceChildren();
+  const W = Math.max(el.clientWidth || 600, 280), H = 260, m = { t: 12, r: 16, b: 30, l: 40 };
+  const ext = d3.extent(rows, (r) => r.cycle);
+  if (ext[0] === ext[1]) { ext[0] -= 0.5; ext[1] += 0.5; }
+  const x = d3.scaleLinear().domain(ext).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Score and claimed score by cycle for the LoFi and HiFi tracks');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+  const ticks = x.ticks(Math.min(10, Math.max(2, Math.floor(W / 70)))).filter(Number.isInteger);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat((v) => `cycle ${v}`));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+  const tip = d3.select(el).append('div').attr('class', 'ag-tip').style('opacity', 0);
+  for (const t of ['lofi', 'hifi']) {
+    const rs = rows.filter((r) => r.track === t).sort((a, b) => a.cycle - b.cycle);
+    for (const k of ['score', 'claimed']) {
+      svg.append('path').datum(rs).attr('fill', 'none').style('stroke', window.agTrackColor(t)).attr('stroke-width', 2)
+        .attr('stroke-dasharray', k === 'claimed' ? '5 4' : null)
+        .attr('d', d3.line().x((r) => x(r.cycle)).y((r) => y(r[k])));
+      svg.append('g').selectAll('circle').data(rs).join('circle')
+        .attr('cx', (r) => x(r.cycle)).attr('cy', (r) => y(r[k])).attr('r', 4)
+        .style('fill', k === 'score' ? window.agTrackColor(t) : 'var(--color-bg)').style('stroke', window.agTrackColor(t)).attr('stroke-width', 2)
+        .on('pointerenter', (ev, r) => {
+          tip.style('opacity', 1).text(`${window.agTrackName(t)} · cycle ${r.cycle}: score ${r.score.toFixed(1)}, claimed ${r.claimed.toFixed(1)}, evidence ${r.evidence.toFixed(0)}%`);
+          const [px, py] = d3.pointer(ev, el);
+          tip.style('left', Math.min(px + 10, W - 260) + 'px').style('top', Math.max(py - 34, 0) + 'px');
+        })
+        .on('pointerleave', () => tip.style('opacity', 0));
+    }
+  }
+  const lg = d3.select(el).append('div').attr('class', 'ag-legend');
+  for (const t of ['lofi', 'hifi']) {
+    for (const k of ['score', 'claimed']) {
+      const s = lg.append('span');
+      s.append('i').attr('class', 'ag-sw').style('border-top-color', window.agTrackColor(t)).style('border-top-style', k === 'claimed' ? 'dashed' : 'solid');
+      s.append('span').text(`${window.agTrackName(t)} ${k}`);
+    }
+  }
+});
+</script>
+
+<script>
+dash.draw('gaps-body', (el) => {
+  const d = dash.data('gaps');
+  if (d.status !== 'ok') { el.replaceChildren(); return; }
+  const rows = d.data.filter((r) => +r.gap > 0).sort((a, b) => +b.gap - +a.gap).slice(0, 14);
+  const fmtV = (v) => (v == null ? '—' : typeof v === 'number' ? d3.format(Math.abs(v) >= 100 ? ',.0f' : '.3~g')(v) : String(v));
+  el.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    const cells = [window.agTrackName(r.track), r.req, r.title, fmtV(r.value), r.target, d3.format('.2f')(+r.credit), d3.format('.2f')(+r.evidence), d3.format('.1f')(+r.gap), r.kind];
+    cells.forEach((c, i) => {
+      const td = document.createElement('td');
+      td.textContent = c;
+      if ([3, 5, 6, 7].includes(i)) td.className = 'n';
+      if (i === 8) td.className = 'ag-kind-' + r.kind;
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+});
+</script>
+
+<script>
+dash.draw('sim', (el) => {
+  const d = dash.data('sim');
+  if (d.status === 'loading') { el.replaceChildren('—'); return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? 'The simulator results could not be loaded.' : '—'); return; }
+  el.replaceChildren();
+  const rows = d.data.map((r) => ({ track: r.track, type: r.error_type, bc: +r.before_commit, rec: +r.recall }));
+  const types = [...new Set(rows.map((r) => r.type))];
+  const tracks = ['lofi', 'hifi'];
+  const W = Math.max(el.clientWidth || 600, 280);
+  const probe = d3.select(el).append('svg').attr('width', 0).attr('height', 0);
+  const labW = d3.max(types, (t) => { const n = probe.append('text').style('font-size', 'var(--cds-font-size-caption)').text(t); const w = n.node().getComputedTextLength(); n.remove(); return w; }) || 80;
+  probe.remove();
+  const m = { t: 8, r: 44, b: 26, l: Math.ceil(labW) + 12 };
+  const band = 34, H = m.t + m.b + types.length * band;
+  const y = d3.scaleBand().domain(types).range([m.t, H - m.b]).padding(0.2);
+  const yi = d3.scaleBand().domain(tracks).range([0, y.bandwidth()]).padding(0.08);
+  const x = d3.scaleLinear().domain([0, 1]).range([m.l, W - m.r]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Share of injected errors caught before the commit point, by error type, LoFi and HiFi');
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).ticks(5).tickSize(-(H - m.t - m.b)).tickFormat('')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 120))).tickFormat(d3.format('.0%')));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+  const tip = d3.select(el).append('div').attr('class', 'ag-tip').style('opacity', 0);
+  const g = svg.append('g');
+  g.selectAll('rect').data(rows).join('rect')
+    .attr('x', x(0)).attr('y', (r) => y(r.type) + yi(r.track)).attr('height', yi.bandwidth())
+    .attr('width', (r) => Math.max(0, x(r.bc) - x(0))).style('fill', (r) => window.agTrackColor(r.track))
+    .on('pointerenter', (ev, r) => {
+      tip.style('opacity', 1).text(`${window.agTrackName(r.track)} · ${r.type}: ${d3.format('.0%')(r.bc)} before commit, ${d3.format('.0%')(r.rec)} caught at all`);
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('left', Math.min(px + 10, W - 300) + 'px').style('top', Math.max(py - 34, 0) + 'px');
+    })
+    .on('pointerleave', () => tip.style('opacity', 0));
+  g.selectAll('text.v').data(rows).join('text').attr('class', 'v')
+    .attr('x', (r) => x(r.bc) + 4).attr('y', (r) => y(r.type) + yi(r.track) + yi.bandwidth() / 2).attr('dy', '0.35em')
+    .text((r) => d3.format('.0%')(r.bc));
+  const lg = d3.select(el).append('div').attr('class', 'ag-legend');
+  for (const t of tracks) {
+    const s = lg.append('span');
+    s.append('i').attr('class', 'ag-sw').style('border-top-color', window.agTrackColor(t)).style('border-top-width', '8px');
+    s.append('span').text(window.agTrackName(t));
+  }
+});
+</script>

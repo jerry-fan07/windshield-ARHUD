@@ -66,3 +66,9 @@ python3 research/make_index.py           # rebuild research/INDEX.md
 Research and prototyping. Before anything here is worn at a lab bench or on an aircraft, it must pass the site's own safety
 review. The assistant is an **aid**, never the inspector of record. A required inspection, a sign-off or a QA release
 stays with the certificated person. Eye protection rules (ANSI Z87.1 / EN 166) apply to every design.
+
+## Dashboard
+
+A private progress dashboard (scores vs claimed, evidence, largest gaps, simulated catch rates) is refreshed after
+each cycle from `python3 -m eval.export_dashboard` (writes `eval/dashboard/*.json`; the page source is
+`eval/dashboard/index.html`).
