@@ -494,7 +494,7 @@ Power path: 2x Anker Prime 26K → HUSB238 (15 V) each → Pololu #5398 ideal-di
 
 ## 13. Per-requirement table
 
-Private run by the cycle-2 worker on 2026-12-04: 300 runs, seed 7, `--tier both`, in a scratch copy of the working tree (other items' concurrent simulator and `model.yaml` edits included). "Before" is the same copy with this item's four files restored from git HEAD; "after" is rev 1.1. HiFi: **before 58.6 score / 91.4 claimed / 46.8% evidence, $9,917; after 60.7 / 89.7 / 51.3%, $9,403**; no hard fail either way. The grade is the evidence grade of the inputs as the scorer computes it.
+Private run by the cycle-2 worker on 2026-12-04: 300 runs, seed 7, `--tier both`, in a scratch copy of the working tree (other items' concurrent simulator and `model.yaml` edits included). "Before" is the same copy with this item's four files restored from git commit e77b8be (the last commit before this item's edits; later WIP snapshots already carry them); "after" is rev 1.1. Both runs used the same engine, simulator and scorer files. HiFi: **before 58.4 score / 91.0 claimed / 46.8% evidence, $9,917; after 60.5 / 89.2 / 51.3%, $9,403**; no hard fail either way. LoFi is unchanged at 66.6 / 92.1 / 54.5%. The grade is the evidence grade of the inputs as the scorer computes it.
 
 | Req | Target | Before | After | Credit before | Credit after | Evidence before | Evidence after |
 |---|---|---|---|---:|---:|---:|---:|
@@ -514,11 +514,11 @@ Private run by the cycle-2 worker on 2026-12-04: 300 runs, seed 7, `--tier both`
 | R-AI-1 | ≤ 250 | 383 ms | **479 ms** | 0.82 | **0.70** | 0.43 | 0.50 |
 | R-AI-2 | ≤ 1,500 | 1,073 ms | 1,184 ms | 1.00 | 1.00 | 0.58 | 0.67 |
 | R-AI-3 | yes | yes | yes | 1.00 | 1.00 | 1.00 | 1.00 |
-| R-AI-4 | ≥ 0.9 | 0.858 | 0.855 | 0.89 | 0.89 | 0.41 | 0.44 |
-| R-AI-5 | ≥ 0.85 | 0.794 | 0.789 | 0.88 | 0.86 | 0.41 | 0.44 |
-| R-AI-6 | ≤ 1 | 0.62 /h | 0.60 /h | 1.00 | 1.00 | 0.41 | 0.44 |
-| R-AI-7 | ≤ 5 | 3.42 /h | 3.47 /h | 1.00 | 1.00 | 0.41 | 0.44 |
-| R-AI-8 | ≥ 0.9 | 0.816 | 0.810 | 0.79 | 0.78 | 0.41 | 0.44 |
+| R-AI-4 | ≥ 0.9 | 0.852 | 0.848 | 0.88 | 0.87 | 0.41 | 0.44 |
+| R-AI-5 | ≥ 0.85 | 0.779 | 0.774 | 0.84 | 0.83 | 0.41 | 0.44 |
+| R-AI-6 | ≤ 1 | 0.63 /h | 0.60 /h | 1.00 | 1.00 | 0.41 | 0.44 |
+| R-AI-7 | ≤ 5 | 3.74 /h | 3.59 /h | 1.00 | 1.00 | 0.41 | 0.44 |
+| R-AI-8 | ≥ 0.9 | 0.803 | 0.798 | 0.76 | 0.75 | 0.41 | 0.44 |
 | R-WER-1 | ≤ 200 | 380 g | 380 g | 0.10 | 0.10 | 0.33 | 0.33 |
 | R-WER-2 | ≥ 3 | 2.49 h | **2.22 h** | 0.75 | **0.61** | 0.31 | 0.38 |
 | R-WER-3 | yes | yes | yes | 1.00 | 1.00 | 0.50 | 0.50 |
@@ -592,7 +592,7 @@ Item hifi-rev1-1-orderable-evidence (backlog B-22, B-2), 2026-12-04. Every chang
 | latency.fast.transfer 5 ASSUMED → 100.4 derived (CONFLICT); latency.vlm.transfer 20 ASSUMED → 130.2 derived | Argus forum and VPI table extracts | R-AI-1 383 → 479 ms (credit 0.82 → 0.70); R-AI-2 1,073 → 1,184 ms (still a pass) |
 | power.items.displays_and_driver 2.0 ASSUMED → 6.2 derived | DMGTX datasheet panel power; DM-ADTTR-028 and -016 store pages (read) | R-WER-2 2.49 → 2.22 h (credit 0.75 → 0.61) |
 | safety.cleanable true ASSUMED → **false** | Lensabl lens-plan exclusion (extract) | R-SAF-2 credit 1.00 → 0.00 (claimed about -1.65) |
-| ai.channels.zone.recall 0.85 ASSUMED → 0.57; count.fp 0.05 ASSUMED → 0.137 | arXiv 2309.14809 Table 3; PMC12480898 Table 4 (via the perception-gaps side item) | R-AI-4/5/8 within simulator noise of before (0.855 / 0.789 / 0.810 against 0.858 / 0.794 / 0.816) |
+| ai.channels.zone.recall 0.85 ASSUMED → 0.57; count.fp 0.05 ASSUMED → 0.137 | arXiv 2309.14809 Table 3; PMC12480898 Table 4 (via the perception-gaps side item) | R-AI-4/5/8 slightly lower (0.848 / 0.774 / 0.798 against 0.852 / 0.779 / 0.803), R-AI-6/7 slightly better (0.60 and 3.59 /h against 0.63 and 3.74) |
 | well.sigma_mm 2.84 → 2.89 (2.45 mm per event) | `data/perception-channels.yaml#chan-well-marker-tool.sigma_mm` (side lane) | none: well alerts stay off |
 | HoloLens 2, ML2 and eyebox text corrected (side lane) | `data/enterprise-ar-headsets.yaml`, DMGTX datasheet | none |
 

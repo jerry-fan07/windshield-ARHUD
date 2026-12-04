@@ -98,8 +98,8 @@ def test_page_anchors_exist_in_their_documents(proc):
 
 
 def _flat(path):
-    """File text with YAML comment continuations joined, so a citation broken across two comment lines still parses."""
-    return re.sub(r"\n\s*#\s*", " ", path.read_text())
+    """File text with YAML comment markers and line breaks folded, so a citation broken across lines still parses."""
+    return re.sub(r"\s+", " ", re.sub(r"\n\s*#\s*", " ", path.read_text()))
 
 
 # "p.17 (PDF 18)", "pp.22-23, PDF 34-35", "p.6 footnote 14, PDF 18", "p.17 (PDF 29)"

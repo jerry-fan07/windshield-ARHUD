@@ -10,8 +10,9 @@ An alert may match an injection only if it fires at or after the error happened 
 omission, the start of the omitted step): an ASK or ALERT that fires before the step it is about has started cannot
 have seen the error (backlog B-23). error_time is inj.t, except for wrong_order: trace.py sets inj.t to the start of
 the step done late (after the swap), but the error happens when the next step is started first, so error_time is
-the earlier of the two starts (error_time()). Such an alert matches nothing; an early ALERT counts as a false alarm. The number
-refused is reported, unscored, as summary.early_alerts_refused (block early_alerts gives the detail).
+the earlier of the two starts (error_time()). Such an alert matches nothing; an early ALERT counts as a false
+alarm. The number refused is reported, unscored, as summary.early_alerts_refused (block early_alerts gives the
+detail).
 Whether the person notices an ASK is drawn once per check of the injected step, before matching, so the number of
 draws does not depend on which alerts fired (common random numbers: with the same seed, a change that only removes or
 adds alerts leaves every other draw unchanged).

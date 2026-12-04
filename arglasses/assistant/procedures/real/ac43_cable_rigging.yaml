@@ -47,7 +47,8 @@ source: >-
 steps:
   # AMM a-b (NTSB p.24, PDF 36): remove the access panels; "Install a rig pin in the aft elevator bellcrank."
   # AC 7-153 (p.7-39, PDF 348): "Use rigging pins and gust locks, as necessary". The AMM is stricter: "THE GUST LOCK PIN
-  # MUST NOT BE USED FOR RIGGING THE ELEVATOR CONTROL SYSTEM EXCEPT WHEN PERFORMING THE GUST LOCK PIN CHECK" (NTSB p.24, PDF 36).
+  # MUST NOT BE USED FOR RIGGING THE ELEVATOR CONTROL SYSTEM EXCEPT WHEN PERFORMING THE GUST LOCK PIN CHECK"
+  # (NTSB p.24, PDF 36).
   # The AMM governs (AC Purpose para 1).
   - {id: access_rig, name: "Remove the access panels; install the rig pin in the aft elevator bellcrank (not the gust lock pin)", dur_s: [600, 1200]}
   # AMM c (NTSB p.24, PDF 36): "Remove lock clips from turnbuckles. Release cable tension." The Air Midwest mechanic
@@ -103,16 +104,17 @@ steps:
   # AC 7-153 (p.7-39, PDF 348): "On large aircraft, take the temperature of the immediate area into consideration when
   # using a tension meter. For long cable sections, use the average of two or three temperature readings". The 1900D
   # work card's first step was a temperature reading (NTSB p.4, PDF 16); the Air Midwest reading came from a loose OAT
-  # gauge on a podium (NTSB p.4 footnote 13, PDF 16). The temperature is an input to the AMM graph, not a value with an expected
-  # number, so the format has nothing to check it against (README gap G6). No check dict.
+  # gauge on a podium (NTSB p.4 footnote 13, PDF 16). The temperature is an input to the AMM graph, not a value with an
+  # expected number, so the format has nothing to check it against (README gap G6). No check dict.
   - {id: temp, name: "Take the temperature of the immediate area (average 2-3 readings along a long cable)", dur_s: [60, 180]}
   # AC 7-166 (p.7-41, PDF 349): "screw both threaded terminals into the turnbuckle barrel an equal amount"; "On initial
   # installation, the turnbuckle terminals should not be screwed inside the turnbuckle barrel more than four threads."
   # Air Midwest 5481's misrig was a length difference between the two turnbuckles (AND 7.30 in, 1.76 in longer than the
-  # ANU's 5.54 in, against a fleet average difference of 0.04 in; NTSB p.97, PDF 109), not unequal engagement inside one
-  # barrel: as found, the AND turnbuckle had one thread visible and the ANU none (NTSB p.37, PDF 49), inside 7-166.
-  # No single-turnbuckle AC check sees a length difference; the AMM's rig-pin fit (m), FDR calibration (z) and travel
-  # check (aa) do, so it is modelled downstream as travel_dn_short. No check dict.
+  # ANU's 5.54 in; across the fleet the AND averaged 0.04 in shorter; NTSB p.97, PDF 109), not unequal engagement inside
+  # one barrel: as found, the AND turnbuckle had one thread visible and the ANU none (NTSB p.37, PDF 49), inside 7-166.
+  # No single-turnbuckle AC check sees a length difference; the AMM's FDR calibration (z), which needs the elevator at
+  # 14 deg AND (NTSB p.100, PDF 112), and travel check (aa) do, so it is modelled downstream as travel_dn_short. No
+  # check dict.
   - {id: tb_install, name: "Screw both terminals into each barrel an equal amount (initial installation: at most four threads inside)", dur_s: [120, 300]}
   # AMM k-n (NTSB p.25, PDF 37): "Use a cable tensiometer to measure control cable tension." "Tighten elevator control
   # cables uniformly to the center of the maximum and minimum tensions." "Slowly adjust the elevator cable(s) as
@@ -131,8 +133,9 @@ steps:
   # pounds (with the elevators at neutral)", NTSB p.6 footnote 15, PDF 18) and a graph (Figure 203, NTSB p.21 footnote
   # 32, PDF 33, not reproduced); at 55 F the mechanic stated that he read 61 lb (+/- 8) from the graph (NTSB p.6
   # footnote 14, PDF 18). The excerpt does not say at which temperature the graph reads 66 or how step o's band and step
-  # p's graph combine (ASSUMED: the current AMM's Figure 203 replaces the fixed 66). Out of band -> AMM q: "start the procedures over and set
-  # cable tension at the minimum, or shorten the pushrod ... and repeat Steps l through p" (gap G5).
+  # p's graph combine (ASSUMED: the current AMM's Figure 203 replaces the fixed 66). Out of band -> AMM q: "start the
+  # procedures over and set cable tension at the minimum, or shorten the pushrod ... and repeat Steps l through p"
+  # (gap G5).
   - id: tension_avg
     name: "Read T up and T down; Tc = (T up + T down) / 2 must sit in the AMM band at the measured temperature"
     dur_s: [120, 300]
