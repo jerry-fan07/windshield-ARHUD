@@ -319,19 +319,23 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_text_in_usd_per_mtok: {v: 4.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_audio_in_usd_per_mtok: {v: 32.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_image_in_usd_per_mtok: {v: 5.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_text_out_usd_per_mtok: {v: 24.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_audio_out_usd_per_mtok: {v: 64.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    max_input_tokens: {v: 128000, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    client_secret_ttl_s_default: {v: 600, src: "https://github.com/openai/openai-openapi", tag: null}
+    price_text_in_usd_per_mtok: {v: 4.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_audio_in_usd_per_mtok: {v: 32.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_image_in_usd_per_mtok: {v: 5.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_text_out_usd_per_mtok: {v: 24.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_audio_out_usd_per_mtok: {v: 64.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    max_input_tokens: {v: 128000, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy; Azure entries list 32000)", tag: UNVERIFIED}
+    client_secret_ttl_s_default: {v: 600, src: "https://github.com/openai/openai-openapi/blob/master/openapi.yaml", tag: null}
     latency_ms: {v: null, src: "https://github.com/openai/openai-openapi", tag: null}
   notes: >-
     Model ids in the OpenAPI spec: gpt-realtime-2.1, gpt-realtime-2.1-mini, gpt-realtime-2, gpt-realtime-1.5,
     gpt-realtime-mini. Takes input_image (base64 PNG/JPEG data URL, detail low/high/auto) alongside audio; WebRTC,
     WebSocket and SIP. LiteLLM lists Azure gpt-realtime-2.1 deprecation 2027-07-31 with successor gpt-live-1, and
     gpt-realtime deprecation 2027-01-20 (UNVERIFIED). Retention/ZDR not verified. No on-prem option.
+    Verifier A 2026-12-04: LiteLLM main re-read; entry gpt-realtime-2.1 (source developers.openai.com/api/docs/pricing)
+    matches every price above; the azure/ entries have the same prices but max_input_tokens 32000. OpenAPI spec
+    (master openapi.yaml) re-read: client secret expires_after "between 10 and 7200 (2 hours) ... default to 600
+    seconds". Prices stay UNVERIFIED because developers.openai.com is refused by the proxy.
 
 - id: openai-gpt-realtime-2-1-mini
   category: software
@@ -342,12 +346,15 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_text_in_usd_per_mtok: {v: 0.60, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_audio_in_usd_per_mtok: {v: 10.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_image_in_usd_per_mtok: {v: 0.80, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_text_out_usd_per_mtok: {v: 2.40, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_audio_out_usd_per_mtok: {v: 20.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-  notes: Cheaper realtime tier; same transports and image input as gpt-realtime-2.1.
+    price_text_in_usd_per_mtok: {v: 0.60, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_audio_in_usd_per_mtok: {v: 10.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_image_in_usd_per_mtok: {v: 0.80, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_text_out_usd_per_mtok: {v: 2.40, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_audio_out_usd_per_mtok: {v: 20.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+  notes: >-
+    Cheaper realtime tier; same transports and image input as gpt-realtime-2.1. Verifier A 2026-12-04: LiteLLM
+    entry gpt-realtime-2.1-mini re-read and matches; model id present in the OpenAPI spec; prices stay UNVERIFIED
+    (developers.openai.com refused by proxy).
 
 - id: openai-gpt-live-1-1
   category: software
@@ -358,14 +365,17 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_usd_per_s: {v: 0.000833, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_usd_per_h: {v: 3.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    call_max_h: {v: 2, src: "https://github.com/openai/openai-openapi", tag: null}
+    price_usd_per_s: {v: 0.000833, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    price_usd_per_h: {v: 3.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: developers.openai.com refused by proxy)", tag: UNVERIFIED}
+    call_max_h: {v: 2, src: "https://github.com/openai/openai-openapi/blob/master/openapi.yaml (operationId create-live)", tag: null}
     image_input: {v: "not confirmed", src: "https://github.com/openai/openai-openapi", tag: null}
   notes: >-
     New Live API in the OpenAPI spec (master): models gpt-live-1 and gpt-live-1.1, WebRTC or SIP, connected calls up
     to 2 h, ringing up to 3 min. Billed per second of session (LiteLLM). gpt-live-1 deprecation 2027-06-01 with
     successor gpt-live-1.1 (LiteLLM, UNVERIFIED). Whether it accepts images/video was not confirmed.
+    Verifier A 2026-12-04: OpenAPI master re-read, create-live: "Ringing is limited to 3 minutes and connected calls
+    to 2 hours; these limits are not configurable". LiteLLM gpt-live-1.1 input_cost_per_second 0.000833333 (x3600 =
+    $3.00/h) and gpt-live-1 deprecation 2027-06-01, successor gpt-live-1.1, re-read and match.
 
 - id: anthropic-claude-haiku-5-5
   category: model
@@ -376,11 +386,11 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_in_usd_per_mtok_le_100k: {v: 0.10, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
-    price_out_usd_per_mtok_le_100k: {v: 0.50, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
-    price_in_usd_per_mtok_gt_100k: {v: 0.50, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
-    price_out_usd_per_mtok_gt_100k: {v: 2.50, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
-    image_tokens_1000x1000: {v: 1296, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: null}
+    price_in_usd_per_mtok_le_100k: {v: 0.10, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
+    price_out_usd_per_mtok_le_100k: {v: 0.50, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
+    price_in_usd_per_mtok_gt_100k: {v: 0.50, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
+    price_out_usd_per_mtok_gt_100k: {v: 2.50, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
+    image_tokens_1000x1000: {v: 1296, src: "https://platform.claude.com/docs/en/build-with-claude/vision#resolution-and-token-cost", tag: null}
     audio_input: {v: "no", src: "https://platform.claude.com/llms.txt", tag: null}
     latency_ms: {v: null, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
   notes: >-
@@ -390,6 +400,13 @@
     10 MB per image, 600 images and 128 MB per request; JPEG/PNG/GIF/WebP. No audio input page in the docs index.
     Retention: conversation content not retained by default except Covered Models (Fable/Mythos, 30 days); ZDR by
     arrangement; HIPAA-ready with BAA. Batch -50 %; US-only inference x1.1. No on-prem model.
+    Verifier A 2026-12-04: pricing.md, vision.md, models/overview.md, manage-claude/api-and-data-retention.md and
+    llms.txt re-read on platform.claude.com. Pricing table rows "Claude Haiku 5.5 (for prompts up to 100,000
+    tokens) $0.10 ... $0.50" and "(over 100,000 tokens) $0.50 ... $2.50"; batch $0.05/$0.25 and $0.25/$1.25;
+    inference_geo US-only 1.1x. Vision: 1000x1000 = 1,296 tokens on both tiers; tiers 2,576 px / 4,784 tokens
+    (Claude 4.7+) and 1,568 px / 1,568; 600 images per request (100 for 200k-context models); 10 MB base64 per
+    image; 128 MB request. Models overview: 1M context, 128K max output, latency "Fastest". llms.txt has no
+    "audio", "speech" or "voice" entry.
 
 - id: anthropic-claude-sonnet-5-5
   category: model
@@ -400,11 +417,14 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_in_usd_per_mtok: {v: 2.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
-    price_out_usd_per_mtok: {v: 10.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_in_usd_per_mtok: {v: 2.00, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
+    price_out_usd_per_mtok: {v: 10.00, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
     context_tokens: {v: 1000000, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
     latency_ms: {v: null, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
-  notes: Model id claude-sonnet-5-5; comparative latency "Fast". Same vision rules as Haiku 5.5. No on-prem model.
+  notes: >-
+    Model id claude-sonnet-5-5; comparative latency "Fast". Same vision rules as Haiku 5.5. No on-prem model.
+    Verifier A 2026-12-04: pricing row "Claude Sonnet 5.5 | $2 / MTok ... | $10 / MTok" and overview (1M context,
+    128K output, "Fast") re-read on platform.claude.com.
 
 - id: anthropic-claude-opus-5-5
   category: model
@@ -415,14 +435,16 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_in_usd_per_mtok: {v: 4.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
-    price_out_usd_per_mtok: {v: 20.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_in_usd_per_mtok: {v: 4.00, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
+    price_out_usd_per_mtok: {v: 20.00, src: "https://platform.claude.com/docs/en/about-claude/pricing#model-pricing", tag: null}
     context_tokens: {v: 1000000, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
     max_output_tokens: {v: 128000, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
   notes: >-
     Model id claude-opus-5-5; comparative latency "Moderate". Fast mode $8/$40 per MTok. The self-hosted Managed
     Agents server still calls the Claude API with a key (https://platform.claude.com/docs/en/managed-agents/self-hosted/quickstart),
-    so it is not an on-prem model option.
+    so it is not an on-prem model option. Verifier A 2026-12-04: pricing ($4 / $20; fast mode $8 / $40), overview
+    (1M context, 128K output, "Moderate") and the quickstart ("A Claude API key: The server uses it for model
+    calls") re-read on platform.claude.com.
 
 # ---------------------------------------------------------------- on-prem models and serving on Jetson
 - id: alibaba-qwen3-5-0-8b-jetson
@@ -437,11 +459,16 @@
     tok_per_s_agx_orin_vllm: {v: 83.5, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
     tok_per_s_agx_orin_vllm_c8: {v: 327, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
     tok_per_s_thor_vllm: {v: 110, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
-    licence: {v: "Apache-2.0", src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/qwen3-5-0-8b.md", tag: UNVERIFIED}
+    licence: {v: "Apache-2.0", src: "https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE", tag: null}
   notes: >-
     Released 2026-02-28. Text, image, video in. Supported devices on the model page include orin_nx_16; no Orin NX
-    or Orin Nano row in the benchmark file. Benchmark key "orin" read as AGX Orin from the site device labels
-    (ASSUMED). Decode tokens/s, concurrency 1 unless _c8; image prefill not included.
+    or Orin Nano row in the benchmark file. Concurrency 1 unless _c8; image prefill not included.
+    Verifier A 2026-12-04: benchmarks.json re-read on raw.githubusercontent.com: qwen3-5-0-8b orin vLLM throughput
+    c1 83.5 / c8 327, thor c1 110 (MTP speedbench orin c1 83.5). Key "orin" was read as AGX Orin (ASSUMED); now
+    confirmed in src/lib/benchmarks.ts of the same repo: JETSONS orin = "AGX Orin" 64 GB, orin-nano = "Orin Nano"
+    8 GB, thor = "AGX Thor" 128 GB; benchmark "throughput" = "2K input / 128 output tokens". Licence was UNVERIFIED
+    (NVIDIA page only); Qwen's own Hugging Face card says license apache-2.0 and the repo LICENSE is Apache 2.0.
+    Model page vLLM modules also list orin_nano_8.
 
 - id: google-gemma-4-e4b-jetson
   category: model
