@@ -1,0 +1,885 @@
+# DIY optical engine and display component records. Researched 2026-12-04, cycle 0.
+# Values come from web-search extracts of the cited pages (WebFetch was blocked by DNS). See research/optics-components-diy.md.
+# "derived" src = arithmetic in that note (formulas there); ASSUMED = design input, not a sourced fact.
+
+# ---------------------------------------------------------------- micro-OLED panels
+- id: sony-ecx336c
+  category: microdisplay
+  name: Sony ECX336C 0.23-inch micro-OLED 640x400
+  vendor: Sony Semiconductor Solutions
+  price_usd: 315
+  price_src: "https://reach.dog/shop/screensmodule/products/sony-microdisplay-0-23-oled-display-640x400-2400nits-60hz"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.23, src: "https://framos.com/products/microdisplays/ecx336c-23552/", tag: null}
+    res_h_px: {v: 640, src: "https://framos.com/products/microdisplays/ecx336c-23552/", tag: null}
+    res_v_px: {v: 400, src: "https://framos.com/products/microdisplays/ecx336c-23552/", tag: null}
+    luminance_panel_nits: {v: 3000, src: "https://framos.com/microdisplays", tag: CONFLICT}
+    pixel_pitch_um: {v: 7.7, src: "derived: 4.95 mm / 640 px", tag: ASSUMED}
+  notes: >-
+    Luminance CONFLICT: FRAMOS 3,000 cd/m2 vs 2,400 nits in the reach.dog listing title. The $315 module price is a
+    single-reseller listing (UNVERIFIED). A matching HDMI+CVBS driver board is $104 (record reachdog-sony-336-hdmi-board).
+    With a 12 mm eyepiece: about 23 deg H and 27 ppd (derived). Good fit for a small glanceable monocular.
+
+- id: sony-ecx335s
+  category: microdisplay
+  name: Sony ECX335S 0.71-inch micro-OLED 1920x1080
+  vendor: Sony Semiconductor Solutions
+  price_usd: 235
+  price_src: "https://reach.dog/shop/screensmodule/products/micro-oled-0-71-display-module-1920x1080-2400nits"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.71, src: "https://www.oled-info.com/sony-announces-new-high-brightness-oled-microdisplays", tag: null}
+    res_h_px: {v: 1920, src: "https://www.oled-info.com/sony-announces-new-high-brightness-oled-microdisplays", tag: null}
+    res_v_px: {v: 1080, src: "https://www.oled-info.com/sony-announces-new-high-brightness-oled-microdisplays", tag: null}
+    luminance_panel_nits: {v: 3000, src: "https://www.oled-info.com/sony-announces-new-high-brightness-oled-microdisplays", tag: CONFLICT}
+    pixel_pitch_um: {v: 8.2, src: "derived: 15.72 mm / 1920 px", tag: ASSUMED}
+  notes: >-
+    Bare module $235 (reach.dog, 2,400-nit listing); with HDMI driver board $395 (reach.dog 3,000-nit listing,
+    https://reach.dog/shop/microdisplay-and-optical-lenses/products/0-71-inch-micro-oled-display-1920x1080-3000-nits-hdmi-driver-board);
+    kits $245-253 at Walmart (https://www.walmart.com/ip/17467856337) and $233.99 on eBay, where a buyer review adds about
+    $40 shipping and $35 customs. Tindie sells single and dual HDMI boards (prices ambiguous). Older ECX335B is only 500
+    cd/m2 (https://photonics.com/Products/OLED_Microdisplay/pr62259). Used in Tindie 50-deg birdbath modules.
+
+- id: sony-ecx343e
+  category: microdisplay
+  name: Sony ECX343E 0.68-inch micro-OLED 1920x1200
+  vendor: Sony Semiconductor Solutions
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.68, src: "https://framos.com/products/microdisplays/sony-ecx343e-26859/", tag: null}
+    res_h_px: {v: 1920, src: "https://framos.com/products/microdisplays/sony-ecx343e-26859/", tag: null}
+    res_v_px: {v: 1200, src: "https://framos.com/products/microdisplays/sony-ecx343e-26859/", tag: null}
+    luminance_panel_nits: {v: 5000, src: "https://framos.com/products/microdisplays/sony-ecx343e-26859/", tag: null}
+  notes: >-
+    Distributor FRAMOS (also listed at Panox as ECX343EN). Single-unit price not found. Size and resolution match the
+    DisplayModule DMGTX0068WUNA waveguide module (ASSUMED same panel).
+
+- id: sony-ecx348e
+  category: microdisplay
+  name: Sony ECX348E 0.55-inch micro-OLED 1920x1080
+  vendor: Sony Semiconductor Solutions
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.55, src: "https://framos.com/products/microdisplays/sony-ecx348e-27287/", tag: null}
+    res_h_px: {v: 1920, src: "https://framos.com/products/microdisplays/sony-ecx348e-27287/", tag: null}
+    res_v_px: {v: 1080, src: "https://framos.com/products/microdisplays/sony-ecx348e-27287/", tag: null}
+    luminance_panel_nits: {v: 5000, src: "https://framos.com/products/microdisplays/sony-ecx348e-27287/", tag: null}
+    contrast_ratio: {v: 100000, src: "https://framos.com/products/microdisplays/sony-ecx348e-27287/", tag: null}
+    interface: {v: LVDS / sub-LVDS, src: "https://framos.com/products/microdisplays/sony-ecx348e-27287/", tag: null}
+  notes: >-
+    5,000 cd/m2 is at 90% duty (Macnica table,
+    https://stg-publish.macnica.com/americas/mai/en/products/displays/Sony/sony-oled-microdisplay.html). Now sold via
+    RESTAR FRAMOS. Price not found.
+
+- id: sony-ecx350f
+  category: microdisplay
+  name: Sony ECX350F 0.44-inch micro-OLED 1920x1080
+  vendor: Sony Semiconductor Solutions
+  price_usd: null
+  price_src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness"
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    diag_in: {v: 0.44, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+    res_h_px: {v: 1920, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+    res_v_px: {v: 1080, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+    pixel_pitch_um: {v: 5.1, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+    luminance_panel_nits: {v: 10000, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+    refresh_hz: {v: 120, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+    interface: {v: MIPI DSI, src: "https://sony.mediaroom.com/2024-09-24-Sony-Semiconductor-Solutions-to-Release-0-44-Type-Full-HD-OLED-Microdisplay-with-Industrys-Smallest-Pixels-and-Highest-Brightness", tag: null}
+  notes: >-
+    Brightest Sony micro-OLED: 10,000 cd/m2 at 100% duty, about 2x the ECX348E. Sample price 40,000 JPY before tax;
+    samples planned from October 2024. No retail or reseller listing was found, and the price is not converted to USD.
+    Best micro-OLED candidate for a brighter waveguide or plate-beamsplitter engine.
+
+- id: sony-ecx339a
+  category: microdisplay
+  name: Sony ECX339A 0.5-inch micro-OLED 1600x1200
+  vendor: Sony Semiconductor Solutions
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.5, src: "https://framos.com/products/microdisplays/ecx339a-22582/", tag: null}
+    res_h_px: {v: 1600, src: "https://framos.com/products/microdisplays/ecx339a-22582/", tag: null}
+    res_v_px: {v: 1200, src: "https://framos.com/products/microdisplays/ecx339a-22582/", tag: null}
+    luminance_panel_nits: {v: 1000, src: "https://framos.com/products/microdisplays/ecx339a-22582/", tag: null}
+  notes: Low luminance for see-through use. Price not found.
+
+- id: boe-039-fhd-microoled
+  category: microdisplay
+  name: BOE 0.39-inch FHD micro-OLED (Panox BO039M1920M; B039FH8A0)
+  vendor: BOE
+  price_usd: 139
+  price_src: "https://www.displaymodule.com/products/0-39-inch-micro-oled-display-1920x1080-with-mipi-i2c"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.39, src: "https://www.panoxdisplay.com/micro-display/0-39-inch-micro-amoled-1920x1080-mipi.html", tag: null}
+    res_h_px: {v: 1920, src: "https://www.panoxdisplay.com/micro-display/0-39-inch-micro-amoled-1920x1080-mipi.html", tag: null}
+    res_v_px: {v: 1080, src: "https://www.panoxdisplay.com/micro-display/0-39-inch-micro-amoled-1920x1080-mipi.html", tag: null}
+    luminance_panel_nits: {v: 1500, src: "https://www.aeri.com/pn/BOE/b039fh8a0/", tag: CONFLICT}
+    pixel_pitch_um: {v: 4.5, src: "derived: 8.63 mm / 1920 px", tag: ASSUMED}
+    interface: {v: MIPI + I2C, src: "https://www.displaymodule.com/products/0-39-inch-micro-oled-display-1920x1080-with-mipi-i2c", tag: null}
+  notes: >-
+    Luminance CONFLICT: 1,500 cd/m2 (aeri distributor, B039FH8A0) vs 3,500 nits at 90 Hz (SID 2018 demo,
+    https://oled-info.com/boe-unveils-039-fhd-oled-microdisplay-sid-2018). Panox (Shenzhen) sells HDMI- and Type-C-to-MIPI
+    boards, price on request. $139 is the bare DisplayModule panel with no HDMI board.
+
+- id: seeya-sy049-fhd
+  category: microdisplay
+  name: SeeYA 0.49-inch FHD micro-OLED (SY049 / SEY049-19201080)
+  vendor: SeeYA
+  price_usd: 109
+  price_src: "https://www.tindie.com/products/oled-module/049-micro-oledos-display-1920x1080-1800nits-mipi/"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    diag_in: {v: 0.49, src: "https://marketplace.oled-info.com/view/194/SEY049-19201080", tag: null}
+    res_h_px: {v: 1920, src: "https://marketplace.oled-info.com/view/194/SEY049-19201080", tag: null}
+    res_v_px: {v: 1080, src: "https://marketplace.oled-info.com/view/194/SEY049-19201080", tag: null}
+    luminance_panel_nits: {v: 1800, src: "https://marketplace.oled-info.com/view/194/SEY049-19201080", tag: null}
+    luminance_panel_nits_hi_grade: {v: 3000, src: "https://marketplace.oled-info.com/view/194/SEY049-19201080", tag: null}
+    pixel_pitch_um: {v: 5.6, src: "derived: 10.85 mm / 1920 px", tag: ASSUMED}
+    interface: {v: MIPI, src: "https://www.displaymodule.com/products/0-49-inch-micro-oled-display-1920x1080-with-mipi", tag: null}
+  notes: >-
+    Sold in two grades, 1,800 and 3,000 nits. "20,000 nits" Tindie/eBay listings are UNVERIFIED. $109 bare (Tindie,
+    UNVERIFIED mapping). DisplayModule: $149 bare, $299 with an HDMI-MIPI adapter
+    (https://www.displaymodule.com/products/0-49-inch-micro-oled-display-1920x1080-with-mipi). Youritech: $273.58 with an
+    HDMI board. Alibaba: $97-114 with a 1,000 pc MOQ. With a 20 mm eyepiece: 30.3 deg H, 63 ppd (derived). Core of stack-lofi-a.
+
+# ---------------------------------------------------------------- driver boards
+- id: displaymodule-dmrxhmb-hdmi-driver
+  category: other
+  name: DisplayModule DMRXHMB HDMI micro driver board (also DMRXHMA, DMRXHRB)
+  vendor: DisplayModule
+  price_usd: 199
+  price_src: "https://www.displaymodule.com/products/dmrxhmb-hdmi-micro-driver-board-typec-oled-amoled-evaluation-demo"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    input: {v: Micro-HDMI video + USB-C 5 V power, src: "https://www.displaymodule.com/products/dmrxhmb-hdmi-micro-driver-board-typec-oled-amoled-evaluation-demo", tag: null}
+  notes: >-
+    Evaluation driver for DisplayModule micro-OLED panels. A microcontroller without video output cannot drive it. A
+    host with HDMI is needed; the Jetson Orin NX carrier has HDMI/DP.
+
+- id: reachdog-sony-336-hdmi-board
+  category: other
+  name: HDMI + CVBS controller board for Sony ECX336A/B/C
+  vendor: reach.dog reseller (unbranded)
+  price_usd: 104
+  price_src: "https://reach.dog/shop/screensmodule/products/display-adapter-hdmi-controller-board-for-micro-oled-display"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    input: {v: HDMI and CVBS, src: "https://reach.dog/shop/screensmodule/products/display-adapter-hdmi-controller-board-for-micro-oled-display", tag: null}
+  notes: Single-reseller listing. Tindie also sells HDMI and CVBS boards for the 336 series (prices not captured).
+
+# ---------------------------------------------------------------- microLED
+- id: jbd-jbd4um480p
+  category: microdisplay
+  name: JBD JBD4UM480P 0.13-inch monochrome microLED (Hummingbird panel)
+  vendor: Jade Bird Display (JBD)
+  price_usd: null
+  price_src: "https://ledinside.com/node/31680"
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    diag_in: {v: 0.13, src: "https://ledinside.com/node/31680", tag: null}
+    res_h_px: {v: 640, src: "https://ledinside.com/node/31680", tag: null}
+    res_v_px: {v: 480, src: "https://ledinside.com/node/31680", tag: null}
+  notes: >-
+    Monochrome red, green or blue. In mass production since 2023 (https://displaydaily.com/jbd-s-0-13-microled-display-in-mass-production/).
+    JBD said panels would be priced "in tens of dollars" (UNVERIFIED claim). Dev kits announced (mono R/G/B, mono projector,
+    polychrome projector), but no store listing or price was found; buy by inquiry. Green JBD panels are in most shipping
+    microLED waveguide glasses (https://kguttag.com/2023/03/12/microleds-with-waveguides-ces-ar-vr-mr-2023-pt-7/).
+
+- id: jbd-hummingbird-mini-ii
+  category: optical_engine
+  name: JBD Hummingbird Mini II monochrome microLED projector
+  vendor: Jade Bird Display (JBD)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    volume_cc: {v: 0.15, src: "https://www.jb-display.com/product_des/5.html", tag: null}
+    mass_g: {v: 0.3, src: "https://www.jb-display.com/product_des/5.html", tag: null}
+    lumens_lm: {v: 8, src: "https://www.jb-display.com/product_des/5.html", tag: null}
+    power_w: {v: 0.06, src: "https://www.jb-display.com/product_des/5.html", tag: null}
+    luminance_eye_nits: {v: 8000, src: "https://www.jb-display.com/product_des/5.html", tag: null}
+    res_h_px: {v: 640, src: "https://ledinside.com/node/31680", tag: ASSUMED}
+    res_v_px: {v: 480, src: "https://ledinside.com/node/31680", tag: ASSUMED}
+  notes: >-
+    8,000 nits to the eye is JBD's figure "with diffractive waveguides" (waveguide not included). Green only. Daylight-capable
+    for text and arrows. Resolution assumed from the 640x480 Hummingbird panel.
+
+- id: jbd-hummingbird-polychrome
+  category: optical_engine
+  name: JBD Hummingbird polychrome (full-colour) microLED projector
+  vendor: Jade Bird Display (JBD)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    res_h_px: {v: 640, src: "https://prnewswire.com/news-releases/jbd-launches-hummingbird-polychrome-microled-projector-an-industry-supremacy-for-consumer-ar-market-equipped-with-sid-2023-display-of-the-year-award-winning-0-13-microled-panels-in-mass-production-now-301833241.html", tag: null}
+    res_v_px: {v: 480, src: "https://prnewswire.com/news-releases/jbd-launches-hummingbird-polychrome-microled-projector-an-industry-supremacy-for-consumer-ar-market-equipped-with-sid-2023-display-of-the-year-award-winning-0-13-microled-panels-in-mass-production-now-301833241.html", tag: null}
+    fov_diag_deg: {v: 30, src: "https://prnewswire.com/news-releases/jbd-launches-hummingbird-polychrome-microled-projector-an-industry-supremacy-for-consumer-ar-market-equipped-with-sid-2023-display-of-the-year-award-winning-0-13-microled-panels-in-mass-production-now-301833241.html", tag: null}
+    volume_cc: {v: 1.3, src: "https://prnewswire.com/news-releases/jbd-launches-hummingbird-polychrome-microled-projector-an-industry-supremacy-for-consumer-ar-market-equipped-with-sid-2023-display-of-the-year-award-winning-0-13-microled-panels-in-mass-production-now-301833241.html", tag: null}
+    mass_g: {v: 2.3, src: "https://prnewswire.com/news-releases/jbd-launches-hummingbird-polychrome-microled-projector-an-industry-supremacy-for-consumer-ar-market-equipped-with-sid-2023-display-of-the-year-award-winning-0-13-microled-panels-in-mass-production-now-301833241.html", tag: null}
+    lumens_lm: {v: 3, src: "https://www.digitimes.com/biz/news.asp?feed=7875", tag: UNVERIFIED}
+  notes: >-
+    Press puts output at 3-5 lm and says FOV is adjustable from 25 to 45 deg (UNVERIFIED). 30 deg diagonal at 640x480
+    gives about 26 ppd (derived). Price not published.
+
+- id: jbd-hummingbird-i-devkit
+  category: optical_engine
+  name: JBD Hummingbird I optical module development kit (with partner diffractive waveguide)
+  vendor: Jade Bird Display (JBD)
+  price_usd: null
+  price_src: "https://www.jb-display.com/development_kit/111.html"
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    fov_diag_deg: {v: 30, src: "https://www.jb-display.com/development_kit/111.html", tag: null}
+    res_h_px: {v: 640, src: "https://www.jb-display.com/development_kit/111.html", tag: null}
+    res_v_px: {v: 480, src: "https://www.jb-display.com/development_kit/111.html", tag: null}
+    eyebox_h_mm: {v: 15, src: "https://www.jb-display.com/development_kit/111.html", tag: null}
+    eyebox_v_mm: {v: 10, src: "https://www.jb-display.com/development_kit/111.html", tag: null}
+    luminance_eye_nits: {v: 6000, src: "https://www.jb-display.com/newsdetails/73.html", tag: UNVERIFIED}
+    ppd: {v: 26, src: "derived: 640 px / 24.2 deg H", tag: ASSUMED}
+    transmittance: {v: 0.8, src: "ASSUMED: diffractive-waveguide class value; not published", tag: ASSUMED}
+  notes: >-
+    The only full-colour microLED plus waveguide kit listed on a vendor site. Price and individual eligibility are not
+    published (inquiry). Diffractive waveguide: expect rainbow artefacts (not quantified). Core of stack-hifi-c.
+
+- id: jbd-phoenix
+  category: microdisplay
+  name: JBD Phoenix single-chip full-colour microLED
+  vendor: Jade Bird Display (JBD)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    luminance_panel_nits: {v: 2000000, src: "https://www.jb-display.com/newsdetails/69.html", tag: null}
+  notes: >-
+    White-balanced 2M nits. Mass production from Q3 2025 for selected customers
+    (https://www.microled-info.com/jbd-developed-2-million-nits-full-color-microled-microdisplay-start-production). Not
+    available to individuals.
+
+# ---------------------------------------------------------------- LCoS / DLP
+- id: himax-hx7319fl
+  category: microdisplay
+  name: Himax HX7319FL front-lit colour-sequential LCoS (with AUO; Vuzix reference design)
+  vendor: Himax Technologies
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    res_h_px: {v: 720, src: "https://ir.vuzix.com/news-events/press-releases/detail/2160/vuzix-and-himax-to-introduce-a-lightweight", tag: null}
+    res_v_px: {v: 720, src: "https://ir.vuzix.com/news-events/press-releases/detail/2160/vuzix-and-himax-to-introduce-a-lightweight", tag: null}
+    volume_cc: {v: 0.34, src: "https://ir.vuzix.com/news-events/press-releases/detail/2160/vuzix-and-himax-to-introduce-a-lightweight", tag: null}
+    mass_g: {v: 0.79, src: "https://ir.vuzix.com/news-events/press-releases/detail/2160/vuzix-and-himax-to-introduce-a-lightweight", tag: null}
+    luminance_panel_nits: {v: 350000, src: "https://www.nasdaq.com/press-release/himax-and-auo-partner-unveil-ultra-slim-high-brightness-lcos-microdisplay-ces-2026", tag: null}
+    lumens_lm: {v: 1, src: "https://www.nasdaq.com/press-release/himax-and-auo-partner-unveil-ultra-slim-high-brightness-lcos-microdisplay-ces-2026", tag: null}
+    power_w: {v: 0.2, src: "https://www.nasdaq.com/press-release/himax-and-auo-partner-unveil-ultra-slim-high-brightness-lcos-microdisplay-ces-2026", tag: null}
+  notes: >-
+    CES 2026. "Up to" 350,000 nits and 1 lm; 140% sRGB. About 0.09 cc and 0.21 g without a collimator (Kalkine summary,
+    UNVERIFIED). Evaluation units go "to select OEM partners" only.
+
+- id: omnivision-op02220
+  category: microdisplay
+  name: OmniVision OP02220 0.39-inch 1080p LCoS with integrated driver
+  vendor: OmniVision
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    diag_in: {v: 0.39, src: "https://www.ovt.com/products/op02220/", tag: null}
+    res_h_px: {v: 1920, src: "https://www.ovt.com/products/op02220/", tag: null}
+    res_v_px: {v: 1080, src: "https://www.ovt.com/products/op02220/", tag: null}
+    pixel_pitch_um: {v: 4.5, src: "https://www.ovt.com/products/op02220/", tag: null}
+    refresh_hz: {v: 60, src: "https://www.ovt.com/products/op02220/", tag: null}
+  notes: >-
+    720p at 120 fps is also supported. An evaluation kit with a reference board was announced at launch (2018); current
+    price and availability go through OmniVision sales. LCoS needs an illumination engine (not included).
+
+- id: omnivision-op03021
+  category: microdisplay
+  name: OmniVision OP03021 LCoS 1632x1536
+  vendor: OmniVision
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    res_h_px: {v: 1632, src: "https://www.ovt.com/products/op03021/", tag: null}
+    res_v_px: {v: 1536, src: "https://www.ovt.com/products/op03021/", tag: null}
+    refresh_hz: {v: 90, src: "https://www.ovt.com/products/op03021/", tag: null}
+  notes: >-
+    Display area 1632x1472 (product brief https://www.ovt.com/wp-content/uploads/2025/12/OP03021-PB-v1.0-WEB.pdf).
+    Samples available; mass production 1H 2026. No evaluation kit found.
+
+- id: ti-dlpdlcr230npevm
+  category: optical_engine
+  name: TI DLP LightCrafter Display 230NP EVM (DLP230NP 0.23-inch 1080p)
+  vendor: Texas Instruments
+  price_usd: 358.80
+  price_src: "https://azcus.digikey.com/en/products/detail/texas-instruments/DLPDLCR230NPEVM/13531286"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    res_h_px: {v: 1920, src: "https://ti.com/tool/DLPDLCR230NPEVM", tag: null}
+    res_v_px: {v: 1080, src: "https://ti.com/tool/DLPDLCR230NPEVM", tag: null}
+    lumens_lm: {v: 100, src: "https://ti.com/tool/DLPDLCR230NPEVM", tag: null}
+  notes: >-
+    Chipset DLP230NP DMD + DLPC3436 controller + DLPA2005 PMIC/LED driver. A projector with a throw lens, not a near-eye
+    engine: it needs a custom relay and combiner. One DigiKey listing shows a 12-week lead time. EUR 317.65 ex-VAT on DigiKey ES.
+
+- id: ti-dlpdlcr2000evm
+  category: optical_engine
+  name: TI DLP LightCrafter Display 2000 EVM (DLP2000 nHD)
+  vendor: Texas Instruments
+  price_usd: 99
+  price_src: "https://www.ti.com/product/DLPDLCR2000EVM/part-details/DLPDLCR2000EVM"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    res_h_px: {v: 640, src: "https://ti.com/tool/DLPDLCR230NPEVM", tag: null}
+    res_v_px: {v: 360, src: "https://ti.com/tool/DLPDLCR230NPEVM", tag: null}
+    lumens_lm: {v: 20, src: "https://ti.com/tool/DLPDLCR230NPEVM", tag: null}
+  notes: >-
+    $99 TI store price is from an aggregator (UNVERIFIED); Mouser $128.71
+    (https://www.mouser.in/new/texas-instruments/ti-dlpdlcr2000-evm/); DigiKey $221.98. Element14 lists a 55-week lead
+    time. Specs come from TI's cross-reference on the 230NP page. Chipset DLP2000 + DLPC2607 + DLPA1000.
+
+# ---------------------------------------------------------------- bought birdbath engines
+- id: displaymodule-dm-ar07-47-birdbath
+  category: optical_engine
+  name: DisplayModule DM-AR07-47-1 binocular birdbath module 1920x1080 47 deg (LVDS)
+  vendor: DisplayModule
+  price_usd: 999
+  price_src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    optics: {v: birdbath, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    binocular: {v: true, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    fov_diag_deg: {v: 47, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    res_h_px: {v: 1920, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    res_v_px: {v: 1080, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    ppd: {v: 46, src: "derived: 1920 px / 41.5 deg H", tag: ASSUMED}
+    luminance_panel_nits: {v: 3000, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    luminance_eye_nits: {v: 375, src: "derived: 3000 x 0.125 birdbath efficiency (https://vrarwiki.com/wiki/Birdbath_optics)", tag: ASSUMED}
+    transmittance: {v: 0.3, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    eyebox_h_mm: {v: 14, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    eyebox_v_mm: {v: 8, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    virtual_image_m: {v: 4, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    power_w: {v: 1.8, src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+    operating_temp_c: {v: "-20 to +70", src: "https://www.displaymodule.com/products/binocular-araugmented-reality-glasses-birdbath-1920-1080-47-fov-optical-module-with-lvds", tag: null}
+  notes: >-
+    Price CONFLICT: $999 product page vs $1,099 collection page. Transmittance is 20-40% "customizable"; 0.3 is the
+    midpoint. 0.7-inch OLED, LVDS 1 ch 6-bit, 60 Hz, 100,000:1, 136-inch image at 4 m. The dev kit with this module is
+    $1,499 and is listed at 48 deg (CONFLICT; https://www.displaymodule.com/products/binocular-birdbath-ar-headset-development-kit).
+    A 42-deg LVDS birdbath with 26% transmittance is also listed at $1,499 (UNVERIFIED). Mass not published.
+
+- id: tindie-049-fhd-birdbath-module
+  category: optical_engine
+  name: 0.49-inch micro-OLED 1920x1080 birdbath optics module (Tindie, Display Components)
+  vendor: Display Components (Tindie seller)
+  price_usd: 558
+  price_src: "https://www.tindie.com/products/oled-module/049-micro-oled-display-birdbath-optics-module/"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    optics: {v: birdbath, src: "https://www.tindie.com/products/oled-module/049-micro-oled-display-birdbath-optics-module/", tag: null}
+    fov_diag_deg: {v: 39.8, src: "https://www.tindie.com/products/oled-module/049-micro-oled-display-birdbath-optics-module/", tag: null}
+    res_h_px: {v: 1920, src: "https://www.tindie.com/products/oled-module/049-micro-oled-display-birdbath-optics-module/", tag: null}
+    res_v_px: {v: 1080, src: "https://www.tindie.com/products/oled-module/049-micro-oled-display-birdbath-optics-module/", tag: null}
+    transmittance: {v: 0.25, src: "https://vrarwiki.com/wiki/Birdbath_optics", tag: ASSUMED}
+  notes: >-
+    The listing says the FOV is "more than 39.8 deg". Price $558, with an HDMI double driver board as an option
+    (UNVERIFIED mapping). Shipping is unavailable to some countries. A sister 0.71-inch ECX335 birdbath titled "FOV 50"
+    (https://www.tindie.com/products/oled-modules/bird-bath-lenses-ar-glasses-optical-module-fov50) shows prices of about
+    $528-579 (UNVERIFIED). Eye luminance and transmittance not published.
+
+# ---------------------------------------------------------------- bought waveguide engines
+- id: displaymodule-arm-101
+  category: optical_engine
+  name: DisplayModule ARM-101 AR waveguide module 1280x720 30 deg (LCoS; sheet "AW70s")
+  vendor: DisplayModule
+  price_usd: 999
+  price_src: "https://www.displaymodule.com/products/ar-module-arm-101"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    optics: {v: waveguide (type not published), src: "https://www.displaymodule.com/products/ar-module-arm-101", tag: null}
+    fov_diag_deg: {v: 30, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-101.pdf", tag: null}
+    fov_h_deg: {v: 26.16, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-101.pdf", tag: null}
+    fov_v_deg: {v: 14.71, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-101.pdf", tag: null}
+    res_h_px: {v: 1280, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-101.pdf", tag: null}
+    res_v_px: {v: 720, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-101.pdf", tag: null}
+    ppd: {v: 49, src: "derived: 1280 px / 26.16 deg", tag: ASSUMED}
+    luminance_eye_nits: {v: 800, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-101.pdf", tag: null}
+    transmittance: {v: 0.85, src: "https://www.displaymodule.com/products/ar-module-arm-101", tag: null}
+  notes: >-
+    Monocular module. Blog-style sites quote $150-350 with different specs (CONFLICT; ignored). The OEM is not named; may
+    be Lingxi AR (UNVERIFIED). Eyebox, virtual-image distance, mass and rainbow are not published.
+
+- id: displaymodule-arm-105
+  category: optical_engine
+  name: DisplayModule ARM-105 AR waveguide module 1920x1080 40 deg (0.55-inch LCoS)
+  vendor: DisplayModule
+  price_usd: 1299
+  price_src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    optics: {v: waveguide (type not published), src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080", tag: null}
+    fov_diag_deg: {v: 40, src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080", tag: null}
+    fov_h_deg: {v: 35.2, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    fov_v_deg: {v: 20.2, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    res_h_px: {v: 1920, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    res_v_px: {v: 1080, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    ppd: {v: 54.5, src: "derived: 1920 px / 35.2 deg", tag: ASSUMED}
+    luminance_eye_nits: {v: 1000, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    transmittance: {v: 0.85, src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080", tag: null}
+    focal_length_mm: {v: 21.5, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+  notes: >-
+    Monocular. $1,299 for the module; $1,699 with a driver board. Transmittance is ">85%". The 35.2 x 20.2 deg breakdown
+    gives a 40.0 deg diagonal (derived), consistent with the label. "Vertical" in the title suggests a portrait or vertical
+    mounting variant (not explained in the extract). Eyebox, virtual-image distance, mass and rainbow are not published.
+    Core of stack-hifi-a.
+
+- id: displaymodule-arm-102
+  category: optical_engine
+  name: DisplayModule ARM-102 AR waveguide module 1920x1080 60 deg (LCoS)
+  vendor: DisplayModule
+  price_usd: 3999
+  price_src: "https://www.displaymodule.com/products/ar-module-arm-102"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    optics: {v: waveguide (type not published), src: "https://www.displaymodule.com/products/ar-module-arm-102", tag: null}
+    fov_diag_deg: {v: 60, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-102.pdf", tag: null}
+    fov_h_deg: {v: 52.3, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-102.pdf", tag: null}
+    fov_v_deg: {v: 29.4, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-102.pdf", tag: null}
+    res_h_px: {v: 1920, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-102.pdf", tag: null}
+    res_v_px: {v: 1080, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-102.pdf", tag: null}
+    ppd: {v: 36.7, src: "derived: 1920 px / 52.3 deg", tag: ASSUMED}
+    luminance_eye_nits: {v: 500, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-102.pdf", tag: null}
+    transmittance: {v: 0.85, src: "https://www.displaymodule.com/products/ar-module-arm-102", tag: null}
+  notes: >-
+    Monocular. $3,999 for the lens only; $4,599 with a driver board. Widest buyable see-through module found, but at
+    500 nits ramp contrast is 1.07 undimmed (derived). A binocular pair exceeds a $4k optics budget.
+
+- id: displaymodule-dmgtx0068wuna
+  category: optical_engine
+  name: DisplayModule DMGTX0068WUNA 0.68-inch micro-OLED waveguide module 50 deg
+  vendor: DisplayModule
+  price_usd: 899
+  price_src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    optics: {v: waveguide (type not published), src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+    fov_diag_deg: {v: 50, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+    res_h_px: {v: 1920, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: UNVERIFIED}
+    res_v_px: {v: 1200, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: UNVERIFIED}
+    ppd: {v: 44.5, src: "derived: 1920 px / 43.2 deg H (16:10)", tag: ASSUMED}
+    transmittance: {v: 0.8, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+    contrast_ratio: {v: 100000, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+    operating_temp_c: {v: "-40 to +70", src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+  notes: >-
+    Transmittance ">80%" (vendor). 1920x1200 at 60 Hz appears only in a customer FAQ. 105-inch virtual image (distance not
+    given). Samples ship immediately; bulk lead time 3 weeks. A binocular build needs two modules plus a USB-C binocular
+    driver board (price not published). Eye luminance not published. Sibling DMLXX0070WUNA (LVDS) is $2,999
+    (https://www.displaymodule.com/products/dmlxx0070wuna). Core of stack-hifi-b.
+
+# ---------------------------------------------------------------- OEM waveguides (no individual purchase found)
+- id: lumus-z-30
+  category: waveguide
+  name: Lumus Z-30 reflective waveguide optical engine (2026 update)
+  vendor: Lumus
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    optics: {v: reflective (geometric) waveguide, src: "https://gamesbeat.com/lumus-unveils-next-gen-waveguides-for-ar-glasses/", tag: null}
+    fov_diag_deg: {v: 30, src: "https://gamesbeat.com/lumus-unveils-next-gen-waveguides-for-ar-glasses/", tag: null}
+    efficiency_nits_per_w: {v: 5500, src: "https://gamesbeat.com/lumus-unveils-next-gen-waveguides-for-ar-glasses/", tag: CONFLICT}
+    mass_g: {v: 11, src: "https://gamesbeat.com/lumus-unveils-next-gen-waveguides-for-ar-glasses/", tag: null}
+  notes: >-
+    Efficiency CONFLICT: >5,500 nits/W (GamesBeat) vs >8,000 nits/W (https://www.auganix.org/?p=17983); the AWE 2025 target
+    was 7,000 nits/W. Earlier spec: 720x720, 14.5 g, >3,000 nits/W (UNVERIFIED). Licensed to OEMs (for example Quanta). The
+    2016-17 DK-50 kit was about $3,000 and "licensable" only. Transmittance not published.
+
+- id: digilens-insight30
+  category: waveguide
+  name: DigiLens Insight30 tabletop waveguide development kit
+  vendor: DigiLens
+  price_usd: null
+  price_src: "https://www.digilens.com/wp-content/uploads/2022/04/Insight30-2nd-Gen-Tech-Specs-v4.2212.pdf"
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    optics: {v: holographic diffractive waveguide, src: "https://www.digilens.com/wp-content/uploads/2022/04/Insight30-2nd-Gen-Tech-Specs-v4.2212.pdf", tag: null}
+    fov_diag_deg: {v: 30, src: "https://www.digilens.com/wp-content/uploads/2022/04/Insight30-2nd-Gen-Tech-Specs-v4.2212.pdf", tag: ASSUMED}
+  notes: >-
+    Monocular tabletop module, spec sheet from 2022, "contact sales@digilens.com". ARGO glasses price not public; ARGO Next
+    program from Oct 2025 (https://digilens.com/argo). FOV assumed from the product name.
+
+- id: dispelix-dpx-30
+  category: waveguide
+  name: Dispelix DPX 30-degree waveguide display (developer kit)
+  vendor: Dispelix
+  price_usd: null
+  price_src: "https://news.cision.com/dispelix/r/dispelix-launches-the-dpx-30--an-ultra-thin--high-performance--and-mass-manufacturable-near-eye-ar-w,c2797079"
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    optics: {v: diffractive waveguide, src: "https://news.cision.com/dispelix/r/dispelix-launches-the-dpx-30--an-ultra-thin--high-performance--and-mass-manufacturable-near-eye-ar-w,c2797079", tag: null}
+    fov_diag_deg: {v: 30, src: "https://news.cision.com/dispelix/r/dispelix-launches-the-dpx-30--an-ultra-thin--high-performance--and-mass-manufacturable-near-eye-ar-w,c2797079", tag: null}
+    efficiency_nits_per_lm: {v: 200, src: "https://es.slideshare.net/AugmentedWorldExpo/antti-sunnari-dispelix-ltd-fullcolor-singlewaveguide-neareye-displays-for-ar-glasses-and-mr-headsets", tag: UNVERIFIED}
+    transmittance: {v: 0.82, src: "https://es.slideshare.net/AugmentedWorldExpo/antti-sunnari-dispelix-ltd-fullcolor-singlewaveguide-neareye-displays-for-ar-glasses-and-mr-headsets", tag: UNVERIFIED}
+  notes: >-
+    The press release says the dev kit is "available for ordering" (B2B; undated in the extract; price not published).
+    The 200 nit/lm and 82% figures are from an AWE deck of unknown date. Dispelix partners with JBD on microLED reference
+    designs (https://www.auganix.org/?p=12223).
+
+- id: cellid-waveguide-2026
+  category: waveguide
+  name: Cellid plastic / glass waveguides and 2026 AR reference designs
+  vendor: Cellid
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    optics: {v: diffractive waveguide (plastic green-mono; glass full-colour), src: "https://www.auganix.org/ar-news-cellid-ar-reference-designs/", tag: null}
+    fov_diag_deg: {v: 60, src: "https://www.businesswire.com/news/home/20211109005906/en/Cellid-Inc.-to-Start-Shipping-Samples-of-FOV-60-degree-Waveguide-Display-Module", tag: null}
+  notes: >-
+    The 60 deg figure is the 2021 sample module. 2026 reference designs (plastic waveguide in mass production). Supplies
+    Jorjin J9 glasses; its "reference design for evaluation is available now" (to companies; price not published;
+    https://en.prnasia.com/releases/global/cellid-supplies-latest-waveguide-for-jorjin-technologies-next-generation-ai-smart-glasses-j9--530871.shtml).
+
+- id: vuzix-ultralite-pro-oem
+  category: optical_engine
+  name: Vuzix Ultralite Pro OEM platform (Avegant LCoS + binocular waveguides)
+  vendor: Vuzix
+  price_usd: null
+  price_src: "https://www.arcompare.com/ar-glasses/vuzix-ultralite-pro/"
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    binocular: {v: true, src: "https://ir.vuzix.com/news-events/press-releases/detail/2109/vuzix-to-unveil-cutting-edge-ultralite-odmoem-reference", tag: null}
+    soc: {v: Snapdragon AR1 Gen 1, src: "https://ir.vuzix.com/news-events/press-releases/detail/2109/vuzix-to-unveil-cutting-edge-ultralite-odmoem-reference", tag: null}
+  notes: >-
+    Built with Quanta. Initial OEM program orders announced 2026-03-31. No retail listing or dev-kit price as of late Sep
+    2026 (arcompare). A Vuzix + Himax Rx-ready reference design (CES 2026) uses the HX7319FL with evaluation units for
+    select OEMs.
+
+- id: letinar-pintilt
+  category: combiner
+  name: LetinAR PinTILT (FrontiAR / FrontiAR Pro) and PinMR lens modules
+  vendor: LetinAR
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    light_efficiency: {v: 0.33, src: "https://omdia.tech.informa.com/om123473/display-dynamics--august-2024-ar-optical-modules-with-high-light-efficiency-should-increase-oledos-applications-in-the-ar-market", tag: UNVERIFIED}
+  notes: >-
+    Pin-mirror reflective optics, designed for micro-OLED. 33% light efficiency is a company claim reported by Omdia (Aug
+    2024). No sample price or individual sales found. The topic list's "Letin PinMirror" is taken to mean this line.
+
+- id: lochn-optics-waveguide
+  category: waveguide
+  name: Lochn Optics diffractive waveguides and optical modules
+  vendor: Lochn Optics (Shenzhen)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    optics: {v: diffractive waveguide, src: "https://www.cbinsights.com/company/lochn-optics", tag: null}
+  notes: >-
+    No product data, price or MOQ found. A 2022 interview said diffractive modules would reach mass production in 2023
+    (https://equalocean.com/analysis/2022071918533-future-technology-players-upstream-china-ar-industry-chain). Contact sales
+    directly.
+
+- id: coretronic-microled-waveguide-module
+  category: optical_engine
+  name: Coretronic green microLED waveguide module (JBD panel)
+  vendor: Coretronic
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    res_h_px: {v: 640, src: "https://www.insightmedia.info/coretronic-show-microled-and-dlp-ar-waveguide-solutions/", tag: null}
+    res_v_px: {v: 480, src: "https://www.insightmedia.info/coretronic-show-microled-and-dlp-ar-waveguide-solutions/", tag: null}
+    fov_diag_deg: {v: 32, src: "https://www.insightmedia.info/coretronic-show-microled-and-dlp-ar-waveguide-solutions/", tag: null}
+  notes: Green only. The report date and current availability are unclear. Coretronic also showed DLP waveguide solutions.
+
+# ---------------------------------------------------------------- North Star
+- id: north-star-v3-1spc-combiner
+  category: combiner
+  name: Project North Star single-piece combiner set v3.1SPC
+  vendor: Smart Prototyping
+  price_usd: 15
+  price_src: "https://www.smart-prototyping.com/Project-North-Star-Single-Piece-Combiner-Set-v3_1SPC-Bad-Lens-Replacement"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    reflectance: {v: 0.5, src: "https://www.smart-prototyping.com/AR-VR-MR-XR/AR-VR-Module/Project-North-Star-Lenses-Single-Piece-Set-v3_1-SPC", tag: null}
+    transmittance: {v: 0.5, src: "derived: 1 - 0.5 reflectance, absorption ignored", tag: ASSUMED}
+    mass_g: {v: 30.7, src: "https://www.smart-prototyping.com/AR-VR-MR-XR/AR-VR-Module/Project-North-Star-Lenses-Single-Piece-Set-v3_1-SPC", tag: null}
+  notes: >-
+    Polycarbonate. 50% reflective concave surface, broadband AR-coated convex surface, oleophobic coating on both. In stock
+    (search extract). Only the reflector: displays, driver and frame are not included. Earlier combiners lacked the outer
+    AR coat and showed a ghost (https://www.smart-prototyping.com/blog/Project-North-Star-Lens-Update-2019-Dec-11th).
+
+- id: project-north-star-reference
+  category: headset
+  name: Project North Star open-source AR headset (reference design; Deck X and Northstar Next variants)
+  vendor: Leap Motion / Ultraleap (open source); kits by Smart Prototyping and Combine Reality
+  price_usd: null
+  price_src: "https://www.smart-prototyping.com/AR-VR-Kits-Bundles/North-Star-Deck-X-Kit-A"
+  seen: 2026-12-04
+  availability: discontinued
+  specs:
+    res_h_px: {v: 1440, src: "https://www.tomshardware.com/news/leap-motion-augmented-reality-headset,36849.html", tag: null}
+    res_v_px: {v: 1600, src: "https://www.tomshardware.com/news/leap-motion-augmented-reality-headset,36849.html", tag: null}
+    refresh_hz: {v: 120, src: "https://www.tomshardware.com/news/leap-motion-augmented-reality-headset,36849.html", tag: null}
+    fov_h_deg: {v: 75, src: "https://www.leapmotiontechnology.com/blog-sub/our-journey-to-the-north-star", tag: CONFLICT}
+    fov_v_deg: {v: 95, src: "https://www.leapmotiontechnology.com/blog-sub/our-journey-to-the-north-star", tag: CONFLICT}
+    ppd: {v: 19, src: "derived: 1440 px / 75 deg", tag: ASSUMED}
+    transmittance: {v: 0.5, src: "derived from the 50% reflective combiner", tag: ASSUMED}
+  notes: >-
+    Per-eye 95 V x 75 H with 65% overlap, >100 deg H combined, vs "105 x 105" combined (CONFLICT). Kits as of the search:
+    Smart Prototyping Kit A $299 (old listing), Kit B $399 / Kit C $499 / Electronics & Optics $244 DISCONTINUED; Deck X
+    Kit A $349 and Kit B $499 SOLD OUT; Rebuild Kit to Deck X $129 BACKORDER; North Star Outfitters single-cable kit $130
+    sold out. Northstar Next (single USB-C, 85-90 Hz display board) kits come "from Combine Reality" (price not found;
+    https://docs.projectnorthstar.org/northstar-next/introduction). Licence CONFLICT: Apache 2.0 (Leap) vs GPL-3.0
+    (CombineReality fork). Needs DP + USB on the original. The LCD luminance is not published. Low ppd for reading labels.
+
+# ---------------------------------------------------------------- dimming
+- id: adafruit-3627-lc-light-valve
+  category: other
+  name: Adafruit 3627 small liquid-crystal light valve (controllable shutter glass)
+  vendor: Adafruit
+  price_usd: null
+  price_src: "https://littlebirdelectronics.com.au/products/small-liquid-crystal-light-valve-controllable-shutter-glass"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    transmittance: {v: 0.25, src: "https://aggregate.org/DIT/LC/paper.pdf", tag: UNVERIFIED}
+    dimming_min_transmittance: {v: 0.05, src: "https://littlebirdelectronics.com.au/products/small-liquid-crystal-light-valve-controllable-shutter-glass", tag: null}
+    drive_v_max: {v: 5, src: "https://littlebirdelectronics.com.au/products/small-liquid-crystal-light-valve-controllable-shutter-glass", tag: null}
+  notes: >-
+    Price in USD not captured: AU$6.30 (Little Bird) and GBP 2.90 (The Pi Hut,
+    https://thepihut.com/products/small-liquid-crystal-light-valve-controllable-shutter-glass). Blocks about 95% at about
+    4.0 V; darkening starts at about 1.0 V. The 0.25 clear state is derived from a measured 2 EV loss at 0 V. Polarizer-based
+    TN cell: resting state is tinted grey and the output is linearly polarized (can clash with polarized displays and LCDs).
+    Holds charge, so fit a drain resistor. Use flip-up or ramp-only.
+
+- id: adafruit-3330-lc-light-valve-large
+  category: other
+  name: Adafruit 3330 large liquid-crystal light valve
+  vendor: Adafruit
+  price_usd: 7.50
+  price_src: "https://www.adafruit.com/product/3330"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    dimming_min_transmittance: {v: 0.05, src: "https://littlebirdelectronics.com.au/products/small-liquid-crystal-light-valve-controllable-shutter-glass", tag: ASSUMED}
+  notes: $6.00 each at 100+. Same TN principle as the 3627; dark-state value assumed equal.
+
+- id: lc-tec-polarview-nd212-ar
+  category: other
+  name: LC-Tec PolarView ND212-AR variable ND liquid-crystal filter
+  vendor: LC-Tec
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    transmittance: {v: 0.125, src: "https://www.lc-tec.se/wp-content/uploads/2019/05/PolarView®-ND212-AR-product-description-1611.pdf", tag: null}
+    dimming_min_transmittance: {v: 0.00098, src: "https://www.lc-tec.se/wp-content/uploads/2019/05/PolarView®-ND212-AR-product-description-1611.pdf", tag: null}
+  notes: >-
+    Nematic LC, normally black, mono-stable. Recommended range 12.5% to 0.098% (ND8-ND1024) for colour-shift reasons. Made
+    for cameras: too dark for see-through glasses. Datasheets are from 2015-18; production status unknown. LC-Tec also has
+    a guest-host, polarizer-free eND line (https://mono.ipros.com/product/detail/2000877153), numbers not found.
+
+- id: stat-ar-dimmer-ec-vs-lc
+  category: statistic
+  name: Electrochromic vs liquid-crystal dimming for AR glasses (patent survey values)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    ec_response_s: {v: 5, src: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12092830", tag: UNVERIFIED}
+    ec_transmittance_max: {v: 0.6, src: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12092830", tag: UNVERIFIED}
+    ec_transmittance_min: {v: 0.1, src: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12092830", tag: UNVERIFIED}
+    lc_response_ms: {v: 100, src: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12092830", tag: UNVERIFIED}
+  notes: >-
+    From an AR-glasses patent (which of the returned patents carried these numbers is UNVERIFIED from the extract): EC is
+    about 5 s, 10-60% range, contrast about 6:1; LC is ≤100 ms with an "about 2-20%" range. Another EC patent describes
+    about 85% clear to 1.5% dark in seconds (https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10359647). No
+    buyable EC or guest-host LC film for glasses was found this cycle.
+
+# ---------------------------------------------------------------- focus
+- id: optotune-el-10-30
+  category: other
+  name: Optotune EL-10-30 electrically focus-tunable lens
+  vendor: Optotune
+  price_usd: null
+  price_src: "https://www.edmundoptics.eu/p/low-dispersion-nir-coated-electrically-focus-tunable-lens/4065"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    focal_min_mm: {v: 50, src: "https://pyramidimaging.com/uploads/Media/5372.pdf", tag: null}
+    focal_max_mm: {v: 120, src: "https://pyramidimaging.com/uploads/Media/5372.pdf", tag: null}
+    settling_ms: {v: 15, src: "https://pyramidimaging.com/uploads/Media/5372.pdf", tag: null}
+    drive_ma_max: {v: 300, src: "https://www.edmundoptics.com/knowledge-center/application-notes/optics/using-c-mount-focus-tunable-lenses/", tag: null}
+    operating_temp_c: {v: "-20 to +65", src: "https://pyramidimaging.com/uploads/Media/5372.pdf", tag: null}
+  notes: >-
+    TC version +50 to +120 mm; C/Ci versions +100 to +200 mm; +5 to +10 D Ci variants at Edmund. Settling 6 ms with a
+    controlled step; rise about 2.5 ms. EUR 378 for an EL-10-30-CI-NIR-LD at Edmund EU (UNVERIFIED mapping). Mass not found.
+    Bench-prototype varifocal only; too large for eyewear.
+
+# ---------------------------------------------------------------- statistics
+- id: stat-waveguide-efficiency
+  category: statistic
+  name: Waveguide light efficiency, diffractive vs geometric (rules of thumb)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    diffractive_efficiency_min: {v: 0.01, src: "https://metavert.io/compare/microled-vs-waveguide-displays", tag: UNVERIFIED}
+    diffractive_efficiency_max: {v: 0.10, src: "https://metavert.io/compare/microled-vs-waveguide-displays", tag: UNVERIFIED}
+    geometric_efficiency_min: {v: 0.30, src: "https://metavert.io/compare/microled-vs-waveguide-displays", tag: UNVERIFIED}
+    geometric_efficiency_max: {v: 0.50, src: "https://metavert.io/compare/microled-vs-waveguide-displays", tag: UNVERIFIED}
+    efficiency_nits_per_lm: {v: 200, src: "https://www.tomshardware.com/news/waveoptics-waveguides-augmented-reality-glasses,36409.html", tag: UNVERIFIED}
+  notes: >-
+    Secondary-source rules of thumb. Metavert's example: a 5% diffractive waveguide needs a 60,000-nit source for 3,000
+    nits at the eye. 200 nit/lm is WaveOptics' 2018 40-deg module averaged over the FOV. Use vendor eye-nit figures when
+    they exist.
+
+# ---------------------------------------------------------------- stacks (derived builds; cite with the component ids)
+- id: stack-lofi-a-microoled-plate-bs
+  category: other
+  name: "LoFi stack A: SeeYA 0.49-inch FHD micro-OLED + HDMI adapter + f=20 mm eyepiece + plate beamsplitter (monocular)"
+  vendor: DIY
+  price_usd: 299
+  price_src: "https://www.displaymodule.com/products/0-49-inch-micro-oled-display-1920x1080-with-mipi"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    fov_h_deg: {v: 30.3, src: "derived: 2*atan(10.85/2/20)", tag: ASSUMED}
+    fov_diag_deg: {v: 34.6, src: "derived: 2*atan(12.45/2/20)", tag: ASSUMED}
+    res_h_px: {v: 1920, src: "https://marketplace.oled-info.com/view/194/SEY049-19201080", tag: null}
+    ppd: {v: 63, src: "derived: 1920/30.3", tag: ASSUMED}
+    luminance_eye_nits: {v: 810, src: "derived: 1800 x 0.5 (50/50 plate) x 0.9 (lens); or 3000 x 0.3 x 0.9 with a 70T/30R plate", tag: ASSUMED}
+    transmittance: {v: 0.5, src: "derived: 50/50 plate (0.7 with a 70T/30R plate)", tag: ASSUMED}
+    virtual_image_m: {v: 0.75, src: "derived: panel 0.53 mm inside the focal point of f=20 mm", tag: ASSUMED}
+    mass_g: {v: 35, src: "ASSUMED: estimate; not measured", tag: ASSUMED}
+  notes: >-
+    price_usd covers only the panel and HDMI-MIPI adapter; the eyepiece, beamsplitter and printed mount are not priced
+    (ASSUMED < $100). Derived bench CR 7.5 (50/50) or 5.6 (70/30); ramp CR 1.2 undimmed, 1.7 at stack T 0.15. Risks:
+    small eyebox, ghost from the plate's second surface, hand alignment.
+
+- id: stack-lofi-b-donor-birdbath
+  category: other
+  name: "LoFi stack B: donor birdbath display glasses (VITURE Luma or RayNeo Air 4 Pro) as the optical engine"
+  vendor: DIY
+  price_usd: 399
+  price_src: "https://heise.de/-10482368"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    fov_diag_deg: {v: 50, src: "https://www.uploadvr.com/viture-luma-viture-the-beast-display-glasses-announce-preorders/", tag: null}
+    res_h_px: {v: 1920, src: "https://www.uploadvr.com/viture-luma-viture-the-beast-display-glasses-announce-preorders/", tag: ASSUMED}
+    ppd: {v: 44, src: "derived: 1920 / 43.2 deg H", tag: ASSUMED}
+    luminance_eye_nits: {v: 1000, src: "https://www.uploadvr.com/viture-luma-viture-the-beast-display-glasses-announce-preorders/", tag: UNVERIFIED}
+    transmittance: {v: 0.25, src: "https://vrarwiki.com/wiki/Birdbath_optics", tag: ASSUMED}
+    virtual_image_m: {v: 4, src: "https://www.bhphotovideo.com/c/product/803487403-USE/rayneo_rayneo_air_4_pro_air_4_pro_ar.html/reviews", tag: UNVERIFIED}
+  notes: >-
+    See records viture-luma and rayneo-air-4-pro in cots-display-glasses.yaml. $299 for the Air 4 Pro (1,200 nits, 47
+    deg, 76 g). Transmittance near the R-DSP-5 zero; fixed far focus (about 4 m) gives a 2 D mismatch at 0.45 m.
+
+- id: stack-hifi-a-2x-arm-105
+  category: other
+  name: "HiFi stack A: 2x DisplayModule ARM-105 LCoS waveguide (with driver boards) + dimmer + +-1.8 D push-pull lenses"
+  vendor: DIY
+  price_usd: 3398
+  price_src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    binocular: {v: true, src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080", tag: null}
+    fov_diag_deg: {v: 40, src: "https://www.displaymodule.com/products/ar-optical-module-1920x1080", tag: null}
+    fov_h_deg: {v: 35.2, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    res_h_px: {v: 1920, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    ppd: {v: 54.5, src: "derived: 1920/35.2", tag: ASSUMED}
+    luminance_eye_nits: {v: 1000, src: "https://cdn.shopify.com/s/files/1/0264/7629/files/ARM-105.pdf", tag: null}
+    transmittance: {v: 0.8, src: "derived: >0.85 module x about 0.95 for the push-pull lenses", tag: ASSUMED}
+    dimming_min_transmittance: {v: 0.15, src: "ASSUMED: design target for ramp CR >= 1.4; 1 + 1000/(8000 x 0.15) = 1.83", tag: ASSUMED}
+    virtual_image_m: {v: 0.55, src: "derived: +-1.8 D push-pull pair on a near-infinity waveguide", tag: ASSUMED}
+  notes: >-
+    $3,398 = 2 x $1,699 (module + driver board); the dimmer and lenses are not priced. Bench CR 5.7; ramp CR 1.15 undimmed,
+    1.83 at T 0.15 (derived). Virtual-image distance of the bare module, waveguide type, eyebox, mass and rainbow are not
+    published: measure a sample first.
+
+- id: stack-hifi-b-2x-dmgtx0068wuna
+  category: other
+  name: "HiFi stack B: 2x DisplayModule DMGTX0068WUNA micro-OLED waveguide + USB-C binocular driver + dimmer"
+  vendor: DIY
+  price_usd: 1798
+  price_src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses"
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    fov_diag_deg: {v: 50, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+    ppd: {v: 44.5, src: "derived: 1920/43.2 (res from the vendor FAQ, UNVERIFIED)", tag: ASSUMED}
+    transmittance: {v: 0.8, src: "https://displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses", tag: null}
+  notes: >-
+    $1,798 covers two modules only; the binocular driver board is not priced. Eye luminance not published, which is the
+    open question that decides lab and ramp contrast.
+
+- id: stack-hifi-c-jbd-hummingbird-i
+  category: other
+  name: "HiFi stack C: JBD Hummingbird I development kit (full-colour microLED + diffractive waveguide, monocular)"
+  vendor: DIY
+  price_usd: null
+  price_src: "https://www.jb-display.com/development_kit/111.html"
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    fov_diag_deg: {v: 30, src: "https://www.jb-display.com/development_kit/111.html", tag: null}
+    ppd: {v: 26, src: "derived: 640/24.2", tag: ASSUMED}
+    luminance_eye_nits: {v: 6000, src: "https://www.jb-display.com/newsdetails/73.html", tag: UNVERIFIED}
+    transmittance: {v: 0.8, src: "ASSUMED: diffractive-waveguide class value", tag: ASSUMED}
+  notes: >-
+    Daylight-first alert channel: ramp CR 1.94 undimmed (derived). Below the HiFi ppd target (35). Purchase by inquiry;
+    individual eligibility not confirmed.
