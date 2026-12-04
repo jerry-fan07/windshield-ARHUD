@@ -13,32 +13,46 @@
 #   read-2026-12-04     the cited page was fetched and read (curl or WebFetch)
 #   extract-2026-12-04  the value was seen in a search-engine extract of the cited page
 #
-# WORST CASE (designs/lofi/design.md section 5). Each price record lists, in `notes`, every US price seen for the same
-# SKU. The worst-case BOM takes the highest of them per line. Listings that are not the same SKU, third-party marketplace
-# or rebranded listings with no current price, and non-US prices are named and excluded, each with its reason.
+# WORST CASE (designs/lofi/design.md section 5b). Each price record lists, in `notes`, every US price seen for the same
+# SKU. The worst-case BOM takes the highest of them per line from the maker, an authorised reseller or a first-party US
+# retailer. Excluded, each named with its reason: a different SKU (other colour, end size, pack or product line); a
+# third-party marketplace or rebranded listing, whether or not it shows a current price; a listing whose seller is not
+# shown; a non-US price; a bulk minimum order. This is a narrower reading of plan step 2c ("the highest price any of your
+# sources shows") and waits for an integrator ruling; design.md section 5b gives the worst case under both readings.
 - id: rpi-5-2gb
   category: compute
   name: Raspberry Pi 5 (2 GB)
-  vendor: Raspberry Pi (US order source Seeed Studio, an approved reseller, SKU 102111005)
-  price_usd: 85.25
-  price_src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (read via WebFetch 2026-12-04: title 'Raspberry Pi 5 2GB', SKU 102111005, displayed price 'USD$85.25', 'This product now is limited to the purchase of 1 unit per account'; no stock wording visible; curl gets a Cloudflare challenge)"
+  vendor: Raspberry Pi (US order source PiShop.us, SKU SC1110; Seeed Studio SKU 102111005 is the stock fallback)
+  price_usd: 77.5
+  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-5-2gb/ (seen 2026-12-04; SKU SC1110 $77.50, stock not shown; equal to the official list price, specs.list_price_usd, read)"
   seen: 2026-12-04
   availability: shipping
-  evidence: read-2026-12-04 (Seeed price, WebFetch; official list price, WebFetch of raspberrypi.com); extract-2026-12-04 (other resellers)
+  evidence: extract-2026-12-04 (PiShop order price and other resellers); read-2026-12-04 (Seeed price, WebFetch; official list price, WebFetch of raspberrypi.com)
   specs:
     ram_gb: {v: 2, src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (product title 'Raspberry Pi 5 2GB'; read via WebFetch 2026-12-04)", tag: null}
     list_price_usd: {v: 77.5, src: "https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (1 October 2026: 'from today we are increasing the price of the 2GB variants by $12.50, to $67.50 for Raspberry Pi 4 and $77.50 for Raspberry Pi 5'; read via WebFetch 2026-12-04)", tag: null}
   notes: >-
-    US prices seen 2026-12-04 for the Pi 5 2 GB: Seeed $85.25 (read; the BOM price and the worst-case price); PiShop
-    $77.50, SKU SC1110, stock not shown (UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-5-2gb/);
+    Cycle-2 fix: the order line moved from Seeed to PiShop. Plan step 2b asks for the cheapest in-stock Pi 5; no reseller
+    shows stock for certain, PiShop sells at the official list price from a US warehouse, and Seeed adds duties at
+    checkout. US prices seen 2026-12-04 for the Pi 5 2 GB: Seeed $85.25 (https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html,
+    read via WebFetch 2026-12-04: title 'Raspberry Pi 5 2GB', SKU 102111005, 'USD$85.25', 'Shipping and duties
+    calculated at checkout', 'This product now is limited to the purchase of 1 unit per account', no stock wording; the
+    worst-case price and the stock fallback, plus any duty shown at checkout); PiShop $77.50, SKU SC1110, stock not shown
+    (UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-5-2gb/; the BOM price);
     SparkFun $70.00, in stock, limit 25 (UNVERIFIED: search extract of https://www.sparkfun.com/raspberry-pi-5-2gb.html;
-    below the $77.50 list price set on 2026-10-01, so probably a stale listing); Adafruit out of stock (search extract).
+    below the $77.50 list price set on 2026-10-01, so probably a stale listing; order-day substitute S2 if the page
+    confirms it); Adafruit out of stock (search extract). Excluded from the worst case, seller not shown: Newegg $95.99
+    (UNVERIFIED: search extract of a Klarna price-comparison page,
+    https://www.klarna.com/us/shopping/pl/cl10012/3385165016/Single-Board-Computers/Raspberry-Pi-5.2GB-RAM/, which names
+    Newegg as the retailer but no seller, undated, seen 2026-12-04) and Newegg $89.99 on a garbled category-page extract
+    (https://www.newegg.com/Raspberry-Pi-Learning-Educational/BrandSubCat/ID-85371-1571); www.newegg.com does not resolve
+    from the sandbox. Counting the $95.99 would add $10.74 to the worst case.
     Seeed's own FAQ on the same page still says "2GB - USD 65.00", the list price before 2026-10-01, so the FAQ is stale;
     the displayed $85.25 is 1.1 x $77.50 (derived), the ratio data/sensing-compute-power.yaml#rpi-5-8gb records for
-    Seeed. Highest US price seen: $85.25. The power table is per board model, not per RAM size, so the Pi 5 power rows
+    Seeed. Highest US price seen from an authorised reseller: $85.25. The power table is per board model, not per RAM size, so the Pi 5 power rows
     in data/sensing-compute-power.yaml#rpi-5-8gb apply. Whether OCR, camera buffers and the OS fit 2 GB with at least
-    30% free is the RAM budget in designs/lofi/design.md section 2d (sourced items 709-900 MB of 2,147 MB) and first
-    measurement M28.
+    30% free is the RAM budget in designs/lofi/design.md section 2d (sourced items 709-972 MB of 2,147 MB, 55-67% free,
+    with OCR detection on crops of at most 768 px) and first measurement M28.
 - id: rpi-5-4gb
   category: compute
   name: Raspberry Pi 5 (4 GB)
@@ -102,7 +116,8 @@
   notes: >-
     The cycle-1 CONFLICT ($9.95 vs $24.95) is settled against $9.95: no US retailer showed $9.95 for this card on
     2026-12-04. US prices seen for the same SKU (search extracts, 2026-12-04): PiShop $19.95 and $24.95 on the same page
-    (whether $24.95 is a preloaded-OS variant is not shown); SparkFun $24.95, out of stock
+    (which variant carries which price, e.g. unprogrammed vs pre-programmed, is not shown; order day confirms it, and
+    the $19.95 variant is substitute S8 if it is the same 32 GB A2 card); SparkFun $24.95, out of stock
     (https://www.sparkfun.com/raspberry-pi-a2-class-sd-card-32gb.html); Adafruit 6010 $13.69, "no longer stocked"
     (https://www.adafruit.com/product/6010). The BOM and the worst case both take $24.95, the highest. The Raspberry Pi
     product page (https://www.raspberrypi.com/products/sd-cards/) and the 2024-10-07 launch post state no price; the page
@@ -149,9 +164,13 @@
     mass, Tx or Rx power, power feed, added latency or buffering figure, and no board outline is published on any Arducam
     page that could be read. US prices seen for this SKU (search extracts, 2026-12-04): RobotShop US $58.74, tariffs
     included (the BOM and worst-case price). Not counted: $49.99 on https://www.arducam.com/?p=95847, a post indexed as a
-    Pi/Jetson or Jetson Orin kit that curl returns as the home page, so it does not show U6248 at $49.99; Newegg $88.99
-    (https://www.newegg.com/p/0SE-06D9-00001), a listing titled out of stock that the cycle-1 red team identified as a
-    10 m kit, a different SKU; The Pi Hut GBP 60 incl. VAT, not a US price. Retailer specs (search extracts, UNVERIFIED):
+    Pi/Jetson or Jetson Orin kit that curl returns as the home page, so it does not show U6248 at $49.99; also
+    https://www.arducam.com/?p=81345, which a search extract indexes as "Cable Extension Kit for RPi Camera Modules
+    V1/V2/HQ, and 16MP/64MP/ToF Camera Module" (a search summary attributes $49.99 to it), but curl returns the home page
+    (fixer, 2026-12-04), so no price is entered until it is read on order day; Newegg $88.99 (UNVERIFIED: search extract
+    of https://www.newegg.com/p/3C6-02VD-009A9 by the cycle-2 red team, an up-to-10 m cable extension kit, a different
+    SKU; https://www.newegg.com/p/0SE-06D9-00001, cited here in cycle 2 rev 1.1, is an out-of-stock Arducam CSI-to-HDMI
+    extension module listing); The Pi Hut GBP 60 incl. VAT, not a US price. Retailer specs (search extracts, UNVERIFIED):
     RobotShop "Board: 25 x 38 mm" (which board is not stated) and "Weight: 500 g"; MyBotShop item 0.05 kg; Botland
     package 0.075 kg and "Rx ... connected to the Raspberry Pi via a row of GPIO pins". The weights are kit or package
     figures and conflict, so the Tx board mass stays a first measurement (M8), as do its power (M17) and fps through the
@@ -184,9 +203,11 @@
     this SKU was seen. Pass-through: the Baseus page (search extract) says the bank supports pass-through charging and
     that stable pass-through needs at least a 65 W charger; input under 30 W can interrupt high-power outputs. PB Tech
     (reseller, search extract) lists USB-C 5 V 3 A at the 5 V level and no 5 V 5 A profile, so a Raspberry Pi 5 on this
-    bank limits its USB ports to 600 mA. No rated capacity at 5 V is published, so the bank's 5 V conversion efficiency
-    is not published; the design uses a proxy range from comparable 74 Wh banks (designs/lofi/params.yaml
-    power.conversion_eff). Notebookcheck: about 430 g, 25.9 x 65.0 x 151.9 mm (EU version). Not published: whether the
+    bank limits its USB ports to 600 mA. No rated capacity at 5 V is published (a cycle-2 fixer search found only the
+    14.6 V / 73 Wh cell rating and 5 V 3 A outputs), so the bank's 5 V conversion efficiency is not published; the design
+    uses an UNVERIFIED proxy from other ~74 Wh banks, which are 3.7 V-class packs that step up to 5 V while the FC41 is a
+    4S 14.6 V pack that steps down (designs/lofi/params.yaml power.conversion_eff). The length of the built-in USB-C
+    cables is not stated in any source seen; whether it reaches the belt pouch from a pocket is M10. Notebookcheck: about 430 g, 25.9 x 65.0 x 151.9 mm (EU version). Not published: whether the
     USB-C output stays up without a dropout when the input is connected or removed under load (M18), and the delivered
     Wh at 5 V (M15).
 - id: mcr-safety-og110af
@@ -221,7 +242,7 @@
   name: Croakies Terra System eyewear retainer (adjustable cord)
   vendor: Croakies (US order source REI, product 174104)
   price_usd: 10.00
-  price_src: "UNVERIFIED: search extract of https://www.rei.com/product/174104/croakies-terra-system-eyewear-retainer (seen 2026-12-04 by a cycle-1 scout; not re-checked in cycle 2)"
+  price_src: "UNVERIFIED: search extract of https://www.rei.com/product/174104/croakies-terra-system-eyewear-retainer (seen 2026-12-04 by a cycle-1 scout; the price was not re-checked in cycle 2)"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04 (price via a cycle-1 scout; mass via the cycle-1 red team and fixer)
@@ -231,7 +252,19 @@
       src: "UNVERIFIED: search extract of https://www.rei.com/product/174104/croakies-terra-system-eyewear-retainer (seen 2026-12-04; 0.5 oz = 14.2 g per retainer)"
       tag: CONFLICT
   notes: >-
-    Price: REI $10.00 is the only US price seen (the BOM and worst-case price). Mass CONFLICT (search extracts,
+    Price: REI $10.00 (the BOM and worst-case price under the design.md section 5b rule). Other Terra listings seen in
+    cycle 2 (all search extracts, 2026-12-04): REI 174104 itself is indexed as "Croakies Terra XL Eyewear Retainer"
+    (https://www.rei.com/product/174104), so the BOM line may be the XL-end variant (red team); Zoro "Croakies Terra
+    System Extra Large, Assorted" $31.29 per unit
+    (https://zoro.com/croakies-croakies-terra-system-extra-large-assorted-438481/i/G604027851, red team; whether the
+    unit is one cord or an assortment pack is not shown, and a fixer search could not settle it); Target 12-inch Terra
+    (Hunter) $9.95 online (https://www.target.com/p/-/A-91997003, red team); Ecology Sports "Croakies Terra System
+    Adjustable Eyeglass Retainer XXL End Solid Colors" $16.00
+    (https://www.ecologysports.com/collections/all/products/croakies-terra-system-adjustable-eyeglass-retainer-1, fixer).
+    So the Terra System is sold with regular, XL and XXL ends and in assortments; the order line is REI 174104, and its
+    end size must suit the OG110AF temple (M12). The Zoro listing is not counted in the worst case because its unit
+    (single cord or assortment) and end size are not shown; counting it as the same SKU would add $21.29 (design.md
+    section 5b sensitivity). Mass CONFLICT (search extracts,
     2026-12-04): this REI listing gives 0.5 oz (14.2 g), 12 in x 3.2 mm; other Terra-family REI listings give 0.1 oz and
     0.32 oz (Terra Spec Cord, 174103), EMS 0.1 lb for a Terra spec cord, and 4 oz on the Terra System Reg and XL Ends
     listing (https://rei.com/product/218270/croakies-terra-system-adjustable-eyewear-retainer-reg-and-xl-ends), which is
@@ -271,11 +304,17 @@
   evidence: extract-2026-12-04
   specs: {}
   notes: >-
-    US prices seen for a Polymaker PETG 1 kg spool (search extracts, 2026-12-04): Staples grey $19.99 (the BOM price),
-    white $18.99; Polymaker US wholesale PolyLite PETG $16.99 sale, $22.99 regular
-    (https://us-wholesale.polymaker.com/products/polylite-petg); B&H $19.99; MatterHackers $21.99 (2 left). Highest:
-    $22.99, the maker's regular price (the worst-case price). Not counted: Newegg $45.52 from a third-party marketplace
-    seller (https://www.newegg.com/p/298-00MW-003U6). No 250-500 g spool was found, so the whole 1 kg spool is priced as the
+    Same SKU (Polymaker PETG PB05003 grey), search extracts 2026-12-04: Staples $19.99 (the BOM price); Staples white
+    $18.99 (same line, other colour; order-day substitute S3). Not the same SKU: PolyLite PETG (PB01003 grey, the line
+    Polymaker PETG replaces) at B&H $19.99 (https://www.bhphotovideo.com/c/product/1809121-REG/polymaker_pb01003_polylite_petg_1_75mm_1000g.html/specs),
+    MatterHackers $21.99 (2 left; https://matterhackers.com/store/l/polymaker-polylite-petg-grey-175mm-1kg/sk/MUR5Z8PG)
+    and the Polymaker US wholesale store, $16.99 sale / $22.99 regular, which requires a $1,000 minimum order
+    (https://us-wholesale.polymaker.com/products/polylite-petg; the cycle-2 red team saw the "$1,000 MINIMUM ORDER" title
+    at https://us-wholesale.polymaker.com/products/polymaker-petg); all UNVERIFIED search extracts. The worst case keeps
+    $22.99 as a conservative cross-SKU ceiling (the only same-SKU price seen is $19.99). Not counted: Newegg $45.52, the
+    Clear colour from third-party seller KulievFrame (UNVERIFIED: search extract of https://www.newegg.com/p/298-00MW-003U6
+    by the cycle-2 red team, titled "Polymaker PETG Filament 1.75mm 1kg Clear ... PolyLite PETG"), a different colour
+    and line from grey PB05003 and a marketplace listing, excluded like the pouch colours. No 250-500 g spool was found, so the whole 1 kg spool is priced as the
     smallest unit sold; the mount and clips use a few grams. PETG rather than PLA for heat in a parked car or near a
     hangar heater (design choice, no source).
 - id: arducam-b0471-imx519-usb3
@@ -305,3 +344,24 @@
     No US reseller listing was found. A third-party note says the voice-coil lens sags with gravity when tilted, so a
     focus value would be stored per orientation (UNVERIFIED:
     https://raw.githubusercontent.com/kushal-script/ayas/HEAD/docs/research/04_usb_camera_options.md).
+- id: arducam-b0474-imx708-usb3
+  category: camera
+  name: Arducam B0474 12 MP IMX708 motorised-focus USB 3.2 Gen 1 UVC camera, option B variant for the LoFi (evaluated, not adopted)
+  vendor: Arducam
+  price_usd: 144.99
+  price_src: "UNVERIFIED: search extract of https://www.arducam.com/product/arducam-12mp-imx708-motorized-focus-usb-3-0-camera-module-b0474/ (seen 2026-12-04 by the cycle-2 red team; www.arducam.com product pages answer 403 or the home page to curl; US stock not shown)"
+  seen: 2026-12-04
+  availability: unknown
+  evidence: read-2026-12-04 (docs.arducam.com USB3 UVC page, curl, by the cycle-2 fixer); extract-2026-12-04 (price, resolution mode)
+  specs:
+    camera_hfov_deg: {v: 66, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (B0474 row: 'YUY2 IMX708 12MP USB 3.2 Gen 1&Type-C Stock Lens 75°(D)x66°(H)x41°(V) Motorized Focus 5 V +/- 5% Max: 1.36W , Min: 0.75W'; read with curl 2026-12-04)", tag: null}
+    camera_af: {v: true, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (B0474 row: 'Motorized Focus')", tag: null}
+    power_w_max: {v: 1.36, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (B0474 row: 'Max: 1.36W , Min: 0.75W' at 5 V)", tag: null}
+    res_h_px: {v: 4608, src: "UNVERIFIED: search extract of https://www.arducam.com/product/arducam-12mp-imx708-motorized-focus-usb-3-0-camera-module-b0474/ (seen 2026-12-04 by the cycle-2 red team; 4608x2592@10fps); the docs page lists no B0474 mode table", tag: UNVERIFIED}
+  notes: >-
+    Evaluated in cycle 2 (designs/lofi/design.md section 3, option B) and not adopted. It is the USB UVC version of the
+    Camera Module 3 sensor. Derived: label_px = 4608 / 66 = 69.8 px/deg, 20.0 px across a 2 mm character at 400 mm, the
+    same as Camera Module 3. USB current 1.36 W / 5 V = 272 mA at the docs maximum, within the Pi 5's 600 mA limit on a
+    3 A source with the cooler fan. Replacing Camera Module 3, U6248 and the camera cable ($95.43 at the worst case) with
+    it gives a worst case of $970.15 - $95.43 + $144.99 = $1,019.71, over $975. Module mass and capture latency are not
+    published.
