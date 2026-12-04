@@ -18,9 +18,14 @@ Tesseract settings (stated, not tuned per point):
                  -c load_freq_dawg=0
                  (the assistant knows the expected format, so restricting the alphabet and switching off the English
                  word lists is fair).
-  pipeline "raw": the crop as rendered. pipeline "up": the crop upscaled (bicubic) so that the cap height is 32 px
-  when it is smaller (Tesseract's documentation asks for larger text; a text-line detector gives the line height
-  the factor is computed from; here it is computed from the rendered cap height).
+  pipeline "raw": the crop as rendered.
+  pipeline "up": the crop upscaled (bicubic) so that the cap height is 32 px when it is smaller (Tesseract's
+           documentation asks for about 10 pt at 300 dpi, i.e. a cap height near 30 px; a text-line detector gives
+           the line height the factor is computed from; here it is computed from the rendered cap height).
+  pipeline "adapt": "up" only when the cap height is below ADAPT_BELOW_PX (14 px), otherwise "raw". A pilot run
+           (seed 20261204, not the published one) showed that "up" helps below ~13-14 px and HURTS above it: on the
+           same 100 noisy 30 px lot-number images, raw read 83 and up read 52-54 (both modes); the 14 px threshold
+           was chosen from that pilot and the published results use a fresh seed.
 """
 from __future__ import annotations
 
@@ -41,6 +46,7 @@ import numpy as np
 
 TESSERACT = shutil.which("tesseract")
 UPSCALE_CAP_PX = 32.0
+ADAPT_BELOW_PX = 14.0
 
 
 # --------------------------------------------------------------------------------------------------- outcomes
@@ -62,7 +68,7 @@ def outcome(out: str, truth: str, fmt_re: str | None = None, text: bool = True) 
 @dataclass(frozen=True)
 class OcrConfig:
     name: str
-    pipeline: str          # "raw" | "up"
+    pipeline: str          # "raw" | "up" | "adapt"
     mode: str              # "stock" | "format"
 
 
@@ -71,7 +77,10 @@ OCR_CONFIGS = {
     "raw-format": OcrConfig("raw-format", "raw", "format"),
     "up-stock": OcrConfig("up-stock", "up", "stock"),
     "up-format": OcrConfig("up-format", "up", "format"),
+    "adapt-stock": OcrConfig("adapt-stock", "adapt", "stock"),
+    "adapt-format": OcrConfig("adapt-format", "adapt", "format"),
 }
+HEADLINE_CONFIG = "adapt-format"
 
 
 def have_tesseract() -> bool:
@@ -96,7 +105,7 @@ def tesseract_info() -> dict:
 
 
 def prep_for_ocr(img: np.ndarray, cap_px: float, pipeline: str) -> np.ndarray:
-    if pipeline == "up" and cap_px < UPSCALE_CAP_PX:
+    if (pipeline == "up" and cap_px < UPSCALE_CAP_PX) or (pipeline == "adapt" and cap_px < ADAPT_BELOW_PX):
         f = UPSCALE_CAP_PX / cap_px
         return cv2.resize(img, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)
     return img

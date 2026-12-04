@@ -24,7 +24,9 @@ MUTED = "#666666"
 GRID = "#e4e4e4"
 
 CLS_COLOR = {"lot": PALETTE[0], "pn": PALETTE[1], "conf": PALETTE[2], "lot+pn": PALETTE[0], "digits": PALETTE[0]}
-CFG_COLOR = {"raw-stock": PALETTE[0], "raw-format": PALETTE[1], "up-stock": PALETTE[2], "up-format": PALETTE[3]}
+CFG_COLOR = {"raw-stock": PALETTE[0], "raw-format": PALETTE[1], "up-format": PALETTE[2],
+             "adapt-format": PALETTE[3]}       # the figure shows these four; up-stock / adapt-stock are in the JSON
+HEAD = "adapt-format"
 DEC_COLOR = {"opencv": PALETTE[0], "opencv_aruco": PALETTE[1], "zxing": PALETTE[2]}
 H_COLOR = {12: PALETTE[0], 16: PALETTE[1], 24: PALETTE[2]}
 SERIES_CODE = {("qr", "opencv"): PALETTE[0], ("qr", "zxing"): PALETTE[1], ("dm_tube", "zxing"): PALETTE[2],
@@ -75,17 +77,17 @@ def fig_ocr_main(res, out: Path):
     for row, style in enumerate(("sans", "mono")):
         ax_r, ax_m = axes[row]
         for cls in ("lot", "pn", "conf"):
-            xs, d = _pool_points(pts, lambda p: p["style"] == style and p["cls"] == cls and p["config"] == "up-format",
+            xs, d = _pool_points(pts, lambda p: p["style"] == style and p["cls"] == cls and p["config"] == HEAD,
                                  "h_px")
             if not xs:
                 continue
             _errbars(ax_r, xs, d["read"], d["n"], CLS_COLOR[cls], CLS_LABEL[cls])
             _errbars(ax_m, xs, d["misread_fmt"], d["n"], CLS_COLOR[cls], CLS_LABEL[cls])
-            f = next((f for f in fits if f["style"] == style and f["classes"] == cls and f["config"] == "up-format"),
+            f = next((f for f in fits if f["style"] == style and f["classes"] == cls and f["config"] == HEAD),
                      None)
             if f:
                 _fit_line(ax_r, f["logistic3"], min(xs), max(xs), CLS_COLOR[cls])
-        ax_r.set_title(f"{R.FONT_LABELS[style]}: exact read rate (Tesseract, up-format)")
+        ax_r.set_title(f"{R.FONT_LABELS[style]}: exact read rate (Tesseract, {HEAD})")
         ax_m.set_title(f"{R.FONT_LABELS[style]}: format-valid misread rate")
         ax_r.set_ylabel("share of frames read exactly")
         ax_m.set_ylabel("share of frames misread (passes format check)")
@@ -98,7 +100,7 @@ def fig_ocr_main(res, out: Path):
     for ax in axes[1]:
         ax.set_xlabel("cap height in the camera image (px)")
     axes[0][0].legend(loc="lower right")
-    fig.suptitle("OCR vs character size: Tesseract 5.3.4 (tessdata_fast), PSM 7, whitelist, crop upscaled to 32 px"
+    fig.suptitle("OCR vs character size: Tesseract 5.3.4 (tessdata_fast), PSM 7, whitelist, crops < 14 px upscaled"
                  "\npoints: measured with Wilson 95 % CI; dotted: logistic fit with ceiling", fontsize=10)
     fig.tight_layout()
     fig.savefig(out / "ocr_main.png")
@@ -127,7 +129,7 @@ def fig_ocr_configs(res, out: Path):
         ax.set_xlabel("cap height in the camera image (px)")
     axes[0].legend(loc="lower right")
     axes[1].legend(loc="upper right", fontsize=6.5, ncol=2)
-    fig.suptitle("raw = crop as captured; up = bicubic upscale to 32 px cap height; "
+    fig.suptitle("raw = crop as captured; up = bicubic upscale to 32 px cap height; adapt = up only below 14 px; "
                  "stock = defaults; format = whitelist + no dictionaries", fontsize=9)
     fig.tight_layout()
     fig.savefig(out / "ocr_configs.png")
@@ -139,7 +141,7 @@ def fig_ocr_digits(res, out: Path):
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True)
     j = 0
     for style in ("lcd7", "sans"):
-        for cfg in ("up-format", "raw-format", "up-stock"):
+        for cfg in ("adapt-format", "raw-format", "adapt-stock"):
             xs, d = _pool_points(pts, lambda p: p["style"] == style and p["config"] == cfg, "h_px")
             if not xs:
                 continue
@@ -185,7 +187,7 @@ def fig_ocr_degrade(res, out: Path):
     fig, axes = plt.subplots(2, 3, figsize=(12, 7))
     for ax, sweep in zip(axes.flat, OCR_SWEEPS):
         for h, col in H_COLOR.items():
-            sel = sorted([p for p in pts if p["sweep"] == sweep and p["h"] == h and p["config"] == "up-format"],
+            sel = sorted([p for p in pts if p["sweep"] == sweep and p["h"] == h and p["config"] == HEAD],
                          key=lambda p: OCR_SWEEPS[sweep].index(p["level"]) if p["level"] in OCR_SWEEPS[sweep] else 0)
             if not sel:
                 continue
@@ -196,7 +198,7 @@ def fig_ocr_degrade(res, out: Path):
         ax.set_ylabel("share of frames read exactly")
         ax.set_title(sweep.replace("_h", " (horizontal)").replace("_v", " (vertical)"))
     axes[0][0].legend(loc="upper right")
-    fig.suptitle("OCR under degradation: DejaVu Sans lot + part numbers, Tesseract up-format "
+    fig.suptitle(f"OCR under degradation: DejaVu Sans lot + part numbers, Tesseract {HEAD} "
                  "(JPEG 100 on the axis = lossless PNG)", fontsize=10)
     fig.tight_layout()
     fig.savefig(out / "ocr_degrade.png")

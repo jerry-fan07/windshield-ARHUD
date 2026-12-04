@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HEAD = "adapt-format"
 
 
 def ci(d, nd=2, pct=False):
@@ -92,14 +93,14 @@ def main(argv=None):
         out.append(ocr_tables(m, "OCR, main sweep (cap height 4-30 px)", ["sans", "mono"],
                               ["lot", "pn", "conf", "lot+pn"]))
         for f in m["fits"]:
-            if f["config"] == "up-format" and f["classes"] in ("lot", "pn", "conf"):
+            if f["config"] == HEAD and f["classes"] in ("lot", "pn", "conf"):
                 c = f["confusions_h16plus"]
                 out.append(f"- confusions at h >= 16 px, {f['style']} / {f['classes']}: {c['misreads']} misreads, "
                            f"{c['length_changed']} with a changed length; substitutions "
                            + ", ".join(f"{a} x{n}" for a, n in c["substitutions"][:8]))
         f = next(f for f in m["fits"] if f["style"] == "sans" and f["classes"] == "lot+pn"
-                 and f["config"] == "up-format")
-        out.append("\nConfidence gate (sans, lot+pn, up-format, well resolved):\n")
+                 and f["config"] == HEAD)
+        out.append(f"\nConfidence gate (sans, lot+pn, {HEAD}, well resolved):\n")
         out.append(table(["min word conf", "read kept", "format-valid misread"],
                          [[g["min_word_conf"], fmt(g["read_kept_rate"], 1, True),
                            rate_ci(g["misread_fmt_rate"], g["misread_fmt_ci95"], 2)]
@@ -124,7 +125,7 @@ def main(argv=None):
              "frame 2 repeats frame 1's misread"], rows))
     dd = load("ocr_degrade")
     if dd:
-        out.append("### OCR degradations (DejaVu Sans lot + part numbers, up-format)\n\n"
+        out.append(f"### OCR degradations (DejaVu Sans lot + part numbers, {HEAD})\n\n"
                    "motion levels are smear length / cap height; contrast in DN; JPEG as quality\n\n"
                    + degrade_table(dd, "h", ["config"]))
         for e in dd.get("equivalent_size", []):

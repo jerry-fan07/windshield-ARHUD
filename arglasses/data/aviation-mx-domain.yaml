@@ -3,6 +3,8 @@
 # METHOD: compiled with NO web access. The shared WebSearch budget was exhausted, and ecfr.gov / ntsb.gov were refused by
 # the session network policy. Every value is recalled from the cited primary document and was NOT re-read on 2026-12-04.
 # All are therefore tagged UNVERIFIED; derived arithmetic says so in src. verified_online: false on every record.
+# VERIFICATION PASS 2026-12-04: values whose src now carries a deep link and tag null were re-read in that source by a
+# verifier; records with verified_online: true were checked; remaining UNVERIFIED srcs say why they could not be read.
 # Where a deep link could not be confirmed, src is the publisher's index page and the document number is in notes.
 # Records verified online by other notes are cited, not duplicated: ge-aviation-skylight-torque-pilot,
 # telepresenz-mro-holdings-case, iium-aircraft-maintenance-ar-pilot, realwear-navigator-z1,

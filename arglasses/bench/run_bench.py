@@ -48,7 +48,7 @@ from . import decode as D
 from . import render as R
 from . import stats as S
 
-BASE_SEED = 20261204
+BASE_SEED = 20261205   # 20261204 was the pilot run that chose the "adapt" OCR threshold (see decode.py)
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 
@@ -159,12 +159,12 @@ def build_jobs(exps: list[str], cfg: dict) -> list[dict]:
                 for lv in _levels(levels, cfg):
                     for cls in ("lot", "pn"):
                         add("ocr_degrade", {"style": "sans", "cls": cls, "h": h, "sweep": sweep, "level": lv,
-                                            "configs": ["up-format"]}, cfg["n_deg"])
+                                            "configs": [D.HEADLINE_CONFIG]}, cfg["n_deg"])
     if "ocr_repeat" in exps:
         for cls in ("lot", "pn", "conf"):
             for h in cfg["rep_h"]:
                 add("ocr_repeat", {"style": "sans", "cls": cls, "h": h, "frames": 3,
-                                   "configs": ["up-format", "up-stock"]}, cfg["n_rep"])
+                                   "configs": ["adapt-format", "adapt-stock"]}, cfg["n_rep"])
     if "codes_main" in exps:
         for symb in R.SYMBOLOGIES:
             for orient in ("aligned", "rotated"):
@@ -435,14 +435,15 @@ def analyse_text_curves(recs, styles, groups, cfg, pool, seed0, headline):
 
 def analyse_ocr_main(recs, cfg, pool):
     groups = {"lot": ["lot"], "pn": ["pn"], "conf": ["conf"], "lot+pn": ["lot", "pn"]}
-    points, fits = analyse_text_curves(recs, ["sans", "mono"], groups, cfg, pool, 1000, ("sans", "lot+pn", "up-format"))
+    points, fits = analyse_text_curves(recs, ["sans", "mono"], groups, cfg, pool, 1000,
+                                       ("sans", "lot+pn", D.HEADLINE_CONFIG))
     return {"points": points, "fits": fits,
-            "headline": {"style": "sans", "classes": "lot+pn", "config": "up-format"}}
+            "headline": {"style": "sans", "classes": "lot+pn", "config": D.HEADLINE_CONFIG}}
 
 
 def analyse_ocr_digits(recs, cfg, pool):
     points, fits = analyse_text_curves(recs, ["lcd7", "sans"], {"digits": ["digits"]}, cfg, pool, 2000,
-                                       ("lcd7", "digits", "up-format"))
+                                       ("lcd7", "digits", D.HEADLINE_CONFIG))
     return {"points": points, "fits": fits}
 
 
@@ -520,7 +521,7 @@ def analyse_ocr_degrade(recs, cfg, pool, main: dict | None):
     out = {"points": points, "curves": curves}
     # equivalent-size models for blur, against the clean curve of the same pipeline from ocr_main
     if main:
-        for conf in ("up-format",):
+        for conf in (D.HEADLINE_CONFIG,):
             f3 = next((f["logistic3"] for f in main["fits"] if f["style"] == "sans" and f["classes"] == "lot+pn"
                        and f["config"] == conf), None)
             if f3 is None:
@@ -637,17 +638,18 @@ def build_summary(res: dict, meta: dict) -> dict:
     s = {"meta": meta, "candidates": {}}
     main = res.get("ocr_main")
     if main:
+        hc = main.get("headline", {}).get("config", D.HEADLINE_CONFIG)
         f = next(x for x in main["fits"] if x["style"] == "sans" and x["classes"] == "lot+pn"
-                 and x["config"] == "up-format")
+                 and x["config"] == hc)
         s["candidates"]["ocr_min_px"] = {
             "meaning_in_sim": "centre (50 % point) of the per-frame OCR logistic in perception.p_text_frame",
-            "value": f["logistic2"]["x50"], "model": "logistic2", "curve": "sans, lot+pn, up-format",
+            "value": f["logistic2"]["x50"], "model": "logistic2", "curve": f"sans, lot+pn, {hc}",
             "also": {"logistic3_x50": f["logistic3"]["x50"], "logistic3_pmax": f["logistic3"]["pmax"],
                      "h90_logistic3": f["logistic3"]["x0.9"], "h99_logistic3": f["logistic3"]["x0.99"],
                      "h90_logistic2": f["logistic2"]["x0.9"], "h99_logistic2": f["logistic2"]["x0.99"]},
             "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"}
         s["candidates"]["ocr_logistic_width_px"] = {
-            "value": f["logistic2"]["w"], "model": "logistic2", "curve": "sans, lot+pn, up-format",
+            "value": f["logistic2"]["w"], "model": "logistic2", "curve": f"sans, lot+pn, {hc}",
             "also": {"logistic3_w": f["logistic3"]["w"]},
             "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"}
         s["candidates"]["misread_base"] = {
@@ -660,23 +662,23 @@ def build_summary(res: dict, meta: dict) -> dict:
             "per_class": {x["classes"]: {"fmt": x["misread_well_resolved"]["misread_fmt_rate"],
                                          "fmt_ci95": x["misread_well_resolved"]["misread_fmt_ci95"],
                                          "rule": x["misread_well_resolved"]["rule"]}
-                          for x in main["fits"] if x["style"] == "sans" and x["config"] == "up-format"},
+                          for x in main["fits"] if x["style"] == "sans" and x["config"] == hc},
             "src": "derived: bench/results/ocr_main.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"}
     deg = res.get("ocr_degrade")
     if deg:
         cur = {(c["config"], c["h"], c["sweep"]): c for c in deg["curves"]}
         s["candidates"]["blur_frac_max"] = {
             "meaning_in_sim": "OCR fails when motion blur exceeds this share of the character height",
-            "half_point_by_h": {f"{d}@{h}px": cur[("up-format", h, d)]["half_point"]
+            "half_point_by_h": {f"{d}@{h}px": cur[(D.HEADLINE_CONFIG, h, d)]["half_point"]
                                 for d in ("motion_h", "motion_v") for h in OCR_DEGRADE_H
-                                if ("up-format", h, d) in cur},
+                                if (D.HEADLINE_CONFIG, h, d) in cur},
             "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"}
         eq = {(e["config"], e["sweep"]): e for e in deg.get("equivalent_size", [])}
-        e = eq.get(("up-format", "defocus"))
+        e = eq.get((D.HEADLINE_CONFIG, "defocus"))
         s["candidates"]["defocus_px_factor"] = {
             "meaning_in_sim": "an out-of-focus character resolves like one this much smaller",
-            "sigma_half_point_by_h": {f"{h}px": cur[("up-format", h, "defocus")]["half_point"]
-                                      for h in OCR_DEGRADE_H if ("up-format", h, "defocus") in cur},
+            "sigma_half_point_by_h": {f"{h}px": cur[(D.HEADLINE_CONFIG, h, "defocus")]["half_point"]
+                                      for h in OCR_DEGRADE_H if (D.HEADLINE_CONFIG, h, "defocus") in cur},
             "equivalent_size_model": e and {k: e[k] for k in ("absolute_model", "relative_model", "preferred",
                                                                 "delta_nll")},
             "src": "derived: bench/results/ocr_degrade.json (synthetic render bench, Tesseract 5.3.4 / OpenCV 4.12)"}
@@ -712,7 +714,8 @@ def _meta(args, cfg, runtimes):
                        "supersample": R.SS, "text_margin": "max(cap px, 6) px", "codes_pad_px": 6.0,
                        "rotation": "aligned: 0 deg; rotated: 2D codes U(0, 90) deg, Code 128 U(-5, 5) deg"},
             "tesseract_args": {m: D.tesseract_args(m, "<class whitelist>") for m in ("stock", "format")},
-            "ocr_upscale_cap_px": D.UPSCALE_CAP_PX, "runtime_s": runtimes}
+            "ocr_upscale_cap_px": D.UPSCALE_CAP_PX, "ocr_adapt_below_px": D.ADAPT_BELOW_PX,
+            "ocr_headline_config": D.HEADLINE_CONFIG, "runtime_s": runtimes}
 
 
 def _dump(path: Path, obj):
