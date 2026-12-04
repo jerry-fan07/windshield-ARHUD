@@ -41,6 +41,12 @@ holds the rules you must follow:
   `global.rokid.com`, `docs.mentra.glass`, `platform.claude.com`, `raw.githubusercontent.com`, and GitHub through
   `gh api` (plain curl to api.github.com is refused). Other hosts are refused by the proxy: use search extracts for
   those and say so. Some sites refuse curl on their own side (www.raspberrypi.com does).
+- **Sites that block plain curl, and what works instead:**
+  - www.osha.gov and jov.arvojournals.org answer 403. www.iso.org answers with a JavaScript challenge.
+  - PubMed and PMC article pages serve a browser check. For PMC full text use the OAI API instead:
+    `https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:<PMC number without "PMC">&metadataPrefix=pmc`.
+  - Vendor docs are often kept on GitHub (raspberrypi/documentation, hailo-ai/hailo_model_zoo, pupil-labs/pupil-docs,
+    ultralytics). Read them through `raw.githubusercontent.com`.
 - **Wanting another host?** Report it as an open question, naming the host and what it would verify.
   - Download into a fresh scratch directory, never into the repo: `d=$(mktemp -d) && curl -sL URL -o $d/page`.
   - Read the result with `pdftotext -layout $d/page -`, or strip the HTML.
