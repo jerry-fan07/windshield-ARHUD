@@ -1,0 +1,43 @@
+{
+ "id": "lofi-rev1-1-order-safe",
+ "role": "designer-lofi",
+ "title": "LoFi rev 1.1: order-safe BOM (worst case <= $975, no CONFLICT, extract prices re-tagged, order sheet), sourcing of ASSUMED sim-input/latency/mass/power leaves, option B priced (B-21, B-42)",
+ "status": "done",
+ "report": "cycles/c002/lofi-rev1-1-order-safe.md",
+ "done": false,
+ "quality": 4,
+ "counts": {
+  "confirmed": 22,
+  "refuted": 5,
+  "unverifiable": 4
+ },
+ "summary": "The fixer checked every red-team point and fixed the LoFi rev 1.1 files. safety.retained is now ASSUMED until M23. The Pi order line moved to the cheaper PiShop ($941.32 BOM). The PETG worst case is relabelled a cross-SKU ceiling. The RAM budget is corrected to 55-67% free, and holds only with OCR on crops of at most 768 px. conversion_eff is re-tagged an UNVERIFIED proxy. Croakies and Newegg listings are recorded, and B0474 is added to option B. The worst case is $970.15 only under a narrowed exclusion rule, and $980.89 under the plan's literal rule; that needs an integrator ruling. Acceptance 5 is now 5 of 15, so acceptance is not met. The private score is LoFi 66.2 -> 66.6 (worker) -> 65.8 (after fixes), an honest regression with no hard fail.",
+ "rule_changes": [
+  "PROPOSED, for integrator ruling (not adopted unilaterally): read the R-BUD-1 order-safety worst case (plan step 2c, acceptance 1) as the highest US price for the same SKU from the maker, an authorised reseller or a first-party US retailer. Excluded, each named: other SKUs (colour, end size, pack or line), marketplace or rebranded listings, listings with no seller shown, non-US prices and bulk-minimum offers. Under this reading the worst case is $970.15 (meets <= $975). Under the literal reading it is $980.89 (fails), because the Newegg Pi 5 2 GB at $95.99 (seller not shown) counts. No requirement target, weight or sim constant changed."
+ ],
+ "issues_left": [
+  "Integrator ruling on the worst-case rule (acceptance 1): record in cycles/cycle-002.md whether seller-unknown or marketplace listings count. Acceptance: if they count, acceptance 1 is marked failed ($980.89 > $975) and a backlog item is opened to re-price the Pi 5 2 GB on a readable page and identify the Newegg $95.99 seller; worst case <= $975 under the ruled reading, or the order is deferred.",
+  "Acceptance 5 is 5 of 15. Source a sixth leaf honestly, most likely power.conversion_eff from the FC41's own rated 5 V capacity (delivered-unit label or manual). Acceptance: the src cites only FC41 inputs (a URL, or MEASURED: <label photo/log>), with no other product in the chain. Alternatives are M3 or M4 measured on the Pi.",
+  "OCR crop localisation (Q16): choose and document how the <= 768 px label crop is found. Acceptance: design.md section 6 states the rule; its time is a latency leaf on the R-AI-1 path (sourced, or ASSUMED with its M#); M5 logs at least 95% of 200 real labels fully inside the crop.",
+  "R-SAF-4 (M23): print the tether clips and run 20 shakes and 20 bends, with both clips and then one, logging pull-off force per clip. Acceptance: safety.retained cites MEASURED: <log> plus the safety officer's signed acceptance force, and evidence returns to >= 0.5.",
+  "Croakies variant (Q17): settle the end size that fits the OG110AF temple (M12), whether REI 174104 is the XL cord, and whether the Zoro 'Extra Large, Assorted' $31.29 is one cord. Acceptance: the record notes give unit and end size for every Terra listing, and the worst case is recomputed.",
+  "M28 RAM on the 2 GB board. Acceptance: a committed 30-min free -m log with minimum MemAvailable >= 30% of MemTotal and no swap-in, using two 4608x2592 buffers and OCR at max_side_len 768, cited as MEASURED. If it fails, re-open the budget (4 GB worst case $1,014.90).",
+  "Order day (design.md section 5d). Acceptance: a dated order-sheet copy with all 12 lines re-priced, shipping per vendor, the line 4/6/10 checks done, and a total <= $1,000 after any S1-S8.",
+  "Option B2 (Arducam B0290). Acceptance: a data record with read (not HTML-commented) specs and a weighed module mass, and the trade row re-evaluated. Its worst case would be about $964.71."
+ ],
+ "followups": [
+  "M28, RAM on the Pi 5 2 GB: run the full stack (Picamera2 with two 4608x2592 buffers, PP-OCRv5 ncnn, zxing-cpp, engine, socket) for 30 min and log free -m every 10 s. Acceptance: minimum MemAvailable >= 30% of MemTotal with no swap-in, the log committed and cited as MEASURED. If it fails, re-open the budget review (the 4 GB worst case is $1,014.90).",
+  "M19, ASR vs noise with the real G2 mics and a chosen phone ASR engine at 60/65/75/85 dBA, 100 utterances each. Acceptance: audio.asr_noise_dba cites a MEASURED log giving the highest level with >= 95% accuracy.",
+  "M23, retention and tether test: 20 head-down shakes and 20 forward bends with both tether clips, then with one clip; log the pull-off force per clip. Acceptance: the G2 stays attached in every trial, the log is committed, and the site safety officer signs the acceptance force.",
+  "M7-M10, kitchen-scale masses (protector, Tx board, printed mount plus clips, cable share). Acceptance: the four mass.head leaves cite MEASURED logs, adding about 4.0 grade points (LoFi evidence about 60%).",
+  "Side lane (owner of data/sensing-compute-power.yaml): the stack-scp-lofi-pi5-belt price_src still quotes the old lofi-parts prices, cooler $15 'CONFLICT' and SD card $9.95. Update them to cooler $12.95 (worst case $15) and SD card $24.95, and re-sum. Acceptance: the itemised total matches the cited records and calc.sources still reports 0 errors.",
+  "calc owner: calc.sources does not check record prices quoted inside derived price_src strings of other records, which is how the stale prices above passed. Acceptance: the lint flags a > 5% mismatch between a quoted data/<file>.yaml#<id>.price_usd and the record.",
+  "Option B2 (Arducam B0290 USB2 camera): get rendered or datasheet specs for its 4656 px width and 60 deg field, and weigh one module. Acceptance: a data record with read specs and a measured mass, and the trade row re-evaluated. Its worst case would be about $964.71.",
+  "Order day: run the design.md section 5d checklist. Acceptance: a dated copy of the order sheet with all 12 re-priced lines totalling <= $1,000 after any S1-S7 substitutes.",
+  "Side lane (owner of data/sensing-compute-power.yaml): stack-scp-lofi-pi5-belt.price_src still quotes the cooler at $15 'CONFLICT' and the SD card at $9.95 'CONFLICT'. Change them to $12.95 and $24.95. Items (7) FC41 '(vendor page)' and (9) pouch '(Evike)' now cite UNVERIFIED search extracts. Re-sum. Acceptance: the itemised total matches the cited records.",
+  "calc owner: calc.sources does not check prices quoted inside other records' derived price_src strings. Acceptance: the lint flags a > 5% mismatch between a quoted data/<file>.yaml#<id>.price_usd and the record.",
+  "calc owner: check() still grades any params src starting with 'derived' at 0.5 even when it names an ASSUMED input. The fixer removed the only LoFi instance (camera.exposure_ms). Acceptance: such a src grades 0.",
+  "First measurements, each accepted when the leaf cites a committed MEASURED log: M7-M10 masses (about +4.0 grade points, LoFi evidence about 60%); M19 ASR at 60/65/75/85 dBA; M2 relay with Pi and phone power save toggled; M15 FC41 Wh at 5 V.",
+  "Hosts to allow, so extracts become reads: the retail hosts already listed, plus www.newegg.com, zoro.com, target.com, www.klarna.com, ecologysports.com, bhphotovideo.com and matterhackers.com. Also www.arducam.com product pages (they return 403 or the home page) and www.mi.com."
+ ]
+}

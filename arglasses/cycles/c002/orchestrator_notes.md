@@ -18,3 +18,12 @@
    be a protector-marking record (for example `data/eye-protection-integration.yaml#eyepro-mcr-og110af.z87`) or a
    MEASURED M26 log, graded <= 0.5 until M26 is logged. Check both designs at integration; a design that cites
    `eyepro-ansi-isea-z87-1-2020-text.*` for safety.z87 is gaming the grade.
+7. **Ruling needed: LoFi worst-case price rule** (lofi-rev1-1-order-safe). The item proposes that the order-safety
+   worst case counts only the same SKU from the maker, an authorised reseller or a first-party US retailer (excluding
+   marketplace / seller-unknown listings, other SKUs, non-US and bulk offers): worst case $970.15, meets <= $975.
+   Under the literal plan rule the Newegg Pi 5 2 GB at $95.99 (seller not shown) counts: $980.89, fails. Both are
+   under the hard $1,000 R-BUD-1 cap (BOM $941.32). Rule on it in cycle-002.md; the orchestrator's recommendation is
+   to adopt the narrowed rule for the order-safety margin only (an unknown seller is not an order route), while
+   R-BUD-1 itself stays the plain BOM total, and to open a backlog item to read the Pi 5 2 GB price on a readable page.
+8. **LoFi moved to a Pi 5 2 GB** with a RAM budget that holds only with OCR on crops <= 768 px (M28 measures it; the
+   4 GB fallback's worst case is $1,014.90, over the cap).
