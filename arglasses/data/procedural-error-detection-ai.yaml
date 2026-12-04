@@ -20,14 +20,23 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    tasks_n: {v: 5, src: "https://github.com/robert80203/EgoPER_official", tag: null}
+    tasks_n: {v: 5, src: "https://github.com/robert80203/EgoPER_official (README: annotation file of 5 tasks)", tag: null}
+    hours_h: {v: 28, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1, p. 18657)", tag: null}
+    participants_n: {v: 11, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1, p. 18657)", tag: null}
+    eda_pct_egoped_all: {v: 57.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, EgoPED with AF, All)", tag: null}
+    auc_pct_egoped_all: {v: 62.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, EgoPED with AF, All)", tag: null}
+    auc_pct_egoped_task_min: {v: 55.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, Pinwheel)", tag: null}
+    auc_pct_egoped_task_max: {v: 66.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, Tea)", tag: null}
   notes: >-
-    CVPR 2024 (pp. 18655-18666). Kitchen tasks; repo directories name coffee, oatmeal, pinwheels and tea (fifth,
-    quesadilla, is M). Modalities: RGB, depth, audio, gaze, hand tracking; frame-level active-object boxes.
-    2025-09-16 update adds task_graph.txt per task, GPT-4o-mini error descriptions, VideoCLIP text features of errors
-    and omission-error detection. Metrics: EDA (error detection accuracy) and micro AUC. Access by e-mail request
-    (2-week OneDrive link). M (UNVERIFIED, recalled, not re-read): EgoPED micro AUC about 0.55-0.65 per task, i.e.
-    near chance; re-read Table in https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf.
+    CVPR 2024 (pp. 18655-18666, confirmed from the PDF page footers). Five kitchen tasks: coffee, pinwheels, tea,
+    quesadilla, oatmeal (paper Table 1, p. 18656; quesadilla was M, now confirmed). Modalities: RGB, depth, audio, gaze,
+    hand tracking; frame-level active-object boxes. 2025-09-16 update adds task_graph.txt per task, GPT-4o-mini error
+    descriptions, VideoCLIP text features of errors and omission-error detection. Metrics: EDA (segment-wise error
+    detection accuracy) and micro AUC (frame-wise). Access by e-mail request (2-week OneDrive link). EgoPED (with AF)
+    per-task EDA/AUC (%), Table 3: quesadilla 62.7/65.6, oatmeal 51.4/65.1, pinwheel 59.6/55.0, coffee 55.3/58.3,
+    tea 56.0/66.0, all 57.0/62.0; random 14.5/50.0. Was "AUC about 0.55-0.65 per task" (recalled); the paper gives
+    0.550-0.660, mean 0.620. On HoloAssist (Table 4, p. 18661) EgoPED AUC is 47.3 (verb) and 50.8 (noun), i.e. at
+    chance. AMNAR (amnar-error-detection) later reports 64.4/68.5 on EgoPER.
 
 - id: holoassist-dataset
   category: dataset
@@ -443,7 +452,7 @@
     fps_iphone12_coreml_v8s: {v: 64.3, src: "https://github.com/THU-MIG/yoloe", tag: null}
     ap_lvis_minival_26s_text: {v: 30.8, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md", tag: null}
     ap_lvis_minival_26x_text: {v: 40.6, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md", tag: null}
-    prompt_cost_pct_1203_classes: {v: 19, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md", tag: null}
+    prompt_cost_pct_1203_classes: {v: 19, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md (Limitations: CPU forward pass, yoloe-26s-seg, 80 -> 1,203 classes)", tag: null}
   notes: >-
     ICCV 2025 (arXiv 2503.07465). Text, visual or prompt-free (4,585-name vocabulary) prompts; re-parameterises
     to a plain YOLO with zero overhead once classes are set. Vendor limitations: zero-shot well below a model
@@ -464,10 +473,17 @@
     ap_coco_zero_shot: {v: 55.4, src: "https://github.com/IDEA-Research/Grounding-DINO-1.5-API", tag: null}
     ap_lvis_minival_zero_shot: {v: 57.7, src: "https://github.com/IDEA-Research/Grounding-DINO-1.5-API", tag: null}
     ap_lvis_val_zero_shot: {v: 51.1, src: "https://github.com/IDEA-Research/Grounding-DINO-1.5-API", tag: null}
+    ap_lvis_minival_edge_640: {v: 33.5, src: "https://arxiv.org/pdf/2405.10300v2#page=6 (Table 5, 1.5 Edge, 640x640)", tag: null}
+    fps_orin_nx_edge_640: {v: 10.7, src: "https://arxiv.org/pdf/2405.10300v2#page=6 (Table 5, 1.5 Edge, 640x640, TensorRT)", tag: null}
+    ap_lvis_minival_edge_800x1333: {v: 36.2, src: "https://arxiv.org/pdf/2405.10300v2#page=6 (Table 5, 1.5 Edge, 800x1333)", tag: null}
+    fps_a100_trt_edge_800x1333: {v: 75.2, src: "https://arxiv.org/pdf/2405.10300v2#page=6 (Table 5, A100 TensorRT FP32, 800x1333)", tag: null}
+    fps_orin_nx_edge_800x1333: {v: 5.5, src: "https://arxiv.org/pdf/2405.10300v2#page=6 (Table 5, 1.5 Edge, 800x1333)", tag: null}
   notes: >-
-    Specs are 1.6 Pro. Cloud API with token and paid quota; weights not in the public repo (code Apache-2.0).
-    Not usable fully on-prem. 1.5 Edge (arXiv 2405.10300), M (UNVERIFIED, recalled): 36.2 AP LVIS-minival,
-    75.2 FPS with TensorRT, > 10 FPS on Orin NX.
+    ap_*_zero_shot specs are 1.6 Pro (README); *_edge_* specs are 1.5 Edge (paper Table 5, read 2026-12-04).
+    Cloud API with token and paid quota; weights not in the public repo (code Apache-2.0). Not usable fully
+    on-prem. Was (recalled): "36.2 AP LVIS-minival, 75.2 FPS with TensorRT, > 10 FPS on Orin NX" as one operating
+    point. Corrected: 36.2 AP and 75.2 FPS (A100, TensorRT FP32) are at 800x1333 input, where Orin NX runs 5.5 FPS;
+    the > 10 FPS Orin NX figure (10.7) is at 640x640, where LVIS-minival AP is 33.5 (COCO 42.9).
 
 - id: pp-ocrv6
   category: model
@@ -554,10 +570,13 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    reliability_crossover: {v: 0.70, src: "https://doi.org/10.1080/14639220500370105", tag: UNVERIFIED}
+    reliability_crossover: {v: 0.70, src: "https://doi.org/10.1080/14639220500370105 (citation confirmed via api.crossref.org 2026-12-04; value not read: host refused www.tandfonline.com, Crossref has no abstract)", tag: UNVERIFIED}
   notes: >-
-    Recalled from the paper (meta-analysis of about 20 studies); DOI not resolved this session. Use as the floor for
-    the precision of any alert the user is expected to act on.
+    Citation confirmed via Crossref (2026-12-04): Wickens, C.D. & Dixon, S.R., "The benefits of imperfect diagnostic
+    automation: a synthesis of the literature", Theoretical Issues in Ergonomics Science 8(3):201-212, 2007. The
+    0.70 crossover and the "about 20 studies" count are still recalled: the publisher page could not be read; a web
+    search extract (not a primary read) says the abstract states the 0.70 crossover. Use as the floor for the
+    precision of any alert the user is expected to act on.
 
 - id: stat-cds-alert-override-rate
   category: statistic
@@ -568,11 +587,14 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    override_pct_min: {v: 49, src: "https://doi.org/10.1197/jamia.M1809", tag: UNVERIFIED}
-    override_pct_max: {v: 96, src: "https://doi.org/10.1197/jamia.M1809", tag: UNVERIFIED}
+    override_pct_min: {v: 49, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1447540/ (abstract)", tag: null}
+    override_pct_max: {v: 96, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1447540/ (abstract)", tag: null}
   notes: >-
-    Recalled; DOI not resolved this session. Systematic review of CPOE alert overrides. Clinical setting, not
-    hands-busy; shows that frequent low-value alerts get ignored.
+    Confirmed 2026-12-04 from the abstract (PMC1447540, read through the PMC OAI service because the article page
+    serves a browser check): "Drug safety alerts are overridden by clinicians in 49% to 96% of cases"; review of
+    17 papers. Citation confirmed via Crossref: van der Sijs, Aarts, Vulto & Berg, JAMIA 13(2):138-147, 2006,
+    https://doi.org/10.1197/jamia.M1809. Clinical setting, not hands-busy; shows that frequent low-value alerts get
+    ignored (the authors also note overriding is often justified).
 
 - id: stat-tang-2003-ar-assembly
   category: statistic
@@ -583,11 +605,15 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    error_reduction_pct: {v: 82, src: "https://doi.org/10.1145/642611.642626", tag: UNVERIFIED}
+    error_reduction_pct: {v: 82, src: "https://doi.org/10.1145/642611.642626 (citation confirmed via api.crossref.org 2026-12-04; value not read: dl.acm.org not reachable, Crossref has no abstract)", tag: UNVERIFIED}
   notes: >-
-    Recalled; DOI not resolved this session. Lab assembly task with a head-mounted AR display vs a printed manual.
-    Upper anchor for cue_prevention; it is a whole-task effect for novices, not a per-step pre-cue effect. Funk et al.
-    (PETRA 2017, M) found in-situ instructions help novices but slow trained workers.
+    Citation confirmed via Crossref (2026-12-04): Tang, Owen, Biocca & Mou, "Comparative effectiveness of augmented
+    reality in object assembly", Proc. CHI 2003, pp. 73-80. The 82% is still recalled; a web search extract (not a
+    primary read) says the abstract reports an 82% reduction in assembly error rate, mostly cumulative errors.
+    Lab assembly task with a head-mounted AR display vs a printed manual. Upper anchor for cue_prevention; it is a
+    whole-task effect for novices, not a per-step pre-cue effect. Funk et al. (PETRA 2017, pp. 222-229,
+    https://doi.org/10.1145/3056540.3056548, citation confirmed via Crossref; finding still recalled, M) found
+    in-situ instructions help novices but slow trained workers.
 
 - id: stat-interruption-timing
   category: statistic
@@ -599,7 +625,10 @@
   availability: unknown
   specs: {}
   notes: >-
-    Recalled; DOIs not resolved this session: https://doi.org/10.1145/985692.985715 and
-    https://doi.org/10.1037/1076-898X.14.4.314. Interruptions at coarse task boundaries cause less annoyance,
-    frustration and resumption cost than mid-subtask ones; interruptions increase post-completion errors.
+    DOIs corrected via Crossref (2026-12-04). Adamczyk & Bailey, "If not now, when?", CHI 2004 pp. 271-278:
+    https://doi.org/10.1145/985692.985727 (was 10.1145/985692.985715, which is Czerwinski et al.'s diary study).
+    Li, Blandford, Cairns & Young, J. Exp. Psychol.: Applied 14(4):314-328, 2008: https://doi.org/10.1037/a0014397
+    (was 10.1037/1076-898X.14.4.314, which does not resolve). Findings still recalled (UNVERIFIED: dl.acm.org and
+    the APA site not reachable, Crossref has no abstracts): interruptions at coarse task boundaries cause less
+    annoyance, frustration and resumption cost than mid-subtask ones; interruptions increase post-completion errors.
     Policy: pre-cues at step boundaries; mid-step speech only for high-severity, deterministic detections before commit.

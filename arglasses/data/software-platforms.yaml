@@ -195,11 +195,14 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    android_min: {v: "12", src: "https://github.com/Vuzix/ultralite-sdk-android", tag: null}
-    licence: {v: "not retrieved", src: "https://github.com/Vuzix/ultralite-sdk-android", tag: null}
+    android_min: {v: "12", src: "https://github.com/Vuzix/ultralite-sdk-android/blob/master/README.md", tag: null}
+    licence: {v: "Vuzix Software Development Kit License and Confidentiality Agreement (proprietary)", src: "https://github.com/Vuzix/ultralite-sdk-android/blob/master/LICENSE.md", tag: null}
   notes: >-
     Display-only glasses (no camera, no mic). Requires the Vuzix Connect app on the phone; distributed via JitPack.
-    MentraOS also supports the Z100.
+    MentraOS also supports the Z100. Verifier A 2026-12-04: README re-read ("Android 12 or later", Vuzix Connect app
+    required, JitPack). licence was "not retrieved" (the repo has LICENSE.md, not LICENSE); it says the software
+    "is distributed under the VUZIX SOFTWARE DEVELOPMENT KIT LICENSE AND CONFIDENTIALITY AGREEMENT", text at
+    https://www.vuzix.com/pages/vuzix%C2%AE-software-development-kit-license-and-confidentiality-agreement (read).
 
 # ---------------------------------------------------------------- XR runtimes and engines
 - id: khronos-openxr-sdk
@@ -211,10 +214,13 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    version: {v: "1.1.65", src: "https://github.com/KhronosGroup/OpenXR-SDK", tag: null}
-    release_date: {v: "2026-10-16", src: "https://github.com/KhronosGroup/OpenXR-SDK", tag: null}
-    licence: {v: "multiple, declared per file", src: "https://github.com/KhronosGroup/OpenXR-SDK", tag: null}
-  notes: Standard API between app and runtime; Windows, Linux, Android.
+    version: {v: "1.1.65", src: "https://github.com/KhronosGroup/OpenXR-SDK/blob/main/CHANGELOG.SDK.md", tag: null}
+    release_date: {v: "2026-10-16", src: "https://github.com/KhronosGroup/OpenXR-SDK/blob/main/CHANGELOG.SDK.md", tag: null}
+    licence: {v: "multiple, declared per file", src: "https://github.com/KhronosGroup/OpenXR-SDK/blob/main/COPYING.adoc", tag: null}
+  notes: >-
+    Standard API between app and runtime; Windows, Linux, Android. Verifier A 2026-12-04: CHANGELOG.SDK.md top entry
+    "OpenXR SDK 1.1.65 (2026-10-16)"; COPYING.adoc: "The OpenXR GitHub projects use several licenses", REUSE 3.0,
+    identifiers per file.
 
 - id: monado-openxr-runtime
   category: software
@@ -225,11 +231,12 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    licence: {v: "BSL-1.0", src: "https://monado.freedesktop.org/", tag: ASSUMED}
+    licence: {v: "BSL-1.0", src: "https://monado.freedesktop.org/ (not read: host refused by proxy 2026-12-04, as is gitlab.freedesktop.org; no GitHub mirror found under collabora/, freedesktop/ or monado-xr/)", tag: ASSUMED}
   notes: >-
     Linux/Android OpenXR runtime with a driver framework, the usual route for custom HiFi headsets. Host was not
     reachable this cycle: version, licence and driver support for custom see-through optics and eye tracking were
-    not checked. StereoKit lists Monado as a supported runtime.
+    not checked. StereoKit lists Monado as a supported runtime (confirmed in the StereoKit README, verifier A
+    2026-12-04).
 
 - id: stereokit-stereokit
   category: software
@@ -240,11 +247,13 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    version: {v: "0.4.0-preview.3902", src: "https://www.nuget.org/packages/StereoKit", tag: null}
-    licence: {v: "MIT", src: "https://github.com/StereoKit/StereoKit", tag: null}
+    version: {v: "0.4.0-preview.3902", src: "https://www.nuget.org/packages/StereoKit/0.4.0-preview.3902", tag: null}
+    licence: {v: "MIT", src: "https://github.com/StereoKit/StereoKit/blob/develop/LICENSE", tag: null}
   notes: >-
     Runs on Quest, Android XR, WMR, SteamVR, Varjo and Monado; binaries for Linux x64/ARM64 and Android. Runtime
-    asset loading. Good fit for a small team building a HiFi app on Linux + Monado.
+    asset loading. Good fit for a small team building a HiFi app on Linux + Monado. Verifier A 2026-12-04: NuGet
+    flat-container index lists 0.4.0-preview.3902 as the newest of 420 versions; LICENSE is MIT; README: "supports
+    Meta Quest, Android XR, Windows Mixed Reality, Oculus Desktop, SteamVR, Varjo, Monado".
 
 - id: godot-openxr-vendors
   category: software
@@ -255,9 +264,12 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    licence: {v: "MIT", src: "https://github.com/godotengine/godot", tag: null}
-    licence_vendors_plugin: {v: "MIT (some vendor parts separately licensed)", src: "https://github.com/GodotVR/godot_openxr_vendors", tag: null}
-  notes: Vendor OpenXR extensions for Android XR, Meta and Pico; core OpenXR works with any conformant runtime.
+    licence: {v: "MIT", src: "https://github.com/godotengine/godot/blob/master/LICENSE.txt", tag: null}
+    licence_vendors_plugin: {v: "MIT (some vendor parts separately licensed)", src: "https://github.com/GodotVR/godot_openxr_vendors/blob/master/README.md#license", tag: null}
+  notes: >-
+    Vendor OpenXR extensions for Android XR, Meta and Pico; core OpenXR works with any conformant runtime.
+    Verifier A 2026-12-04: Godot LICENSE.txt is the MIT text; godot_openxr_vendors LICENSE is MIT and its README
+    says "some vendor-specific components are licensed under separate license terms".
 
 # ---------------------------------------------------------------- cloud multimodal APIs
 - id: google-gemini-3-8-live
@@ -269,16 +281,16 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    price_text_in_usd_per_mtok: {v: 0.75, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_audio_in_usd_per_mtok: {v: 3.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_image_in_usd_per_mtok: {v: 1.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_video_in_usd_per_h: {v: 0.12, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_text_out_usd_per_mtok: {v: 4.50, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    price_audio_out_usd_per_mtok: {v: 12.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    max_input_tokens: {v: 131072, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
-    sample_frame_rate_fps: {v: 1, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
-    sample_frame_max_px: {v: 1024, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
-    context_compression_trigger_tokens: {v: 25600, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
+    price_text_in_usd_per_mtok: {v: 0.75, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/pricing 301-redirects to aistudio.google.com, refused by proxy)", tag: UNVERIFIED}
+    price_audio_in_usd_per_mtok: {v: 3.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/pricing 301-redirects to aistudio.google.com, refused by proxy)", tag: UNVERIFIED}
+    price_image_in_usd_per_mtok: {v: 1.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/pricing 301-redirects to aistudio.google.com, refused by proxy)", tag: UNVERIFIED}
+    price_video_in_usd_per_h: {v: 0.12, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/pricing 301-redirects to aistudio.google.com, refused by proxy)", tag: UNVERIFIED}
+    price_text_out_usd_per_mtok: {v: 4.50, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/pricing 301-redirects to aistudio.google.com, refused by proxy; search extract of that page agrees)", tag: UNVERIFIED}
+    price_audio_out_usd_per_mtok: {v: 12.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/pricing 301-redirects to aistudio.google.com, refused by proxy; search extract of that page agrees)", tag: UNVERIFIED}
+    max_input_tokens: {v: 131072, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json (primary not read: ai.google.dev/gemini-api/docs/models 301-redirects to aistudio.google.com, refused by proxy)", tag: UNVERIFIED}
+    sample_frame_rate_fps: {v: 1, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py#L244", tag: null}
+    sample_frame_max_px: {v: 1024, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py#L223", tag: null}
+    context_compression_trigger_tokens: {v: 25600, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py#L99", tag: null}
     latency_ms: {v: null, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
   notes: >-
     Model ids in the Google cookbook: gemini-3.8-live, gemini-3.8-live-extended-thinking,
@@ -286,6 +298,17 @@
     same per-token prices for it (UNVERIFIED; LiteLLM cites https://ai.google.dev/gemini-api/docs/pricing, which was
     unreachable). Video price per hour is derived from LiteLLM's 3.33e-5 USD per second. Retention, free-tier data
     use and on-prem options not verified this cycle. Cloud only.
+    Verifier A 2026-12-04: every ai.google.dev/gemini-api/docs/* page (pricing, live, models) now 301-redirects to
+    aistudio.google.com and ai.google.dev/gemma/* to gemma.ai; the proxy refuses both, so no Google price page could
+    be read and the prices stay UNVERIFIED. LiteLLM main re-read: entries gemini-3.8-live, gemini/gemini-3.8-live and
+    gemini/gemini-4-live carry exactly the values above (the per-second video cost 3.33e-5 is on gemini-3.8-live
+    and vertex_ai/gemini-3.8-live; gemini/gemini-3.8-live has 1e-6 per video token instead). A WebSearch extract
+    of the ai.google.dev pricing page (not read directly) lists Gemini 3.8 Live / 3.1 Flash Live Preview output at
+    $4.50 text and $12.00 (or $0.018/min) audio per 1M tokens, audio billed at 25 tokens per second; the input
+    prices were not in the extract. Cookbook sample re-read on raw.githubusercontent.com: MODEL "gemini-3.8-live",
+    16 kHz send / 24 kHz receive, CHUNK_SIZE 1024, img.thumbnail([1024, 1024]), asyncio.sleep(1.0) between
+    frames, trigger_tokens 25600 with sliding_window target 12800. gemini-live-api-examples README: input audio
+    16-bit PCM 16 kHz, images/video "JPEG <= 1FPS", output audio 24 kHz.
 
 - id: openai-gpt-realtime-2-1
   category: software
@@ -687,9 +710,9 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    info_code_remove_procedure: {v: "520", src: "https://github.com/kibook/s1kd-tools", tag: null}
-    info_code_install_procedure: {v: "720", src: "https://github.com/kibook/s1kd-tools", tag: null}
-    current_issue: {v: "7", src: "https://github.com/kibook/s1kd-tools", tag: UNVERIFIED}
+    info_code_remove_procedure: {v: "520", src: "https://github.com/kibook/s1kd-tools/blob/master/TUTORIAL.md (example DMC BIKE-DA0-20-00-00A-520A-A, \"Rear wheel - Remove procedure\", procedural schema)", tag: null}
+    info_code_install_procedure: {v: "720", src: "https://github.com/kibook/s1kd-tools/blob/master/TUTORIAL.md (example DMC BIKE-A-DA1-10-00-00B-720A-D, \"Installation procedures for brake pads\")", tag: null}
+    current_issue: {v: "7", src: "https://github.com/kibook/s1kd-tools/blob/master/README.md (tools \"primarily developed around Issue 7\"; not the spec body. Unreachable: s1000d.org and s-series.org are refused by the proxy; a 2026-12-04 search extract of s-series.org/s1000d says the latest released issue is Issue 6, undated, so it may be stale)", tag: UNVERIFIED}
   notes: >-
     Read from the s1kd-tools README and tutorial, not the S1000D specification itself: the tools are "developed around
     Issue 7" and support 6, 5.0 and 4.x. Info codes seen: 400 fault isolation, 500 disconnect/remove, 520 remove
@@ -705,8 +728,10 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    licence: {v: "not retrieved", src: "https://github.com/kibook/s1kd-tools", tag: null}
-  notes: Creates, validates and transforms S1000D data modules; usable to turn task data into machine-readable steps.
+    licence: {v: "GPL-3.0", src: "https://github.com/kibook/s1kd-tools/blob/master/COPYING (GNU GPL Version 3, 29 June 2007)", tag: null}
+  notes: >-
+    Creates, validates and transforms S1000D data modules; usable to turn task data into machine-readable steps.
+    Licence was "not retrieved" (cycle 0); the repo has no LICENSE file, its COPYING file is the GPL v3 text.
 
 # ---------------------------------------------------------------- derived statistics and stacks
 - id: stat-claude-vision-cost-per-hour
@@ -718,15 +743,20 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    haiku_5_5_1mp_usd_per_h: {v: 0.47, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
-    haiku_5_5_512px_usd_per_h: {v: 0.13, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
-    haiku_5_5_1080p_usd_per_h: {v: 0.97, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
-    sonnet_5_5_1mp_usd_per_h: {v: 9.33, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
-    opus_5_5_1mp_usd_per_h: {v: 18.66, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
+    haiku_5_5_1mp_usd_per_h: {v: 0.47, src: "https://platform.claude.com/docs/en/build-with-claude/vision#resolution-and-token-cost", tag: ASSUMED}
+    haiku_5_5_512px_usd_per_h: {v: 0.13, src: "https://platform.claude.com/docs/en/build-with-claude/vision#resolution-and-token-cost", tag: ASSUMED}
+    haiku_5_5_1080p_usd_per_h: {v: 0.97, src: "https://platform.claude.com/docs/en/build-with-claude/vision#resolution-and-token-cost", tag: ASSUMED}
+    sonnet_5_5_1mp_usd_per_h: {v: 9.33, src: "https://platform.claude.com/docs/en/build-with-claude/vision#resolution-and-token-cost", tag: ASSUMED}
+    opus_5_5_1mp_usd_per_h: {v: 18.66, src: "https://platform.claude.com/docs/en/build-with-claude/vision#resolution-and-token-cost", tag: ASSUMED}
   notes: >-
     Arithmetic on vendor numbers; tagged ASSUMED because it assumes one fresh frame per second, no caching, input
     only, prompts under 100k tokens. Tokens per frame: 1000x1000 = 1,296; 512x512 = 361; 1920x1080 = 2,691
-    (high-resolution tier). 3,600 frames/h x 1,296 = 4.67 M tokens/h. At 0.25 fps divide by 4.
+    (high-resolution tier). 3,600 frames/h x 1,296 = 4.67 M tokens/h. At 0.25 fps divide by 4. Inputs re-read
+    2026-12-04: patch formula ceil(w/28) x ceil(h/28) and the 1000x1000 = 1,296 / 1920x1080 = 2,691 rows of the
+    image-size table (high-resolution tier = Claude 4.7 and later) on the vision page; base input $0.10 (Haiku 5.5,
+    prompts up to 100,000 tokens), $2 (Sonnet 5.5), $4 (Opus 5.5) per MTok at
+    https://platform.claude.com/docs/en/about-claude/pricing#model-pricing. Recomputed: 0.4666, 0.1300, 0.9688,
+    9.331, 18.662 USD/h; all five values match.
 
 - id: stack-sw-lofi-recommended
   category: other

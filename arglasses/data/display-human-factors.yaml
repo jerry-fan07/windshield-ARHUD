@@ -368,12 +368,17 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    footprint_l_mm: {v: 127.76, src: "UNVERIFIED: recall, ANSI/SLAS 1-2004", tag: UNVERIFIED}
-    footprint_w_mm: {v: 85.48, src: "UNVERIFIED: recall, ANSI/SLAS 1-2004", tag: UNVERIFIED}
-    well_pitch_96_mm: {v: 9.0, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004 (also requirements.yaml well_pitch_mm)", tag: UNVERIFIED}
-    well_pitch_384_mm: {v: 4.5, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004", tag: UNVERIFIED}
-    well_pitch_1536_mm: {v: 2.25, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004", tag: UNVERIFIED}
-  notes: Recalled; well diameter is vendor-specific (about 6.4-6.9 mm at the top for 96-well, ASSUMED).
+    footprint_l_mm: {v: 127.76, src: "https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json (dimensions.xDimension; SLAS 1-2004 footprint, standard itself not opened)", tag: null}
+    footprint_w_mm: {v: 85.48, src: "https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json (dimensions.yDimension; Corning definitions give 85.47)", tag: null}
+    well_pitch_96_mm: {v: 9.0, src: "https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json (A1 x 14.38 -> A2 x 23.38; A1 y 74.24 -> B1 y 65.24)", tag: null}
+    well_pitch_384_mm: {v: 4.5, src: "https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json (A1 x 12.12 -> A2 x 16.62)", tag: null}
+    well_pitch_1536_mm: {v: 2.25, src: "UNVERIFIED: recall, ANSI/SLAS 4-2004; www.slas.org not reachable from this sandbox; no Opentrons 1536 definition; PyLabRobot Greiner 1536 (Tecan import, 0.1 mm rounding) gives 2.3 (https://raw.githubusercontent.com/PyLabRobot/pylabrobot/main/pylabrobot/resources/tecan/plates.py)", tag: UNVERIFIED}
+  notes: >-
+    Verified 2026-12-04 by verifier B against Opentrons labware definitions (manufacturer plates built to the SLAS
+    standards); the SLAS standards themselves (www.slas.org) were not reachable. Footprint, 96- and 384-well pitch match
+    (same as data/wetlab-domain.yaml#ansi-slas-microplate-geometry-checked). Well diameter is vendor-specific: Corning
+    96 flat 6.86 mm, Bio-Rad 96 PCR 5.46 mm at the top (same Opentrons files); the 6.4 mm used in
+    stat-registration-budget-96-well-40cm is ASSUMED between them. 1536-well pitch still recalled.
 
 - id: stat-registration-budget-96-well-40cm
   category: statistic
