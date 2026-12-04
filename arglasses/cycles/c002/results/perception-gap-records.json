@@ -1,0 +1,36 @@
+{
+ "id": "perception-gap-records",
+ "role": "researcher",
+ "title": "Perception-gap records: published numbers for the ASSUMED channel leaves (zone recall, VLM step false detections, trained count error, connected-tool delivery rate)",
+ "status": "done",
+ "report": "cycles/c002/perception-gap-records.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 49,
+  "refuted": 7,
+  "unverifiable": 1
+ },
+ "summary": "The fixer confirmed the red team's two refutations and withdrew both candidates. LoFi zone.recall 0.477 was a boundary F-measure that a never-firing predictor scores 0.394 on. HiFi count.fp 0.137 is a resolved-but-wrong share with no simulator slot, and its source's accuracies are not attainable on 146 images (CONFLICT). The item now offers two citable candidates, HiFi zone.recall 0.57 and LoFi step.fp_per_min 1.96 (corrected from 1.20 to the LoFi's own 5-s cadence; a lower bound), plus three documented null results with verbatim queries. A blocker gaming path, context values in 0-1 units grading 1.0 at nearby design values, was closed by storing all context in percent, count or per-hour units, verified by a collision loop. calc.sources reports 0 errors and pytest 314 passed; a 5-seed re-run shows both candidates are honest regressions (HiFi R-AI-4 -0.010, LoFi -0.007), and the concurrent HiFi params' count.fp 0.137 is flagged as unsupported.",
+ "rule_changes": [],
+ "issues_left": [
+  "designer-hifi: designs/hifi/params.yaml ai.channels.count.fp is 0.137, set by the concurrent HiFi item with a derived src citing Wang 2025 (PMC12480898). That value has no meaning in the simulator, where count.fp = P(wrong | unresolved). The source is CONFLICT, and raising count.fp raises count-type recall (0.944 -> 0.950). Revert to ASSUMED (FM-16), or use the always-answer 1.0 with the abstention rule stated. Acceptance: the count.fp src no longer derives from PMC12480898; calc.sources reports 0 errors; design.md says what the counter emits when the gate is not found.",
+  "engineer (assistant/sim/perception.py): add a resolved-but-wrong count branch that grows with N (Ishikura power rule; Wang anchor, CONFLICT). Draw the unresolved wrong count independently of the true count. Acceptance: a fixed-seed test shows raising count.fp never raises count-type recall or R-AI-4, and count.fp 1.0 does not score above 0.",
+  "designer-lofi: re-cite ai.channels.step.fp_per_min as data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min with v 1.96. Acceptance: calc.sources reports 0 errors; the leaf grades 0.5; trust_sequence stays false; design.md states the 5-s cadence and that 1.96 is a lower bound.",
+  "designer-hifi: re-cite ai.channels.zone.recall as data/perception-gaps.yaml#gap-zone-interaction-headworn-enigma51.recall (v 0.57), so the src carries the 1-s rationale and the two-class caveat. Acceptance: the leaf grades 0.5; calc.sources reports 0 errors.",
+  "integrator: rebuild research/INDEX.md to list research/perception-gaps.md. Acceptance: INDEX lists the note."
+ ],
+ "followups": [
+  "B-new (designer-lofi): re-cite ai.channels.zone.recall as data/perception-gaps.yaml#gap-zone-contact-offtheshelf-epic.recall with v 0.477, and step.fp_per_min as #gap-step-vlm-zeroshot-proactive-glasses.fp_per_min with v 1.2 (or state the 5-s cadence and use fp_per_min_lofi_poll_5s 2.02). Acceptance: calc.sources 0 errors, both leaves grade 0.5, trust_sequence stays false.",
+  "B-new (designer-hifi): re-cite ai.channels.zone.recall as #gap-zone-interaction-headworn-enigma51.recall (0.57) and count.fp as #gap-count-rebar-uav-trained.fp (0.137); state whether the counter abstains when the gate region is not found. Acceptance: calc.sources 0 errors, both leaves grade 0.5, design.md lists the regression.",
+  "B-new (engineer, assistant/sim/perception.py): add a resolved-but-wrong count branch with N dependence (anchors: Wang per-image share, Ishikura power rule), and draw the unresolved wrong count independently of the true count. Acceptance: a test shows raising count.fp never raises R-AI-4 or R-AI-5 at fixed seed.",
+  "B-new (researcher): obtain the ICMI 2026 NextStep paper once erichorvitz.com or dl.acm.org is reachable, and add a direct VLM step false-detection record. Acceptance: a record whose fp_per_min src cites a table in that paper.",
+  "B-new (integrator): rebuild research/INDEX.md to include research/perception-gaps.md. Acceptance: INDEX lists the note.",
+  "researcher: obtain ICMI 2026 'Great! The Next Step Is...' (DOI 10.1145/3776574.3831228) when erichorvitz.com or dl.acm.org without the browser challenge is reachable. Acceptance: a record whose fp_per_min src cites a table in that paper.",
+  "researcher: get from the Wang 2025 authors or their code how rebar-count accuracy was computed and where the validation set came from. Acceptance: the CONFLICT tags are resolved, or kept with the authors' answer quoted.",
+  "M25/FM-17: stage gloved hand-in-zone breaches in a biosafety cabinet, run the LoFi VLM at 0.2 fps and the HiFi trained detector, and report recall within the step and false triggers per minute. This replaces the LoFi null result and the HiFi candidate.",
+  "M25: run Claude Haiku 5.5 on one crop every 5 s, with and without a 2-of-3 debounce, and report false 'step complete' answers per silent poll, including polls just after a boundary.",
+  "FM-16: for the tiled YOLO26s, report the per-gate exact-count share at N=4/14/24, the nonzero-count share on empty bays, and what it emits when the gate is not found.",
+  "FM-12: count delivered vs applied readings for the NorTronic wrench and the balance."
+ ]
+}
