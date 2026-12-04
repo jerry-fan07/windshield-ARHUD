@@ -161,7 +161,7 @@
   specs:
     transmittance_clear_min: {v: 0.85, src: "UNVERIFIED: recall, Z87.1 clear-lens luminous transmittance >= 85%", tag: UNVERIFIED}
   notes: >-
-    Recalled, not opened. Impact test values are in data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020; this record
+    Recalled, not opened. Impact test values are in data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests; this record
     holds only the optical and coverage points. Impact-rated spectacles need lateral (side) coverage; prescription safety lenses are marked
     Z87-2. HoloLens 2 and Trimble XR10 visors claim basic-impact Z87.1 (data/enterprise-ar-headsets.yaml); the XR10
     visor does not give full peripheral coverage. Price of the standard not researched.

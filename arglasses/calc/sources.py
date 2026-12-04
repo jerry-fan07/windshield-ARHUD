@@ -121,11 +121,56 @@ def lint() -> list[str]:
                 _, e = check(b.source.split()[0], b.unit_usd)
                 if e:
                     errs.append(f"designs/{tier}/bom.csv {b.item}: {e}")
+    errs += lint_data()
     model = yaml.safe_load((ROOT / "assistant" / "sim" / "model.yaml").read_text())
     for k, v in model.items():
         _, e = check(v.get("src"), v.get("v"))
         if e:
             errs.append(f"assistant/sim/model.yaml {k}: {e}")
+    return errs
+
+
+DATA_REF = re.compile(r"data/([\w.-]+\.yaml)#([\w.+-]+)")
+
+
+def _strings(o):
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from _strings(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _strings(v)
+    elif isinstance(o, str):
+        yield o
+
+
+def lint_data() -> list[str]:
+    """Data files: each parses, ids are unique across data/, and every data/<file>#<id> mentioned resolves."""
+    errs, seen = [], {}
+    for f in sorted((ROOT / "data").glob("*.yaml")):
+        try:
+            recs = yaml.safe_load(f.read_text()) or []
+        except yaml.YAMLError as e:
+            errs.append(f"data/{f.name}: does not parse ({str(e).splitlines()[0]})")
+            continue
+        for r in recs:
+            if not isinstance(r, dict) or "id" not in r:
+                errs.append(f"data/{f.name}: a record has no id")
+                continue
+            if r["id"] in seen:
+                errs.append(f"data/{f.name}#{r['id']}: id already used in data/{seen[r['id']]}")
+            seen.setdefault(r["id"], f.name)
+    have = records()
+    for key, r in have.items():
+        for s in _strings(r):
+            for m in DATA_REF.finditer(s):
+                ref = f"{m.group(1)}#{m.group(2)}"
+                if ref in have:
+                    continue
+                base = ref.rsplit(".", 1)[0]
+                if base in have and base != ref:
+                    continue
+                errs.append(f"data/{key}: mentions data/{ref}, which does not exist")
     return errs
 
 

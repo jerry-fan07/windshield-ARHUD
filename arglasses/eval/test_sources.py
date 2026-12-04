@@ -23,3 +23,8 @@ def test_data_reference_checks_value():
         assert check(src, v)[1] is None
         assert check(src, v * 3 + 1)[1]  # mismatch is an error
     assert check(f"data/{fname}#no-such-id")[1]
+
+
+def test_data_files_lint_clean():
+    from calc.sources import lint_data
+    assert lint_data() == []
