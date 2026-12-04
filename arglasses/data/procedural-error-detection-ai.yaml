@@ -1,0 +1,605 @@
+# Procedural error detection AI: datasets, models, perception components, human-factors statistics.
+# Research note: research/procedural-error-detection-ai.md (cycle 0, seen 2026-12-04).
+# Method: web search budget was exhausted and arxiv/CVF/HF/vendor-doc hosts were unreachable, so every spec with
+# tag null was read on 2026-12-04 from an official GitHub repo (via raw.githubusercontent.com) or PyPI metadata.
+# Values recalled from papers but not re-read this session are NOT stored as specs; they are in notes, marked M.
+# Human-factors statistics recalled from papers carry tag UNVERIFIED and a DOI that was not resolved this session.
+# Extra spec keys used here (units in the name): hours_h, recordings_n, sequences_n, videos_n, participants_n,
+# pairs_n, streams_n, step_annotations_n, action_annotations_n, tasks_n, domains_n, task_graphs_n, size_gb,
+# fps_* (frames/s), tok_per_s_* (decode tokens/s, batch 1), ttft_s, ap_* (detection AP, %), map50_95 (0-1),
+# acc_* (%), hmean_* (%), s_per_image_*, params_m, mem_gb_*, success_rate_pct_*, ppv (0-1), decision_hz,
+# video_in_fps_max, gain_f1_pts, override_pct_*, error_reduction_pct, reliability_crossover.
+
+# ---------------------------------------------------------------- datasets and benchmarks
+- id: egoper-dataset
+  category: dataset
+  name: EgoPER (Egocentric Procedural Error dataset) + EgoPED baseline
+  vendor: Northeastern University (Elhamifar lab)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tasks_n: {v: 5, src: "https://github.com/robert80203/EgoPER_official", tag: null}
+  notes: >-
+    CVPR 2024 (pp. 18655-18666). Kitchen tasks; repo directories name coffee, oatmeal, pinwheels and tea (fifth,
+    quesadilla, is M). Modalities: RGB, depth, audio, gaze, hand tracking; frame-level active-object boxes.
+    2025-09-16 update adds task_graph.txt per task, GPT-4o-mini error descriptions, VideoCLIP text features of errors
+    and omission-error detection. Metrics: EDA (error detection accuracy) and micro AUC. Access by e-mail request
+    (2-week OneDrive link). M (UNVERIFIED, recalled, not re-read): EgoPED micro AUC about 0.55-0.65 per task, i.e.
+    near chance; re-read Table in https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf.
+
+- id: holoassist-dataset
+  category: dataset
+  name: HoloAssist (egocentric instructor-performer interaction dataset)
+  vendor: Microsoft / ETH Zurich and partners
+  price_usd: 0
+  price_src: https://holoassist.github.io/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    hours_h: {v: 169, src: "https://holoassist.github.io/", tag: null}
+    pairs_n: {v: 350, src: "https://holoassist.github.io/", tag: null}
+    streams_n: {v: 7, src: "https://holoassist.github.io/", tag: null}
+    size_gb_video: {v: 184.20, src: "https://holoassist.github.io/", tag: null}
+    size_gb_hand_pose: {v: 219.24, src: "https://holoassist.github.io/", tag: null}
+    size_gb_ahat_depth: {v: 560.46, src: "https://holoassist.github.io/", tag: null}
+  notes: >-
+    ICCV 2023. HoloLens 2: RGB, depth, eye gaze, hands, head, IMU, audio. Benchmarks: mistake detection,
+    intervention-type prediction, hand forecasting; mistake detection is a CVPR'26 EgoVis challenge track.
+    Per-action correctness labels (https://github.com/Ember-HoloAssist/holoassist-release): correct; wrong, corrected
+    by instructor verbally; wrong, corrected by performer; wrong, not corrected. That makes it the best public source
+    for "should the assistant wait for self-correction". Licence CDLA-Permissive-2.0 (commercial use allowed).
+    Baseline mistake-detection F-score not retrieved this session (paper PDF on openaccess.thecvf.com unreachable).
+
+- id: assembly101-mistake-detection
+  category: dataset
+  name: Assembly101 mistake detection annotations ("Every Mistake Counts in Assembly")
+  vendor: NUS / Meta Reality Labs
+  price_usd: 0
+  price_src: https://github.com/assembly-101/assembly101-mistake-detection
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    sequences_n: {v: 328, src: "https://github.com/assembly-101/assembly101-mistake-detection", tag: null}
+  notes: >-
+    Toy-vehicle assembly/disassembly. Each coarse action labelled correct / mistake / correction; mistake remarks:
+    wrong order, previous one is mistake, shouldn't have happened, wrong position. Paper arXiv 2307.16453 (not
+    fetched). Licence CC BY-NC 4.0 (non-commercial).
+
+- id: prego-online-benchmarks
+  category: dataset
+  name: Assembly101-O and EPIC-Tent-O online mistake-detection benchmarks (PREGO / TI-PREGO)
+  vendor: Sapienza University of Rome and partners
+  price_usd: 0
+  price_src: https://github.com/aleflabo/PREGO
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    CVPR 2024. First online one-class mistake detector: an online step recogniser (MiniROAD) plus an LLM that
+    predicts the next step symbolically; a mismatch is a mistake. TI-PREGO adds chain-of-thought and in-context
+    learning. TSN features released 2024-11-12. Precision/recall/F1 values not retrieved this session.
+
+- id: captaincook4d-dataset
+  category: dataset
+  name: CaptainCook4D (errors in procedural cooking activities)
+  vendor: UT Dallas (DARPA PTG)
+  price_usd: 0
+  price_src: https://captaincook4d.github.io/captain-cook/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    recordings_n: {v: 384, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
+    hours_h: {v: 94.5, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
+    step_annotations_n: {v: 5300, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
+    action_annotations_n: {v: 10000, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
+    task_graphs_n: {v: 24, src: "derived: project page task-graph selector range 0-23", tag: ASSUMED}
+    threshold_step_split: {v: 0.6, src: "https://github.com/CaptainCook4D/error_recognition", tag: null}
+    threshold_recordings_split: {v: 0.4, src: "https://github.com/CaptainCook4D/error_recognition", tag: null}
+  notes: >-
+    NeurIPS 2024 Datasets and Benchmarks. Normal and error-induced recordings; error types shown on the page:
+    technique, measurement, order, preparation (missing step, timing, temperature are M). Tasks: supervised and
+    zero-shot error recognition, early error recognition, multi-step localisation, procedure learning. HoloLens 2
+    (RGB, depth, head/hand pose, IMU, audio) plus GoPro 4K (https://github.com/CaptainCook4D/downloader). Ground-truth
+    task graphs are the best public test set for LLM SOP-to-graph extraction. Error-recognition AUC/F1 not
+    retrieved; M: zero-shot video-LLMs near chance.
+
+- id: industreal-dataset
+  category: dataset
+  name: IndustReal (procedure step recognition with execution errors, industrial-like)
+  vendor: TU Eindhoven / ASML
+  price_usd: 0
+  price_src: https://github.com/TimSchoonbeek/IndustReal
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    videos_n: {v: 84, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+    participants_n: {v: 27, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+    camera_fps: {v: 10, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+    res_h_px: {v: 1080, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+    res_v_px: {v: 720, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+    fps_depth: {v: 5, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+  notes: >-
+    WACV 2024 (arXiv 2310.17323, not fetched). Assembly and maintenance of a 3D-printed STEMFIE toy, recorded with
+    HoloLens 2 via hl2ss: RGB, stereo 640x480, depth 320x288 (clipped at 75 cm), gaze, 26-joint hands, head pose.
+    PSR labels mark each component -1 incorrect / 0 not done / 1 correct. README failure cases of the B3 baseline:
+    misses an error in the front chassis and "fails to recognize anything after a missing wheel"; marks the final
+    state correct "whilst a wrong pin is used". Closest public analogue to maintenance; still a toy.
+
+- id: proassist-dataset
+  category: dataset
+  name: ProAssist (proactive assistant dialogues from streaming egocentric video)
+  vendor: Meta / University of Michigan
+  price_usd: 0
+  price_src: https://github.com/pro-assist/ProAssist
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    size_gb: {v: 152, src: "https://github.com/pro-assist/ProAssist", tag: null}
+  notes: >-
+    arXiv 2506.05904 (2025). LLM-synthesised assistant-user dialogues over Ego4D, HoloAssist, EPIC-KITCHENS,
+    EgoExoLearn, WTaG and Assembly101; automatic metrics validated with human studies; end-to-end streaming model
+    (I=1: one token per frame) trained to decide when to speak. Training data for the "when to talk" policy.
+
+- id: sop-bench
+  category: dataset
+  name: SOP-Bench (LLM agents executing industrial SOPs)
+  vendor: Amazon Science
+  price_usd: 0
+  price_src: https://github.com/amazon-science/SOP-Bench
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tasks_n: {v: 2000, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+    domains_n: {v: 12, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+    success_rate_pct_function_calling: {v: 64, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+    success_rate_pct_react: {v: 55, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+    success_rate_pct_domain_min: {v: 26.7, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+    success_rate_pct_domain_max: {v: 94.3, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+  notes: >-
+    Text-only. 2,000+ tasks, 12 domains (healthcare, logistics, dangerous goods, ...), human-expert SOPs, mock tools.
+    Execution completes in 95%+ of runs, so failures come from reasoning. Submitted to KDD 2026 D&B (2026-02).
+    Licence CC BY-NC 4.0. Source install only (the README warns that PyPI look-alikes are malicious). Evidence that
+    an LLM must not run an SOP unsupervised.
+
+- id: paged-benchmark
+  category: dataset
+  name: PAGED (procedural graph extraction from documents)
+  vendor: Sichuan University
+  price_usd: 0
+  price_src: https://github.com/SCUNLP/PAGED
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    ACL 2024 (arXiv 2408.03630). Finding (README): LLMs are good at identifying textual elements but have gaps in
+    building logical structures among non-sequential elements (branches, parallel steps). Use its evaluation
+    to score our SOP-to-task-graph extractor. Numbers not retrieved this session.
+
+# ---------------------------------------------------------------- methods / models
+- id: dtgl-task-graph-learning
+  category: model
+  name: Differentiable Task Graph Learning (DO / TGT) with online mistake detection
+  vendor: University of Catania (FPV-IPLAB)
+  price_usd: 0
+  price_src: https://github.com/fpv-iplab/Differentiable-Task-Graph-Learning
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    NeurIPS 2024 spotlight (arXiv 2406.01486). Learns a task graph (step preconditions) from key-step sequences and
+    flags a step whose preconditions were not observed. Baselines include MSGI, MSG2, count-based, and an LLM
+    prompted for preconditions (not reproducible exactly: no fixed seed). Repo failure example: a spurious learned
+    precondition ("Spread Tent" before "Pickup/Open Supportbag") makes a correct step a false mistake.
+    M (UNVERIFIED, recalled): +19.8 and +7.5 F1 points over prior work on Assembly101-O and EPIC-Tent-O.
+
+- id: amnar-error-detection
+  category: model
+  name: AMNAR (multiple normal action representations for error detection)
+  vendor: Sun Yat-sen University
+  price_usd: 0
+  price_src: https://github.com/iSEE-Laboratory/AMNAR
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    CVPR 2025 (arXiv 2503.22405). Evaluated on EgoPER, HoloAssist, CaptainCook4D; ActionFormer segmentation on
+    DINOv2 features at 10 fps, then error detection; weights released. Values not retrieved this session.
+
+- id: videollm-online-8b
+  category: model
+  name: VideoLLM-online (streaming video LLM, Llama-3-8B)
+  vendor: Show Lab, NUS / Meta
+  price_usd: 0
+  price_src: https://github.com/showlab/videollm-online
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    fps_rtx3090_min: {v: 5, src: "https://github.com/showlab/videollm-online", tag: null}
+    fps_rtx3090_max: {v: 10, src: "https://github.com/showlab/videollm-online", tag: null}
+    fps_a100_min: {v: 10, src: "https://github.com/showlab/videollm-online", tag: null}
+    fps_a100_max: {v: 15, src: "https://github.com/showlab/videollm-online", tag: null}
+    video_in_fps_max: {v: 2, src: "https://github.com/showlab/videollm-online", tag: null}
+  notes: >-
+    CVPR 2024 (arXiv 2406.11816). Frames at 2 fps, 384 px, SigLIP-L CLS + 3x3 pooled tokens; streaming EOS
+    loss lets the model decide when to respond. The author (2025-09-03) recommends fine-tuning Qwen2.5-VL with the
+    streaming EOS loss instead of Llama 3. Desktop-GPU speeds; no Jetson figure.
+
+- id: minicpm-o-4-5
+  category: model
+  name: MiniCPM-o 4.5 (9B full-duplex omni model, open weights)
+  vendor: OpenBMB / ModelBest
+  price_usd: 0
+  price_src: https://github.com/OpenBMB/MiniCPM-o
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    params_m: {v: 9000, src: "https://github.com/OpenBMB/MiniCPM-o", tag: null}
+    decision_hz: {v: 1, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+    video_in_fps_max: {v: 10, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+    tok_per_s_int4: {v: 212.3, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+    ttft_s: {v: 0.6, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+    mem_gb_int4: {v: 11.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+    mem_gb_bf16: {v: 19.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+  notes: >-
+    Sees, hears and speaks at once; "decides at a frequency of 1 Hz to speak or not" and can start reminders on its
+    own (proactive). Images up to 1.8 MP. llama.cpp/Ollama/vLLM/SGLang, int4 and GGUF. The GPU used for the
+    efficiency table is not named in the excerpt read. Vendor-listed limitations: unstable speech in omni mode,
+    language mixing. HiFi on-prem candidate for the conversational layer; not for exact-string verification.
+
+- id: qwen3-omni-30b-a3b
+  category: model
+  name: Qwen3-Omni-30B-A3B (Instruct / Thinking)
+  vendor: Alibaba Qwen
+  price_usd: 0
+  price_src: https://github.com/QwenLM/Qwen3-Omni
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    mem_gb_bf16_15s_video: {v: 78.85, src: "https://github.com/QwenLM/Qwen3-Omni", tag: null}
+    mem_gb_bf16_120s_video: {v: 144.81, src: "https://github.com/QwenLM/Qwen3-Omni", tag: null}
+    tok_per_s_int4: {v: 147.8, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: UNVERIFIED}
+    ttft_s: {v: 1.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: UNVERIFIED}
+  notes: >-
+    Released 2025-09-22. MoE Thinker-Talker; streaming text and speech; disabling the talker saves about 10 GB.
+    Too large for Orin NX; data-centre or 80 GB+ GPU only. Throughput values come from a competitor's table
+    (OpenBMB), hence UNVERIFIED.
+
+- id: gemini-4-live
+  category: software
+  name: Gemini Live API (gemini-4-live; also gemini-3.8-live in the cookbook)
+  vendor: Google
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    video_in_fps_max: {v: 1, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
+    audio_in_khz: {v: 16, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
+    audio_out_khz: {v: 24, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
+    session_resume_h: {v: 24, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.ipynb", tag: null}
+    latency_ms: {v: null, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
+  notes: >-
+    Stateful WSS. Video input is JPEG frames at <= 1 FPS, so sub-second slips are invisible to it. Proactive audio
+    always on; optional Proactive Video (proactiveVideo: true) lets the model speak on camera frames. Thinking levels
+    MINIMAL/LOW/MEDIUM/HIGH; barge-in; non-blocking tools; mid-session context updates. Needs google-genai >= 3.2.0
+    with v1beta (latest google-genai 3.7.0, 2026-12-02). The cookbook (same date) lists gemini-3.8-live,
+    gemini-3.8-live-extended-thinking and gemini-3.1-flash-live-preview. Latency and price not published in the
+    sources read. Cloud only: needs network on the ramp.
+
+- id: openai-gpt-realtime-2
+  category: software
+  name: OpenAI Realtime API, model gpt-realtime-2
+  vendor: OpenAI
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    latency_ms: {v: null, src: "https://pypi.org/project/openai/", tag: null}
+  notes: >-
+    Model id used in the official Python SDK README (openai 3.63.0, 2026-12-03). README describes text and audio in
+    and out over WebSocket with function calling. Image/video input is not stated there (open question). Price and
+    latency not read this session.
+
+- id: qwen3-vl-small
+  category: model
+  name: Qwen3-VL 2B / 4B / 8B (Instruct and Thinking)
+  vendor: Alibaba Qwen
+  price_usd: 0
+  price_src: https://github.com/QwenLM/Qwen3-VL
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    4B and 8B released 2025-10-15; 2B and 32B 2025-10-21; 30B-A3B 2025-10-04; FP8 checkpoints; technical report
+    2025-11-27 (arXiv 2511.21631). Interleaved-MRoPE and text-timestamp alignment for video grounding. Superseded
+    for edge use by Qwen3.5 (see qwen3-5-4b-jetson). No Jetson figure in the README.
+
+- id: qwen3-5-4b-jetson
+  category: model
+  name: Qwen3.5-4B (vision-language) on Jetson
+  vendor: Alibaba Qwen (benchmarks by NVIDIA Jetson AI Lab)
+  price_usd: 0
+  price_src: https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/qwen3-5-4b.md
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tok_per_s_orin_nano_llamacpp: {v: 10.2, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_orin_nano_mtp: {v: 21.6, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_vllm: {v: 27.9, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_thor_vllm: {v: 56.1, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    ram_gb: {v: 4, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/qwen3-5-4b.md", tag: null}
+  notes: >-
+    Released 2026-02-27. Text, image, video in; 256K context; W4A16 checkpoint for Orin; supported devices list
+    includes orin_nx_16. Decode tokens/s at batch 1; prefill and vision encoding not included. Orin Nano Super has
+    the same 102 GB/s memory bandwidth as our Orin NX 16 GB, so its figure is our best proxy (derived).
+
+- id: gemma-4-e2b-jetson
+  category: model
+  name: Gemma 4 E2B on Jetson
+  vendor: Google (benchmarks by NVIDIA Jetson AI Lab)
+  price_usd: 0
+  price_src: https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/gemma4-e2b.md
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tok_per_s_orin_nano_llamacpp: {v: 21.3, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_orin_nano_mtp: {v: 43.4, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_vllm: {v: 51.0, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_vllm_mtp: {v: 134, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_thor_vllm: {v: 69.4, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    ram_gb: {v: 8, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/gemma4-e2b.md", tag: null}
+  notes: >-
+    Released 2026-04-02. Text, image, video and audio in; 128K context; QAT W4A16 checkpoint plus MTP draft model;
+    supported devices include orin_nx_16. Fastest multimodal option on Orin-class hardware in the table. LoFi
+    gate-check VLM candidate. Gemma 4 E4B: 9.5 (Orin Nano), 25.7 with MTP, 28.6 (AGX Orin), 42.7 (Thor) tok/s.
+
+- id: cosmos3-edge-reasoner
+  category: model
+  name: NVIDIA Cosmos3-Edge (2.4B multimodal reasoner + generative tower)
+  vendor: NVIDIA
+  price_usd: 0
+  price_src: https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/cosmos3-edge.md
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tok_per_s_agx_orin_vllm: {v: 38.9, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_thor_vllm: {v: 57.6, src: "https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json", tag: null}
+  notes: >-
+    Released 2026-07-18. Reasoner understands text, image and video; vLLM serves only the 2.4B reasoner. Listed minimum
+    AGX Orin (32 GB for the full model; reasoner 8 GB); validated on Orin Nano 8 GB with Transformers BF16.
+    Physical-AI model; untested on procedure checks.
+
+- id: minicpm-v-4-7
+  category: model
+  name: MiniCPM-V 4.7 (35B-A3B and 1B)
+  vendor: OpenBMB / ModelBest
+  price_usd: 0
+  price_src: https://github.com/OpenBMB/MiniCPM-o
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tok_per_s_iphone17promax: {v: 13, src: "https://github.com/OpenBMB/MiniCPM-o", tag: null}
+    mem_gb_phone: {v: 3, src: "https://github.com/OpenBMB/MiniCPM-o", tag: null}
+  notes: >-
+    Released 2026-10-12. Vendor claim: 35B-A3B MoE decodes at 13+ tok/s with 3 GB on iPhone 17 Pro Max via
+    Lookahead Expert Scheduling; iOS, Android, HarmonyOS. Phones are excluded from LoFi (owned-phone rule), but this
+    shows what a phone-class SoC on a belt unit could do. MiniCPM-OCR 1.0 open-sourced 2026-10-28.
+
+- id: moondream-3-1
+  category: model
+  name: Moondream 3.1 9B-A2B (and Moondream 2 / 0.5B) with Photon local engine
+  vendor: Moondream (M87 Labs)
+  price_usd: 0
+  price_src: https://pypi.org/project/moondream/
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    moondream 2.6.1 (PyPI 2026-09-30): Photon runs Moondream 2, 3 and 3.1 9B-A2B locally on NVIDIA GPUs, Apple
+    Silicon or CPU without an API key (fine-tunes need one). Moondream 2 = 2B, 0.5B = edge distillation target.
+    Jetson throughput not published in the sources read.
+
+# ---------------------------------------------------------------- perception components
+- id: yolo26-orin-nx
+  category: model
+  name: Ultralytics YOLO26 (n/s/m/l/x) on Jetson Orin NX 16 GB, TensorRT
+  vendor: Ultralytics
+  price_usd: 0
+  price_src: https://pypi.org/project/ultralytics/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    latency_ms: {v: 6.41, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    latency_ms_n_fp16: {v: 4.13, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    latency_ms_m_fp16: {v: 11.66, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    latency_ms_x_fp16: {v: 26.76, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    latency_ms_s_int8: {v: 4.78, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    map50_95_s_fp16: {v: 0.5652, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    map50_95_m_fp16: {v: 0.6225, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    tops_int8: {v: 100, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+    mem_bw_gbps: {v: 102.4, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
+  notes: >-
+    latency_ms = YOLO26s FP16, inference only (no pre/post-processing), 640 px, measured on a Seeed reComputer J4012
+    (Orin NX 16 GB), the unit the program owns. COCO mAP. Orin NX 16 GB: 1024-core Ampere, 32 Tensor cores,
+    918 MHz, 16 GB LPDDR5 at 102.4 GB/s. JetPack 6 supported; JetPack 7 lists Orin NX. ultralytics 8.4.226
+    (2026-12-02) is AGPL-3.0; a closed product needs an Enterprise licence. TensorRT 11 does not support JetPack;
+    keep TensorRT 10.x.
+
+- id: yoloe-open-vocab
+  category: model
+  name: YOLOE / YOLOE-26 open-vocabulary detection and segmentation
+  vendor: Tsinghua THU-MIG / Ultralytics
+  price_usd: 0
+  price_src: https://github.com/THU-MIG/yoloe
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    ap_lvis_minival_v8s_text: {v: 27.9, src: "https://github.com/THU-MIG/yoloe", tag: null}
+    ap_lvis_minival_v8l_text: {v: 35.9, src: "https://github.com/THU-MIG/yoloe", tag: null}
+    fps_t4_trt_v8s: {v: 305.8, src: "https://github.com/THU-MIG/yoloe", tag: null}
+    fps_iphone12_coreml_v8s: {v: 64.3, src: "https://github.com/THU-MIG/yoloe", tag: null}
+    ap_lvis_minival_26s_text: {v: 30.8, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md", tag: null}
+    ap_lvis_minival_26x_text: {v: 40.6, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md", tag: null}
+    prompt_cost_pct_1203_classes: {v: 19, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md", tag: null}
+  notes: >-
+    ICCV 2025 (arXiv 2503.07465). Text, visual or prompt-free (4,585-name vocabulary) prompts; re-parameterises
+    to a plain YOLO with zero overhead once classes are set. Vendor limitations: zero-shot well below a model
+    trained on your classes; rare classes weakest; prompts describe appearance, not state ("damaged", "the one
+    being carried"); visual prompts at conf 0.25 miss 44-55% of instances found at 0.05. YOLOE-26 needs
+    ultralytics >= 8.4.0 and downloads a 254 MB MobileCLIP2 text encoder on first set_classes(), so prompt once
+    before going offline. Jetson latency not published.
+
+- id: grounding-dino-1-6-pro
+  category: software
+  name: Grounding DINO 1.5 / 1.6 Pro and 1.5 Edge (open-set detection API)
+  vendor: IDEA Research (DeepDataSpace)
+  price_usd: null
+  price_src: https://github.com/IDEA-Research/Grounding-DINO-1.5-API
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    ap_coco_zero_shot: {v: 55.4, src: "https://github.com/IDEA-Research/Grounding-DINO-1.5-API", tag: null}
+    ap_lvis_minival_zero_shot: {v: 57.7, src: "https://github.com/IDEA-Research/Grounding-DINO-1.5-API", tag: null}
+    ap_lvis_val_zero_shot: {v: 51.1, src: "https://github.com/IDEA-Research/Grounding-DINO-1.5-API", tag: null}
+  notes: >-
+    Specs are 1.6 Pro. Cloud API with token and paid quota; weights not in the public repo (code Apache-2.0).
+    Not usable fully on-prem. 1.5 Edge (arXiv 2405.10300), M (UNVERIFIED, recalled): 36.2 AP LVIS-minival,
+    75.2 FPS with TensorRT, > 10 FPS on Orin NX.
+
+- id: pp-ocrv6
+  category: model
+  name: PP-OCRv6 (tiny / small / medium) scene-text OCR
+  vendor: Baidu PaddlePaddle
+  price_usd: 0
+  price_src: https://github.com/PaddlePaddle/PaddleOCR
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    acc_rec_weighted_medium: {v: 83.2, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    acc_rec_weighted_small: {v: 81.3, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    acc_rec_weighted_tiny: {v: 73.5, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    acc_rec_screen_medium: {v: 82.5, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    acc_rec_screen_small: {v: 79.7, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    acc_rec_industrial_medium: {v: 77.4, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    hmean_det_medium: {v: 86.2, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    s_per_image_a100_medium: {v: 0.29, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    s_per_image_a100_tiny: {v: 0.13, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    s_per_image_xeon_openvino_tiny: {v: 0.20, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+    params_m_medium: {v: 34.5, src: "https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md", tag: null}
+  notes: >-
+    Released in PaddleOCR 3.7.0 (2026-06-11); current paddleocr 3.8.0 (2026-12-03), Apache-2.0. Vendor in-house
+    benchmark (15 recognition categories), per text line, single image. Better on digital displays, dot-matrix and
+    industrial text than PP-OCRv5 (server: 78.1% weighted, 68.1% screen). Same benchmark: Qwen3-VL-235B 74.9%,
+    Gemini-3.1-Pro 71.4%, GPT-5.5 64.2%; the vendor shows VLMs making hallucinated corrections. End-to-end times
+    include I/O and full-image detection; crop-only recognition on Jetson not published (open question).
+    Transformers engine needs transformers >= 5.8.0.
+
+- id: zxing-cpp
+  category: software
+  name: zxing-cpp barcode library (DataMatrix ECC200, QR, 1D)
+  vendor: zxing-cpp open-source project
+  price_usd: 0
+  price_src: https://pypi.org/project/zxing-cpp/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    latency_ms: {v: null, src: "https://github.com/zxing-cpp/zxing-cpp", tag: null}
+  notes: >-
+    Version 3.2.1 (PyPI 2026-12-03). Reads and writes DataMatrix (ECC200), QR, Aztec, PDF417 and 1D codes; wrappers
+    for Python, Android, iOS, WASM, .NET, Go, Kotlin. Decode latency and read rate vs pixels per module are not
+    published (measure: Q5). The deterministic identity channel for tubes, reagents and DataMatrix-marked parts.
+
+- id: labop-protocol-language
+  category: standard
+  name: LabOP (Laboratory Open Protocol language)
+  vendor: Bioprotocols working group
+  price_usd: 0
+  price_src: https://github.com/Bioprotocols/labop
+  seen: 2026-12-04
+  availability: shipping
+  specs: {}
+  notes: >-
+    RDF ontology plus Python library (pip install labop) for exchanging lab protocols; labop-check verifies a
+    protocol's consistency; container ontology for labware. Candidate target schema (or import format) for
+    machine-checkable lab procedures. For aircraft task cards the analogue is S1000D procedural data modules (M,
+    not fetched).
+
+# ---------------------------------------------------------------- statistics
+- id: stat-ppv-low-base-rate-alerts
+  category: statistic
+  name: Precision of an error alert at low per-step error rates (derived)
+  vendor: this program (derived)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    ppv: {v: 0.766, src: "derived: prior 0.02 (wl2_dilution.yaml error rates 0.01-0.05), sensitivity 0.8, specificity 0.995", tag: ASSUMED}
+    ppv_spec_0p99: {v: 0.62, src: "derived: prior 0.02, sensitivity 0.8, specificity 0.99", tag: ASSUMED}
+    ppv_spec_0p95: {v: 0.246, src: "derived: prior 0.02, sensitivity 0.8, specificity 0.95", tag: ASSUMED}
+  notes: >-
+    PPV = p*sens / (p*sens + (1-p)*(1-spec)). To keep spoken alerts above about 0.7 PPV (stat-wickens-dixon-reliability-
+    crossover) at 1-2% per-step error priors, specificity must be >= 0.995: about 0.3 false alarms/h at 60 steps/h.
+    LoFi design fp_per_min 0.1 = 6/h; HiFi 0.03 = 1.8/h.
+
+- id: stat-wickens-dixon-reliability-crossover
+  category: statistic
+  name: Imperfect diagnostic automation is worse than none below about 70% reliability
+  vendor: Wickens & Dixon (2007), Theoretical Issues in Ergonomics Science 8(3)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    reliability_crossover: {v: 0.70, src: "https://doi.org/10.1080/14639220500370105", tag: UNVERIFIED}
+  notes: >-
+    Recalled from the paper (meta-analysis of about 20 studies); DOI not resolved this session. Use as the floor for
+    the precision of any alert the user is expected to act on.
+
+- id: stat-cds-alert-override-rate
+  category: statistic
+  name: Drug-safety alert override rate (alert fatigue)
+  vendor: van der Sijs et al. (2006), JAMIA 13(2)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    override_pct_min: {v: 49, src: "https://doi.org/10.1197/jamia.M1809", tag: UNVERIFIED}
+    override_pct_max: {v: 96, src: "https://doi.org/10.1197/jamia.M1809", tag: UNVERIFIED}
+  notes: >-
+    Recalled; DOI not resolved this session. Systematic review of CPOE alert overrides. Clinical setting, not
+    hands-busy; shows that frequent low-value alerts get ignored.
+
+- id: stat-tang-2003-ar-assembly
+  category: statistic
+  name: In-situ AR instructions vs paper manual, assembly error reduction
+  vendor: Tang, Owen, Biocca & Mou (2003), CHI 2003
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    error_reduction_pct: {v: 82, src: "https://doi.org/10.1145/642611.642626", tag: UNVERIFIED}
+  notes: >-
+    Recalled; DOI not resolved this session. Lab assembly task with a head-mounted AR display vs a printed manual.
+    Upper anchor for cue_prevention; it is a whole-task effect for novices, not a per-step pre-cue effect. Funk et al.
+    (PETRA 2017, M) found in-situ instructions help novices but slow trained workers.
+
+- id: stat-interruption-timing
+  category: statistic
+  name: Interruption timing effects (task boundaries; post-completion errors)
+  vendor: Adamczyk & Bailey (CHI 2004); Li, Blandford, Cairns & Young (JEP Applied 2008)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs: {}
+  notes: >-
+    Recalled; DOIs not resolved this session: https://doi.org/10.1145/985692.985715 and
+    https://doi.org/10.1037/1076-898X.14.4.314. Interruptions at coarse task boundaries cause less annoyance,
+    frustration and resumption cost than mid-subtask ones; interruptions increase post-completion errors.
+    Policy: pre-cues at step boundaries; mid-step speech only for high-severity, deterministic detections before commit.
