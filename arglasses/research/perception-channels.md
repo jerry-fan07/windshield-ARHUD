@@ -8,8 +8,9 @@
   - **R** = re-read by this worker today from the cited page and table.
   - **S** = re-read today by a scout from the primary source, not re-read by this worker.
   - **E** = search-engine extract only (host refused or unreachable): `UNVERIFIED`.
+  - **VB** = re-read on 2026-12-04 by verifier B (verification side lane) from the primary source at the page or table named in the row.
   - `derived` = arithmetic in this note (formulas given); `ASSUMED` = a design guess.
-  - www.sartorius.com answered "Access Denied" to curl and did not resolve for WebFetch, so the Sartorius facts stay S.
+  - www.sartorius.com answered "Access Denied" to curl and did not resolve for WebFetch, so the Sartorius facts stayed S; verifier B reached it later the same day and re-read the Picus 2 page and the Cubis manual (F8, VB).
   - **Fixer pass (same day):** three red-team lenses reviewed this note. The fixer re-read the decisive pages again (HoloLens 2 Eq. 9, MMAD Table 8, HoloCount Table 3, PROVIA Table IV, IndustReal Eqs. 5-7, STTAR p. 3, the WHO audit's scoring method, the Gemini cookbook line 223) and corrected count.fp, detail.fp, the HoloLens 2 speech figure, the well-error model, the PPV check and the what-if run. The cycle report is `cycles/c001/perception-channel-records.md`.
 - **Structured records:** `data/perception-channels.yaml` (23 records). Spec keys `recall`, `fp_per_min`, `sigma_mm`, `min_px`, `fp`, `compliance`, `p` match the simulator's channel keys, so a design can cite e.g. `data/perception-channels.yaml#chan-step-ondevice-psr.recall`. Every value mapped from another metric is tagged `UNVERIFIED` with a `derived: ... from <URL>` src. Values nobody publishes are stored as `v: null`, `src: "not published ..."`.
 
@@ -18,7 +19,7 @@
 Every `ai.channels` value in both designs is ASSUMED. Published results support some, refute others.
 
 - **Step.** Per-procedure recognisers reach step F1 0.88-0.90 on toy assembly (about recall 0.88, 0.12 false events per step), reporting steps 15-22 s after completion. Zero-shot VLMs find 43% of egocentric steps; nobody publishes their false-detection rate.
-- **Well.** Markerless hand tracking gives sigma 5-10 mm. A tool fiducial gives a 2.4 mm per-event error, which the simulator's independent frames need as 2.84 mm; HiFi well alerts then exceed its false-alarm target.
+- **Well.** Markerless hand tracking gives sigma 5-10 mm. A tool fiducial gives a 2.45 mm per-event error, which the simulator's independent frames need as 2.89 mm; HiFi well alerts then exceed its false-alarm target.
 - **Count and detail.** A whole frame downscaled to 640 or 1024 px puts min_px near 87-102 sensor px; sensor-resolution crops give 14-19. A VLM always answers, so count.fp is 1.0 without abstention. MLLM false-reject rates are 0.08-0.61 (median 0.30).
 - **Voice.** Per-item confirmation runs 0.74-0.95. No HoloLens 2 recognition rate is published.
 - **Tool.** The field delivery rate is not published.
@@ -58,13 +59,13 @@ Design values at HEAD: `designs/lofi/params.yaml` and `designs/hifi/params.yaml`
 | BaGLM [5] Table 1 p. 8; R@1 defined p. 4 | Zero-shot online step localisation | InternVL2.5-8B on 2-s segments (0.5 fps); about 2.1 s per segment on H100 (p. 18) | Recall@1 | Ego4D Goal-Step 43.3; HT-Step 57.4; CrossTask average 59.8; COIN 51.0 (raw VLM 47.9, p. 16) | R | n/a |
 | Pro2Assist [6] p. 21, p. 18, p. 17 | Proactive step tracking on smart glasses | Qwen3-VL-4B with LoRA; RayNeo X3 Pro streaming to a back end; 4.51 s per inference on Jetson Orin; glasses 2.2 W | Step-Acc (per inference moment, defined p. 15) | Unseen real-world tasks 82.2%. Curated set 93.6%, with missed and false detection each below 8%. VideoLLM-online baseline 32.6% | R | n/a |
 | Vid2Coach [4] Table 2 p. 10 | Progress monitoring, 6 actions / 90 frames, blind and low-vision cooks | Gemini 2.0 every 5 s on the 5 latest frames at 1 fps (p. 8); Meta glasses (narrow FOV) vs GoPro (wide FOV) | Per-frame 3-class accuracy | Narrow: punctual 0.53, iterative 0.60, durative 1.00. Wide: 0.73, 0.80, 1.00. Instruction-text prompt 0.20-0.47; CLIP 0.13-0.40 | R | n/a |
-| EgoInstruct [7] Table 6 p. 7 | Offline whole-video step segmentation, 4 tasks | Aria glasses; Gemini-2.5-pro zero-shot | F1@10 / @25 / @50, Edit, Acc | Video only 81.8 / 73.5 / 55.2, Edit 81.6, Acc 62.8. With audio and text 95.6 / 92.5 / 85.6 | R | n/a |
+| EgoInstruct [7] Table 6 p. 7 | Offline whole-video step segmentation, 4 tasks | Aria glasses; Gemini-2.5-pro zero-shot | F1@10 / @25 / @50, Edit, Acc | Video only 81.8 / 73.5 / 55.2, Edit 81.6, Acc 62.8. With audio and text 95.6 / 92.5 / 85.6 | R; VB | n/a |
 | PROVIA [3] Table IV p. 8 | Online mistake alarms on complete trials | Frozen DINOv2 ViT-S/14 at 8 Hz (p. 5) | Share of all mistakes alarmed at 0.1 / 0.5 / 1.0 false alarms per minute | CaptainCook4D 0.154 / 0.600 / 0.839 (test FA 0.075). IndustReal 0.098 / 0.392 / 0.667. HoloAssist 0.034 / 0.124 / 0.210. Controls that use only step index or time: 0.090-0.294 at 0.1 | R | n/a |
-| PREGO [8] Table 2 | Online mistake class, Assembly101-O | MiniRoad + LLaMA | P / R / F1 | 27.8 / 84.1 / 41.8 (about 2.6 false flags per true flag, derived) | S | Yes (`prego-online-benchmarks`) |
-| DTGL [9] Table 3 p. 9 | Same, recognised steps | MiniRoad | Mistake-class P / R / F1 | 22.5 / 37.3 / 28.1 | S | Yes (`dtgl-task-graph-learning`) |
-| HoloAssist [12] Table 7 | Fine-grained mistake detection, about 6% mistakes | HoloLens 2 | Mistake-class precision / F-score | 9.7-15.0% / best 40.19 | S | Yes (`holoassist-dataset`) |
-| EgoPER [11] Table 5; AMNAR [14] | Offline error detection | Whole-video segmentation | EDA / AUC | EgoPED 57.0 / 62.0; AMNAR 64.4 / 68.5 | S | Yes |
-| Ego-Exo4D keystep; EgoWild; IndustReal action recognition | Trimmed keystep or verb classification | Various; EgoWild MoViNet-A0 at 50 fps and 2.4 W on a Jetson Nano | Top-1 | 31-42% (Ego-Exo4D); 62% seen / 40% unseen kitchens (EgoWild); 65.25% over 75 classes (IndustReal MViTv2 RGB, [1] Table 2 p. 7) | S (IndustReal value R) | n/a |
+| PREGO [8] Table 2 p. 7 | Online mistake class, Assembly101-O | MiniRoad + LLaMA | P / R / F1 | 27.8 / 84.1 / 41.8 (about 2.6 false flags per true flag, derived) | VB | Yes (`prego-online-benchmarks`) |
+| DTGL [9] Table 3 p. 9 | Same, recognised steps (DO (Ours)+, predicted action sequences) | MiniRoad | Mistake-class P / R / F1 | 22.5 / 37.3 / 28.1 | VB | Yes (`dtgl-task-graph-learning`) |
+| HoloAssist [12] Table 7 p. 8 | Fine-grained mistake detection, about 6% mistakes (p. 7); evaluated on 10% of the data | HoloLens 2 | Mistake-class precision; F-score (a single column for the model, not per class) | Mistake precision 9.68-12.96% for trained models (the random baseline scores 15.00%, so "9.7-15.0%" mixed in the baseline); best F-score 40.19 (hands-only model, mistake precision 12.5%, recall 31.25%) | VB (corrected) | Yes (`holoassist-dataset`) |
+| EgoPER [11] Table 3 p. 6 (repeated in Table 5); AMNAR [14] Table 1 p. 6 | Offline error detection, all five EgoPER tasks | Whole-video segmentation | EDA / AUC | EgoPED 57.0 / 62.0; AMNAR 64.4 / 68.5 | VB | Yes |
+| Ego-Exo4D [48] Table 6 p. 31; EgoWild [49] Tables I-II p. 5; IndustReal action recognition | Trimmed keystep or verb classification | Various; EgoWild MoViNet-A0 at 50 fps and 2.4 W on a Jetson Nano (abstract) | Top-1 | 31.0-41.5% ego keystep, val and test (Ego-Exo4D); MoViNet-A0 62.2-64.2% seen / 39.3-40.7% unseen kitchens offline, 62.2 / 39.6% streaming (EgoWild); 65.25% over 75 classes (IndustReal MViTv2 RGB, [1] Table 2 p. 7) | VB (IndustReal value R) | n/a |
 
 **Mapping arithmetic** (derived; tags in the records):
 - PSR F1 is a harmonic mean over step-completion events: F1 = 2PR/(P + R).
@@ -114,7 +115,7 @@ PSR reports each step completion at most once, so its false positives scale with
 - `p_wrong = 0.5 × P(≥ 2 of 3 frames outside)`.
 - A wrong reading raises an ALERT only if `well_alerts` is true (HiFi).
 - **Per-event errors.** Every published error below is per event: a static per-position offset (Quest 2), a per-touch error (HoloLens 2), a placement error per insertion (STTAR). Frames within one dispense share that bias, and a 2-of-3 vote cannot average it out; then p_ok = p_frame and p_wrong = 0.5 × (1 − p_frame).
-  - Below about 4.3 mm (p_frame > 0.5) independence is optimistic. At 2.4 mm a per-event error gives p_ok 0.88 and p_wrong 0.059, not 0.96 / 0.019. The simulator reproduces p_wrong 0.059 at sigma **2.84** mm, which `chan-well-marker-tool.sigma_mm` now stores (derived).
+  - Below about 4.3 mm (p_frame > 0.5) independence is optimistic. At 2.45 mm a per-event error gives p_ok 0.87 and p_wrong 0.064, not 0.955 / 0.023. The simulator reproduces p_wrong 0.064 at sigma **2.89** mm, which `chan-well-marker-tool.sigma_mm` now stores (derived; verifier A corrected 2.4 / 2.84, since 3.07 / 1.253 = 2.45).
   - Above about 4.3 mm independence is conservative: at 4.9 mm it gives p_wrong 0.32 against 0.29 per event, so the hand-pose records keep their sigma.
   - For p_wrong 0.005 a per-event sigma of about **1.6 mm** is needed (2.07 mm if frames were independent).
 
@@ -129,12 +130,12 @@ PSR reports each step completion at most once, so its false positives scale with
 |---|---|---|---|---|---|
 | Abdlkarim 2023 [15] | Static fingertip on table targets 52-80 cm from a fixed HMD tilted 35° down; Qualisys ground truth | Meta Quest 2 hand tracking | Mean 3D Euclidean error | Central targets 7.9 mm (SD 3.9); peripheral 13 mm; overall 11 mm; joint angle 9.6° | R |
 | HOT3D [16] Table 2 p. 6 | Hands manipulating objects | Quest 3 cameras; UmeTrack given hand shape and ground-truth boxes | MKPE (all joints) | Two-view 10.9 mm; single-view 15.4 mm; trained on UmeTrack only, 24.2 mm | R |
-| Schneider 2021 [17] Table 1 p. 6, Table 4 p. 10 | Touch a target | HoloLens 2 | Mean fingertip-to-target distance | 14.54 mm (SD 9.22) with humans; 17.65 mm with a robot. Magic Leap One 39.84 mm | R |
+| Schneider 2021 [17] Table 1 p. 6, Table 4 p. 10 | Touch a target | HoloLens 2 | Mean fingertip-to-target distance | 14.54 mm (SD 9.22) with humans; 17.65 mm with a robot. Magic Leap One 39.84 mm. Same table: Z-distance (tracked finger to the screen plane) 11.8 mm (SD 19.15), so much of the error is depth, and the in-plane share is not published | R |
 | Bertolasi 2025 [18] | Finger tracing vs Vicon | HoloLens 2 | Error range | 2-4 mm (alignment method unknown) | R (abstract only): CONFLICT with [17] and [19] |
 | Manzone 2026 [19] p. 6 | Grasping real objects | HoloLens 2 | PA-MPJPE (Procrustes-aligned) | 12.9 ± 1.4 mm (opaque) / 12.3 ± 1.4 mm (clear) | R |
-| STTAR [20] p. 1, p. 9, p. 11 | Navigated k-wire insertion, surgical phantom | HoloLens 2 AHAT depth camera tracking retro-reflective markers | Relative tool accuracy; tip-to-target | 0.09 mm lateral, 0.42 mm longitudinal; about 0.75 mm over 500 mm; tip-to-target 2.32 / 3.25 / 3.64 mm (three users, includes the human's aim) | R |
+| STTAR [20] p. 1, p. 9, p. 11 | Navigated k-wire insertion, surgical phantom | HoloLens 2 AHAT depth camera tracking retro-reflective markers | Relative tool accuracy; translation error between planned and real k-wire trajectory (CT before and after) | 0.09 mm lateral, 0.42 mm longitudinal; about 0.75 mm over 500 mm; translation error 2.32 / 3.25 / 3.64 mm (three users, 21 trajectories each, includes the human's aim; 2D or 3D not stated) | R |
 | Kiefer 2024 [21] | Aseptic compounding, gloved hands, exocentric | MediaPipe Hands; custom DeepLabCut | Keypoints | MediaPipe returned no keypoints on gloved hands; custom model 10.06 px RMSE | R |
-| YOLSE (ICCV-W 2017) | Egocentric fingertip, bare hand | 640×480 | Mean px error | 3.69 px | S |
+| YOLSE (ICCV-W 2017) [50] Table 2 p. 7 | Egocentric fingertip, bare hand, hand crop from the ground-truth box (GT-YOLSE, threshold 0.5) | 640×480 | Mean px error (errors > 15 px counted as misses: precision 99.32%, recall 96.73%) | 3.69 px (3.21-4.13 px with a Faster R-CNN hand detector instead, Table 1) | VB |
 | Pipette tip over a microplate from a head-worn camera | n/a | n/a | mm | **not published** (only patents, without accuracy) | S |
 
 **Mapping arithmetic** (isotropic Gaussian):
@@ -143,7 +144,7 @@ PSR reports each step completion at most once, so its false positives scale with
   - Quest 2 central 7.9 mm → 4.9 mm; overall 11 mm → 6.9 mm.
   - HOT3D two-view 10.9 mm → 6.8 mm; single-view 15.4 mm → 9.7 mm.
   - HoloLens 2: 14.54 mm → 9.1 mm (11.6 mm if in-plane).
-  - STTAR, mean of the three users: 3.07 mm in-plane → 2.4 mm per event (simulator-equivalent 2.84 mm, above). This is an upper bound on tracking error, because the human's aim is included.
+  - STTAR, mean of the three users: 3.07 mm read as in-plane → 2.45 mm per event (simulator-equivalent 2.89 mm, above); read as 3D (/ 1.596) → 1.92 mm (simulator-equivalent 2.40). This is an upper bound on tracking error, because the human's aim is included.
 - A pipette tip adds a lever arm: e_tip = e_hand + L·sin(Δθ). Neither L nor the pipette-orientation error is published.
 
 **Recommended range:**
@@ -153,9 +154,9 @@ PSR reports each step completion at most once, so its false positives scale with
   - LoFi keeps `well_alerts` false, so sigma only changes how many wells count as verified.
 - **HiFi**:
   - Markerless stereo: 5-7 mm.
-  - Fiducials on pipette and plate: per-event ≤ 2.4 mm (upper bound, includes the human's aim), simulator-equivalent 2.84 mm, **only with an AHAT-class active-IR camera and retro-reflective markers**, as STTAR used (HoloLens 2 research mode, workstation over USB-C-to-Ethernet, p. 3). Neither HEAD's nor the working-tree `designs/hifi/bom.csv` lists such a camera, marker mounts or an IR illuminator, and any illuminator must stay in the IEC 62471 exempt group. The working-tree HiFi uses RGB AprilTags and a tip fiducial: that route's tip-over-well accuracy is not published.
+  - Fiducials on pipette and plate: per-event ≤ 2.45 mm (upper bound, includes the human's aim), simulator-equivalent 2.89 mm, **only with an AHAT-class active-IR camera and retro-reflective markers**, as STTAR used (HoloLens 2 research mode, workstation over USB-C-to-Ethernet, p. 3). Neither HEAD's nor the working-tree `designs/hifi/bom.csv` lists such a camera, marker mounts or an IR illuminator, and any illuminator must stay in the IEC 62471 exempt group. The working-tree HiFi uses RGB AprilTags and a tip fiducial: that route's tip-over-well accuracy is not published.
   - **Current 1.0 is unsupported.** It needs a tip calibration and plate registration that nobody reports for a pipette.
-  - With `well_alerts` true, sigma decides false alarms. In the fixer rerun (F10), 2.4 mm (independent frames) gives 0.80 wrong-well false alarms per hour, 2.84 mm (per-event equivalent) 2.50/h, and 7 mm 16.9/h.
+  - With `well_alerts` true, sigma decides false alarms. In the fixer rerun (F10), 2.4 mm (independent frames) gives 0.80 wrong-well false alarms per hour, 2.84 mm (the per-event equivalent before verifier A's correction to 2.89) 2.50/h, and 7 mm 16.9/h.
 
 ### F4. Aseptic zone (`ai.channels.zone`)
 
@@ -165,13 +166,13 @@ PSR reports each step completion at most once, so its false positives scale with
 
 | Source | Task, domain | Sensor | Metric | Value | Read |
 |---|---|---|---|---|---|
-| Chen 2016 [22] | Hand-in-bed-zone touches, 4 scripted scenarios, 368 touches | Fixed ceiling Kinect depth cameras | Sensitivity / PPV | 99.7% / 98.7%. 4 false positives from window reflections (270 s scenario) and 1 merged touch (135 s scenario) | R |
+| Chen 2016 [22] | Hand-in-bed-zone touches, 4 scripted scenarios, 368 touches | Fixed ceiling Kinect depth cameras | Sensitivity / PPV | 99.7% / 98.7%. 4 false positives from window reflections (270 s scenario) and 1 extra touch (135 s scenario: parts of 2 touches detected as an additional one); the 1 miss is 2 touches merged in scenario 4 | R |
 | Chen 2016 [22] | Same | Same | Scenario 4 duration | "480 seconds" (Methods) vs "408-second scenario" (Results) | R: CONFLICT |
-| Haque 2017 [23] Table 1 p. 10 | Hand-hygiene dispenser use | Top-down depth, ResNet-152 | Per image | Sensitivity 96.7%, specificity 94.5%; end-to-end compliance accuracy 75% (p. 9) | R |
+| Haque 2017 [23] Table 1 p. 10 | Hand-hygiene dispenser use | Top-down depth, ResNet-152 | Per image, test set balanced 50/50 | Sensitivity 96.7%, specificity 94.5%; end-to-end compliance accuracy 75% (p. 9) | R; VB |
 | Zhang [24] Tables 1-2 p. 6 | Open-surgery gloved hands | RGB, RetinaNet | mAP@0.5 | Trained on EgoHands only 11.8; trained on surgery hands 70.4; fine-tuned 75.4 | R |
-| Kinect HRC zone classifier (arXiv 2208.02010) | Whole-body zones | Kinect | Recall | Red zone 91.5% | S |
+| Kinect HRC zone classifier [51] Table IV p. 5 | Operator in robot risk zones, 900 labelled frames | Fixed Kinect | Recall (precision) | Red zone 91.5% (99.5%); yellow 81.9%; green 57.4%, misses mostly absent detections | VB |
 | Egocentric aseptic-breach, biosafety-cabinet sash or open-vessel detector | n/a | n/a | n/a | **not published** | S |
-| LabOS LSV PMD (246 egocentric pipette clips, includes ERROR_SURFACE) | Wet-lab pipetting errors | XM glasses | n/a | Benchmark exists; no scores published on the dataset card | S |
+| LabOS LSV PMD [26] (246 short pipette-manipulation clips, answer options include ERROR_SURFACE) | Wet-lab pipetting errors | Camera not stated for PMD; the card's egocentric clips are the separate XM-glasses config (was "egocentric ... XM glasses", not supported by the card) | Balanced accuracy, F1, precision, recall (report tool) | Benchmark exists; no scores published on the dataset card | VB (README via huggingface.co) |
 
 **Mapping:**
 - zone.recall: **not published** for a head-worn or gloved-hand detector. Chen's 99.7% sensitivity comes from fixed exocentric depth cameras on bare hands; it bounds zone.recall from above and is not a value for it (`chan-zone-fixed-depth.recall` is null).
@@ -215,13 +216,14 @@ Program features in sensor px, LoFi / HiFi at HEAD's camera (derived from `assis
 | HoloCount [30] p. 10 | Counting objects that are absent | MLLMs | Accuracy (answer 0) | Gemini-3.1-Pro 55.2; Gemini-3-Flash 62.4; GPT-5.5 88.8; Claude Opus 4.8 90.4; Gemini-2.5-Pro 93.4; Qwen3-VL-8B 96.4 | R |
 | CountQA [31] p. 22 | Real cluttered scenes | Gemini 2.5 Pro | Exact match by count bin 1-5 / 11-20 / 21-50 | 60.28 / 39.33 / 27.60; within 10%: 63.07 / 64.03 / 53.93 | R |
 | LVLM-Count [32] pp. 22-23 | PASCAL VOC; FSC-147 | GPT-4o | Exact / within ±1 | VOC 30.39 / 47.06; FSC-147 12.24 / 26.22 | R |
-| Molmo [33] Table 1 | CountBenchQA / PixMo-Count (2-10 objects) | GPT-4o; Gemini 1.5 Pro; Molmo-72B | Exact accuracy | 87.9 / 59.6; 85.8 / 64.3; 91.2 / 85.2 | R |
+| Molmo [33] Table 1 | CountBenchQA / PixMo-Count (2-10 objects) | GPT-4o; Gemini 1.5 Pro; Molmo-72B | Exact accuracy | 87.9 / 59.6; 85.8 / 64.3; 91.2 / 85.2 | R; VB |
 | Gemini Live cookbook sample [46] (client code) | Frame input | The sample downsizes frames client-side (`img.thumbnail([1024, 1024])`, line 223) and sends 1 per second | n/a | 1024 px is the sender's choice, not an API limit; the model's internal frame resolution is not published (`data/software-platforms.yaml#google-gemini-3-8-live.sample_frame_max_px`) | R (fixer re-read line 223) |
-| Claude vision [47] | Image input | High-res tier (Claude 4.7 and later) | Long-edge cap | 2,576 px (standard tier 1,568 px) | R |
+| Claude vision [47] | Image input | High-res tier (Claude 4.7 and later) | Long-edge cap | 2,576 px (standard tier 1,568 px) | R; VB (vision.md) |
 
 **Mapping arithmetic:**
 - A model sees the resized frame, so: **sensor min_px = model-input min_px / scale**, where scale = input width / sensor width.
 - Detector AP falls to about half its medium-object AP at **12-16 px** at the input (SODA-D, AI-TOD-v2), so 14 px is used.
+  - Scale caveat (verifier A, 2026-12-04): SODA-D's size bins are original-image px, and its baselines run on 800-px patches resized to 1200 px (SODA p. 13, Sec. 5.2). At the model input SODA-D's 12-16 px band is therefore 18-24 px. AI-TOD-v2 does not state its input scale. So 14 px at 1:1 tiles rests on AI-TOD-v2, or on tiles upscaled 1.5x as in SODA-D (2.25x the tiling cost). SODA-D alone puts the 1:1 threshold at about 18-24 sensor px, which would leave HiFi's cotter-pin legs (13.1 × 1.235 = 16 px) unresolved.
 - For VLMs, the HoloCount small-object median of **19.3 px** is where Gemini-2.5-Pro and Claude Opus 4.8 keep about half (0.47) of their Atom.-subset accuracy; Claude Sonnet 4.6 keeps 0.37 (its midpoint is above 19.3 px) and Gemini-3-class models 0.77-0.80 (their midpoint is below it, so the VLM thresholds below are upper bounds for them).
 - Resulting thresholds in sensor px:
   - HiFi YOLO at 640: 14 × 4000/640 = **88** for HEAD's 4000-px camera, 14 × 4656/640 = **102** for the working-tree IMX519. At 1280: 44 / 51. With full-resolution tiles: **14**.
@@ -253,10 +255,10 @@ Program features in sensor px, LoFi / HiFi at HEAD's camera (derived from `assis
 | Source | Task, domain | Model | Metric | Value | Read |
 |---|---|---|---|---|---|
 | MMAD [34] Table 8 p. 18; accuracy definition p. 7 | 1-shot industrial anomaly discrimination (MVTec AD, VisA, MVTec LOCO, GoodsAD) | MLLMs and humans | Accuracy (mean of normal-class and abnormal-class accuracy) / defect hit rate (column headed Recall) / precision | GPT-4o 68.63 / 67.37 / 75.68; GPT-4o-mini 64.33 / 65.47 / 73.04; Gemini-1.5-pro 68.63 / 45.47 / 86.84; Gemini-1.5-flash 58.58 / 78.63 / 67.41; Claude-3.5-sonnet 60.14 / 30.87 / 76.75; InternVL2-76B 68.25 / 55.81 / 83.52; human expert 95.24 / 94.25 / 98.89; ordinary human 86.90 / 87.07 / 94.35 | R |
-| HANNDI [35] Table 1 | Aerospace fastener-hole debris, 337 test crops | Pi 5 + Arducam 64 MP + LED ring; two YOLOv7-Tiny models (640, then 320 crop) | Per-class P / R | All 0.941 / 0.940; clean hole 0.973 / 0.926 | R |
-| AVSCNet [36] Table VI p. 9 | Missing cotter pins on transmission-line bolts, aerial | ResNet-101 | AP / AR (pin missing) | 0.714 / 0.862 | R |
-| WinCLIP (CVPR 2023) | Zero-shot MVTec AD | CLIP | AUROC / F1-max | 91.8 / 92.9; no false-positive rate at an operating point | S |
-| Lockwire twist direction (CCF-YOLOv7); missing screws (Faster R-CNN) | Aviation | n/a | Accuracy; P / R | 83.33%; 0.627 / 0.879 | E (UNVERIFIED) |
+| HANNDI [35] Table 1 | Aerospace fastener-hole debris, 337 test crops | Pi 5 + Arducam 64 MP + LED ring, fixed 8.0 cm minimum standoff, 16-frame focal stack; two YOLOv7-Tiny models (640, then 320 crop) | Per-class P / R | All 0.941 / 0.940; clean hole (79 crops) 0.973 / 0.926 | R |
+| AVSCNet [36] Table VI p. 10 (was "p. 9") | Missing cotter pins on transmission-line bolts, aerial | ResNet-101 | AP / AR (pin missing) | 0.714 / 0.862 | VB |
+| WinCLIP [52] Table 1 p. 7 | Zero-shot MVTec AD, image-level anomaly classification | CLIP | AUROC / F1-max | 91.8 / 92.9 (AUPR 96.5); no false-positive rate at an operating point | VB |
+| Lockwire twist direction (CCF-YOLOv7) [53]; missing screws (Faster R-CNN) | Aviation; authors' own lock-wire dataset | n/a | Accuracy; P / R | 83.33%; 0.627 / 0.879 | E (UNVERIFIED): the chapter's title, authors and pages confirmed via api.crossref.org, but Crossref has no abstract and link.springer.com serves a JavaScript challenge; the missing-screw paper was not located |
 | Head-mounted cotter-pin, safety-wire or gasket check at 0.4-0.9 m | n/a | n/a | n/a | **not published** | S |
 
 **Mapping:**
@@ -280,10 +282,10 @@ Program features in sensor px, LoFi / HiFi at HEAD's camera (derived from `assis
 | Source | Setting | Metric | Value | Read |
 |---|---|---|---|---|
 | Per-step "next" rate in AR or HMD guidance (HoloAssist, Sigma) | n/a | n/a | **not published** | S |
-| WHO checklist audio audit [37] | 100 operating-room cases with usable audio | Audio-audit fidelity score: each question 0 (not asked) / 1 (asked inaccurately) / 2 (as intended), plus a timeout-request point and a background-noise score, divided by the maximum | 74% (abstract 73.6%: CONFLICT); self-reported 96.8% (abstract 97.6%: CONFLICT); by section: time-out 89%, sign-in 81%, sign-out 39%; lowest single item 52% | R (scoring method re-read by the fixer via the PMC OAI API) |
-| BCMA, UK ward [38] | 255 scannable doses | Doses verified by scanning | 95% | R |
-| BCMA, Dutch hospitals [39] | 5,793 administrations | Administrations with workarounds | 66%; "not scanning at all" 36% (read as a share of workarounds); adjusted OR for errors 3.06 | R |
-| HoloLens 2 speech commands [40] Sec. 4.5 p. 12 | 18 testers, quiet room | Agreement rate A_r = Σ (\|P_i\|/\|P_r\|)² (Eq. 9): a consensus index, **not a recognition rate** | System-defined 79.12%, user-defined 80.97% (HoloLens 1: 66.87% / 74.47%). Under a two-way recognised / not split, A_r = p² + (1 − p)², so about 0.88-0.89 recognition (derived, UNVERIFIED) | R |
+| WHO checklist audio audit [37] | 100 operating-room cases with usable audio | Audio-audit fidelity score: each question 0 (not asked) / 1 (asked inaccurately) / 2 (as intended), plus a timeout-request point and a background-noise score, divided by the maximum | 74% (abstract 73.6%: CONFLICT); self-reported 96.8% (abstract 97.6%: CONFLICT); by section: B (preincision, the time-out) 89%, A (preanesthesia, the sign-in) 81%, C (postprocedure, the sign-out) 39%; lowest single item 52% (section A question 9, hypothermia risk) | R (scoring method re-read by the fixer via the PMC OAI API); section values and naming VB |
+| BCMA, UK ward [38] Sec. 3.4 | 255 scannable doses (of 294 given) | Doses verified by scanning | 95% (243 scanned; 12 scannable doses not scanned) | R; VB |
+| BCMA, Dutch hospitals [39] | 5,793 administrations, 1,230 inpatients | Administrations with workarounds | 66%; "not scanning at all" 36% (read as a share of workarounds); adjusted OR for errors 3.06 (95% CI 2.49-3.78) | R; VB (abstract via the PMC OAI oai_dc record; the full-text format is not served) |
+| HoloLens 2 speech commands [40] Sec. 4.5 pp. 11-12 | 18 testers, each command spoken once; room and noise level not stated (was "quiet room", not in the paper) | Agreement rate A_r = Σ (\|P_i\|/\|P_r\|)² (Eq. 9): a consensus index, **not a recognition rate** | System-defined 79.12%, user-defined 80.97% (HoloLens 1: 66.87% / 74.47%). Under a two-way recognised / not split, A_r = p² + (1 − p)², so about 0.88-0.89 recognition (derived, UNVERIFIED) | R |
 
 **Mapping:**
 - compliance ≈ the per-item confirmation rate when the workflow asks for it (UNVERIFIED). The WHO 74% is a fidelity score, not the share of items spoken; that share is not published. Its per-question points make 0.74 roughly a lower bound on it, but the noise points blur that.
@@ -302,9 +304,9 @@ Program features in sensor px, LoFi / HiFi at HEAD's camera (derived from `assis
 | Source | Measurement | Value | Read |
 |---|---|---|---|
 | BLE vs ESB [41] Sec. V.C p. 15; p. 9 | BLE connection-mode packet loss, transmit power -28 to 8 dBm, intervals 7.5 / 100 / 400 ms, 20 dBm interferer, shielded box | 0%; the link layer retransmits until acknowledged or the connection ends (ESB with one retransmission: 29.68% at -28 dBm) | R |
-| Hortelano 2017 [42] Sec. 6.1, Table 1 | BLE advertising without acknowledgement, 50 cm line of sight | About 16% loss sent once, 3% twice, 0% three times | R |
-| Norbar NorTronic; KTC; Gilson; Snap-on | Buffering and resend behaviour | 2,400 stored readings; resend of the last reading after reconnect; no tracking with Bluetooth off | E (UNVERIFIED; the Norbar handbook URL [45] returns 404, host reachable) |
-| Sartorius Picus 2 [43]; Cubis balance manual [44] | What the tool reports | Picus 2: Bluetooth and USB, reports completed actions (programmed volume). Cubis: "output only when stable" setting; SBI / SICS / xBPI over RS232, USB, Ethernet | S (host refused the worker) |
+| Hortelano 2017 [42] Sec. 6.1, Table 1 | BLE advertising (CSR mesh) without acknowledgement, one broadcaster and one observer, 50 cm line of sight | 16.24% loss sent once, 2.79% twice, 0.00% three times | R; VB |
+| Norbar NorTronic; KTC; Gilson; Snap-on | Buffering and resend behaviour | 2,400 stored readings; resend of the last reading after reconnect; no tracking with Bluetooth off | E (UNVERIFIED; the Norbar handbook URL [45] returns 404, host reachable; a verifier-B search extract names the NorTronic handbook as part 34399, but media.norbar.com, which now serves Norbar manuals, is refused by the proxy) |
+| Sartorius Picus 2 [43]; Cubis balance manual [44] | What the tool reports | Picus 2: Bluetooth; "can receive commands / instructions from an external system and report back completed actions" (FAQ); USB is named only for charging; that a completed action carries the programmed, not a measured, volume is an inference. Cubis MCA: SBI "Output" setting "with or without stability" (PDF p. 35); Ethernet, COM-RS232 and USB-B interfaces; SBI, SICS and miniSICS protocols (PDF p. 52; was "xBPI", which this manual does not name) | VB (host reachable on 2026-12-04) |
 | Field share of readings reaching a host within the step | n/a | **not published** | S |
 
 **Mapping:** tool.p = P(link up and paired) × P(delivered while connected) × P(user uses connected mode and the reading arrives within the step). Only the middle term, about 1.0, is published.
@@ -357,7 +359,7 @@ The worker's first run, on an earlier tree, gave LoFi current 0.867 / 0.750 / 0.
 |---|---|---|---|---|
 | step.recall | IndustReal B3 / STORM-PSR F1 (`chan-step-ondevice-psr`, `-stormpsr`); BaGLM, Pro2Assist (`chan-step-vlm-zeroshot`, `-finetuned-glasses`) | 0.43-0.60 zero-shot (0.82 fine-tuned and self-hosted, not a LoFi path) vs 0.6 at HEAD: top of the zero-shot range | 0.80-0.90 (0.69-0.82 on error runs) vs 0.85: plausible with per-procedure training, with steps reported 15-22 s after completion | Medium (toy and kitchen; F1 not split into precision and recall) |
 | step.fp_per_min | PSR fp_per_step 0.10-0.18 (`chan-step-ondevice-psr*`); PROVIA (`stat-video-mistake-alarm-fa-budget`) | not published for VLMs vs 0.1: silent use only (PPV 0.05 at 20.8 steps/h if spoken) | 0.03-0.07 at 0.35 steps/min vs 0.03: optimistic end | Low (and the simulator rewards a higher value) |
-| well.sigma_mm | Quest 2, HOT3D, HoloLens 2, STTAR (`chan-well-*`) | 7-10 (gloves: maybe none) vs 3.0 at HEAD: **optimistic** | 2.84 simulator-equivalent (2.4 per event) with an IR camera and retro-reflective fiducials not in the BOM; 5-7 markerless vs 1.0: **optimistic** | Medium-low (no pipette study) |
+| well.sigma_mm | Quest 2, HOT3D, HoloLens 2, STTAR (`chan-well-*`) | 7-10 (gloves: maybe none) vs 3.0 at HEAD: **optimistic** | 2.89 simulator-equivalent (2.45 per event) with an IR camera and retro-reflective fiducials not in the BOM; 5-7 markerless vs 1.0: **optimistic** | Medium-low (no pipette study) |
 | zone.recall | not published; bounded by Chen 2016 fixed depth (`chan-zone-fixed-depth`) and the glove gap (`chan-zone-gloved-hand-detection`) | ASSUMED 0.3-0.6 vs 0.5: cannot be checked | ASSUMED 0.6-0.9 vs 0.85: cannot be checked | Low (no egocentric study) |
 | zone.fp_per_min | Chen 2016: 0.32 (0.06 without artefacts) | 0.05-0.3 vs 0.05: **optimistic edge** | 0.05-0.3 vs 0.01: **optimistic** | Low |
 | count.min_px | SODA-D, AI-TOD-v2, HoloCount + input scale (`chan-count-detector-*`, `chan-count-vlm-1024`, `chan-count-vlm-crop`) | ≤ 87 whole frame at 1024 (upper bound for Gemini-3-class) / 19 crop / 35 on Claude's 2,576 tier vs 15 at HEAD: **optimistic** | 88-102 at 640 / 44-51 at 1280 / 14 tiled vs 12: **optimistic** | Medium (mapping), low (domain) |
@@ -377,7 +379,7 @@ The worker's first run, on an earlier tree, gave LoFi current 0.867 / 0.750 / 0.
 - Voice compliance 0.74-0.95. Consider making "next" required to advance, and say so.
 
 **HiFi (≤ $10k):**
-- `well_alerts` true needs a per-event well error of about 1.6 mm or less (2.07 mm if frames were independent). The only published fiducial route gives 2.4 mm per event (simulator-equivalent 2.84, 3.0 FA/h in F10). It needs an AHAT-class active-IR camera, retro-reflective marker mounts, a tip calibration and an IEC 62471 exempt-group illuminator, none of which is in the BOM. The working tree's RGB AprilTag route has no published tip accuracy. Otherwise turn `well_alerts` off: at a markerless 7 mm the what-if run gives about 17 false alarms per hour.
+- `well_alerts` true needs a per-event well error of about 1.6 mm or less (2.07 mm if frames were independent). The only published fiducial route gives 2.45 mm per event (simulator-equivalent 2.89; F10 ran 2.84, 3.0 FA/h). It needs an AHAT-class active-IR camera, retro-reflective marker mounts, a tip calibration and an IEC 62471 exempt-group illuminator, none of which is in the BOM. The working tree's RGB AprilTag route has no published tip accuracy. Otherwise turn `well_alerts` off: at a markerless 7 mm the what-if run gives about 17 false alarms per hour.
 - Count and detail at the current 12 / 10 px need full-resolution tiling or a gaze crop: 35-48 tiles × 6.41 ms = 224-308 ms of inference per frame on Orin NX, plus pre- and post-processing. At 640-px input the threshold is about 88 px (102 on the 4656-px IMX519). The detail threshold is at least the count threshold.
 - Step recall 0.85 also implies detections 15-22 s after step completion in the published recognisers, which the simulator does not model.
 - Step recall 0.85 is plausible only once per-procedure training video exists. Cite `chan-step-ondevice-psr` and state the step rate behind fp_per_min.
@@ -411,7 +413,9 @@ The worker's first run, on an earlier tree, gave LoFi current 0.867 / 0.750 / 0.
     - a per-event bias term in the well channel (frames within one dispense are not independent);
     - spurious `step_seen` events raise before-commit and recall (F1): they should not be able to satisfy a `step` check or fire gates without a cost, or the score rewards a noisier recogniser.
 14. **Hosts needed:**
-    - www.sartorius.com: Picus 2 page and Cubis manual. Curl gets Access Denied and WebFetch does not resolve.
+    - www.sartorius.com: Picus 2 page and Cubis manual. Curl got Access Denied and WebFetch did not resolve for the worker; verifier B reached both later on 2026-12-04 (F8), so this host is no longer needed.
+    - media.norbar.com: the current NorTronic operator's handbook (part 34399 per a search extract), for stored readings and BLE resend behaviour. The proxy refuses this host.
+    - link.springer.com (serves a JavaScript challenge to curl): the CCF-YOLOv7 lock-wire chapter [53], for its 83.33% accuracy and dataset.
     - www.norbar.com is reachable, but the NorTronic handbook URL found by search (34472EN) returns 404: find the current BLE handbook there.
     - mdpi.com: Bertolasi full text, to learn whether 2-4 mm is absolute or aligned.
     - learn.microsoft.com: HoloLens 2 glove guidance.
@@ -445,7 +449,7 @@ The worker's first run, on an earlier tree, gave LoFi current 0.867 / 0.750 / 0.
 23. Haque et al. 2017, arXiv 1708.00163: https://arxiv.org/pdf/1708.00163 (Table 1 p. 10; p. 9)
 24. Zhang et al., arXiv 2012.06948: https://arxiv.org/pdf/2012.06948 (Tables 1-2 p. 6)
 25. FineBio, arXiv 2402.00293v1: https://arxiv.org/pdf/2402.00293v1 (Table 7 p. 8)
-26. LabOS LSV dataset card: https://huggingface.co/datasets/cong-lab/lsv (S)
+26. LabOS LSV dataset card: https://huggingface.co/datasets/cong-lab/lsv (README re-read by verifier B via https://huggingface.co/datasets/cong-lab/lsv/raw/main/README.md)
 27. SODA, arXiv 2207.14096: https://arxiv.org/pdf/2207.14096 (Table 6 p. 14; bins p. 9)
 28. AI-TOD-v2, arXiv 2206.13996: https://arxiv.org/pdf/2206.13996 (Table 4 p. 11; bins p. 7)
 29. YOLO26, arXiv 2606.03748: https://arxiv.org/pdf/2606.03748 (Table 3 p. 12)
@@ -454,16 +458,22 @@ The worker's first run, on an earlier tree, gave LoFi current 0.867 / 0.750 / 0.
 32. LVLM-Count, arXiv 2412.00686: https://arxiv.org/pdf/2412.00686 (pp. 22-23)
 33. Molmo, arXiv 2409.17146: https://arxiv.org/pdf/2409.17146 (Table 1)
 34. MMAD, arXiv 2410.09453: https://arxiv.org/pdf/2410.09453 (Table 8 p. 18; p. 7)
-35. HANNDI, Sensors 25:5921: https://pmc.ncbi.nlm.nih.gov/articles/PMC12473337/ (Table 1)
-36. AVSCNet, arXiv 2001.06236v1: https://arxiv.org/pdf/2001.06236v1 (Table VI p. 9)
+35. HANNDI, Madison et al. 2025, "Convolutional Neural Networks for Hole Inspection in Aerospace Systems", Sensors 25(18):5921 (doi 10.3390/s25185921, Crossref): https://pmc.ncbi.nlm.nih.gov/articles/PMC12473337/ (Table 1)
+36. AVSCNet, arXiv 2001.06236v1: https://arxiv.org/pdf/2001.06236v1 (Table VI, PDF p. 10)
 37. WHO checklist audio audit, J Patient Saf (doi 10.1097/PTS.0000000000000306): https://pmc.ncbi.nlm.nih.gov/articles/PMC6727909/
 38. BCMA at a UK teaching hospital, Pharmacy 8(3):148: https://pmc.ncbi.nlm.nih.gov/articles/PMC7560167/
 39. van der Veen et al., JAMIA (doi 10.1093/jamia/ocx077): https://pmc.ncbi.nlm.nih.gov/articles/PMC7646849/
 40. Guo & Prabhakaran 2022, HoloLens 2 evaluation, arXiv 2207.09554: https://arxiv.org/pdf/2207.09554 (Sec. 4.5 p. 12)
 41. BLE vs ESB on nRF54L15, arXiv 2604.07188v2: https://arxiv.org/pdf/2604.07188v2 (p. 9; Sec. V.C p. 15)
 42. Hortelano et al. 2017, Sensors 17:372: https://pmc.ncbi.nlm.nih.gov/articles/PMC5336115/
-43. Sartorius Picus 2: https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (S; Access Denied to the worker)
-44. Sartorius Cubis MCA manual: https://www.sartorius.com/download/920582/manual-cubis-mca-precision-balances-wmc6022-e-pdf-data.pdf (S; Access Denied to the worker)
+43. Sartorius Picus 2: https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (Access Denied to the worker; re-read by verifier B on 2026-12-04: Connectivity section and FAQ)
+44. Sartorius Cubis MCA manual: https://www.sartorius.com/download/920582/manual-cubis-mca-precision-balances-wmc6022-e-pdf-data.pdf (Access Denied to the worker; re-read by verifier B on 2026-12-04: PDF p. 35 SBI output setting, p. 52 protocol list)
 45. Norbar NorTronic handbook (search extract only): https://www.norbar.com/Portals/0/NorbarProducts/operators_handbook/34472EN.pdf (E; the URL returns HTTP 404 on 2026-12-04 after a redirect to /uk_en/, host reachable)
 46. Gemini Live cookbook sample (client code; line 223 `img.thumbnail([1024, 1024])` re-read by the fixer via raw.githubusercontent.com): https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py (also `data/software-platforms.yaml#google-gemini-3-8-live.sample_frame_max_px`)
 47. Claude vision, image limits: https://platform.claude.com/docs/en/build-with-claude/vision
+48. Ego-Exo4D, arXiv 2311.18259: https://arxiv.org/pdf/2311.18259 (Table 6, PDF p. 31; added by verifier B)
+49. EgoWild, "Bringing Online Egocentric Action Recognition into the wild", arXiv 2211.03004v2: https://arxiv.org/pdf/2211.03004v2 (abstract; Tables I-II, PDF p. 5; added by verifier B)
+50. YOLSE, ICCV 2017 workshops: https://openaccess.thecvf.com/content_ICCV_2017_workshops/papers/w11/Wu_YOLSE_Egocentric_Fingertip_ICCV_2017_paper.pdf (Tables 1-2, PDF p. 7; added by verifier B)
+51. Vision-based safety system for barrierless human-robot collaboration, arXiv 2208.02010: https://arxiv.org/pdf/2208.02010 (Table IV, PDF p. 5; added by verifier B)
+52. WinCLIP, CVPR 2023: https://openaccess.thecvf.com/content/CVPR2023/papers/Jeong_WinCLIP_Zero-Few-Shot_Anomaly_Classification_and_Segmentation_CVPR_2023_paper.pdf (Table 1, PDF p. 7; added by verifier B)
+53. Duan, Zhao, Cao et al., "Aviation Lock-Wire Twisting Direction Detection Based on CCF-YOLOv7 Model", NCIC 2024, LNNS, 2025, pp. 897-906 (doi 10.1007/978-981-96-5006-4_78; metadata via https://api.crossref.org/works/10.1007/978-981-96-5006-4_78, no abstract there; the 83.33% stays a search extract)

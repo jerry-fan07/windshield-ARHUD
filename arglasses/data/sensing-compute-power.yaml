@@ -52,12 +52,12 @@
     camera_af: {v: true, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_min_focus_mm: {v: 100, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 56, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    camera_fps_full_res: {v: 14.35, src: "UNVERIFIED: recall of libcamera imx708 sensor-mode list (rpicam-hello --list-cameras); not_found by verifier A 2026-12-04: the Pi docs list-cameras example (accessories/camera/rpicam-options-common.adoc) shows only imx219 and imx477 modes, and the product page gives 1080p50/720p120 only", tag: UNVERIFIED}
+    camera_fps_full_res: {v: 14.35, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/compute-module/cmio-camera.adoc (rpicam-hello --list-cameras example, camera 1 'imx708 [4608x2592]': '4608x2592 [14.35 fps - (0, 0)/4608x2592 crop]', also '2304x1296 [56.03 fps]' and '1536x864 [120.13 fps - (768, 432)/3072x1728 crop]'; read via raw.githubusercontent.com by verifier A, B-37 pass 2026-12-04)", tag: null}
     camera_fps_crop_1536x864: {v: 120, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated there: verifier A 2026-12-04 found only the GS camera described as global shutter in accessories/camera/intro.adoc; rolling is inferred, not read)", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/global-shutter-camera.adoc (section 'Rolling or global shutter?': 'Most digital cameras, including our other Camera Modules, use a **rolling shutter**'; read via raw.githubusercontent.com by verifier A, B-37 pass 2026-12-04)", tag: null}
     mass_g: {v: 4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     size_mm: {v: [25, 24, 11.5], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    power_w: {v: null, src: "not published (recall)", tag: null}
+    power_w: {v: 1.25, src: "derived: 250 mA typical current draw listed for 'Camera Module' x 5 V supply (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc, table of typical power requirements for onboard interfaces and official accessories; a generic figure for any Camera Module, not a Camera Module 3 measurement; read by verifier A 2026-12-04; was null, 'not published')", tag: null}
   notes: >-
     VERIFIED 2026-12-04 (second pass) against the vendor documentation source (raspberrypi/documentation
     hardware-specification.adoc, which renders the camera.html page): 12 MP IMX708, 66 x 41 deg, F1.8, 4.74 mm, motorised
@@ -79,13 +79,22 @@
     approx 10 cm to infinity, F1.8, 4.74 mm, 1.4 um, 4 g). Price $25 confirmed as the "from" price on the vendor
     product page (WebFetch); the same page lists "Common video modes: 1080p50, 720p120" (output modes, not the
     sensor modes in the docs table).
+    Verifier A, B-37 pass 2026-12-04: full-res 14.35 fps now read in the Pi docs (cmio-camera.adoc
+    list-cameras example) and rolling shutter in global-shutter-camera.adoc, so both lose UNVERIFIED. Price
+    cross-check: Seeed Studio (https://www.seeedstudio.com/Raspberry-Pi-Camera-3-p-5574.html, SKU 114993028,
+    schema.org offers read with curl) lists $25 in its China and Germany warehouses and $27.99 in its US warehouse,
+    all out of stock; the LoFi BOM's $26.95 is CanaKit (search extract, not read). The record keeps the $25 list
+    price. power_w 1.25 W is derived from the docs' generic 250 mA "Camera Module" figure. "NoIR variant same price"
+    confirmed on Seeed: Camera Module 3 NoIR $25 / US $27.99
+    (https://www.seeedstudio.com/Raspberry-Pi-Camera-3-NoIR-p-5575.html) and Wide NoIR $35 / US $38.99
+    (https://www.seeedstudio.com/Raspberry-Pi-Camera-3-Wide-NoIR-p-5577.html), read with curl the same day.
 
 - id: rpi-camera-module-3-wide
   category: camera
   name: Raspberry Pi Camera Module 3 Wide (IMX708, autofocus)
   vendor: Raspberry Pi
   price_usd: 35
-  price_src: "UNVERIFIED: recall of list price; not_found by verifier A 2026-12-04: the vendor page https://www.raspberrypi.com/products/camera-module-3/ (WebFetch) gives only 'Available from $25' for all four variants, no per-variant price"
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Camera-3-Wide-p-5576.html (Seeed Studio, Raspberry Pi approved reseller; schema.org offers read with curl by verifier A 2026-12-04: $35 China and Germany warehouses, $38.99 US warehouse, SKU 114993030, all out of stock that day; the vendor page https://www.raspberrypi.com/products/camera-module-3/ gives only 'from $25' for the four variants)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -100,7 +109,7 @@
     camera_af: {v: true, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_min_focus_mm: {v: 50, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 56, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated there: verifier A 2026-12-04 found only the GS camera described as global shutter in accessories/camera/intro.adoc; rolling is inferred, not read)", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/global-shutter-camera.adoc (section 'Rolling or global shutter?': 'Most digital cameras, including our other Camera Modules, use a **rolling shutter**'; read by verifier A, B-37 pass 2026-12-04)", tag: null}
     mass_g: {v: 4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     size_mm: {v: [25, 24, 12.4], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
@@ -110,13 +119,15 @@
     Wide variant covers hands + bench, but only 45 px/deg at full res: 12.9 px across a 2 mm glyph at 400 mm
     (derived), 6.5 px in the 2304x1296p56 video mode, 5.4 px at 1080p. Use for activity/zone recognition, not for
     label OCR from video. Same sensor modes as the standard module (recall).
+    Verifier A, B-37 pass 2026-12-04: price $35 confirmed on Seeed Studio's listing (China/Germany
+    warehouse price; US warehouse $38.99; out of stock); rolling shutter read in the Pi docs (global-shutter-camera.adoc).
 
 - id: rpi-hq-camera-imx477
   category: camera
   name: Raspberry Pi High Quality Camera (IMX477, C/CS mount)
   vendor: Raspberry Pi
   price_usd: 50
-  price_src: "UNVERIFIED: recall of list price; not_found by verifier A 2026-12-04: the vendor page https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/ (WebFetch) shows no price; the docs table lists none"
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-High-Quality-Cam-p-4463.html (Seeed Studio, Raspberry Pi approved reseller; schema.org offers read with curl by verifier A 2026-12-04: $50 China and Germany warehouses, $55.99 US warehouse, SKU 101990642, in stock; the M12-mount HQ variant, https://www.seeedstudio.com/Raspberry-Pi-HQ-Camera-M12-mount-p-5578.html, is also $50 / $55.99, out of stock; the vendor product page shows no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -126,7 +137,7 @@
     res_v_px: {v: 3040, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     pixel_um: {v: 1.55, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc (HQ Camera pixel size 1.55 um x 1.55 um; read by verifier A 2026-12-04)", tag: null}
     camera_af: {v: false, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc (HQ Camera: Focus 'Adjustable', Autofocus 'N/A')", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated in the docs or on the HQ product page read by verifier A 2026-12-04; rolling is inferred from the GS camera being the only global-shutter model)", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/global-shutter-camera.adoc (section 'Rolling or global shutter?': 'Most digital cameras, including our other Camera Modules, use a **rolling shutter**', i.e. every Raspberry Pi camera other than the GS Camera; read by verifier A, B-37 pass 2026-12-04)", tag: null}
     mass_g: {v: 30.4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 50, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     size_mm: {v: [38, 38, 18.4], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
@@ -135,13 +146,15 @@
     2028x1080p50, 2028x1520p40, 1332x990p120; C/CS or M12 mount (vendor docs). camera_fps 50 is the 2028x1080 mode.
     Mass excludes the lens; C/CS lenses add tens of grams, so it is a bench/fixture camera, not a temple camera.
     IMX477 has NVIDIA-supported drivers on Jetson dev kits (recall), useful for a fixed overhead bench camera on the J4012.
+    Verifier A, B-37 pass 2026-12-04: price $50 confirmed on Seeed Studio's listing (China/Germany warehouse; US
+    $55.99); rolling shutter read in the Pi docs (global-shutter-camera.adoc).
 
 - id: rpi-global-shutter-camera-imx296
   category: camera
   name: Raspberry Pi Global Shutter Camera (IMX296, C/CS mount)
   vendor: Raspberry Pi
   price_usd: 50
-  price_src: "UNVERIFIED: recall of list price; not_found by verifier A 2026-12-04: the vendor page https://www.raspberrypi.com/products/raspberry-pi-global-shutter-camera/ (WebFetch) shows no price"
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Global-Shutter-Camera-p-5591.html (Seeed Studio, Raspberry Pi approved reseller; schema.org offers read with curl by verifier A 2026-12-04: $50 China and Germany warehouses, $55.99 US warehouse, SKU 114993075, in stock; the vendor product page shows no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -159,13 +172,14 @@
     Global shutter removes rolling skew during fast hand/head motion (pipette plunger, wrench swing); the large
     3.45 um pixel helps short exposures. Mass excludes the lens and is too high for a temple; use M12-lens global-shutter
     boards (e.g. OV9281) on the head instead.
+    Verifier A, B-37 pass 2026-12-04: price $50 confirmed on Seeed Studio's listing (China/Germany warehouse; US $55.99).
 
 - id: rpi-camera-module-2-imx219
   category: camera
   name: Raspberry Pi Camera Module 2 (Sony IMX219; IMX355 in modules made from November 2026)
   vendor: Raspberry Pi
-  price_usd: 25
-  price_src: "UNVERIFIED: recall of list price (https://www.raspberrypi.com/products/camera-module-v2/); not_found by verifier A 2026-12-04: that page (WebFetch) shows no USD price and still names only the IMX219"
+  price_usd: 15
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Camera-Module-V2.html (Seeed Studio, 'Raspberry Pi Camera Module V2', 8 MP Sony IMX219; schema.org offers read with curl by verifier A 2026-12-04: $15 China and Germany warehouses, $16.99 US warehouse, SKU 113990214, out of stock; the earlier value is kept in the notes; the vendor page https://www.raspberrypi.com/products/camera-module-v2/ re-read via WebFetch the same day shows no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -179,7 +193,7 @@
     focal_length_mm: {v: 3.04, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_af: {v: false, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 47, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated there: verifier A 2026-12-04 found only the GS camera described as global shutter in accessories/camera/intro.adoc; rolling is inferred, not read)", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/global-shutter-camera.adoc (section 'Rolling or global shutter?': 'Most digital cameras, including our other Camera Modules, use a **rolling shutter**'; read by verifier A, B-37 pass 2026-12-04)", tag: null}
     mass_g: {v: 3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     f_number: {v: 2.0, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_min_focus_mm: {v: 100, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
@@ -200,6 +214,10 @@
     Verifier A 2026-12-04: the crop is confirmed in the Pi docs list-cameras example
     (accessories/camera/rpicam-options-common.adoc, imx219): 1920x1080 [47.57 fps - (680, 692)/1920x1080 crop],
     1640x1232 [41.85 fps - (0, 0)/3280x2464 crop], 640x480 [206.65 fps], and full 3280x2464 at 21.19 fps.
+    PRICE CORRECTED (verifier A, B-37 pass 2026-12-04) from $25 (recalled list price) to $15, the price Seeed Studio
+    lists for the IMX219 Camera Module V2 (US warehouse $16.99; out of stock in all three warehouses). No Raspberry Pi
+    page states a Camera Module 2 price, so re-check before ordering, and an IMX355 unit may be priced differently.
+    Rolling shutter now read in the Pi docs (global-shutter-camera.adoc).
 
 - id: rpi-ai-camera-imx500
   category: camera
@@ -245,12 +263,19 @@
     pixel_um: {v: 1.22, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Pixel Size 1.22 um, Type 1/2.53 inch)", tag: null}
     camera_af: {v: true, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Products Catalog: B0371, 22-pin, AutoFocus, 650 nm IR-cut)", tag: null}
     shutter: {v: rolling, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Shutter Type: Rolling Shutter)", tag: null}
+    camera_hfov_deg: {v: 66, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/#guide-for-autofocus-cameras (table 'Guide for Autofocus Cameras': B0371, 15/Bottom, High Resolution, Stock Lens, '66°(H) x 49.5°(V)', AutoFocus, 650nm IR cut filter; read with curl by verifier A, B-37 pass 2026-12-04)", tag: null}
+    camera_vfov_deg: {v: 49.5, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/#guide-for-autofocus-cameras (table 'Guide for Autofocus Cameras': B0371 '66°(H) x 49.5°(V)'; read with curl by verifier A, B-37 pass 2026-12-04)", tag: null}
   notes: >-
     Pixel count vs IMX708 (corrected in the second pass, derived): 1.01x horizontally and 1.35x vertically (4:3 vs 16:9), so per-degree resolution is about the same if the lens FOV is similar; FOV, min focus, mass and price must be
     read from the Arducam page in cycle 1. Pi 5 libcamera support via Arducam driver (recall).
     Verifier A 2026-12-04 (Arducam wiki page): IMX519, rolling shutter, 4656 x 3496, 16MP, 1/2.53 inch, 1.22 um,
     2-lane CSI-2; supported on Pi 5 / CM5 under Trixie and Bookworm. The AF SKU is B0371 (FOV not listed for it;
     the fixed-focus mini B0386 is 66 x 49.5 deg). Price not on the wiki (www.arducam.com store not read).
+    Verifier A, B-37 pass 2026-12-04: the same page's "Guide for Autofocus Cameras" table gives the AF B0371 with its
+    stock lens as 66 deg (H) x 49.5 deg (V), so the FOV is now recorded (the Products Catalog table leaves the B0371
+    FOV cell empty and lists it as 22pin/Top, the AF table as 15/Bottom). Derived: 4656 px / 66 deg = 70.5 px/deg,
+    1.01x the Camera Module 3's 69.8 px/deg. Price still not recorded: www.arducam.com product pages answer curl with a
+    Cloudflare "Just a moment..." challenge (403).
 
 - id: arducam-ov64a40-64mp-af
   category: camera
@@ -318,7 +343,7 @@
   name: Luxonis OAK-D SR (short-range stereo, RVC2)
   vendor: Luxonis
   price_usd: 329
-  price_src: "UNVERIFIED: https://new-store.luxonis.com/products/oak-d-sr (first-pass search extract; not re-read by verifier A 2026-12-04: shop.luxonis.com refused by WebFetch, www.arducam.com/oak-d-sr.html answers 403 to curl; auditor 2026-12-04: new-store.luxonis.com does not resolve from this sandbox either, so the price was never read on the page and is marked UNVERIFIED to match the note and the verifier's stated outcome)"
+  price_src: "UNVERIFIED: https://new-store.luxonis.com/products/oak-d-sr (first-pass search extract; not re-read by verifier A 2026-12-04: shop.luxonis.com refused by WebFetch, www.arducam.com/oak-d-sr.html answers 403 to curl; auditor 2026-12-04: new-store.luxonis.com does not resolve from this sandbox either, so the price was never read on the page and is marked UNVERIFIED to match the note and the verifier's stated outcome). B-37 pass (verifier A 2026-12-04): still unreachable: shop.luxonis.com and cdn.shopify.com refused by the proxy, www.arducam.com product pages behind a Cloudflare challenge, and the Seeed Studio sitemap lists no Luxonis OAK product"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -333,8 +358,8 @@
     camera_hfov_deg: {v: 80, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782: 'DFOV / HFOV / VFOV: 89.5 / 80 / 55 deg')", tag: null}
     camera_vfov_deg: {v: 55, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782: 'DFOV / HFOV / VFOV: 89.5 / 80 / 55 deg')", tag: null}
     camera_fps: {v: 60, src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; the Luxonis docs page gives no sensor frame rate, only 1080P/60FPS encoding)", tag: UNVERIFIED}
-    mass_g: {v: 72, src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; not on the Luxonis docs product page)", tag: UNVERIFIED}
-    size_mm: {v: [56, 36, 25.5], src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; not on the Luxonis docs product page)", tag: UNVERIFIED}
+    mass_g: {v: 72, src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; not on the Luxonis docs product page). B-37 pass (verifier A, 2026-12-04): a search extract says Luxonis's own spec sheet https://cdn.shopify.com/s/files/1/0630/8950/8583/files/OAK-D-SR_Spec_Sheet.pdf gives 'Weight: 72g' and the Luxonis store, Roboflow and Robosavvy listings give 72 g and 56 x 36 x 25.5 mm; not read: cdn.shopify.com and shop.luxonis.com refused by the proxy, docs.luxonis.com/hardware/products/OAK-D%20SR.md re-read and still has no mass", tag: UNVERIFIED}
+    size_mm: {v: [56, 36, 25.5], src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; not on the Luxonis docs product page). B-37 pass: search extracts of the Luxonis store and resellers agree on 56 x 36 x 25.5 mm; cdn.shopify.com and shop.luxonis.com refused by the proxy", tag: UNVERIFIED}
     power_w: {v: 3.0, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (Power consumption: 'Base consumption + camera streaming: 2.5W - 3W'; v is the upper end; read by verifier A 2026-12-04)", tag: null}
     max_w: {v: 5.0, src: "derived: 3 W base + up to 1 W AI + up to 0.5 W stereo depth + up to 0.5 W video encoder (subsystem figures in https://docs.luxonis.com/hardware/products/OAK-D%20SR.md)", tag: null}
     tops_int8: {v: 1.4, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (RVC2: '4 TOPS of processing power (1.4 TOPS for AI)')", tag: null}
@@ -438,19 +463,26 @@
   category: depth
   name: Intel RealSense D405 (short-range stereo depth)
   vendor: RealSense (spun out of Intel in 2025)
-  price_usd: null
-  price_src: "UNVERIFIED: price not recorded this cycle"
+  price_usd: 467.99
+  price_src: "https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html (Seeed Studio, 'RealSense Depth Camera D405 - Sub-millimeter Stereo Depth', SKU 100000540; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $467.99 US warehouse, $419.99 China and Germany warehouses, all in stock; US-warehouse figure used because no RealSense list price could be read; was null)"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
   specs:
-    depth_min_mm: {v: 70, src: "UNVERIFIED: recall of D405 product page (7-50 cm); unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
-    depth_max_mm: {v: 500, src: "UNVERIFIED: recall of D405 product page (7-50 cm); unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 87, src: "UNVERIFIED: recall; unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
-    shutter: {v: global, src: "UNVERIFIED: recall; unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
+    depth_min_mm: {v: 70, src: "UNVERIFIED: recall of D405 product page (7-50 cm); unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo. B-37 pass: the reseller spec table on https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html (read with curl) gives 'Ideal Range 7cm to 50cm'; reseller, so the tag stays", tag: UNVERIFIED}
+    depth_max_mm: {v: 500, src: "UNVERIFIED: recall of D405 product page (7-50 cm); unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo. B-37 pass: Seeed's reseller spec table gives 'Ideal Range 7cm to 50cm'; reseller, so the tag stays", tag: UNVERIFIED}
+    camera_hfov_deg: {v: 87, src: "UNVERIFIED: recall; unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo. B-37 pass: Seeed's reseller spec table gives 'Depth FOV 87° x 58°'; reseller, so the tag stays", tag: UNVERIFIED}
+    camera_vfov_deg: {v: 58, src: "UNVERIFIED: reseller spec table on https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html ('Depth FOV 87° x 58°', read with curl by verifier A, B-37 pass 2026-12-04); RealSense hosts refused", tag: UNVERIFIED}
+    shutter: {v: global, src: "UNVERIFIED: recall; unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo. B-37 pass: Seeed's reseller spec table gives 'Image Sensor Tech: Global Shutter'; reseller, so the tag stays", tag: UNVERIFIED}
+    mass_g: {v: 60, src: "UNVERIFIED: reseller page https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html ('At just 42 mm × 42 mm × 23 mm and 60 g', read with curl by verifier A, B-37 pass 2026-12-04); RealSense hosts refused", tag: UNVERIFIED}
+    size_mm: {v: [42, 42, 23], src: "UNVERIFIED: reseller spec table on https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html ('Mechanical Dimension 42mm x 42mm x 23mm', read with curl by verifier A, B-37 pass 2026-12-04); RealSense hosts refused", tag: UNVERIFIED}
   notes: >-
     Status: RealSense was spun out of Intel as an independent company in mid-2025 with outside funding (recall,
     UNVERIFIED); the D400 line continued. Range 7-50 cm matches bench work. Mass and price must be re-read.
+    Verifier A, B-37 pass 2026-12-04: price added from Seeed Studio ($467.99 US warehouse, $419.99 CN/DE, in stock).
+    Seeed's spec table also gives depth up to 1280 x 720 at 90 fps, RGB via the ISP (no separate RGB sensor), no IMU,
+    USB-C 3.1 Gen 1, 5 V USB power, 0-35 C ambient, 60 g and 42 x 42 x 23 mm. All four recalled specs match it; they
+    keep UNVERIFIED because Seeed is a reseller, not RealSense.
 
 # ---------------------------------------------------------------- VIO / SLAM software
 - id: orb-slam3
@@ -598,7 +630,7 @@
   evidence: web-2026-12-04
   specs:
     eye_tracking_hz: {v: 200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
-    gaze_accuracy_deg: {v: 1.8, src: "https://pupil-labs.com/products/neon (unreachable for verifier A 2026-12-04: pupil-labs.com and zenodo.org refused). The Neon docs (pupil-docs neon/data-collection/data-streams) point to the accuracy white paper doi:10.5281/zenodo.10420388; a web-search extract of that report (Baumann and Dierkes, v1 Dec 2023; v2 doi:10.5281/zenodo.18504792, Feb 2026) gives a per-subject median 1.8 deg without calibration at 1.3 m over a 60 x 35 deg field, 1.3 deg with offset correction; PDF not read", tag: UNVERIFIED}
+    gaze_accuracy_deg: {v: 1.8, src: "https://pupil-labs.com/products/neon (unreachable for verifier A 2026-12-04: pupil-labs.com and zenodo.org refused). The Neon docs (pupil-docs neon/data-collection/data-streams) point to the accuracy white paper doi:10.5281/zenodo.10420388; a web-search extract of that report (Baumann and Dierkes, v1 Dec 2023; v2 doi:10.5281/zenodo.18504792, Feb 2026) gives a per-subject median 1.8 deg without calibration at 1.3 m over a 60 x 35 deg field, 1.3 deg with offset correction; PDF not read. B-37 pass (verifier A 2026-12-04): a second search extract agrees (1.8 deg per-subject median, 1.3 m, 60 x 35 deg; v2 of Feb 2026 changes only the scene-camera FOV text); the pupil-docs Neon pages (data-streams, publications-and-citation) cite the report but do not state the figure; still unreachable: zenodo.org and pupil-labs.com refused by the proxy", tag: UNVERIFIED}
     res_h_px: {v: 1600, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
     res_v_px: {v: 1200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
     camera_hfov_deg: {v: 103, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
@@ -631,8 +663,8 @@
   availability: unknown
   evidence: recall
   specs:
-    gaze_accuracy_deg: {v: 0.6, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: pupil-labs.com refused). The Core docs (https://github.com/pupil-labs/pupil-docs/blob/master/core/best-practices/index.md) say only: 2D pipeline best accuracy under ideal conditions '< 1 deg visual error', 3D pipeline '~1.0-2.0 deg'", tag: UNVERIFIED}
-    gaze_precision_deg: {v: 0.02, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: host refused; not in the pupil-docs Core pages read)", tag: UNVERIFIED}
+    gaze_accuracy_deg: {v: 0.6, src: "https://arxiv.org/abs/1405.0006 (Kassner, Patera and Bulling 2014, 'Pupil: An Open Source Platform for Pervasive Eye Tracking and Mobile Gaze-based Interaction', abstract: 'Pupil can provide an average gaze estimation accuracy of 0.6 degree of visual angle (0.08 degree precision)'; read by verifier A, B-37 pass 2026-12-04; this is the 2014 platform evaluation, not a current Core datasheet). The product page https://pupil-labs.com/products/core is refused by the proxy; the Core docs (https://github.com/pupil-labs/pupil-docs/blob/master/core/best-practices/index.md) say 2D pipeline best accuracy under ideal conditions '< 1 deg visual error', 3D pipeline '~1.0-2.0 deg'", tag: null}
+    gaze_precision_deg: {v: 0.02, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: host refused; not in the pupil-docs Core pages read). B-37 pass: CONFLICT with the Pupil platform paper https://arxiv.org/abs/1405.0006, whose abstract gives 0.08 deg precision; 0.02 is the recalled product-page figure and was not read", tag: UNVERIFIED}
     eye_tracking_hz: {v: 200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/core/hardware/index.md ('No Focus 200Hz Eye Camera'; 'works for all existing 120 and 200Hz systems'; read by verifier A 2026-12-04)", tag: null}
     mass_g: {v: 22.75, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: host refused; not in the pupil-docs Core hardware page)", tag: UNVERIFIED}
   notes: >-
@@ -642,6 +674,9 @@
     section). 200 Hz eye cameras confirmed in the Core hardware docs. The 0.6 deg / 0.02 deg / 22.75 g product-page
     figures could not be read (pupil-labs.com refused); the docs' own best-practice page gives < 1 deg (2D pipeline,
     ideal conditions) and about 1.0-2.0 deg (3D pipeline).
+    Verifier A, B-37 pass 2026-12-04: 0.6 deg accuracy confirmed in the Pupil platform paper's arXiv abstract
+    (arXiv:1405.0006, 2014: 0.6 deg accuracy, 0.08 deg precision, 0.045 s pipeline latency), so its tag is dropped;
+    the 0.02 deg precision disagrees with that paper (0.08) and stays UNVERIFIED; 22.75 g still unread.
 
 - id: pupil-core-diy-ir
   category: eye_tracking
@@ -667,8 +702,8 @@
   category: compute
   name: Raspberry Pi 5 (8 GB)
   vendor: Raspberry Pi
-  price_usd: 175
-  price_src: "derived: list price from three official Raspberry Pi news posts read 2026-12-04 by verifier A (WebFetch; curl refused by the site): $95 after https://www.raspberrypi.com/news/1gb-raspberry-pi-5-now-available-at-45-and-memory-driven-price-rises/ (2025-12-01 table: 8GB $80 -> $95) + $30 for 8GB in https://www.raspberrypi.com/news/more-memory-driven-price-rises/ (2026-02-02) + $50 for 8GB in https://www.raspberrypi.com/news/a-new-3gb-raspberry-pi-4-for-83-75-and-more-memory-driven-price-increases/ (2026-04-01) = $175. Cross-check: the same chain gives the 16GB $145 + 60 + 100 = $305, which the product page https://www.raspberrypi.com/products/raspberry-pi-5/ states today ('available now for $305'); the page shows no 8GB price. Reseller street prices may differ. Auditor 2026-12-04: the chain re-read (WebFetch) and confirmed; the later post https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (2026-10-01) raises only the 2GB variants by $12.50 (Pi 5 2GB $77.50), so the 8GB stays at $175"
+  price_usd: 192.5
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-5-8GB-p-5810.html (Seeed Studio, 'Raspberry Pi 5 8GB - Seeed Studio | Approved Reseller', SKU 102110919; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $192.50 in its China, US and Germany warehouses, all in stock; this is the market price used here, was $175, the official list price, which no page states directly). Seeed prices the 1-8GB Pi 5 variants at 1.1x the official list (1GB $49.50, 2GB $85.25, 4GB $121, 8GB $192.50 = 1.1 x $45 / $77.50 / $110 / $175; derived), which corroborates the list chain below; its 16GB page says $423.50 (out of stock), not 1.1 x $305. Official list $175, derived: list price from three official Raspberry Pi news posts read 2026-12-04 by verifier A (WebFetch; curl refused by the site): $95 after https://www.raspberrypi.com/news/1gb-raspberry-pi-5-now-available-at-45-and-memory-driven-price-rises/ (2025-12-01 table: 8GB $80 -> $95) + $30 for 8GB in https://www.raspberrypi.com/news/more-memory-driven-price-rises/ (2026-02-02) + $50 for 8GB in https://www.raspberrypi.com/news/a-new-3gb-raspberry-pi-4-for-83-75-and-more-memory-driven-price-increases/ (2026-04-01) = $175. Cross-check: the same chain gives the 16GB $145 + 60 + 100 = $305, which the product page https://www.raspberrypi.com/products/raspberry-pi-5/ states today ('available now for $305'); the page shows no 8GB price. Reseller street prices may differ. Auditor 2026-12-04: the chain re-read (WebFetch) and confirmed; the later post https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (2026-10-01) raises only the 2GB variants by $12.50 (Pi 5 2GB $77.50), so the 8GB stays at $175"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -695,6 +730,12 @@
     4x Cortex-A76 at 2.4 GHz, two 4-lane MIPI camera/display connectors, PCIe 2.0 x1 (Gen 3 usable with the AI HAT+)
     (recall). Wants 5 V 5 A USB-PD; on a 5 V 3 A source it boots but limits USB peripherals to 600 mA total (recall),
     which is fine for a CSI camera + HAT. Power banks rarely offer 5 V 5 A. 4 GB variant was $60 at launch.
+    PRICE CORRECTED (verifier A, B-37 pass 2026-12-04) from $175 (official list, derived from the price-rise posts) to
+    $192.50, the in-stock price on Seeed Studio, a Raspberry Pi approved reseller, read on the page; no Raspberry Pi
+    page states the 8GB price (product page and its ?variant=raspberry-pi-5-8gb view re-read via WebFetch: only
+    the 16GB "$305"; the 2026-04-01 post gives increases only). Use $175 if an approved reseller at list is found.
+    B-37 history: $80 launch, $95 (2025-12), $125 (2026-02), $175 (2026-04) list; $192.50 at Seeed today.
+    Power rows re-read in the docs table this pass (5.0A, 1.6A / 600mA, 800mA): confirmed.
 
 - id: rpi-cm5
   category: compute
@@ -746,7 +787,7 @@
   name: Raspberry Pi AI HAT+ 13 TOPS (Hailo-8L)
   vendor: Raspberry Pi
   price_usd: 70
-  price_src: "https://www.raspberrypi.com/products/ai-hat/ (verifier A 2026-12-04, WebFetch: 'Available now from $70.' for the AI HAT+ family; $70 is the from-price and the page gives no per-variant price, so assigning it to the cheaper 13 TOPS variant is inferred (auditor 2026-12-04, page re-read via WebFetch))"
+  price_src: "https://www.raspberrypi.com/products/ai-hat/ (verifier A 2026-12-04, WebFetch: 'Available now from $70.' for the AI HAT+ family; $70 is the from-price and the page gives no per-variant price, so assigning it to the cheaper 13 TOPS variant is inferred (auditor 2026-12-04, page re-read via WebFetch)). Per-variant price confirmed by verifier A, B-37 pass 2026-12-04, on https://www.seeedstudio.com/Raspberry-Pi-AI-HAT-13TOPS-p-6716.html ('Raspberry Pi AI HAT+ (13 TOPS)', SKU 100064063, schema.org offers read with curl: $70 China and Germany warehouses, $75.99 US warehouse, in stock)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -769,7 +810,7 @@
   name: Raspberry Pi AI HAT+ 26 TOPS (Hailo-8)
   vendor: Raspberry Pi
   price_usd: 110
-  price_src: "UNVERIFIED: launch price (https://www.raspberrypi.com/products/ai-hat/); verifier A 2026-12-04 read that page (WebFetch): it states only 'from $70' and no per-variant price, so the 26 TOPS price is not_found"
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Al-HAT-26-TOPS-p-6243.html (Seeed Studio, 'Raspberry Pi Al HAT+ | Hailo-8 AI Accelerator 26 TOPS', SKU 103990703; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $110 China and Germany warehouses, $119.99 US warehouse, all out of stock that day; the vendor page https://www.raspberrypi.com/products/ai-hat/ states only 'from $70' for the family)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -788,13 +829,15 @@
     single-stream speed. power_w 2.5 is the chip figure (recall).
     2.5 W is Hailo's "typical" figure for the Hailo-8 chip (recall), not a measured HAT draw. The AI HAT+ 2 matches it
     for vision and adds 8 GB for small LLMs, but launched at a higher price.
+    Verifier A, B-37 pass 2026-12-04: price $110 confirmed on Seeed Studio's 26 TOPS listing (China/Germany warehouse;
+    US $119.99; out of stock in all three). The 13 TOPS variant is $70 on Seeed, so the 26 TOPS costs $40 more (derived).
 
 - id: rpi-ai-hat-plus-2
   category: accelerator
   name: Raspberry Pi AI HAT+ 2 (Hailo-10H, 8 GB on-board RAM)
   vendor: Raspberry Pi
   price_usd: 200
-  price_src: "https://www.raspberrypi.com/products/ai-hat-plus-2/ (verifier A 2026-12-04, WebFetch: 'Available now for $200.'; the 2026-04-01 Raspberry Pi news post lists a $50 rise for the AI HAT+ 2; launch press figure was $130, https://www.theregister.com/2026/01/15/pi_5_ai_hat_2/)"
+  price_src: "https://www.raspberrypi.com/products/ai-hat-plus-2/ (verifier A 2026-12-04, WebFetch: 'Available now for $200.'; the 2026-04-01 Raspberry Pi news post lists a $50 rise for the AI HAT+ 2; launch press figure was $130, https://www.theregister.com/2026/01/15/pi_5_ai_hat_2/). Cross-check by verifier A, B-37 pass 2026-12-04: https://www.seeedstudio.com/Raspberry-Pi-Al-HAT-2-p-6648.html ('Raspberry Pi Al HAT+ 2 (Hailo-10H, 40 TOPS, 8GB RAM)', SKU 100063300, schema.org offers read with curl) lists $200 in its China and Germany warehouses and $216.99 in its US warehouse, in stock. The 2026-02-02 price-rise post (re-read via WebFetch) lists no AI HAT change, so $130 + $50 = $180 still does not reach $200 (unresolved; $200 is what both pages charge)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -869,8 +912,8 @@
   category: compute
   name: Seeed reComputer J4012 Classic (Jetson Orin NX 16 GB) - OWNED
   vendor: Seeed Studio / NVIDIA
-  price_usd: null
-  price_src: "owned (cost to project $0)"
+  price_usd: 1451.99
+  price_src: "https://www.seeedstudio.com/reComputer-J4012-p-5586.html (vendor's own store page, 'reComputer J4012 - Edge AI Computer with NVIDIA Jetson Orin NX 16GB (Super Mode NOT Supported)', SKU 110110145, 128GB SSD, power adapter included; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $1,451.99 United States warehouse, $1,399 China and Germany warehouses, all in stock). Market price of the owned unit (the program prices owned parts at market); was null ('owned, cost to project $0')"
   seen: 2026-12-04
   availability: shipping
   evidence: repo-doc
@@ -905,6 +948,12 @@
     NVIDIA-AI-IOT/jetson-generative-ai-playground src/data/benchmarks.json): orin-nano llama.cpp c1 Gemma 4 E2B 21.3
     (MTP 43.4) and Qwen3.5-4B 10.2 (MTP 21.6) tok/s, confirmed. Every spec on this record is now read in a primary
     source (no UNVERIFIED tag left); mass is still unpublished.
+    Verifier A, B-37 pass 2026-12-04: PRICE ADDED at market, $1,451.99, read on Seeed's own J4012 page (US warehouse,
+    in stock; $1,399 from the China and Germany warehouses). This settles the HiFi design's CONFLICT ($1,451.99 Seeed vs
+    $1,668.18 RobotShop US incl. tariffs, a search extract nobody re-found) in favour of the vendor figure. Same store:
+    the reComputer Super J4012 (157 TOPS, https://www.seeedstudio.com/reComputer-Super-J4012-p-6443.html) is $1,503.99
+    US / $1,449 CN-DE. power_w 25 re-read in NVIDIA's JetPack 6.2 post, Table 1 (Orin NX 16GB existing reference modes
+    "10W, 15W, 25W, MAXN"): confirmed.
 
 - id: nvidia-jetson-agx-orin-64gb-devkit
   category: compute
@@ -928,8 +977,10 @@
     Gemma 4 E2B 51.0 (MTP 134), Qwen3.5-4B 27.9 tok/s, confirmed.
     Specs re-read 2026-12-04 (second pass) in the Ultralytics Jetson guide: 275 TOPS, 64 GB 256-bit LPDDR5 at 204.8
     GB/s (secondary). Measured VLM decode (Jetson AI Lab, via data/procedural-error-detection-ai.yaml): Qwen3.5-4B
-    27.9 tok/s, Gemma 4 E2B 51.0 tok/s (134 with MTP), vLLM batch 1. Power range and price still recall.
-    Power modes 15-60 W (recall). On-prem VLM server option (cart or bench), not wearable.
+    27.9 tok/s, Gemma 4 E2B 51.0 tok/s (134 with MTP), vLLM batch 1. The power range (15-60 W) and the price are no
+    longer recall: both are read above (verifier B second pass, 2026-12-04, re-read the FAQ with curl: 'The price of
+    the Jetson AGX Orin developer kit with 64GB of memory is $3499', MSRP table unchanged). On-prem VLM server option
+    (cart or bench), not wearable.
 
 - id: nvidia-jetson-agx-thor-devkit
   category: compute
@@ -969,7 +1020,7 @@
   evidence: sibling-web-2026-12-04
   specs:
     tops_int8: {v: null, src: "not published (recall)", tag: null}
-    in_product: {v: "Rokid Glasses 2 (China launch 2026-10-27; international launch planned at CES 2027)", src: "https://notebookcheck.net/Rokid-Glasses-2-launch-with-upgraded-design-bigger-battery-and-Dolby-Audio-support.1435436.0.html (not re-read 2026-12-04: notebookcheck.net is not on the allowed host list; the global.rokid.com storefront, read 2026-12-04 by verifier B, lists Rokid Glasses and Rokid Glasses Style but no Rokid Glasses 2, consistent with a China-only launch)", tag: UNVERIFIED}
+    in_product: {v: "Rokid Glasses 2 (China launch 2026-10-27; international launch planned at CES 2027)", src: "https://notebookcheck.net/Rokid-Glasses-2-launch-with-upgraded-design-bigger-battery-and-Dolby-Audio-support.1435436.0.html (not re-read 2026-12-04: notebookcheck.net is not on the allowed host list; the global.rokid.com storefront, read 2026-12-04 by verifier B, lists Rokid Glasses and Rokid Glasses Style but no Rokid Glasses 2, consistent with a China-only launch; re-read with curl in the second pass, 2026-12-04: the home page's /products/ links still include no Rokid Glasses 2 and no 'AR1' text)", tag: UNVERIFIED}
   notes: >-
     AVAILABILITY CORRECTED 2026-12-04 (second pass) from enterprise-only: the sibling COTS survey found the AR1+ shipping
     in Rokid Glasses 2 (with a BES2800BP co-processor) in China, so the chip is in a buyable product, not as a dev kit.
@@ -996,8 +1047,8 @@
   category: compute
   name: Rockchip RK3588 SoC (in Orange Pi 5 / Radxa ROCK 5 boards)
   vendor: Rockchip
-  price_usd: null
-  price_src: "UNVERIFIED: board prices not recorded this cycle"
+  price_usd: 279
+  price_src: "https://www.seeedstudio.com/reComputer-RK3588-30-p-6817.html (seen 2026-12-04, verifier B, read via WebFetch because curl gets a Cloudflare 403: 'reComputer RK3588-30 | Open Rockchip AI Box', SKU 100071234, 'USD$279.00', the only price on the page, '6 TOPS NPU', 9-19 V DC input; the page offers 4/8/16 GB RAM and eMMC options without separate prices, and a search extract of Seeed's launch post (not read, WebFetch 403) gives $279 for 8 GB LPDDR5 and $349 for the RK3588-40 with 16 GB. A complete box, not the cheapest RK3588 device: bare boards such as Orange Pi 5 or ROCK 5 are sold on hosts this sandbox cannot reach; was 'board prices not recorded')"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -1016,7 +1067,7 @@
   name: Google Pixel 10 (Tensor G5) as compute puck
   vendor: Google
   price_usd: 799
-  price_src: "UNVERIFIED: launch price $799 for 128 GB ($899 for 256 GB) per search extracts of TechRadar and Android Central, 2026-12-04 (verifier B); store.google.com refused by the proxy; results mention a Pixel 11 successor, so the current street price may be lower"
+  price_src: "UNVERIFIED: launch price $799 for 128 GB ($899 for 256 GB) per search extracts of TechRadar and Android Central, 2026-12-04 (verifier B); store.google.com refused by the proxy; results mention a Pixel 11 successor, so the current street price may be lower. Second pass (verifier B, 2026-12-04): WebFetch cannot resolve store.google.com either (not an allowed host), so still unread"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
@@ -1031,7 +1082,7 @@
   name: Apple iPhone 17 (A19) as compute puck
   vendor: Apple
   price_usd: 799
-  price_src: "UNVERIFIED: launch price $799 with 256 GB base storage (Sept 2025) per search extracts of TechRadar and Android Central, 2026-12-04 (verifier B); www.apple.com refused by the proxy"
+  price_src: "UNVERIFIED: launch price $799 with 256 GB base storage (Sept 2025) per search extracts of TechRadar and Android Central, 2026-12-04 (verifier B); www.apple.com refused by the proxy; second pass (verifier B, 2026-12-04): WebFetch cannot resolve www.apple.com either (not an allowed host), so still unread"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
@@ -1152,7 +1203,7 @@
   availability: shipping
   evidence: recall
   specs:
-    max_w: {v: 240, src: "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf (USB Promoter Group PD 3.1 announcement; search extract 2026-12-04: 240 W EPR, new 28/36/48 V fixed voltages; www.usb.org refused by the proxy, not read)", tag: UNVERIFIED}
+    max_w: {v: 240, src: "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf (USB Promoter Group PD 3.1 announcement; search extract 2026-12-04: 240 W EPR, new 28/36/48 V fixed voltages; www.usb.org refused by the proxy, not read). Second pass (verifier B, 2026-12-04): the EU common-charger texts on eur-lex.europa.eu (Directive (EU) 2022/2380; Commission Delegated Regulation (EU) 2023/1717, CELEX 32023R1717) were located by search, whose extracts say USB PD 'enables powers of up to 240 Watts' with the voltage limited to 48 V, but eur-lex answers curl with HTTP 202 and an empty body and WebFetch gets an empty page, so they were not read", tag: UNVERIFIED}
     spr_max_w: {v: 100, src: "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf (search extract 2026-12-04: before PD 3.1, 100 W from 20 V on 5 A Type-C cables; www.usb.org refused by the proxy, not read)", tag: UNVERIFIED}
   notes: >-
     SPR fixed voltages 5/9/15/20 V up to 5 A (100 W); EPR adds 28/36/48 V up to 240 W; PPS programmable ~3.3-21 V
@@ -1242,8 +1293,8 @@
   category: standard
   name: OSHA 29 CFR 1910.95 occupational noise exposure
   vendor: OSHA
-  price_usd: null
-  price_src: "standard"
+  price_usd: 0
+  price_src: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-29?part=1910&section=1910.95 (seen 2026-12-04, verifier B: the regulation is free to read on eCFR, HTTP 200 through the eCFR renderer API, (c)(2) action level read; the HTML page www.ecfr.gov/current/title-29/.../section-1910.95 was refused by the proxy on this pass; was 'standard', no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -1262,8 +1313,8 @@
   category: standard
   name: NIOSH recommended exposure limit for noise (Pub. 98-126)
   vendor: NIOSH
-  price_usd: null
-  price_src: "standard"
+  price_usd: 0
+  price_src: "https://www.cdc.gov/niosh/docs/98-126/pdfs/CriteriaDoc_98-126.pdf (seen 2026-12-04, verifier B: the criteria document is a free PDF, HTTP 200, 7.2 MB; was 'standard', no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -1304,13 +1355,14 @@
   name: Shokz OpenComm2 (bone-conduction headset with noise-cancelling boom mic)
   vendor: Shokz
   price_usd: 199
-  price_src: "UNVERIFIED: recall of Shokz list price. Verifier A 2026-12-04: shokz.com refused (WebFetch DNS block); a web-search extract shows US retailers (Walmart, Abt, a Home Depot spec sheet) at $199.95 for the OpenComm2 / OpenComm2 UC 2025 Upgrade, and Shokz CA at CAD 209.95 (sold out); not read directly"
+  price_src: "UNVERIFIED: recall of Shokz list price. Verifier A 2026-12-04: shokz.com refused (WebFetch DNS block); a web-search extract shows US retailers (Walmart, Abt, a Home Depot spec sheet) at $199.95 for the OpenComm2 / OpenComm2 UC 2025 Upgrade, and Shokz CA at CAD 209.95 (sold out); not read directly. Verifier A, B-37 pass 2026-12-04: a second search extract of Shokz's own pages (https://shokz.com/products/opencomm2-2025-upgrade, https://shokz.com/products/opencomm2uc-2025-upgrade) gives a CONFLICT: US regular price $159.95 for the Bluetooth-only OpenComm2 2025 Upgrade and $199.95 for the UC version with the USB dongle; value kept at $199 (the UC price) until a page is read; unreachable: shokz.com, pro.shokz.com, help.shokz.com, uk.shokz.com and reseller.shokz.com are all refused by the proxy (curl) and fail DNS in WebFetch"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
   specs:
     runtime_h: {v: 16, src: "UNVERIFIED: recall (talk time). Verifier A 2026-12-04: a web-search extract of https://uk.shokz.com/products/opencomm2 shows 'Talk time Up to 16 Hours, Listen time Up to 8 Hours'; the page itself was not readable (shokz hosts refused)", tag: UNVERIFIED}
     mic_count: {v: null, src: "not recorded", tag: null}
+    mass_g: {v: 35, src: "UNVERIFIED: search extract (verifier A, B-37 pass 2026-12-04) of Shokz's spec sheet https://help.shokz.com/s/article/C120-OpenComm-2-2025-Upgrade-Spec-Sheet ('Weight 35 g', also IP55, 16 h talk, 8 h listen); the same extract quotes a Shokz UK blog (https://uk.shokz.com/blogs/news/new-type-c-models-of-comm2-series) giving 33 g for the non-UC model, so 33-35 g; unreachable: help.shokz.com and uk.shokz.com refused by the proxy", tag: UNVERIFIED}
   notes: >-
     Leaves the ear canal free for earplugs; bone-conduction playback is heard with plugs in (occlusion effect, ASSUMED).
     The band behind the head may conflict with glasses temples and earmuffs; check fit. Bluetooth headset profile to
@@ -1322,8 +1374,8 @@
   category: audio
   name: Seeed ReSpeaker XVF3800 USB 4-mic array (XMOS XVF3800 voice processor)
   vendor: Seeed Studio
-  price_usd: null
-  price_src: "not recorded: store page https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-Mic-Array-p-6488.html answers curl with a Cloudflare challenge (403), 2026-12-04"
+  price_usd: 54.90
+  price_src: "https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-Mic-Array-p-6488.html (seen 2026-12-04, verifier B, read via WebFetch because curl gets a Cloudflare challenge: 'USD$54.90', the only price on the page, SKU 101991441; the page's case and XIAO ESP32-S3 options carry no separate price, so which configuration $54.90 buys is not stated; no stock wording on the page. WebFetch shows one warehouse's price: the same fetch of the J4012 page showed $1,399, which verifier A read as the China/Germany warehouse price ($1,451.99 US), so the US-warehouse price may be a few dollars higher)"
   seen: 2026-12-04
   availability: unknown
   evidence: web-2026-12-04
@@ -1334,7 +1386,9 @@
     dereverberation, DoA, DNN-based noise suppression and 60 dB AGC; USB-C for power and data, USB Audio Class 2.0
     compliant; 3.5 mm output jack. A bench or biosafety-cabinet-frame microphone for the lab (60-67 dBA), not a head-worn or
     hangar mic: at 0.5-1 m in 90+ dBA noise the speech-to-noise ratio is negative even after beam-forming (derived from
-    ansi-s3-5-speech-levels). Price, size and the release date must be read in cycle 1.
+    ansi-s3-5-speech-levels). Store page read 2026-12-04 (verifier B, second pass, WebFetch): USD$54.90, 4 PDM MEMS
+    mics, maximum sampling rate 16 kHz, USB 5 V or external 5 V, USB and I2S, 108 x 108 x 18 mm; the release date is
+    not on the page (was "price, size and release date not read").
 
 - id: st-lis25ba
   category: audio
@@ -1383,11 +1437,13 @@
   availability: shipping
   evidence: recall
   specs:
-    limit_dba: {v: 67, src: "UNVERIFIED: recall of NSF/ANSI 49 noise-level test. Search extract 2026-12-04 (verifier B) of the NSF joint-committee ballot 49i177r3 (https://standards.nsf.org/higherlogic/ws/public/download/76063/49i177r3%20-%20Noise%20Level%20-%20JC%20Memo%20and%20Ballot.pdf) and an NIH BSC specification agree: 67 dBA net in front of a cabinet with an access opening under 12 in, background <= 57 dBA (69 dBA for openings of 12 in or more); the ballot draft is internally inconsistent and the 2026 edition revised the noise test. Standard paywalled; standards.nsf.org and ors.od.nih.gov refused by the proxy", tag: UNVERIFIED}
+    limit_dba: {v: 67, src: "UNVERIFIED: recall of NSF/ANSI 49 noise-level test. Search extract 2026-12-04 (verifier B) of the NSF joint-committee ballot 49i177r3 (https://standards.nsf.org/higherlogic/ws/public/download/76063/49i177r3%20-%20Noise%20Level%20-%20JC%20Memo%20and%20Ballot.pdf) and an NIH BSC specification agree: 67 dBA net in front of a cabinet with an access opening under 12 in, background <= 57 dBA (69 dBA for openings of 12 in or more); the ballot draft is internally inconsistent and the 2026 edition revised the noise test. Standard paywalled; standards.nsf.org and ors.od.nih.gov refused by the proxy. Second pass (verifier B, 2026-12-04): www.nsf.org answers curl with 403 and WebFetch cannot resolve it, so the NSF text is still unread; secondary corroboration read on PMC (OAI full text): Song et al. 2026, Front. Bioeng. Biotechnol., doi:10.3389/fbioe.2026.1801944 (PMC13212249, Methods) qualify Class II cabinet noise at <= 67 dB(A), measured 300 mm in front and 380 mm above the work surface with background correction, under the Chinese standards JG 170-2005 / YY 0569-2011, not NSF/ANSI 49", tag: UNVERIFIED}
   notes: >-
     Upper bound for the lab's worst normal noise source at the operator's head (recall). Speech at raised effort from a
     frame mic 10 cm from the mouth is ~88 dB (ansi-s3-5-speech-levels), so lab SNR is about +20 dB: commodity ASR works
-    in the lab; the hangar (85-100 dBA) is the hard case.
+    in the lab; the hangar (85-100 dBA) is the hard case. Field data (verifier B, 2026-12-04, PMC13212249 Results): in
+    1,803 test records of 360 Class II cabinets in Beijing (2018-2023) the median cabinet noise was 64.2 dB (domestic)
+    and 65.1 dB (imported), and 94.75% / 96.37% met the 67 dB limit, so 64-67 dBA is a realistic operator-position level.
 
 # ---------------------------------------------------------------- connected tools / instruments
 - id: gilson-pipetman-m-connected
@@ -1472,6 +1528,16 @@
     with no controller. Read the NorTronic operator manual (norbar.com Support, Manuals) for the protocol.
     Post-hoc download alone cannot catch an error before the lock is installed, so the TDS route is a record channel;
     the Bluetooth live stream is the catch channel.
+    Part numbers (verifier A, B-37 pass 2026-12-04; all UNVERIFIED, search extracts only): the HiFi design's SKU record
+    data/hifi-parts.yaml#norbar-nortronic-43536 carries the cycle-1 extracts: 43536 = 1/2 in 20-200 N m Bluetooth LE;
+    43506 = the same range with the 915 MHz radio (US frequency), which cannot talk BLE; live ASCII mode goes through
+    Norbar's USB Bluetooth Smart adapter #43513 (handbook 34472). A fresh search this pass did not find those three
+    numbers on any page; it found Norbar information sheet 34400 (https://www.norbar.com/Portals/0/NorbarProducts/operators_handbook/34400EN.pdf,
+    extract) describing a USB Wireless Adapter for TDS at 868 MHz or 915 MHz (FCC ID OA3MRF89XAM9A), and RS listing
+    Norbar 43508 as the 868 MHz USB adapter (up to 8 wrenches per adapter). Unreachable: www.norbar.com moved to a new
+    store (www.norbar.com/uk_en/...); every page there answers curl with a Cloudflare "Attention Required!" 403, and
+    the old Portals/0 PDF paths return 404, so no part number or price was read. Ask Norbar for the 43536 datasheet,
+    the #43513 adapter price and the ASCII/GATT protocol before ordering.
 
 - id: atlas-copco-saltus-mwr-ta
   category: connected_tool
@@ -1521,8 +1587,8 @@
   category: other
   name: "LoFi-A (recommended): Camera Module 3 on the temple, Pi 5 8 GB + AI HAT+ 26 TOPS on the belt, 74-99 Wh PD bank"
   vendor: n/a
-  price_usd: 435
-  price_src: "derived: rpi-camera-module-3 $25 + temple clip/CSI cable $15 (ASSUMED, designs/lofi/bom.csv) + rpi-5-8gb $175 (verifier A's corrected list price; was $95, total was $355) + rpi-ai-hat-plus-26 $110 + active cooler $5 (ASSUMED) + 74 Wh PD bank $45 (ASSUMED) + wired boom headset $40 (ASSUMED) + belt pouch $20 (ASSUMED)"
+  price_usd: 506.69
+  price_src: "derived, itemised 2026-12-04 (verifier B, B-37), 9 lines = $506.69: (1) Camera Module 3 $25, data/sensing-compute-power.yaml#rpi-camera-module-3.price_usd (vendor page); (2) temple clip + 1 m CSI flex $15, ASSUMED (no priced record); (3) Pi 5 8 GB $192.50, data/sensing-compute-power.yaml#rpi-5-8gb.price_usd (Seeed, approved reseller); (4) AI HAT+ 26 TOPS $110, data/sensing-compute-power.yaml#rpi-ai-hat-plus-26.price_usd (Seeed); (5) Active Cooler $15, data/lofi-parts.yaml#rpi-active-cooler.price_usd (CONFLICT $5 / $15, higher used); (6) 32 GB A2 microSD $9.95, data/lofi-parts.yaml#rpi-a2-sd-card-32gb.price_usd (CONFLICT; this line was missing); (7) 74 Wh PD bank: Baseus EnerFill FC41 20,000 mAh 100 W (73 Wh) $79.99, data/lofi-parts.yaml#baseus-enerfill-fc41-20k.price_usd (vendor page); (8) wired boom headset $40, ASSUMED; (9) belt pouch $19.25, data/lofi-parts.yaml#condor-gadget-pouch.price_usd (Evike). Was $435 (Pi 5 8 GB $175; cooler $5, bank $45 and pouch $20 ASSUMED; no microSD); before that $355 (Pi 5 at $95). The optional VLM server (J4012) is not in this total"
   seen: 2026-12-04
   availability: shipping
   evidence: derived
@@ -1537,11 +1603,16 @@
   notes: >-
     Detector headroom: YOLO11s at 111 FPS batch 1 on the Hailo-8 (Hailo Model Zoo, x86 host; Pi 5 single-lane PCIe
     will be lower, MEASURE), i.e. 30 fps camera rate with room for a second model. Self-contained: works with no network (detector on the HAT, Moonshine or whisper.cpp ASR on the CPU, rule-based
-    step checks), and uses the owned J4012 or a mini PC over Wi-Fi for VLM reasoning when available. Fits the LoFi cap
-    with a display of at most $550 ($550 + $15 Z87 glasses + $435 = $1,000; derived). UPDATED 2026-12-04 (verifier B):
-    with the Pi 5 8 GB at $175 (rpi-5-8gb, corrected by verifier A) a $599 display no longer fits ($599 + $15 + $435 =
-    $1,049; was $969); the 13 TOPS HAT (-$40) gives $1,009, still over, so LoFi-A needs a cheaper display, a 4 GB Pi 5
-    or the LoFi-B thin node. Risks: CSI ribbon from temple to belt (~1 m) is fragile and may need an extender or a UVC camera
+    step checks), and uses the owned J4012 or a mini PC over Wi-Fi for VLM reasoning when available (that server is
+    not in the total; at market the J4012 would add $1,451.99, seeed-recomputer-j4012). ITEMISED 2026-12-04 (verifier
+    B, B-37): price_src lists 9 lines; the Pi 5 8 GB is $192.50 (Seeed, verifier A), the cooler, bank and pouch now
+    cite their data/lofi-parts.yaml records, and the missing microSD card is added; the temple link stays the ASSUMED
+    $15 clip and flex (the U6248 extender of designs/lofi would add $46.44). Total $506.69 (was $435, and $355 before
+    that). Display limit: $486.31 ($1,000 - $506.69 - $7 Z87 OTG spectacles, data/lofi-parts.yaml#mcr-safety-og110af;
+    derived). A $599 display gives $1,112.69 and the 13 TOPS HAT $1,072.69, both over, so LoFi-A needs a cheaper
+    display, a 4 GB Pi 5 without the HAT (the route designs/lofi takes) or the LoFi-B thin node. The itemised bank
+    (Baseus FC41) is 73 Wh and 430 g: 6.2 h at 10 W and about 610 g on the belt with the ~180 g ASSUMED for the Pi,
+    HAT, cooler and pouch (derived; the specs keep the generic 74 Wh figures). Risks: CSI ribbon from temple to belt (~1 m) is fragile and may need an extender or a UVC camera
     (open question); Pi 5 on a 5 V 3 A bank limits USB current; the BOM's 10,000 mAh bank (~37 Wh) gives only ~3 h at
     10 W (derived), so buy 74-99 Wh. Hangar audio needs a hearing-protection headset that this budget does not cover.
 
@@ -1549,8 +1620,8 @@
   category: other
   name: "LoFi-B: Camera Module 3 + Pi Zero 2 W thin node streaming Wi-Fi video to the owned J4012 / mini PC"
   vendor: n/a
-  price_usd: 145
-  price_src: "derived: rpi-camera-module-3 $25 + rpi-zero-2-w $15 + clip/cable $15 (ASSUMED) + 37 Wh PD bank $25 (ASSUMED) + travel Wi-Fi router $40 (ASSUMED) + wired/USB headset $25 (ASSUMED); compute owned ($0)"
+  price_usd: 1606.94
+  price_src: "derived, itemised 2026-12-04 (verifier B, B-37), 8 lines = $1,606.94: (1) Camera Module 3 $25, data/sensing-compute-power.yaml#rpi-camera-module-3.price_usd (vendor page); (2) Pi Zero 2 W $15, data/sensing-compute-power.yaml#rpi-zero-2-w.price_usd (vendor page); (3) clip + Zero camera cable $15, ASSUMED; (4) 32 GB A2 microSD $9.95, data/lofi-parts.yaml#rpi-a2-sd-card-32gb.price_usd (CONFLICT; this line was missing); (5) 37 Wh PD bank $25, ASSUMED; (6) travel Wi-Fi router $40, ASSUMED; (7) wired/USB headset $25, ASSUMED; (8) inference server: reComputer J4012 $1,451.99, data/sensing-compute-power.yaml#seeed-recomputer-j4012.price_usd (Seeed, vendor page). Lines 1-7 (the worn and carried parts) = $154.95. Was $145 with the compute 'owned ($0)'; README.md costs owned items such as the Orin NX at market price, so the server is now in the total"
   seen: 2026-12-04
   availability: shipping
   evidence: derived
@@ -1565,13 +1636,18 @@
     ASR and a small VLM). Costs: needs a working local network (a private AP on a cart for the ramp), adds Wi-Fi +
     encode/decode latency (not measured: MEASURE glass-to-cue), and fails silent when the link drops, so the glasses
     must show a link-lost state. Good for the first bench experiments even if LoFi-A is the deliverable.
+    PRICE CORRECTED 2026-12-04 (verifier B, B-37 itemisation) from $145 to $1,606.94: the J4012 that runs all the AI
+    is now costed at market ($1,451.99, seeed-recomputer-j4012) as README.md requires for owned items, and the
+    microSD card the Zero needs is added. The worn and carried parts alone cost $154.95 (derived). So LoFi-B is a bench
+    rig on owned compute, not a LoFi deliverable: with the J4012 it exceeds the $1,000 cap before any display. It fits
+    only if the server is a cheaper bought box or the user's own laptop, which README.md excludes from the LoFi budget.
 
 - id: stack-scp-hifi-orin-belt
   category: other
   name: "HiFi: world AF camera + stereo global-shutter pair + ICM-42688-P + DIY IR eye cameras on the frame; owned Orin NX on the belt; AGX Orin 64 GB on-prem; hot-swap 99 Wh packs"
   vendor: n/a
-  price_usd: 4928
-  price_src: "derived: world camera $25 (rpi-camera-module-3 class) + 2x OV9281 global-shutter boards $150 (ASSUMED) + IMU breakout $25 (ASSUMED) + DIY eye tracking $400 (ASSUMED, designs/hifi/bom.csv) + J4012 owned $0 + nvidia-jetson-agx-orin-64gb-devkit $3,499 (NVIDIA FAQ MSRP; was $1,999 launch price, so this total was $3,428) + 3x 99 Wh PD packs $330 (ASSUMED) + hot-swap OR/buffer board $50 (ASSUMED) + hearing-protection BT headset $250 (ASSUMED) + shokz-opencomm2 $199; connected tools excluded"
+  price_usd: 6739.96
+  price_src: "derived, itemised 2026-12-04 (verifier B, B-37), 10 lines = $6,739.96, connected tools excluded: (1) world AF camera $25, data/sensing-compute-power.yaml#rpi-camera-module-3.price_usd (Camera Module 3 class; the Jetson-native Arducam B0371 IMX519 is $24.99 UNVERIFIED in data/hifi-parts.yaml); (2) 2x OV9281 global-shutter boards $150, ASSUMED (arducam-ov9281-global-shutter has no price); (3) ICM-42688-P IMU breakout $25, ASSUMED; (4) DIY IR eye tracking $400, ASSUMED (no longer a designs/hifi/bom.csv line); (5) reComputer J4012 $1,451.99, data/sensing-compute-power.yaml#seeed-recomputer-j4012.price_usd (Seeed, vendor page); (6) Jetson AGX Orin 64 GB dev kit $3,499, data/sensing-compute-power.yaml#nvidia-jetson-agx-orin-64gb-devkit.price_usd (NVIDIA FAQ MSRP); (7) 3x 99.75 Wh PD packs, Anker Prime 26K A110A, 3 x $229.99 = $689.97, data/hifi-parts.yaml#anker-prime-26k-a110a.price_usd (UNVERIFIED search extract); (8) hot-swap OR and buffer $50, ASSUMED (the sourced parts, data/hifi-parts.yaml#pololu-5398-ideal-diode-pair $9.95 + 3 x #adafruit-5807-husb238 $5.95, cost $27.80, the buffer is unpriced); (9) hearing-protection Bluetooth headset $250, ASSUMED (3m-peltor-ws-alert-xpi has no price); (10) Shokz OpenComm2 $199, data/sensing-compute-power.yaml#shokz-opencomm2.price_usd (UNVERIFIED). Was $4,928 with the J4012 'owned $0' and the packs at $330 ASSUMED; README.md costs owned items at market price"
   seen: 2026-12-04
   availability: shipping
   evidence: derived
@@ -1586,6 +1662,11 @@
     15 W mode; slow path (procedure VLM, 7-13B class) on an AGX Orin 64 GB on a cart or bench over local Wi-Fi.
     AGX Thor ($5,499 MSRP in NVIDIA's Jetson FAQ, read 2026-12-04; $3,499 at launch; 128 GB) is the stronger on-prem
     server but would push the $10k HiFi total over budget with ~$3.4k of optics (derived from the optics note's
-    HiFi-A). Price total updated 2026-12-04 (verifier B) for the AGX Orin dev kit's $3,499 MSRP (was $3,428). VIO ATE of ~1 cm
+    HiFi-A). Price total updated 2026-12-04 (verifier B) for the AGX Orin dev kit's $3,499 MSRP (was $3,428).
+    PRICE CORRECTED 2026-12-04 (verifier B, B-37 itemisation) from $4,928 to $6,739.96: the owned J4012 is now costed
+    at market ($1,451.99) as README.md requires, and the three 99 Wh packs cite the Anker Prime 26K record ($689.97
+    instead of $330 ASSUMED). With ~$3.4k of optics the total is about $10.1k, so the AGX Orin on-prem server, not only
+    the AGX Thor, now breaks the $10k HiFi cap (derived); the HiFi design (designs/hifi) has no on-prem server line and
+    runs on the J4012 alone. VIO ATE of ~1 cm
     (orb-slam3.ate_room_m) is ~1.1 deg at 0.45 m, so world-locked well overlays also need object-anchored registration.
     Eye tracking DIY accuracy is unmeasured; Pupil Neon (1.3-1.8 deg) is the bought fallback at several thousand EUR.

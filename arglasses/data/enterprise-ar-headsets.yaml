@@ -10,16 +10,16 @@
   name: Magic Leap 2
   vendor: Magic Leap
   price_usd: 3999
-  price_src: https://channelxr.com/products/magic-leap-2
+  price_src: "https://channelxr.com/products/magic-leap-2 (undated reseller listing, UNVERIFIED: channelxr.com refused by the proxy on 2026-12-04, not re-read)"
   seen: 2026-12-04
   availability: discontinued
   specs:
     fov_diag_deg: {v: 70, src: "https://www.tdsynnex.com/na/us/magic-leap/wp-content/uploads/sites/85/2024/05/Magic-Leap-2_Full-Technology-Specifications_190224_English_5.9.pdf (tdsynnex.com refused by the proxy on 2026-12-04; 70 deg diagonal re-read in https://pmc.ncbi.nlm.nih.gov/articles/PMC13766375/ Table 1 and PMC12934502 Table 1)", tag: null}
-    fov_h_deg: {v: 44.6, src: "https://www.arcompare.com/ar-glasses/magic-leap-2/ (verifier A 2026-12-04: arcompare.com and all Magic Leap hosts refused by the proxy; not checked)", tag: UNVERIFIED}
-    fov_v_deg: {v: 53.6, src: "https://www.arcompare.com/ar-glasses/magic-leap-2/ (verifier A 2026-12-04: arcompare.com and all Magic Leap hosts refused by the proxy; not checked)", tag: UNVERIFIED}
+    fov_h_deg: {v: 44, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10088349/ (Table 1, Representative XR HMDs: Magic Leap 2 visible FOV 44 / 53 / 70 deg H/V/diag; Nature Reviews Methods Primers 2023, doi 10.1038/s43586-023-00208-z); same 44 x 53 deg in https://pmc.ncbi.nlm.nih.gov/articles/PMC9611914/ Table 2 (Sensors 2022, doi 10.3390/s22207709); read via the PMC OAI API 2026-12-04 (verifier A, cycle 2)", tag: null}
+    fov_v_deg: {v: 53, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10088349/ (Table 1, Representative XR HMDs: Magic Leap 2 visible FOV 44 / 53 / 70 deg H/V/diag; Nature Reviews Methods Primers 2023, doi 10.1038/s43586-023-00208-z); same 44 x 53 deg in https://pmc.ncbi.nlm.nih.gov/articles/PMC9611914/ Table 2 (Sensors 2022, doi 10.3390/s22207709); read via the PMC OAI API 2026-12-04 (verifier A, cycle 2)", tag: null}
     res_h_px: {v: 1440, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12934502/ (Table 1, per eye, citing Magic Leap technical specifications; same in PMC13766375 Table 1)", tag: null}
     res_v_px: {v: 1760, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12934502/ (Table 1, per eye, citing Magic Leap technical specifications; same in PMC13766375 Table 1)", tag: null}
-    ppd: {v: 32, src: "derived: 1440 px / 44.6 deg", tag: ASSUMED}
+    ppd: {v: 33, src: "derived: 1440 px (res_h_px, PMC12934502 Table 1) / 44 deg horizontal (fov_h_deg, PMC10088349 Table 1) = 32.7", tag: null}
     luminance_eye_nits: {v: 2000, src: "https://www.reality-atlas.com/hardware/magic-leap-2 (verifier A 2026-12-04: reality-atlas.com and Magic Leap hosts refused by the proxy; not in PMC12934502 or PMC13766375)", tag: UNVERIFIED}
     transmittance: {v: 0.20, src: "https://www.tdsynnex.com/na/us/magic-leap/wp-content/uploads/sites/85/2024/05/Magic-Leap-2_Full-Technology-Specifications_190224_English_5.9.pdf", tag: CONFLICT}
     dimming_min_transmittance: {v: 0.003, src: "https://www.tdsynnex.com/na/us/magic-leap/wp-content/uploads/sites/85/2024/05/Magic-Leap-2_Full-Technology-Specifications_190224_English_5.9.pdf", tag: null}
@@ -27,20 +27,29 @@
     camera_mp: {v: 12.6, src: "https://vrarwiki.com/wiki/Magic_Leap_2 (verifier A 2026-12-04: vrarwiki.com and Magic Leap hosts refused by the proxy)", tag: UNVERIFIED}
     camera_af: {v: true, src: "https://vrarwiki.com/wiki/Magic_Leap_2 (verifier A 2026-12-04: vrarwiki.com and Magic Leap hosts refused by the proxy)", tag: UNVERIFIED}
     camera_fps: {v: 30, src: "https://vrarwiki.com/wiki/Magic_Leap_2 (verifier A 2026-12-04: vrarwiki.com and Magic Leap hosts refused by the proxy)", tag: UNVERIFIED}
-    mass_g: {v: 260, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13766375/ (Discussion: 260 g vs 566 g for HoloLens 2); PMC12934502 Table 1 gives ~248 g headset only", tag: CONFLICT}
+    mass_g: {v: 260, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13766375/ (Discussion: 260 g vs 566 g for HoloLens 2); also 260 g in https://pmc.ncbi.nlm.nih.gov/articles/PMC9611914/ Table 2 (verifier A, cycle 2); PMC12934502 Table 1 gives ~248 g headset only", tag: CONFLICT}
     offhead_mass_g: {v: 420, src: "https://www.shi.com/product/45289423/Magic-Leap-2-Smart-glasses (verifier A 2026-12-04: shi.com and Magic Leap hosts refused by the proxy)", tag: UNVERIFIED}
-    runtime_h: {v: 3.5, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13766375/ (Table 1: Battery life 3.5 h typical use, 7 h in sleep mode; read by the auditor 2026-12-04 via the PMC OAI API; was shi.com, refused by the proxy)", tag: null}
+    runtime_h: {v: 3.5, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13766375/ (Table 1: Battery life 3.5 h typical use, 7 h in sleep mode; read by the auditor 2026-12-04 via the PMC OAI API; was shi.com, refused by the proxy); same in https://pmc.ncbi.nlm.nih.gov/articles/PMC9611914/ Table 2 ('3.5-h continuous use, 7-h sleep mode', verifier A, cycle 2)", tag: null}
     hot_swap: {v: false, src: "https://www.shi.com/product/45289423/Magic-Leap-2-Smart-glasses", tag: ASSUMED}
     ram_gb: {v: 16, src: "https://www.tdsynnex.com/na/us/magic-leap/wp-content/uploads/sites/85/2024/05/Magic-Leap-2_Full-Technology-Specifications_190224_English_5.9.pdf", tag: null}
-    z87: {v: false, src: "https://www.magicleap.care/hc/en-us/article_attachments/33734272340493", tag: null}
+    z87: {v: false, src: "https://www.magicleap.care/hc/en-us/article_attachments/33734272340493 (not re-read in cycle 2: magicleap.care and the manuals.plus mirror refused by the proxy; a 2026-12-04 search extract quotes the ML2 spec sheet v6.2 (2025) '21 CFR 801.4 - impact testing of lens; ANSI Z87.1 eye safety testing ongoing' and the safety guide 'WARNING: Magic Leap 2 does not provide eye protection')", tag: null}
     ip_rating: {v: null, src: "https://www.magicleap.care/hc/en-us/article_attachments/33734272340493", tag: null}
     operating_temp_c: {v: [10, 30], src: "https://fcc.report/FCC-ID/2AM5N-ML2M2/5935609.pdf", tag: CONFLICT}
-    support_end: {v: "2027-12-31", src: "https://www.magicleap.care/hc/en-us/articles/42141361534093-Magic-Leap-2-Availability", tag: null}
+    support_end: {v: "2027-12-31", src: "https://www.magicleap.care/hc/en-us/articles/42141361534093-Magic-Leap-2-Availability (not re-read in cycle 2: www.magicleap.care refused by the proxy and by WebFetch on 2026-12-04; two search extracts that day quote the support page: no longer for sale, support and warranty for existing devices through 31 December 2027)", tag: null}
   notes: >-
     Benchmark OST headset. Direct sales ended 2026-03-31. Authorized resellers may deliver until 2026-12-31; units
     sold or delivered after that lose support and warranty (https://www.magicleap.com/legal/terms-of-sale). Support
     through 2027-12-31.
     Launch prices: $3,299 Base, $4,099 Developer Pro, $4,999 Enterprise ($3,299 launch also in PMC13766375 Table 1, auditor 2026-12-04). The $3,999 reseller price is undated (UNVERIFIED).
+    Verifier A, cycle 2 (2026-12-04): every Magic Leap host, channelxr.com, knoxlabs.com, shi.com, tdsynnex.com and
+    fcc.report were refused again (curl and WebFetch), so the sale dates, the reseller deadline 2026-12-31 and the
+    prices are still not read on a primary page. Search extracts that day agree with them and upgrade nothing:
+    terms of sale revised 2026-02-19, direct sales end 2026-03-31, authorized resellers deliver through 2026-12-31,
+    units sold or delivered later may lose Customer Care support and warranty; the support page says ML2 is no
+    longer for sale, with support and warranty through 2027-12-31; the 2022 launch release gives $3,299 Base (1-year
+    warranty), $4,099 Developer Pro and $4,999 Enterprise (2-year warranty); undated CDW listings showed $4,282-4,293.
+    The $3,299 launch price is also in PMC9611914 Table 2. FOV corrected to 44 x 53 deg H x V (PMC10088349 Table 1,
+    PMC9611914 Table 2); was 44.6 x 53.6 deg (aggregator, unread) and ppd 32 (now 33, derived).
     Transmittance CONFLICT: dimming range 0.3-20% (spec sheet) vs 22% down to 0.3% (RoadtoVR SPIE 2022).
     Global and segmented dimming. Mass CONFLICT: 260 g vs 248 g (2022 preview); both appear in peer-reviewed tables
     (260 g PMC13766375; ~248 g headset only PMC12934502, citing Magic Leap specs). Resolution was cited to
@@ -61,7 +70,7 @@
   name: Microsoft HoloLens 2
   vendor: Microsoft
   price_usd: 3500
-  price_src: https://www.techradar.com/pro/microsoft-hololens-is-officially-dead-so-buy-one-now-while-stocks-last
+  price_src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9611914/ (Table 2: HoloLens 2 price $3500, launch list price; same $3500 in PMC13766375 Table 1 'Price (Launch)' and PMC13202509 Table 2 'US $3500'; read via the PMC OAI API 2026-12-04, verifier A cycle 2; was techradar.com, refused by the proxy; no longer sold new)"
   seen: 2026-12-04
   availability: discontinued
   specs:
@@ -83,17 +92,19 @@
     (https://learn.microsoft.com/en-us/hololens/hololens2-purchase); was 'production ended Oct 2024; sold while stock
     lasts' (press). The November 2024 update was the final feature release; monthly security servicing continues
     through December 2027; UK PSTI minimum security-update period is 2028-02-28 for units bought until 2025-02-28
-    (release notes). No successor.
+    (release notes). No successor. Re-read in cycle 2 (2026-12-04): the release notes (page dated 2026-11-10) and the
+    purchase page still say the same; no new HoloLens 2 end date.
     Dynamics 365 Guides and Remote Assist stop working 2026-12-31 (record microsoft-dynamics-365-guides).
     Display: MEMS laser '2k 3:2 light engines'; resolution not published.
     Luminance CONFLICT: Guttag measured 16-538 nits at the centre (Microsoft claim about 500) vs 2,366 cd/m2 max in a
     medical display study.
     Transmittance CONFLICT: Guttag says it blocks about 60% (T about 0.4) and Zari et al. 2023 (PMC10054537) state
-    40% vs a UCF attenuation k = 0.286 (par.nsf.gov refused by the proxy, not re-read). No active dimming.
+    40% vs a UCF attenuation k = 0.286 (par.nsf.gov refused by the proxy, not re-read) vs 'transparency ~30%' in a
+    display benchmark table (PMC12451013 Table 3, read in cycle 2). No active dimming.
     FOV was cited to roadtovr.com (UNVERIFIED) until verifier A; PMC9611914 Table 2 and PMC13766375 Table 1 also give
     52 deg diagonal. RAM and IP50 added from Microsoft Learn by verifier A.
     Runtime: 2-3 h active (midpoint recorded). Launch price $3,500 also appears in PMC13766375 Table 1 (auditor 2026-12-04;
-    techradar.com refused, price_src not re-read).
+    techradar.com refused; in cycle 2 price_src moved to the peer-reviewed PMC9611914 Table 2, which also gives $3500).
     Sensors: 4 visible-light tracking cameras, 1 MP time-of-flight depth, 2 IR eye cameras (30 Hz standard API;
     30/60/90 Hz extended per-eye), Snapdragon 850 + HPU 2.
     Research Mode exposes the tracking cameras, depth (AHAT/long-throw) and IMU; hl2ss streams them to a PC
@@ -148,6 +159,11 @@
     UL C1D2 HAZLOC, IP50, 1-year warranty via Trimble. Mass, temperature and Z87.1 sources (eduscol.education.fr,
     fieldtech.trimble.com) were refused by the proxy and not re-read.
     Inherits HoloLens 2 end of life (2027-12-31). The 10-27 C operating range rules out a hot ramp.
+    Cycle 2 (verifier A, 2026-12-04): no Trimble end-of-sale notice found (one search; trimble.com still refused).
+    The XR10 integrates a HoloLens 2, which Microsoft no longer manufactures and lists as out of stock in all
+    geographies (https://learn.microsoft.com/en-us/hololens/hololens2-purchase), so new XR10 supply depends on
+    remaining stock; availability stays 'unknown'. The Microsoft Learn XR10 page
+    (https://learn.microsoft.com/en-us/hololens/hololens2-options-trimble-xr10-edition) gives no specs or price.
 
 - id: snap-spectacles-5
   category: display_glasses
@@ -240,10 +256,10 @@
   specs:
     fov_h_deg: {v: 110, src: "https://www.meta.com/in/quest/quest-3/", tag: CONFLICT}
     fov_v_deg: {v: 96, src: "https://www.meta.com/in/quest/quest-3/", tag: null}
-    res_h_px: {v: 2064, src: "https://www.meta.com/in/quest/quest-3/", tag: null}
-    res_v_px: {v: 2208, src: "https://www.meta.com/in/quest/quest-3/", tag: null}
+    res_h_px: {v: 2064, src: "https://www.meta.com/in/quest/quest-3/ (meta.com refused by the proxy 2026-12-04; 2064 x 2208 re-read in https://pmc.ncbi.nlm.nih.gov/articles/PMC12451013/ Table 3, Light Sci Appl 2025, doi 10.1038/s41377-025-02027-1, verifier A cycle 2)", tag: null}
+    res_v_px: {v: 2208, src: "https://www.meta.com/in/quest/quest-3/ (meta.com refused by the proxy 2026-12-04; 2064 x 2208 re-read in https://pmc.ncbi.nlm.nih.gov/articles/PMC12451013/ Table 3, verifier A cycle 2)", tag: null}
     ppd: {v: 18, src: "https://www.meta.com/tw/en/quest/quest-3/", tag: null}
-    mass_g: {v: 515, src: "https://www.meta.com/us/quest/quest-3/", tag: null}
+    mass_g: {v: 515, src: "https://www.meta.com/us/quest/quest-3/ (meta.com refused by the proxy 2026-12-04; 515 g re-read in https://pmc.ncbi.nlm.nih.gov/articles/PMC12451013/ Table 3, verifier A cycle 2)", tag: null}
     see_through: {v: false, src: "https://www.meta.com/us/quest/quest-3/", tag: null}
     latency_ms: {v: 30, src: "https://developers.meta.com/horizon/documentation/unity/unity-pca-overview/", tag: CONFLICT}
   notes: >-
@@ -307,8 +323,8 @@
     see_through: {v: false, src: "https://www.vuzix.com/products/m400-smart-glasses", tag: null}
     camera_mp: {v: 12, src: "https://www.vuzix.com/pages/compare-smart-glasses (M400 camera: 12MP, 1080p60); the product sheet says 'up to 13-megapixel stills'", tag: CONFLICT}
     ram_gb: {v: 6, src: "https://www.vuzix.com/pages/compare-smart-glasses (M400 RAM: 6GB LPDDR4)", tag: null}
-    mass_g: {v: 85, src: "https://vrarwiki.com/wiki/Vuzix_M400 (verifier A 2026-12-04: vrarwiki.com refused by the proxy; no mass on the Vuzix product page, compare page or product sheet)", tag: CONFLICT}
-    runtime_h: {v: 12, src: "https://www.vuzix.com/products/m400-smart-glasses (verifier A 2026-12-04: no hours on the current page, compare page or product sheet)", tag: UNVERIFIED}
+    mass_g: {v: 180, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12701215/ (Table 1: Vuzix M400 weight about 180-182 g; Biomed Eng Comput Biol 2025, doi 10.1177/11795972251404258) and https://pmc.ncbi.nlm.nih.gov/articles/PMC13262107/ (Table 1: about 180 g; Scand J Trauma Resusc Emerg Med 2026, doi 10.1186/s13049-026-01612-6); neither says which battery or mount is included; Vuzix publishes no mass (product page, compare page, sheet); read 2026-12-04, verifier A cycle 2", tag: CONFLICT}
+    runtime_h: {v: 12, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12701215/ (Table 1: about 2-3 h internal, 12+ h with an external pack; maximum recorded) and https://pmc.ncbi.nlm.nih.gov/articles/PMC13262107/ (Table 1: 2-3 h with video, extendable with an external power pack); Vuzix pages and the M400 sheet give no hours; read 2026-12-04, verifier A cycle 2", tag: null}
     hot_swap: {v: true, src: "https://vuzix-website.s3.amazonaws.com/files/Content/product-sheets/Vuzix-M400-Smart-Glasses.pdf (Power: on-board 135 mAh battery to enable hot swapping)", tag: null}
     ip_rating: {v: IP67, src: "https://www.vuzix.com/pages/compare-smart-glasses (M400: IP67 Waterproof with 3,200mAh Battery)", tag: null}
     z87: {v: false, src: "https://www.vuzix.com/pages/compare-smart-glasses (M400 certifications: IEC60601-1-2:2014, ISO Class 2 cleanroom; no Z87.1)", tag: null}
@@ -323,7 +339,12 @@
     $1,699.99 (Remote Assist kit page, now 404). Vuzix plans M400 support through 2028-12-31; the OS stays on
     Android 13 with no routine OS security updates (product page). Camera was 12.8 MP (reseller, UNVERIFIED);
     Vuzix now says 12 MP (compare page) and 'up to 13 MP' (sheet).
-    Mass CONFLICT: <85 g (wiki) vs 3.5 oz (reseller). Temp was CONFLICT (-20 to 45 C vs -20 to 50 C); the current
+    Mass CONFLICT: about 180 g in two peer-reviewed spec tables (PMC12701215, PMC13262107) vs <85 g (wiki, unread)
+    vs 3.5 oz (reseller); mass_g was 85 (wiki) until verifier A, cycle 2. The 180 g probably includes a battery and
+    mount, the 85 g the viewer alone; neither source says. Runtime was 12 h UNVERIFIED; the same two tables give
+    2-3 h with the standard battery or with video and 12+ h with an external pack, so 12 h is a best case with the
+    4,800 mAh power bank, not a per-battery figure. Price $1,499.99 and support to 2028-12-31 re-read on vuzix.com
+    (product JSON and product page) in cycle 2. Temp was CONFLICT (-20 to 45 C vs -20 to 50 C); the current
     product sheet and compare page both say -20 to 45 C.
     Not Z87.1 itself: Vuzix sells M-Series safety frame kits ($29.99, 'can be fitted for safety rated
     prescriptions'); the claim that its Z87.1 statement covers the Shield and Rx inserts was not re-read.
@@ -358,7 +379,9 @@
     come from the same sheet.
     Snapdragon XR1, 6 GB, Android 11 (sheet).
     Availability (2026-12-04): https://www.vuzix.com/products/m4000-smart-glasses now redirects (301) to
-    https://www.vuzix.com/pages/smart-glasses, which lists only LX1 and M400; was 'shipping'.
+    https://www.vuzix.com/pages/smart-glasses, which lists only LX1 and M400; was 'shipping'. Cycle 2 (verifier A):
+    the full Vuzix store catalogue (https://www.vuzix.com/products.json, read 2026-12-04) has no M4000 product either;
+    no Vuzix end-of-sale notice was found, so availability stays 'unknown' rather than 'discontinued'.
     Price: $2,499.99 MSRP at resellers (UNVERIFIED; shi.com refused by the proxy); launched 2020 at $2,499.
 
 - id: vuzix-blade-2
@@ -370,13 +393,16 @@
   seen: 2026-12-04
   availability: discontinued
   specs:
-    z87: {v: true, src: "https://www.vuzix.com/products/vuzix-blade-2-smart-glasses (verifier A 2026-12-04: the page now redirects to /pages/smart-glasses, which no longer lists Blade 2; claim not re-read)", tag: UNVERIFIED}
+    z87: {v: true, src: "https://www.vuzix.com/blogs/vuzix-blog/vuzix-blade-2-now-available-here-s-what-you-need-to-know (Vuzix blog, 2022-09-28: 'our Blade 2 smart glasses also offer full UV protection lenses, plus ANSI Z87.1 safety certifications'; read 2026-12-04, verifier A cycle 2; the product page now redirects)", tag: null}
   notes: >-
     Status: was CONFLICT (Vuzix page live vs CDW 'discontinued 2024-07-12'). On 2026-12-04 the Vuzix product URL
     redirects (301) to https://www.vuzix.com/pages/smart-glasses, which lists only LX1 and M400, so Vuzix no longer
     offers it (availability was 'unknown'). Price is the 2022 launch list (ir.vuzix.com refused by the proxy);
     resellers showed $1,289.99-$1,404 with zero stock. Vendor claimed ANSI Z87.1 and UV-protective lenses.
-    Monocular, head-locked.
+    Monocular, head-locked. Cycle 2 (verifier A, 2026-12-04): z87 confirmed on the Vuzix launch blog post (was
+    UNVERIFIED); the whole Vuzix store catalogue (https://www.vuzix.com/products.json) lists only LX1 and M400 smart
+    glasses, with no Blade 2 unit (only a Blade collar power bank). The vendor statement that the Z87.1 certification
+    covers the edition actually supplied, and its lens marking, were not seen.
 
 - id: vuzix-lx1
   category: display_glasses
@@ -412,11 +438,11 @@
     res_h_px: {v: 1280, src: "https://shop.realwear.com/pages/realwear-navigator-520-specifications", tag: null}
     res_v_px: {v: 720, src: "https://shop.realwear.com/pages/realwear-navigator-520-specifications", tag: null}
     see_through: {v: false, src: "https://shop.realwear.com/pages/realwear-navigator-520-specifications", tag: null}
-    camera_mp: {v: 48, src: "https://www.shi.com/product/45890740/RealWear-Navigator-520 (verifier A 2026-12-04: www.shi.com and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
+    camera_mp: {v: 48, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13262107/ (Table 1, RealWear Navigator 520: camera 48 MP, up to 1080p video, 6x zoom, EIS; Scand J Trauma Resusc Emerg Med 2026, doi 10.1186/s13049-026-01612-6; read via the PMC OAI API 2026-12-04, verifier A cycle 2; was shi.com, refused by the proxy)", tag: null}
     ram_gb: {v: 4, src: "https://shop.realwear.com/pages/realwear-navigator-520-specifications", tag: null}
-    mass_g: {v: 270, src: "https://shop.realwear.com/pages/realwear-navigator-520-specifications", tag: CONFLICT}
+    mass_g: {v: 270, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13262107/ (Table 1, RealWear Navigator 520: weight about 270 g; read 2026-12-04, verifier A cycle 2); the vendor spec page https://shop.realwear.com/pages/realwear-navigator-520-specifications (refused by the proxy) gives 270 g (9.5 oz) in a search extract; 274 g only at a reseller", tag: null}
     battery_wh: {v: 9.9, src: "derived: 2600 mAh x 3.8 V (https://shop.realwear.com/products/realwear-navigator-520)", tag: ASSUMED}
-    runtime_h: {v: 7, src: "https://bitnamic.net/realwear-navigator-520-review/?hsLang=en (verifier A 2026-12-04: bitnamic.net and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
+    runtime_h: {v: 8, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13262107/ (Table 1, RealWear Navigator 520: battery life about 8 h, mixed use; read 2026-12-04, verifier A cycle 2; RealWear hosts and bitnamic.net refused by the proxy)", tag: null}
     hot_swap: {v: true, src: "https://shop.realwear.com/products/realwear-navigator-520", tag: null}
     ip_rating: {v: IP66, src: "https://www.shi.com/product/45890740/RealWear-Navigator-520", tag: null}
     operating_temp_c: {v: [-20, 50], src: "https://www.galaxus.ch/en/s1/product/realwear-navigator-520-ar-glasses-24935232 (verifier A 2026-12-04: www.galaxus.ch and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
@@ -424,7 +450,12 @@
     Monocular, occluding boom display (assisted reality, head-locked, no world registration). Voice-first
     (WearHF / Ari OS rollout). Snapdragon 662, 4/64 GB. MIL-STD-810H.
     Price CONFLICT: $3,150 (RealWear shop) vs $2,700 MSRP (SHI). FOV CONFLICT: 24 deg (RealWear) vs 20 deg (some resellers).
-    Mass CONFLICT: 270 g vs 274 g. Runtime 6-8 h (midpoint recorded).
+    Mass was CONFLICT (270 g vs 274 g); a peer-reviewed spec table (PMC13262107 Table 1) gives about 270 g, as does
+    the RealWear page in a search extract, so 270 g stands and 274 g is a reseller figure. Runtime was 7 h, the
+    midpoint of 6-8 h (bitnamic.net review, unread); now about 8 h mixed use (PMC13262107 Table 1). The same table
+    gives about EUR 3,500 (European price). Verifier A, cycle 2: every RealWear host, shi.com, cdw.com, galaxus.ch and
+    three datasheet mirrors (cot.de, alloys.com.au, santec.com) were refused, so IP66, -20 to 50 C, the US price and
+    the FOV conflict were not re-read.
     Hardhat clips for MSA, Honeywell, 3M and Petzl. Used with the wearer's own safety glasses; Z87.1 not published.
 
 - id: realwear-arc-3
@@ -497,8 +528,8 @@
     battery_wh: {v: 6, src: "https://www.arcompare.com/ar-glasses/digilens-argo/ (verifier A 2026-12-04: www.arcompare.com and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
     runtime_h: {v: 2, src: "https://www.arcompare.com/ar-glasses/digilens-argo/ (verifier A 2026-12-04: www.arcompare.com and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
     hot_swap: {v: true, src: "https://www.arcompare.com/ar-glasses/digilens-argo/ (verifier A 2026-12-04: www.arcompare.com and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
-    ip_rating: {v: IP65, src: "https://www.arcompare.com/ar-glasses/digilens-argo/ (verifier A 2026-12-04: www.arcompare.com and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
-    z87: {v: true, src: "https://www.arcompare.com/ar-glasses/digilens-argo/ (verifier A 2026-12-04: www.arcompare.com and the vendor hosts refused by the proxy)", tag: UNVERIFIED}
+    ip_rating: {v: IP65, src: "https://www.digilens.com/wp-content/uploads/2024/08/DL-ARGO-Tech-FAQ-v2.pdf (vendor tech FAQ located by a search on 2026-12-04, verifier A cycle 2; www.digilens.com refused by the proxy, not read; the search extract quotes 'Industrial Certifications - IP65, ANSI Z87.1, MIL-STD-810G'; was arcompare.com, also refused)", tag: UNVERIFIED}
+    z87: {v: true, src: "https://www.digilens.com/wp-content/uploads/2024/08/DL-ARGO-Tech-FAQ-v2.pdf (vendor tech FAQ located by a search on 2026-12-04, verifier A cycle 2; www.digilens.com refused by the proxy, not read; the search extract quotes 'Industrial Certifications - IP65, ANSI Z87.1, MIL-STD-810G'; was arcompare.com, also refused)", tag: UNVERIFIED}
     mass_g: {v: null, src: "https://www.reality-atlas.com/hardware/digilens-argo", tag: null}
   notes: >-
     Binocular holographic waveguide, Snapdragon XR2, launched CES 2023. Price not published (contact sales).
@@ -506,6 +537,11 @@
     XR Today). Also claims MIL-STD-810H.
     Company: about 44 employees (third-party estimate); Series D in 2022; India manufacturing partnership in 2025.
     On paper the only binocular OST with IP65 + Z87.1 + hot-swap; verify with a quote and a demo unit.
+    Cycle 2 (verifier A, 2026-12-04): one search found DigiLens's own documents (DL-ARGO-Tech-FAQ-v2.pdf, 2024;
+    Digilens-Argo-Tech-Digital-121422-06.pdf; Argo FAQ 122022) but www.digilens.com and every mirror were refused,
+    so nothing was upgraded. Extracts: IP65, ANSI Z87.1, MIL-STD-810G (one brochure says 810H); 30 deg FOV in the
+    DigiLens spec sheet (so the 50 deg figure looks like an aggregator error); about 200 g at a distributor (mass
+    left null: no readable source); hot-swap battery; no price. Wanted host: www.digilens.com.
 
 - id: lenovo-thinkreality-a3
   category: display_glasses
@@ -521,6 +557,9 @@
     unavailable'. Lenovo's XR business unit was shut down in favour of Motorola consumer wearables
     (https://www.uctoday.com/devices-workspace-tech/lenovo-xr-business-unit-shutdown-ai-wearables/).
     Support pages remain. Not a candidate.
+    Verifier B pass 2, 2026-12-04: the discontinued status, both CDW dates and the XR unit shutdown are not re-read
+    (UNVERIFIED): www.cdw.com, www.uctoday.com and every Lenovo host tried (www.lenovo.com, psref.lenovo.com,
+    pcsupport.lenovo.com, support.lenovo.com, news.lenovo.com) are refused by the proxy.
 
 - id: meta-aria-gen-2
   category: sensor
@@ -531,7 +570,7 @@
   seen: 2026-12-04
   availability: dev-kit
   specs:
-    mass_g: {v: 75, src: "https://www.meta.com/blog/project-aria-gen-2-next-generation-egocentric-research-glasses-reality-labs-ai-robotics/", tag: null}
+    mass_g: {v: 75, src: "https://www.meta.com/blog/project-aria-gen-2-next-generation-egocentric-research-glasses-reality-labs-ai-robotics/ (host refused 2026-12-04: www.meta.com; not in Meta's Aria hardware docs on GitHub; search extracts: about 75 g on this blog, 74-76 g by frame size in a later Meta write-up)", tag: UNVERIFIED}
     runtime_h: {v: 6, src: "https://www.meta.com/blog/project-aria-gen-2-next-generation-egocentric-research-glasses-reality-labs-ai-robotics/", tag: null}
     see_through: {v: true, src: "https://roadtovr.com/meta-to-ship-project-aria-gen-2-to-researchers-in-2026-paving-the-way-for-future-ar-glasses/", tag: null}
   notes: >-
@@ -586,6 +625,10 @@
     Verifier B 2026-12-04: every source host (thearea.org, vrarwiki.com, thirdeyegen.com, resellers) is refused by
     the proxy. Search extracts agree on $1,950 launch and a $2,450 reseller listing but give conflicting masses
     (about 170-312 g) and no Z87.1 mention, so all three specs stay UNVERIFIED.
+    Pass 2 (2026-12-04): a search for an X2 spec sheet found none; the hosts it named (hexnode.com,
+    newequipment.com, designnews.com, skarredghost.com, auganix.org, xrtoday.com) and fcc.gov / fccid.io are refused.
+    Search extracts give 42 deg diagonal (about 42 x 24 deg), 1280x720, 500 nits and masses of 9.8 oz (278 g),
+    310 g, 11 oz or about 300 g; still no Z87.1 mention. Nothing upgraded.
 
 - id: microsoft-dynamics-365-guides
   category: software
@@ -668,7 +711,7 @@
   specs:
     res_h_px: {v: 1280, src: "https://developers.meta.com/horizon/documentation/unity/unity-pca-overview/", tag: null}
     res_v_px: {v: 1280, src: "https://developers.meta.com/horizon/documentation/unity/unity-pca-overview/", tag: null}
-    latency_ms: {v: 30, src: "https://developers.meta.com/horizon/documentation/unity/unity-pca-overview/ (host refused 2026-12-04 re-check: developers.meta.com, uploadvr.com; search extract: 20-40 ms on the current Unity and Spatial SDK overviews, 40-60 ms in launch-era UploadVR coverage)", tag: CONFLICT}
+    latency_ms: {v: 30, src: "https://developers.meta.com/horizon/documentation/unity/unity-pca-overview/ (host refused 2026-12-04 re-check: developers.meta.com, uploadvr.com; search extract: 20-40 ms on the current Unity and Spatial SDK overviews, 40-60 ms in launch-era UploadVR coverage; pass 2: the Android passthrough-camera page is also quoted at 20-40 ms, still refused, and Meta's GitHub sample READMEs state no latency)", tag: CONFLICT}
   notes: >-
     Camera2-based. Permission android.permission.CAMERA or horizonos.permission.HEADSET_CAMERA. Resolutions
     1280x960, or 1280x1280 from HzOS v83. Store-publishable.
@@ -781,6 +824,16 @@
     "Preliminary Findings: Application of Maintenance Instructions Displayed in Augmented Reality", Key, Ma, Towne,
     Choi, Hu, Franzman, Aguilar, Schroeder, Avers; LNCS (HCII 2022, VAMR), pp. 221-232. Crossref has no abstract, so
     "Part 121 operator plus manufacturer" and "HoloLens" are not re-read (UNVERIFIED).
+    Verifier B pass 2, 2026-12-04, read the FAA REDAC slides on the same project (A11G.HF.10, Aug 2022,
+    https://www.faa.gov/about/office_org/headquarters_offices/ang/redac/redac-as-202208-A11G.HF.10.pdf, redirected
+    from https://www.faa.gov/media/85021), "Closer Look: AR Instructions Phase 1": a collaborative study with The
+    Boeing Company and United Airlines (so "manufacturer plus Part 121 operator" is consistent); AMTs with task
+    experience; task B777 main landing gear and actuating mechanism lubrication, 160+ fittings per side (about 4 h);
+    a 3D holographic "MR Lube Application"; measures were usability, ergonomics/comfort and workplace safety only;
+    key insight "more research is needed"; a Phase 2 comparison of traditional vs AR instructions was planned with
+    Boeing (12/2022). The headset model is not named in the slides ("HoloLens" stays UNVERIFIED). Springer
+    (link.springer.com) serves a JavaScript challenge, so the chapter abstract was not read. IIUM: a Crossref title
+    and author query (2026-12-04) found no record, and irep.iium.edu.my is still refused.
 
 - id: wurzburg-ar-pipetting-study
   category: statistic
@@ -849,7 +902,7 @@
     Submitted 2026-01-06 (https://arxiv.org/abs/2601.02805). Natural vision significantly outperformed all tested
     VST headsets on acuity and contrast sensitivity, in normal and low light. Vision Pro beat Quest 3 in low
     light. Quest 3 low-light contrast falls in a 'visual disability' range (confirmed below).
-    Exact logMAR values not retrieved.
+    Exact logMAR values: see verifier B pass 2 at the end (was "not retrieved").
     Verifier B 2026-12-04 read arXiv 2601.02805v2 (Wang, Ping, Xu, Li, Liang; v2 2026-09-05),
     https://arxiv.org/pdf/2601.02805v2 p.7 (PDF page 7; was cited as p.8, auditor 2026-12-04): "for logMAR and logCS, natural vision (eyes) significantly outperforms all
     three VST HMDs"; no difference between Quest 3 and Vision Pro in normal light, Vision Pro significantly better in
@@ -858,6 +911,15 @@
     disability (logCS <= 1.0)". Colour: only Quest Pro and Quest 3 had significantly higher TES than natural vision;
     Vision Pro was not reported worse. Was "outperformed all ... on colour" (recalled), corrected; the
     visual-disability claim was UNVERIFIED (secondary summary), now read in the paper.
+    Verifier B pass 2, 2026-12-04: published as IEEE ISMAR 2026, pp. 777-787, doi 10.1109/ISMAR70079.2026.00088
+    (title, authors, venue and pages confirmed on api.crossref.org). 24 participants, lighting between-subject
+    (12 per level; arXiv v2 PDF pp.6-7). Median logMAR, derived here from the authors' per-participant data
+    (https://raw.githubusercontent.com/Chaosikaros/VST-Visual-Perception-Benchmark/main/Dataset/summary.csv; column
+    light 1 = normal, 0 = low, inferred from the paper's statement that Vision Pro logCS is higher in low light):
+    normal light Quest 3 0.34 (about 20/44), Vision Pro 0.30 (20/40), Quest Pro 0.84, naked eye -0.15; low light
+    Quest 3 0.61 (about 20/82), Vision Pro 0.44 (about 20/56), Quest Pro 1.18, naked eye -0.15. Median logCS:
+    Quest 3 1.33 normal / 0.15 low; Vision Pro 1.33 / 1.61. The earlier "Quest 3 about 20/40" (review,
+    roadtovr.com) matches normal light only.
 
 - id: passthrough-rigidity-2026
   category: statistic
@@ -916,3 +978,10 @@
     Verifier B 2026-12-04: www.ul.com, prnewswire.com, thevrara.com and www.osha.gov (403) are refused, so this was
     not re-read (UNVERIFIED). Search extracts agree: UL Solutions announced on 2023-10 the first certification to
     ANSI/CAN/UL 8400 (US and Canada) for Magic Leap 2, and OSHA added UL 8400 to UL's NRTL scope.
+    Verifier B pass 2, 2026-12-04: the OSHA part is confirmed in the Federal Register (read through its API,
+    https://www.federalregister.gov/api/v1/documents/2024-00623.json and the documents.json term search for
+    "UL 8400"): 89 FR 2647, 2024-01-16, "UL LLC: Grant of Expansion of Recognition and Modification to the NRTL
+    Program's List of Appropriate Test Standards", effective 2024-01-16; its table lists "UL 8400 * Virtual
+    Reality, Augmented Reality and Mixed Reality Technology Equipment", starred as added to the NRTL list of
+    appropriate test standards (proposed in 88 FR 73874, 2023-10-27, document 2023-23734). The Magic Leap 2
+    "first certified" claim stays UNVERIFIED (www.ul.com still refused).
