@@ -14,9 +14,11 @@
 # Prices in recall records are launch/list prices; memory-driven price rises were announced from late 2025, so treat any
 # recall price as a floor. Cycle 1 must re-check every recall record (see the note's open questions).
 #
-# Second pass (same day, after the first researcher was interrupted): still no web access. WebSearch reported the
-# shared 200-call budget used up; WebFetch failed DNS for www.raspberrypi.com and arxiv.org. The spot-check of the
-# decision-relevant records was therefore made against the repo build guide, sibling records and recall. Corrections:
+# Second pass (same day, after the first researcher was interrupted): WebSearch reported the shared 200-call budget
+# used up; WebFetch failed DNS for www.raspberrypi.com and arxiv.org, but vendor docs kept in the vendor's own GitHub
+# repo were readable (Raspberry Pi docs source, Hailo Model Zoo, Pupil Labs docs, Ultralytics, Whisper, Moonshine).
+# Specs read there carry the github.com URL and tag null (evidence web-2026-12-04). Everything else was spot-checked
+# against the repo build guide, sibling records and recall. Corrections:
 # Camera Module 3 video modes (camera_fps 50 -> 56, wrong mode list), ORB-SLAM3 EuRoC ATE (3.5 -> 3.6 cm), Pi 5 8 GB
 # price (CONFLICT $80 launch vs $95 after the 2025-12 rise), AR1+ availability (ships inside Rokid Glasses 2, China),
 # J4012 power modes (repo doc). Added: IMUs, Hailo-10H M.2, Pi Camera Module 2 (Jetson-native CSI), belt battery,
