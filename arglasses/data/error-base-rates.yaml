@@ -6,7 +6,11 @@
 #   domrate-*                        domain rates with a denominator (clinical lab, IV compounding, media fills)
 #   mix-*                            error-class mixes with counts and denominators (aviation, wet lab, datasets)
 #   coverage-*, base-rates-*         derived summaries (in-scope shares, derived vs observed mix, totals)
+#   whatif-*                         private simulator what-if snapshot (precision at base rates, note F5)
 #   rate-<proc>-<error_id>           one record per failure mode in assistant/procedures/*.yaml (48)
+# Fixer pass 2026-12-04 (cycles/c002/error-base-rates-mix.md): final_torque_wrong 0.001 -> 0.0181 (wrench not re-set),
+# label modes 0.00833 -> 0.00535 (missing label; wrong content is a variant), coverage shares corrected, variants added
+# (per_run_rate_second_nature, _procedure_in_use, _domain_proxy, _ar_guided, _8_channel, _incl_wrong_content).
 # per_run_rate = probability that the failure mode occurs in one run of the procedure, before any recovery or check
 # (the quantity assistant/sim/run.py multiplies by the matched-alert share to get TP per run). Derived rates are
 # 1 - (1 - HEP)^n with the HEP and the opportunity count n written in src; ASSUMED rates keep the procedure's number and
@@ -628,6 +632,42 @@
     scope redefined at class level (Assembly101 0 (0.153), FAA 0.677 (1.0), CaptainCook4D broad 0.467 (0.493), CAA broad
     0.474 (0.701), CAP 1367 0.131-0.548 (0.301-0.60)). Shares, not rates: CaptainCook4D errors were induced and its mix
     reflects the protocol.
+
+- id: whatif-precision-at-sourced-rates-2026-12-04
+  category: statistic
+  name: "Private what-if: precision at base rates with the sourced per-run rates and sensitivity variants (snapshot 2026-12-04)"
+  vendor: "research/error-base-rates.md F5"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    lofi_text_precision_now: {v: 0.434, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; procedure rates", tag: ASSUMED}
+    lofi_text_precision_sourced: {v: 0.249, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    lofi_text_precision_vol_proxy: {v: 0.272, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate with the 4 vol_* modes at per_run_rate_domain_proxy 0.0071", tag: null}
+    lofi_text_precision_vol_torque_proxy: {v: 0.286, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; as vol_proxy plus the 3 setting-only torque modes at 0.0071 (hangar what-if)", tag: null}
+    lofi_detail_precision_now: {v: 0.15, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; procedure rates", tag: ASSUMED}
+    lofi_detail_precision_sourced: {v: 0.027, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    lofi_detail_precision_second_nature: {v: 0.02, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate_second_nature where present", tag: null}
+    lofi_barcode_precision_sourced: {v: 0.132, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    lofi_ask_precision_now: {v: 0.028, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; procedure rates", tag: ASSUMED}
+    lofi_ask_precision_sourced: {v: 0.048, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    lofi_ask_precision_wrong_well_ar_guided: {v: 0.021, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate with both wrong-well modes at per_run_rate_ar_guided 0.083", tag: null}
+    hifi_text_precision_now: {v: 0.365, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; procedure rates", tag: ASSUMED}
+    hifi_text_precision_sourced: {v: 0.208, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    hifi_text_precision_vol_torque_proxy: {v: 0.238, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; as lofi_text_precision_vol_torque_proxy", tag: null}
+    hifi_detail_precision_now: {v: 0.406, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; procedure rates", tag: ASSUMED}
+    hifi_detail_precision_sourced: {v: 0.097, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    hifi_count_precision_sourced: {v: 0.405, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    hifi_ask_precision_sourced: {v: 0.045, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; per_run_rate", tag: null}
+    hifi_ask_precision_wrong_well_ar_guided: {v: 0.022, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; as lofi_ask_precision_wrong_well_ar_guided", tag: null}
+    lofi_recall: {v: 0.822, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; identical for every rate set (the injector uses inject_p, not the rates)", tag: null}
+    hifi_recall: {v: 0.863, src: "derived: private what-if 2026-12-04 (fixer pass): assistant.sim.run.simulate(tier, 100, 7, write=False) on the working tree of 2026-12-04 with each errors[].rate replaced in memory by the named rate set from this file; no repo file written; a snapshot, other lanes were changing the simulator that day; identical for every rate set", tag: null}
+  notes: >-
+    False alarms per run and recall are identical across rate sets; only the true-positive weight moves (run.py
+    BASE_RATE_SRC). The *_now specs use the procedures' bare rates. The integrator should re-run both rate sets on the
+    integrated tree; these values are a snapshot of one working tree and will drift with the simulator.
 
 - id: rate-am1-wrong_wheel
   category: statistic

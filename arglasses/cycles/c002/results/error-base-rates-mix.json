@@ -1,0 +1,37 @@
+{
+ "id": "error-base-rates-mix",
+ "role": "researcher",
+ "title": "Sourced error base rates for the 48 failure modes and the real error-class mix (makes precision-at-base-rates and the coverage claim evidence-backed)",
+ "status": "done",
+ "report": "cycles/c002/error-base-rates-mix.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 17,
+  "refuted": 5,
+  "unverifiable": 2
+ },
+ "summary": "The fixer re-checked all three lenses' refuted claims and problems against the cached primary files; nearly all held. It corrected the CAP 1367 servicing and CAA 'not set correctly' readings and recomputed every coverage share on a consistent class-level rule (Assembly101 0%, FAA 68%, CAA 24-47%, CAP 1367 13-55%, Graeber & Marx 64-94%). It also fixed two mappings: final_torque_wrong 0.0181 and the label modes 0.00535. The value-setting, omission and wrong-well rates now carry their conditions and sensitivity variants. A re-run what-if shows LoFi text precision 0.25 (0.27 at the proxy) and detail 0.03, and that the ASK precision rise depends entirely on the wrong-well rate. Checks are green (calc.sources 0 errors, pytest 314 passed), acceptance is still met, and the score does not change.",
+ "rule_changes": [],
+ "issues_left": [
+  "Wire the rates into the simulator (engineer). Point errors[].rate in assistant/procedures/*.yaml at data/error-base-rates.yaml#rate-<proc>-<id>.per_run_rate, or load the file in run.py, and update BASE_RATE_SRC. Acceptance: BASE_RATE_SRC no longer says every rate is ASSUMED, and eval/sim_*.json is re-run on the integrated tree with both rate sets, with the per-channel precision delta reported.",
+  "Rate records for the 28 modes of the two real SOPs (12 in assistant/procedures/real/ac43_cable_rigging.yaml, 16 in cdc_rtpcr_setup.yaml). Acceptance: rate-ac43cable-* and rate-cdcrtpcr-* records with per_run_rate {v, src} for all 28, at least 14 derived using the F1 mappings, and calc.sources at 0 errors.",
+  "Add at least 3 wrong_order modes with an engine check (for example the WL-1 master-mix order, or an AM-1/AM-3 reassembly step). Acceptance: recall is reported for them, and CaptainCook4D sim-modes strict coverage rises from 0.308 to at least 0.617.",
+  "Add at least 1 orientation or connection mode (for example a reversed part in AM-3, or swapped cables in AM-4). Acceptance: FAA sim-modes coverage goes from 0.677 to 1.0, and Assembly101 from 0 to 0.153.",
+  "Test-plan measurements for the 8 ASSUMED modes: trypsin timing (at least 50 passages), video-coded BSC breaches (at least 50 sessions), pH logs (at least 100 preparations), and hangar tool, FOD, close-up and filter audits (at least 200 jobs). Acceptance: each of the 8 rate-* records names a test-plan item ID in its src.",
+  "Value-setting measurement: a connected-pipette set-volume log over at least 1,000 transfers, and a torque-wrench log over at least 200 jobs. Acceptance: the 8 value-setting per_run_rate srcs cite MEASURED: logs, and the CONFLICT with Terkola is resolved.",
+  "B-27 alert policy at sourced rates. No text, barcode or detail channel reaches 0.75 (LoFi text 0.25-0.29, detail 0.03). Acceptance: spoken-alert precision at sourced base rates is at least 0.75 in both tiers, via a lookalike check or a deterministic confirmation, with the recall cost reported.",
+  "Fixes for other owners. In data/wetlab-domain.yaml#nureg-cr-1278-therp, mark the values verified via https://www.osti.gov/servlets/purl/5752058 and fix the 'Table 20-10/20-12' citation to Table 20-10 item 2. Make data/aviation-mx-domain.yaml#ukcaa-cap1367 cite mix-aviation-ukcaa-cap1367-large-aircraft. Acceptance: both edits made and calc.sources at 0 errors."
+ ],
+ "followups": [
+  "Engineer: point each errors[].rate in assistant/procedures/*.yaml at data/error-base-rates.yaml#rate-<proc>-<id>.per_run_rate (or load it in run.py), then re-run the sim. Acceptance: eval/sim_*.json shows per-channel precision_at_base_rates within 0.02 of research/error-base-rates.md F5 at the same seed and runs, and BASE_RATE_SRC no longer says all rates are ASSUMED.",
+  "Engineer: add at least 3 wrong_order failure modes (for example the WL-1 master-mix order, and a reassembly order step in AM-1 or AM-3) with an engine check. Acceptance: at least 3 modes have type wrong_order, the sim reports recall for them, and the CaptainCook4D sim-modes strict coverage in coverage-sim-error-types-in-real-mixes rises from 0.308 to 0.617.",
+  "Engineer: add an unscored real-mix-weighted recall to the sim output, weighting per-type recall by the F7 shares (CaptainCook4D, CAA 2009/05). Acceptance: eval/sim_*.json carries recall_real_mix_weighted with its src pointing at the coverage record.",
+  "Researcher/test plan: specify measurements for the 8 ASSUMED modes. Trypsin exposure timing (at least 50 passages); video-coded BSC zone breaches (at least 50 sessions); pH-meter logs with an independent meter (at least 100 preparations); hangar tool-crib, FOD and close-up audit logs (at least 200 jobs). Acceptance: each of the 8 rate-* records names a test-plan item ID in its src.",
+  "Engineer (B-27 policy): with sourced rates, LoFi detail precision is 0.03 and text is 0.23, so keep detail cues silent and require a deterministic confirmation (connected tool or 2D code) before speaking text alerts. Acceptance: spoken-alert precision at sourced base rates is at least 0.75 in both tiers, with the recall cost reported.",
+  "Engineer: add an unscored recall_real_mix_weighted to eval/sim_*.json, weighting per-type recall by the F7 shares, with its src pointing at coverage-sim-error-types-in-real-mixes.",
+  "Integrator: re-run the what-if (pattern: /tmp/claude-0/s/889169790501/scratchpad/fix_ebr/whatif_fix.py) on the integrated tree and refresh whatif-precision-at-sourced-rates-2026-12-04, or supersede it once the rates are wired in.",
+  "Researcher: read Hobbs & Williamson 2002 (www.tandfonline.com, behind a Cloudflare challenge) to replace the THERP transfer for the AM-* modes.",
+  "Researcher or test plan: settle the second-nature question (survey at least 10 technicians per domain), which moves the omission total between 0.044 and 0.098, and the label-content question (0.00535 vs 0.0143/0.0172)."
+ ]
+}
