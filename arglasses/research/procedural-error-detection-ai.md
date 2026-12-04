@@ -1,0 +1,283 @@
+# Procedural error detection AI: egocentric mistake detection, proactive timing, SOP-to-task-graph, layered architecture
+
+- **Topic:** state of the art in AI that follows a procedure from a head-mounted view and catches mistakes in real time: datasets and benchmarks, methods and their edge latency, when a proactive assistant should speak, turning an SOP or task card into a checkable task graph, and a recommended layered architecture with expected performance per error class.
+- **Date researched:** 2026-12-04
+- **Role:** researcher
+- **Cycle:** 0
+- **Method note (read first):** The shared WebSearch budget was used up before this note started (0 searches ran). arxiv.org, openaccess.thecvf.com, huggingface.co and vendor doc sites did not resolve from this session (they are outside the session's allowed network). Every value tagged **R** was read on 2026-12-04 from a primary page reachable here: the official GitHub repos (README, docs, project-page sources, read via raw.githubusercontent.com) and PyPI package metadata. Values tagged **M** are recalled from the cited paper and were not re-read this session. Treat them as `UNVERIFIED`. They are kept out of the YAML specs and are listed as open questions. **derived** = computed here from R values. **ASSUMED** = engineering estimate with the reasoning given. Structured records: `data/procedural-error-detection-ai.yaml`. Related records already in `data/enterprise-ar-headsets.yaml`: `labos-ai-xr-copilot`, `wurzburg-ar-pipetting-study`, `ge-aviation-skylight-torque-pilot`.
+
+## Summary
+
+Published egocentric mistake detectors cannot yet decide alone when to interrupt. Benchmarks use cooking, toy or furniture tasks. No public dataset found has error-labelled wet-lab or aircraft-maintenance video. Recalled results are modest (EgoPER AUC about 0.6, M). At a 2% per-step error rate, an alert needs ≥ 99.5% specificity to be right 3 times in 4 (derived). Only deterministic channels reach that: DataMatrix, OCR checked against the expected string, connected torque wrenches and pipettes, timers, voice sign-off. Vision models should drive glanceable soft cues and the record. On our Orin NX, YOLO26 runs in 4–12 ms; small VLMs decode at about 10–21 tok/s (Orin Nano proxy), about 1.5–3 s per check (derived). Cloud live models are for questions, not fast mistakes: Gemini 4 Live takes JPEG at ≤ 1 fps. An LLM can draft the task graph, but a human must sign it off: LLM agents complete about 55–64% of SOP-Bench tasks.
+
+## Findings
+
+`[n]` = numbered source below. All R rows seen 2026-12-04.
+
+### F1. Datasets and benchmarks for procedural mistake detection
+
+| Benchmark | Domain / tasks | Size | Error labels and benchmark tasks | Sensors | License / access | Src | Verif |
+|---|---|---|---|---|---|---|---|
+| EgoPER (CVPR 2024, pp. 18655–18666) | 5 kitchen tasks. Repo dirs show coffee, oatmeal, pinwheels and tea; the fifth (quesadilla) is M | Hours not retrieved | Step + error segments; frame-level active-object boxes. 2025-09-16 update adds a task graph per task, LLM (GPT-4o-mini) error descriptions and omission-error detection (EgoPED). Metrics: EDA (error detection accuracy) and micro AUC | RGB, depth, audio, gaze, hand tracking | Request by e-mail; 2-week link | [1][2] | R |
+| HoloAssist (ICCV 2023) | 2-person: performer wears a headset, instructor coaches live; objects include GoPro, espresso machine, IKEA furniture, Nintendo Switch, printer | 169 h; 350 instructor–performer pairs; 7 synced streams; video 184.20 GB, hand pose 219.24 GB, AHAT depth 560.46 GB | Mistake detection, intervention-type prediction, hand forecasting. Per-action labels: correct / wrong, corrected by instructor verbally / wrong, corrected by performer / wrong, not corrected | HoloLens 2: RGB, depth, gaze, hands, head, IMU, audio | CDLA-Permissive-2.0 (commercial use OK). Mistake detection is a CVPR'26 EgoVis challenge track | [3][4][5] | R |
+| Assembly101 mistake detection ("Every Mistake Counts") | Toy-vehicle assembly and disassembly | 328 annotated sequences | Per coarse action: correct / mistake / correction. Mistake types: wrong order, previous one is mistake, shouldn't have happened, wrong position | Multi-view incl. egocentric | CC BY-NC 4.0 (non-commercial) | [6][7] | R |
+| Assembly101-O, EPIC-Tent-O (online) | Online variants built by PREGO for streaming detection (toy assembly; tent pitching) | Derived from the parent datasets | Online one-class mistake detection: flag a step that does not fit the predicted next step | TSN features released | Research | [8][9] | R |
+| CaptainCook4D (NeurIPS 2024 D&B) | Recipes in real kitchens; 24 task graphs (derived from the project page's 0–23 graph selector) | 384 recordings, 94.5 h; 5.3K step and 10K fine-grained action annotations | Normal vs error-induced recordings. Error types shown: technique, measurement, order, preparation (missing-step, timing, temperature: M). Tasks: supervised + zero-shot error recognition, early error recognition, multi-step localization, procedure learning | HoloLens 2 (RGB, depth, head/hand pose, IMU, audio) + GoPro 4K | Box download; DARPA PTG funded | [10][11][12][13] | R |
+| IndustReal (WACV 2024) | Assembly and maintenance of a 3D-printed construction toy ("industrial-like") | 84 videos, 27 participants | Procedure step recognition (PSR) with execution errors; each component labelled -1 incorrectly completed / 0 not done / 1 correct. Also action recognition, assembly-state detection | HoloLens 2: RGB 1080×720 at 10 fps; stereo 640×480 at 10 fps; depth 320×288 at 5 fps; gaze, 26-joint hands and head pose at 10 fps | 4TU data; code public | [14][15] | R |
+| Ego-Exo4D (keystep, proficiency) | Skilled activities incl. cooking, bike repair, health (CPR, COVID test) | not retrieved | Keystep recognition, demonstrator proficiency estimation | Aria glasses + exo cams | Licence agreement | [16] | M |
+| EgoOops (2024–25) | Includes electrical circuits and chemistry experiments, with procedural texts | not retrieved | Mistake action detection aligned to written procedure | Egocentric | not retrieved | not fetched | M |
+| FineBio (2024) | Wet-lab biology protocols (pipetting) | not retrieved | Fine-grained step and manipulation labels; error labels not known | Egocentric + fixed cams | not retrieved | not fetched | M |
+| ProAssist (Meta + U. Michigan, 2025) | Synthetic proactive assistant–user dialogues generated from Ego4D, HoloAssist, EPIC-KITCHENS, EgoExoLearn, WTaG, Assembly101 | Preprocessed data 152 GB | When-to-speak + what-to-say from streaming video; automatic metrics validated with human study | Video features | Dataset and models on HF | [17][18] | R |
+| SOP-Bench (Amazon, KDD 2026 D&B submission) | Text-only: 2,000+ tasks, 12 industrial domains (healthcare, logistics, dangerous goods, ...) | 2,000+ tasks | LLM agent executes an SOP with mock tools; TSR = ECR × C-TSR | n/a | CC BY-NC 4.0; source install only | [19] | R |
+| PAGED (ACL 2024) | Text-only: procedural graph extraction from documents | not retrieved | Element + logical-structure extraction | n/a | Code + data public | [20] | R |
+
+**Gap:** no public dataset found, as of 2026-12-04, with error-labelled egocentric video of wet-lab work (pipetting into plates, biosafety cabinet) or aircraft maintenance (torque, safety wire, FOD). IndustReal and EgoOops are the closest. The program will have to record and label its own (open question Q1).
+
+### F2. Best published numbers and what they mean in practice
+
+| Method | Benchmark | Metric | Value | What it means for our assistant | Src | Verif |
+|---|---|---|---|---|---|---|
+| EgoPED (EgoPER baseline) | EgoPER, 5 tasks | EDA; micro AUC (frame/segment level) | AUC about 0.55–0.65 per task | Barely above chance (0.5). At an operating point useful for alerts, recall would be very low | [2] | M (UNVERIFIED) |
+| AMNAR (CVPR 2025) | EgoPER, HoloAssist, CaptainCook4D | EDA, AUC | Reported gains over EgoPED; exact values not retrieved | Still action-segmentation-based; same order of magnitude | [21] | R (datasets) / numbers not retrieved |
+| PREGO / TI-PREGO (CVPR 2024; follow-up adds LLM chain-of-thought + in-context learning) | Assembly101-O, EPIC-Tent-O | Precision / recall / F1 of the mistake class, online | not retrieved | Symbolic next-step prediction with an LLM is a usable pattern: "expected vs recognised step" | [8][9] | R (design) |
+| Differentiable Task Graph Learning (NeurIPS 2024 spotlight) | Assembly101-O, EPIC-Tent-O; task-graph generation on CaptainCook4D | F1 (online mistake detection) | +19.8 and +7.5 F1 points over the previous best | Learned task graphs plus a precondition check beat LLM next-step guessing. Their own failure example: a spurious learned precondition flags a correct step | [22][23] | Gains M; failure case R |
+| IndustReal PSR baseline B3 | IndustReal | POS, F1, delay | not retrieved. Qualitative failures (R): misses an error in the front chassis and "fails to recognize anything after a missing wheel"; marks the final state correct "whilst a wrong pin is used" | State-based step recognition fails exactly on wrong-part / missing-part errors, so wrong-part checks need identity channels (code, OCR) | [14] | R (qualitative) |
+| HoloAssist baseline | HoloAssist | Mistake detection F-score | not retrieved; known to be low | Instructors themselves leave some mistakes "not corrected" (label exists), so ground truth is noisy | [3][5] | R (labels) |
+| CaptainCook4D baselines | CaptainCook4D | Error recognition (supervised, zero-shot), early error recognition | not retrieved; zero-shot video-LLMs near chance | Repo thresholds: 0.6 (step split), 0.4 (recordings split) | [12] | M / R (thresholds) |
+| VideoLLM-online (CVPR 2024) | Ego4D narration streams | Streaming throughput | 5–10 FPS on RTX 3090; 10–15 FPS on A100; frames at 2 fps, 384 px, SigLIP-L CLS + 3×3 pooled tokens; Llama-3-8B | Proves streaming "speak when something changes", but 8B on a desktop GPU. The author (2025-09-03) recommends fine-tuning Qwen2.5-VL with the streaming EOS loss instead of Llama 3 | [24] | R |
+| PP-OCRv6 vs VLMs (vendor in-house benchmark) | 15-category text recognition | Weighted accuracy | PP-OCRv6_medium 83.2%; Qwen3-VL-235B 74.9%; Gemini-3.1-Pro 71.4%; GPT-5.5 64.2% | For exact strings (lot number, P/N, volume) use a dedicated OCR. The vendor shows VLMs "introduce hallucinated corrections based on linguistic priors" | [25] | R (vendor's own benchmark) |
+
+**Metric glossary and mapping to the simulator's channels** (`assistant/sim/perception.py`):
+
+| Metric | Defined on | Maps to channel parameter | Caveat |
+|---|---|---|---|
+| EDA (EgoPER) | Error segments vs normal segments | `step` recall at a fixed threshold | Offline, uses whole-video segmentation |
+| Micro AUC | Threshold-free ranking of error frames | Needs an operating point; AUC 0.6 means no operating point gives both high recall and < 0.1 FP/min | |
+| Mistake-class F1, online (Assembly101-O) | Per recognised coarse step | `step` recall and precision → `fp_per_min` = (1 − precision) × detections per min | Steps last tens of seconds; fine errors (wrong position) count as one step |
+| PSR POS / F1 / delay (IndustReal) | Completed-step events | `step` recall; delay → path latency | Toy parts, controlled lighting |
+| Early error recognition (CaptainCook4D) | Error predicted from the first part of a step | Pre-commit alert recall | |
+| OCR weighted accuracy (PP-OCRv6) | Per text line, single image | `misread_base`, `text` per-frame success | k-of-n multi-frame voting raises it; vendor benchmark |
+
+### F3. Streaming, proactive and live models (cloud and open)
+
+| Model | Access | Video input | Proactive mechanism | Throughput / latency | Memory | Src | Verif |
+|---|---|---|---|---|---|---|---|
+| Gemini 4 Live (`gemini-4-live`) | Google API, stateful WSS | JPEG at ≤ 1 FPS; audio 16-bit PCM 16 kHz in, 24 kHz out | Proactive audio always on; optional Proactive Video (`proactiveVideo: true`) lets it speak on camera frames; thinking levels MINIMAL / LOW / MEDIUM / HIGH | Latency not published in the source read | Cloud | [26] | R |
+| Gemini 3.8 Live (`gemini-3.8-live`, `-extended-thinking`; `gemini-3.1-flash-live-preview`) | Google API (cookbook) | Text, audio, video frames | Session resumption: state kept up to 24 h | not published | Cloud | [27] | R |
+| OpenAI `gpt-realtime-2` | OpenAI Realtime API (WebSocket); SDK `openai` 3.63.0 of 2026-12-03 | SDK README describes text + audio in/out; image/video input not stated there | Server VAD, function calling | not published in source read | Cloud | [28] | R |
+| MiniCPM-o 4.5 (9B, open) | Weights + llama.cpp / vLLM / SGLang / Ollama; API since 2026-05-17 | Up to 10 fps video, images up to 1.8 MP | Full-duplex; "decides at a frequency of 1 Hz to speak or not"; can start reminders on its own | int4: 212.3 tok/s decode, 0.6 s TTFT (bf16: 154.3 tok/s, 0.6 s). Vendor GPU not named in the table | int4 11.0 GB; bf16 19.0 GB | [29][30] | R |
+| Qwen3-Omni-30B-A3B (open) | Weights; vLLM | Audio + video | Streaming speech out | int4 147.8 tok/s, TTFT 1.0 s (MiniCPM table) | BF16 minimum 78.85 GB (15 s video) to 144.81 GB (120 s video). Too big for Orin NX; the talker alone uses about 10 GB | [31][30] | R |
+| VideoLLM-online-8B | Weights | 2 fps | Streaming EOS: the model emits a turn only when it decides to | see F2 | 8B + SigLIP | [24] | R |
+| ProAssist model (I=1, 1 token per frame) | Weights on HF | Streaming | Trained to decide when to speak on synthetic dialogues | not retrieved | not retrieved | [17][18] | R |
+| LabOS AI-XR (existing record) | Research system, local GPU servers | 4 fps to server | n/a | 5–10 s feedback loop | 7B–235B VLM | `labos-ai-xr-copilot` | UNVERIFIED (existing) |
+
+### F4. Fast-path perception: measured accuracy and latency
+
+| Component | Model / config | Accuracy | Latency / speed | Hardware | Src | Verif |
+|---|---|---|---|---|---|---|
+| Closed-set detector | YOLO26n / s / m / l / x, TensorRT FP16, 640 px | COCO mAP50-95 0.479 / 0.565 / 0.623 / 0.623 / 0.663 | 4.13 / 6.41 / 11.66 / 14.77 / 26.76 ms per image (inference only) | **Jetson Orin NX 16 GB (Seeed reComputer J4012, the unit we own)** | [32] | R |
+| Same, INT8 | YOLO26n / s / m | 0.449 / 0.547 / 0.582 | 3.49 / 4.78 / 8.22 ms | Orin NX 16 GB | [32] | R |
+| Open-vocabulary detector | YOLOE-v8-S / M / L (text prompt) | LVIS minival AP 27.9 / 32.6 / 35.9 | 305.8 / 156.7 / 102.5 FPS on T4 TensorRT; 64.3 / 41.7 / 27.2 FPS on iPhone 12 CoreML | T4, iPhone 12 | [33] | R |
+| Open-vocabulary detector | YOLOE-26 n / s / m / l / x (text / visual prompt) | LVIS minival AP 24.7/21.9, 30.8/28.6, 35.4/33.9, 37.8/36.3, 40.6/38.5 | Jetson not published. Prompt-set cost on CPU: +19% at 1,203 classes, +89% at 4,585 | needs `ultralytics` ≥ 8.4.0 | [34] | R |
+| YOLOE limits (vendor doc) | n/a | Zero-shot "well below a model trained on your classes". Rare classes weakest. A prompt "describes appearance, not relationships": states like "damaged" or "the one being carried" have no reliable handle | At conf 0.25, visual prompts miss 44–55% of instances found at 0.05 | n/a | [34] | R |
+| Grounding DINO 1.6 Pro | Cloud API only (token, paid quota) | Zero-shot AP: 55.4 COCO; 57.7 LVIS-minival; 51.1 LVIS-val | n/a | Cloud | [35] | R |
+| Grounding DINO 1.5 Edge | API / demo; weights not in the public repo | 36.2 AP LVIS-minival | 75.2 FPS with TensorRT; > 10 FPS on Orin NX | A100 / Orin NX | [35] | M (UNVERIFIED) |
+| Scene-text OCR | PP-OCRv6 medium / small / tiny (34.5M / 7.7M / 1.5M params; 50 languages) | Recognition 83.2 / 81.3 / 73.5%. "Screen" 82.5 / 79.7 / 71.2%. "Industrial" 77.4 / 76.4 / 62.1%. Detection Hmean 86.2 / 84.1 / 80.6% | End-to-end, full image incl. I/O: 0.29 / 0.25 / 0.13 s (A100); tiny 0.20 s (Xeon, OpenVINO); 0.35 s (Apple M4, ONNX). Jetson not published | Vendor in-house benchmark | [25] | R |
+| Scene-text OCR (previous) | PP-OCRv5 server / mobile | Recognition 78.1 / 73.7%; "Screen" 68.1 / 57.6% | 0.32 / 0.25 s (A100) | same | [25] | R |
+| OCR toolkit status | PaddleOCR 3.8.0 (PyPI 2026-12-03), Apache-2.0; PP-OCRv6 shipped 2026-06-11 (3.7.0); PaddleOCR-VL-1.8 (0.9B doc VLM) on 2026-12-03 | n/a | n/a | n/a | [36][37] | R |
+| 2D codes | zxing-cpp 3.2.1 (PyPI 2026-12-03): DataMatrix ECC200, QR, 1D; C++ with Python, Android, iOS, WASM wrappers | Read rate not published | Not published | CPU | [38][39] | R |
+| Licence catch | `ultralytics` 8.4.226 (2026-12-02) is AGPL-3.0; a closed product needs an Enterprise licence. YOLOE repo is built on it | n/a | n/a | n/a | [40][33] | R |
+
+### F5. Small VLMs on Jetson: decode throughput (tokens/s, batch 1)
+
+Our Orin NX 16 GB has 102.4 GB/s of LPDDR5, the same as the Orin Nano Super (102 GB/s) and half the AGX Orin 64 GB (204.8 GB/s) [32]. Batch-1 decode is limited by memory bandwidth, so the Orin Nano figures below are the best published proxy for our unit (derived). Its 16 GB also fits models that the 8 GB Nano cannot. Prefill and vision-encoder time are **not** included in these numbers.
+
+| Model (released) | Inputs | Orin Nano, llama.cpp (proxy for our NX) | Same + MTP spec. decode | AGX Orin, vLLM | Thor, vLLM | Note | Src |
+|---|---|---|---|---|---|---|---|
+| Gemma 4 E2B (2026-04-02) | text, image, video, audio | 21.3 | 43.4 | 51.0 (MTP 134) | 69.4 | Lists orin_nx_16 as supported; 8 GB RAM; 128K context; W4A16 QAT checkpoint | [41][42] |
+| Gemma 4 E4B (2026-04-02) | same | 9.5 | 25.7 | 28.6 (MTP 81.3) | 42.7 | | [41] |
+| Qwen3.5-4B (2026-02-27) | text, image, video | 10.2 | 21.6 | 27.9 (MTP 47.5) | 56.1 | 4 GB RAM (W4A16); 256K context | [41][43] |
+| Qwen3.5-0.8B (2026-02-28) | n/a | n/a | n/a | 83.5 | 110 | Candidate always-on "is the step done?" classifier | [41] |
+| Qwen3.5-9B (2026-02-27) | n/a | 3.5 | n/a | 16.8 | 34.7 | Too slow on NX for in-step checks | [41] |
+| Cosmos3-Edge reasoner 2.4B (2026-07-18) | text, image, video | n/a | n/a | 38.9 | 57.6 | Listed minimum AGX Orin. Validated down to Orin Nano 8 GB with Transformers BF16 | [41][44] |
+| Nemotron 3 Nano 4B (2026-03-16, text) | text | 12.7 | n/a | 19.9 | 43.2 | For task-graph reasoning, not vision | [41] |
+| Qwen3-VL 2B / 4B / 8B (2025-10-21 / 10-15 / 10-15) | image, video | not in table | | | | Paper 2025-11-27; FP8 checkpoints | [45] |
+| MiniCPM-V 4.7 35B-A3B (2026-10-12) | image, video | n/a | n/a | n/a | n/a | 13+ tok/s with 3 GB on iPhone 17 Pro Max (vendor) | [29] |
+| Moondream 3.1 9B-A2B; Moondream 2 / 0.5B | image | not published | | | | Local engine "Photon" (`moondream` 2.6.1, 2026-09-30) | [46][47] |
+
+Derived per-check latency on our Orin NX for a "did the step happen / is X visible?" query: about 1,000 image + prompt tokens of prefill (ASSUMED 0.4–1.0 s for 2–4B at W4A16) plus 20 output tokens at 10–21 tok/s (1.0–2.0 s) gives **about 1.5–3 s**. MTP speculative decoding brings that to about 1–2 s. One check per step is affordable. One check per frame is not.
+
+### F6. Proactive assistance: when to speak, false alarms, and AR guidance effect sizes
+
+| Finding | Number | Setting | Src | Verif |
+|---|---|---|---|---|
+| Imperfect diagnostic automation: below about 70% reliability, an aid is worse than no aid | crossover about 0.70 | Meta-analysis of 20 studies | [48] | M (UNVERIFIED) |
+| Alert fatigue: clinicians override drug-safety alerts | 49–96% of alerts overridden | CPOE review | [49] | M (UNVERIFIED) |
+| Interrupting at coarse task boundaries lowers annoyance, frustration and resumption lag vs mid-subtask | qualitative, significant | Lab study | [50] | M (UNVERIFIED) |
+| Interruptions raise post-completion and other procedural errors (e.g. forgetting the last step) | qualitative, significant | Lab study | [51] | M (UNVERIFIED) |
+| In-situ AR instructions vs paper manual: fewer assembly errors | 82% fewer errors | Duplo-style assembly, HMD AR | [52] | M (UNVERIFIED) |
+| In-situ projected instructions help novices but slow trained workers | qualitative | Long-term factory study | [53] | M (UNVERIFIED) |
+| AR overlay (HoloLens 2) and tablet both cut pipetting errors vs paper; the tablet was fastest | 30 transfers into a 96-well plate | Thesis study | `wurzburg-ar-pipetting-study` | existing record |
+| Connected torque wrench blocks step close-out until the applied value is right; 85% of mechanics expected fewer errors (no measured error rate) | +8–12% efficiency (CONFLICT) | GE Aviation pilot | `ge-aviation-skylight-torque-pilot` | existing record |
+| Open omni model's speak/no-speak decision rate | 1 Hz | MiniCPM-o 4.5 design | [30] | R |
+| Gemini Live offers proactive video as an opt-in flag | boolean | API design | [26] | R |
+| Human instructors let some mistakes pass, and performers self-correct | label classes exist (rates not retrieved) | HoloAssist annotation | [5] | R |
+
+**False-alarm arithmetic** (derived; per-step error priors from `assistant/procedures/wl2_dilution.yaml`, 1–5%; detector sensitivity 0.8):
+
+| Per-step error prior | Specificity 0.95 | 0.99 | 0.995 | 0.999 |
+|---|---|---|---|---|
+| 1% | PPV 0.14 | 0.45 | 0.62 | 0.89 |
+| 2% | 0.25 | 0.62 | 0.77 | 0.94 |
+| 5% | 0.46 | 0.81 | 0.89 | 0.98 |
+| False alarms per hour at 60 steps/h | 3.0 | 0.6 | 0.3 | 0.06 |
+
+The current design assumptions give 6 (LoFi, `fp_per_min` 0.1) and 1.8 (HiFi, 0.03) spurious step events per hour. If a detector's alerts are right less than about 70% of the time, users learn to ignore it [48]. So spoken interrupts need per-step specificity of about 99.5%. Vision-only checks with AUC about 0.6 cannot reach that. Use them for silent, glanceable cues.
+
+**Timing policy distilled** (combines R and M findings; ASSUMED where noted):
+1. Speak before the commit point. Each error in the procedure YAML has a `commit` step (e.g. `mix1` after a wrong-volume transfer `t1`). An alert after commit is a record, not a save.
+2. If the error is still reversible and the person has time to notice it, wait for self-correction (HoloAssist "corrected by performer" class). Escalate only as the commit approaches. Show a glanceable marker first (ASSUMED).
+3. Put pre-cues (expected item, value or check) at step boundaries [50]. Mid-step speech only for severity ≥ threshold and a deterministic channel (code, OCR mismatch, tool value).
+4. Experts get fewer cues (adaptive verbosity) [53]. Log everything for the record whatever the cue level.
+
+### F7. Turning a written SOP or task card into a machine-checkable task graph
+
+| Evidence | Number / finding | Src | Verif |
+|---|---|---|---|
+| SOP-Bench: LLM agents executing human-written industrial SOPs | Function-calling agents about 64% average task success; ReAct about 55%; by domain 26.7–94.3%. Execution completes in 95%+ of runs, so the failures are in reasoning | [19] | R |
+| PAGED: procedural-graph extraction from documents | LLMs do well at identifying textual elements but have "gaps in building logical structures" among non-sequential elements (branches, parallel steps) | [20] | R (qualitative; numbers not retrieved) |
+| Task graphs from video vs from an LLM | LLM precondition-prompting baseline is in the DTGL repo. Its results cannot be reproduced exactly (no fixed seed). DO/TGT learned from videos beat it on CaptainCook4D | [22] | R (setup) / M (ranking) |
+| Ground truth to test an LLM extractor | CaptainCook4D ships ground-truth task graphs for its 24 recipes; EgoPER ships task_graph.txt per task (2025) | [10][22][1] | R |
+| Target schema for lab protocols | LabOP: RDF ontology + Python library + `labop-check` consistency checker for exchanging protocols | [54] | R |
+| Target schema for aircraft tasks | S1000D procedural data modules (steps, preliminary requirements, close-out) are the industry XML for technical publications | not fetched | M |
+
+**Recommended authoring pipeline** (matches backlog B-10). (1) An LLM with schema-constrained structured output drafts steps, objects, expected values with tolerances, preconditions (graph edges), commit points and verify gates. (2) A deterministic validator checks the draft: every value has a unit and tolerance, the graph is acyclic and every step is reachable, and every critical step has a verify channel. (3) Two-pass self-consistency: draft twice and diff the results; disagreements go to the reviewer. (4) A human signs off; the procedure is marked LLM-drafted and human-reviewed. (5) Measure: precision and recall of the graph edges against CaptainCook4D/EgoPER ground truth before trusting the extractor on task cards (Q6). Never let the LLM invent torque values or volumes. Values come only from the source document, with a page or line citation.
+
+### F8. Recommended layered architecture
+
+| Layer | Runs on | Inputs | Jobs | Latency to cue (budget) | Evidence |
+|---|---|---|---|---|---|
+| L0 Deterministic | Glasses MCU / phone-free belt unit; Orin NX | Connected tools (BLE torque wrench, connected pipette, balance), timers, voice "next/done", DataMatrix/QR | Value-in-tolerance, item identity, elapsed time, sign-off | < 300 ms after event (ASSUMED) | GE torque pilot; zxing-cpp [39] |
+| L1 Fast vision | Orin NX GPU, TensorRT | 720p–1080p camera at 15–30 fps; hand keypoints | Detect hands, tools and containers (YOLO26s: 6.4 ms); open-vocab fallback (YOLOE-26s); OCR crops on stable frames (PP-OCRv6 small/tiny); hand-over-object/well proximity; k-of-n voting | 100–500 ms (derived: detector ≤ 12 ms + OCR crop + voting over 3–6 frames) | [32][34][25] |
+| L2 Local VLM | Orin NX (LoFi/HiFi) or mini-PC with dGPU / Thor (HiFi) | Keyframes at step boundaries; L1 detections as text | "Is step N complete? Is the cap on? Count the fasteners", answering with yes / no / unsure; next-step prediction against the task graph | 1.5–3 s per check on NX (derived F5); about 0.5–1 s on AGX Orin-class | [41] |
+| L3 Cloud / on-prem reasoning | Gemini 4 Live / gpt-realtime-2 (cloud); MiniCPM-o 4.5 or Qwen3.5-27B on-prem (HiFi) | Voice + ≤ 1 fps JPEG (Gemini) | Open questions ("what does this warning mean?"), replanning after a deviation, record summarising | 1–10 s (Gemini latency not published; LabOS loop 5–10 s) | [26][30] `labos-ai-xr-copilot` |
+| Policy | Orin NX (CPU) | All the above + task-graph state + severity | Gate by severity × channel reliability × time to commit; pick silent / glance / tone / speech; log for the record | ≤ 50 ms (ASSUMED) | F6 |
+
+### F9. Expected detection performance per error class (cycle-0 estimate; calibrate on our own recordings)
+
+Grades: **A** = deterministic channel, read-rate-limited. **B** = trained vision with strong priors from the procedure. **C** = open-world vision / VLM. **D** = not reliably detectable with head-mounted vision today. Numbers are ASSUMED unless a source is given.
+
+| Error class | Lab example | Maintenance example | Primary channel | Expected recall / false alarms | Interrupt? | Grade |
+|---|---|---|---|---|---|---|
+| Wrong item (look-alike) | Stock 10 vs 1 mg/mL tube | Wrong P/N bolt or seal | DataMatrix / OCR vs expected string; VLM never used for the string | Recall about 0.95+ when the label is in view (in-view rate is the limit: `in_view` 0.85 ASSUMED); FP < 0.5/h with 2-of-n voting | Yes (pre-commit) | A |
+| Wrong value set | Pipette dial 10 vs 100 µL | Torque 25 vs 35 N·m | Connected tool (best); OCR of display (PP-OCRv6 "Screen" 82.5% per frame [25] → about 0.97 with 2-of-3 voting, derived assuming independent frames) | Tool: about 0.99 (`tool.p`); OCR: 0.8–0.95 depending on whether the display faces the camera (`in_view_display` 0.6 ASSUMED) | Yes if a tool; glance if OCR | A / B |
+| Skipped step | Forgot to mix; forgot DNase | Cotter pin not installed | Task-graph state + voice sign-off + L2 check at the gate | Vision-only online F1 about 0.5 class (M); with voice sign-off, recall equals sign-off compliance (0.85–0.9 in the designs) | At the verify gate only | B |
+| Wrong order | Added enzyme before buffer | Torqued before safety-wiring check | Task graph precondition check (DTGL-style) on recognised steps | Inherits step-recognition errors. Spurious preconditions cause false alarms [22] | Glance; speak if severity high | B |
+| Wrong location / well | Wrong well in the plate | Wrong fastener in a pattern | Tip-over-well / tool-over-fastener localisation | Needs σ ≤ 1–1.5 mm at 40 cm for 9 mm well pitch (HiFi `sigma_mm` 1.0 ASSUMED); no published egocentric number found | Glance (plate map highlight) | B / C |
+| Technique | Tip touching rim; aseptic breach; bubble | Safety-wire direction (pull in tightening direction); lockwire twist count | VLM on keyframes; zone detector | Low; no benchmark (CaptainCook4D technique errors near chance M). FP high | No: log + coach after the step | C / D |
+| Count | Tubes in rack | Fasteners installed; tools returned | Detector count at a gate (`count` channel) | Good for ≥ 15 px objects in a fixed view; poor for small, occluded items | Yes at close-out (tool control) | B |
+| Fine visual detail | Cap not fully closed | Gasket missing; cotter pin bent; FOD in a bay | Detail check at a gate, higher-resolution still | Depends on feature pixels (`detail.min_px`); unknown for FOD in clutter | Glance + photo for record | C |
+| Timing | Incubation 10 min | Cure time; engine run wait | Timer from step events | About 1.0 when the step start is captured | Yes | A |
+
+### F10. Honest limits
+
+1. No benchmark matches our tasks. Every public number comes from cooking, toy assembly or furniture. Transfer to pipetting or safety wire is unmeasured.
+2. Published online detectors judge whole steps. They do not see sub-second slips (wrong well, a touch contamination), and cloud live video is capped at ≤ 1 fps [26].
+3. VLMs hallucinate text corrections [25] and cannot ground state words ("damaged", "loose") reliably [34]. Never let a VLM verify a number or a part number.
+4. Torque applied, volume actually aspirated, and wire tension are not visible. Only connected tools or human verification can confirm them.
+5. With error priors of 1–5% per step, even good detectors produce mostly false alarms unless they are deterministic (F6 table).
+6. Camera coverage: displays and labels often face away from the head (`in_view_display`), and gloves hide hand keypoints. Expect coverage to limit recall more than model accuracy does (ASSUMED; Q3).
+7. Licences: Assembly101 and SOP-Bench are non-commercial. Ultralytics is AGPL-3.0. Grounding DINO 1.5/1.6 Pro is API-only. HoloAssist is permissive.
+
+## Implications
+
+### LoFi (≤ $1k)
+
+- Run L0 + L1 + L2 on the owned Orin NX 16 GB (no purchase): YOLO26s FP16 (6.4 ms) and PP-OCRv6 small/tiny on stable crops. Use Gemma 4 E2B (21 tok/s Orin Nano proxy; 43 with MTP) or Qwen3.5-4B (10 / 22 tok/s) as the gate-check VLM: one check per step, about 1.5–3 s.
+- Make identity and value checks deterministic: print or apply DataMatrix labels on tubes, reagents and kitted parts, and read them with zxing-cpp (free). Prefer a connected pipette or torque wrench over OCR for any severity-3 value.
+- Head-locked display: use only glance cues (expected item/value before the step; ✓/✗ after). Speak only for an L0 mismatch before commit. Keep `fp_per_min` for spoken alerts ≤ 0.005 (0.3/h), not the current 0.1.
+- Cloud (Gemini 4 Live, gpt-realtime-2) is optional for Q&A. It is not on the error path: video is ≤ 1 fps and the ramp may have no network.
+- Use the LLM to draft procedures (B-10) with mandatory human sign-off. Never let it invent values.
+
+### HiFi (≤ $10k)
+
+- Fully on-prem: add a bigger local box for L2/L3. The Jetson AI Lab table shows AGX Orin at 2–3× the NX decode rate, and Thor at 3–6×: Qwen3.5-35B-A3B runs at 25 tok/s on AGX Orin and 53 on Thor. An omni model (MiniCPM-o 4.5: 11 GB int4, 1 Hz speak decision, ≤ 10 fps video) can run on a 16–24 GB GPU in one of the mini-PCs if it has a dGPU (Q8).
+- World-locked overlays allow plate-map and fastener-pattern highlighting. That needs tip/tool localisation σ ≤ 1–1.5 mm; no published egocentric figure exists, so budget a measurement campaign (Q4).
+- Eye tracking: use gaze-on-label as a precondition for OCR reads, and gaze-on-gate as an implicit sign-off. This cuts false "skipped step" alarms. Gaze has been used for unsupervised mistake detection (Gazing into Missteps, CVPR 2025, M).
+- Train a closed-set YOLO26 on our own parts, tubes and tools (better than zero-shot YOLOE [34]). Check the AGPL vs Enterprise licence before shipping.
+- Daylight ramp: camera exposure and glare will lower OCR and code read rates. Plan DataMatrix with ≥ 2 px/module at working distance (`barcode_min_ppm`).
+
+## Open questions
+
+1. Q1 — Record and label our own error-injected sessions: ≥ 20 runs each of WL-2 (serial dilution) and AM-1 (wheel), with HoloAssist-style correctness labels. Measure per-step recall and FP/min for the `step`, `count` and `detail` channels on the Orin NX.
+2. Q2 — With arXiv reachable, re-read the result tables of EgoPER/EgoPED (CVPR 2024), AMNAR (arXiv 2503.22405), PREGO/TI-PREGO, DTGL (arXiv 2406.01486), HoloAssist (ICCV 2023), CaptainCook4D (arXiv 2312.14556), IndustReal (arXiv 2310.17323) and Ego-Exo4D proficiency. Record EDA/AUC/F1/POS/delay per method and replace every M value above.
+3. Q3 — Measure the in-view rate of labels and instrument displays from head-mounted video at the bench and on the wheel task (replaces `in_view`, `in_view_display`).
+4. Q4 — Measure tip-over-well localisation error (mm) for a 96-well plate at 35–45 cm with our camera, with and without depth. Is σ ≤ 1.5 mm reachable?
+5. Q5 — Benchmark PP-OCRv6 tiny/small and zxing-cpp on the Orin NX: ms per 320×64 crop, and read rate vs character height (px) and module size (px) on tube labels, pipette displays and torque-wrench screens.
+6. Q6 — Run an LLM (Claude via structured output) on CaptainCook4D recipe text. Score edge precision/recall against the shipped ground-truth task graphs, and against PAGED's metrics. Repeat 5 times to measure run-to-run variance.
+7. Q7 — Measure end-to-end Gemini 4 Live and gpt-realtime-2 latency (frame sent → first audio) from the hangar network and over LTE. Does gpt-realtime-2 accept image frames?
+8. Q8 — Do the two owned x86 mini PCs have a dGPU or an NPU? Can MiniCPM-o 4.5 int4 (11 GB) or Qwen3.5-9B run on them at ≥ 15 tok/s?
+9. Q9 — Find a published egocentric dataset with wet-lab or aircraft-maintenance errors (search terms: "FineBio", "EgoOops chemistry", "aircraft maintenance egocentric dataset", "MRO video dataset error"). Record its size and licence.
+10. Q10 — Find a measured false-alarm tolerance for spoken alerts in hands-busy work (aviation maintenance or surgery). Is the 0.70 reliability crossover [48] the right threshold for interrupts vs glance cues?
+11. Q11 — Measure Jetson Orin NX VLM prefill time for a 1-image, 200-token prompt with Gemma 4 E2B and Qwen3.5-4B (llama.cpp and vLLM). This replaces the ASSUMED 0.4–1.0 s.
+
+## Sources
+
+1. https://github.com/robert80203/EgoPER_official (README, update 2025-09-16) — R
+2. https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf (linked from [1]; not reachable this session) — M
+3. https://holoassist.github.io/ (project page source) — R
+4. https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf (linked from [3]) — not fetched
+5. https://github.com/Ember-HoloAssist/holoassist-release (annotation guide) — R
+6. https://github.com/assembly-101/assembly101-mistake-detection — R
+7. https://arxiv.org/abs/2307.16453 (linked from [6]) — not fetched
+8. https://github.com/aleflabo/PREGO — R
+9. https://openaccess.thecvf.com/content/CVPR2024/html/Flaborea_PREGO_Online_Mistake_Detection_in_PRocedural_EGOcentric_Videos_CVPR_2024_paper.html (linked from [8]) — not fetched
+10. https://captaincook4d.github.io/captain-cook/ (project page source) — R
+11. https://arxiv.org/abs/2312.14556 (linked from [10]) — not fetched
+12. https://github.com/CaptainCook4D/error_recognition — R
+13. https://github.com/CaptainCook4D/downloader — R
+14. https://github.com/TimSchoonbeek/IndustReal (readme + PSR readme) — R
+15. https://arxiv.org/pdf/2310.17323.pdf (linked from [14]) — not fetched
+16. https://arxiv.org/abs/2311.18259 (Ego-Exo4D; recalled ID, not fetched) — M
+17. https://github.com/pro-assist/ProAssist — R
+18. https://pro-assist.github.io/ (project page source; paper https://arxiv.org/abs/2506.05904) — R
+19. https://github.com/amazon-science/SOP-Bench — R
+20. https://github.com/SCUNLP/PAGED (paper https://arxiv.org/abs/2408.03630) — R
+21. https://github.com/iSEE-Laboratory/AMNAR (paper https://arxiv.org/abs/2503.22405) — R
+22. https://github.com/fpv-iplab/Differentiable-Task-Graph-Learning (README + task-graph-learning/README) — R
+23. https://arxiv.org/pdf/2406.01486 (linked from [22]) — M
+24. https://github.com/showlab/videollm-online (paper https://arxiv.org/abs/2406.11816) — R
+25. https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv6/PP-OCRv6.en.md — R
+26. https://github.com/google-gemini/gemini-live-api-examples (README) — R
+27. https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.ipynb — R
+28. https://pypi.org/project/openai/ (3.63.0, 2026-12-03; README Realtime section) — R
+29. https://github.com/OpenBMB/MiniCPM-o (README) — R
+30. https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md — R
+31. https://github.com/QwenLM/Qwen3-Omni (README; report https://arxiv.org/pdf/2509.17765) — R
+32. https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md — R
+33. https://github.com/THU-MIG/yoloe (paper https://arxiv.org/abs/2503.07465, ICCV 2025) — R
+34. https://github.com/ultralytics/ultralytics/blob/main/docs/en/models/yoloe.md — R
+35. https://github.com/IDEA-Research/Grounding-DINO-1.5-API (paper https://arxiv.org/abs/2405.10300) — R (1.6 Pro numbers); Edge numbers M
+36. https://github.com/PaddlePaddle/PaddleOCR (README) — R
+37. https://pypi.org/project/paddleocr/ (3.8.0, 2026-12-03) — R
+38. https://github.com/zxing-cpp/zxing-cpp — R
+39. https://pypi.org/project/zxing-cpp/ (3.2.1, 2026-12-03) — R
+40. https://pypi.org/project/ultralytics/ (8.4.226, 2026-12-02, AGPL-3.0) — R
+41. https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/data/benchmarks.json — R
+42. https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/gemma4-e2b.md — R
+43. https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/qwen3-5-4b.md — R
+44. https://github.com/NVIDIA-AI-IOT/jetson-generative-ai-playground/blob/main/src/content/models/cosmos3-edge.md — R
+45. https://github.com/QwenLM/Qwen3-VL (README; report https://arxiv.org/pdf/2511.21631) — R
+46. https://pypi.org/project/moondream/ (2.6.1, 2026-09-30) — R
+47. https://github.com/vikhyat/moondream — R
+48. Wickens, C.D. & Dixon, S.R. (2007), "The benefits of imperfect diagnostic automation: a synthesis of the literature", Theoretical Issues in Ergonomics Science 8(3). https://doi.org/10.1080/14639220500370105 — M (DOI not resolved this session)
+49. van der Sijs, H. et al. (2006), "Overriding of drug safety alerts in computerized physician order entry", JAMIA 13(2). https://doi.org/10.1197/jamia.M1809 — M (DOI not resolved)
+50. Adamczyk, P.D. & Bailey, B.P. (2004), "If not now, when? The effects of interruption at different moments within task execution", CHI 2004. https://doi.org/10.1145/985692.985715 — M (DOI not resolved)
+51. Li, S.Y.W., Blandford, A., Cairns, P. & Young, R.M. (2008), "The effect of interruptions on postcompletion and other procedural errors", J. Exp. Psychol.: Applied 14(4). https://doi.org/10.1037/1076-898X.14.4.314 — M (DOI not resolved)
+52. Tang, A., Owen, C., Biocca, F. & Mou, W. (2003), "Comparative effectiveness of augmented reality in object assembly", CHI 2003. https://doi.org/10.1145/642611.642626 — M (DOI not resolved)
+53. Funk, M. et al. (2017), "Working with augmented reality? A long-term analysis of in-situ instructions at the assembly workplace", PETRA 2017 (DOI not verified) — M
+54. https://github.com/Bioprotocols/labop — R
+55. https://github.com/NVIDIA-AI-IOT/live-vlm-webui (Jetson Orin/Thor VLM test harness, no figures) — R
+56. https://github.com/hailo-ai/hailo-apps (Hailo-10H runs LLM/VLM apps; throughput not published there) — R
+57. https://github.com/google-ai-edge/gallery (on-device LLM app; supports Android XR glasses; benchmark tool, no figures) — R
+58. Program files: `arglasses/assistant/procedures/wl2_dilution.yaml` (error priors), `arglasses/assistant/sim/perception.py` (channels), `arglasses/data/enterprise-ar-headsets.yaml` (`labos-ai-xr-copilot`, `wurzburg-ar-pipetting-study`, `ge-aviation-skylight-torque-pilot`)
