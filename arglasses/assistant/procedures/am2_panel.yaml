@@ -1,0 +1,28 @@
+id: AM-2
+title: Access panel close-up
+setting: hangar
+source: use-cases.md AM-2 (BA5390 pattern for fastener selection)
+steps:
+  - id: fod
+    name: FOD and tool check of the open bay
+    dur_s: [60, 180]
+    count: {what: loose items in the bay, expected: 0, size_mm: 10, dist_mm: 700}
+  - id: fastener_pick
+    name: Select fasteners per the IPC
+    dur_s: [60, 120]
+    object: {label: NAS1149F0363P / AN3-5A, char_mm: 2.5, dist_mm: 400, barcode: false, lookalike: AN3-4A}
+  - id: install
+    name: Install the panel and fasteners
+    dur_s: [300, 600]
+    count: {what: fasteners installed, expected: 24, size_mm: 6, dist_mm: 600}
+    verify: [fod, fastener_pick]
+  - id: torque
+    name: Torque the fasteners
+    dur_s: [120, 300]
+    value: {kind: torque_inlb, expected: 25, tol: 2, wrong: 50, char_mm: 3, dist_mm: 500}
+  - {id: stamp, name: Record and stamp, dur_s: [60, 120], verify: [install, torque]}
+errors:
+  - {id: fod_left, type: count, step: fod, commit: install, severity: 3, rate: 0.02}
+  - {id: wrong_fastener, type: wrong_object, step: fastener_pick, commit: install, severity: 3, rate: 0.02}
+  - {id: missing_fastener, type: count, step: install, commit: stamp, severity: 2, rate: 0.03}
+  - {id: torque_wrong, type: wrong_value, step: torque, commit: stamp, severity: 2, rate: 0.02}

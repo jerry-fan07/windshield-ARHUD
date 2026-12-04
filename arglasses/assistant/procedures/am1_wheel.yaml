@@ -1,0 +1,41 @@
+id: AM-1
+title: Main wheel and brake assembly change
+setting: hangar
+source: use-cases.md AM-1; torque values illustrative, the AMM governs
+steps:
+  - {id: jack, name: Jack the axle and chock, dur_s: [300, 600]}
+  - {id: remove, name: Remove the wheel assembly, dur_s: [300, 600]}
+  - id: inspect_brake
+    name: Inspect the brake stack wear indicator
+    dur_s: [120, 240]
+    detail: {what: wear pin protrusion, size_mm: 3, dist_mm: 500}
+  - id: install
+    name: Install the wheel assembly
+    dur_s: [300, 600]
+    object: {label: "P/N 5011625-1 wheel assy", char_mm: 3.0, dist_mm: 600, lookalike: "P/N 5011625-2 wheel assy"}
+  - id: torque_seat
+    name: Seat torque the axle nut while rotating the wheel
+    dur_s: [60, 120]
+    value: {kind: torque_ftlb, expected: 150, tol: 5, wrong: 75, char_mm: 3.0, dist_mm: 500}
+  - {id: back_off, name: Back off the nut, dur_s: [20, 40]}
+  - id: torque_final
+    name: Final torque the axle nut
+    dur_s: [60, 120]
+    value: {kind: torque_ftlb, expected: 40, tol: 3, wrong: 150, char_mm: 3.0, dist_mm: 500}
+  - id: lock
+    name: Install the locking bolt and cotter pin
+    dur_s: [60, 180]
+    detail: {what: cotter pin legs spread, size_mm: 2, dist_mm: 500}
+    verify: [torque_seat, torque_final]
+  - id: tools
+    name: Stow tools and inspect the wheel well
+    dur_s: [60, 180]
+    count: {what: tools on the shadow board, expected: 14, size_mm: 40, dist_mm: 900}
+  - {id: lower, name: Lower the aircraft, dur_s: [300, 600], verify: [lock, tools]}
+errors:
+  - {id: wrong_wheel, type: wrong_object, step: install, commit: torque_seat, severity: 3, rate: 0.005}
+  - {id: seat_torque_wrong, type: wrong_value, step: torque_seat, commit: back_off, severity: 2, rate: 0.02}
+  - {id: final_torque_wrong, type: wrong_value, step: torque_final, commit: lock, severity: 3, rate: 0.02}
+  - {id: seat_skipped, type: omission, step: torque_seat, commit: lock, severity: 3, rate: 0.01}
+  - {id: no_cotter, type: detail, step: lock, commit: lower, severity: 3, rate: 0.01}
+  - {id: tool_left, type: count, step: tools, commit: lower, severity: 3, rate: 0.01}

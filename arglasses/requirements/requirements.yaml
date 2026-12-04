@@ -1,0 +1,250 @@
+# Machine-readable requirements. eval/score.py reads this file.
+#
+# Each requirement names a metric (computed by calc/metrics.py from designs/<tier>/params.yaml, bom.csv and the
+# simulator's results), a comparison, a target per tier, and a "zero" value per tier. A design gets full credit at the
+# target and none at the zero, linearly in between. A null target means the requirement does not apply to that tier.
+# hard: true marks a requirement whose failure caps the tier's score (see eval/score.py).
+#
+# src says where the target comes from. ASSUMED targets are design assumptions waiting for a research note or a
+# measurement to replace them. Changing a target is allowed only with a source and a line in the cycle log.
+
+version: 1
+reference:
+  working_distance_m: 0.45            # ASSUMED: bench work 30-60 cm (use-cases.md)
+  bg_lab_cdm2: 250                    # ASSUMED: white bench at 800 lx, reflectance 0.95 -> 800*0.95/pi ~ 242
+  bg_hangar_cdm2: 200                 # ASSUMED: painted skin under task light
+  bg_ramp_cdm2: 8000                  # ASSUMED: sunlit concrete, 100 klx * 0.25 / pi
+  label_char_mm: 2.0                  # ASSUMED: smallest text on a 1.5 mL tube label
+  label_distance_mm: 400
+  digit_char_mm: 3.5                  # ASSUMED: pipette volume window digit height
+  digit_distance_mm: 300
+  head_rate_dps: 30                   # ASSUMED: head rotation during work (registration lag)
+  read_head_rate_dps: 10              # ASSUMED: residual head rotation while fixating a label (blur)
+  ocr_min_px: 12                      # ASSUMED: character height for reliable OCR
+  well_pitch_mm: 9.0                  # SBS 96-well plate (ANSI/SLAS 4-2004)
+
+requirements:
+  # ---------- budget ----------
+  - id: R-BUD-1
+    title: Complete build cost within the tier budget (market price of every part)
+    metric: bom_total_usd
+    op: "<="
+    target: {lofi: 1000, hifi: 10000}
+    zero:   {lofi: 1300, hifi: 13000}
+    weight: {lofi: 10, hifi: 10}
+    hard: true
+    src: user goal
+
+  # ---------- display ----------
+  - id: R-DSP-1
+    title: Diagonal field of view of the display
+    metric: fov_diag_deg
+    op: ">="
+    target: {lofi: 20, hifi: 45}
+    zero:   {lofi: 10, hifi: 25}
+    weight: {lofi: 3, hifi: 6}
+    src: ASSUMED (glanceable text needs ~15-20 deg; world-locked plate overlay at 40 cm needs a 128 mm plate = 18 deg plus head motion margin)
+  - id: R-DSP-2
+    title: Display angular resolution (pixels per degree)
+    metric: display_ppd
+    op: ">="
+    target: {lofi: 25, hifi: 35}
+    zero:   {lofi: 12, hifi: 20}
+    weight: {lofi: 3, hifi: 4}
+    src: ASSUMED (20/20 acuity is 60 ppd; small UI text readable from ~25 ppd)
+  - id: R-DSP-3
+    title: Overlay contrast ratio at the lab bench, (overlay + background) / background
+    metric: cr_lab
+    op: ">="
+    target: {lofi: 1.5, hifi: 2.0}
+    zero:   {lofi: 1.1, hifi: 1.2}
+    weight: {lofi: 4, hifi: 4}
+    src: ASSUMED (HUD literature uses 1.15-1.5 as a legibility floor; see research/display-human-factors.md)
+  - id: R-DSP-4
+    title: Overlay contrast ratio on the sunlit ramp (with dimming if fitted)
+    metric: cr_ramp
+    op: ">="
+    target: {lofi: 1.15, hifi: 1.4}
+    zero:   {lofi: 1.0, hifi: 1.05}
+    weight: {lofi: 1, hifi: 5}
+    src: ASSUMED
+  - id: R-DSP-5
+    title: See-through transmittance of the clear (undimmed) state
+    metric: transmittance
+    op: ">="
+    target: {lofi: 0.6, hifi: 0.7}
+    zero:   {lofi: 0.2, hifi: 0.3}
+    weight: {lofi: 4, hifi: 4}
+    src: ASSUMED (seeing the work and the hazards indoors; clear Z87.1 lenses are >=0.85)
+  - id: R-DSP-6
+    title: Focus mismatch between the virtual image and the work at 45 cm (dioptres)
+    metric: focus_mismatch_d
+    op: "<="
+    target: {lofi: 1.5, hifi: 0.6}
+    zero:   {lofi: 2.5, hifi: 1.5}
+    weight: {lofi: 2, hifi: 4}
+    src: ASSUMED (comfort zone about +-0.5 D for fused overlays; head-locked glance cues tolerate more)
+  - id: R-DSP-7
+    title: World-locked registration error at the work (degrees)
+    metric: registration_err_deg
+    op: "<="
+    target: {lofi: null, hifi: 0.3}
+    zero:   {lofi: null, hifi: 1.3}
+    weight: {lofi: 0, hifi: 8}
+    src: derived (96-well pitch 9 mm at 40 cm subtends 1.29 deg; 0.3 deg keeps the marker inside the well with margin)
+
+  # ---------- sensing ----------
+  - id: R-SNS-1
+    title: Pixels across a 2 mm label character at 40 cm (world camera, in focus)
+    metric: label_px
+    op: ">="
+    target: {lofi: 12, hifi: 16}
+    zero:   {lofi: 5, hifi: 6}
+    weight: {lofi: 6, hifi: 5}
+    src: ASSUMED (OCR needs about 10-20 px character height)
+  - id: R-SNS-2
+    title: Camera can focus at the working distance (AF or near-fixed focus <= 350 mm)
+    metric: camera_near_focus_ok
+    op: "=="
+    target: {lofi: true, hifi: true}
+    weight: {lofi: 4, hifi: 4}
+    src: use-cases.md (labels and pipette windows at 30-40 cm)
+  - id: R-SNS-3
+    title: Motion blur while reading, as a share of a 2 mm label character's height
+    metric: blur_frac
+    op: "<="
+    target: {lofi: 0.3, hifi: 0.2}
+    zero:   {lofi: 1.0, hifi: 0.8}
+    weight: {lofi: 2, hifi: 3}
+    src: ASSUMED
+  - id: R-SNS-4
+    title: Voice input works in hangar noise (max noise level with usable ASR, dBA)
+    metric: asr_noise_dba
+    op: ">="
+    target: {lofi: 75, hifi: 90}
+    zero:   {lofi: 60, hifi: 70}
+    weight: {lofi: 2, hifi: 3}
+    src: use-cases.md (lab 50-67 dBA, hangar 75-95 dBA)
+  - id: R-SNS-5
+    title: Connected-instrument readings (torque wrench, pipette, balance) can feed the checker
+    metric: connected_tool_count
+    op: ">="
+    target: {lofi: 1, hifi: 2}
+    zero:   {lofi: 0, hifi: 0}
+    weight: {lofi: 2, hifi: 2}
+    src: ASSUMED
+
+  # ---------- AI ----------
+  - id: R-AI-1
+    title: Fast local check latency, event to alert (ms)
+    metric: latency_fast_ms
+    op: "<="
+    target: {lofi: 600, hifi: 250}
+    zero:   {lofi: 2000, hifi: 1000}
+    weight: {lofi: 3, hifi: 3}
+    src: ASSUMED (must beat the next pipetting action, ~1-2 s)
+  - id: R-AI-2
+    title: Scene-understanding (VLM) check latency (ms)
+    metric: latency_vlm_ms
+    op: "<="
+    target: {lofi: 4000, hifi: 1500}
+    zero:   {lofi: 10000, hifi: 5000}
+    weight: {lofi: 2, hifi: 3}
+    src: ASSUMED
+  - id: R-AI-3
+    title: All safety-relevant checks run with no internet (on-device or on-prem)
+    metric: offline_capable
+    op: "=="
+    target: {lofi: false, hifi: true}
+    weight: {lofi: 1, hifi: 4}
+    src: aviation-mx-domain (export-controlled data), wetlab-domain (IP); lofi may use cloud
+  - id: R-AI-4
+    title: Simulated error recall over all use cases (fraction of injected errors alerted)
+    metric: sim_recall
+    op: ">="
+    target: {lofi: 0.75, hifi: 0.9}
+    zero:   {lofi: 0.3, hifi: 0.5}
+    weight: {lofi: 8, hifi: 8}
+    src: ASSUMED
+  - id: R-AI-5
+    title: Simulated errors caught before their commit point (fraction of injected errors)
+    metric: sim_caught_before_commit
+    op: ">="
+    target: {lofi: 0.6, hifi: 0.85}
+    zero:   {lofi: 0.2, hifi: 0.4}
+    weight: {lofi: 8, hifi: 8}
+    src: use-cases.md (an alert after the commit point is a record, not a catch)
+  - id: R-AI-6
+    title: Simulated false alarms per hour of work
+    metric: sim_fa_per_hour
+    op: "<="
+    target: {lofi: 2.0, hifi: 1.0}
+    zero:   {lofi: 8.0, hifi: 5.0}
+    weight: {lofi: 6, hifi: 6}
+    src: ASSUMED (alert fatigue; see research/procedural-error-detection-ai.md)
+
+  - id: R-AI-7
+    title: Simulated confirmation prompts ("I could not see X, please confirm") per hour
+    metric: sim_asks_per_hour
+    op: "<="
+    target: {lofi: 10, hifi: 5}
+    zero:   {lofi: 30, hifi: 20}
+    weight: {lofi: 3, hifi: 3}
+    src: ASSUMED (prompts are cheaper than false alarms but still cost attention)
+
+  # ---------- wearability ----------
+  - id: R-WER-1
+    title: Head-borne mass (g)
+    metric: head_mass_g
+    op: "<="
+    target: {lofi: 130, hifi: 200}
+    zero:   {lofi: 250, hifi: 400}
+    weight: {lofi: 4, hifi: 4}
+    src: ASSUMED (glasses-form comfort; headband designs can carry more)
+  - id: R-WER-2
+    title: Runtime per battery (h)
+    metric: runtime_h
+    op: ">="
+    target: {lofi: 3, hifi: 3}
+    zero:   {lofi: 1, hifi: 1}
+    weight: {lofi: 3, hifi: 3}
+    src: ASSUMED (half a shift; hot swap covers the rest)
+  - id: R-WER-3
+    title: Battery can be swapped without a reboot (hot swap or external pack)
+    metric: hot_swap
+    op: "=="
+    target: {lofi: true, hifi: true}
+    weight: {lofi: 1, hifi: 2}
+    src: ASSUMED
+
+  # ---------- safety and environment ----------
+  - id: R-SAF-1
+    title: Eye protection to ANSI Z87.1 is kept (rated glasses, or worn with rated protection without gaps)
+    metric: z87
+    op: "=="
+    target: {lofi: true, hifi: true}
+    weight: {lofi: 5, hifi: 5}
+    hard: true
+    src: use-cases.md (PPE in every setting)
+  - id: R-SAF-2
+    title: Wipe-down with 70% ethanol does not damage the head-worn parts
+    metric: cleanable
+    op: "=="
+    target: {lofi: true, hifi: true}
+    weight: {lofi: 2, hifi: 2}
+    src: wetlab-domain
+  - id: R-SAF-3
+    title: Ingress protection of the head-worn parts (IP first digit + second digit, e.g. IP54 -> 54)
+    metric: ip_code
+    op: ">="
+    target: {lofi: 0, hifi: 54}
+    zero:   {lofi: 0, hifi: 0}
+    weight: {lofi: 0, hifi: 2}
+    src: ASSUMED (hangar dust and fluids)
+  - id: R-SAF-4
+    title: Glasses are tethered or retained so they cannot become FOD
+    metric: retained
+    op: "=="
+    target: {lofi: true, hifi: true}
+    weight: {lofi: 1, hifi: 2}
+    src: aviation-mx-domain

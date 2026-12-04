@@ -1,0 +1,18 @@
+# Constants of the perception model (assistant/sim/perception.py) and the scoring of the simulation (run.py).
+# Every value is {v, src}. These are the simulator's own assumptions, and the scorer weights every simulated metric
+# by their evidence grade. Replacing an ASSUMED constant with a sourced or MEASURED one raises the confidence of every
+# simulated number. The red team should attack these first.
+f_still: {v: 0.5, src: "ASSUMED: share of camera frames with head rotation < 5 deg/s during reading fixations; measure with the IMU log of a bench session"}
+in_view: {v: 0.85, src: "ASSUMED: chance the handled item is inside the world camera's field at the moment of use; measure from egocentric recordings (gaze vs camera FOV)"}
+in_view_display: {v: 0.6, src: "ASSUMED: same for a handheld instrument display (pipette window, wrench dial), which often faces away from the head"}
+assoc_err: {v: 0.03, src: "ASSUMED: chance a confirmed label read belongs to a neighbouring item rather than the one in hand"}
+blur_frac_max: {v: 0.3, src: "ASSUMED: OCR fails when motion blur exceeds this share of the character height"}
+defocus_px_factor: {v: 0.3, src: "ASSUMED: an out-of-focus character resolves like one this much smaller"}
+misread_base: {v: 0.002, src: "ASSUMED: per-frame misread of a well-resolved string"}
+ocr_logistic_width_px: {v: 2.0, src: "ASSUMED: width of the OCR success curve around ocr_min_px"}
+barcode_min_ppm: {v: 2.0, src: "ASSUMED: pixels per module for a reliable 2D code decode"}
+voice_latency_s: {v: 0.8, src: "ASSUMED: end of utterance to a recognised command"}
+asr_ok_in_spec: {v: 0.97, src: "ASSUMED: command recognition when noise is within the design's ASR limit"}
+asr_ok_over_spec: {v: 0.5, src: "ASSUMED: command recognition above the limit"}
+p_notice: {v: 0.8, src: "ASSUMED: chance the person finds the problem when asked to check"}
+inject_p: {v: 0.3, src: "simulation design choice (not a physical constant)"}

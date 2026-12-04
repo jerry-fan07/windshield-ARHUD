@@ -1,0 +1,33 @@
+id: AM-4
+title: Flight control cable tension and rigging
+setting: hangar
+source: use-cases.md AM-4 (Air Midwest 5481 pattern)
+steps:
+  - {id: neutral, name: Set controls to neutral and install rig pins, dur_s: [300, 600]}
+  - id: temp
+    name: Read the ambient temperature
+    dur_s: [20, 40]
+    value: {kind: temp_c, expected: 21, tol: 2, wrong: 31, char_mm: 5, dist_mm: 500}
+  - id: tension_up
+    name: Measure and set the UP cable tension
+    dur_s: [300, 600]
+    value: {kind: tension_lb, expected: 80, tol: 5, wrong: 60, char_mm: 3, dist_mm: 450}
+  - id: tension_dn
+    name: Measure and set the DOWN cable tension
+    dur_s: [300, 600]
+    value: {kind: tension_lb, expected: 80, tol: 5, wrong: 60, char_mm: 3, dist_mm: 450}
+  - id: travel
+    name: Check surface travel against the limits
+    dur_s: [300, 600]
+    value: {kind: travel_deg, expected: 15, tol: 1, wrong: 12, char_mm: 4, dist_mm: 600}
+  - id: safety
+    name: Safety the turnbuckles
+    dur_s: [300, 600]
+    count: {what: turnbuckles safetied, expected: 4, size_mm: 5, dist_mm: 500}
+    verify: [tension_up, tension_dn]
+  - {id: rii, name: Request the RII independent inspection, dur_s: [60, 120], verify: [travel, safety]}
+errors:
+  - {id: tension_low_up, type: wrong_value, step: tension_up, commit: safety, severity: 3, rate: 0.02}
+  - {id: tension_skipped_dn, type: omission, step: tension_dn, commit: safety, severity: 3, rate: 0.01}
+  - {id: travel_skipped, type: omission, step: travel, commit: rii, severity: 3, rate: 0.01}
+  - {id: unsafetied, type: count, step: safety, commit: rii, severity: 3, rate: 0.02}

@@ -1,0 +1,52 @@
+# Rev 0 placeholder: written before cycle 0 research landed so the pipeline could run end to end.
+# Every number is ASSUMED. Cycle 1 replaces this with a researched design.
+name: "LoFi rev0 placeholder (waveguide glance display + clip camera + Pi 5 belt pack)"
+revision: 0
+display:
+  model: monochrome waveguide display glasses (placeholder)
+  optics: diffractive waveguide
+  binocular: true
+  res_h_px: 640
+  res_v_px: 350
+  fov_diag_deg: 27
+  luminance_eye_nits: 1000
+  transmittance: 0.85
+  virtual_image_m: 2.0
+camera:
+  model: IMX708 12 MP autofocus module on a temple clip (placeholder)
+  res_h_px: 4608
+  hfov_deg: 66
+  af: true
+  min_focus_mm: 100
+  exposure_ms: 8
+  fps: 30
+  shutter: rolling
+tracking:
+  mode: head_locked
+latency:
+  fast: {capture: 33, transfer: 15, ocr_infer: 180, decide: 5, ble_display: 150}
+  vlm: {capture: 33, upload: 300, cloud_vlm: 2500, ble_display: 150}
+mass:
+  head: {display_glasses: 40, camera_clip: 18, cable: 10, otg_safety_glasses: 45}
+power:
+  battery_wh: 37
+  conversion_eff: 0.85
+  hot_swap: false
+  items: {compute: 6.0, accelerator: 2.0, camera: 1.0}
+audio:
+  mic: headset boom mic
+  asr_noise_dba: 75
+connected_tools: []
+safety: {z87: true, cleanable: true, ip_code: 0, retained: true}
+ai:
+  offline_capable: false
+  channels:
+    text: {frames: 5}
+    barcode: {}
+    voice: {compliance: 0.85}
+    step: {recall: 0.6, fp_per_min: 0.1, path: vlm}
+    well: {sigma_mm: 3.0, frames: 3}
+    zone: {recall: 0.5, fp_per_min: 0.05}
+    count: {min_px: 15, fp: 0.05}
+    detail: {min_px: 14, fp: 0.03}
+  policy: {k_confirm: 2, trust_sequence: false, ask_min_severity: 2, cue_min_severity: 2, well_alerts: false}

@@ -1,0 +1,10 @@
+item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes
+Display glasses (placeholder),,1,599,ASSUMED,2026-12-04,false,true,rev0 placeholder
+Camera module IMX708 AF,,1,25,ASSUMED,2026-12-04,false,true,
+Temple clip and cable (printed),,1,15,ASSUMED,2026-12-04,false,true,
+Raspberry Pi 5 8GB,,1,80,ASSUMED,2026-12-04,false,false,
+AI accelerator HAT,,1,110,ASSUMED,2026-12-04,false,false,
+USB-C PD power bank 10 Ah,,1,35,ASSUMED,2026-12-04,false,false,
+OTG safety glasses Z87.1,,1,15,ASSUMED,2026-12-04,false,true,
+Headset mic,,1,40,ASSUMED,2026-12-04,false,true,
+Belt pouch and lanyard,,1,20,ASSUMED,2026-12-04,false,false,

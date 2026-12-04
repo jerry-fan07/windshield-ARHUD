@@ -1,0 +1,10 @@
+[project]
+name = "arglasses"
+version = "0.1.0"
+description = "AR work glasses with a proactive assistant: designs, calc, scorer, assistant engine and simulator"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pyyaml", "pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["assistant/tests", "eval"]
+pythonpath = ["."]

@@ -1,0 +1,38 @@
+id: AM-3
+title: Engine oil and filter service
+setting: hangar
+source: use-cases.md AM-3
+steps:
+  - {id: drain, name: Drain the oil, dur_s: [600, 900]}
+  - {id: remove_filter, name: Remove the filter, dur_s: [120, 240]}
+  - id: gasket_check
+    name: Check the old gasket came off with the filter
+    dur_s: [20, 40]
+    detail: {what: old filter gasket on the mount, size_mm: 3, dist_mm: 450}
+  - id: install_filter
+    name: Install the new filter and torque it
+    dur_s: [120, 240]
+    object: {label: CH48110-1 filter, char_mm: 3.0, dist_mm: 450, lookalike: CH48108-1 filter}
+    value: {kind: torque_ftlb, expected: 18, tol: 2, wrong: 30, char_mm: 3.0, dist_mm: 450}
+    verify: [gasket_check]
+  - id: safety_wire
+    name: Safety wire the filter
+    dur_s: [180, 360]
+    detail: {what: safety wire direction and twist, size_mm: 0.8, dist_mm: 400}
+  - id: refill
+    name: Refill with the specified oil
+    dur_s: [300, 600]
+    object: {label: Aeroshell W100 Plus, char_mm: 3.0, dist_mm: 500, lookalike: Aeroshell 100}
+  - id: cap
+    name: Install and lock the oil cap
+    dur_s: [20, 60]
+    detail: {what: oil cap locked, size_mm: 15, dist_mm: 500}
+  - {id: cowl, name: Close the cowl, dur_s: [300, 600], verify: [safety_wire, refill, cap]}
+errors:
+  - {id: double_gasket, type: detail, step: gasket_check, commit: install_filter, severity: 3, rate: 0.005}
+  - {id: wrong_filter, type: wrong_object, step: install_filter, commit: safety_wire, severity: 2, rate: 0.01}
+  - {id: filter_torque, type: wrong_value, step: install_filter, commit: safety_wire, severity: 2, rate: 0.02}
+  - {id: bad_wire, type: detail, step: safety_wire, commit: cowl, severity: 2, rate: 0.03}
+  - {id: wrong_oil, type: wrong_object, step: refill, commit: self_end, severity: 3, rate: 0.01}
+  - {id: cap_off, type: detail, step: cap, commit: cowl, severity: 3, rate: 0.005}
+  - {id: cap_skipped, type: omission, step: cap, commit: cowl, severity: 3, rate: 0.005}

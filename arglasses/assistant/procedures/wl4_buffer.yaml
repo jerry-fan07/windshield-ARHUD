@@ -1,0 +1,32 @@
+id: WL-4
+title: Buffer preparation (1 L phosphate buffer)
+setting: lab_bench
+source: use-cases.md WL-4
+steps:
+  - id: weigh1
+    name: Weigh sodium phosphate monobasic
+    dur_s: [60, 120]
+    object: {label: Sodium phosphate monobasic, char_mm: 3.0, dist_mm: 450, barcode: true, lookalike: Sodium phosphate dibasic}
+    value: {kind: mass_g, expected: 2.62, tol: 0.02, wrong: 26.2, char_mm: 8, dist_mm: 450}
+  - id: weigh2
+    name: Weigh sodium phosphate dibasic
+    dur_s: [60, 120]
+    object: {label: Sodium phosphate dibasic, char_mm: 3.0, dist_mm: 450, barcode: true, lookalike: Sodium phosphate monobasic}
+    value: {kind: mass_g, expected: 10.7, tol: 0.05, wrong: 1.07, char_mm: 8, dist_mm: 450}
+  - {id: dissolve, name: Dissolve in 800 mL water, dur_s: [120, 240], verify: [weigh1, weigh2]}
+  - id: ph
+    name: Adjust pH to 7.4
+    dur_s: [120, 300]
+    value: {kind: ph, expected: 7.4, tol: 0.05, wrong: 6.9, char_mm: 6, dist_mm: 450}
+  - {id: volume, name: Bring to 1 L, dur_s: [60, 120], verify: [ph]}
+  - {id: filter, name: Filter sterilise, dur_s: [180, 300]}
+  - id: label
+    name: Label the bottle
+    dur_s: [30, 60]
+    detail: {what: "bottle label (name, pH, date, initials)", size_mm: 3, dist_mm: 450}
+errors:
+  - {id: wrong_salt, type: wrong_object, step: weigh1, commit: dissolve, severity: 3, rate: 0.02}
+  - {id: wrong_mass, type: wrong_value, step: weigh2, commit: dissolve, severity: 3, rate: 0.02}
+  - {id: ph_wrong, type: wrong_value, step: ph, commit: volume, severity: 2, rate: 0.03}
+  - {id: ph_skipped, type: omission, step: ph, commit: volume, severity: 2, rate: 0.02}
+  - {id: no_label, type: detail, step: label, commit: self_end, severity: 2, rate: 0.05}

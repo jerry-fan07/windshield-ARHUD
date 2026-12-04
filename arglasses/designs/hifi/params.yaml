@@ -1,0 +1,60 @@
+# Rev 0 placeholder: every number is ASSUMED. Cycle 1 replaces this with a researched design.
+name: "HiFi rev0 placeholder (binocular waveguide, near focus, 6DoF, eye tracking, Orin NX belt pack)"
+revision: 0
+display:
+  model: binocular reflective waveguide engine (placeholder)
+  optics: reflective waveguide
+  binocular: true
+  res_h_px: 1920
+  res_v_px: 1080
+  fov_diag_deg: 50
+  luminance_eye_nits: 1500
+  transmittance: 0.8
+  dimming_min_transmittance: 0.15
+  virtual_image_m: 0.7
+camera:
+  model: 12 MP AF world camera (placeholder)
+  res_h_px: 4000
+  hfov_deg: 70
+  af: true
+  min_focus_mm: 100
+  exposure_ms: 4
+  fps: 30
+  shutter: rolling
+tracking:
+  mode: world_6dof
+  pose_err_deg: 0.15
+  calib_err_deg: 0.15
+  motion_to_photon_ms: 15
+  prediction_residual: 0.3
+latency:
+  fast: {capture: 17, transfer: 5, infer: 60, decide: 3, render: 17}
+  vlm: {capture: 17, transfer: 20, onprem_vlm: 1100, render: 17}
+mass:
+  head: {frame_and_optics: 120, cameras: 25, eye_tracking: 10, cable: 15}
+power:
+  battery_wh: 99
+  conversion_eff: 0.85
+  hot_swap: true
+  items: {compute: 20.0, display: 2.0, cameras: 3.0}
+audio:
+  mic: bone conduction + beamforming array
+  asr_noise_dba: 95
+connected_tools:
+  - {name: BLE torque wrench, kinds: [torque_ftlb, torque_inlb]}
+  - {name: connected pipette, kinds: [pipette_volume]}
+  - {name: USB balance, kinds: [mass_g]}
+safety: {z87: true, cleanable: true, ip_code: 54, retained: true}
+ai:
+  offline_capable: true
+  channels:
+    text: {frames: 6}
+    barcode: {}
+    tool: {p: 0.99}
+    voice: {compliance: 0.9}
+    step: {recall: 0.85, fp_per_min: 0.03, path: fast}
+    well: {sigma_mm: 1.0, frames: 3}
+    zone: {recall: 0.85, fp_per_min: 0.01}
+    count: {min_px: 12, fp: 0.02}
+    detail: {min_px: 10, fp: 0.02}
+  policy: {k_confirm: 2, trust_sequence: false, ask_min_severity: 2, cue_min_severity: 2, well_alerts: true}

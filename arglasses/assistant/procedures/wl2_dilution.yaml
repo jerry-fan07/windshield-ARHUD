@@ -1,0 +1,32 @@
+id: WL-2
+title: Serial dilution, 1:10 over six tubes
+setting: lab_bench
+source: use-cases.md WL-2
+steps:
+  - {id: label_tubes, name: Label tubes S1-S6 and add 900 uL diluent, dur_s: [90, 150]}
+  - id: t1
+    name: Transfer 100 uL stock to S1
+    dur_s: [15, 25]
+    object: {label: Stock 1 mg/mL, char_mm: 2.0, dist_mm: 400, lookalike: Stock 10 mg/mL}
+    value: {kind: pipette_volume, expected: 100, tol: 1, wrong: 10}
+  - {id: mix1, name: Mix S1 (10x up and down), dur_s: [10, 20], detail: {what: plunger mixing, size_mm: 8, dist_mm: 350}}
+  - id: t2
+    name: Transfer 100 uL S1 to S2 with a fresh tip
+    dur_s: [15, 25]
+    object: {label: S1, char_mm: 3.0, dist_mm: 400, lookalike: S2}
+    value: {kind: pipette_volume, expected: 100, tol: 1, wrong: 10}
+  - {id: mix2, name: Mix S2, dur_s: [10, 20], detail: {what: plunger mixing, size_mm: 8, dist_mm: 350}}
+  - id: t3
+    name: Transfer 100 uL S2 to S3 with a fresh tip
+    dur_s: [15, 25]
+    object: {label: S2, char_mm: 3.0, dist_mm: 400, lookalike: S3}
+    value: {kind: pipette_volume, expected: 100, tol: 1, wrong: 10}
+  - {id: mix3, name: Mix S3, dur_s: [10, 20], detail: {what: plunger mixing, size_mm: 8, dist_mm: 350}}
+  - {id: t4_t6, name: Continue to S6, dur_s: [90, 150], verify: [t1, mix1, t2, mix2, t3, mix3]}
+errors:
+  - {id: wrong_stock, type: wrong_object, step: t1, commit: mix1, severity: 3, rate: 0.01}
+  - {id: vol_t1, type: wrong_value, step: t1, commit: mix1, severity: 3, rate: 0.02}
+  - {id: skip_mix1, type: detail, step: mix1, commit: t2, severity: 2, rate: 0.05}
+  - {id: wrong_tube_t2, type: wrong_object, step: t2, commit: mix2, severity: 2, rate: 0.02}
+  - {id: skip_mix2, type: detail, step: mix2, commit: t3, severity: 2, rate: 0.05}
+  - {id: vol_t3, type: wrong_value, step: t3, commit: mix3, severity: 2, rate: 0.02}

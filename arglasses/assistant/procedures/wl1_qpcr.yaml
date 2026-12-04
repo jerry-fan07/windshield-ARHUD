@@ -1,0 +1,56 @@
+id: WL-1
+title: qPCR plate setup (master mix + 96-well plate)
+setting: lab_bench
+source: use-cases.md WL-1; volumes illustrative for 96 reactions + 10%
+steps:
+  - {id: thaw, name: "Thaw, vortex and spin the reagents", dur_s: [60, 120]}
+  - id: mm_water
+    name: Add nuclease-free water to the master-mix tube
+    dur_s: [20, 40]
+    object: {label: Nuclease-free water, char_mm: 2.5, dist_mm: 400, barcode: false, lookalike: TE buffer}
+    value: {kind: pipette_volume, expected: 422, tol: 2, char_mm: 3.5, dist_mm: 300, wrong: 42.2}
+  - id: mm_mix
+    name: Add 2x qPCR mix
+    dur_s: [20, 40]
+    object: {label: 2x qPCR Master Mix, char_mm: 2.5, dist_mm: 400, barcode: true, lookalike: 2x PCR Master Mix}
+    value: {kind: pipette_volume, expected: 1056, tol: 5, char_mm: 3.5, dist_mm: 300, wrong: 528}
+  - id: mm_primer_f
+    name: Add forward primer
+    dur_s: [15, 30]
+    object: {label: GAPDH-F 10uM, char_mm: 2.0, dist_mm: 400, barcode: false, lookalike: ACTB-F 10uM}
+    value: {kind: pipette_volume, expected: 84.5, tol: 0.5, char_mm: 3.5, dist_mm: 300, wrong: 8.45}
+  - id: mm_primer_r
+    name: Add reverse primer
+    dur_s: [15, 30]
+    object: {label: GAPDH-R 10uM, char_mm: 2.0, dist_mm: 400, barcode: false, lookalike: GAPDH-F 10uM}
+    value: {kind: pipette_volume, expected: 84.5, tol: 0.5, char_mm: 3.5, dist_mm: 300, wrong: 8.45}
+  - id: mm_probe
+    name: Add probe
+    dur_s: [15, 30]
+    object: {label: GAPDH probe 5uM, char_mm: 2.0, dist_mm: 400, barcode: false, lookalike: ACTB probe 5uM}
+  - {id: mm_vortex, name: Vortex and spin the master mix, dur_s: [20, 40]}
+  - id: dispense_mm
+    name: Dispense 15 uL master mix per well
+    dur_s: [240, 420]
+    wells: {n: 96}
+    verify: [mm_water, mm_mix, mm_primer_f, mm_primer_r, mm_probe]
+  - id: add_template
+    name: Add 5 uL template per the plate map (NTC wells get water)
+    dur_s: [300, 540]
+    wells: {n: 96}
+  - id: seal
+    name: Seal the plate
+    dur_s: [20, 40]
+    verify: [add_template]
+  - {id: spin, name: Spin the plate, dur_s: [60, 90]}
+  - {id: load, name: Load the instrument and start the run, dur_s: [60, 120], verify: [seal]}
+errors:
+  - {id: wrong_primer_f, type: wrong_object, step: mm_primer_f, commit: dispense_mm, severity: 3, rate: 0.01}
+  - {id: wrong_primer_r, type: wrong_object, step: mm_primer_r, commit: dispense_mm, severity: 3, rate: 0.01}
+  - {id: wrong_mix, type: wrong_object, step: mm_mix, commit: dispense_mm, severity: 3, rate: 0.005}
+  - {id: omit_probe, type: omission, step: mm_probe, commit: dispense_mm, severity: 3, rate: 0.01}
+  - {id: vol_water, type: wrong_value, step: mm_water, commit: mm_mix, severity: 2, rate: 0.02}
+  - {id: vol_primer_f, type: wrong_value, step: mm_primer_f, commit: mm_primer_r, severity: 2, rate: 0.02}
+  - {id: wrong_well_mm, type: wrong_well, step: dispense_mm, commit: seal, severity: 2, rate: 0.05}
+  - {id: wrong_well_tpl, type: wrong_well, step: add_template, commit: seal, severity: 3, rate: 0.05}
+  - {id: omit_seal, type: omission, step: seal, commit: load, severity: 2, rate: 0.005}

@@ -1,0 +1,14 @@
+item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes
+Binocular waveguide optical engines (placeholder),,1,3000,ASSUMED,2026-12-04,false,true,rev0 placeholder
+Electrochromic dimming film,,2,150,ASSUMED,2026-12-04,false,true,
+World camera 12 MP AF,,1,60,ASSUMED,2026-12-04,false,true,
+Stereo tracking cameras + IMU,,1,300,ASSUMED,2026-12-04,false,true,
+Eye tracking cameras + IR,,1,400,ASSUMED,2026-12-04,false,true,
+Frame machining and Z87 shield,,1,800,ASSUMED,2026-12-04,false,true,
+Jetson Orin NX 16GB carrier,,1,900,ASSUMED,2026-12-04,true,false,owned from the HUD project
+On-prem VLM server GPU,,1,1500,ASSUMED,2026-12-04,false,false,
+Belt battery 99 Wh hot swap,,2,150,ASSUMED,2026-12-04,false,false,
+Bone conduction mic headset,,1,200,ASSUMED,2026-12-04,false,true,
+BLE torque wrench,,1,600,ASSUMED,2026-12-04,false,false,
+Connected pipette,,1,900,ASSUMED,2026-12-04,false,false,
+Cables and misc,,1,300,ASSUMED,2026-12-04,false,false,

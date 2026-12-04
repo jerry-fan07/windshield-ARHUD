@@ -1,0 +1,45 @@
+id: WL-3
+title: Adherent cell passaging in a biosafety cabinet
+setting: bsc
+source: use-cases.md WL-3
+steps:
+  - {id: prep, name: Spray in and arrange the cabinet, dur_s: [60, 120], zone: true}
+  - {id: aspirate, name: Aspirate spent medium, dur_s: [20, 40], zone: true}
+  - id: wash
+    name: Wash with PBS
+    dur_s: [30, 60]
+    zone: true
+    object: {label: DPBS no Ca/Mg, char_mm: 2.5, dist_mm: 450, lookalike: DPBS with Ca/Mg}
+  - id: trypsin
+    name: Add trypsin and incubate at 37 C
+    dur_s: [180, 300]
+    object: {label: Trypsin-EDTA 0.25%, char_mm: 2.5, dist_mm: 450, lookalike: Trypsin-EDTA 0.05%}
+    timer: {warn_s: 240, max_s: 300}
+  - id: neutralise
+    name: Neutralise with complete medium
+    dur_s: [20, 40]
+    zone: true
+    object: {label: DMEM + 10% FBS, char_mm: 2.5, dist_mm: 450, lookalike: DMEM serum-free}
+    verify: [wash]
+  - id: count
+    name: Count cells and compute the seeding volume
+    dur_s: [120, 240]
+    value: {kind: seeding_volume_ml, expected: 1.6, tol: 0.1, wrong: 16.0, char_mm: 4, dist_mm: 350}
+  - id: seed
+    name: Seed new flasks
+    dur_s: [60, 120]
+    zone: true
+    verify: [neutralise, count]
+  - id: label_flasks
+    name: Label the new flasks
+    dur_s: [30, 60]
+    detail: {what: "flask label (line, passage, date)", size_mm: 3, dist_mm: 450}
+  - {id: cleanup, name: Spray out and close the cabinet, dur_s: [60, 120], verify: [label_flasks]}
+errors:
+  - {id: wrong_pbs, type: wrong_object, step: wash, commit: trypsin, severity: 2, rate: 0.02}
+  - {id: wrong_medium, type: wrong_object, step: neutralise, commit: count, severity: 3, rate: 0.02}
+  - {id: trypsin_overtime, type: timing, step: trypsin, commit: neutralise, severity: 2, rate: 0.1}
+  - {id: breach_aspirate, type: aseptic, step: aspirate, commit: self_end, severity: 3, rate: 0.03}
+  - {id: breach_seed, type: aseptic, step: seed, commit: self_end, severity: 3, rate: 0.03}
+  - {id: seeding_math, type: wrong_value, step: count, commit: seed, severity: 2, rate: 0.03}
+  - {id: unlabelled, type: detail, step: label_flasks, commit: cleanup, severity: 2, rate: 0.03}

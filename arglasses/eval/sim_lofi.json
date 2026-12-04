@@ -1,0 +1,531 @@
+{
+ "tier": "lofi",
+ "seed": 3,
+ "summary": {
+  "runs": 5,
+  "procedures": 8,
+  "hours": 15.8,
+  "recall": 0.903,
+  "caught_before_commit": 0.864,
+  "fa_per_hour": 0.25,
+  "asks_per_hour": 2.09
+ },
+ "by_type": {
+  "aseptic": {
+   "recall": 1.0,
+   "before_commit": 1.0
+  },
+  "count": {
+   "recall": 1.0,
+   "before_commit": 0.727
+  },
+  "detail": {
+   "recall": 0.882,
+   "before_commit": 0.882
+  },
+  "omission": {
+   "recall": 0.538,
+   "before_commit": 0.538
+  },
+  "timing": {
+   "recall": 1.0,
+   "before_commit": 1.0
+  },
+  "wrong_object": {
+   "recall": 1.0,
+   "before_commit": 1.0
+  },
+  "wrong_value": {
+   "recall": 1.0,
+   "before_commit": 0.952
+  },
+  "wrong_well": {
+   "recall": 0.6,
+   "before_commit": 0.6
+  }
+ },
+ "per_procedure": {
+  "AM-1": {
+   "title": "Main wheel and brake assembly change",
+   "hours": 3.36,
+   "fa_per_hour": 0.3,
+   "asks_per_hour": 0.89,
+   "modes": [
+    {
+     "proc": "AM-1",
+     "error": "final_torque_wrong",
+     "type": "wrong_value",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 32.33
+    },
+    {
+     "proc": "AM-1",
+     "error": "no_cotter",
+     "type": "detail",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 58.44
+    },
+    {
+     "proc": "AM-1",
+     "error": "seat_torque_wrong",
+     "type": "wrong_value",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 40.23
+    },
+    {
+     "proc": "AM-1",
+     "error": "tool_left",
+     "type": "count",
+     "severity": 3,
+     "n": 3,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 110.02
+    },
+    {
+     "proc": "AM-1",
+     "error": "wrong_wheel",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 4,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 131.04
+    }
+   ]
+  },
+  "AM-2": {
+   "title": "Access panel close-up",
+   "hours": 1.28,
+   "fa_per_hour": 0.0,
+   "asks_per_hour": 2.34,
+   "modes": [
+    {
+     "proc": "AM-2",
+     "error": "fod_left",
+     "type": "count",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 0.0,
+     "median_latency_s": 364.62
+    },
+    {
+     "proc": "AM-2",
+     "error": "missing_fastener",
+     "type": "count",
+     "severity": 2,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 501.03
+    },
+    {
+     "proc": "AM-2",
+     "error": "torque_wrong",
+     "type": "wrong_value",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 0.5,
+     "median_latency_s": 125.66
+    },
+    {
+     "proc": "AM-2",
+     "error": "wrong_fastener",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 19.03
+    }
+   ]
+  },
+  "AM-3": {
+   "title": "Engine oil and filter service",
+   "hours": 3.17,
+   "fa_per_hour": 0.0,
+   "asks_per_hour": 1.58,
+   "modes": [
+    {
+     "proc": "AM-3",
+     "error": "cap_off",
+     "type": "detail",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 18.84
+    },
+    {
+     "proc": "AM-3",
+     "error": "cap_skipped",
+     "type": "omission",
+     "severity": 3,
+     "n": 3,
+     "recall": 0.333,
+     "before_commit": 0.333,
+     "median_latency_s": 1.3
+    },
+    {
+     "proc": "AM-3",
+     "error": "double_gasket",
+     "type": "detail",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 37.43
+    },
+    {
+     "proc": "AM-3",
+     "error": "wrong_filter",
+     "type": "wrong_object",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 101.14
+    },
+    {
+     "proc": "AM-3",
+     "error": "wrong_oil",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 3,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 124.24
+    }
+   ]
+  },
+  "AM-4": {
+   "title": "Flight control cable tension and rigging",
+   "hours": 3.27,
+   "fa_per_hour": 0.0,
+   "asks_per_hour": 2.75,
+   "modes": [
+    {
+     "proc": "AM-4",
+     "error": "tension_low_up",
+     "type": "wrong_value",
+     "severity": 3,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 144.26
+    },
+    {
+     "proc": "AM-4",
+     "error": "travel_skipped",
+     "type": "omission",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 379.55
+    },
+    {
+     "proc": "AM-4",
+     "error": "unsafetied",
+     "type": "count",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 296.24
+    }
+   ]
+  },
+  "WL-1": {
+   "title": "qPCR plate setup (master mix + 96-well plate)",
+   "hours": 1.56,
+   "fa_per_hour": 0.64,
+   "asks_per_hour": 6.42,
+   "modes": [
+    {
+     "proc": "WL-1",
+     "error": "omit_probe",
+     "type": "omission",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 23.64
+    },
+    {
+     "proc": "WL-1",
+     "error": "omit_seal",
+     "type": "omission",
+     "severity": 2,
+     "n": 1,
+     "recall": 0.0,
+     "before_commit": 0.0,
+     "median_latency_s": null
+    },
+    {
+     "proc": "WL-1",
+     "error": "vol_water",
+     "type": "wrong_value",
+     "severity": 2,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 11.39
+    },
+    {
+     "proc": "WL-1",
+     "error": "wrong_mix",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 7.74
+    },
+    {
+     "proc": "WL-1",
+     "error": "wrong_primer_f",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 7.63
+    },
+    {
+     "proc": "WL-1",
+     "error": "wrong_primer_r",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 8.21
+    },
+    {
+     "proc": "WL-1",
+     "error": "wrong_well_mm",
+     "type": "wrong_well",
+     "severity": 2,
+     "n": 3,
+     "recall": 0.0,
+     "before_commit": 0.0,
+     "median_latency_s": null
+    },
+    {
+     "proc": "WL-1",
+     "error": "wrong_well_tpl",
+     "type": "wrong_well",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 316.98
+    }
+   ]
+  },
+  "WL-2": {
+   "title": "Serial dilution, 1:10 over six tubes",
+   "hours": 0.47,
+   "fa_per_hour": 0.0,
+   "asks_per_hour": 0.0,
+   "modes": [
+    {
+     "proc": "WL-2",
+     "error": "skip_mix1",
+     "type": "detail",
+     "severity": 2,
+     "n": 3,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 13.22
+    },
+    {
+     "proc": "WL-2",
+     "error": "skip_mix2",
+     "type": "detail",
+     "severity": 2,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 17.77
+    },
+    {
+     "proc": "WL-2",
+     "error": "vol_t3",
+     "type": "wrong_value",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 10.12
+    },
+    {
+     "proc": "WL-2",
+     "error": "wrong_stock",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 3,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 9.67
+    }
+   ]
+  },
+  "WL-3": {
+   "title": "Adherent cell passaging in a biosafety cabinet",
+   "hours": 1.34,
+   "fa_per_hour": 1.5,
+   "asks_per_hour": 0.75,
+   "modes": [
+    {
+     "proc": "WL-3",
+     "error": "breach_aspirate",
+     "type": "aseptic",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": -11.59
+    },
+    {
+     "proc": "WL-3",
+     "error": "breach_seed",
+     "type": "aseptic",
+     "severity": 3,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 0.32
+    },
+    {
+     "proc": "WL-3",
+     "error": "seeding_math",
+     "type": "wrong_value",
+     "severity": 2,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 69.92
+    },
+    {
+     "proc": "WL-3",
+     "error": "trypsin_overtime",
+     "type": "timing",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 241.12
+    },
+    {
+     "proc": "WL-3",
+     "error": "unlabelled",
+     "type": "detail",
+     "severity": 2,
+     "n": 1,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 33.23
+    },
+    {
+     "proc": "WL-3",
+     "error": "wrong_pbs",
+     "type": "wrong_object",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 19.95
+    }
+   ]
+  },
+  "WL-4": {
+   "title": "Buffer preparation (1 L phosphate buffer)",
+   "hours": 1.33,
+   "fa_per_hour": 0.0,
+   "asks_per_hour": 1.5,
+   "modes": [
+    {
+     "proc": "WL-4",
+     "error": "no_label",
+     "type": "detail",
+     "severity": 2,
+     "n": 1,
+     "recall": 0.0,
+     "before_commit": 0.0,
+     "median_latency_s": null
+    },
+    {
+     "proc": "WL-4",
+     "error": "ph_skipped",
+     "type": "omission",
+     "severity": 2,
+     "n": 1,
+     "recall": 0.0,
+     "before_commit": 0.0,
+     "median_latency_s": null
+    },
+    {
+     "proc": "WL-4",
+     "error": "ph_wrong",
+     "type": "wrong_value",
+     "severity": 2,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 93.19
+    },
+    {
+     "proc": "WL-4",
+     "error": "wrong_mass",
+     "type": "wrong_value",
+     "severity": 3,
+     "n": 2,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 52.52
+    },
+    {
+     "proc": "WL-4",
+     "error": "wrong_salt",
+     "type": "wrong_object",
+     "severity": 3,
+     "n": 3,
+     "recall": 1.0,
+     "before_commit": 1.0,
+     "median_latency_s": 30.19
+    }
+   ]
+  }
+ },
+ "top_false_alarms": [
+  {
+   "where": "AM-1:detail:inspect_brake",
+   "per_hour": 0.063
+  },
+  {
+   "where": "WL-1:wrong_object:mm_primer_f",
+   "per_hour": 0.063
+  },
+  {
+   "where": "WL-3:aseptic:seed",
+   "per_hour": 0.063
+  },
+  {
+   "where": "WL-3:aseptic:wash",
+   "per_hour": 0.063
+  }
+ ]
+}
