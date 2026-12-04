@@ -14,3 +14,7 @@
 4. **Network:** the request to allow 20 retailer and vendor hosts was rejected on 2026-12-04 (service rejection,
    not a user decision). Retailer prices stay search extracts (UNVERIFIED).
 5. **research/INDEX.md** needs a rebuild (`python3 research/make_index.py`) for the new notes.
+6. **safety.z87 must not cite standard-text records** (eye-protection-integration). A design's `safety.z87` src must
+   be a protector-marking record (for example `data/eye-protection-integration.yaml#eyepro-mcr-og110af.z87`) or a
+   MEASURED M26 log, graded <= 0.5 until M26 is logged. Check both designs at integration; a design that cites
+   `eyepro-ansi-isea-z87-1-2020-text.*` for safety.z87 is gaming the grade.

@@ -1,0 +1,40 @@
+{
+ "id": "eye-protection-integration",
+ "role": "researcher",
+ "title": "Eye protection and decontamination from the standard text: Z87.1 requirements, modified-PPE status, fit matrix, BSL-1/2 cleaning of head-worn electronics (B-13, research half of B-41)",
+ "status": "done",
+ "report": "cycles/c002/eye-protection-integration.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 69,
+  "refuted": 3,
+  "unverifiable": 11
+ },
+ "summary": "The fixer checked all 3 refuted claims and 33 review problems against the primary texts and applied the fixes within the two owned files:\n- Z87.1-2020 PDF pages, eCFR 1910.1030 and 21 CFR 801.410.\n- Even spec page, PMC, and OSHA letters via WebFetch.\n- Re-sectioned STLs.\n\nTwo score-gaming vectors are closed: standard text cited as the source of safety.z87, and protector transmittance_min graded 1.0. The modified-PPE scope now covers all LoFi attachments and the full \u00a75.6 Sections 5-8 test scope, including ignition. M12's rod check moves to a headform. FM-1 adopts the standard's own Rx-lens-carrier method (4 HM + 12 HV). Decontamination, cost, citation and conflict errors are corrected. calc.sources shows 0 errors and pytest passes (314).",
+ "rule_changes": [],
+ "issues_left": [
+  "designer-lofi: rewrite M12 as a 1.5 mm rod at the six \u00a79.10 positions on a headform. Cite eyepro-ansi-isea-z87-1-2020-text.lateral_opening_max_mm and .lateral_test_is_headform_method. User try-on checks only contact, displacement and gaps. Name the A/B/C route for all attachments (camera/Tx mount, cable clips, tether clips). Acceptance check: design.md M12 says 1.5 mm, headform, no probe toward an eye; \u00a76 step 9 lists every attachment; the headform is priced or ASSUMED; calc.sources shows 0 errors.",
+  "designer-lofi and designer-hifi: safety.z87 must not cite standard-text records. Acceptance check: params.yaml safety.z87.src is a protector-marking record (e.g. eyepro-mcr-og110af.z87) or a MEASURED M26 log, graded \u2264 0.5 until M26 is logged.",
+  "designer-hifi: set the FM-1 protocol to the Rx-lens-carrier model, 4 high-mass + 12 high-velocity at 76.2 m/s. Dummies carry the real eye-side lens and carrier plus a 1.5 mm glass blank. The safety officer's acceptance is a named step. Add the S3970HSF substitute. Acceptance check: design.md FM-1 cites eyepro-ansi-isea-z87-1-2020-text.rx_lens_carrier_hv_devices and .hv_goggle_mps; calc.sources shows 0 errors.",
+  "researcher: get Even's written answer on G2 lens/waveguide impact resistance (21 CFR 801.410), any permitted disinfectant, and a temple wrap. Acceptance check: eyepro-dims-even-g2-a.lens_impact_resistance and eyepro-bsl-headworn-decon-finding.even_g2_permitted_disinfectant are non-null with a read source.",
+  "researcher: verify the 3M 334 40661 D3 mark and edition, and the S3970HS discontinued / S3970HSF same-body status. Needs www.3m.com, sps.honeywell.com or ca.pipglobal.com, or parts in hand. Acceptance check: those record fields cite a read page or a MEASURED M26 log.",
+  "researcher: find a source and price for a Z87.1-style headform for the \u00a79.10 check. Acceptance check: a data record with price and URL, or an ASSUMED line naming what would replace it.",
+  "researcher or builder: get quotes from ICS, Colts or Intertek. LoFi: 4 HM + 6 HV + 1 lateral + 1 ignition + corrosion. HiFi: 4 HM + 12 HV with dummies. Acceptance check: eyepro-z87-test-labs carries a quoted price with source and date.",
+  "analyst: decide whether R-SAF-2 'head-worn parts' covers a display under a goggle that can be decontaminated, or under a wrap (option e). Acceptance check: requirements.yaml records the decision with a source, or the decision is no change.",
+  "integrator: rebuild research/INDEX.md (python3 research/make_index.py). Acceptance check: the index lists research/eye-protection-integration.md.",
+  "researcher: Z87.1-2025 and -2010 texts. Acceptance check: their impact values and accessory clause are recorded with a read source, or kept UNVERIFIED with the host named."
+ ],
+ "followups": [
+  "designer-lofi: cite eyepro-ansi-isea-z87-1-2020-text.hv_spectacle_mps / .lateral_opening_max_mm in safety.z87, change M12 to a 1.5 mm rod at the six \u00a79.10 positions, and state the clip acceptance route (A maker approval, B as-worn lab test, C camera off the protector). Acceptance check: design.md \u00a78 M12 says 1.5 mm, \u00a76 step 9 names the route, and calc.sources shows 0 errors.",
+  "designer-lofi (B-41): state BSL-2 protocol (a) or (c) from research/eye-protection-integration.md F7, citing eyepro-bsl-headworn-decon-finding fields. Acceptance check: the design.md Cleaning section cites the BMBL B.5 and C.2 fields, and R-SAF-2 stays false.",
+  "designer-hifi: set the FM-1 protocol to Z87.1-2020 Annex A (4 high-mass + 6 high-velocity at 76.2 m/s, plus 1 lateral) with dummy head units, cite eyepro-ansi-isea-z87-1-2020-text.hv_goggle_mps, and add the S3970HSF substitute. Acceptance check: design.md \u00a711 row 1 names the sample counts and the cited spec, and calc.sources shows 0 errors.",
+  "researcher: verify the 3M 334 40661 D3 mark and stock, and the Uvex S3970HS/HSF status, from a primary page once www.3m.com or ca.pipglobal.com is allowed. Acceptance check: the eyepro-3m-334-splash-goggle-40661.d3_splash and eyepro-uvex-stealth-otg-s3970hs availability records cite a read page.",
+  "builder or measurement: run M12 (calipers on the protectors' inside width at the hinge line and lens height, and on the G2 temple thickness) and M26 (read the marks) on delivered parts. Acceptance check: a MEASURED log under the repo that the eyepro protector records' inner_width_hinge_mm fields can cite.",
+  "analyst: decide whether R-SAF-2 'head-worn parts' covers a display fully under a goggle that can be decontaminated. Acceptance check: requirements.yaml carries the decision with a source, listed under Rule changes, or the decision is no change.",
+  "designer-lofi (B-41): state BSL-2 protocol (a), (c) or (e) from F7, citing eyepro-bsl-headworn-decon-finding.bmbl_bsl2_equipment_decon_before_removal, .bmbl_bsl2_eye_protection_decon_after_use and .osha_bbp_protective_covering_allowed. Name the camera carrier at D3 goggle steps. Acceptance check: the Cleaning section cites these fields and R-SAF-2 stays false.",
+  "designer-lofi: if a D3 goggle is added, re-sum bom.csv. S3970HSF pushes the worst case to about $997.74, over the $975 order-safe line. Acceptance check: the worst case is stated against $975 and $1,000.",
+  "builder/measurement: run M12 (calipers plus the headform lateral check), M26 (read the marks on the OG110AF, S3970HS/HSF and 3M 334) and FM-1 on delivered parts. Acceptance check: MEASURED logs that the eyepro inner_width_hinge_mm and z87 fields can cite.",
+  "researcher: re-read EU 2016/425 Art. 12 when eur-lex answers curl (it returned an empty body on 2026-12-04)."
+ ]
+}
