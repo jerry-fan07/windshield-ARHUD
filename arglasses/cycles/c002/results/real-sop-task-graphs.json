@@ -1,0 +1,40 @@
+{
+ "id": "real-sop-task-graphs",
+ "role": "engineer",
+ "title": "Author two real public SOPs into task graphs (CDC rRT-PCR plate setup; AC 43.13-1B cable tension, turnbuckle safetying and cotter pins) and list what the format cannot express",
+ "status": "done",
+ "report": "cycles/c002/real-sop-task-graphs.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 21,
+  "refuted": 6,
+  "unverifiable": 2
+ },
+ "summary": "The fixer checked every red-team finding against the IFU, AC and NTSB PDFs. All three lenses' major findings held: the NTSB page offset (+12, not +11), the misstated Air Midwest mechanism, the wrong CDC-vs-WL-1 recall explanation, and the tension check alerting on the AMM's own acceptable example. These and about a dozen minor points were fixed in the two task graphs, the README and the tests, which now include a page-pair check and a G6 test. The private sim code now lives in the test module and was rerun on a fixed code state. CDC LoFi is 0.914/0.710 and AC43 LoFi 0.710/0.457; the README now states where these miss R-AI-4/5/7. Four review points were rejected with reasons, including the tb_unequal error mode, which conflates the ANU/AND length difference with per-barrel engagement. Tests: 314 passed; calc.sources reports 0 errors; no score change.",
+ "rule_changes": [],
+ "issues_left": [
+  "Engine gap G18: count and detail reads do not confirm a step, so the AC late gates (lock_clips, inspection) open only on voice 'next'. Let count/detail Obs confirm a step start, or let a hold step's gate fire on a time or session-end trigger. Acceptance: in private_sim on AC43 LoFi, before-commit is at least 0.5 for rig_mech_skipped, rig_remaining_skipped and travel_skipped and at least 0.6 for tension_skipped, with FA/h at or below 2.",
+  "Gap G6: mean of named readings and a table by temperature. Acceptance: test_gap_g6_single_cable_readings_alert_on_compliant_work is inverted (T up 57 and T down 75 raise no alert; Tc 66 is computed), and tension uses a sourced Figure 203 table.",
+  "Gaps G2/G10: plate-map content and a commit on an event inside a step. Acceptance: CDC wrong_well_tpl before-commit above 0 in private_sim with well_alerts on, plus a test where a template in an NTC well alerts.",
+  "Gap G14: value.min/value.max, with the pre-cue showing the range. Acceptance: travel_dn is encoded as min 14, max 15, and the CUE text shows '14-15', not 14.5.",
+  "requirements/use-cases.md AM-4 (not owned here) labels 'Steps skipped across a shift handover' as the Air Midwest 5481 pattern. NTSB describes steps skipped by the mechanic's and QA inspector's decision in one shift (pp.22-23, PDF 34-35; p.100, PDF 112). Acceptance: the row is relabelled with the NTSB citation, and handover becomes a separate row if kept.",
+  "CDC asks/h is above R-AI-7 (13.84 LoFi, 10.97 HiFi) because of 18 authored verify gates. Decide whether to prune them or raise ask_min_severity for real SOPs. Acceptance: CDC LoFi asks/h at or below 10, with before-commit at or above 0.6 in private_sim.",
+  "Replace the ASSUMED geometry and type data: MS21256 clip wire diameter (lock_clips size_mm), and from the current Textron AMM 27-30-02 the cable size, pushrod hardware and Figure 203; also read NTSB appendix D. Acceptance: the corresponding ASSUMED src and sense_src entries are replaced by sourced values, and the tests pass.",
+  "Rerun the private sim after the cycle-2 sim and engine items land. Acceptance: the README table carries the landed commit id and matches `python3 -m assistant.tests.test_real_procedures`."
+ ],
+ "followups": [
+  "Engine gap G18: let a hold step's gate also open on a time or session-end trigger. Acceptance: in the private sim, the AC43 LoFi skipped-step modes are caught before commit in at least 50% of runs.",
+  "procedure.py gap G2: add wells.map content (which well gets NTC, sample or PC). Acceptance: CDC wrong_well_tpl and wrong_well_mm scored by well content, with before-commit above 0 when well_alerts is on.",
+  "procedure.py gap G10: allow a commit on an event, such as the cap of each sample column. Acceptance: wrong_well_tpl gets a commit before self_end and a test covers it.",
+  "procedure.py gaps G1/G7: per-step instances or repeat. Acceptance: the ANU and AND turnbuckles are checked separately, with one ASK per missing instance.",
+  "Gap G6, backlog B-34: expected values from a sourced table indexed by temperature. Acceptance: the tension check uses the AMM graph once it is sourced, and a test at 55 F gives 61 lb.",
+  "Gap G14: support one-sided limits (value.min/value.max). Acceptance: the AMM's 14 deg +1/-0 is encoded exactly and the engine compares against the bound.",
+  "Backlog B-10: use the two real files as gold references for automatic SOP-to-graph extraction. Acceptance: extraction output is compared step by step against these files.",
+  "B-10: score LLM-drafted task graphs of the same two SOPs step by step against these files, excluding the AUTHORING parts (mm_set_vol, tpl_set_vol and the verify lists).",
+  "Gaps G1/G7: per-sample repeats and per-instance checks (ANU/AND, both elevators), with one ASK per missing instance.",
+  "Gap G3: computed quantities (expected: {expr: 'N*8.5'}, with n set at run start). Acceptance: a test at n = 12 gives 110.5.",
+  "Keep the gate-open-by-deadline diagnostic as code beside private_sim, so the G18 figures (34-36% / 70-76% worker; 32-35% / 70-72% reviewer) become reproducible.",
+  "Wanted host: a MIL-spec drawing source (e.g. quicksearch.dla.mil) for the MS21256 clip dimensions; an archive of the CDC 07/21/2021 lab alert."
+ ]
+}
