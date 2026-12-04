@@ -25,7 +25,7 @@
   availability: shipping
   specs:
     tasks_n: {v: 5, src: "https://github.com/robert80203/EgoPER_official (README: annotation file of 5 tasks)", tag: null}
-    hours_h: {v: 28, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1, p. 18657)", tag: null}
+    hours_h: {v: 28, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.2, p. 18657: 386 videos, 28 hours)", tag: null}
     participants_n: {v: 11, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1, p. 18657)", tag: null}
     eda_pct_egoped_all: {v: 57.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=6 (Table 3, p. 18660, EgoPED with AF, All)", tag: null}
     auc_pct_egoped_all: {v: 62.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=6 (Table 3, p. 18660, EgoPED with AF, All)", tag: null}
@@ -54,7 +54,7 @@
     hours_h: {v: 169, src: "https://raw.githubusercontent.com/holoassist/holoassist.github.io/main/index.html (project-page abstract: 169 hours); the ICCV paper says 166 h, see notes", tag: CONFLICT}
     pairs_n: {v: 350, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=1 (abstract, p. 20270; project page agrees)", tag: null}
     streams_n: {v: 7, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=1 (abstract: seven synchronized data streams)", tag: null}
-    sessions_n: {v: 2221, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=3 (Sec. 3.1, p. 20272)", tag: null}
+    sessions_n: {v: 2221, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=4 (Table 2 caption, p. 20273: 166 hours and 2,221 sessions; also Sec. 4.1, p. 20276)", tag: null}
     participants_n: {v: 222, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=3 (Sec. 3.1, p. 20272)", tag: null}
     tasks_n: {v: 20, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=3 (Sec. 3.1, p. 20272)", tag: null}
     mistake_pct_fine_actions: {v: 6, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=7 (Sec. 4.1, p. 20276: around 6% mistakes among fine-grained actions)", tag: null}
