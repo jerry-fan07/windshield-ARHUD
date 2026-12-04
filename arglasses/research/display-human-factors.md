@@ -8,7 +8,7 @@
 
 ## Summary
 
-Focus, not brightness, limits bench overlays. Work at 30-60 cm needs 1.7-3.3 D. COTS glasses image at 2-6 m (0.2-0.5 D), so every glance needs about 2 D of refocus, four times the ~0.5 D comfort rule. From about age 45, users cannot comfortably keep both the work and the image in focus. A fixed image plane at 0.45-0.5 m stays inside the stereo comfort zone for about 34-69 cm (derived from Shibata 2011, recall). Bench backgrounds are 10-300 cd/m², so 400-600 nits gives contrast ≥ 3 even at 80% see-through. On a sunlit ramp, contrast 1.5 against 10,000 cd/m² needs about 4,000 nits, or dimming to ≤ 15%. Backgrounds there reach 34,000 cd/m². Birdbath see-through (~25%) and Magic Leap 2 (≤ 22%) are as dark as category-2 sunglasses. Well-level registration at 40 cm needs ≤ 0.3° total error, so about ≤ 10 ms uncompensated motion-to-photon at 30°/s. Literature values were recalled, not re-read: the search budget was exhausted.
+Focus, not brightness, limits bench overlays. Work at 30-60 cm needs 1.7-3.3 D. COTS glasses image at 2-6 m (0.2-0.5 D), so each glance needs about 2 D of refocus, four times the ~0.5 D comfort rule. From about age 45, users cannot comfortably hold both in focus. A fixed image plane at 0.45-0.5 m stays inside the stereo comfort zone for about 34-69 cm (derived from Shibata 2011, recalled). Bench backgrounds are 10-300 cd/m², so 400-600 nits gives contrast ≥ 3 even at 80% see-through. On a sunlit ramp, contrast 1.5 against 10,000 cd/m² needs about 4,000 nits or dimming to ≤ 15%. Birdbath (~25%) and Magic Leap 2 (≤ 22%) see-through equal category-2 sunglasses. Well-level registration at 40 cm needs ≤ 0.3° total error, so about ≤ 10 ms uncompensated motion-to-photon at 30°/s. Literature values were recalled, not re-read: the search budget was exhausted.
 
 ## Findings
 
@@ -205,20 +205,12 @@ Reading: well-level pointing at 40 cm needs ≤ 0.3° total error and ≤ 0.64°
 
 ### F11. Mass and comfort for multi-hour wear
 
-| Device (head-borne mass) | g | Tag | Src |
-|---|---|---|---|
-| Vuzix Z100 | 35-38 | `CONFLICT` | [83] sib |
-| Even Realities G2 | 36 | null | [52] sib |
-| Rokid Glasses | 49 | `UNVERIFIED` | [54] sib |
-| Meta Ray-Ban Display | 69 (`CONFLICT` 68) | `CONFLICT` | [75] sib |
-| RayNeo X3 Pro | 76 | null | [50] sib |
-| XREAL One Pro | 87 | `UNVERIFIED` | [82] sib |
-| XREAL Aura (+265 g puck) | 95 | null | [78] sib |
-| Snap Specs 2026 | 132-136 | null | [77] sib |
-| RealWear Arc 3 | 179 | `CONFLICT` 175 | [79] sib |
-| Snap Spectacles 5 | 226 | null | [58] sib |
-| Magic Leap 2 (+420 g compute pack) | 260 | `CONFLICT` 248 | [76] sib |
-| Meta Quest 3 / HoloLens 2 / Vision Pro | 515 / 566 / 750-800 | null | [80][60][81] sib |
+| Class | Head-borne mass, g (tag) | Src |
+|---|---|---|
+| Waveguide display glasses | Vuzix Z100 35-38 (`CONFLICT`); Even G2 36; Rokid Glasses 49 (`UNVERIFIED`); Meta Ray-Ban Display 69 (`CONFLICT` 68); RayNeo X3 Pro 76 | [83][52][54][75][50] sib |
+| Birdbath / prism and tethered XR glasses | XREAL One Pro 87 (`UNVERIFIED`); XREAL Aura 95 (+265 g puck) | [82][78] sib |
+| Standalone OST glasses and headsets | Snap Specs 2026 132-136; RealWear Arc 3 179 (`CONFLICT` 175); Snap Spectacles 5 226; Magic Leap 2 260 (`CONFLICT` 248; +420 g compute pack) | [77][79][58][76] sib |
+| Visor and passthrough headsets | Meta Quest 3 515; HoloLens 2 566; Vision Pro 750-800 | [80][60][81] sib |
 
 No peer-reviewed nose-pad or ear load limit was retrieved this cycle (open question 7). Consumer all-day display glasses cluster at 35-50 g, and everything above ~95 g in the survey uses a headband, a puck or a pack. As `ASSUMED` design rules until sourced: ≤ 50 g for all-shift nose and ear wear; 50-100 g for 1-3 h sessions with good nose pads; > ~100 g needs a crown band or rear counterweight. PPE worn with the display adds its own mass. The current R-WER-1 target (LoFi ≤ 130 g) is a headband number, not a glasses-form number.
 
