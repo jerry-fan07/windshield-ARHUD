@@ -83,7 +83,7 @@ Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber 
 | Alaska 1282 (2024-01-05) | B737-9 N704AL | 0 | Mid-exit door plug departed. The 4 retaining bolts were not reinstalled after the plug was opened for rivet rework at the factory, and the opening was not recorded | Omission; undocumented removal | "Opened → must close" ledger; bolt and cotter pin count; auto-drafted removal record. Commit: close-up | R | [29] |
 | UPS 2976 (2025-11-04) | MD-11F | not verified | Left engine and pylon separated on take-off. Preliminary findings reported fatigue cracking in the pylon aft mount. Investigation open | Inspection (open) | Unknown until the final report | R | [30] |
 
-Pattern (derived from the table): 11 of the 20 events are omission, restore or leftover-item errors that a camera at 30–80 cm could see before the commit point. The 4 inspection misses (Aloha, United 232, Chalk's, part of UPS 2976) are not detectable by glasses. The glasses can only track inspection coverage.
+Pattern (derived from the table): 9 of the 20 events are omission, incomplete-installation, restore or leftover-item errors that a camera at 30–80 cm could see before the commit point: 2574, Alaska 261, Emery 17, Eastern 855, G-OBMM, Helios 522, G-KMAM, Aeroperú 603, Alaska 1282. Air Midwest 5481 makes 10 if its skipped travel check counts as an omission. Another 5 are numeric or configuration errors that instruments and part-number checks can catch: BA5390, Air Astana 1388, Air Transat 236, Lion Air 610, JAL 123. The 4 inspection misses (Aloha, United 232, Chalk's, possibly UPS 2976) are not detectable by glasses. The glasses can only track inspection coverage.
 
 ### F4. Task types: what is done, how it fails, what the glasses can sense
 

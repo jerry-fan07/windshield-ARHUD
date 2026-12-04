@@ -12,7 +12,7 @@ Focus, not brightness, limits bench overlays. Work at 30-60 cm needs 1.7-3.3 D. 
 
 ## Findings
 
-`[n]` = numbered source. Seen: `sib` = seen 2026-12-04 by a sibling note through search extracts; `der` = derived here 2026-12-04; `rec` = recall, not opened 2026-12-04.
+`[n]` = numbered source. Seen: `sib` = seen 2026-12-04 by a sibling note through search extracts; `der` = derived here 2026-12-04; `rec` = recall, not opened 2026-12-04. Structured records: `data/display-human-factors.yaml` (36 records). OSHA noise limits reuse `data/sensing-compute-power.yaml#osha-1910-95-noise`; Z87.1 impact values are in `data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020`.
 
 ### F1. Background luminance the overlay must beat (L = ρ·E/π for a matte surface)
 
