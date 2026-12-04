@@ -55,16 +55,14 @@ stable; never reuse one. Format: `B-<n>` | role | item | acceptance. Reports nam
 
 ## In progress (side lane, outside the cycle workflow; planners must not assign these files)
 
-Every lane listed at the start of cycle 1 landed (see Done). New lanes were running during the cycle-1 integration
-(uncommitted edits seen from 2026-12-04 17:03 UTC, still in progress at 17:12); they are scored when they land.
-
-| Id | Owner | Files |
-|---|---|---|
-| B-54 | `cycle/verify.workflow.js`, one run per note: verification of the UNVERIFIED and recalled values | `research/` and `data/` files of cots-display-glasses, enterprise-ar-headsets, optics-components-diy, sensing-compute-power |
-
-B-37 and B-38 touch three of these data files: plan them only after B-54 lands, and drop what the lane already fixed.
+None. B-54 landed after the cycle-1 integration (commit 549d39f). A private re-score with its edits gives LoFi 65.1 and
+HiFi 58.4 (evidence 46.8%), so nothing moved. Its four verification logs list values that designs cite and that changed:
+see the "Verification log (2026-12-04)" section at the end of each note. B-37 and B-38 can now be planned; drop what
+B-54 already fixed.
 
 ## Done
+
+- B-54 (side lane, landed after cycle 1): verification of cots-display-glasses, enterprise-ar-headsets, optics-components-diy and sensing-compute-power. Audits upheld 54/56, 54/54, 51/53 and 33/33 sampled values; wrong edits fixed. Each note ends with a verification log.
 
 | Id | Cycle | Item |
 |---|---|---|

@@ -38,12 +38,21 @@ holds the rules you must follow:
   `api.crossref.org` (look up a DOI's metadata: `curl -s https://api.crossref.org/works/<doi>`),
   `jov.arvojournals.org`, `ai.google.dev`, `docs.brilliant.xyz`, `docs.benchling.com`, `docs.ultralytics.com`,
   `www.norbar.com`, `www.sartorius.com`, `www.vuzix.com`, `www.evenrealities.com`, `www.xreal.com`,
-  `global.rokid.com`, `docs.mentra.glass`, `platform.claude.com`, `raw.githubusercontent.com`, and GitHub through
+  `global.rokid.com`, `docs.mentra.glass`, `docs.mentraglass.com`, `platform.claude.com`, `raw.githubusercontent.com`,
+  standards and regulators (`law.resource.org` for standards incorporated by reference such as ANSI/ISEA Z87.1,
+  `safetyequipment.org`, `www.sae.org`, `www.nfpa.org`, `www.nsf.org`, `www.icnirp.org`, `eur-lex.europa.eu`,
+  `www.federalregister.gov`, `www.fda.gov`, `www.ema.europa.eu`, `health.ec.europa.eu`, `www.nrc.gov`, `www.osti.gov`,
+  `drs.faa.gov`, `ntrs.nasa.gov`, `apps.dtic.mil`, `assets.publishing.service.gov.uk` for AAIB reports), journals
+  (`dl.acm.org`, `www.tandfonline.com`, `link.springer.com`, `www.nature.com`, `journals.plos.org`, `psycnet.apa.org`,
+  `www.biorxiv.org`, `eutils.ncbi.nlm.nih.gov` for PubMed abstracts), vendors and developer docs
+  (`aistudio.google.com`, `developers.openai.com`, `wearables.developer.meta.com`, `learn.microsoft.com`,
+  `wiki.seeedstudio.com`, `www.eppendorf.com`, `www.boeing.com`, `gitlab.freedesktop.org`), and GitHub through
   `gh api` (plain curl to api.github.com is refused). Other hosts are refused by the proxy: use search extracts for
   those and say so. Some sites refuse curl on their own side (www.raspberrypi.com does).
 - **Sites that block plain curl, and what works instead:**
   - www.osha.gov and jov.arvojournals.org answer 403. www.iso.org answers with a JavaScript challenge.
-  - PubMed and PMC article pages serve a browser check. For PMC full text use the OAI API instead:
+  - PubMed and PMC article pages serve a browser check. Use the NCBI APIs instead. PubMed abstract:
+    `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=<PMID>`. PMC full text:
     `https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:<PMC number without "PMC">&metadataPrefix=pmc`.
   - Vendor docs are often kept on GitHub (raspberrypi/documentation, hailo-ai/hailo_model_zoo, pupil-labs/pupil-docs,
     ultralytics). Read them through `raw.githubusercontent.com`.
