@@ -72,11 +72,18 @@ against new research.
 From Claude Code, with this repository open:
 
 ```
-Workflow({scriptPath: "arglasses/cycle/cycle.workflow.js", args: {cycle: <N>, today: "<YYYY-MM-DD>", max_items: 4}})
+Workflow({scriptPath: "arglasses/cycle/cycle.workflow.js", args: {cycle: <N>, today: "<YYYY-MM-DD>", max_items: 4, reserved: []}})
 ```
 
 Then commit:
 `git add arglasses && git commit -m "arglasses: cycle <N> - <one line>" && git push`.
+
+### Side lanes
+
+A long item that does not fit in one cycle (a bench, a CAD kit, a runtime) can run as a side lane: one agent outside
+the workflow, with its own red-team pass when it lands. Its row goes under "In progress (side lane)" in `backlog.md`,
+and its path prefixes are passed to the workflow as `args.reserved` (for example `{reserved: ["bench/"]}`) so the
+planner cannot assign them. When the lane lands, the next cycle's integrator scores it like any other item.
 
 `cycle/run-cycle.md` is a prompt you can paste into a fresh session, or use for a scheduled task, to run the next
 cycle unattended.

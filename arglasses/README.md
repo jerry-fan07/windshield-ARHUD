@@ -45,7 +45,7 @@ named risk is retired. The protocol is in [`CYCLE.md`](CYCLE.md). The agent work
 
 ```
 cd arglasses
-pip install numpy pyyaml pytest          # build123d too, for CAD under build/
+bash tools/setup.sh                      # python deps, build123d (CAD), OpenCV + Tesseract (perception bench)
 python3 -m pytest -q                     # tests
 python3 -m assistant.sim.run             # simulate both designs -> eval/sim_*.json
 python3 -m eval.score                    # scorecard -> eval/scorecard.md

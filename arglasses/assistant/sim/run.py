@@ -101,7 +101,8 @@ def score_run(tr, alerts, rng):
     return results, fa, asks
 
 
-def simulate(tier: str, runs: int, seed: int, verbose=False):
+def simulate(tier: str, runs: int, seed: int, verbose=False, write=True):
+    """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it)."""
     params = load_params(tier)
     ref = load_requirements()["reference"]
     rng = np.random.default_rng(seed)
@@ -173,7 +174,8 @@ def simulate(tier: str, runs: int, seed: int, verbose=False):
                per_procedure=per_proc,
                top_false_alarms=sorted(({"where": k, "per_hour": round(v / tot_hours, 3)} for k, v in fa_types.items()),
                                        key=lambda x: -x["per_hour"])[:10])
-    (ROOT / "eval" / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
+    if write:
+        (ROOT / "eval" / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
     if verbose:
         print(json.dumps(dict(tier=tier, summary=summary, by_type=out["by_type"],
                               top_false_alarms=out["top_false_alarms"][:5]), indent=1))

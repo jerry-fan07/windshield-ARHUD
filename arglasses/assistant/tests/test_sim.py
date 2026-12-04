@@ -25,6 +25,6 @@ def test_trace_injects_and_orders():
 
 def test_sim_deterministic(tmp_path, monkeypatch):
     from assistant.sim import run
-    a = run.simulate("lofi", runs=5, seed=3)
-    b = run.simulate("lofi", runs=5, seed=3)
+    a = run.simulate("lofi", runs=5, seed=3, write=False)
+    b = run.simulate("lofi", runs=5, seed=3, write=False)
     assert a["summary"] == b["summary"]

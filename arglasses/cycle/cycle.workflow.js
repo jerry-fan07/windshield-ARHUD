@@ -1,7 +1,7 @@
 export const meta = {
   name: 'arglasses-cycle',
   description: 'One recursive improvement cycle for the AR work glasses program: plan, execute, red-team, integrate, score',
-  whenToUse: 'Run repeatedly to improve arglasses/ designs, research, simulator and evidence. args: {cycle, today, max_items}',
+  whenToUse: 'Run repeatedly to improve arglasses/ designs, research, simulator and evidence. args: {cycle, today, max_items, reserved}',
   phases: [
     { title: 'Plan', detail: 'one planner picks work items from the scorecard gaps and backlog' },
     { title: 'Execute', detail: 'one worker per item, disjoint files' },
@@ -117,7 +117,7 @@ const plan = await agent(`${BRIEF}
 ROLE: PLANNER for cycle ${CYCLE}. Do not modify any file.
 Read: ${ROOT}/STATE.md, ${ROOT}/backlog.md, ${ROOT}/eval/scorecard.md (note its "Largest weighted gaps" lines, labelled performance or evidence), the most recent ${ROOT}/cycles/cycle-*.md, ${ROOT}/research/INDEX.md, ${ROOT}/requirements/requirements.yaml, both ${ROOT}/designs/*/params.yaml and ${ROOT}/assistant/sim/model.yaml. List the tree (find ${ROOT} -type f | grep -v __pycache__) to know what exists.
 Choose exactly ${MAX_ITEMS} work items following "Choosing work" in CYCLE.md: rank by (expected score gain + risk retired) / effort. Use the largest weighted gaps of BOTH tracks. Prefer items a single agent can finish in one session with web research and file edits. Give each item:
-- owned_files: exact paths relative to arglasses/ (new or existing). Items must not share any file. Never assign STATE.md, backlog.md, cycles/ or eval/ (integrator-only). A designer item owns its track's design.md/params.yaml/bom.csv; an engineer item owns specific assistant/ files and their tests; an analyst item owns requirements.yaml or assistant/sim/model.yaml or calc/ files; a researcher owns research/<slug>.md and data/<slug>.yaml.
+- owned_files: exact paths relative to arglasses/ (new or existing). Items must not share any file. Never assign STATE.md, backlog.md, cycles/ or eval/ (integrator-only), nor any path listed in backlog.md "In progress (side lane)"${A.reserved && A.reserved.length ? ' (now: ' + A.reserved.join(', ') + ')' : ''}. A designer item owns its track's design.md/params.yaml/bom.csv; an engineer item owns specific assistant/ files and their tests; an analyst item owns requirements.yaml or assistant/sim/model.yaml or calc/ files; a researcher owns research/<slug>.md and data/<slug>.yaml.
 - instructions: complete and specific (the worker sees only this item and the shared brief): which gap or backlog id, what to find or change, which sources to look for, which numbers must end with {v, src}, which checks to run.
 - acceptance: concrete and checkable by a skeptical reviewer.
 Return via StructuredOutput.`, { label: 'planner', phase: 'Plan', schema: PLAN_SCHEMA })
@@ -127,10 +127,12 @@ if (!plan || !plan.items || !plan.items.length) throw new Error('planner returne
 // disjoint ownership, enforced here rather than trusted
 const owned = new Set()
 const RESERVED = ['STATE.md', 'backlog.md']
+// args.reserved: path prefixes held by side-lane agents running outside this workflow (listed in backlog.md "In progress")
+const RESERVED_PREFIX = ['cycles/', 'eval/', ...(A.reserved || [])]
 const items = []
 for (const it of plan.items) {
   const files = (it.owned_files || []).map(f => f.replace(/^\.?\/?(arglasses\/)?/, ''))
-  const clash = files.filter(f => owned.has(f) || RESERVED.includes(f) || f.startsWith('cycles/') || f.startsWith('eval/'))
+  const clash = files.filter(f => owned.has(f) || RESERVED.includes(f) || RESERVED_PREFIX.some(p => f.startsWith(p)))
   if (clash.length) { log(`dropped item ${it.id}: owns ${clash.join(', ')} already taken or reserved`); continue }
   files.forEach(f => owned.add(f))
   items.push({ ...it, owned_files: files })

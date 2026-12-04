@@ -15,6 +15,18 @@ Format: `B-<n>` | role | item | acceptance.
 | B-8 | builder | LoFi physical build kit: printable clip/mount CAD (parametric), a wiring diagram, a bring-up script for the camera + compute + display chain. | `build/lofi/` with CAD source, STL export instructions, a bring-up script that runs without the hardware (dry-run) |
 
 | B-9 | analyst | Source `cue_prevention` in `assistant/sim/model.yaml`: the error reduction from just-in-time AR/HUD cues vs none (e.g. Tang et al. 2003 assembly study and later AR-guidance studies), mapped onto "a pre-cue before a risky step". | value carries a source; the mapping from the study's setting to ours is stated |
+| B-10 | engineer | SOP → task-graph authoring: `assistant/authoring/` turns a written protocol or task card (text/PDF) into a draft procedure YAML with the Claude API (structured output), validates it with `procedure.validate`, and prints a review diff for a human to accept. Read the claude-api skill first. Test with a mocked client. Include one real public protocol converted end to end. | the module, a CLI, tests with a mocked client, one converted example procedure under `assistant/procedures/` marked as LLM-drafted + human-reviewed |
+| B-11 | builder | LoFi live runtime (after B-1 picks the hardware): perception adapters (camera capture, OCR, 2D barcode, voice commands) and a display adapter for the chosen glasses, behind `assistant/perception/base.Source`, runnable on a laptop with a USB webcam for bench tests. | `build/lofi/runtime/` + a dry-run mode that replays a JSONL session through the display adapter |
+| B-12 | analyst | Calibrate the step-recognition and detail/count channel qualities in both designs' `ai.channels` from published egocentric mistake-detection and action-recognition results (research/procedural-error-detection-ai.md), and state the mapping from benchmark metric to per-step recall/false-positive rate. | each channel value carries a source or a derived: line |
+| B-13 | researcher | Pin down eye-protection integration: which display glasses fit under Z87.1 fit-over (OTG) glasses or have Z87.1-rated variants/inserts; splash goggles compatibility for wet labs. | `research/eye-protection-integration.md` + data records with dimensions |
+| B-14 | engineer | Perception bench: `bench/` renders synthetic close-up frames of the procedures' targets (2 mm label text, reagent/part numbers, DataMatrix/QR/Code128 codes, torque-wrench digits) at controlled pixel heights, defocus and motion blur, and runs the real decoders (Tesseract 5 via subprocess, OpenCV QR and barcode detectors) on them. Output: accuracy vs pixels-per-character and vs pixels-per-module curves, a logistic fit, and the misread rate, saved as `bench/results/*.json` + plots. Run `tools/setup.sh` first. | curves for OCR and 2 codes; fitted `ocr_min_px`-equivalent and `ocr_logistic_width_px`, `barcode_min_ppm`, `misread_base` candidates with confidence intervals; tests for the renderer; a README that says what a synthetic bench does not capture (camera MTF, glare, curved tubes). Cite in model.yaml as `derived: bench/results/<file>.json (synthetic render bench)` |
+| B-15 | analyst | After B-14: replace the OCR/barcode constants in `assistant/sim/model.yaml` with the bench fits, and add a camera-MTF/defocus term from the chosen LoFi/HiFi camera's datasheet so the bench's ideal-optics curve maps to the head camera. | the 4 constants carry `derived:` sources pointing at bench results; the mapping is written in model.yaml notes |
+
+## In progress (side lane, outside the cycle workflow; planners must not assign these files)
+
+| Id | Owner | Files |
+|---|---|---|
+| B-14 | side-lane engineer agent | `bench/` |
 
 ## Done
 
