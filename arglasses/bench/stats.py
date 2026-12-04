@@ -29,7 +29,7 @@ def wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
     den = 1 + z * z / n
     c = (p + z * z / (2 * n)) / den
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
-    return (max(0.0, c - h), min(1.0, c + h))
+    return (0.0 if k == 0 else max(0.0, c - h), 1.0 if k == n else min(1.0, c + h))
 
 
 def _sig(t):
@@ -88,6 +88,7 @@ def fit_logistic(x, k, n, plateau: bool = False, decreasing: bool = False, init=
         bounds.append((-3.0, 12.0))
     starts = []
     if init is not None:
+        # bootstrap refit: warm start from the point estimate, plus one data-driven start as a guard
         starts.append(np.asarray(init, float))
     r = k / np.maximum(n, 1)
     pm0 = min(max(r.max(), 0.05), 0.999)
@@ -95,12 +96,13 @@ def fit_logistic(x, k, n, plateau: bool = False, decreasing: bool = False, init=
     order = np.argsort(x)
     xs, rs = x[order], r[order]
     cross = xs[np.argmin(np.abs(rs - pm0 / 2))]
-    for x50 in (cross, (lo + hi) / 2):
-        for w in (span / 20, span / 6):
-            th = [x50, math.log(max(w, W_MIN))]
-            if plateau:
-                th.append(math.log(pm0 / (1 - pm0)))
-            starts.append(np.array(th))
+    grid = [(cross, span / 20)] if init is not None else \
+        [(cross, span / 20), (cross, span / 6), ((lo + hi) / 2, span / 20), ((lo + hi) / 2, span / 6)]
+    for x50, w in grid:
+        th = [x50, math.log(max(w, W_MIN))]
+        if plateau:
+            th.append(math.log(pm0 / (1 - pm0)))
+        starts.append(np.array(th))
     best = None
     for s in starts:
         s = np.array([min(max(v, b[0]), b[1]) for v, b in zip(s, bounds)])

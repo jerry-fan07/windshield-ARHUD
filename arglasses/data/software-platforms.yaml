@@ -39,6 +39,13 @@
     118 deg full sensor vs 119 / 112 deg in sibling note cots-display-glasses. Photo transfer time not published.
     The SDK source mentions racing a capture against "a ~1s latency cap" (design intent, not a measurement).
     Cloud SDK @mentra/sdk is at 2.1.29 (2026-01-06); 3.0.0-alpha.4 dated 2026-04-30.
+    Verifier A 2026-12-04: every spec above re-read in the published tarball
+    https://registry.npmjs.org/@mentra/miniapp/-/miniapp-3.4.1.tgz (README.md; src/modules/stream.ts lines on
+    srt/whip; src/modules/camera.ts default 60 s timeout) and registry metadata (latest 3.4.1, published
+    2026-12-02T20:14Z, Apache-2.0); @mentra/sdk dates confirmed in registry metadata. README: setFov presets
+    narrow/standard/wide map to 82/102/118 deg, 118 = "persistent 118-degree full-sensor base". CONFLICT kept
+    because docs.mentra.glass 301-redirects to docs.mentraglass.com, which the proxy refused, so the hardware FOV
+    could not be checked.
 
 - id: brilliant-labs-frame-sdk
   category: software
@@ -53,15 +60,15 @@
     version_frame_ble: {v: "1.1.1", src: "https://pypi.org/project/frame-ble/", tag: null}
     version_frame_msg: {v: "5.2.1", src: "https://pypi.org/project/frame-msg/", tag: null}
     licence: {v: "frame-sdk MIT; frame-ble and frame-msg BSD", src: "https://pypi.org/project/frame-sdk/", tag: null}
-    photo_max_px: {v: "720x720", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
-    photo_min_px: {v: "100x100", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
-    camera_sensor_px: {v: "1280x720", src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
-    camera_pan_range: {v: "-140..140", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
-    ble_mtu_bytes: {v: "27-251", src: "https://docs.brilliant.xyz/frame/frame-sdk-bluetooth-specs/", tag: null}
-    ble_raw_payload_bytes: {v: "MTU-4", src: "https://docs.brilliant.xyz/frame/frame-sdk-bluetooth-specs/", tag: null}
-    mic_sample_rate_khz: {v: "4-20", src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
-    display_res_px: {v: "640x400", src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
-    fov_diag_deg: {v: 20, src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
+    photo_max_px: {v: "720x720", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/#camera", tag: null}
+    photo_min_px: {v: "100x100", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/#camera", tag: null}
+    camera_sensor_px: {v: "1280x720", src: "https://docs.brilliant.xyz/frame/hardware/#camera", tag: null}
+    camera_pan_range: {v: "-140..140", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/#camera", tag: null}
+    ble_mtu_bytes: {v: "27-251", src: "https://docs.brilliant.xyz/frame/frame-sdk-bluetooth-specs/#executing-lua-statements-over-bluetooth", tag: null}
+    ble_raw_payload_bytes: {v: "MTU-4", src: "https://docs.brilliant.xyz/frame/frame-sdk-bluetooth-specs/#sending-data", tag: null}
+    mic_sample_rate_khz: {v: "4-20", src: "https://docs.brilliant.xyz/frame/hardware/#microphone", tag: null}
+    display_res_px: {v: "640x400", src: "https://docs.brilliant.xyz/frame/hardware/#display", tag: null}
+    fov_diag_deg: {v: 20, src: "https://docs.brilliant.xyz/frame/hardware/#display", tag: null}
     photo_transfer_ms: {v: null, src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
   notes: >-
     Only glasses SDK found whose host library runs on Linux, so a Jetson can pair over BLE with no phone. Camera
@@ -70,6 +77,12 @@
     Lattice CrossLink-NX FPGA; BLE 5.3; 210 mAh. Photo transfer time over BLE not published (open question).
     Docs read from https://github.com/brilliantlabsAR/docs (source of docs.brilliant.xyz). frame_sdk on pub.dev is
     0.0.7 (2024-08-22). Noa is a Flutter example app (https://github.com/brilliantlabsAR/noa-flutter).
+    Verifier A 2026-12-04: all specs re-read on docs.brilliant.xyz (hardware, frame-sdk-lua, frame-sdk-bluetooth-specs)
+    and PyPI JSON (frame-sdk 1.2.4 uploaded 2025-01-22, MIT; frame-ble 1.1.1 2025-04-04 and frame-msg 5.2.1
+    2025-06-01, classifier "BSD License"). Hardware page: 640x400 micro-OLED, "20 deg field of view" (axis not
+    stated, so fov_diag_deg is the page's single FOV figure), images captured 1280x720 then cropped to 720x720,
+    mic 4-20 kHz at 4-16 bit, nRF52840 with 1 MB flash and 256 KB RAM, two 105 mAh cells (210 mAh total), BLE 5.3.
+    Bluetooth page: "Common MTU lengths are from 27 to 251 bytes"; raw byte data limited to "MTU - 4 bytes".
 
 - id: even-realities-g1-ble-protocol
   category: software
@@ -80,13 +93,13 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    licence: {v: "BSD-2-Clause", src: "https://github.com/even-realities/EvenDemoApp", tag: null}
-    image_res_px: {v: "576x136 1-bit BMP", src: "https://github.com/even-realities/EvenDemoApp", tag: null}
-    image_packet_bytes: {v: 194, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    licence: {v: "BSD-2-Clause", src: "https://github.com/even-realities/EvenDemoApp/blob/main/LICENSE", tag: null}
+    image_res_px: {v: "576x136 1-bit BMP", src: "https://github.com/even-realities/EvenDemoApp/blob/main/README.md", tag: null}
+    image_packet_bytes: {v: 194, src: "https://github.com/even-realities/EvenDemoApp/blob/main/README.md", tag: null}
     image_packets_per_arm: {v: 51, src: "https://github.com/even-realities/EvenDemoApp", tag: ASSUMED}
-    text_width_px: {v: 488, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
-    text_lines_per_screen: {v: 5, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
-    mic_max_recording_s: {v: 30, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    text_width_px: {v: 488, src: "https://github.com/even-realities/EvenDemoApp/blob/main/README.md", tag: null}
+    text_lines_per_screen: {v: 5, src: "https://github.com/even-realities/EvenDemoApp/blob/main/README.md", tag: null}
+    mic_max_recording_s: {v: 30, src: "https://github.com/even-realities/EvenDemoApp/blob/main/README.md", tag: null}
     image_transfer_ms: {v: null, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
   notes: >-
     Demo-app protocol, not a supported SDK. Two BLE links, one per arm; send to left, then right after its ACK.
@@ -94,6 +107,11 @@
     For G2 the supported routes are Even Hub SDK 0.0.16 (npm @evenrealities/even_hub_sdk, MIT, 2026-09-24; runs in
     the Even App WebView; audioControl gives processed PCM with an int16 direction label; captureImageFromCamera
     uses the phone camera) and the Enterprise SDK (record even-realities-g2-enterprise-sdk).
+    Verifier A 2026-12-04: README.md and LICENSE re-read on raw.githubusercontent.com: 1-bit 576*136 BMP, 194-byte
+    packets, demo text width 488 px and 5 lines per screen, LC3 mic stream with 30 s maximum, BSD 2-Clause. The
+    left-then-right-after-ACK rule is the general protocol; for BMP upload the README says "the left and right sides
+    can be sent independently at the same time". Even Hub SDK 0.0.16 / MIT / 2026-09-24 confirmed in npm metadata.
+    image_packets_per_arm stays a derived figure (ignores the BMP header and the 4-byte address in packet 1).
 
 - id: meta-wearables-dat-1-1
   category: software
@@ -107,16 +125,20 @@
     version: {v: "1.1.0", src: "https://github.com/facebook/meta-wearables-dat-android/blob/main/CHANGELOG.md", tag: null}
     release_date: {v: "2026-11-20", src: "https://github.com/facebook/meta-wearables-dat-android/blob/main/CHANGELOG.md", tag: null}
     licence: {v: "Meta Wearables Developer Terms (proprietary)", src: "https://github.com/facebook/meta-wearables-dat-android", tag: null}
-    stream_res_max_px: {v: "720x1280", src: "https://wearables.developer.meta.com/docs/build-integration-android/", tag: UNVERIFIED}
-    camera_fps: {v: 30, src: "https://wearables.developer.meta.com/docs/build-integration-android/", tag: UNVERIFIED}
+    stream_res_max_px: {v: "720x1280", src: "https://github.com/facebook/meta-wearables-dat-android/blob/main/CHANGELOG.md#050---2026-03-11", tag: null}
+    camera_fps: {v: 30, src: "https://github.com/facebook/meta-wearables-dat-android/blob/main/CHANGELOG.md#020---2025-11-18", tag: null}
     latency_ms: {v: null, src: "https://github.com/facebook/meta-wearables-dat-android", tag: null}
   notes: >-
     Maven Central group com.meta.wearable; modules mwdat-core, camera, display, inputs, motion, mockdevice, speech.
     README still says developer preview. Photo capture (with transfer progress), camera audio streaming, speech,
     motion and inputs are Experimental; "apps using them cannot be published yet". Analytics on by default; opt out
     with the ANALYTICS_OPT_OUT manifest flag. 1.1.0 adds stream-pause errors HINGE_CLOSED, THERMAL_HOT, BATTERY_LOW,
-    PEAK_POWER_LIMIT. Earlier: 1.0.0 2026-09-24, 1.0.1 2026-10-09. Stream sizes and fps taken from the sibling note
-    (search extract), hence UNVERIFIED. Phone app required. See record meta-wearables-dat.
+    PEAK_POWER_LIMIT. Earlier: 1.0.0 2026-09-24, 1.0.1 2026-10-09. Phone app required. See record meta-wearables-dat.
+    Verifier A 2026-12-04: CHANGELOG.md and README.md re-read on raw.githubusercontent.com (Android; iOS CHANGELOG
+    has the same 1.1.0 2026-11-20 entry). Stream values were UNVERIFIED (sibling search extract); now read in the
+    Android CHANGELOG: 0.5.0 "High resolution (720x1280) video can be requested"; 0.2.0 "Configurable frame rate
+    ... Valid values include 30, 24, 15, 7 and 2 fps" (iOS 0.2.0: StreamingResolution.Medium 504x896).
+    wearables.developer.meta.com is refused by the proxy.
 
 - id: google-androidx-xr-projected
   category: software
@@ -409,12 +431,15 @@
     tok_per_s_thor_vllm: {v: 42.7, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
     model_size_gb: {v: 5.3, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md", tag: null}
     ram_gb: {v: 8, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md", tag: null}
-    licence: {v: "Apache-2.0", src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md", tag: UNVERIFIED}
+    licence: {v: "Apache-2.0", src: "https://huggingface.co/google/gemma-4-E4B-it (model card front matter: license apache-2.0, license_link ai.google.dev/gemma/docs/gemma_4_license)", tag: null}
     image_ttft_ms: {v: null, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
   notes: >-
     Released 2026-04-02. Text, image, video and audio in; W4A16 QAT (vLLM) and Q4_0 GGUF (llama.cpp); both engines
-    listed for orin_nx_16. Licence stated on the NVIDIA page, not read from Google (UNVERIFIED). Image
-    time-to-first-token not published. Smaller sibling: record gemma-4-e2b-jetson.
+    listed for orin_nx_16. Licence confirmed 2026-12-04 on Google's own model card (huggingface.co/google/gemma-4-E4B-it;
+    ai.google.dev/gemma now redirects to gemma.ai, which the proxy refuses). Image time-to-first-token not published.
+    Benchmark keys per src/lib/benchmarks.ts in the same repo: "orin" = AGX Orin 64 GB, "orin-nano" = Orin Nano 8 GB,
+    "thor" = AGX Thor; "throughput" = 2K input / 128 output tokens; "speedbench" = SPEED-Bench, up to 256 output
+    tokens (the MTP rows). Smaller sibling: record gemma-4-e2b-jetson.
 
 - id: jetson-ai-lab-vlm-archive-orin-nano
   category: statistic
@@ -425,16 +450,19 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    smolvlm_2b_super: {v: 12.9, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
-    paligemma2_3b_super: {v: 21.6, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
-    qwen2_vl_2b_super: {v: 4.4, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
-    internvl2_5_4b_super: {v: 5.1, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
-    vila1_5_3b_super: {v: 1.06, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
+    smolvlm_2b_super: {v: 12.9, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (Table 3, tokens/s)", tag: null}
+    paligemma2_3b_super: {v: 21.6, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (Table 3, tokens/s)", tag: null}
+    qwen2_vl_2b_super: {v: 4.4, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (Table 3, tokens/s)", tag: null}
+    internvl2_5_4b_super: {v: 5.1, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (Table 3, tokens/s)", tag: null}
+    vila1_5_3b_super: {v: 1.06, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (Table 3, tokens/s)", tag: null}
   notes: >-
-    Older MLC/NanoLLM-era table ("end-to-end pipeline ... continuous streaming"). The page text gives no unit
-    (frames/s vs tokens/s unknown): treat as relative only. Original Orin Nano values: VILA1.5-3B 0.7, Qwen2-VL-2B
-    2.8, SmolVLM-2B 8.1, PaliGemma2-3B 13.7, InternVL2.5-4B 2.5. Read from the jetson-ai-lab repo file
-    public/archive/benchmarks.html.
+    Unit is tokens/s: NVIDIA's Orin Nano Super launch blog prints the same table as "Table 3. Benchmark performance
+    in tokens\sec for popular VLMs" (VILA and LLaVA INT4 with MLC; the others FP4 with Hugging Face Transformers).
+    Was "no unit, treat as relative only" (cycle 0, from the archive page, which omits the caption). Original Orin
+    Nano values: VILA1.5-3B 0.7, Qwen2-VL-2B 2.8, SmolVLM-2B 8.1, PaliGemma2-3B 13.7, InternVL2.5-4B 2.5; LLaVA-1.6-7B
+    0.412 / 0.57. Same numbers in the jetson-ai-lab repo file public/archive/benchmarks.html
+    (https://www.jetson-ai-lab.com/archive/benchmarks.html). The "end-to-end pipeline ... continuous streaming"
+    sentence on that page belongs to its AGX Orin VLM section, not to this table.
 
 - id: vllm-vllm
   category: software
@@ -480,7 +508,7 @@
     version: {v: "0.12.0", src: "https://pypi.org/project/tensorrt-edgellm/", tag: null}
     release_date: {v: "2026-11-14", src: "https://pypi.org/project/tensorrt-edgellm/", tag: null}
     licence: {v: "Apache-2.0", src: "https://github.com/NVIDIA/TensorRT-Edge-LLM", tag: null}
-    orin_jetpack_required: {v: "7.2 (CUDA 13.2)", src: "https://github.com/NVIDIA/TensorRT-Edge-LLM", tag: null}
+    orin_jetpack_required: {v: "7.2 (CUDA 13.2)", src: "https://github.com/NVIDIA/TensorRT-Edge-LLM/blob/main/docs/source/user_guide/getting_started/support-matrix.md (Jetson Orin: Official, JetPack 7.2, CUDA 13.2; FP16, INT8, INT4; FP8 KV cache)", tag: null}
   notes: >-
     C++ runtime for text, vision, audio, speech and action models; Gemma 4 family support added 2026-07; Qwen3-Omni,
     Cosmos3-Edge. Orin runs FP16/INT8/INT4 (no FP8/FP4 compute); FP8 KV cache. OpenAI-compatible server is
@@ -495,8 +523,8 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    jetpack_tested: {v: "6.2 (CUDA 12.6) and 7 (CUDA 13.x)", src: "https://github.com/dusty-nv/jetson-containers", tag: null}
-    licence: {v: "MIT-style (NVIDIA)", src: "https://github.com/dusty-nv/jetson-containers", tag: null}
+    jetpack_tested: {v: "6.2 (CUDA 12.6) and 7 (CUDA 13.x)", src: "https://github.com/dusty-nv/jetson-containers/blob/master/README.md (\"Only Tested and supported Jetpack 6.2 (Cuda 12.6) and JetPack 7 (CUDA 13.x)\")", tag: null}
+    licence: {v: "MIT-style (NVIDIA)", src: "https://github.com/dusty-nv/jetson-containers/blob/master/LICENSE.md", tag: null}
   notes: Orin gets the Arm SBSA CUDA toolkit from CUDA 13.2. Legacy NanoLLM, VILA, LLaVA images.
 
 # ---------------------------------------------------------------- buses and realtime frameworks

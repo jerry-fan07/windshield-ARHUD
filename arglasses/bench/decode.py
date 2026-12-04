@@ -14,7 +14,8 @@ Tesseract settings (stated, not tuned per point):
   engine), --psm 7 (treat the image as a single text line), --dpi 300 (stops resolution guessing; it did not change
   any result in a pilot), OMP_THREAD_LIMIT=1 (one thread per process; parallelism comes from the bench's pool).
   mode "stock":  nothing else (dictionaries on, all characters allowed).
-  mode "format": -c tessedit_char_whitelist=<the class's characters> -c load_system_dawg=0 -c load_freq_dawg=0
+  mode "format": -c tessedit_char_whitelist=<the class's characters + space> -c load_system_dawg=0
+                 -c load_freq_dawg=0
                  (the assistant knows the expected format, so restricting the alphabet and switching off the English
                  word lists is fair).
   pipeline "raw": the crop as rendered. pipeline "up": the crop upscaled (bicubic) so that the cap height is 32 px
@@ -105,7 +106,10 @@ def tesseract_args(mode: str, whitelist: str | None) -> list[str]:
     args = ["--oem", "1", "--psm", "7", "--dpi", "300"]
     if mode == "format":
         if whitelist:
-            args += ["-c", f"tessedit_char_whitelist={whitelist}"]
+            # the space must be whitelisted too: without it Tesseract 5.3.4 merges the line into one word and
+            # reports its confidence as 0
+            wl = whitelist if " " in whitelist else whitelist + " "
+            args += ["-c", f"tessedit_char_whitelist={wl}"]
         args += ["-c", "load_system_dawg=0", "-c", "load_freq_dawg=0"]
     return args
 

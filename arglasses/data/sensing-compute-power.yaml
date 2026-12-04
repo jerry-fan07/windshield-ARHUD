@@ -34,7 +34,7 @@
   name: Raspberry Pi Camera Module 3 (standard, IMX708, autofocus)
   vendor: Raspberry Pi
   price_usd: 25
-  price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
+  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -57,15 +57,16 @@
     size_mm: {v: [25, 24, 11.5], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     power_w: {v: null, src: "not published (recall)", tag: null}
   notes: >-
-    VERIFIED 2026-12-04 (second pass) against the vendor documentation source (raspberrypi/documentation hardware-
-    specification.adoc, which renders the camera.html page): 12 MP IMX708, 66 x 41 deg, F1.8, 4.74 mm, motorised
+    VERIFIED 2026-12-04 (second pass) against the vendor documentation source (raspberrypi/documentation
+    hardware-specification.adoc, which renders the camera.html page): 12 MP IMX708, 66 x 41 deg, F1.8, 4.74 mm, motorised
     focus with PDAF (visible light) and CDAF (visible and IR), focus range about 10 cm to infinity, video modes
     2304x1296p56, 2304x1296p30 HDR, 1536x864p120, 4 g, about 25 x 24 x 11.5 mm. Price not in that table (still
     recall). Shutter type and full-res frame rate still recall.
     Best LoFi label-reading camera found: PDAF autofocus, focus range "approx 10 cm to infinity", 66 x 41 deg.
     CORRECTED 2026-12-04 (second pass): the first pass gave camera_fps 50 with a "1080p50/720p100/480p120" mode list,
     which is not the IMX708 list. Recall of the Pi docs table: 2304x1296p56 (full FOV, 2x2 binned), 2304x1296p30 HDR,
-    1536x864p120 (cropped FOV); full 4608x2592 at about 14 fps (libcamera). Still UNVERIFIED (no web access).
+    1536x864p120 (cropped FOV); full 4608x2592 at about 14 fps (libcamera). The mode list is now confirmed by the
+    docs table (see above); the 14 fps full-resolution rate is still recall.
     Derived: full-res 69.8 px/deg puts 20 px across a 2 mm glyph at 400 mm; the 2304 px binned video mode gives
     34.9 px/deg, i.e. 10 px across the same glyph; 1080p output gives 8.3 px (research note F1).
     Derived depth of field at 400 mm (2-px circle of confusion): about 367-439 mm, so AF must track the work.
@@ -78,7 +79,7 @@
   name: Raspberry Pi Camera Module 3 Wide (IMX708, autofocus)
   vendor: Raspberry Pi
   price_usd: 35
-  price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
+  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -109,7 +110,7 @@
   name: Raspberry Pi High Quality Camera (IMX477, C/CS mount)
   vendor: Raspberry Pi
   price_usd: 50
-  price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
+  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -134,7 +135,7 @@
   name: Raspberry Pi Global Shutter Camera (IMX296, C/CS mount)
   vendor: Raspberry Pi
   price_usd: 50
-  price_src: https://www.raspberrypi.com/documentation/accessories/camera.html
+  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -235,7 +236,7 @@
     camera_af: {v: true, src: "UNVERIFIED: recall of Arducam IMX519 product page", tag: UNVERIFIED}
     shutter: {v: rolling, src: "UNVERIFIED: recall", tag: UNVERIFIED}
   notes: >-
-    More pixels than IMX708 (1.33x horizontally) if the lens FOV is similar; FOV, min focus, mass and price must be
+    Pixel count vs IMX708 (corrected in the second pass, derived): 1.01x horizontally and 1.35x vertically (4:3 vs 16:9), so per-degree resolution is about the same if the lens FOV is similar; FOV, min focus, mass and price must be
     read from the Arducam page in cycle 1. Pi 5 libcamera support via Arducam driver (recall).
 
 - id: arducam-ov64a40-64mp-af
@@ -521,16 +522,26 @@
   price_src: "UNVERIFIED: bundle prices on the vendor store were not re-read this cycle"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    eye_tracking_hz: {v: 200, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
+    eye_tracking_hz: {v: 200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
     gaze_accuracy_deg: {v: 1.8, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
-    res_h_px: {v: 1600, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
-    res_v_px: {v: 1200, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 103, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
-    camera_vfov_deg: {v: 77, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
-    camera_fps: {v: 30, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
+    res_h_px: {v: 1600, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    res_v_px: {v: 1200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    camera_hfov_deg: {v: 103, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    camera_vfov_deg: {v: 77, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    camera_fps: {v: 30, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    eye_camera_res_px: {v: 192, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    imu_hz: {v: 110, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
+    mic_count: {v: 1, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/hardware/module-technical-overview/index.md", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass) in the Pupil Labs docs source (pupil-docs repo): gaze up to 200 Hz on newer
+    Companion phones (about 120 Hz on a OnePlus 8; lower in heat); two 192x192 px IR eye cameras at 200 Hz with 850
+    nm LEDs; scene camera 1600x1200 at 30 Hz, 103 x 77 deg; 9-DoF IMU at 110 Hz; one microphone; pupil diameter and
+    eyelid aperture in mm. The module is powered and computed by an Android Companion phone over USB-C. A "Bare
+    Metal" kit (nest PCB + USB cable) and CAD of module and nest (github pupil-labs/neon-geometry) exist for custom
+    frames (make-your-own-frame page). Gaze accuracy (1.8 / 1.3 deg) is in a white paper not read this cycle, so it
+    stays UNVERIFIED. NOTE: the Companion phone is a bought phone in this program.
     Recall: 1.8 deg uncalibrated, about 1.3 deg with per-user offset correction; two 192x192 IR eye cameras at 200 Hz;
     runs from an Android Companion phone (USB-C) with a real-time network API. Scene camera 15.5 px/deg puts only
     ~4.5 px across a 2 mm glyph at 400 mm (derived), so it cannot be the OCR camera. A module/"bare metal" kit for
@@ -582,10 +593,17 @@
   evidence: recall
   specs:
     ram_gb: {v: 8, src: "https://www.raspberrypi.com/products/raspberry-pi-5/", tag: UNVERIFIED}
-    psu_w: {v: 27, src: "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", tag: UNVERIFIED}
+    psu_w: {v: 27, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
     input_v: {v: 5, src: "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", tag: UNVERIFIED}
     power_w: {v: 6.0, src: "ASSUMED: typical mixed load; Raspberry Pi publishes the 27 W supply, not a typical draw", tag: ASSUMED}
+    psu_a: {v: 5.0, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
+    power_typical_bare_w: {v: 4.0, src: "derived: 800 mA typical bare-board active current x 5 V (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc)", tag: null}
+    usb_max_a_on_3a_supply: {v: 0.6, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
   notes: >-
+    VERIFIED 2026-12-04 (second pass) in the Raspberry Pi docs: recommended supply 5.0 A (27 W USB-C PSU); typical
+    bare-board active current 800 mA (4.0 W derived); downstream USB limited to 1.6 A on a 5 A supply and 600 mA on
+    any other supply. So a 5 V 3 A power bank runs a Pi 5 + CSI camera + AI HAT+ (HAT powered from the header, not
+    USB) but not a power-hungry USB peripheral.
     PRICE CORRECTED 2026-12-04 (second pass) from $80 to $95 with a CONFLICT tag; recall of the 2025-12-01 rise:
     4 GB $60 -> $70, 8 GB $80 -> $95, 16 GB $120 -> $145, and a new 1 GB model at $45. Re-read before ordering.
     4x Cortex-A76 at 2.4 GHz, two 4-lane MIPI camera/display connectors, PCIe 2.0 x1 (Gen 3 usable with the AI HAT+)
@@ -624,7 +642,11 @@
     h264_encode: {v: "1080p30", src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", tag: UNVERIFIED}
     power_w: {v: 2.5, src: "ASSUMED: camera capture + H.264 encode + Wi-Fi streaming; MEASURE with a USB power meter", tag: ASSUMED}
     mass_g: {v: null, src: "not recorded; weigh (MEASURED)", tag: null}
+    power_typical_bare_w: {v: 1.75, src: "derived: 350 mA typical bare-board active current x 5 V (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc)", tag: null}
+    psu_a: {v: 2, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
   notes: >-
+    Power VERIFIED 2026-12-04 (second pass): recommended supply 2 A; typical bare-board active current 350 mA (1.75
+    W derived), Raspberry Pi docs. power_w 2.5 W adds camera, encode and Wi-Fi (ASSUMED).
     Added in the second pass for the LoFi "thin node" option: a Camera Module 3 on the Zero's 22-pin CSI connector,
     hardware H.264 at 1080p30, streamed over Wi-Fi to the owned J4012 or a mini PC that runs the detector, ASR and VLM.
     The Zero cannot run the AI itself. 2.4 GHz-only Wi-Fi is crowded in labs and needs a local access point on the ramp.
@@ -733,10 +755,14 @@
   availability: shipping
   evidence: recall
   specs:
-    tops_int8: {v: 67, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/", tag: UNVERIFIED}
-    ram_gb: {v: 8, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/", tag: UNVERIFIED}
+    tops_int8: {v: 67, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    ram_gb: {v: 8, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
     power_w: {v: 25, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/", tag: UNVERIFIED}
+    mem_bw_gbps: {v: 102, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    yolo26s_fp16_ms: {v: 7.17, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
   notes: >-
+    Re-read 2026-12-04 (second pass), Ultralytics Jetson guide: 67 TOPS, 8 GB 128-bit LPDDR5 at 102 GB/s; YOLO26s
+    TensorRT FP16 7.17 ms per image (inference only). Price and power modes still recall.
     67 TOPS is sparse INT8; power modes 7-25 W (recall). 8 GB shared memory limits VLMs to ~3-4B parameters at 4-bit.
     Cheapest second CUDA belt pack if the owned J4012 stays on the bench.
 
@@ -751,12 +777,18 @@
   evidence: repo-doc
   specs:
     ram_gb: {v: 16, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
-    tops_int8: {v: 100, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
+    tops_int8: {v: 100, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
     power_w: {v: 25, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
     power_modes_w: {v: [10, 15, 25], src: "UNVERIFIED: repo docs/arhud-build-src/parts/04_b2.html (nvpmodel on the standard configuration: 0 = MAXN, 1 = 10 W, 2 = 15 W, 3 = 25 W)", tag: UNVERIFIED}
     input_v: {v: [9, 19], src: "UNVERIFIED: repo docs/arhud-build-src/parts/04_b2.html (Seeed spec as read 2026-10)", tag: UNVERIFIED}
     mass_g: {v: null, src: "not published; weigh the owned unit (MEASURED)", tag: null}
+    mem_bw_gbps: {v: 102.4, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
   notes: >-
+    Re-read 2026-12-04 (second pass), Ultralytics Jetson guide (benchmarks run on a reComputer J4012): Orin NX 16
+    GB, 100 TOPS, 16 GB 128-bit LPDDR5 at 102.4 GB/s; YOLO26s TensorRT FP16 6.41 ms per 640 px image
+    (data/procedural-error-detection-ai.yaml#yolo26-orin-nx). The same memory bandwidth as the Orin Nano Super makes
+    the Nano Super VLM figures the best proxy for this unit: Qwen3.5-4B 10.2 tok/s (llama.cpp) / 21.6 with MTP;
+    Gemma 4 E2B 21.3 / 43.4 tok/s (Jetson AI Lab via data/procedural-error-detection-ai.yaml).
     Spot-check 2026-12-04 (second pass): power modes confirmed against the repo build guide (10/15/25 W plus an
     unbounded MAXN). The Orin NX 16 GB "Super" figures (157 sparse INT8 TOPS, MAXN SUPER up to 40 W, JetPack 6.2;
     recall, UNVERIFIED) do NOT apply to this J4012 Classic: Seeed warns its carrier cooling is insufficient. For a belt
@@ -777,10 +809,15 @@
   availability: shipping
   evidence: recall
   specs:
-    tops_int8: {v: 275, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
-    ram_gb: {v: 64, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
+    tops_int8: {v: 275, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    ram_gb: {v: 64, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
     power_w: {v: 60, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
-  notes: Power modes 15-60 W (recall). On-prem VLM server option (cart or bench), not wearable.
+    mem_bw_gbps: {v: 204.8, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+  notes: >-
+    Specs re-read 2026-12-04 (second pass) in the Ultralytics Jetson guide: 275 TOPS, 64 GB 256-bit LPDDR5 at 204.8
+    GB/s (secondary). Measured VLM decode (Jetson AI Lab, via data/procedural-error-detection-ai.yaml): Qwen3.5-4B
+    27.9 tok/s, Gemma 4 E2B 51.0 tok/s (134 with MTP), vLLM batch 1. Power range and price still recall.
+    Power modes 15-60 W (recall). On-prem VLM server option (cart or bench), not wearable.
 
 - id: nvidia-jetson-agx-thor-devkit
   category: compute
@@ -792,10 +829,16 @@
   availability: shipping
   evidence: recall
   specs:
-    tflops_fp4: {v: 2070, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/", tag: UNVERIFIED}
-    ram_gb: {v: 128, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/", tag: UNVERIFIED}
-    power_w: {v: 130, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/", tag: UNVERIFIED}
+    tflops_fp4: {v: 2070, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    ram_gb: {v: 128, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    power_w: {v: 130, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    power_min_w: {v: 40, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    mem_bw_gbps: {v: 273, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
   notes: >-
+    Specs re-read 2026-12-04 (second pass) in the Ultralytics Jetson guide (secondary, hence still UNVERIFIED):
+    T5000, 2070 TFLOPS, 128 GB 256-bit LPDDR5X at 273 GB/s, power configurable 40-130 W; JetPack 7.2. Measured VLM
+    decode on Thor (NVIDIA Jetson AI Lab, via data/procedural-error-detection-ai.yaml): Qwen3.5-4B 56.1 tok/s, Gemma
+    4 E2B 69.4 tok/s (vLLM, batch 1). Price still recall.
     40-130 W configurable (recall); 2070 TFLOPS is sparse FP4. 128 GB runs 7-32B VLMs on-prem. Too hot for a belt;
     the HiFi "fully on-prem" server candidate. Measured VLM throughput not recorded this cycle.
 
@@ -889,6 +932,10 @@
   specs:
     latency_ms: {v: 7.9, src: "UNVERIFIED: repo docs/arhud-build-src/parts/06_b4.html citing Ultralytics Jetson benchmarks (Orin NX 16 GB)", tag: UNVERIFIED}
   notes: >-
+    Second pass: the current Ultralytics Jetson guide no longer lists YOLO11; it benchmarks YOLO26 (YOLO26s FP16
+    6.41 ms on the J4012, data/procedural-error-detection-ai.yaml#yolo26-orin-nx). Hailo Model Zoo YOLO11s: 91.9 FPS
+    (Hailo-8L) / 111 FPS (Hailo-8), batch 1 (rpi-ai-hat-plus-13 / -26). Keep this record for the repo build guide
+    figure.
     Per-image inference on Orin NX 16 GB; INT8 accuracy collapses on this board per Ultralytics (repo doc), so use FP16.
     AGPL-3.0; RF-DETR Nano (Apache-2.0) is the permissive alternative. Gives the fast-path budget: detector << 50 ms.
 
@@ -903,8 +950,13 @@
   evidence: recall
   specs:
     wer_pct: {v: 2.7, src: "https://arxiv.org/abs/2212.04356", tag: UNVERIFIED}
-    params_m: {v: 1550, src: "https://arxiv.org/abs/2212.04356", tag: UNVERIFIED}
+    params_m: {v: 1550, src: "https://github.com/openai/whisper/blob/main/README.md", tag: null}
+    vram_gb: {v: 10, src: "https://github.com/openai/whisper/blob/main/README.md", tag: null}
   notes: >-
+    Re-read 2026-12-04 (second pass), Whisper README: large 1550M params, ~10 GB VRAM, speed 1x; turbo (optimised
+    large-v3) 809M, ~6 GB, ~8x; small 244M ~2 GB ~4x; base 74M ~1 GB ~7x; tiny 39M ~1 GB ~10x (relative speeds on an
+    A100, English). .en models are better for English at tiny/base sizes. The README gives no noise-robustness
+    numbers; the paper figure was not reachable.
     2.7% is LibriSpeech test-clean (recall). The paper's noise-robustness figure (white and pub noise vs SNR) shows WER
     rising steeply below ~10 dB SNR; values not transcribed this cycle. MIT licence. Runs on Jetson via whisper.cpp
     (CUDA) or faster-whisper; distilled/turbo variants trade accuracy for speed.
@@ -937,7 +989,13 @@
   evidence: recall
   specs:
     params_m: {v: 27, src: "https://github.com/usefulsensors/moonshine", tag: UNVERIFIED}
+    licence: {v: "MIT (streaming models, all sizes); legacy non-streaming non-English models under the non-commercial Moonshine Community License", src: "https://github.com/usefulsensors/moonshine/blob/main/README.md", tag: null}
   notes: >-
+    Re-read 2026-12-04 (second pass), project README: now shipped as the pip package moonshine-voice for Python,
+    JS/WASM, iOS, Android, macOS, Linux, Windows and Raspberry Pi; "optimized for live streaming, with low latency
+    by doing work while the user is still talking"; models "from higher accuracy than Whisper Large V3 down to tiny
+    1MB models" (vendor claim citing the Open ASR Leaderboard; no WER table in the README). No noise-robustness
+    statement. The 27M/61M sizes below are the 2024 tiny/base models (recall).
     Tiny ~27M, base ~61M parameters (recall); designed for live transcription on CPUs like the Pi 5, with compute that
     scales with audio length (no 30 s padding). Noise WER not recorded. MIT licence (recall).
 
@@ -1273,7 +1331,13 @@
   specs:
     wireless: {v: Wi-Fi, src: "https://aviationweek.com/upskill-unveils-ge-aviation-smart-glasses-pilot", tag: UNVERIFIED}
     public_api: {v: null, src: "not verified this cycle", tag: null}
+    controller_protocol: {v: "Atlas Copco Open Protocol (TCP, example port 4545; last-tightening subscription)", src: "https://github.com/st-one-io/node-open-protocol/blob/master/README.md", tag: UNVERIFIED}
   notes: >-
+    Second pass: a third-party open-source library README (node-open-protocol, ST-One) confirms Atlas Copco Open
+    Protocol as a documented interface for "remote control or data subscription of industrial tightening
+    controllers", tested with Atlas Copco PowerFocus 4000/6000, PowerMacs and Stanley Alpha 4, and subscribing to
+    last-tightening results. That is a live, documented result feed, but from a controller; the wrench-to-controller
+    link of the MWR-TA is not verified.
     The only connected wrench with a published aviation glasses pilot: GE Aviation engine assembly checked the applied
     torque value in real time before the step closed (data/enterprise-ar-headsets.yaml#ge-aviation-skylight-torque-pilot,
     +8-12% efficiency). Atlas Copco tightening controllers speak the documented "Open Protocol" over TCP/IP, widely
@@ -1314,9 +1378,11 @@
     power_w: {v: 10, src: "derived: stat-belt-pack-runtime.load_lofi_w", tag: ASSUMED}
     battery_wh: {v: 74, src: "derived: stat-power-bank-energy.battery_wh", tag: null}
     runtime_h: {v: 6.3, src: "derived: stat-belt-pack-runtime.runtime_lofi_74wh_h (8.4 h with a 99 Wh bank)", tag: ASSUMED}
-    tops_int8: {v: 26, src: "data/sensing-compute-power.yaml#rpi-ai-hat-plus-26.tops_int8", tag: UNVERIFIED}
+    tops_int8: {v: 26, src: "data/sensing-compute-power.yaml#rpi-ai-hat-plus-26.tops_int8", tag: null}
+    detector_fps: {v: 111, src: "data/sensing-compute-power.yaml#rpi-ai-hat-plus-26.yolo11s_fps_bs1", tag: null}
   notes: >-
-    Self-contained: works with no network (detector on the HAT, Moonshine or whisper.cpp ASR on the CPU, rule-based
+    Detector headroom: YOLO11s at 111 FPS batch 1 on the Hailo-8 (Hailo Model Zoo, x86 host; Pi 5 single-lane PCIe
+    will be lower, MEASURE), i.e. 30 fps camera rate with room for a second model. Self-contained: works with no network (detector on the HAT, Moonshine or whisper.cpp ASR on the CPU, rule-based
     step checks), and uses the owned J4012 or a mini PC over Wi-Fi for VLM reasoning when available. Fits the LoFi cap
     with a $599 display ($599 + $15 Z87 glasses + $355 = $969; derived). Swap to the 13 TOPS HAT (-$40) if the display
     costs more. Risks: CSI ribbon from temple to belt (~1 m) is fragile and may need an extender or a UVC camera
