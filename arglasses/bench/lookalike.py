@@ -462,6 +462,10 @@ def run_job(job: dict) -> list[dict]:
     return out
 
 
+def _run_job_tagged(job: dict) -> tuple[dict, list[dict]]:
+    return job, run_job(job)
+
+
 def _worker_init():
     cv2.setNumThreads(1)
 
@@ -1093,6 +1097,9 @@ def main(argv=None):
     ap.add_argument("--analyse-only", action="store_true")
     ap.add_argument("--report", action="store_true", help="print the Markdown tables from the results JSON")
     ap.add_argument("--no-plot", action="store_true")
+    ap.add_argument("--checkpoint", default=None,
+                    help="JSON-lines file (keep it outside the repo): completed jobs are appended, and a rerun with "
+                         "the same file skips them (resume after a kill)")
     args = ap.parse_args(argv)
     out = Path(args.out) if args.out else (Path(tempfile.mkdtemp(prefix="lookalike_quick_")) if args.quick
                                            else RESULTS)
@@ -1124,16 +1131,37 @@ def main(argv=None):
                          "reanalysed": True})
     else:
         jobs = build_jobs(cells, configs, ssd.get("dir"))
-        print(f"{len(cells)} cells, {sum(n for _, n in cells.values())} renders, {len(jobs)} jobs, "
-              f"{args.workers} workers -> {out}", flush=True)
-        recs = []
+        recs, done_ids, prior_s = [], set(), 0.0
+        ck = Path(args.checkpoint) if args.checkpoint else None
+        if ck and ck.exists():          # resume: jobs whose records are already in the checkpoint are skipped
+            for line in ck.read_text().splitlines():
+                try:
+                    d = json.loads(line)
+                except json.JSONDecodeError:
+                    continue            # a line cut short by a kill
+                if "elapsed_s" in d:
+                    prior_s = max(prior_s, d["elapsed_s"])
+                    continue
+                done_ids.add(tuple(d["job"]))
+                recs.extend(d["recs"])
+        todo = [j for j in jobs if (_key(j["cond"]), j["i0"]) not in done_ids]
+        print(f"{len(cells)} cells, {sum(n for _, n in cells.values())} renders, {len(jobs)} jobs "
+              f"({len(jobs) - len(todo)} from the checkpoint), {args.workers} workers -> {out}", flush=True)
         ctx = mp.get_context("fork") if "fork" in mp.get_all_start_methods() else mp.get_context()
         cv2.setNumThreads(1)
+        fh = ck.open("a") if ck else None
         with ctx.Pool(args.workers, initializer=_worker_init) as pool:
-            for done, r in enumerate(pool.imap_unordered(run_job, jobs), 1):
+            for done, (job, r) in enumerate(pool.imap_unordered(_run_job_tagged, todo), 1):
                 recs.extend(r)
-                if done % max(1, len(jobs) // 20) == 0 or done == len(jobs):
-                    print(f"  {done}/{len(jobs)} jobs, {time.time() - t0:.0f} s", flush=True)
+                if fh:
+                    fh.write(json.dumps({"job": [_key(job["cond"]), job["i0"]], "recs": r}) + "\n")
+                    fh.write(json.dumps({"elapsed_s": prior_s + time.time() - t0}) + "\n")
+                    fh.flush()
+                if done % max(1, len(todo) // 20) == 0 or done == len(todo):
+                    print(f"  {done}/{len(todo)} jobs, {time.time() - t0:.0f} s", flush=True)
+        if fh:
+            fh.close()
+        t0 -= prior_s                   # collection time includes the interrupted part
         write_raw(raw_path, recs)
         recs = read_raw(raw_path)
         runtimes["collect_s"] = round(time.time() - t0, 1)
