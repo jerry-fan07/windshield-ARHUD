@@ -1,0 +1,278 @@
+[
+ {
+  "id": "lofi-design-rev1",
+  "role": "designer-lofi",
+  "title": "LoFi rev 1: an orderable, fully sourced \u2264 $1,000 design with every kill fact resolved or made a first measurement",
+  "status": "done",
+  "report": "cycles/c001/lofi-design-rev1.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 24,
+   "refuted": 4,
+   "unverifiable": 8
+  },
+  "summary": "LoFi rev 1 (Even G2 A + Camera Module 3 over an Arducam LAN extender + Pi 5 belt node) was fixed against all three red-team lenses. Prices were corrected (Arducam $58.74, FC41 at its $79.99 regular price), bringing the total to $988.57; hot swap was dropped because its charger breaks the budget; count fp (1.0) and detail fp (0.30) were set to the channel records' mapped values; camera fps and shutter now cite primary Raspberry Pi pages; the protector mass is labelled ASSUMED and the retainer mass is a sourced CONFLICT value, so head mass is 144 g. Kill facts (a) and (f) were completed: the licence is free for development, enterprise enablement is first measurement M27 with an Even Hub fallback, and in_view's dependence on camera pitch is stated. All 8 acceptance checks pass at score 65.1 with evidence at exactly 50.0% and no hard fail. Two risks remain: evidence has no margin and depends on the uncommitted data/perception-channels.yaml, and the build has only $11.43 of headroom, which becomes a worst case of $1,003.57 if the SD-card price conflict resolves high.",
+  "rule_changes": [
+   "None. No requirement target, weight or zero changed, no assistant/sim/model.yaml constant changed, and no simulator or scorer code was edited. Only LoFi design inputs changed: count.fp 0.24 -> 1.0 and detail.fp 0.11 -> 0.30, each set to the record's mapped value and both lowering quality."
+  ],
+  "issues_left": [
+   "Bench-weigh the protector, Tx board, mount, head-side cable and retainers (M7-M11) and commit the logs as MEASURED. Acceptance: those 5 mass.head leaves cite MEASURED logs, calc.sources reports 0 errors, and LoFi evidence is >= 55%.",
+   "Run M27 (enterprise enablement of a retail G2 A). Acceptance: a log shows the delivered serial with a free development licence reaching READY on both temples and updateText rendering. If enablement fails, design.md switches to A-fallback with the Even Hub runtime path documented.",
+   "Budget headroom: the build is $988.57 against a hard $1,000, with a worst case of $1,003.57. Resolve the SD card ($9.95 vs $24.95) and cooler ($15 vs $5) conflicts from readable pages, or substitute a sourced microSD, and find an in-stock Pi 5 below $130. Acceptance: worst-case total <= $975 with no CONFLICT: price_src left.",
+   "Hot swap: if headroom appears, add the 65 W charger as a BOM line and run M18. Acceptance: BOM <= $1,000 including the charger, and power.hot_swap cites MEASURED: <M18 log>.",
+   "WL-3 runs at 5.79 false alarms/h in the LoFi simulation (overall 0.93/h). Acceptance: a per-channel WL-3 breakdown names the source, and a policy or design change brings WL-3 to <= 2/h without raising any channel quality without a source.",
+   "Run M1 (G2 update-to-photon latency) and M3 (frame rate through the extender) on delivered hardware. Acceptance: latency.*.ble_display, camera.fps and latency.fast.transfer cite MEASURED logs.",
+   "Price option B (Arducam B0471 USB UVC camera). Acceptance: a data record with a URL price_src, mass_g and res_h_px, and the trade-table row scored with label_px."
+  ],
+  "followups": [
+   "Bench-weigh the protector, Tx board, printed mount, head-side cable and 2 retainers (M7-M11) and commit the logs as MEASURED. Acceptance: those 5 mass.head leaves cite MEASURED: <log>, calc.sources reports 0 errors, and the private run shows LoFi evidence >= 50%.",
+   "Researcher update of data/cots-display-glasses.yaml#even-realities-g2: ip_rating IP65, refresh_hz 60, add transmittance 0.98 and virtual_image_m 2 citing https://www.evenrealities.com/smart-glasses, price_src https://www.evenrealities.com/products/g2-a, and the no-alcohol cleaning note. Acceptance: calc.sources reports 0 errors and no CONFLICT tag remains on ip_rating or refresh_hz.",
+   "Researcher update of data/sensing-compute-power.yaml#rpi-camera-module-3 price to $26.95 (CanaKit) and a primary source for camera_fps_full_res (libcamera mode list). Acceptance: price_src and camera_fps_full_res src are URLs.",
+   "Re-check the stale rpi-5-8gb price (record $95, recall) against today's prices (4 GB is $130 at Adafruit). Acceptance: price_src is a URL seen in cycle 2.",
+   "Resolve the Rokid Glasses FOV and resolution CONFLICT in data/cots-display-glasses.yaml. Acceptance: the record cites a vendor URL for both values.",
+   "Integrator: if the perception-channels item is not merged, set the 8 LoFi ai.channels leaves that cite it back to ASSUMED (or to the rev-0 values). Acceptance: calc.sources reports 0 errors.",
+   "Price a longer LAN cable and the USB UVC alternative (Arducam B0471) for option B. Acceptance: data records with URL price_src and mass_g, and design.md's trade table updated.",
+   "Run M1 (G2 updateText latency), M3 (frame rate through the extender) and M18 (pass-through swap) on the delivered hardware. Acceptance: MEASURED logs replace latency.*.ble_display, camera.fps and the power.hot_swap src.",
+   "Integrator: merge perception-channel-records before this item, then rerun calc.sources and the private LoFi run. If it is not merged, or a cited value moves by more than 2%, re-cite the 8 ai.channels leaves to the papers directly as derived: with the same values (not the rev-0 values). Evidence sits at exactly 50.0%.",
+   "Researcher: set data/sensing-compute-power.yaml#rpi-camera-module-3 camera_fps_full_res src to the cmio-camera.adoc URL and shutter src to the global-shutter-camera.adoc URL (tag null on both), and update the price to $26.95 (CanaKit).",
+   "Researcher: on data/cots-display-glasses.yaml#even-realities-g2, add 640x400 (G2 A structured data) to the resolution CONFLICT note, add transmittance 0.98 and virtual_image_m 2 citing https://www.evenrealities.com/smart-glasses, set price_src to the G2 A product page, and add the no-alcohol cleaning note.",
+   "Researcher: on data/cots-display-glasses.yaml#even-realities-g2-enterprise-sdk, set vendor_cloud_in_runtime src to https://www.evenrealities.com/blogs/news/introducing-the-even-g2-enterprise-sdk (tag null) and add the three-free-licences fact.",
+   "Analyst (calc/): cap a URL price_src or spec src read only from a search extract at grade 0.5; 11 of 12 LoFi prices are extracts. Acceptance: covered by calc/test_grading.py.",
+   "Researcher: re-price the rpi-5-8gb record (currently $95 from recall) with a URL seen in cycle 2."
+  ]
+ },
+ {
+  "id": "hifi-design-rev1",
+  "role": "designer-hifi",
+  "title": "HiFi rev 1: a buildable \u2264 $10,000 binocular design with sourced optics, near focus, dimming, a registration budget, an eye-tracking decision, IR safety and a Z87.1 strategy",
+  "status": "done",
+  "report": "cycles/c001/hifi-design-rev1.md",
+  "done": false,
+  "quality": 3,
+  "counts": {
+   "confirmed": 24,
+   "refuted": 8,
+   "unverifiable": 4
+  },
+  "summary": "The fixer checked all three red-team lenses and applied every problem that held. Registration is now an honest 0.504 deg miss (MTP 46.7 ms with a horizon-scaled residual), runtime is 2.49 h per battery, and the fast path includes OCR and voting (383 ms). The wrench is the BLE 43536, extract prices are UNVERIFIED, channel values cite perception-channel records, and design.md adds the binocular-input, polycarbonate-shield, impact, heat/fog, hot-swap and JetPack fixes. The private score is 58.4 (claimed 92.5, evidence 46.2%, no hard fail, $9,917), with every fall explained. Acceptance is not met: evidence is below 50%, and only 22% of BOM dollars are at grade 1.0, with an ASSUMED small-parts line.",
+  "rule_changes": [],
+  "issues_left": [
+   "Evidence is 46.2% (about 36.5 of 79 grade-points); 50% needs +3.0 points (e.g. driver-board mass and power from the quote, frame mass from CAD, cable masses, a primary J4012 power page). Acceptance: the private run shows evidence >= 50% with no merged leaves and no new ASSUMED values",
+   "BOM grade-1.0 share is 22.4% (target >= 80%) and the small-parts line grades 0. Read primary price pages or get written quotes for the NorTronic 43536, ME203E and J4012 ($5,471, 55% of dollars), and price each small part. Acceptance: >= 80% of dollars at grade 1.0, every line >= 0.5, total <= $10,000",
+   "Binocular driver board quote: price, side-by-side mode, buffering, mass, power. Acceptance: a quote record with a grade-1.0 price; kill fact a6 closed; total re-checked against the $1,084 break-even",
+   "R-DSP-7 misses at 0.504 deg. Acceptance: FM-5 measures MTP and the residual on the built chain and gives registration <= 0.3 deg, or rev 2 brings MTP to <= 28 ms (constant-rate) or <= 34 ms (constant-acceleration)",
+   "Safety FMs before wear: FM-1 (lab Z87.1 impact with the head unit installed, plus seal) and FM-21 (heat and fog). Acceptance: MEASURED logs in the repo; safety.z87 stays true only if FM-1 passes",
+   "JetPack 7.2 vs the IMX519 driver (g2b). Acceptance: FM-20 runs the IMX519 at 4656x3496 and Qwen3-VL-4B together at 25 W with the VLM path <= 1.5 s, or R-AI-2 is recomputed for the fallback",
+   "Head mass is 380 g (credit 0.10). Acceptance: rev 2 mass.head <= 300 g with FM-2 measured values",
+   "Simulator flaws (owner: assistant/): fast path ignores step-recogniser delay (20.4 s); a higher step fp_per_min raises the before-commit rate; tool kinds have no value range (AM-1 150 lbf.ft credited to a 147.5 max wrench). Acceptance: tests for the delay model, monotone fp and range rejection",
+   "The scorer counts the bare 'revision' as a grade-0 leaf (owner: eval/). Acceptance: evidence() skips revision and name, with a test and a logged rule",
+   "Cross-track extract-price convention: HiFi uses 'UNVERIFIED: search extract of <URL>' (0.5); LoFi uses bare URLs (1.0). Acceptance: one rule logged by the integrator, and calc.sources lint flags a URL price_src followed by '(search extract'",
+   "HiFi params cite untracked data/perception-channels.yaml (owned by perception-channel-records). Acceptance: both items integrated in the same commit; calc.sources reports 0 errors"
+  ],
+  "followups": [
+   "Update data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna (data owner):\n- clear the UNVERIFIED tag on res_h_px and res_v_px (the vendor spec table was read);\n- add fov_h_deg 42.4, fov_v_deg 26.5, luminance_eye_nits 700, eyebox_h_mm 9, eyebox_v_mm 10, exit_pupil_mm 22, mass_g 25, virtual_image_m 3, refresh_hz 60, all citing the DMGTX URL;\n- set ppd to 45.3 (derived 1920/42.4) instead of ASSUMED 44.5.\nAcceptance: python3 -m calc.sources reports 0 errors and the specs are present.",
+   "Mark displaymodule-arm-105 and stack-hifi-a-2x-arm-105 as not in the store listing on 2026-12-04, with a note. Acceptance: availability is changed from shipping and the note cites the products.json check.",
+   "data/sensing-compute-power.yaml#luxonis-oak-d-sr:\n- change the mass_g src to https://docs.luxonis.com/hardware/products/OAK-D%20SR and clear its tag;\n- add power_w [2.5, 3] from the docs.\nAcceptance: calc.sources reports 0 errors and the HiFi tracker mass still cites a source graded 1.0.",
+   "data/sensing-compute-power.yaml#seeed-recomputer-j4012: set price_usd to 1668.18 with the RobotShop price_src, tagged CONFLICT in notes. Acceptance: the HiFi BOM can cite the record's .price_usd within 5%.",
+   "data/sensing-compute-power.yaml#arducam-imx519-16mp-af: correct the FOV to 66x49.5 from docs.arducam.com and point it to data/hifi-parts.yaml#arducam-b0371-imx519-af. Acceptance: calc.sources reports 0 errors.",
+   "data/display-human-factors.yaml#iec-62471-photobiological-safety.e_ir_exempt_w_m2: add PMC13196475 as a secondary source in notes, keeping UNVERIFIED for the >1000 s condition and the band. Acceptance: the note is present and lint passes.",
+   "Sim owner: add per-tool value ranges to connected_tools kinds in assistant/sim/perception.py. Acceptance: a HiFi run no longer credits AM-1 150 lbf\u00b7ft to the NorTronic 43506, and a test covers the range check.",
+   "Once data/perception-channels.yaml is integrated, cite its records for the HiFi channel values (step, zone, well, count, detail, voice), taking the falls honestly (for example step fp 0.21-0.38/min, well sigma 2.4 mm). Acceptance: HiFi evidence is at least 50%, calc.sources reports 0 errors, and each change in a claimed value is explained.",
+   "Run FM-1 (goggle clearance and seal) and FM-5 (motion-to-photon) first. Acceptance: logs in the repo replace the ASSUMED clearance and the derived MTP with MEASURED: sources, and registration_err is recomputed.",
+   "Price the unpriced small parts. Acceptance: BOM lines with sources grading at least 0.5 and a total of at most $10,000.",
+   "Rev 2 mass reduction. Acceptance: mass.head is at most 300 g with measured (FM-2) values, for example a board-level stereo module instead of the boxed OAK-D SR, or a lighter Z87+ protector for aviation-only use.",
+   "data/sensing-compute-power.yaml#shokz-opencomm2: add mass_g 35 (shokz.com search extract, UNVERIFIED) and a sourced price",
+   "data/sensing-compute-power.yaml#seeed-recomputer-j4012: set price_usd with a CONFLICT note (Seeed $1,451.99 / $1,408.43 sale vs RobotShop US $1,668.18, both search extracts)",
+   "data/sensing-compute-power.yaml#norbar-nortronic: note 43506 = 915 MHz, 43536 = BLE, and the #43513 USB adapter (Norbar catalogue 07436 and handbook extracts)",
+   "data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna: the worker's spec additions, plus notes on the H/V linear split of the 50 deg diagonal and the '105 in @ 3 m' reading",
+   "Mark stack-hifi-a-2x-arm-105 and displaymodule-arm-105 as not in the store listing on 2026-12-04",
+   "The worker's other follow-ups stand: OAK-D SR mass src and power; IMX519 FOV 66x49.5; IEC 62471 secondary source; FM-1 and FM-5 first",
+   "Integrator: rule on the extract-price convention, and on whether an ORed bank pair may count as one battery for R-WER-2 (this fix assumes not)",
+   "Open-question hosts: ca.pipglobal.com (Uvex/PIP specs), cdn.shopify.com (DMGTX datasheet), lensabl.com; www.norbar.com and www.seeedstudio.com answer 403 to curl"
+  ]
+ },
+ {
+  "id": "sim-model-constants",
+  "role": "analyst",
+  "title": "Source the simulator's 15 graded model constants, including cue_prevention with its study-to-pre-cue mapping",
+  "status": "done",
+  "report": "cycles/c001/sim-model-constants.md",
+  "done": false,
+  "quality": 3,
+  "counts": {
+   "confirmed": 19,
+   "refuted": 2,
+   "unverifiable": 1
+  },
+  "summary": "I applied all three red-team lenses' fixes to assistant/sim/model.yaml after checking each one myself. p_notice, voice_latency_s and asr_ok_in_spec moved from primary to derived, because each source measures a related quantity in another setting. f_still and asr_ok_over_spec moved from derived to ASSUMED, because their brackets do not determine the value. The zxing-cpp 'hard floor' reading and several wordings were corrected. sim_model_grade is now 0.200 (worker 0.367, HEAD 0.0) with no 1.0 grades, so acceptance is not met. The only value change is barcode_min_ppm 2.0 -> 2.75, which leaves R-AI-4..8 identical on both tiers. The private score is LoFi 34.4 and HiFi 32.5, against 36.3 and 34.0 for the worker's grade and 32.1 and 30.7 at HEAD. The checks showed that p_notice drives the rows: at 0.70, HiFi R-AI-8 falls below target. That makes a bench measurement of the self-check rate the top follow-up.",
+  "rule_changes": [
+   "barcode_min_ppm 2.0 -> 2.75 (assistant/sim/model.yaml), the worker's change, kept with a corrected rationale.\n- Source: Skurowski et al. 2022, https://doi.org/10.3390/s22197230 (read via PMC9572759). QR detect-and-decode is close to 0 at 1-1.5 px/module, decoders start at 2, and ZBar is about 0.9 at >= 3.5. The logistic midpoint 2.75 is derived (grade 0.5).\n- The earlier rationale that 2.0 sat at zxing-cpp's 'hard Data Matrix floor' is withdrawn. That constant only spaces scan lines, and DMDetector.cpp line 402 says the detector works at about 2 px/module. This is now recorded as a conflicting indication for Data Matrix.\n- Per-frame decode: wl4 LoFi 0.841 -> 0.448 and HiFi 0.612 -> 0.195; wl1 mm_mix LoFi 0.924 -> 0.651 and HiFi 0.757 -> 0.324.\n- Back to back, 300 runs, seed 7, R-AI-4..8 identical on both tiers:\n  - committed sim and designs: LoFi 0.886/0.812/0.24/2.7/0.827, HiFi 0.947/0.921/0.17/1.75/0.928;\n  - working-tree sim with committed designs: LoFi 0.855/0.742/0.19/4.79/0.771, HiFi 0.927/0.885/0.12/2.86/0.901;\n  - working-tree sim and designs (snapshot): LoFi 0.852/0.728/0.67/4.72/0.758, HiFi 0.920/0.854/0.14/3.83/0.879.\n- Unscored per_channel barcode ALERTs change: LoFi 174 -> 137, HiFi 153 -> 73.",
+   "No other v changed. Only evidence grades changed: p_notice, voice_latency_s and asr_ok_in_spec 1.0 -> 0.5; f_still and asr_ok_over_spec 0.5 -> 0. sim_model_grade went 0.367 -> 0.200 (HEAD 0.0)."
+  ],
+  "issues_left": [
+   "Acceptance not met. Non-ASSUMED constants: 6 (target >= 8). Constants graded 1.0 from a primary source: 0 (target >= 5). sim_model_grade 0.200 (target >= 0.45). Acceptance: sim_model_grade() >= 0.45, with every 1.0 grade coming from MEASURED: bench/results/<log> or a primary source that states the simulator's own quantity.",
+   "Bench, human factors, top priority: p_notice self-check. n >= 20 operators x 10 seeded errors each in wl1 and am2; the operator performs the step, then gets an ASK naming the step and item; Wilson 95% CI. At 0.70, HiFi R-AI-8 falls to 0.883, below target. Acceptance: p_notice.src = MEASURED: bench/results/<log>, with the R-AI-4..8 effect on both tiers logged as a rule change if v moves.",
+   "Bench, ASR: voice_latency_s, asr_ok_in_spec and asr_ok_over_spec on one chosen recogniser on the target compute. 50 speakers x 20 'next/back/repeat' commands through the design mic under 60/75/85/95 dBA hangar-noise playback. Acceptance: all three src MEASURED from one engine, with latency measured end of utterance to command, endpoint included.",
+   "Bench B-14/B-15: fit barcode_min_ppm on zxing-cpp Data Matrix 10x10-14x14 ECC200 at 1.5-4 px/module (resolves the QR vs Data Matrix conflict), plus ocr_logistic_width_px, blur_frac_max and misread_base. Acceptance: each src MEASURED: bench/results/<log>, with >= 200 frames or crops per cell (>= 10,000 for misread_base).",
+   "Bench, human factors: f_still (200 Hz glasses IMU, n >= 10 x 2 procedures); in_view and assoc_err (head camera plus overhead reference, >= 200 picks); in_view_display (>= 50 events x 4 instruments x 5 users); cue_lead_frac (video annotation, 10 operators x 3 runs); cue_prevention (A/B, n >= 20 per arm). Acceptance: each src MEASURED.",
+   "Engineer (calc/metrics.py): weight sim_model_grade by each constant's measured sensitivity. f_still and defocus_px_factor are inert, and barcode_min_ppm does not move R-AI-4..8, while p_notice, in_view, asr_ok_over_spec and cue_prevention drive the rows. Acceptance: weights come from a seed-fixed sweep with a floor so none is zero, and a test shows that sourcing an inert constant raises the grade less than sourcing p_notice."
+  ],
+  "followups": [
+   "Engineer: move the constants hard-coded in assistant/sim (perception.py, run.py, trace.py) into model.yaml with {v, src}: misread slope 0.02, moving_ok 0.2, misread emission 0.5, barcode logistic width 0.4 (Skurowski 2022 supports about 0.34), detail and count sigmoid width 3.0, latency jitter 0.8-1.25, bogus-value multipliers [0.1, 10, 0.5, 2], and commit_grace (0.25 of the step, <= 5 s). Acceptance: calc.sources shows 0 errors, and seed-7 sim outputs are unchanged when the values are unchanged.",
+   "Engineer: run.py PREVENTABLE leaves out wrong_well, although the per-step cue in Lange 2023 prevented mostly well misplacements. Either add wrong_well when the CUE carries the target well, or document why not. Acceptance: a test where a well-carrying cue prevents a wrong_well error with P = cue_prevention.",
+   "Engineer: give run.py's timely-cue window the same 5 s cap as trace.commit_grace and a lower bound (a cue issued long before the step should not count; Loft et al. 2013 report static aids had no effect). Acceptance: a test with a cue issued one step early and one issued after commit_grace, neither counted as timely.",
+   "Engineer: replace DEFOCUS_PX_FACTOR with a thin-lens blur circle from camera f, N, pixel pitch and focus distance (data/sensing-compute-power.yaml#rpi-camera-module-3). Acceptance: p_text_frame at 90 mm and 70 mm matches the blur-circle size within 10% in a unit test.",
+   "Engineer: the barcode channel ignores motion blur, and voice step_start places the end of the utterance at s.start, ignoring the utterance's own duration. Acceptance: both modelled, or noted as ASSUMED constants in model.yaml.",
+   "Designers or engineer: make in_view depend on the camera field and pitch (add camera.vfov_deg and camera.pitch_deg as design params; gaze-in-field from Sprague 2015 SDs). Acceptance: perception computes in_view per design, and model.yaml keeps only the residual look-ahead or occlusion factor.",
+   "Requirements owner: ocr_min_px 12 is below Tesseract's implied 50% point (about 18-21 px character height from the FAQ); state which OCR engine it represents. read_head_rate_dps 10 is close to the Aria median of about 12.8 deg/s (a scout's derivation). Acceptance: both reference values carry a src.",
+   "Bench B-14/B-15: fit barcode_min_ppm on zxing-cpp Data Matrix (10x10-14x14 ECC200, 1.5-4 px/module in 0.25 steps, MTF plus sensor noise, >= 200 frames per cell); fit ocr_logistic_width_px (6-40 px in 1 px steps, >= 200 crops per height); measure blur_frac_max (blur kernels 0-1.0 x character height, >= 200 crops per cell) and misread_base (>= 10,000 crops, Wilson CI). Acceptance: each constant's src becomes MEASURED: bench/results/<log>.",
+   "Bench, human factors: (a) cue A/B with n >= 20 operators per arm on wl1, errors by class; (b) f_still from a 200 Hz glasses IMU, n >= 10 operators x 2 procedures; (c) in_view and assoc_err from a head camera plus an overhead reference, >= 200 picks; (d) in_view_display, >= 50 events per instrument x 4 instruments x 5 users; (e) cue_lead_frac by video annotation of first irreversible actions, 10 operators x 3 runs; (f) ASR in 75/85/95 dBA hangar-noise playback, 50 speakers x 20 commands. Acceptance: each yields a MEASURED src for its constant.",
+   "Engineer: move the hard-coded sim constants into model.yaml with {v, src}: misread slope 0.02, moving_ok 0.2, misread emission 0.5, barcode width 0.4 (Skurowski supports about 0.34), detail and count sigmoid width 3.0, latency jitter 0.8-1.25, bogus multipliers, and trace.py commit_grace. Acceptance: calc.sources shows 0 errors, and seed-7 outputs are unchanged at unchanged values.",
+   "Engineer: compute ASR success from the SNR at the mic per design and procedure, instead of the binary in-spec/over-spec constants. Acceptance: a unit test where a design 3 dB over its limit gets a higher success than one 10 dB over.",
+   "Engineer: add wrong_well to run.py PREVENTABLE when the CUE carries the target well (Lange's cue mostly prevented well misplacements). Acceptance: a test where a well-carrying cue prevents wrong_well with P = cue_prevention.",
+   "Engineer: give run.py's timely-cue window the 5 s cap and a lower bound (trace.commit_grace). Acceptance: a test where a cue one step early and a cue after commit_grace are not timely.",
+   "Engineer: replace DEFOCUS_PX_FACTOR with the thin-lens blur circle. Acceptance: p_text_frame at 90 mm and 70 mm matches the blur-circle size within 10%.",
+   "Engineer: model motion blur in the barcode channel, and the utterance's own duration in voice step_start. Acceptance: both modelled, or both listed as ASSUMED constants.",
+   "Designers (LoFi, HiFi): source audio.asr_noise_dba as an SNR margin at the mic; add camera.vfov_deg, camera.pitch_deg and the camera's lateral offset from the eye as params. Acceptance: params cite data records whose src is a primary URL.",
+   "Requirements owner: state which OCR engine ocr_min_px 12 represents (it is below Tesseract's implied 50% point of about 18-21 px), and source read_head_rate_dps 10 (Aria median about 12.8 deg/s per a scout). Acceptance: both reference values carry a src.",
+   "Integrator: designs/lofi/params.yaml ai.channels.count.fp fails calc.sources (the data record says 1.0, the param says 0.24). Another item owns that file; it was not touched here."
+  ]
+ },
+ {
+  "id": "perception-channel-records",
+  "role": "researcher",
+  "title": "Channel-quality records: published egocentric detection, voice-compliance and connected-tool results mapped onto ai.channels parameters for both tracks",
+  "status": "done",
+  "report": "cycles/c001/perception-channel-records.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 27,
+   "refuted": 5,
+   "unverifiable": 0
+  },
+  "summary": "The fixer confirmed the red team's major findings against primary pages and corrected four optimistic simulator-key values. count.fp goes 0.24 \u2192 1.0 (the engine alerts on any mismatch and a VLM always answers). detail.fp goes 0.08 \u2192 0.30 (MMAD median). The fiducial well sigma goes 2.4 \u2192 2.84 (per-event error). The HoloLens 2 'asr_ok 0.79', which was a consensus index, is now not published, about 0.88 under a binary reading. Also fixed: zone.recall is null, p_link_connected is deleted, the PPV check now uses 20.8 steps/h, and the Gemini '1024 cap' is reworded as a client-side downscale, with a new crop record. A rerun on today's tree gives HiFi 3.0 FA/h with fiducial well alerts (target 1.0) and LoFi 0.95-1.81 FA/h (target 2.0). It also shows the simulator rewards a higher step fp_per_min. The count.fp correction breaks one citation in the concurrently edited designs/lofi/params.yaml (1 linter error, LoFi -0.1), which the integrator must route to the LoFi owner.",
+  "rule_changes": [],
+  "issues_left": [
+   "designs/lofi/params.yaml ai.channels.count.fp still cites #chan-count-vlm-1024.fp at 0.24, but the record now holds 1.0, so calc.sources reports 1 error (not in an owned file). Fix (designer-lofi, routed by the integrator): set count.fp 1.0 citing data/perception-channels.yaml#chan-count-vlm-crop.fp, or keep a lower value tagged ASSUMED with a named abstention rule and a bench measurement; cite #chan-count-vlm-crop.min_px for min_px 19. Acceptance: calc.sources reports 0 errors and the private sim reports FA/h (about 0.95 expected with crops).",
+   "The simulator rewards a noisier step recogniser: raising LoFi step.fp_per_min from 0 to 0.1 to 0.3 raises before-commit 0.699 / 0.728 / 0.754 and recall 0.835 / 0.852 / 0.869 (300 runs, seed 7). A spurious step_seen satisfies the 'step' check of WL-1 seal and fires gates early. Owner: engineer (assistant/). Acceptance: a test where raising fp_per_min with all else fixed does not raise before-commit or recall (or a documented cost appears), reviewed by the red team.",
+   "There is no step-channel latency. Published PSR reports steps 15-22 s after completion, while the simulator emits at 30-90% of the step plus path latency. Owner: engineer. Acceptance: perception.py takes a step latency or emit-after-completion parameter, designs citing PSR recall set it from #chan-step-ondevice-psr.psr_delay_s, and pytest is green.",
+   "The well channel has no per-event bias. Owner: engineer. Acceptance: perception.py models a per-dispense bias, sigma_mm_per_event can be cited directly, and a test shows p_wrong 0.059 at 2.4 mm per event.",
+   "calc/sources.py does not check spec-key names (any value can back any leaf, e.g. #chan-zone-fixed-depth.sensitivity 0.997 for zone.recall), and its 'recall' rule misfires on metric names. Owner: analyst / calc owner. Acceptance: citing a spec whose key differs from the leaf key without a declared alias grades at most 0; the 'recall' rule ignores metric names after a table reference; calc/test_grading.py covers both.",
+   "HiFi well_alerts true gives about 3.0 FA/h with the evidence-based fiducial value (sigma 2.84), against a 1.0/h target. Owner: designer-hifi. Acceptance: either set well_alerts false (before-commit cost about 0.03), or add BOM lines for an AHAT-class IR camera, illuminator and marker mounts with an IEC 62471 exempt check, cite #chan-well-marker-tool.sigma_mm, and show private sim FA/h at or below 1.0.",
+   "HiFi count and detail thresholds on the working-tree IMX519 (4656 px): whole-frame 640-px input gives min_px 102, and tiling costs 224-308 ms of inference per frame. Owner: designer-hifi. Acceptance: design.md states the tile or crop pipeline and its latency; count.min_px cites #chan-count-detector-tiled.min_px or #chan-count-detector-640.min_px_4656_sensor; detail.min_px is stated as at least that value.",
+   "model.yaml asr_ok_in_spec 0.97 (Picovoice Rhino, a grammar-constrained engine) may not apply to a design's actual recogniser (an unchosen phone ASR for LoFi; a HoloLens 2-class built-in recogniser implies about 0.88). Owner: analyst. Acceptance: the model.yaml note names the engine class it assumes, and a design with a different recogniser states its own sourced or ASSUMED asr value.",
+   "Bench measurements for every channel are still missing (open questions 1-12 of the note): VLM step false detections, per-event well sigma with gloves, egocentric zone recall and false triggers, count.fp with abstention, detail.fp, voice compliance, asr_ok, tool.p. Owner: builder. Acceptance: MEASURED logs under bench/results that the designs cite."
+  ],
+  "followups": [
+   "designer-lofi / designer-hifi: replace the ASSUMED ai.channels values with citations to data/perception-channels.yaml records, e.g. step.recall to #chan-step-ondevice-psr.recall (HiFi) or #chan-step-vlm-zeroshot.recall (LoFi). Acceptance: python3 -m calc.sources shows 0 errors, at least 8 ai.channels leaves per design cite a record, and the private scorecard reports the effect.",
+   "designer-hifi: either add a pipette and plate fiducial (well sigma_mm <= 2.4, citing #chan-well-marker-tool) or set well_alerts false. Acceptance: private sim fa_per_hour <= 1.0 with the evidence-based zone fp_per_min.",
+   "designer-lofi: send the VLM a sensor-resolution crop of the gate region instead of the whole frame scaled to 1024 px. Acceptance: design.md states the crop pipeline, count/detail min_px cite #chan-count-detector-tiled or a crop-based derivation, and the private sim shows caught_before_commit >= 0.73.",
+   "analyst: list asr_ok_in_spec in model.yaml under Rule changes, either replaced by data/perception-channels.yaml#stat-hololens2-speech-command-agreement.asr_ok_in_spec (0.79, UNVERIFIED) or kept with a reason. Acceptance: calc.sources passes, the cycle log lists the change, and the sim effect is reported.",
+   "engineer: add N-dependent exact-count accuracy and VLM always-answer behaviour to the count channel, and a defect hit-rate term to the detail channel, with sourced constants. Acceptance: pytest green, new model.yaml constants cite data/perception-channels.yaml, and the red team reviews the rule change.",
+   "builder (bench): measure voice.compliance and asr_ok (20 sessions per track; 50-phrase command set at 65-95 dBA). Acceptance: MEASURED logs under bench/results that designs can cite.",
+   "designer-lofi: fix the broken count.fp citation (issue 1). Cite #chan-count-vlm-crop.min_px for count and detail min_px. Note that step.recall 0.433 is the right zero-shot value; Pro2Assist's 0.82 is not a LoFi path.",
+   "designer-hifi: decide well_alerts against about 3.0 FA/h, or add IR-fiducial hardware with an IEC 62471 check. Pick the count/detail pipeline for the 4656-px IMX519. Cite #chan-step-ondevice-psr.recall and state the step rate behind fp_per_min (#chan-step-ondevice-psr.fp_per_min_program_rate 0.041). Cite #chan-detail-trained-cnn.fp 0.074.",
+   "engineer (assistant/): remove the score reward for spurious step events; add a step-channel latency, a per-event well bias, N-dependent count accuracy, VLM always-answer behaviour and a detail hit rate.",
+   "analyst / calc owner: add a spec-key name check and fix the 'recall' substring heuristic in calc/sources.py; state the engine class behind model.yaml asr_ok_in_spec.",
+   "WITHDRAWN: the worker's analyst follow-up to replace model.yaml asr_ok_in_spec 0.97 with 0.79. The 0.79 is Wobbrock's agreement index, not a recognition rate.",
+   "CORRECTED: the worker's designer-lofi follow-up should cite #chan-count-vlm-crop.min_px, not #chan-count-detector-tiled, which holds a trained-detector threshold.",
+   "builder (bench): run the measurements in research/perception-channels.md open questions 1-12, starting with voice compliance and asr_ok (20 sessions per track) and per-event well sigma with nitrile gloves."
+  ]
+ },
+ {
+  "id": "evidence-grade-integrity",
+  "role": "analyst",
+  "title": "Close the evidence-grading loophole: a cited record spec or price grades no higher than the record's own source",
+  "status": "done",
+  "report": "cycles/c001/evidence-grade-integrity.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 11,
+   "refuted": 3,
+   "unverifiable": 0
+  },
+  "summary": "This item closes the evidence-grading loophole in calc/sources.py: a cited record spec or price now grades no higher than the record's own src or price_src, and citing a null-valued spec is an error. The fixer then closed the bypasses the red team found: a bare record that backs a number now grades 0.5, a number citing a text spec is capped and one citing a list is checked, MEASURED must name a log file in the repo, a derived value with an ASSUMED input grades 0, broken record chains report errors, and the recall rule and the placeholder regex no longer give false hits. Nothing changes today: neither design cites data/, and back-to-back private scorecards are identical (lofi 24.1, hifi 24.8, 0.0% evidence). For future citations, 125 data specs and 23 prices grade lower, and a bare citation of any priced record grades 0.5. The suite (50 tests) passes and the linter is clean.",
+  "rule_changes": [
+   "A cited record spec grades min(tag grade, src_form_grade(spec src)), and a cited .price_usd grades src_form_grade(price_src); a missing price_src gives 0. src_form_grade is 1.0 for a URL (0.5 if the text after it says recall), 0.5 for derived, UNVERIFIED or any other form, and 0 for derived-from-ASSUMED, ASSUMED, 'not ...' or empty. Rationale: CYCLE.md rules 2-3. When cited, 76 derived specs drop to 0.5, 20 prices to 0.5 and 3 prices to 0; no effect today.",
+   "A cited record spec whose v is null is a lint error ('record spec has no value'). Before, these 49 specs graded 1.0.",
+   "A bare data/<file>.yaml#<id> reference that backs a number now grades 0.5 (was 1.0) because it checks no value; without this, the cap in rule 1 would reward citing less precisely. This deviates from plan step 4, and all three lenses flagged the bypass as major. No effect today; all 177 priced records grade 0.5 when cited bare.",
+   "A number citing a non-numeric spec grades at most 0.5. A number citing a numeric list must match an element within 2% or fall in a two-number range; otherwise it is an error. Before, both earned the full tag grade unchecked.",
+   "MEASURED: <path> now requires a file inside the repo. A directory or an outside path used to grade 1.0. No MEASURED srcs exist today.",
+   "Errors inside a record's own source (value mismatch, missing record, cycle, more than 3 hops, malformed or placeholder URL, missing MEASURED log) are now reported on the citation instead of grading 0 silently. lint_data() is unchanged.",
+   "The placeholder regex is narrowed so real x.com and mastodon links pass. This can raise a grade from 0 to 1.0 for such a URL; there are 0 occurrences today.",
+   "Spec tags are upper-cased before the TAG_GRADE lookup. This can only lower grades and has no effect today."
+  ],
+  "issues_left": [
+   "lint() is silent about bare numeric data/ citations, which F1 now grades 0.5. In an item that may change lint(), add a message ('cite .<spec_key> or .price_usd') for design params, BOM lines and model.yaml values that cite a bare record for a number. Acceptance: a synthetic BOM line with source data/<f>#<id> gets a lint message naming .price_usd, and current designs lint clean.",
+   "Re-check stale prices in data/sensing-compute-power.yaml (researcher). rpi-5-8gb $95: the lens reports $125 after Feb 2026 and $175 after 2026-04-01. rpi-ai-hat-plus-2 $130 has a URL price_src that is a launch news article, so it grades 1.0; the lens reports $200 now. Both figures come from search extracts and are UNVERIFIED. Acceptance: each value re-read from a current vendor or distributor page with a seen date, and tagged CONFLICT until then. Needs a www.raspberrypi.com or US distributor host.",
+   "Re-source the 20 remaining non-URL price_src fields in data/sensing-compute-power.yaml, re-checking each value too, and itemise the 3 derived stack prices that now grade 0. Acceptance: the count of records there with check('data/sensing-compute-power.yaml#<id>.price_usd', price) < 1.0 falls from 23, and each new price_src is a fetchable URL with a seen date.",
+   "Fill or remove the 49 null-valued specs (sensing-compute-power 24, software-platforms 10, cots-display-glasses 8, enterprise-ar-headsets 4, procedural-error-detection-ai 3). Acceptance: no spec in data/*.yaml has v: null, or each remaining one is explained in notes.",
+   "Make derived record values traceable: a derived src that names data/ inputs grades as the min of those inputs instead of a flat 0.5 (76 untagged derived specs). Acceptance: a test where a derived spec built from two URL specs grades 1.0 and one built from an UNVERIFIED spec grades 0.5; suite green.",
+   "Have lint_data() report record-to-record data/ chains that cycle, run deeper than 3 hops or mismatch; today these surface only when a design cites the record. Acceptance: lint_data() errors on a synthetic cycle, and current data/ lints clean."
+  ],
+  "followups": [
+   "designs/README.md (designer-owned): replace the sentence after the data-record example with: 'The linter (python3 -m calc.sources) checks that the record exists, that the spec has a non-null value, and that it matches within 2%. A cited record field grades no higher than the record's own source: the lower of the spec's tag grade and the form of the spec's own src (URL 1.0, or 0.5 if it mentions a recall; derived/UNVERIFIED 0.5; ASSUMED, not ... or empty 0; a data/ reference is followed up to 3 hops). A BOM data/<file>.yaml#<id>.price_usd line is checked within 5% and graded by the record's price_src the same way (no price_src: 0).' Acceptance: the README text matches the calc/sources.py docstring table.",
+   "data/README.md (researcher-owned): after the specs example add: 'A design that cites a spec or price earns no more than its src supports: URL 1.0 (0.5 if the src says recall), derived/UNVERIFIED 0.5, ASSUMED/not .../empty 0. Give a URL wherever one exists. Do not record a spec with v: null: leave it out and say why in notes, because citing a null spec is a lint error.' Acceptance: the README states the cap and the null-value rule.",
+   "Re-source the 23 non-URL price_src fields in data/sensing-compute-power.yaml (Raspberry Pi cameras/boards/AI HATs, Jetson dev kits, OAK-D, BNO085, phones, Shokz) with vendor or distributor URLs. These are the prices the LoFi/HiFi BOMs are most likely to cite, and each is now graded 0.5. Acceptance: count of records in that file whose check('data/sensing-compute-power.yaml#<id>.price_usd', price) < 1.0 falls from 23, and each new price_src is a fetchable URL with a seen date.",
+   "Fill or remove the 49 null-valued specs (sensing-compute-power 24, software-platforms 10, cots-display-glasses 8, enterprise-ar-headsets 4, procedural-error-detection-ai 3) so designs cannot hit the 'record spec has no value' lint error. Acceptance: no spec in data/*.yaml has v: null, or each remaining one has a reason in notes.",
+   "Make derived record specs traceable: when a 'derived:' src names data/<file>.yaml#<id>.<key> inputs, grade it as the min of those inputs' grades instead of a flat 0.5 (76 untagged derived specs, mostly display-human-factors design targets). Acceptance: a test where a derived spec citing two URL-sourced specs grades 1.0 and one citing an UNVERIFIED spec grades 0.5; the full suite stays green.",
+   "Extend lint_data, in an item that may change its behaviour, to report record-to-record data/ references that cycle, run deeper than 3 hops, or have a value mismatch (today these silently grade 0). Acceptance: lint_data returns an error for a synthetic cycle, and current data/ lints clean.",
+   "designs/README.md (designer-owned): replace the sentence after the data-record example with the wording in the report's Follow-ups. It covers the 2% check (lists contain or bracket the number), the cap by the record's own src form, a number citing a text spec at most 0.5, bare citations of numbers at 0.5, .price_usd checked within 5% and graded by price_src, and MEASURED must name a log file in the repo. Acceptance: the README text matches the calc/sources.py docstring table.",
+   "data/README.md (researcher-owned): add the src-form cap (URL 1.0, 0.5 if it says recall; derived/UNVERIFIED 0.5; ASSUMED, not ..., empty or derived-from-ASSUMED 0), the rule against recording v: null, and the rule that a data/ src inside a record must cite a field. Acceptance: the README states all three.",
+   "Red team for lofi-design-rev1 and hifi-design-rev1: grep their bom.csv and params.yaml for bare data/...#<id> sources and for numbers citing text specs. Both now grade 0.5; the designer should cite the field.",
+   "Define a measurement-log location (e.g. bench/results/ or measurements/) and require MEASURED: paths to be inside it; today 'MEASURED: README.md' still passes. Acceptance: check('MEASURED: README.md') grades 0 and a log in the chosen directory grades 1.0."
+  ]
+ },
+ {
+  "id": "sim-coverage-alert-precision",
+  "role": "engineer",
+  "title": "Simulator honesty, part 1: camera coverage drawn once per event, plus per-channel alert precision and spoken vs glance alert tiers (B-17)",
+  "status": "done",
+  "report": "cycles/c001/sim-coverage-alert-precision.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 57,
+   "refuted": 5,
+   "unverifiable": 0
+  },
+  "summary": "Fixed item sim-coverage-alert-precision (B-17). Part 1 still leaves the headline unchanged (re-verified against eval/sim_*.json and the 20-run seed-3 baseline). Part 2 (per-event coverage) is an honest regression on the committed designs: LoFi R-AI-5 0.812->0.742 and R-AI-8 0.827->0.771, HiFi R-AI-5 0.921->0.885 and R-AI-8 0.928->0.901, all credits unchanged. On the live HiFi rev1, R-AI-8 is 0.879, below its 0.9 target. The fixer corrected the biased precision-at-base-rates estimator with clean-step false alarms: ASK precision is 0.026/0.028, and text and barcode ALERTs, though spoken, are right only 20-45% of the time. The fixer also made spoken + glance FA/h sum exactly, replaced the mislabelled probability-matching 'lower bound' with an explicit pessimistic end, fixed the speech threshold across designs, and corrected the source caveats and the rule-change text.",
+  "rule_changes": [
+   "Simulator rule change (assistant/sim/perception.py): in_view and in_view_display are now applied once per event, as model.yaml defines them ('at the moment of use'). A label and its 2D code share one draw, and a misread needs the item in view. No constant was changed or added. Effect at 300 runs, seed 7, committed designs: LoFi R-AI-4 0.886->0.855, R-AI-5 0.812->0.742, R-AI-6 0.24->0.19, R-AI-7 2.7->4.79, R-AI-8 0.827->0.771; HiFi 0.947->0.927, 0.921->0.885, 0.17->0.12, 1.75->2.86, 0.928->0.901. No credit changes on the committed designs. Live HiFi rev1 R-AI-8 is 0.879. The R-AI-6 fall is partly optimistic: an out-of-view neighbour read is not modelled. Full text is in the item report.",
+   "Latent-bug fix (same file): p_text_frame with no text channel returned misread 1.0; it now returns 0.0. Neither design is affected.",
+   "Reporting only, nothing scored: precision_at_base_rates now uses clean-step false alarms; the speech threshold is fixed at 3 for every design; *_clean_steps keys and sensitivity.probability_matching_all were added. No requirement target, weight or zero changed, and no model.yaml constant changed."
+  ],
+  "issues_left": [
+   "Text and barcode ALERTs are spoken but wrong more often than right: precision at base rates 0.20-0.45, every false alarm from assoc_err 0.03 (ASSUMED). Fix: either a measured assoc_err in model.yaml, or modality speaks a deterministic channel only when its precision_at_base_rates is >= 0.75 or a lookalike check passes. Acceptance: spoken_fa_per_hour_clean_steps reported before and after for both tiers.",
+   "in_view_display is applied to fixed bench displays (wl4_buffer balance and pH meter). Fix (procedures or model.yaml owner): add value.in_view with a src on wl4 weigh1/weigh2/ph, or add an in_view_fixed_display key. Acceptance: R-AI-4/5/8 before and after for both tiers (expected <= +0.004), listed under Rule changes.",
+   "An out-of-view neighbour read is not modelled, so the R-AI-6 fall is optimistic. Fix: when the in_view draw fails, emit a NEIGHBOUR ITEM read with probability assoc_err. Acceptance: a test of the rate, plus R-AI-6 and per_channel.text before and after for both tiers.",
+   "The well, zone and step channels have no coverage factor (HiFi wrong_well recall 1.0). Acceptance: either in_view is applied per event to these channels, or a data record shows the design values already include coverage; by_type reported before and after.",
+   "B-17 remainder: perception still has no per-channel specificity (detail and count reads return ground truth when seen; the false-positive rate is fixed). Acceptance: sourced sensitivity and specificity records are used in perception, per_channel.detail/count precision is reported before and after, and a test covers a missed defect.",
+   "R-AI-6 basis: the headline fa_per_hour is measured in error-rich runs (clean-step rate 0.24 vs headline 0.19 LoFi; 0.15 vs 0.12 HiFi). Acceptance: an analyst Rule-changes entry either moves R-AI-6 to fa_per_hour_clean_steps or gives reasons to keep it, with before and after for both tiers.",
+   "HiFi R-AI-8 margin: 0.901 on the committed design. On the live rev1 design it is 0.879 against the 0.9 target (credit 0.95), from per-event coverage plus rev1 dropping the connected pipette; the old perception gives 0.928 on the same files. Acceptance: the integrator's eval run reports it, and the cycle log attributes the drop.",
+   "ASK compliance rule (analyst): decide where the headline sits between the optimistic end (current_rule) and the pessimistic end (probability_matching_all). Acceptance: a Rule-changes entry citing Bliss 1995, Wickens 2009 and Meyer 2001, with before and after R-AI-4..8 for both tiers.",
+   "ASKs are right about 2.6-2.8% of the time at base rates, with 4.31/h (LoFi) and 2.34/h (HiFi) false prompts in error-free work. Fix (engine policy): try ask_min_severity 3, or ask only when the evidence contradicts the step. Acceptance: asks_per_hour, ask_precision_at_base_rates and recall/before-commit reported before and after for both tiers, with the recall cost.",
+   "Glance-ALERT heed rate (analyst): add a sourced model.yaml key for noticing a head-locked glance cue during hands-busy work. Acceptance: run.py applies it to glance ALERTs in the headline, listed under Rule changes."
+  ],
+  "followups": [
+   "Lookalike OCR confusion (engineer): model character-level confusion between an expected label and its procedure 'lookalike' (e.g. GAPDH-F vs GAPDH-R), with a probability from edit distance and the B-14 bench confusion results, instead of only MISREAD and NEIGHBOUR ITEM. Acceptance: a test shows a one-character lookalike is confirmed as the expected label at the bench-derived rate, and per_channel.text precision changes are reported for both tiers.",
+   "Semantic accuracy of detail and count reads (engineer + researcher): today a seen detail or count returns ground truth, with a false positive only when the item is OK. Give each channel a sourced sensitivity and specificity (VLM yes/no accuracy) in a data record. Acceptance: perception uses them, per_channel.detail/count precision is reported before and after, and a test covers a missed defect.",
+   "Move hidden literals into model.yaml (analyst + engineer): misread slope 0.02, moving_ok 0.2, misread emission 0.5, sigmoid widths 0.4 (barcode) and 3.0 (detail/count), latency jitter 0.8-1.25, bogus multipliers [0.1, 10, 0.5, 2], default module_mm 0.3, and commit_grace in trace.py. Acceptance: each becomes a {v, src} key read by the code, and the 300-run seed-7 summaries are unchanged.",
+   "Print channel and modality in session --replay (engineer): share run_once's _tag in assistant/session.run, and print evidence.channel plus modality() per alert. Acceptance: test_session checks that a replayed wrong_value tool ALERT prints 'tool' and 'speech', and the existing replay test stays green.",
+   "ASK compliance rule (analyst): decide whether p_notice stays the headline ASK compliance (upper bound) or moves toward p_notice x PPV_ask_real (lower bound, sensitivity.ask_probability_matching). Acceptance: a 'Rule changes' entry citing Bliss 1995 (doi 10.1080/00140139508925269) and the competing evidence (Wickens 2009, Meyer 2001), with before/after R-AI-4..8 for both tiers.",
+   "ASK precision is about 0.04 at base rates (engineer, engine policy owner): test ask_min_severity 3, or ask only when an error is likely (e.g. the step's evidence contradicts it). Acceptance: asks_per_hour, ask_precision_at_base_rates and recall/before-commit are reported before and after for both tiers, with the recall cost stated.",
+   "Glance-ALERT heed rate (analyst): the headline assumes every ALERT is heeded whatever its tier. Source a noticing probability for head-locked glance cues during hands-busy work so the tiering cost (e.g. the aseptic breach) shows in the headline. Acceptance: a model.yaml key with a source, run.py applies it to glance ALERTs, and the change is listed under Rule changes.",
+   "Re-tag data/procedural-error-detection-ai.yaml#stat-wickens-dixon-reliability-crossover and research F6 (researcher): the 0.70 crossover is overall percent correct, not alert precision (PPV), per scout 2 (Masalonis et al. 2013, Rein et al. 2013). Acceptance: the record's notes and the F6 sentence 'alerts are right less than about 70%' are corrected, and calc.sources reports 0 errors.",
+   "Lookalike OCR confusion (engineer): character-level confusion between the expected label and its procedure lookalike, at a rate from the B-14 bench. Acceptance: a test shows a one-character lookalike is confirmed at the bench-derived rate, and the per_channel.text precision change is reported for both tiers.",
+   "Semantic accuracy of detail and count reads (engineer + researcher): sourced sensitivity and specificity per channel. Acceptance: perception uses them, per_channel.detail/count precision is reported before and after, and a test covers a missed defect.",
+   "Move hidden literals into model.yaml (analyst + engineer): misread slope 0.02, moving_ok 0.2, misread emission 0.5, sigmoid widths 0.4 and 3.0, latency jitter 0.8-1.25, bogus multipliers, default module_mm 0.3, and commit_grace in trace.py. Acceptance: each becomes a {v, src} key, and the 300-run seed-7 summaries are unchanged.",
+   "Print channel and modality in session --replay (engineer): share _tag and print evidence.channel plus modality(). Acceptance: test_session shows a wrong_value tool ALERT printing 'tool' and 'speech'.",
+   "Re-tag #stat-wickens-dixon-reliability-crossover and the research F6 sentence (researcher): the 0.70 crossover is overall percent correct, not alert precision. Source: Rein, Masalonis, Messina & Willems 2013, Proc. HFES 57:280-284, https://doi.org/10.1177/1541931213571062. Acceptance: calc.sources reports 0 errors.",
+   "Tone tier for aseptic breach (engineer + analyst): evaluate a unique tone plus the visual cue (AC 25.1322-1 paras 6a(2) and 6d(1)). Acceptance: false tones per hour (clean-step) and the aseptic glance-heed sensitivity reported for both tiers.",
+   "Integrator note: any requirement that scores spoken_fa_per_hour must keep speak_min_severity fixed across designs. The code now does this."
+  ]
+ }
+]

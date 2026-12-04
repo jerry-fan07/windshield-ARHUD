@@ -1,7 +1,7 @@
 export const meta = {
   name: 'arglasses-integrate',
   description: 'Integrate one arglasses cycle: tests, simulator, scorer, cycle log, STATE.md, backlog.md; then an audit of the integration',
-  whenToUse: 'Step 3 of a split cycle, after every item workflow finished. args: {cycle, today, rationale, deferred, results, side_lanes, repo}',
+  whenToUse: 'Step 3 of a split cycle, after every item workflow finished. args: {cycle, today, rationale, deferred, results, side_lanes, repo} or, with files, {cycle, today, plan_file, results_file, side_lanes_file}',
   phases: [
     { title: 'Integrate', detail: 'tests, simulator, scorer, cycle log, STATE.md, backlog.md' },
     { title: 'Audit', detail: 'check the log and state against the scorecard and the item reports; fix inconsistencies' },
@@ -18,6 +18,11 @@ const PAD = String(CYCLE).padStart(3, '0')
 const HEAD = `Read ${ROOT}/cycle/BRIEF.md first and follow it, except where this prompt gives you eval/ (you are the integrator). This is cycle ${CYCLE}; today is ${TODAY}. The program is ${ROOT}.`
 const RESULTS = A.results || []
 const SIDE = A.side_lanes || []
+// File mode (keeps launch arguments small): plan_file holds the plan result {rationale, deferred, items},
+// results_file the list of item.workflow results, side_lanes_file the side-lane summaries.
+const FILES_TXT = [A.plan_file && `The plan (rationale, deferred items, every item's full spec) is in ${A.plan_file}.`,
+  A.results_file && `The item results (one object per item: status, report path, quality, counts, summary, rule_changes, issues_left, followups) are in ${A.results_file}. Read the whole file.`,
+  A.side_lanes_file && `Side lanes that landed this cycle (outside the item workflows) are summarised in ${A.side_lanes_file}; read it and the files it names.`].filter(Boolean).join('\n')
 
 const INTEG = {
   type: 'object',
@@ -47,11 +52,7 @@ phase('Integrate')
 const integ = await agent(`${HEAD}
 
 ROLE: INTEGRATOR for cycle ${CYCLE}. You own ${ROOT}/STATE.md, ${ROOT}/backlog.md, ${ROOT}/cycles/cycle-${PAD}.md and eval/ (through the scripts).
-Plan rationale: ${A.rationale || '(not given)'}
-Deferred by the planner: ${JSON.stringify(A.deferred || [])}
-Item results (each item's full report, with claims, red-team verdicts per lens, fixes and issues left, is in the file named in "report"; READ EVERY REPORT):
-${JSON.stringify(RESULTS, null, 1)}
-${SIDE.length ? `Side lanes that landed this cycle (outside the item workflows; read their files and reports):\n${JSON.stringify(SIDE, null, 1)}\n` : ''}
+${FILES_TXT ? FILES_TXT + '\nEach item\'s full report (claims, red-team verdicts per lens, fixes, issues left, follow-ups) is the file named in its "report" field, relative to ' + ROOT + '; READ EVERY REPORT.\n' : ''}${A.rationale ? `Plan rationale: ${A.rationale}\n` : ''}${A.deferred ? `Deferred by the planner: ${JSON.stringify(A.deferred)}\n` : ''}${RESULTS.length ? `Item results (each item's full report, with claims, red-team verdicts per lens, fixes and issues left, is in the file named in "report"; READ EVERY REPORT):\n${JSON.stringify(RESULTS, null, 1)}\n` : ''}${SIDE.length ? `Side lanes that landed this cycle (outside the item workflows; read their files and reports):\n${JSON.stringify(SIDE, null, 1)}\n` : ''}
 Do this, in order:
 1. cd ${ROOT} && unset ARGLASSES_OUT && python3 -m pytest -q. If it fails, make the smallest fix; if a change cannot be fixed, revert just that file with git checkout -- <file> (the only git write you may run) and record it in "reverted".
 2. Read the last line of eval/history.jsonl (the score before). Then run: python3 -m calc.sources (fix or list errors), python3 research/make_index.py, python3 -m assistant.sim.run --runs 300 && python3 -m eval.score --cycle ${CYCLE} --log --quiet && python3 -m eval.export_dashboard. Read eval/scorecard.md.
@@ -66,10 +67,11 @@ const audit = await agent(`${HEAD}
 
 ROLE: INTEGRATION AUDITOR for cycle ${CYCLE}. You may edit only ${ROOT}/STATE.md, ${ROOT}/backlog.md and ${ROOT}/cycles/cycle-${PAD}.md, and only to correct them.
 The integrator reports: ${JSON.stringify(integ, null, 1)}
+${FILES_TXT}
 Check, and fix what is wrong:
 1. Every number in cycles/cycle-${PAD}.md and STATE.md (scores, claimed, evidence, gaps) matches eval/scorecard.md and the last line of eval/history.jsonl, and "before" matches the previous history line.
 2. Every item report in cycles/c${PAD}/ is summarised in the cycle log with the right verdict counts, and every "Issues left" and "Follow-ups" entry of every report appears in backlog.md (merged duplicates are fine) with a unique, never-reused id.
-3. Rule changes listed in the reports appear under "Rule changes" in the cycle log with their sources; and git diff on requirements/requirements.yaml and assistant/sim/model.yaml shows no change that is not listed there.
+3. Rule changes listed in the reports appear under "Rule changes" in the cycle log with their sources; and git diff ${A.base_ref || 'HEAD'} -- requirements/requirements.yaml assistant/sim/model.yaml calc/ eval/score.py shows no rule change that is not listed there${A.base_ref ? ` (${A.base_ref} is the commit before this cycle's items; the item work is already committed)` : ''}.
 4. STATE.md is under 120 lines and says what could be ordered today for each track.
 5. cd ${ROOT} && unset ARGLASSES_OUT && python3 -m pytest -q passes.
 Return via StructuredOutput.`,

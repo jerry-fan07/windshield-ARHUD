@@ -1,0 +1,232 @@
+[
+ {
+  "lane": "verification (B-16/B-18)",
+  "slug": "aviation-mx-domain",
+  "files": [
+   "research/aviation-mx-domain.md",
+   "data/aviation-mx-domain.yaml"
+  ],
+  "counts": {
+   "confirmed": 46,
+   "corrected": 13,
+   "not_found": 0,
+   "unreachable": 18
+  },
+  "audit_summary": "Audit of research/aviation-mx-domain.md and data/aviation-mx-domain.yaml. The two verifiers reported 77 checks: 46 confirmed, 13 corrected, 18 unreachable, 0 not found. The second verifier re-reported 6 items the first had already edited, and those are counted twice.\n\nI re-opened 34 confirmed or corrected checks with curl on allowed hosts (www.caa.co.uk, www.ntsb.gov, www.faa.gov, www.easa.europa.eu, and www.ecfr.gov through its versioner API). I started with what other files cite:\n- the R-AI-3 export-control rows (EAR 734.18, 772.1 / 9E991, ITAR 120.54, DFARS 252.204-7012);\n- the 1910.95 App. B rule (subtract 7 dB from the NRR), which research/sensing-compute-power.md reuses;\n- the Graeber & Marx mix named in backlog B-18;\n- the role and record rules behind the safety invariants.\n\nNo design params.yaml and no constant in assistant/sim/model.yaml cites a record of this note.\n\nResult: every value in the sample was upheld; 32 of the 34 checks stand exactly as edited, nothing was reverted, and no number changed. Two items needed a wording or citation fix (Alaska 1282 page reference, EAR 734.18 effective date). One recalled detail was upgraded to verified (JAL 123: 1978 repair, splice plate in two pieces, from the FAA Lessons Learned page).\n\nValues confirmed exactly in the sources:\n- Graeber & Marx: 122 errors, 56 / 30 / 8 / 6 % (CAP 718 PDF p. 17; CAP 716 misprints \"other 8%\").\n- Omission sub-types: 22 / 13 / 11 / 10 / 10 / 10 / 7 / 3 %.\n- Boeing 1995: 15 % (39 of 264 accidents).\n- MEDA form: 8 error types and 11 contributing-factor groups.\n- UK CAA 1992 top 7, in rank order.\n- Reason's example: 8 nuts, 1 way to take apart, \"about 40,000\" ways to reassemble.\n- BA5390: 84 of 90 bolts undersize; the 8Cs were the thin bolts.\n- Continental Express 2574: 14 dead and 47 screws, from my own OCR of the scanned NTSB report.\n- Air Midwest 5481: 21 dead, 7 degrees nose-down, about one-half of the specified travel.\n- Alaska 261: 88 dead; the lubrication interval went from 500 FH to about 2,550 FH. The NTSB itself compares against the 1987 value of 500 FH.\n- Accident deaths: Emery 17 3 (AAR-03/02), United 232 111 (49 CFR 830.2 footnote), JAL 123 520, Helios 522 121, Lion Air 610 189 (left AOA about 20 degrees higher), UPS 2976 14.\n- Air Transat 236: 0 deaths, and the corrected modification mix-up.\n- Alaska 1282: 0 deaths, 4 bolts missing.\n- US rules: 43.9 has 4 elements; 43.12 is reserved and the rule is now 14 CFR 3.403; 145.109(b) says \"a standard acceptable to the FAA\" (no NIST); records kept 2 years (145.219(c)) and 1 year (121.380(c)(1), 91.417(b)(1)); 121.371(c); 1910.133(b)(2).\n- EASA: 145.A.48(c), AMC4 (independent inspection is \"one possible\" method), 145.A.55(a)(3) 3 years.\n- AC 120-72A (4/11/17) cancels AC 120-72.\n- AC 43.13-1B paragraphs 7-166 and 7-181b on turnbuckle threads.\n\nI used 1 of my 3 web searches. It found no allowed-host copy of the ANSI Z87.1 impact table, so the Z87.1 values stay UNVERIFIED.\n\nThe log in the note lists the hosts the verifiers wanted. 34 spec values in 10 records remain UNVERIFIED:\n- Pratt & Whitney 1992 table (8 values);\n- Boeing 20-30 % and 50 % shares;\n- 5 BA5390 values;\n- Aeroperu 603 fatalities (70);\n- Air Astana 1388 fatalities (0);\n- Lion Air 21-degree bias;\n- EU AI Act date;\n- Z87.1 impact values (8);\n- NEC Art. 513 distances (3);\n- Boeing FOD cost of $4B a year;\n- ISO 6789 4 % / 6 %.\n\nChecks: the YAML parses; python3 -m calc.sources gives 0 source errors (399 records); python3 -m pytest -q eval gives 6 passed.\n\nTesseract hung under load until I set OMP_THREAD_LIMIT=1. Three tesseract processes from an earlier OCR run in the scratchpad's dl folder (another agent's command, not mine) were still running and loading the CPUs. I left them alone.",
+  "audit_fixes": [
+   "FIXED accident-alaska-1282 record notes, note F3 row and source [29]: the no-removal-record and no-QA-inspection facts are on AIR-25-04 p. xi (PDF p. 11), not p. x. The values 0 fatal and 4 bolts are unchanged (https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2504.pdf#page=11).",
+   "FIXED ear-734-18-a5-cloud-encryption notes and note F6 row: 89 FR 40371 was published 2024-05-10, but the eCFR text still has the Russia clause on 2024-05-10 and drops it from 2024-05-30 (eCFR versioner API, full text for 2024-05-09, 2024-05-10 and 2024-05-30). The corrected value, D:5 only, is upheld.",
+   "UPGRADED accident-jal-123 notes and F3 row: the 1978 repair date and the 'cut in two' detail were marked recalled. Both are on the same FAA Lessons Learned page: a 2 June 1978 tail strike at Osaka, and the repair crew 'dividing the plate and installing it in two pieces' (https://www.faa.gov/lessons_learned/transport_airplane/accidents/JA8119). Now marked V.",
+   "APPENDED '## Verification log (2026-12-04)' to research/aviation-mx-domain.md. It holds the outcome counts, the 34-row audit table, the hosts the verifiers wanted, the values still UNVERIFIED, and the check results."
+  ],
+  "hosts_wanted": [
+   "www.icao.int (on the allowed list but Cloudflare returns 403 to curl): ICAO Doc 9824 would check the Pratt & Whitney 1992 IFSD table (120 events, 33/14.5/11/11/6.5/6/4 %)",
+   "assets.publishing.service.gov.uk / www.gov.uk: AAIB reports 1/92 (BA5390 0.026 in diameter and 0.1 in length shortfalls, 6 short bolts, A211 P/Ns, injuries), 2/95 (G-KMAM operator), 3/96 (G-OBMM date 23 vs 25 Feb)",
+   "www.boeing.com: Boeing Aero Q2 2007 (Rankin) would check the 20-30% IFSD and 50% delay/cancellation maintenance shares",
+   "en.wikipedia.org or the Peru CIAA / Portugal GPIAAF sites: Aeroperu 603 (70 fatalities, tape on static ports) and Air Astana 1388 (0 fatalities, reversed aileron cables)",
+   "safetyequipment.org (ANSI/ISEA Z87.1-2020 text): high-velocity goggle speed 76.2 vs 68.6 m/s and the other impact parameters",
+   "www.nfpa.org: NEC Article 513 hangar classification distances",
+   "www.nfpa.org: NEC Art. 513 hangar Class I Div 2 distances (1.5 m / 1.5 m / 0.45 m)",
+   "safetyequipment.org or webstore.ansi.org: ANSI/ISEA Z87.1-2020 impact test values (would fully settle goggle 76.2 vs 68.6 m/s CONFLICT)",
+   "image-ppubs.uspto.gov: the patents whose extracts quote Z87.1 high-velocity speeds",
+   "knkt.go.id: Lion Air 610 final report (21 deg AOA bias, off-site repair, post-installation test)",
+   "eur-lex.europa.eu: AI Act Art. 5(1)(f) wording and 2025-02-02 application date",
+   "www.iso.org and www.norbar.com (Cloudflare challenge): ISO 6789-1:2017 permissible deviation table (4% / 6%)",
+   "www.boeing.com: Boeing Aero 01 (1998) FOD cost of about $4B/yr",
+   "www.sae.org and www.aia-aerospace.org: AS9146 / NAS 412 personal-item rules for FOD-critical areas",
+   "drs.faa.gov: search FAA guidance on AR, smart glasses or AI in maintenance",
+   "www.cencenelec.eu: EN 812 scope",
+   "hbr.org: Porter & Heppelmann 2017 Boeing AR figures",
+   "www.osha.gov is on the allowed list but its CloudFront refuses curl (403); eCFR copies were used instead"
+  ],
+  "log": "research/aviation-mx-domain.md section \"Verification log (2026-12-04)\""
+ },
+ {
+  "lane": "verification (B-16/B-18)",
+  "slug": "display-human-factors",
+  "files": [
+   "research/display-human-factors.md",
+   "data/display-human-factors.yaml"
+  ],
+  "counts": {
+   "confirmed": 19,
+   "corrected": 7,
+   "not_found": 8,
+   "unreachable": 15
+  },
+  "audit_summary": "I audited the two verifiers' 49 checks on display-human-factors: 19 confirmed, 7 corrected, 8 not found, 15 unreachable. I sampled 25 of the 26 confirmed or corrected checks and re-opened every source with curl on allowed hosts, using no web searches. All 25 hold up. The one not sampled is the Azuma citation-only check.\n\nChecks that matter most:\n- **Shibata 2011 correction holds.** I read the full text of PMC3369815 through the PMC OAI API. Eq. 2 is D_f = m*D_v + T, with m_near 1.035, T_near -0.626, m_far 1.129 and T_far 0.442. I recomputed every derived coverage (36.3-63.4 cm, 39.4-72.5 cm, 91.9 cm to 19.5 m, 33-55, 45-92, 64-202) and the focal plane needed for content at 40 cm (0.306-0.510 m). The paper's own example of a phone at 0.33 m (0.28-0.44 m) comes out right.\n- **Campbell 0.3 D** is confirmed only through Shibata's citation of it (J Mod Opt 1957;4:157-164).\n- **Hofstetter formulas** match PMC13102466 Table 1.\n- **ISO 12312-1 categories** (>80/43/18/8/3 %) and the 75 % night-driving limit match PMC8086354 Table 1 and its Background section.\n- **AS8055 10,000 fL** is on page 120 of AC 25-11B (F.4.7.1.1), and 34,263 cd/m2 follows from it.\n- **Also confirmed against their sources:** WCAG 4.5/3/7, the Opentrons plate footprint and 96/384-well pitch, the 28.74 deg field of view at 30 cm, 14 CFR 25.1322 and OSHA 1910.95 (eCFR API), and the Sendelbach, Holloway, Laramee & Ware and Koulieris abstracts (Crossref) and the Hoffman abstract (PMC).\n- I also spot-checked three secondary sources behind items that stay UNVERIFIED (Tang 82 %, NHTSA 2 s / 12 s, Westbrook 12.1 % / 12.7 %). Each says what the records quote.\n\nNothing needed reverting. I made small fixes: the AC 90-106 edition and URL (the clause is in the 2010 edition only), the AM-25/07 report date (January 2025) and page range, two contrast rows the verifier left out of that table (HUD 1.5:1, HWD 1.4:1), and the out-of-date summary line about recalled values. I then appended the verification log, which lists 18 wanted hosts and the 49 YAML values still UNVERIFIED.\n\nFor whoever owns requirements.yaml: R-DSP-5's 'clear Z87.1 lenses are >= 0.85' still has no source; ISO 12312-1 category 0 (>80 %) is the sourced alternative. R-DSP-3's 1.15-1.5 floor can now cite the FAA AM-25/07 table, though that is a secondary source.\n\nThe YAML parses, python3 -m calc.sources reports 0 source errors across 399 records, and pytest -q eval passes (6 tests). A checkpoint commit made by someone else during my run already includes my YAML edits and the first note edits; only the log shows in the working-tree diff.\n\nFiles: /home/user/windshield-ARHUD/arglasses/research/display-human-factors.md, /home/user/windshield-ARHUD/arglasses/data/display-human-factors.yaml",
+  "audit_fixes": [
+   "Nothing reverted: none of the verifier edits I re-opened was wrong.",
+   "data/display-human-factors.yaml#sae-as8055-hud notes and note source [38]: the AC 90-106 claim of 0-10,000 fL HUD readability is right, but it appears only in the 2010 edition (https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC%2090-106.pdf), not in 90-106A or 90-106B. Added the edition and URL.",
+   "Same record and note F2 row / source [38]: FAA DOT/FAA/AM-25/07 has a report date of January 2025, not Nov 2024 (only its page footers say November 2024), and the contrast table runs over pp. 25-26. Corrected both.",
+   "Same record and F2 row: added two rows the verifier left out of that table: HUD contrast 'required (monochromatic)' 1.5:1 (Weintraub & Ensing 1992) and HWD 1.4:1 (Rash et al. 1998). Both ends of R-DSP-3's 1.15-1.5 floor now have a secondary source.",
+   "research/display-human-factors.md Summary: replaced the out-of-date line 'Literature values were recalled, not re-read' with a pointer to the verification log. Added a matching comment to the YAML header.",
+   "Appended '## Verification log (2026-12-04)' to research/display-human-factors.md: counts by outcome, the 25-row audit table, the hosts wanted, what is still UNVERIFIED, and notes for whoever owns the requirements."
+  ],
+  "hosts_wanted": [
+   "www.sae.org: SAE AS8055 HUD contrast ratio (is it 1.2 against 10,000 fL?) behind R-DSP-3",
+   "www.isea.org or webstore.ansi.org: ANSI/ISEA Z87.1-2020 clear-lens luminous transmittance (85%?) behind R-DSP-5",
+   "www.osha.gov is on the allowlist but CloudFront returns 403 to curl: 1976-01-07 Z87.1 clear-lens interpretation and the computer-workstation monitor eTool (character height)",
+   "learn.microsoft.com: HoloLens comfort page (2.0 m focal distance, 1.25-5 m hologram zone)",
+   "www.iso.org is on the allowlist but serves a JavaScript challenge: ISO 7731, ISO 12312-1, ISO 9241-303 abstracts",
+   "jov.arvojournals.org is on the allowlist but CloudFront returns 403 (worked around through the PMC OAI API)",
+   "pubmed.ncbi.nlm.nih.gov and pmc.ncbi.nlm.nih.gov article/PDF pages serve a browser check to curl: the Westbrook 2010 abstract and the Campbell & Westheimer 1960 scanned PDF (PMC1363238)",
+   "dl.acm.org: Tang et al. 2003, the 82% error-reduction figure",
+   "www.tandfonline.com: Campbell 1957 depth of field (primary)",
+   "hfes.org: ANSI/HFES 100-2007 character height",
+   "webstore.iec.ch / www.icnirp.org: IEC 62471 Exempt IR limits",
+   "pubmed.ncbi.nlm.nih.gov: listed as allowed but serves curl a JavaScript proof-of-work page; would verify Holden 2016, Fricke 2018, Westbrook 2010, Dixon 2013 abstracts",
+   "eur-lex.europa.eu: Directive 2006/126/EC Annex III visual-field text",
+   "webstore.iec.ch / www.icnirp.org: IEC 62471 Exempt-group IR limits (100 W/m2, 6000/alpha, 200 mm) and ICNIRP 2013 corneal IR limit",
+   "dl.acm.org: Tang 2003 abstract (82%), Konrad 2016, Funk 2016 findings",
+   "jamanetwork.com: Westbrook 2010 abstract (12.1% / 12.7%)",
+   "www.sciencedirect.com: Holden 2016 / Fricke 2018 abstracts",
+   "www.federalregister.gov or www.nhtsa.gov: NHTSA 2013 glance limits (2 s / 12 s)",
+   "www.cs.unc.edu or direct.mit.edu: Azuma 1997 lag example; Holloway 1997 full text (1 mm per ms rule)",
+   "www.slas.org: ANSI/SLAS 4-2004 1536-well pitch",
+   "www.iso.org (Cloudflare challenge to curl): ISO 7731 15 dB criterion",
+   "ntrs.nasa.gov: Fischer, Haines & Price 1980 NASA TP-1711",
+   "jov.arvojournals.org: listed as allowed but returns CloudFront 403"
+  ],
+  "log": "research/display-human-factors.md section \"Verification log (2026-12-04)\""
+ },
+ {
+  "lane": "verification (B-16/B-18)",
+  "slug": "wetlab-domain",
+  "files": [
+   "research/wetlab-domain.md",
+   "data/wetlab-domain.yaml"
+  ],
+  "counts": {
+   "confirmed": 44,
+   "corrected": 8,
+   "not_found": 6,
+   "unreachable": 23
+  },
+  "audit_summary": "I audited all 52 confirmed or corrected checks (of 81 entries: 44 confirmed, 8 corrected, 23 unreachable, 6 not found). I re-opened every source with curl on allowed hosts and used 1 of my 3 web searches. Every sampled value holds and nothing was reverted. 47 checks stand as the verifiers left them; 5 had citation or note defects, now fixed.\n\nWhat I checked against the primary sources:\n- **Lange thesis**, via raw.githubusercontent.com (PDF pp. 6, 30, 47, 58, 77, 79, 90-91): every number matches. The derived 11 of 16 paper runs with an error follows from SD 0.816.\n- **BMBL 6 PDF on www.cdc.gov**:\n  - The R-SAF-2 basis (70% EtOH or 1:100 bleach followed by a sterile-water wipe, PDF p.408) is correct.\n  - NSF/ANSI 49 inflow is correct: A1 at least 75 lfm (p.400), A2 100 lfm (p.401), work at least 4 in inside the grille (p.407).\n  - BSL-2 eye and face protection has no 'outside a BSC' qualifier; this, the glove rules, the BSC practice and the UV rule were all confirmed.\n- **eCFR API**: the paraphrases of 21 CFR 11.10(a)/(e)/(f)/(h), 11.50, 11.70, 11.200(a)(1), 58.3(k) and 58.130(c)/(e) all match. So do 29 CFR 1910.133(a)(1)/(b)(1)/(b)(2) and 1910.1200(f)(12).\n- **Crossref abstracts**: Dzik (1 in 1,986), Plebani (46-68.2%) and Lippi (5.7/0.8/0.2% within operators) match, as do the Pipette Show, iPipet, FineBio and ProBio citations.\n- **PMC OAI**: Freedman, Errington, Toker, Horbach, Olarerin-George and Ziemann match.\n- **Other sources**:\n  - The zxing-cpp Data Matrix table (L17, L22) gives the 10x10 symbol with 3 data codewords.\n  - Opentrons labware JSONs, the Tesseract FAQ, the PyPI version (10.1.0) and the WellLit, SciNote and FineBio READMEs all match.\n- **Derived values**: I recomputed the camera pixel counts, F x C x D scores, hydrate ratios, dew points and the THERP 17.5%/44%; all are correct.\n- **LabOS (requirement R-AI-3 basis)**: the values are confirmed, but the verifier's page numbers belong to arXiv v2, not the v1 it cited. I also corrected an unsupported reading of the README's 40% figure.\n\nThe cross-file Z87.1 CONFLICT on goggle speed is closed only because aviation-mx-domain now also gives 76.2 m/s, from patent search extracts. My search found no source stating 250 ft/s for goggles, so the value stays UNVERIFIED.\n\nI appended the \"## Verification log (2026-12-04)\" section to /home/user/windshield-ARHUD/arglasses/research/wetlab-domain.md. It has the outcome counts, the sample table, the fixes, the list of hosts the verifiers wanted, and what remains UNVERIFIED: 46 spec values in 17 records (ISO 8655-2 maximum permissible errors, EU CLP label sizes, Z87.1 and EN 166, NSF 49 lighting and sash, EN 12469, EN 12464-1, THERP, Freedman's cause shares, Baker, Begley, Prinz, Hughes, Drexler, WellLit's 2 h baseline, the 1536-well pitch) plus some record-level notes.\n\n/home/user/windshield-ARHUD/arglasses/data/wetlab-domain.yaml loads as valid YAML (53 records). python3 -m calc.sources reports 0 errors across 399 records, and pytest -q eval gives 6 passed.\n\nOne file outside my scope: research/INDEX.md (the integrator's) still says 'about 4,200 px' for this note's summary; the corrected figure is 5,300 px.\n\nThe orchestrator's checkpoint commit 944748b already contains my YAML edits.",
+  "audit_fixes": [
+   "labos-labsupervision-benchmark.wetlab_error_detection_frac: the src cited arxiv 2510.14861v1#page=8, but in v1 the '>90%' sentence is on PDF p.7. p.8 is v2 (2025-12-08), so the src now cites v2#page=8. The value 0.9 is upheld. Source [7] in the note now gives the v2 pages (5, 8, 10) and the v1 pages (5, 7, 9).",
+   "labos-labsupervision-benchmark notes and the F5 LabOS row: the verifier wrote that the README's '~40% commercial' is the 2-of-5 rubric score normalised, 'not a detection rate'. The paper does not say that, and its Fig. 2e also plots the baselines' error-detection rates. The text now says the basis is unclear. The value 0.4 (README) is upheld.",
+   "iso-iec-16022-data-matrix notes: the verifiers missed a stale derived value, '3,695 px across 70 deg at 400 mm'. It is now 4,481, matching the corrected derived-wetlab-label-reading.",
+   "bmbl-6-biosafety notes and source 55: added the page convention. 'p.' numbers are printed pages and the PDF page is 28 higher (p.41 = #page=69, p.379 = #page=407). All BMBL quotes were re-read and confirmed.",
+   "ansi-isea-z87-1-2020-lab-splash.high_impact_goggle_mps: the tag changes from CONFLICT to UNVERIFIED (same 0.5 grade), because aviation-mx-domain now also gives 76.2 m/s. Neither record has read the standard. The YAML notes, the F8 row and open question 8 are updated.",
+   "F3 row 'Manual 96-well filling >= 2 h per plate' had a tag of '-'. It is now UNVERIFIED, consistent with czbiohub-welllit.manual_baseline_h_per_plate."
+  ],
+  "hosts_wanted": [
+   "law.resource.org: the ANSI/ISEA Z87.1-2020 text incorporated by reference. It would settle the goggle high-velocity speed (Table 6, the CONFLICT with aviation-mx-domain) and whether spectacles can carry D3.",
+   "www.nsf.org, or manualslib.com / research.usf.edu: the NSF/ANSI 49 lighting, noise, vibration and sash limits.",
+   "www.biorxiv.org: the WellLit preprint (the 2 h per plate manual baseline, error rates, BOM) and the LabOS bioRxiv methods.",
+   "eur-lex.europa.eu: the CLP 2024/2865 minimum x-height, label size and pictogram size.",
+   "health.ec.europa.eu / www.ema.europa.eu: the status and wording of EU GMP Annex 22 and Annex 11.",
+   "www.eppendorf.com or euramet.org: the ISO 8655-2:2022 MPE table (www.iso.org and www.sartorius.com refuse curl on their own side).",
+   "www.slas.org: the ANSI/SLAS 4-2004 1536-well pitch.",
+   "biosistemika.com, pipette-show.de, www.andrewalliance.com / www.waters.com, www.labtwin.com: product status and price in 2026.",
+   "www.osha.gov is on the allowed list but answers curl with a CloudFront 403; pubmed.ncbi.nlm.nih.gov answers with a reCAPTCHA. eCFR covered the OSHA text.",
+   "www.nature.com: Baker 2016 (1,576 respondents, >70% / >50%), Begley & Ellis 2012 (6 of 53), Prinz 2011 (67 projects, 20-25%)",
+   "www.nrc.gov or www.osti.gov: NUREG/CR-1278 THERP Table 20-7 omission HEPs and the display-reading HEP",
+   "health.ec.europa.eu and www.ema.europa.eu: EU GMP Annex 22 draft wording on static vs generative AI and its adoption status",
+   "www.fda.gov: FDA 2018 data-integrity Q&A (ALCOA), the 2003 Part 11 scope guidance, and the status of the Jan 2025 AI credibility draft guidance",
+   "www.oecd.org: OECD GLP No. 17 and No. 22",
+   "journals.plos.org (or working PMC figure/supplement pages): Freedman 2015 Fig 2 root-cause shares 36.1/27.6/25.5/10.8%",
+   "www.tandfonline.com / www.future-science.com: Hughes 2007 BioTechniques 18-36% misidentified cell lines",
+   "link.springer.com (or PMC PDF without reCAPTCHA): Drexler & Uphoff 2002 15-35% mycoplasma prevalence",
+   "a CEN/DIN/BSI standards host (e.g. knowledge.bsigroup.com, www.din.de): EN 12469(-1:2025) lighting, noise and inflow, and the EN 12464-1 laboratory illuminance"
+  ],
+  "log": "research/wetlab-domain.md section \"Verification log (2026-12-04)\""
+ },
+ {
+  "lane": "verification (B-16/B-18)",
+  "slug": "procedural-error-detection-ai",
+  "files": [
+   "research/procedural-error-detection-ai.md",
+   "data/procedural-error-detection-ai.yaml"
+  ],
+  "counts": {
+   "confirmed": 35,
+   "corrected": 21,
+   "not_found": 1,
+   "unreachable": 4
+  },
+  "audit_summary": "I re-opened 37 of the verifiers' confirmed or corrected checks. 33 hold as written. 4 needed a fix: one wrong claim (FineBio does list a few mistakes, so \"no error labels\" was overstated) and three source-pointer or precision fixes (HoloAssist sessions page, EgoPER hours section, Ego-Exo4D best accuracy). No verifier edit was reverted, and no value was wrong. I also corrected two stale or contradictory lines in the note (the PAGED row and one method-note sentence). I used no web searches; every source was read with curl on an allowed host (arxiv.org, openaccess.thecvf.com, api.crossref.org, pmc.ncbi.nlm.nih.gov OAI, raw.githubusercontent.com).\n\nThe 61 checks break down as: confirmed 35, corrected 21, unreachable 4, not found 1. No design params, BOM or assistant/sim/model.yaml cites data/procedural-error-detection-ai.yaml. Requirement R-AI-6 (false alarms per hour) cites the note in general for alert fatigue, so the sample favoured the F6 and stat-* alert-fatigue evidence and the benchmark numbers behind the \"vision cannot interrupt\" conclusion.\n\nConfirmed against the primary sources:\n- **Benchmarks:** EgoPED Tables 3 and 4; the HoloAssist 169 h vs 166 h CONFLICT and Table 7; PREGO Table 2; TI-PREGO balanced F1; CaptainCook4D Tables 2, 3 and 8; IndustReal Table 4 with its 65% false-positive rate and AP 0.23; DTGL Tables 1 and 3, including the F9 skipped-step range 0.28-0.44 / 0.10-0.24; AMNAR Tables 1-3 and 5c; PAGED Table 2.\n- **Models and devices:** Grounding DINO 1.5 Edge Table 5; YOLO26 Orin NX TensorRT tables; YOLOE prompt-set cost; Jetson benchmarks.json; the MiniCPM-o table, including Qwen3-Omni 147.8 tok/s and 1.0 s; Qwen3-Omni memory; Gemini Live input limits; VideoLLM-online fps.\n- **Dataset rows:** SOP-Bench README vs paper; EgoOops.\n- **Human factors:** the 49-96% alert override rate from the PMC1447540 abstract; all corrected DOIs via Crossref; the PPV and k-of-n voting arithmetic.\n\nThe unreachable reasons still hold. Crossref confirms the Wickens & Dixon citation but has no abstract, and the secondary source PMC4221095 does state the 70% crossover. So reliability_crossover 0.70 and Tang's 82% stay UNVERIFIED.\n\nI appended \"## Verification log (2026-12-04)\" to research/procedural-error-detection-ai.md. It has the outcome counts, a 31-row audit table with the source each check was re-read from, the auditor fixes, the 7 hosts the verifiers asked for, and what remains:\n- **UNVERIFIED:** Wickens & Dixon 0.70 and the \"20 studies\" count; Tang 82%; LabOS row.\n- **M (recalled):** interruption-timing, post-completion and Funk findings; S1000D row.\n- **CONFLICT:** HoloAssist hours; 3 SOP-Bench specs.\n- **ASSUMED:** stat-ppv tag; F5 prefill and F9 grades.\n- **Not retrieved:** EgoOops licence.\n\nChecks: the YAML parses (33 records), python3 -m calc.sources reports 0 source errors across 399 records, and python3 -m pytest -q eval passes 6 tests.\n\nFiles: /home/user/windshield-ARHUD/arglasses/research/procedural-error-detection-ai.md and /home/user/windshield-ARHUD/arglasses/data/procedural-error-detection-ai.yaml",
+  "audit_fixes": [
+   "research note F1 FineBio row: the verifier's 'NO error labels' was overstated. arXiv 2402.00293v1 p. 16-18 (Table 13) lists 11 mistakes found after recording: 3 major (kept in the release, excluded from evaluation) and 8 minor. Corrected to 'no error-detection labels or benchmark', and the Gap paragraph updated to match",
+   "data#holoassist-dataset.sessions_n src: the value 2221 is right but the page was wrong. It is not on #page=3 (Sec. 3.1, p. 20272); it is on #page=4 (Table 2 caption, p. 20273) and Sec. 4.1 (p. 20276). Source [4] in the note now lists p. 20273",
+   "data#egoper-dataset.hours_h src: Sec. 3.1 changed to Sec. 3.2 (same page, p. 18657). The F1 EgoPER row now cites Sec. 3.1-3.2 and gives 386 videos",
+   "research note F1 Ego-Exo4D row: 'best top-1 50.4%' is the single-take result; added that multi-take inference gives 51.0% (Table 10, p. 39)",
+   "research note F7 PAGED row: it still said 'numbers not retrieved' although the data record had them; now carries Table 2 values (arXiv 2408.03630v2 p. 7)",
+   "research note method note: removed a self-contradicting sentence ('They are kept out of the YAML specs' became 'Values still marked M are kept out of the YAML specs')"
+  ],
+  "hosts_wanted": [
+   "www.tandfonline.com (or scilit.com): read the Wickens & Dixon 2007 abstract/full text to confirm the 0.70 crossover and the '20 studies' count",
+   "holoassist.github.io is reachable via raw.githubusercontent.com, but the authors would need to settle 166 h (paper) vs 169 h (project page)",
+   "www.tandfonline.com: Wickens & Dixon 2007 abstract (0.70 reliability crossover, number of studies)",
+   "dl.acm.org: Tang et al. CHI 2003 abstract (82% error reduction); Adamczyk & Bailey CHI 2004 and Funk et al. PETRA 2017 findings",
+   "psycnet.apa.org: Li et al. 2008 post-completion error finding",
+   "apps.dtic.mil: Wickens & Dixon technical-report version (ADA446167) as an alternative primary for the 0.70 crossover",
+   "s1000d.org: S1000D procedural data module structure (note F7 row)",
+   "y-haneji.github.io: EgoOops licence/access terms"
+  ],
+  "log": "research/procedural-error-detection-ai.md section \"Verification log (2026-12-04)\""
+ },
+ {
+  "lane": "verification (B-16/B-18)",
+  "slug": "software-platforms",
+  "files": [
+   "research/software-platforms.md",
+   "data/software-platforms.yaml"
+  ],
+  "counts": {
+   "confirmed": 51,
+   "corrected": 9,
+   "not_found": 2,
+   "unreachable": 8
+  },
+  "audit_summary": "I audited the verifiers' 70 checks on research/software-platforms.md and data/software-platforms.yaml: 51 confirmed, 9 corrected, 8 unreachable, 2 not_found. No design, requirement or assistant/sim/model.yaml cites software-platforms.yaml yet (grep). So the sample favoured prices, licences, rate limits, Jetson throughput and every correction.\n\nI re-opened 31 checks with curl on allowed hosts and used no web searches. All 31 were upheld:\n- Mentra 3.4.1 metadata and tarball values (npm registry).\n- Frame BLE MTU 27-251 and payload MTU-4 (docs.brilliant.xyz).\n- Meta DAT 1.1.0 / 2026-11-20, 720x1280 and 30 fps (Android and iOS CHANGELOGs).\n- The Snap MIT sample licence and Vuzix SDK agreement corrections (LICENSE.md files).\n- OpenXR SDK 1.1.65.\n- Gemini cookbook line anchors and Gemini 4 Live 16 kHz / JPEG <= 1 fps.\n- OpenAI client secret default 600 s and 2 h call limit (openapi.yaml).\n- Claude Haiku, Sonnet and Opus 5.5 prices, fast mode, 1M context and 128K output, plus the 1,296 / 2,691 image tokens (platform.claude.com). I recomputed the cost per hour: 0.4666 / 0.1300 / 0.9688 / 9.331 / 18.662 USD.\n- Qwen3.5-0.8B and Gemma 4 E4B Jetson tok/s, device keys, and both Apache-2.0 licences (jetson-ai-lab benchmarks.json and benchmarks.ts, Hugging Face API).\n- The VLM table unit is tokens/s, with all five values (NVIDIA blog Table 3).\n- vLLM 0.34.0, and TensorRT Edge-LLM 0.12.0, which needs JetPack 7.2 / CUDA 13.2 on Orin.\n- ROS 2 Jazzy and Lyrical dates, and JetPack 7 on Ubuntu 24.04.\n- Benchling 300 requests / 30 s per app key, which is 10/s (plus 60 and 1000 per 30 s per tenant). V2 is listed under Legacy APIs and V3 is recommended. V3 numbers are not published. EventBridge events max out at 256 KB.\n- S1000D info codes 520 and 720 (s1kd-tools tutorial) and the s1kd-tools GPL-3.0 licence (COPYING).\n\nI also confirmed two of the reasons given for unreachable checks: ai.google.dev pricing 301-redirects to aistudio.google.com, and docs.mentra.glass 301-redirects to docs.mentraglass.com.\n\nI made two small fixes:\n- A broken src anchor on the Haiku image-token value.\n- The stale 'Kilted reaches EOL this month' wording.\n\nI appended '## Verification log (2026-12-04)' to /home/user/windshield-ARHUD/arglasses/research/software-platforms.md. It holds the counts, the sample table, the fixes, the 9 distinct hosts the verifiers wanted (aistudio.google.com was requested twice) and what remains unchecked. In the YAML that is 31 tagged specs:\n- 21 UNVERIFIED: Gemini 3.8 Live prices and max input tokens (7), OpenAI realtime and live prices (13), S1000D current_issue (1).\n- 9 ASSUMED: Monado licence, Even G1 image packets per arm, the 5 Claude cost-per-hour values (usage assumption), the 2 recommended-stack cloud_dependency values.\n- 1 CONFLICT: Mentra camera FOV 118.\n\nChecks: the YAML parses, python3 -m calc.sources reports 0 source errors across 399 records, and python3 -m pytest -q eval passes 6 of 6.",
+  "audit_fixes": [
+   "data/software-platforms.yaml#anthropic-claude-haiku-5-5.image_tokens_1000x1000: the verifier's src anchor 'vision#evaluate-image-size' does not exist on the current platform.claude.com vision page. Changed it to 'vision#resolution-and-token-cost', the heading over the table that gives 1000x1000 = 1,296. The value is unchanged.",
+   "research/software-platforms.md Implications (HiFi): 'Kilted reaches EOL this month' was wrong on 2026-12-04. Changed it to 'Kilted reached EOL in November 2026 (the docs print \"November 31, 2026\")', which matches Releases.rst and the F7 row.",
+   "No verifier edit was reverted. All 31 sampled confirmed or corrected values matched their primary sources exactly: value, unit and product variant."
+  ],
+  "hosts_wanted": [
+   "aistudio.google.com: every ai.google.dev/gemini-api/docs/* page (pricing, live, models) 301-redirects there; would verify Gemini 3.8/4 Live prices, max input tokens, session limits",
+   "developers.openai.com: would verify gpt-realtime-2.1, gpt-realtime-2.1-mini and gpt-live-1.1 prices",
+   "docs.mentraglass.com (docs.mentra.glass redirects there): would settle the Mentra Live camera FOV CONFLICT (118 vs 119/112) and photo transfer path",
+   "monado.freedesktop.org / gitlab.freedesktop.org: would verify the Monado licence (BSL-1.0 ASSUMED) and version",
+   "wearables.developer.meta.com: would verify the Meta DAT 360x640 size and the 15 fps bandwidth floor",
+   "aistudio.google.com: ai.google.dev/gemini-api/docs/* now 301-redirects there; would verify Gemini 4 Live / 3.8 Live prices, session limits and GA/preview status (replacing the LiteLLM-derived UNVERIFIED prices)",
+   "s1000d.org or s-series.org: would confirm whether S1000D Issue 7 is released (search extract of s-series.org says Issue 6 is the latest, undated)",
+   "www.biorxiv.org: full text of the LabOS preprint for the 4 fps / 5-10 s feedback figures",
+   "gemma.ai (target of ai.google.dev/gemma/docs/gemma_4_license): the Gemma 4 licence text itself (licence already confirmed from Google's Hugging Face model cards)",
+   "wiki.seeedstudio.com: whether a JetPack 7.2 BSP exists for the reComputer J4012 (needed for TensorRT Edge-LLM on Orin)"
+  ],
+  "log": "research/software-platforms.md section \"Verification log (2026-12-04)\""
+ },
+ {
+  "lane": "B-14 perception bench",
+  "files": [
+   "bench/"
+  ],
+  "report": "bench/README.md and bench/results/summary.json",
+  "summary": "see bench/README.md; suggested model.yaml values in bench/README.md (feeds B-15). Bench tests: python3 -m pytest -q bench/tests (30 pass) - not in pyproject testpaths."
+ },
+ {
+  "lane": "research second pass",
+  "slug": "sensing-compute-power",
+  "files": [
+   "research/sensing-compute-power.md",
+   "data/sensing-compute-power.yaml"
+  ],
+  "summary": "69 records (17 added); Camera Module 3 fps 50->56; Pi 5 8GB price CONFLICT $80/$95; LoFi battery 37 Wh BOM bank gives ~3.1 h at 10 W, 74-99 Wh needed for 6-8 h; 16 open questions in the note."
+ },
+ {
+  "lane": "orchestrator follow-ups",
+  "items": [
+   "- display-HF verify: R-DSP-5 \"clear Z87.1 lenses >= 0.85\" has no source; ISO 12312-1 category 0 (>80%) is the sourced alternative. R-DSP-3 1.15-1.5 contrast floor can cite FAA DOT/FAA/AM-25/07 table (secondary). Owner: requirements.",
+   "- display-HF verify: Shibata 2011 coefficients corrected (m_near 1.035, T_near -0.626, m_far 1.129, T_far 0.442); focal plane for content at 40 cm is 0.306-0.510 m. Designs should re-check virtual image distance against this.",
+   "- procedural verify: Wickens & Dixon 0.70 reliability crossover and Tang 2003 82% remain UNVERIFIED (hosts tandfonline/dl.acm.org refused).",
+   "- wetlab verify: research/INDEX.md says \"about 4,200 px\" for the wetlab summary; corrected figure is 5,300 px (regenerate INDEX via make_index or fix the summary).",
+   "- wetlab verify: Z87.1 goggle high-velocity speed now 76.2 m/s in both wetlab and aviation records, but UNVERIFIED (no one has read the standard; law.resource.org would settle it).",
+   "- wetlab verify: LabOS benchmark (R-AI-3 basis) page refs are arXiv v2; README \"~40% commercial\" basis unclear."
+  ]
+ }
+]
