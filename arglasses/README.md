@@ -41,6 +41,19 @@ named risk is retired. The protocol is in [`CYCLE.md`](CYCLE.md). The agent work
 | `eval/` | `score.py`, generated `scorecard.md`, `history.jsonl` (one line per cycle) |
 | `cycle/` | The workflow script and prompts that run a cycle |
 
+## Running things
+
+```
+cd arglasses
+pip install numpy pyyaml pytest          # build123d too, for CAD under build/
+python3 -m pytest -q                     # tests
+python3 -m assistant.sim.run             # simulate both designs -> eval/sim_*.json
+python3 -m eval.score                    # scorecard -> eval/scorecard.md
+python3 -m assistant.session --export WL-1 --design lofi --inject omit_probe --out s.jsonl   # a simulated session
+python3 -m assistant.session --replay s.jsonl                                               # replay it through the engine
+python3 research/make_index.py           # rebuild research/INDEX.md
+```
+
 ## Tags (as in the HUD plans)
 
 - `ASSUMED`: a design assumption, to be replaced by the named measurement or source.
