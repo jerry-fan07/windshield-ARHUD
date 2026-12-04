@@ -20,7 +20,7 @@ const PAD = String(CYCLE).padStart(3, '0')
 if (CYCLE === undefined) throw new Error('args.cycle is required')
 
 const BRIEF = `You are part of a multi-agent program that designs and builds physical AR glasses for hands-busy, error-intolerant work: wet lab bench work and aircraft maintenance. The glasses carry a proactive AI that knows the procedure, watches the work through head-mounted sensors, gives just-in-time cues and catches errors before they become irreversible. Two tracks: LoFi (complete build <= $1,000) and HiFi (<= $10,000).
-The program lives in ${ROOT}. Read ${ROOT}/README.md and ${ROOT}/CYCLE.md first: CYCLE.md holds the rules you must follow (disjoint file ownership, every number with a source, no score gaming, safety invariants, tests green). This is cycle ${CYCLE}; today is ${TODAY}. Your training data is older than today: for any product, price or availability fact, search the web (load WebSearch with ToolSearch "select:WebSearch" if needed; load WebFetch the same way to read primary pages). Never invent a number, product or URL; mark unknowns ASSUMED with what would replace them. Do not run git commit, push, checkout or reset. Run Python from ${ROOT} (for example: cd ${ROOT} && python3 -m pytest -q).`
+The program lives in ${ROOT}. Read ${ROOT}/README.md and ${ROOT}/CYCLE.md first: CYCLE.md holds the rules you must follow (disjoint file ownership, every number with a source, no score gaming, safety invariants, tests green). This is cycle ${CYCLE}; today is ${TODAY}. Your training data is older than today: for any product, price or availability fact, search the web (load WebSearch with ToolSearch "select:WebSearch" if needed; load WebFetch the same way to read primary pages). Never invent a number, product or URL; mark unknowns ASSUMED with what would replace them. In design params prefer citing a data record field (src: data/<file>.yaml#<id>.<spec_key>; see designs/README.md): the linter python3 -m calc.sources checks the record exists and the value matches, and any source that fails it grades zero. Do not run git commit, push, checkout or reset. Run Python from ${ROOT} (for example: cd ${ROOT} && python3 -m pytest -q).`
 
 const PLAN_SCHEMA = {
   type: 'object',
@@ -152,7 +152,7 @@ ${it.instructions}
 
 ACCEPTANCE (a skeptical red-team reviewer will check this): ${it.acceptance}
 
-Before finishing: validate any YAML you wrote (python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" FILE); if you touched Python, run cd ${ROOT} && python3 -m pytest -q and make it pass; if you changed a design, run cd ${ROOT} && python3 -m assistant.sim.run --tier <tier> --runs 100 && python3 -m eval.score --quiet && sed -n 1,12p eval/scorecard.md to see the effect (the integrator reruns these; you are only checking). List every decision-relevant claim with its source in the return value. Return via StructuredOutput.`,
+Before finishing: run cd ${ROOT} && python3 -m calc.sources and fix every error in your files; validate any YAML you wrote (python3 -c "import yaml,sys; yaml.safe_load(open(sys.argv[1]))" FILE); if you touched Python, run cd ${ROOT} && python3 -m pytest -q and make it pass; if you changed a design, run cd ${ROOT} && python3 -m assistant.sim.run --tier <tier> --runs 100 && python3 -m eval.score --quiet && sed -n 1,12p eval/scorecard.md to see the effect (the integrator reruns these; you are only checking). List every decision-relevant claim with its source in the return value. Return via StructuredOutput.`,
     { label: `work:${it.id}`, phase: 'Execute', schema: WORK_SCHEMA, agentType: 'general-purpose' }),
   (work, it) => agent(`${BRIEF}
 
@@ -162,6 +162,7 @@ The worker reports:
 ${JSON.stringify(work, null, 1)}
 
 Do this:
+0. Run cd ${ROOT} && python3 -m calc.sources (machine check of data references and URLs) and git diff --stat.
 1. Read every changed file. For each claim, check the source actually says it: open the primary page or search for it. Pick the claims that move a score or a design decision first. A claim you cannot confirm from a source is "unverifiable"; a claim a source contradicts is "refuted". When unsure, do not confirm.
 2. Recompute any arithmetic (optics, budgets, mass, runtime, latency sums, prices x quantities).
 3. Look for score gaming: optimistic values without sources, sources that do not say what is claimed, requirement or sim-model changes without a source, simulator/scorer edits that favour one design. Look for safety-invariant violations (CYCLE.md rule 5).
@@ -185,7 +186,7 @@ ${JSON.stringify(done, null, 1)}
 
 Do this, in order:
 1. cd ${ROOT} && python3 -m pytest -q. If it fails, make the smallest fix; if a change cannot be fixed, revert just that file with git checkout -- <file> (the only git command you may run besides status/diff/log) and record it in "reverted".
-2. Read the last line of eval/history.jsonl (the score before). Then run: python3 -m assistant.sim.run --runs 300 && python3 -m eval.score --cycle ${CYCLE} --log --quiet. Read eval/scorecard.md.
+2. Read the last line of eval/history.jsonl (the score before). Then run: python3 -m calc.sources (fix or list any errors), python3 research/make_index.py, python3 -m assistant.sim.run --runs 300 && python3 -m eval.score --cycle ${CYCLE} --log --quiet. Read eval/scorecard.md.
 3. Write ${ROOT}/cycles/cycle-${PAD}.md with these sections: Summary; Items (for each: role, what changed, red-team verdict counts confirmed/refuted/unverifiable, fixes, quality); Scores (before -> after per tier: score, claimed, evidence; explain each move, and call an honest regression what it is); Rule changes (requirement targets/weights or sim model constants changed, with sources; "none" if none); Issues left; Next focus.
 4. Rewrite ${ROOT}/STATE.md: date and cycle, the score table, the 6 largest weighted gaps per tier from the scorecard, the top risks to the program (technical, safety, schedule), and what the next cycle should attack and why. Keep it under 120 lines.
 5. Update ${ROOT}/backlog.md: mark items this cycle finished as done (move them to the Done section with the cycle number), add every worker followup, open question worth answering and red-team issue_left as a new item (id B-<next number>, role, one-line acceptance), merge duplicates, and re-rank the Ready section by expected score gain per effort.

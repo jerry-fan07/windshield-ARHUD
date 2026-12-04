@@ -221,7 +221,7 @@ def compute_all(p: Params, bom: list[BomLine], ref: dict) -> dict[str, tuple]:
         "ip_code": (_num(p.get("safety.ip_code")) or 0, "design value"),
         "retained": (bool(p.get("safety.retained", False)), "design value"),
     }
-    for k in ("recall", "caught_before_commit", "fa_per_hour", "asks_per_hour"):
+    for k in ("recall", "caught_before_commit", "fa_per_hour", "asks_per_hour", "prevented", "protected"):
         m[f"sim_{k}"] = sim_metric(p.tier, k)
     return m
 

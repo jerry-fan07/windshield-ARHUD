@@ -25,6 +25,9 @@ from .perception import MODEL, Perception, _v
 from .trace import make_trace
 
 P_NOTICE = MODEL["p_notice"]  # see model.yaml
+CUE_PREVENTION = MODEL["cue_prevention"]
+CUE_LEAD_FRAC = MODEL["cue_lead_frac"]
+PREVENTABLE = {"wrong_object", "wrong_value", "omission", "count", "detail"}
 INJECT_P = MODEL["inject_p"]
 COMPAT = {
     "omission": {"sequence", "unverified"},
@@ -83,8 +86,15 @@ def score_run(tr, alerts, rng):
             used.add(ai)
             if best is None or a.t < best.t:
                 best = a
-        results.append(dict(error=e.id, type=e.type, severity=e.severity, caught=best is not None,
-                            before=best is not None and best.t <= inj.deadline,
+        # prevention overlay: a timely pre-cue for this step stops a preventable error with P = CUE_PREVENTION.
+        # Reported separately; catching is still scored as if the error happened.
+        s = tr.by_id(e.step)
+        lead = s.start + CUE_LEAD_FRAC * max(s.end - s.start, 0.5)
+        cued = any(a.level == "CUE" and a.type == "info" and a.step == e.step and a.t <= lead for a in alerts)
+        p_prev = CUE_PREVENTION if (cued and e.type in PREVENTABLE) else 0.0
+        before = best is not None and best.t <= inj.deadline
+        results.append(dict(error=e.id, type=e.type, severity=e.severity, caught=best is not None, before=before,
+                            p_prevented=p_prev, protected=p_prev + (1 - p_prev) * float(before),
                             latency=None if best is None else best.t - inj.t))
     fa = [a for i, a in enumerate(alerts) if a.level == "ALERT" and i not in used]
     asks = [a for a in alerts if a.level == "ASK"]
@@ -96,7 +106,7 @@ def simulate(tier: str, runs: int, seed: int, verbose=False):
     ref = load_requirements()["reference"]
     rng = np.random.default_rng(seed)
     procs = load_all()
-    per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, lat=[]))
+    per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, prevented=0.0, protected=0.0, lat=[]))
     per_proc = {}
     tot_hours = tot_fa = tot_asks = 0.0
     fa_types = defaultdict(int)
@@ -120,6 +130,8 @@ def simulate(tier: str, runs: int, seed: int, verbose=False):
                 m["n"] += 1
                 m["caught"] += r["caught"]
                 m["before"] += r["before"]
+                m["prevented"] += r["p_prevented"]
+                m["protected"] += r["protected"]
                 m["type"], m["severity"] = r["type"], r["severity"]
                 if r["latency"] is not None:
                     m["lat"].append(r["latency"])
@@ -129,15 +141,18 @@ def simulate(tier: str, runs: int, seed: int, verbose=False):
         tot_fa += fa
         tot_asks += asks
     modes = []
-    wsum = rsum = bsum = 0.0
+    wsum = rsum = bsum = psum = qsum = 0.0
     for (pid, eid), m in sorted(per_mode.items()):
         rec, bef = m["caught"] / m["n"], m["before"] / m["n"]
+        prev, prot = m["prevented"] / m["n"], m["protected"] / m["n"]
         w = m["severity"]
         wsum += w
         rsum += w * rec
         bsum += w * bef
+        psum += w * prev
+        qsum += w * prot
         modes.append(dict(proc=pid, error=eid, type=m["type"], severity=w, n=m["n"], recall=round(rec, 3),
-                          before_commit=round(bef, 3),
+                          before_commit=round(bef, 3), prevented=round(prev, 3), protected=round(prot, 3),
                           median_latency_s=round(float(np.median(m["lat"])), 2) if m["lat"] else None))
         per_proc[pid].setdefault("modes", []).append(modes[-1])
     by_type = defaultdict(lambda: [0.0, 0.0, 0.0])
@@ -149,6 +164,8 @@ def simulate(tier: str, runs: int, seed: int, verbose=False):
     summary = dict(runs=runs, procedures=len(procs), hours=round(tot_hours, 1),
                    recall=round(rsum / wsum, 3) if wsum else None,
                    caught_before_commit=round(bsum / wsum, 3) if wsum else None,
+                   prevented=round(psum / wsum, 3) if wsum else None,
+                   protected=round(qsum / wsum, 3) if wsum else None,
                    fa_per_hour=round(tot_fa / tot_hours, 2), asks_per_hour=round(tot_asks / tot_hours, 2))
     out = dict(tier=tier, seed=seed, summary=summary,
                by_type={k: dict(recall=round(v[1] / v[0], 3), before_commit=round(v[2] / v[0], 3))

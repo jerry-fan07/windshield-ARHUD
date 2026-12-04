@@ -192,6 +192,15 @@ requirements:
     weight: {lofi: 3, hifi: 3}
     src: ASSUMED (prompts are cheaper than false alarms but still cost attention)
 
+  - id: R-AI-8
+    title: Simulated errors that never reach their commit point (prevented by a timely pre-cue, or caught before commit)
+    metric: sim_protected
+    op: ">="
+    target: {lofi: 0.7, hifi: 0.9}
+    zero:   {lofi: 0.3, hifi: 0.5}
+    weight: {lofi: 4, hifi: 4}
+    src: "ASSUMED (the outcome that matters is an error stopped before it is irreversible, whichever way)"
+
   # ---------- wearability ----------
   - id: R-WER-1
     title: Head-borne mass (g)

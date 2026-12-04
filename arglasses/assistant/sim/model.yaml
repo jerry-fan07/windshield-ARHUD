@@ -14,5 +14,7 @@ barcode_min_ppm: {v: 2.0, src: "ASSUMED: pixels per module for a reliable 2D cod
 voice_latency_s: {v: 0.8, src: "ASSUMED: end of utterance to a recognised command"}
 asr_ok_in_spec: {v: 0.97, src: "ASSUMED: command recognition when noise is within the design's ASR limit"}
 asr_ok_over_spec: {v: 0.5, src: "ASSUMED: command recognition above the limit"}
+cue_prevention: {v: 0.3, src: "ASSUMED: share of preventable errors a timely pre-cue (expected item/value/check shown before the action) stops; replace with a sourced AR-guidance effect size or a bench A/B test"}
+cue_lead_frac: {v: 0.25, src: "ASSUMED: a pre-cue is timely if shown before this share of the step has elapsed (before the action)"}
 p_notice: {v: 0.8, src: "ASSUMED: chance the person finds the problem when asked to check"}
 inject_p: {v: 0.3, src: "derived: simulation design choice, not a physical constant (excluded from the model grade)"}
