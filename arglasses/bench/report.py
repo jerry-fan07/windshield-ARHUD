@@ -1,0 +1,150 @@
+"""Print the bench's results tables as Markdown (the tables in bench/README.md are pasted from this output).
+
+    python3 -m bench.report [results_dir]
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def ci(d, nd=2, pct=False):
+    """'v [lo, hi]' for a {v, ci95} dict; 'n/r' marks a bound that is not reached in the resamples."""
+    if not d or d.get("v") is None:
+        lo_hi = (d or {}).get("ci95") or [None, None]
+        if lo_hi[0] is not None:
+            return f"not reached (CI from {fmt(lo_hi[0], nd, pct)})"
+        return "not reached"
+    lo, hi = d.get("ci95") or [None, None]
+    return f"{fmt(d['v'], nd, pct)} [{fmt(lo, nd, pct)}, {fmt(hi, nd, pct)}]"
+
+
+def fmt(v, nd=2, pct=False):
+    if v is None:
+        return "n/r"
+    return f"{100 * v:.{nd}f} %" if pct else f"{v:.{nd}f}"
+
+
+def rate_ci(rate, ci95, nd=1):
+    return f"{100 * rate:.{nd}f} % [{100 * ci95[0]:.{nd}f}, {100 * ci95[1]:.{nd}f}]"
+
+
+def table(head, rows):
+    out = ["| " + " | ".join(head) + " |", "|" + "|".join("---" for _ in head) + "|"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def ocr_tables(res, title, styles, groups):
+    rows = []
+    for f in res["fits"]:
+        if f["style"] not in styles or f["classes"] not in groups:
+            continue
+        l2, l3, m = f["logistic2"], f["logistic3"], f["misread_well_resolved"]
+        rows.append([f["style"], f["classes"], f["config"], ci(l2["x50"]), ci(l2["w"]), ci(l3["x50"]),
+                     ci(l3["pmax"], 3), ci(l3["x0.9"], 1), ci(l3["x0.99"], 1),
+                     rate_ci(m["misread_fmt_rate"], m["misread_fmt_ci95"], 2),
+                     rate_ci(m["misread_rate"], m["misread_ci95"], 2), f"{m['x_min']:g}+ ({m['n']})",
+                     f"{l2['gof_p']:.2g} / {l3['gof_p']:.2g}" if l2["gof_p"] is not None else ""])
+    head = ["font", "strings", "config", "h50 (L2) px", "w (L2) px", "h50 (L3) px", "ceiling pmax (L3)",
+            "h90 (L3) px", "h99 (L3) px", "format-valid misread, well resolved", "any misread, well resolved",
+            "well resolved = h >= (n)", "GOF p L2 / L3"]
+    return f"### {title}\n\n" + table(head, rows)
+
+
+def codes_table(res, orient):
+    rows = []
+    for f in res["fits"]:
+        if f["orient"] != orient:
+            continue
+        l2, l3, m = f["logistic2"], f["logistic3"], f["misread_all_points"]
+        rows.append([f["symb"], f["decoder"], f["pipeline"], ci(l2["x50"]), ci(l2["w"]), ci(l2["x0.99"]),
+                     ci(l3["pmax"], 3), ci(l3["x0.99"]), f"{m['misread']} / {m['n']}",
+                     f"{l2['gof_p']:.2g} / {l3['gof_p']:.2g}"])
+    head = ["symbology", "decoder", "pipeline", "ppm50 (L2)", "w (L2)", "ppm99 (L2)", "ceiling (L3)", "ppm99 (L3)",
+            "misreads / decodes", "GOF p L2 / L3"]
+    return table(head, rows)
+
+
+def degrade_table(res, size_key, series):
+    rows = []
+    for c in res["curves"]:
+        lab = " / ".join(str(c[k]) for k in series)
+        hp, n9 = c["half_point"], c["ninety_point"]
+        l3 = c.get("logistic3_decreasing")
+        rows.append([lab, f"{c[size_key]:g}", c["sweep"], f"{100 * c['baseline_read_rate']:.0f} %",
+                     ci({"v": hp["level"], "ci95": hp["level_ci95"]}), ci({"v": n9["level"], "ci95": n9["level_ci95"]}),
+                     ci(l3["x50"]) if l3 else ""])
+    head = ["series", size_key, "sweep", "rate at mildest level", "level at 50 % of it [CI]",
+            "level at 90 % of it [CI]", "logistic x50 [CI]"]
+    return table(head, rows)
+
+
+def main(argv=None):
+    d = Path((argv or sys.argv[1:] or [HERE / "results"])[0])
+    load = lambda n: json.loads((d / f"{n}.json").read_text()) if (d / f"{n}.json").exists() else None  # noqa
+    out = []
+    m = load("ocr_main")
+    if m:
+        out.append(ocr_tables(m, "OCR, main sweep (cap height 4-30 px)", ["sans", "mono"],
+                              ["lot", "pn", "conf", "lot+pn"]))
+        for f in m["fits"]:
+            if f["config"] == "up-format" and f["classes"] in ("lot", "pn", "conf"):
+                c = f["confusions_h16plus"]
+                out.append(f"- confusions at h >= 16 px, {f['style']} / {f['classes']}: {c['misreads']} misreads, "
+                           f"{c['length_changed']} with a changed length; substitutions "
+                           + ", ".join(f"{a} x{n}" for a, n in c["substitutions"][:8]))
+        f = next(f for f in m["fits"] if f["style"] == "sans" and f["classes"] == "lot+pn"
+                 and f["config"] == "up-format")
+        out.append("\nConfidence gate (sans, lot+pn, up-format, well resolved):\n")
+        out.append(table(["min word conf", "read kept", "format-valid misread"],
+                         [[g["min_word_conf"], fmt(g["read_kept_rate"], 1, True),
+                           rate_ci(g["misread_fmt_rate"], g["misread_fmt_ci95"], 2)]
+                          for g in f["confidence_gate_well_resolved"]]))
+    dg = load("ocr_digits")
+    if dg:
+        out.append(ocr_tables(dg, "Instrument digits (seven-segment LCD vs DejaVu Sans digits)", ["lcd7", "sans"],
+                              ["digits"]))
+    rp = load("ocr_repeat")
+    if rp:
+        rows = [[r["cls"], f"{r['h']:g}", r["config"], fmt(r["frame_read_rate"], 1, True),
+                 fmt(r["frame_misread_fmt_rate"], 1, True),
+                 rate_ci(r["two_of_three_read"], r["two_of_three_read_ci95"]),
+                 fmt(r["two_of_three_read_if_independent"], 1, True),
+                 rate_ci(r["two_of_three_same_misread_fmt"], r["two_of_three_same_misread_fmt_ci95"]),
+                 "" if r["p_frame2_repeats_frame1_misread"] is None else
+                 f"{100 * r['p_frame2_repeats_frame1_misread']:.0f} % of {r['frame1_misreads']}"]
+                for r in rp["rows"]]
+        out.append("### Repeatability: 3 independent frames of each string (DejaVu Sans)\n\n" + table(
+            ["strings", "h px", "config", "per-frame read", "per-frame format-valid misread", "2 of 3 read [CI]",
+             "2 of 3 read if frames were independent", "2 of 3 SAME format-valid misread [CI]",
+             "frame 2 repeats frame 1's misread"], rows))
+    dd = load("ocr_degrade")
+    if dd:
+        out.append("### OCR degradations (DejaVu Sans lot + part numbers, up-format)\n\n"
+                   "motion levels are smear length / cap height; contrast in DN; JPEG as quality\n\n"
+                   + degrade_table(dd, "h", ["config"]))
+        for e in dd.get("equivalent_size", []):
+            a, r = e["absolute_model"], e["relative_model"]
+            out.append(f"- equivalent-size model, {e['sweep']} ({e['config']}): absolute s0 = {ci(a['scale'], 3)} px "
+                       f"(NLL {a['nll']:.1f}, GOF p {a['gof_p']:.2g}); relative c = {ci(r['scale'], 3)} x h "
+                       f"(NLL {r['nll']:.1f}, GOF p {r['gof_p']:.2g}); preferred: {e['preferred']}")
+    cm = load("codes_main")
+    if cm:
+        out.append("### Codes vs pixels per module, rotated (2D: 0-90 deg, Code 128: +-5 deg)\n\n"
+                   + codes_table(cm, "rotated"))
+        out.append("### Codes vs pixels per module, module grid aligned with the pixels (best case)\n\n"
+                   + codes_table(cm, "aligned"))
+    cd = load("codes_degrade")
+    if cd:
+        out.append("### Code degradations (rotated, raw frames)\n\n"
+                   "motion levels are smear length / module; defocus in px\n\n"
+                   + degrade_table(cd, "ppm", ["symb", "decoder"]))
+    print("\n\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

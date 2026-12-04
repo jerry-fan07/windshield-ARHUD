@@ -1136,7 +1136,8 @@
     score_pipetting_technique: {v: 8, src: "ASSUMED: F4 x C2 x D1", tag: ASSUMED}
   notes: >-
     Scales and per-error sensing and detection approach are in research/wetlab-domain.md F10. Use the scores to weight
-    the simulator's error mix until site measurements replace them.
+    the simulator's error mix until site measurements replace them. Products F x C x D rechecked 2026-12-04
+    (verifier B): all twelve are correct; the F, C and D judgments stay ASSUMED.
 
 - id: derived-hydrate-mass-error
   category: statistic
@@ -1155,3 +1156,5 @@
   notes: >-
     Standard molar masses. A look-alike or hydrate slip gives a 1.3-2.5x concentration error that no downstream check
     flags. Detect it by OCR of the formula or catalogue number on the bottle against the recipe, before weighing.
+    Rechecked 2026-12-04 (verifier B) from standard atomic weights (Mg 24.305, Cl 35.45, Na 22.990, P 30.974, O 15.999,
+    H 1.008, Ca 40.078; recalled, not re-read online): molar masses agree to 0.01 g/mol and the four ratios are correct.

@@ -7,6 +7,9 @@
 #                               background knowledge and NOT re-read on 2026-12-04. DOIs were not resolved.
 #   - values carried from sibling notes cite the sibling's URL and keep its tag.
 # Verify every UNVERIFIED value before a design relies on it (research note, open question 1).
+# Verification pass 2026-12-04 (two verifiers + auditor): values with tag null and a URL src were read that day; the
+# cycle-0 "no web page could be read" statement above applies only to values still tagged UNVERIFIED. Log at the end
+# of research/display-human-factors.md.
 
 # ---------------------------------------------------------------- background luminance (F1)
 
@@ -102,10 +105,13 @@
     contrast_ratio_min: {v: 1.2, src: "UNVERIFIED: recall, SAE AS8055 HUD contrast ratio against 10,000 fL; not found 2026-12-04: AS8055 text not on an allowed host (sae.org), FAA AC 25-11B and AC 90-106 cite AS8055 but give no CR value", tag: UNVERIFIED}
   notes: >-
     AS8055 itself not opened (sae.org not reachable). FAA AC 25-11B (App. C.19) defines HUD contrast ratio as the ratio
-    of the luminance over the background scene, per AS8055; AC 90-106 (EFVS) requires HUD readability from 0 to
-    10,000 fL. The CR 1.2 value is not confirmed as an AS8055 figure. Nearby sourced values (FAA DOT/FAA/AM-25/07,
-    Nov 2024, table at https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26):
-    HUD minimum 1.15:1 over 0-8,000 fL (Weintraub & Ensing 1992); HWD 1.2:1 (Patterson et al. 2006); HWD day
+    of the luminance over the background scene, per AS8055; AC 90-106 (EFVS, 2010 edition,
+    https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC%2090-106.pdf, para. on HUD display brightness)
+    requires HUD readability from 0 to 10,000 fL (auditor 2026-12-04: the clause is not in AC 90-106A or 90-106B). The
+    CR 1.2 value is not confirmed as an AS8055 figure. Nearby sourced values (FAA DOT/FAA/AM-25/07, report date January
+    2025, table at https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=25
+    and #page=26): HUD minimum 1.15:1 over 0-8,000 fL and HUD luminance contrast "required (monochromatic)" 1.5:1
+    (both Weintraub & Ensing 1992); HWD 1.4:1 (Rash et al. 1998); HWD 1.2:1 (Patterson et al. 2006); HWD day
     symbology > 1.5:1 against a 3,000 fL background and <= 7:1 at 1 fL (Rash et al. 1996). The "1.3 minimum / 1.5
     desirable" HMD values are still unattributed. The windshield HUD plan in this repository uses 1.15 against 10,000
     cd/m2 (docs/ARHUD-PLAN-TFT-SPEC.md, ASSUMED there). Price of the standard not researched.
@@ -725,8 +731,12 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    peak_sensitivity_hz: {v: 250, src: "UNVERIFIED: recall, Verrillo 1966 (peak about 200-300 Hz)", tag: UNVERIFIED}
-  notes: Choose haptic actuators (ERM/LRA) that drive near 200-300 Hz; skin site (wrist vs temple) not researched.
+    peak_sensitivity_hz: {v: 250, src: "UNVERIFIED: recall, Verrillo 1966 (peak about 200-300 Hz); citation confirmed at https://api.crossref.org/works/10.3758/bf03342215 (Psychon Sci 4(1):135-136, no abstract); value not found on an allowed host 2026-12-04", tag: UNVERIFIED}
+  notes: >-
+    Choose haptic actuators (ERM/LRA) that drive near 200-300 Hz; skin site (wrist vs temple) not researched.
+    Verifier B 2026-12-04: a Bolanowski & Verrillo abstract (https://api.crossref.org/works/10.1121/1.2016994, JASA
+    1979) places the Pacinian-mediated, U-shaped part of the human vibrotactile threshold curve at 50-700 Hz but gives no
+    best frequency, so 250 Hz stays recalled.
 
 # ---------------------------------------------------------------- design targets (F16)
 

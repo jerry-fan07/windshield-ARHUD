@@ -124,7 +124,7 @@ def _pct(vals, finite_only=False):
         a = a[np.isfinite(a)]
     if a.size == 0:
         return None
-    lo, hi = np.percentile(a, [2.5, 97.5])
+    lo, hi = np.percentile(a, [2.5, 97.5], method="nearest")
     return [None if not np.isfinite(lo) else float(lo), None if not np.isfinite(hi) else float(hi)]
 
 
@@ -159,7 +159,7 @@ def bootstrap_logistic(x, k, n, plateau=False, decreasing=False, B=500, seed=0, 
         if ci is not None and decreasing:
             # for a decreasing curve "not reached" is the low side
             a = np.asarray([-np.inf if e is None else e for e in d], float)
-            lo, hi = np.percentile(a, [2.5, 97.5])
+            lo, hi = np.percentile(a, [2.5, 97.5], method="nearest")
             ci = [None if not np.isfinite(lo) else float(lo), None if not np.isfinite(hi) else float(hi)]
         out[f"x{q}"] = {"v": None if v is None else float(v), "ci95": ci, "share_of_resamples_reached": reached}
     # flag x_q that lie outside the tested range (extrapolation)
@@ -214,7 +214,7 @@ def bootstrap_half_point(x, k, n, frac=0.5, B=1000, seed=0) -> dict:
     p = k / np.maximum(n, 1)
     d = [half_point(x, rng.binomial(n.astype(int), p), n, frac) for _ in range(B)]
     a = np.asarray([np.inf if e is None else e for e in d], float)
-    lo, hi = np.percentile(a, [2.5, 97.5])
+    lo, hi = np.percentile(a, [2.5, 97.5], method="nearest")
     return {"v": v, "ci95": [None if not np.isfinite(lo) else float(lo), None if not np.isfinite(hi) else float(hi)],
             "frac_of_baseline": frac, "share_of_resamples_reached": float(np.mean(np.isfinite(a))),
             "max_tested": float(x.max())}

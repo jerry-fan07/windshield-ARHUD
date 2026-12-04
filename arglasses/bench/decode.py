@@ -128,7 +128,7 @@ def ocr_batch(images: list[np.ndarray], args: list[str]) -> list[tuple[str, floa
         return []
     if not TESSERACT:
         raise RuntimeError("tesseract not found: run tools/setup.sh")
-    env = dict(os.environ, OMP_THREAD_LIMIT="1")
+    env = dict(os.environ, OMP_THREAD_LIMIT="1", OMP_NUM_THREADS="1")
     with tempfile.TemporaryDirectory(dir=_tmp_root()) as d:
         paths = []
         for i, im in enumerate(images):

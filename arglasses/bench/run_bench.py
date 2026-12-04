@@ -18,14 +18,19 @@ not depend on the number of workers or the order jobs finish.
 """
 from __future__ import annotations
 
-import argparse
+import os
+
+# One thread per worker process: the pool supplies the parallelism. Set before numpy / OpenCV load.
+for _v in ("OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+
+import argparse  # noqa: E402
 import csv
 import gzip
 import io
 import json
 import math
 import multiprocessing as mp
-import os
 import platform
 import re
 import sys
@@ -36,6 +41,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from . import decode as D
@@ -78,8 +84,13 @@ SWEEP_UNITS = {
     "contrast": "paper - ink contrast (DN of 255)",
 }
 
-FULL = dict(n_main=100, n_digits=100, n_deg=50, n_rep=100, n_codes=150, n_code_deg=60, B_head=1000, B=400)
-QUICK = dict(n_main=6, n_digits=6, n_deg=4, n_rep=4, n_codes=6, n_code_deg=4, B_head=40, B=20)
+FULL = dict(n_main=100, n_digits=100, n_deg=50, n_rep=100, n_codes=150, n_code_deg=60, B_head=1000, B=400,
+            h_list=H_LIST, ppm_list=PPM_LIST, deg_h=OCR_DEGRADE_H, deg_ppm=CODE_DEGRADE_PPM,
+            rep_h=[6, 8, 10, 12, 16, 24], levels="all")
+# --quick: a smoke run other agents use as a check; a few conditions, tiny n, finishes in a few minutes
+QUICK = dict(n_main=4, n_digits=4, n_deg=3, n_rep=3, n_codes=4, n_code_deg=3, B_head=20, B=10,
+             h_list=[4, 8, 12, 20, 30], ppm_list=[1.0, 1.5, 2.0, 3.0, 5.0], deg_h=[12], deg_ppm=[3.0],
+             rep_h=[8, 16], levels="ends+mid")
 CHUNK = 50
 
 ALL_EXPS = ["ocr_main", "ocr_digits", "ocr_degrade", "ocr_repeat", "codes_main", "codes_degrade"]
@@ -118,6 +129,12 @@ def code_degrade_of(sweep: str, level: float, ppm: float) -> R.Degrade:
     return ocr_degrade_of(sweep, level, ppm)
 
 
+def _levels(levels: list, cfg: dict) -> list:
+    if cfg["levels"] == "all" or len(levels) <= 3:
+        return list(levels)
+    return [levels[0], levels[len(levels) // 2], levels[-1]]
+
+
 def build_jobs(exps: list[str], cfg: dict) -> list[dict]:
     jobs = []
 
@@ -128,30 +145,30 @@ def build_jobs(exps: list[str], cfg: dict) -> list[dict]:
     if "ocr_main" in exps:
         for style in ("sans", "mono"):
             for cls in ("lot", "pn", "conf"):
-                for h in H_LIST:
+                for h in cfg["h_list"]:
                     add("ocr_main", {"style": style, "cls": cls, "h": h, "configs": list(D.OCR_CONFIGS)},
                         cfg["n_main"])
     if "ocr_digits" in exps:
         for style in ("lcd7", "sans"):
-            for h in H_LIST:
+            for h in cfg["h_list"]:
                 add("ocr_digits", {"style": style, "cls": "digits", "h": h, "configs": list(D.OCR_CONFIGS)},
                     cfg["n_digits"])
     if "ocr_degrade" in exps:
         for sweep, levels in OCR_SWEEPS.items():
-            for h in OCR_DEGRADE_H:
-                for lv in levels:
+            for h in cfg["deg_h"]:
+                for lv in _levels(levels, cfg):
                     for cls in ("lot", "pn"):
                         add("ocr_degrade", {"style": "sans", "cls": cls, "h": h, "sweep": sweep, "level": lv,
-                                            "configs": ["up-format", "up-stock"]}, cfg["n_deg"])
+                                            "configs": ["up-format"]}, cfg["n_deg"])
     if "ocr_repeat" in exps:
         for cls in ("lot", "pn", "conf"):
-            for h in (6, 8, 10, 12, 16, 24):
+            for h in cfg["rep_h"]:
                 add("ocr_repeat", {"style": "sans", "cls": cls, "h": h, "frames": 3,
                                    "configs": ["up-format", "up-stock"]}, cfg["n_rep"])
     if "codes_main" in exps:
         for symb in R.SYMBOLOGIES:
             for orient in ("aligned", "rotated"):
-                for ppm in PPM_LIST:
+                for ppm in cfg["ppm_list"]:
                     if symb == "c128" and ppm > PPM_MAX_C128:
                         continue
                     add("codes_main", {"symb": symb, "orient": orient, "ppm": ppm, "pipelines": ["raw", "up3"]},
@@ -159,8 +176,8 @@ def build_jobs(exps: list[str], cfg: dict) -> list[dict]:
     if "codes_degrade" in exps:
         for sweep, levels in CODE_SWEEPS.items():
             for symb in ("qr", "dm_tube", "c128"):
-                for ppm in CODE_DEGRADE_PPM:
-                    for lv in levels:
+                for ppm in cfg["deg_ppm"]:
+                    for lv in _levels(levels, cfg):
                         add("codes_degrade", {"symb": symb, "orient": "rotated", "ppm": ppm, "sweep": sweep,
                                               "level": lv, "pipelines": ["raw"]}, cfg["n_code_deg"])
     return jobs
@@ -230,6 +247,14 @@ def run_job(job: dict) -> list[dict]:
                                 "decoder": dname, "i": i, "rot": round(rot, 3), "truth": content, "out": txt, **o})
         return out
     raise ValueError(exp)
+
+
+def _worker_init():
+    cv2.setNumThreads(1)          # OpenCV's own thread pool would oversubscribe the CPUs next to the pool
+
+
+def default_workers() -> int:
+    return max(1, (os.cpu_count() or 1) - 2)   # leave two CPUs for whatever else runs on the machine
 
 
 # =================================================================================================== raw records
@@ -398,8 +423,9 @@ def analyse_text_curves(recs, styles, groups, cfg, pool, seed0, headline):
     fits = []
     for j, (style, gname, conf, sel) in enumerate(fit_keys):
         f2, f3 = res[2 * j], res[2 * j + 1]
-        h_ref, rule = _well_resolved(f3, max(H_LIST), 20)
-        fits.append({"style": style, "classes": gname, "config": conf, "n_per_point": len(sel) // len(H_LIST),
+        h_ref, rule = _well_resolved(f3, max(r["h"] for r in sel), 20)
+        n_h = len({r["h"] for r in sel})
+        fits.append({"style": style, "classes": gname, "config": conf, "n_per_point": len(sel) // n_h,
                      "logistic2": f2, "logistic3": f3,
                      "misread_well_resolved": _misread_above(sel, "h", h_ref, rule),
                      "confidence_gate_well_resolved": _conf_gate([r for r in sel if r["h"] >= h_ref]),
@@ -494,7 +520,7 @@ def analyse_ocr_degrade(recs, cfg, pool, main: dict | None):
     out = {"points": points, "curves": curves}
     # equivalent-size models for blur, against the clean curve of the same pipeline from ocr_main
     if main:
-        for conf in ("up-format", "up-stock"):
+        for conf in ("up-format",):
             f3 = next((f["logistic3"] for f in main["fits"] if f["style"] == "sans" and f["classes"] == "lot+pn"
                        and f["config"] == conf), None)
             if f3 is None:
@@ -709,7 +735,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", default=",".join(ALL_EXPS))
     ap.add_argument("--quick", action="store_true", help="tiny n, output to a temp dir unless --out is given")
-    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--workers", type=int, default=default_workers(),
+                    help="pool size (default: CPUs - 2, min 1); every worker and subprocess is single-threaded")
     ap.add_argument("--out", default=None)
     ap.add_argument("--analyse-only", action="store_true", help="refit and replot from the raw records")
     ap.add_argument("--no-plots", action="store_true")
@@ -733,7 +760,8 @@ def main(argv=None):
     runtimes = {}
     recs_by_exp: dict[str, list] = {}
     ctx = mp.get_context("fork") if "fork" in mp.get_all_start_methods() else mp.get_context()
-    with ctx.Pool(args.workers) as pool:
+    cv2.setNumThreads(1)
+    with ctx.Pool(args.workers, initializer=_worker_init) as pool:
         for exp in exps:
             kind = "codes" if exp.startswith("codes") else "ocr"
             raw_path = out / "raw" / f"{exp}.csv.gz"

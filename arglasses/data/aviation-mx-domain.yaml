@@ -18,20 +18,26 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    n_errors: {v: 122, src: "https://www.routledge.com", tag: UNVERIFIED}
-    omission_pct: {v: 56, src: "https://www.routledge.com", tag: UNVERIFIED}
-    incorrect_installation_pct: {v: 30, src: "https://www.routledge.com", tag: UNVERIFIED}
-    wrong_parts_pct: {v: 8, src: "https://www.routledge.com", tag: UNVERIFIED}
-    other_pct: {v: 6, src: "https://www.routledge.com", tag: UNVERIFIED}
+    n_errors: {v: 122, src: "https://www.caa.co.uk/publication/download/12248#page=17", tag: null}
+    omission_pct: {v: 56, src: "https://www.caa.co.uk/publication/download/12248#page=17", tag: null}
+    incorrect_installation_pct: {v: 30, src: "https://www.caa.co.uk/publication/download/12248#page=17", tag: null}
+    wrong_parts_pct: {v: 8, src: "https://www.caa.co.uk/publication/download/12248#page=17", tag: null}
+    other_pct: {v: 6, src: "https://www.caa.co.uk/publication/download/12248#page=17", tag: null}
   notes: >-
-    Sources: Reason & Hobbs, Managing Maintenance Error (2003), and Reason, Managing the Risks of Organizational
-    Accidents (1997), both Ashgate, now Routledge; also ICAO Doc 9824. Original: Graeber & Marx, FSF IASS 1993.
-    Omission sub-types reported (shares and order to verify): fastenings undone or incomplete; items left locked or pins
-    not removed; caps loose or missing; items left loose or disconnected; spacers or washers missing; tools or spare
-    fastenings not removed; lack of lubrication; panels left off. This is the main frequency evidence for ranking
-    omissions first.
+    Verified 2026-12-04 in UK CAA CAP 718 (= ICAO HF Digest 12, 2002), ch. 2 para 1.6 (PDF p. 17): 122 documented
+    occurrences, 1989-1991, one airline; omissions 56, incorrect installations 30, wrong parts 08, other 06 (%), citing
+    Graeber & Marx (1993), FSF 46th IASS. Same split in CAP 715 ch. 8 para 2.7.1
+    (https://www.caa.co.uk/publication/download/12244#page=114), there attributed to Reason (1997), "122 maintenance
+    incidents ... over a 3 year period". ICAO Doc 9824 not read (www.icao.int refuses curl: Cloudflare 403).
+    CAP 716 (2003) Appendix D p. 5-6 (https://www.caa.co.uk/publication/download/12242#page=153) repeats the 1993
+    Boeing study (122 occurrences, 1989-1991) as 56/30/8 but prints "other (8%)", which sums to 102; CAP 718's 06 is
+    kept. CAP 716 App. D p. 6 (#page=154) gives Reason's (1997) omission breakdown: fastenings undone/incomplete 22%;
+    items left locked/pins not removed 13%; caps loose or missing 11%; items left loose or disconnected 10%; items
+    missing 10%; tools/spare fastenings not removed 10%; lack of lubrication 7%; panels left off 3%. The recalled
+    sub-type "spacers or washers missing" was "items missing" in the source (corrected). This is the main frequency
+    evidence for ranking omissions first.
 
 - id: pw-1992-ifsd-maintenance-causes
   category: statistic
@@ -43,17 +49,21 @@
   availability: unknown
   verified_online: false
   specs:
-    n_events: {v: 120, src: "https://www.icao.int", tag: UNVERIFIED}
-    incomplete_installation_pct: {v: 33, src: "https://www.icao.int", tag: UNVERIFIED}
-    damaged_on_installation_pct: {v: 14.5, src: "https://www.icao.int", tag: UNVERIFIED}
-    improper_installation_pct: {v: 11, src: "https://www.icao.int", tag: UNVERIFIED}
-    not_installed_or_missing_pct: {v: 11, src: "https://www.icao.int", tag: UNVERIFIED}
-    foreign_object_damage_pct: {v: 6.5, src: "https://www.icao.int", tag: UNVERIFIED}
-    fault_isolation_inspection_test_pct: {v: 6, src: "https://www.icao.int", tag: UNVERIFIED}
-    not_activated_or_deactivated_pct: {v: 4, src: "https://www.icao.int", tag: UNVERIFIED}
+    n_events: {v: 120, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    incomplete_installation_pct: {v: 33, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    damaged_on_installation_pct: {v: 14.5, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    improper_installation_pct: {v: 11, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    not_installed_or_missing_pct: {v: 11, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    foreign_object_damage_pct: {v: 6.5, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    fault_isolation_inspection_test_pct: {v: 6, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
+    not_activated_or_deactivated_pct: {v: 4, src: "https://www.icao.int not read: www.icao.int returns a Cloudflare 403 to curl; table absent from CAA CAP 715, 716 and 718", tag: UNVERIFIED}
   notes: >-
     The seven listed causes sum to 86% (derived); the rest is other causes. ICAO Doc 9824 (Human Factors Guidelines for
     Aircraft Maintenance Manual, 2003) and Reason (1997) reproduce the table. Verify against a primary copy.
+    Verifier 2026-12-04: still UNVERIFIED. www.icao.int refuses curl (Cloudflare 403), so Doc 9824 could not be read;
+    the CAA human-factors CAPs on the allowed host (CAP 715, 716, 718) do not print the table (CAP 716 App. D syllabus
+    only names "Boeing, Pratt & Whitney in-flight shut-down causes"). A copy of Doc 9824 from the ICAO store or a
+    library would settle it.
 
 - id: boeing-meda-maintenance-error-share
   category: statistic
@@ -65,11 +75,19 @@
   availability: unknown
   verified_online: false
   specs:
-    accident_contribution_pct: {v: 15, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
-    ifsd_share_pct_min: {v: 20, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
-    ifsd_share_pct_max: {v: 30, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
-    engine_delay_cancel_share_pct: {v: 50, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+    accident_contribution_pct: {v: 15, src: "https://www.caa.co.uk/publication/download/12242#page=154", tag: null}
+    ifsd_share_pct_min: {v: 20, src: "https://www.boeing.com/commercial/aeromagazine not read: host refused by the session proxy; not in CAA CAP 715, 716, 718", tag: UNVERIFIED}
+    ifsd_share_pct_max: {v: 30, src: "https://www.boeing.com/commercial/aeromagazine not read: host refused by the session proxy; not in CAA CAP 715, 716, 718", tag: UNVERIFIED}
+    engine_delay_cancel_share_pct: {v: 50, src: "https://www.boeing.com/commercial/aeromagazine not read: host refused by the session proxy; not in CAA CAP 715, 716, 718", tag: UNVERIFIED}
   notes: >-
+    accident_contribution_pct verified 2026-12-04 in UK CAA CAP 716 (2003) Appendix D p. 6: "A study by Boeing (1995)
+    found that 15% (39 of 264) of commercial aviation accidents from 1982 through 1991 had maintenance as a
+    contributing factor" (a Boeing 1995 study, attributed there to Graeber and Marx, not Rankin 2007). The IFSD and
+    delay shares remain UNVERIFIED (Boeing Aero not reachable). The MEDA error types and the 11 contributing-factor
+    groups A-K below were verified against the MEDA form (rev g) reproduced in CAP 716 Appendix K
+    (https://www.caa.co.uk/publication/download/12242#page=183 to #page=185). Rankin et al. (2000) citation confirmed
+    via https://api.crossref.org/works/10.1016/S0169-8141(99)00070-0 (title 'Development and evaluation of the
+    Maintenance Error Decision Aid (MEDA) process', IJIE 26(2):261-276, Aug 2000).
     Rankin, 'MEDA Investigation Process', Boeing Aero Q2 2007; Rankin, Hibit, Allen & Sargent, Int. J. Industrial
     Ergonomics 26(2):261-276 (2000). MEDA error types: installation; servicing; repair; fault isolation/test/inspection;
     foreign object damage; airplane/equipment damage; personal injury; other. Contributing-factor groups: information;
@@ -85,11 +103,15 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    n_items: {v: 7, src: "https://www.caa.co.uk", tag: UNVERIFIED}
+    n_items: {v: 7, src: "https://www.caa.co.uk/publication/download/12248#page=16", tag: null}
   notes: >-
-    Rank order: (1) incorrect installation of components; (2) fitting of wrong parts; (3) electrical wiring
+    Verified 2026-12-04: the seven items and their order match UK CAA CAP 718 ch. 2 para 1.5 (PDF p. 16, "the leading
+    maintenance problems in order of occurrence"), citing UK CAA (September 1992) "Maintenance Error", Asia Pacific Air
+    Safety; also CAP 716 Appendix D Table 2 "Maintenance MORs (CAA 1992)"
+    (https://www.caa.co.uk/publication/download/12242#page=153), based on Mandatory Occurrence Reports. ICAO Doc 9824
+    not read (www.icao.int returns Cloudflare 403). Rank order: (1) incorrect installation of components; (2) fitting of wrong parts; (3) electrical wiring
     discrepancies incl. cross-connections; (4) loose objects (tools etc.) left in the aircraft; (5) inadequate
     lubrication; (6) cowlings, access panels and fairings not secured; (7) landing gear ground lock pins not removed
     before departure. Reproduced in UK CAA CAP 718 / ICAO HF Digest 12 and ICAO Doc 9824. No percentages given.
@@ -102,12 +124,16 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    nuts: {v: 8, src: "https://www.routledge.com", tag: UNVERIFIED}
-    disassembly_orders: {v: 1, src: "https://www.routledge.com", tag: UNVERIFIED}
+    nuts: {v: 8, src: "https://www.caa.co.uk/publication/download/12244#page=115", tag: null}
+    disassembly_orders: {v: 1, src: "https://www.caa.co.uk/publication/download/12244#page=115", tag: null}
     reassembly_orders: {v: 40320, src: "derived: 8! = 40320", tag: null}
   notes: >-
+    Verified 2026-12-04 in UK CAA CAP 715 (2002) ch. 8 para 2.7.2 and Figure 26 "Reason's Bolt and Nuts Example.
+    Source: Reason, 1997" (PDF p. 114-115): nuts labelled A to H (8); ways to disassemble "the answer being 1"; ways to
+    reassemble "about 40,000, excluding errors of omission" (consistent with 8! = 40,320). The list of omission-prone
+    step features below is still from Reason & Hobbs (2003) and was not re-read (book not reachable).
     Illustrates why installation and reassembly, not removal, produce most errors. Reason & Hobbs list omission-prone
     step features: after the main goal; small or hidden once assembled; not cued by the previous step; repetitive;
     interrupted. The assistant's commit-point checks target exactly these steps.
@@ -120,10 +146,14 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    n_items: {v: 12, src: "https://www.faa.gov", tag: UNVERIFIED}
+    n_items: {v: 12, src: "https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/amtg_handbook.pdf#page=636", tag: null}
   notes: >-
+    Verified 2026-12-04 in FAA-H-8083-30B (AMT Handbook - General), ch. 14 "The 'Dirty Dozen'" (PDF p. 636): Transport
+    Canada identified "twelve human factors" after late-1980s/early-1990s maintenance accidents; the numbered list on
+    PDF p. 625 matches the 12 below in the same order. The PEAR model is on PDF p. 632. The attribution to Dupont (1993)
+    is not stated in the handbook and was not re-checked.
     Lack of communication, complacency, lack of knowledge, distraction, lack of teamwork, fatigue, lack of resources,
     pressure, lack of assertiveness, stress, lack of awareness, norms. Taught via FAA-H-8083-30B ch. 14 (AMT General
     Handbook), which also gives the PEAR model (People, Environment, Actions, Resources). Distraction/interruption and
@@ -134,28 +164,34 @@
   name: UK CAA CAP 1367 - Aircraft Maintenance Incident Analysis (2016)
   vendor: UK Civil Aviation Authority
   price_usd: 0
-  price_src: https://www.caa.co.uk
+  price_src: https://www.caa.co.uk/our-work/publications/documents/content/cap1367/
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
     Analysis of UK maintenance occurrence reports by event type. Shares NOT retrieved this cycle (offline); open
-    question 3 in the note. Free download from the CAA (price_usd 0 assumes free publication; verify).
+    question 3 in the note. Verified 2026-12-04: free PDF download from the CAA landing page
+    (https://www.caa.co.uk/publication/download/15541, 60 pages); pages dated January 2016, colophon "Published by
+    the Civil Aviation Authority, 2015"; it updates the five-year analysis of CAA Paper 2009/05. Event-type shares
+    are in its chapters 3 onward and were still not extracted.
 
 - id: ukcaa-cap716
   category: standard
   name: UK CAA CAP 716 - Aviation Maintenance Human Factors (guidance for Part-145 organisations)
   vendor: UK Civil Aviation Authority
   price_usd: 0
-  price_src: https://www.caa.co.uk
+  price_src: https://www.caa.co.uk/our-work/publications/documents/content/cap-716/
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
     HF programme guidance: training, error reporting and investigation (MEDA-style), just culture. Companion CAP 718
-    (= ICAO HF Digest 12) reproduces the CAA top-7 list. Free publication (assumed; verify).
+    (= ICAO HF Digest 12) reproduces the CAA top-7 list. Verified 2026-12-04: free PDF download
+    (https://www.caa.co.uk/publication/download/12242, 326 pages, issue dated 18 December 2003, "EASA / JAR145
+    Approved Organisations"); Appendix D reproduces the maintenance-error statistics and Appendix K the MEDA form
+    (rev g). CAP 718 is https://www.caa.co.uk/publication/download/12248 (24 January 2002).
 
 - id: icao-doc-9824
   category: standard
@@ -169,7 +205,10 @@
   specs: {}
   notes: >-
     Source compilation of the maintenance-error statistics above (Graeber & Marx, P&W 1992, CAA 1992 top-7), MEDA and
-    error-management guidance. Price not retrieved. https://www.icao.int
+    error-management guidance. Price not retrieved. https://www.icao.int. Verifier 2026-12-04: the document itself was
+    not read (www.icao.int returns a Cloudflare 403 to curl). Its number and title are confirmed second-hand by UK CAA
+    CAP 716 (https://www.caa.co.uk/publication/download/12242#page=72): "ICAO document 9824-AN/450 (Human Factors
+    Guidelines for Aircraft Maintenance Manual)", listed as 2003.
 
 # ---------------------------------------------------------------- landmark accidents (maintenance causes)
 - id: accident-continental-express-2574
@@ -180,11 +219,18 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 14, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf", tag: UNVERIFIED}
-    screws_removed_not_refitted: {v: 47, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf", tag: UNVERIFIED}
+    fatalities: {v: 14, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf#page=10", tag: null}
+    screws_removed_not_refitted: {v: 47, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf#page=18", tag: null}
   notes: >-
+    Verified 2026-12-04 by OCR of the scanned NTSB/AAR-92/04: executive summary (PDF p. 4) "The 2 flight crewmembers,
+    1 cabin crewmember and 11 passengers aboard the airplane were fatally injured"; 1.2 Injuries to Persons table (PDF
+    p. 10) Fatal total 14. Section 1.12 (PDF p. 18): "none of the 47 screws that would have attached the upper surface
+    of the leading edge assembly for the left side of the horizontal stabilizer was found"; PDF p. 31: the assembly is
+    held by "approximately 47 attaching screws for each of the top and bottom sides". Probable cause: failure of
+    maintenance and inspection personnel to adhere to proper maintenance and QA procedures; shift turnover is a named
+    safety issue. (UK CAA CAP 718 says "killing all 13 persons on board"; the NTSB count of 14 is used.)
     Screws were removed from the upper surface of the left horizontal-stabiliser leading edge during a de-ice boot job
     on one shift. The task was not handed over properly and the screws were not refitted; the leading edge separated
     in flight. Catchable by: per-panel fastener count persisted across a shift handover; screw-head presence at
@@ -200,15 +246,24 @@
   availability: unknown
   verified_online: false
   specs:
-    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
-    bolts_total: {v: 90, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
-    bolts_undersize_diameter: {v: 84, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
-    bolts_too_short: {v: 6, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
-    diameter_shortfall_in: {v: 0.026, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports not read: www.gov.uk and assets.publishing.service.gov.uk refused by the session proxy; CAA CAP 715 reports a safe landing at Southampton but gives no injury count", tag: UNVERIFIED}
+    bolts_total: {v: 90, src: "https://www.caa.co.uk/publication/download/12244#page=19", tag: null}
+    bolts_undersize_diameter: {v: 84, src: "https://www.caa.co.uk/publication/download/12244#page=19", tag: null}
+    bolts_too_short: {v: 6, src: "https://www.gov.uk/aaib-reports not read (host refused); CAA CAP 715/716/718 give 84 of 90 undersize but do not say the other 6 were too short", tag: UNVERIFIED}
+    diameter_shortfall_in: {v: 0.026, src: "https://www.gov.uk/aaib-reports not read (host refused); not stated in CAA CAP 715, 716 or 718", tag: UNVERIFIED}
     diameter_shortfall_mm: {v: 0.66, src: "derived: 0.026 in x 25.4", tag: UNVERIFIED}
-    length_shortfall_in: {v: 0.1, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    length_shortfall_in: {v: 0.1, src: "https://www.gov.uk/aaib-reports not read (host refused); not stated in CAA CAP 715, 716 or 718", tag: UNVERIFIED}
   notes: >-
-    Specified A211-8D bolts; 84 were A211-7D (smaller diameter) and 6 were A211-8C (shorter). They were picked by eye
+    Verified 2026-12-04 in UK CAA CAP 715 ch. 1 (PDF p. 19; same text in CAP 716 Appendix D,
+    https://www.caa.co.uk/publication/download/12242#page=150), summarising AAIB AAR 1/92: the windscreen "overcame the
+    retention of the securing bolts, 84 of which, out of a total of 90, were smaller than the specified diameter"; the
+    Shift Maintenance Manager took a removed 7D bolt to stores, was told the job needed 8Ds, "used sight and touch to
+    match the bolts and, erroneously, selected 8Cs instead, which were longer but thinner"; no pressure check or
+    duplicate inspection was required; poor stores lighting and not wearing spectacles contributed. CORRECTED: was
+    "84 were A211-7D (smaller diameter) and 6 were A211-8C (shorter)" (recalled, part numbers reversed); per CAP 715
+    the undersize-diameter bolts were the 8Cs. The A211 prefix, the carousel, the torque-limiting screwdriver and the
+    0.026 in / 0.1 in shortfalls are still recalled and UNVERIFIED (AAIB report on gov.uk not reachable).
+    Specified A211-8D bolts. They were picked by eye
     from an uncontrolled carousel and fitted with a torque-limiting screwdriver; the captain was partly drawn out of
     the aircraft. Also https://en.wikipedia.org/wiki/British_Airways_Flight_5390. A 0.66 mm difference cannot be judged
     by eye or a head camera at 50 cm: catch it with a P/N scan of the bin or bag against the IPC, plus a gauge prompt.
@@ -221,12 +276,19 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 21, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf", tag: UNVERIFIED}
-    elevator_nose_down_travel_deg: {v: 7, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf", tag: UNVERIFIED}
-    travel_fraction_of_specified: {v: 0.5, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf", tag: UNVERIFIED}
+    fatalities: {v: 21, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=12", tag: null}
+    elevator_nose_down_travel_deg: {v: 7, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=140", tag: null}
+    travel_fraction_of_specified: {v: 0.5, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=140", tag: null}
   notes: >-
+    Verified 2026-12-04 in NTSB/AAR-04/01: executive summary (PDF p. 12) "The 2 flight crewmembers and 19 passengers
+    aboard the airplane were killed"; probable cause = incorrect rigging of the elevator control system compounded by
+    a CG substantially aft of the certified limit. Finding 5 (PDF p. 140, also p. 109): rigging "restricted the
+    airplane's elevator travel to 7º airplane nose down, or about one-half of the downward travel specified by the
+    airplane manufacturer" (specified 14º +1/-0 down, section 1.6.3.2). The detail six (D6) check was done on
+    2003-01-06 (PDF p. 32), 2 days before; section 1.6.3.2 lists rigging steps the mechanic skipped with the QA
+    inspector's concurrence, including step g (deflection/stop setting).
     Elevator cable tension was mis-rigged during a detail check about 2 days earlier. Rigging-procedure steps,
     including the travel check, were skipped, and quality assurance did not catch it. Nose-down travel was limited to
     about 7 deg, about half of the specified travel. Overweight and aft-CG loading also contributed. Catchable by: step
@@ -241,12 +303,20 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 88, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf", tag: UNVERIFIED}
-    lube_interval_before_fh: {v: 500, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf", tag: UNVERIFIED}
-    lube_interval_after_fh: {v: 2550, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf", tag: UNVERIFIED}
+    fatalities: {v: 88, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf#page=14", tag: null}
+    lube_interval_before_fh: {v: 500, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf#page=46", tag: null}
+    lube_interval_after_fh: {v: 2550, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0201.pdf#page=46", tag: null}
   notes: >-
+    Verified 2026-12-04 in NTSB/AAR-02/01: executive summary (PDF p. 14) "The 2 pilots, 3 cabin crewmembers, and 83
+    passengers on board were killed" (88). Section 1.6.3.2.1.2 (PDF p. 46-47) gives the stepwise history of Alaska's
+    jackscrew lubrication interval: 700 FH (1985), 500 FH (March 1987), 1,000 FH (1988), 1,200 FH (1991), 1,600 FH
+    (1994), then from July 1996 a task card with a maximum of 8 months, "about 2,550 flight hours" at the utilisation
+    of the time, the interval in effect at the accident. So 500 FH is the 1987 value, not the value immediately before
+    the 1996 change (1,600 FH). Probable cause: acme nut thread failure from excessive wear due to insufficient
+    lubrication; the extended lubrication interval (and FAA approval) and the extended end-play check interval
+    contributed.
     The horizontal-stabiliser jackscrew acme nut threads wore away through insufficient lubrication, and the
     stabiliser jammed and then failed. Lubrication and end-play check intervals had been extended; the after-value is
     recalled as 8 months, about 2,550 FH. Catchable in part: grease coverage frame of the screw, grease-type label OCR,
@@ -255,15 +325,20 @@
 - id: accident-emery-17
   category: other
   name: Emery Worldwide 17, DC-8-71F N8079U, Rancho Cordova CA, 2000-02-16
-  vendor: NTSB (AAR number not verified, 03/01 or 03/02)
+  vendor: NTSB AAR-03/02
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 3, src: "https://en.wikipedia.org/wiki/Emery_Worldwide_Flight_17", tag: UNVERIFIED}
+    fatalities: {v: 3, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0302.pdf#page=10", tag: null}
   notes: >-
+    Verified 2026-12-04 in NTSB/AAR-03/02 (the report number; 03/01 is a different accident): executive summary (PDF
+    p. 10) "The three flight crewmembers were killed"; probable cause "loss of pitch control resulting from the
+    disconnection of the right elevator control tab. The disconnection was caused by the failure to properly secure
+    and inspect the attachment bolt." Safety issues include RII designation on DC-8 work cards. The hardware list
+    (nut, washer, cotter pin) below is recalled, not re-read.
     The right elevator control-tab pushrod disconnected because its attachment hardware (bolt, nut, washer, cotter pin)
     had been improperly secured during maintenance. Catchable: nut and cotter pin presence at a flight-control joint,
     with a frame for the dual inspection. Commit: RII.
@@ -271,16 +346,21 @@
 - id: accident-eastern-855
   category: other
   name: Eastern Air Lines 855, L-1011 N334EA, near Miami, 1983-05-05 (triple engine oil loss)
-  vendor: NTSB (AAR-84/04, number recalled)
+  vendor: NTSB AAR-84/04
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Eastern_Air_Lines_Flight_855", tag: UNVERIFIED}
-    engines_affected: {v: 3, src: "https://en.wikipedia.org/wiki/Eastern_Air_Lines_Flight_855", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR8404.pdf#page=6", tag: null}
+    engines_affected: {v: 3, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR8404.pdf#page=6", tag: null}
   notes: >-
+    Verified 2026-12-04 by OCR of the scanned NTSB/AAR-84/04 (report date March 8, 1984): synopsis (PDF p. 6, abstract
+    on p. 2) "There were no injuries to the occupants"; the No. 2 engine was restarted for a one-engine landing at
+    Miami; probable cause "the omission of all the O-ring seals on the master chip detector assemblies leading to the
+    loss of lubrication and damage to the airplane's three engines", plus repeated supervisory and management failures
+    to act on similar previous occurrences.
     Master chip detectors were installed without O-rings on all three engines; oil was lost from all three and one
     engine was restarted to land. A classic small-part omission. Catchable: a 'show me the O-ring' frame before
     installation, and a warning when the same task is done on all engines in one visit.
@@ -293,11 +373,18 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
-    engines_affected: {v: 2, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://www.caa.co.uk/publication/download/12244#page=19", tag: null}
+    engines_affected: {v: 2, src: "https://www.caa.co.uk/publication/download/12244#page=19", tag: null}
   notes: >-
+    Verified 2026-12-04 in UK CAA CAP 715 ch. 1 (PDF p. 18-19), summarising AAIB 3/96: "Incident involving Boeing 737,
+    G-OBMM near Daventry, on 23 February 1995"; "suffered a loss of oil pressure on both engines. The aircraft diverted
+    and landed safely at Luton Airport"; borescope inspections on both engines the preceding night and "the high
+    pressure (HP) rotor drive covers had not been refitted"; no ground idle engine runs were done; the task was done
+    "despite many interruptions" and signed off. Fatalities 0 rests on CAA classing it an incident with a safe landing.
+    CAP 715's ch. 8 footnote dates the AAIB report "25 February 1995" (internal inconsistency; 23 Feb kept). AAIB
+    report itself not read: www.gov.uk refused by the session proxy.
     After overnight borescope inspections of both engines, the HP rotor drive covers were not refitted; oil was lost
     from both engines and the aircraft diverted to Luton. Catchable: borescope close-out checklist (covers refitted,
     leak check run) and a same-task-on-both-engines warning.
@@ -310,10 +397,14 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 121, src: "https://en.wikipedia.org/wiki/Helios_Airways_Flight_522", tag: UNVERIFIED}
+    fatalities: {v: 121, src: "https://www.faa.gov/lessons_learned/transport_airplane/accidents/HCY522", tag: null}
   notes: >-
+    Verified 2026-12-04 on the FAA Lessons Learned page for HCY522: "The 115 passengers and six crew members on board
+    were fatally injured"; the leak check required setting the pressure controller mode selector to "MAN"; the
+    maintenance procedure ended with "Put the Airplane Back to Its Usual Condition" but did not explicitly require
+    returning it to "AUTO", and investigators concluded it was not returned to AUTO. The AAIASB report was not read.
     The pressurisation mode selector was left in MAN after a cabin-pressure leak check by maintenance, and the crew did
     not detect it. Catchable: a ledger of temporary changes that creates a restore item, plus a camera read of the
     selector at the end of the task.
@@ -326,10 +417,17 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 0, src: "https://www.gov.uk/aaib-reports", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://www.caa.co.uk/publication/download/12244#page=19", tag: null}
   notes: >-
+    Verified 2026-12-04 in UK CAA CAP 715 ch. 1 (PDF p. 18-19), summarising AAIB 2/95: "Incident involving Airbus
+    A320, G-KMAM at London Gatwick Airport, on 26 August 1993"; on its first flight after a flap change it "exhibited
+    an undemanded roll to the right after takeoff" and "returned to Gatwick and landed safely"; the spoilers had been
+    placed in maintenance mode with an incomplete procedure (collars and flags not fitted), the spoiler status was not
+    briefed at shift handover, and "the locked spoiler was not detected during standard pilot functional checks".
+    The operator name (Excalibur Airways) is recalled; CAP 715 does not name it. AAIB report not read (www.gov.uk
+    refused by the session proxy).
     Spoilers were left in maintenance mode after a flap change, and the functional check was not done properly.
     Catchable: restore ledger and a functional-check step tracker.
 
@@ -343,7 +441,7 @@
   availability: unknown
   verified_online: false
   specs:
-    fatalities: {v: 70, src: "https://en.wikipedia.org/wiki/Aeroper%C3%BA_Flight_603", tag: UNVERIFIED}
+    fatalities: {v: 70, src: "https://en.wikipedia.org/wiki/Aeroper%C3%BA_Flight_603 not read: en.wikipedia.org refused by the session proxy; no FAA Lessons Learned entry; Peru CIAA report not on an allowed host", tag: UNVERIFIED}
   notes: >-
     Masking tape was left over the left static ports after washing. Catchable: count temporary items in and out (tape,
     covers, plugs, flags) and sweep the fuselage at close-out.
@@ -358,7 +456,7 @@
   availability: unknown
   verified_online: false
   specs:
-    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Air_Astana_Flight_1388", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Air_Astana_Flight_1388 not read: en.wikipedia.org refused by the session proxy; GPIAAF report not on an allowed host; no FAA Lessons Learned entry", tag: UNVERIFIED}
   notes: >-
     Aileron cables were connected in reverse during heavy maintenance. Catchable: surface direction vs control input,
     seen on video during the operational check.
@@ -371,13 +469,20 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 0, src: "https://en.wikipedia.org/wiki/Air_Transat_Flight_236", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://www.faa.gov/sites/faa.gov/files/2022-11/AirTransat236_AccidentReport.pdf#page=11", tag: null}
   notes: >-
-    A pump from a pre-modification engine was fitted to a post-modification engine. A fuel line chafed against a
-    hydraulic line, causing a fuel leak and fuel exhaustion. Catchable: P/N and mod status checked against IPC
-    effectivity, plus a clearance-check prompt.
+    Verified 2026-12-04 in the GPIAA final report (copy on the FAA Lessons Learned site, C-GITS): 1.2 Injuries to
+    Persons (PDF p. 11) Fatal 0, Serious 2, all injuries from the evacuation. Sections 1.1 and 1.6 (PDF p. 10, 16-17): during an
+    engine change on 17-18 August 2001 the loaned replacement engine was in pre-SB RB.211-29-C625 configuration while
+    the removed engine was post-SB; the rear hydraulic pump from the removed engine would not fit, and the
+    carry-forward list called for post-modification pumps (P/N 974976) although the pre-mod engine needed P/N 848354,
+    971844 or 972630; the result was a post-mod fuel tube (FK30383) next to a pre-mod hydraulic tube (LJ51006), which
+    chafed. CORRECTED: was "A pump from a pre-modification engine was fitted to a post-modification engine"
+    (recalled, reversed): a post-modification pump and fuel tube went onto a pre-modification engine. The chafed fuel
+    line leaked and caused fuel exhaustion. Catchable: P/N and mod status checked against IPC effectivity, plus a
+    clearance-check prompt.
 
 - id: accident-jal-123
   category: other
@@ -387,10 +492,15 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 520, src: "https://en.wikipedia.org/wiki/Japan_Air_Lines_Flight_123", tag: UNVERIFIED}
+    fatalities: {v: 520, src: "https://www.faa.gov/lessons_learned/transport_airplane/accidents/JA8119", tag: null}
   notes: >-
+    Verified 2026-12-04 on the FAA Lessons Learned page for JA8119: "505 passengers and 15 crew members were killed"
+    (520), four survivors; the approved rework "called for a single splice plate"; "the deviation from the approved
+    repair resulted in a single row of rivets transferring the load to the upper affected web plate instead of the two
+    rows specified in the repair instruction drawing". The 1978 repair date and the 'cut in two' wording are recalled
+    and were not re-read. The Japan AAIC report (JAL123_Acc_Report.pdf on the same FAA page) was not read.
     The 1978 repair of the aft pressure bulkhead used a splice plate cut in two, so one row of rivets carried the load
     instead of two. Catchable only as a conformity check of the repair against its drawing before it is closed.
 
@@ -402,10 +512,15 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 273, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR7917.pdf", tag: UNVERIFIED}
+    fatalities: {v: 273, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR7917.pdf#page=5", tag: null}
   notes: >-
+    Verified 2026-12-04 by OCR of the scanned NTSB-AAR-79-17: synopsis (PDF p. 5, also p. 2 and 6) "Two hundred and
+    seventy-one persons on board Flight 191 were killed; two persons on the ground were killed" (273); probable cause
+    includes "maintenance-induced damage leading to the separation of the No. 1 engine and pylon assembly" and "damage
+    by improper maintenance procedures which led to failure of the pylon structure". The forklift detail below is
+    recalled; it was not in the pages read.
     Engine and pylon were removed as one unit with a forklift, a method not from the manufacturer; the pylon flange
     cracked and the pylon separated. 271 aboard plus 2 on the ground. The assistant can flag a deviation from the
     loaded procedure but cannot judge whether a method is acceptable.
@@ -418,41 +533,54 @@
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 1, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR8903.pdf", tag: UNVERIFIED}
+    fatalities: {v: 1, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR8903.pdf#page=6", tag: null}
   notes: >-
+    Verified 2026-12-04 by OCR of the scanned NTSB/AAR-89/03: executive summary (PDF p. 6, abstract p. 2) "One flight
+    attendant was swept overboard during the decompression and is presumed to have been fatally injured"; probable
+    cause "the failure of the Aloha Airlines maintenance program to detect the presence of significant disbonding and
+    fatigue damage which ultimately led to failure of the lap joint at S-10L". CAA CAP 715 adds that two inspectors
+    found no cracks and over 240 were present (https://www.caa.co.uk/publication/download/12244#page=18).
     Lap-joint disbonding and multiple-site fatigue cracking were missed in inspections. An inspection miss: glasses can
     at most track inspection coverage (gaze and time on each zone), not detect cracks.
 
 - id: accident-united-232
   category: other
   name: United Airlines 232, DC-10 N1819U, Sioux City, 1989-07-19
-  vendor: NTSB AAR-90/06
+  vendor: NTSB AAR-90/06 (copy hosted by the FAA Lessons Learned site)
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 111, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9006.pdf", tag: CONFLICT}
+    fatalities: {v: 111, src: "https://www.faa.gov/sites/faa.gov/files/2022-11/AccidentReportUAL232.pdf#page=11", tag: null}
   notes: >-
-    Fatalities CONFLICT: 111 (NTSB) vs 112 (includes a later death). A fan-disk fatigue crack from a hard-alpha
+    CONFLICT resolved 2026-12-04 from NTSB/AAR-90/06 (copy on the FAA Lessons Learned site; the ntsb.gov path
+    AAR9006.pdf returns an HTML page, not the report): executive summary (PDF p. 6) "One flight attendant and 110
+    passengers were fatally injured"; 1.2 Injuries to Persons (PDF p. 11) Fatal 111, with the footnote "One passenger
+    died 31 days after the accident ... In accordance with 49 CFR 830.2, his injuries were classified 'serious'." So
+    111 is the NTSB fatal count and 112 counts that later death; both are right under their own definitions.
+    A fan-disk fatigue crack from a hard-alpha
     inclusion was missed at a fluorescent penetrant inspection. Inspection miss; glasses could check process timing and
     coverage only.
 
 - id: accident-chalks-101
   category: other
   name: Chalk's Ocean Airways 101, Grumman G-73T N2969, Miami, 2005-12-19
-  vendor: NTSB
+  vendor: NTSB AAR-07/04
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 20, src: "https://en.wikipedia.org/wiki/Chalk%27s_Ocean_Airways_Flight_101", tag: UNVERIFIED}
+    fatalities: {v: 20, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0704.pdf#page=9", tag: null}
   notes: >-
+    Verified 2026-12-04 in NTSB/AAR-07/04: executive summary (PDF p. 9) "All 20 people aboard the airplane were killed";
+    probable cause "the failure of the Chalk's Ocean Airways maintenance program to identify and properly repair
+    fatigue cracks in the right wing" and FAA failure to detect the program's deficiencies.
     The right wing separated from fatigue cracking in the spar, with ineffective repairs that maintenance did not
     detect. Hidden structure: not catchable by glasses.
 

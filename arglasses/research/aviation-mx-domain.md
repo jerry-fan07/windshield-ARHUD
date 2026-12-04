@@ -45,7 +45,7 @@ Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber 
 | MEDA contributing-factor groups: information; equipment, tools and safety equipment; aircraft design, configuration and parts; job or task; technical knowledge and skills; individual factors; environment and facilities; organizational factors; leadership and supervision; communication; other | 11 | groups | R | [3][4] |
 | "Dirty Dozen" (Dupont, Transport Canada, 1993): lack of communication, complacency, lack of knowledge, distraction, lack of teamwork, fatigue, lack of resources, pressure, lack of assertiveness, stress, lack of awareness, norms | 12 | items | R | [9] |
 | UK CAA CAP 1367 (2016), *Aircraft Maintenance Incident Analysis*: shares by event type | not retrieved | % | — | [7] |
-| CAP 716 (HF guidance for Part-145 organisations); FAA AC 120-72 (MRM training, 2000). The brief names AC 120-72A; that revision was not verified | guidance | n/a | R | [6][10] |
+| CAP 716 (HF guidance for Part-145 organisations); FAA AC 120-72A *Maintenance Human Factors Training* (4/11/17), which cancelled AC 120-72 *MRM Training* (9/28/00). Corrected: was "120-72A not verified" | guidance | n/a | R (CAP 716) / V (AC 120-72A, faa.gov PDF) | [6][10] |
 
 ### F2. Omission-prone task features (Reason & Hobbs) and the design rule each implies
 
@@ -150,7 +150,7 @@ Pattern (derived from the table): 9 of the 20 events are omission, incomplete-in
 | Part 121 operator + manufacturer (HCII 2022) | HoloLens | "Preliminary" utility only; no effect sizes | Preliminary | V | [55] |
 | FAA OAM report on head-worn displays | n/a | Exists (title per URL). Content not re-read here | Report | V (URL) | [56] |
 | Review of aviation-maintenance AR/VR (2025) | various | Time −30% to −40%; errors −20% to −25% (pooled) | Secondary `UNVERIFIED` | V | [57] |
-| Boeing (HBR 2017): AR-guided wing-section assembly for trainees; wire harness with smart glasses | tablet AR; Glass + Skylight | Recalled: trainees `CONFLICT` 30% vs 35% faster, about 90% better first-time quality; wire harness −25% time, errors "effectively zero" | Press / vendor | R | [58] |
+| Boeing (HBR 2017): AR-guided wing-section assembly for trainees; wire harness with smart glasses | tablet AR; Glass + Skylight | Recalled: trainees `CONFLICT` 30% vs 35% faster, about 90% better first-time quality; wire harness −25% time, errors "effectively zero" | Press / vendor | R (`UNVERIFIED`: hbr.org not reachable 2026-12-04) | [58] |
 | Lufthansa Technik, KLM E&M, Air France Industries, Delta TechOps, Collins | various | No measured result located (offline cycle) | — | — | open question 15 |
 | Microsoft Dynamics 365 Guides (used in many HoloLens MRO pilots) | HoloLens 2 | App stops on 2026-12-31 | Vendor notice | V | record `microsoft-dynamics-365-guides` |
 | Connected torque wrenches (Bluetooth/Wi-Fi) | Atlas Copco Saltus MWR-TA (Wi-Fi, used by GE). Snap-on, Norbar, Stahlwille, CDI and Tohnichi make electronic wrenches; Bluetooth models, prices and open APIs not retrieved | Not published here; HiFi BOM carries $600 `ASSUMED` | — | — | open question 7 |
@@ -208,7 +208,7 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 
 1. Sign, stamp or approve return to service. Close an RII or count as the independent or second inspector (14 CFR 43.7, 43.9, 121.371(c), 145.157; EASA 145.A.48).
 2. State that anything is airworthy, serviceable or "no defects found". It reports what it saw and did not see, with frames and values.
-3. Write or alter an official record without a human review and an AC 120-78A-grade signature. Edit evidence after the fact (43.12).
+3. Write or alter an official record without a human review and an AC 120-78A-grade signature. Edit evidence after the fact, or leave a seen removal out of a draft record (14 CFR 3.403, which replaced 43.12 on 2025-11-03).
 4. Show a value or step that is not from the current approved data with its doc and revision ID (43.13(a), 145.A.45). No generated torque values, no "typical" values.
 5. Suggest an alternative method, part substitution or deferral. Those are engineering or inspector decisions.
 6. Distract during hazardous moments: engine runs, taxi, rotating parts, work at height, jacking. Silence is the default there.
@@ -239,10 +239,10 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 
 ## Open questions
 
-1. Verify every R row: read NTSB AAR-92/04, 02/01, 04/01, 79-17, 89/03, 90/06, the Emery 17 AAR (03/01 or 03/02?), AAIB 1/92, 2/95 and 3/96, the Alaska 1282 final report, and the UPS 2976 preliminary. Check fatalities, part numbers, the 7° travel figure and the lubrication intervals.
+1. Verify every R row: read NTSB AAR-92/04, 02/01, 04/01, 79-17, 89/03, 90/06, the Emery 17 AAR (03/01 or 03/02?), AAIB 1/92, 2/95 and 3/96, the Alaska 1282 final report, and the UPS 2976 preliminary (these two read 2026-12-04: AIR-25-04 and the DCA26MA024 preliminary report and update). Check fatalities, part numbers, the 7° travel figure and the lubrication intervals.
 2. Verify the Graeber & Marx 56/30/8/6 split, its omission sub-type percentages, and the P&W 1992 IFSD shares in Reason (1997) and ICAO Doc 9824. Confirm Rankin's 15% / 20–30% / 50% in Boeing Aero Q2 2007.
 3. Retrieve CAP 1367's event-type shares, and any newer CAA or EASA maintenance-occurrence analysis (2018–2026) with percentages.
-4. Search FAA DRS and the EASA library for guidance that names augmented reality, smart glasses or AI in maintenance. Include any EASA NPA on AI trustworthiness and the FAA AI roadmap's current version. Does AC 120-72A exist, and with what date?
+4. Search FAA DRS and the EASA library for guidance that names augmented reality, smart glasses or AI in maintenance. Include any EASA NPA on AI trustworthiness and the FAA AI roadmap's current version. Does AC 120-72A exist, and with what date? (Partly answered 2026-12-04: AC 120-72A exists, dated 4/11/17; the FAA roadmap read is Version I of 2024-07-23 and has no AR content; EASA plans Part-AI under RMT.0742, NPA status not checked; drs.faa.gov is not reachable from this sandbox.)
 5. Measure (or find NIOSH HHE data on) A-weighted noise at the mechanic's position in a hangar (GPU, rivet gun, drill) and on the ramp (APU running, engine idle at 15 m).
 6. Find the hangar illuminance recommendation (EN 12464-1 aircraft-hangar rows; FAA HF Guide) and measure lux in a wheel well and a nacelle.
 7. List Bluetooth/Wi-Fi torque wrenches with an open data interface (BLE GATT, SDK or serial) and a price below $500: Snap-on, Norbar, Stahlwille, CDI, Tohnichi (CEM-BTD), Atlas Copco Saltus MWR-TA. Check whether each has calibration certificates traceable per 145.109.
@@ -266,7 +266,7 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 7. UK CAA CAP 1367, *Aircraft Maintenance Incident Analysis* (2016). https://www.caa.co.uk. R
 8. UK CAA CAP 718, *Human Factors in Aircraft Maintenance and Inspection* (ICAO HF Digest 12). https://www.caa.co.uk. R
 9. FAA-H-8083-30B, *Aviation Maintenance Technician Handbook – General*, ch. 14 Human Factors (Dirty Dozen, PEAR). https://www.faa.gov. R
-10. FAA AC 120-72, *Maintenance Resource Management Training* (2000); 120-72A status unverified. https://drs.faa.gov. R
+10. FAA AC 120-72A, *Maintenance Human Factors Training* (4/11/17), https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-72A.pdf ; it cancels AC 120-72, *Maintenance Resource Management Training* (9/28/00), https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-72.pdf. V 2026-12-04
 11. ATSB AR-2008-055, *An overview of human factors in aviation maintenance* (Hobbs). https://www.atsb.gov.au. R
 12. NTSB AAR-92/04, Continental Express 2574. https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9204.pdf. R
 13. AAIB reports 1/92 (G-BJRT, BA5390), 2/95 (G-KMAM), 3/96 (G-OBMM). https://www.gov.uk/aaib-reports. R
@@ -284,27 +284,27 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 25. NTSB AAR-89/03, Aloha Airlines 243. https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR8903.pdf. R
 26. NTSB AAR-90/06, United Airlines 232. https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR9006.pdf. R
 27. https://en.wikipedia.org/wiki/Chalk%27s_Ocean_Airways_Flight_101. R
-28. https://en.wikipedia.org/wiki/Lion_Air_Flight_610. R
-29. NTSB DCA24MA063, Alaska Airlines 1282. https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx ; https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282. R
-30. https://en.wikipedia.org/wiki/UPS_Airlines_Flight_2976. R
-31. 14 CFR Part 43. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43. R
-32. 14 CFR Part 65. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-65. R
-33. 14 CFR Part 91 (91.417). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91. R
-34. 14 CFR Part 121 subpart L (121.361–121.380). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121. R
-35. 14 CFR Part 135 subpart J. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-135. R
-36. 14 CFR Part 145. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145. R
-37. FAA AC 120-78A, electronic signatures, recordkeeping and manuals (2016). https://drs.faa.gov. R
-38. FAA AC 43.13-1B, *Acceptable Methods, Techniques and Practices – Aircraft Inspection and Repair*. https://drs.faa.gov. R
-39. FAA AC 120-16G (maintenance programs) and AC 120-79A (CASS). https://drs.faa.gov. R
-40. FAA, *Roadmap for Artificial Intelligence Safety Assurance* (2024). https://www.faa.gov. R
-41. EASA Easy Access Rules for Continuing Airworthiness (Part-145: 145.A.45, 145.A.48, 145.A.55). https://www.easa.europa.eu/en/document-library/easy-access-rules. R
-42. EASA AI Roadmap 2.0 (2023); EASA AI Concept Paper Issue 02 (2024). https://www.easa.europa.eu/en/document-library. R
-43. Regulation (EU) 2024/1689 (AI Act). https://eur-lex.europa.eu/eli/reg/2024/1689/oj. R
-44. 15 CFR 734.18 (EAR, activities that are not exports). https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-734/section-734.18. R
-45. 15 CFR 772 (EAR definitions: "use"). https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-772. R
-46. 15 CFR 774 Supp. 1 (CCL Category 9: 9A991, 9E991). https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-774. R
-47. 22 CFR 120.54 (ITAR, activities that are not exports). https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120/section-120.54. R
-48. DFARS 252.204-7012. https://www.acquisition.gov (clause 252.204-7012). R
+28. https://en.wikipedia.org/wiki/Lion_Air_Flight_610. R (not reachable from this sandbox; see [73] for the verified facts)
+29. NTSB AIR-25-04 (adopted 2025-06-24), Alaska Airlines 1282, DCA24MA063. https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2504.pdf (executive summary, p. x / PDF p.10); https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx. V 2026-12-04
+30. NTSB DCA26MA024, UPS 2976. https://www.ntsb.gov/investigations/Pages/DCA26MA024.aspx ; preliminary report https://www.ntsb.gov/investigations/Documents/Preliminary%20Report%20DCA26MA024.pdf (PDF pp. 9–10); investigative update https://www.ntsb.gov/investigations/Documents/DCA26MA024%20Investigative%20Update.pdf. V 2026-12-04
+31. 14 CFR Part 43 (eCFR, current to 2026-12-02). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43 ; 43.9: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43/section-43.9#p-43.9(a). V 2026-12-04
+32. 14 CFR Part 65. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-65/subpart-D/section-65.81. V 2026-12-04
+33. 14 CFR Part 91 (91.417). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-E/section-91.417. V 2026-12-04
+34. 14 CFR Part 121 subpart L (121.361–121.380). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121/subpart-L/section-121.371 ; 121.380: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121/subpart-L/section-121.380#p-121.380(c)(1). V 2026-12-04
+35. 14 CFR Part 135 subpart J. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-135. V 2026-12-04 (135.427, 135.429(c), 135.439 headings and text)
+36. 14 CFR Part 145. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145 ; 145.219: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145/subpart-E/section-145.219#p-145.219(c). V 2026-12-04
+37. FAA AC 120-78A, electronic signatures, recordkeeping and manuals (6/22/16). https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-78A.pdf (para 2-2, pp. 8–9). V 2026-12-04
+38. FAA AC 43.13-1B with change 1, *Acceptable Methods, Techniques and Practices – Aircraft Inspection and Repair* (9/8/98). https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf (paras 7-166, p. 7-41, and 7-181, p. 7-44). V 2026-12-04
+39. FAA AC 120-16G, *Air Carrier Maintenance Programs* (1/4/16), https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-16G.pdf ; AC 120-79A (CASS, 09/07/10, change 1 05/17/13), https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-79A_CHG_1.pdf. V 2026-12-04
+40. FAA, *Roadmap for Artificial Intelligence Safety Assurance, Version I* (2024-07-23). https://www.faa.gov/aircraft/air_cert/step/roadmap_for_AI_safety_assurance (serves the PDF). V 2026-12-04
+41. EASA Easy Access Rules for Continuing Airworthiness, Sep 2025 (Part-145: 145.A.45 p.394, 145.A.48 p.400, AMC4 145.A.48(c)(2) p.402, 145.A.55 p.413). https://www.easa.europa.eu/en/downloads/95788/en ; index https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-continuing-airworthiness. V 2026-12-04
+42. EASA AI Roadmap 2.0 (May 2023), https://www.easa.europa.eu/en/downloads/137919/en ; EASA AI Concept Paper Issue 02 (March 2024), https://www.easa.europa.eu/en/downloads/139504/en (levels figure, PDF p.13). V 2026-12-04
+43. Regulation (EU) 2024/1689 (AI Act). https://eur-lex.europa.eu/eli/reg/2024/1689/oj. R (eur-lex.europa.eu not reachable from this sandbox)
+44. 15 CFR 734.18 (EAR, activities that are not exports). https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-734/section-734.18. V 2026-12-04
+45. 15 CFR 772.1 (EAR definitions: "use"). https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-772/section-772.1. V 2026-12-04
+46. 15 CFR 774 Supp. 1 (CCL Category 9: 9A991, 9E991). https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-774. V 2026-12-04 (9E991 entry)
+47. 22 CFR 120.54 (ITAR, activities that are not exports); USML 22 CFR 121.1. https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120/section-120.54. V 2026-12-04
+48. DFARS 252.204-7012 (48 CFR). https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.204-7012. V 2026-12-04 (www.acquisition.gov not reachable)
 49. https://www.ge.com/news/reports/smart-specs-ok-glass-fix-jet-engine. V
 50. https://aviationweek.com/upskill-unveils-ge-aviation-smart-glasses-pilot. V
 51. https://artillry.co/wp-content/uploads/2020/08/Upskill-GE-Aviation-Case-Study.pdf. V
@@ -315,17 +315,19 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 56. https://www.faa.gov/dataresearch/research/medhumanfacs/oamtechreports/operational-human-factors-considerations-head. V
 57. https://www.researchgate.net/publication/394402997_A_Review_and_Innovation_Proposal_on_VRAR_Technologies_for_Aircraft_Maintenance_Training_and_Operations. V
 58. Porter, M. & Heppelmann, J. (2017). A Manager's Guide to Augmented Reality. *Harvard Business Review*. https://hbr.org/2017/11/a-managers-guide-to-augmented-reality. R
-59. 29 CFR 1910.95 (OSHA occupational noise). https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95. R
-60. NIOSH 98-126, *Criteria for a Recommended Standard: Occupational Noise Exposure*. https://www.cdc.gov/niosh/docs/98-126/. R
-61. 29 CFR 1910.133 (OSHA eye and face protection). https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.133. R
-62. ANSI/ISEA Z87.1-2020, *Occupational and Educational Personal Eye and Face Protection Devices*. https://safetyequipment.org. R
-63. 29 CFR 1910.146 (permit-required confined spaces). https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146. R
-64. NFPA 70 (NEC) Article 513 (aircraft hangars); NFPA 409 (aircraft hangars); NFPA 410 (aircraft maintenance). https://www.nfpa.org. R
-65. SAE AS9146 (FOD prevention programme requirements); AIA NAS 412 (FOD prevention). https://www.sae.org ; https://www.aia-aerospace.org. R
-66. FAA AC 150/5210-24, *Airport Foreign Object Debris (FOD) Management*. https://drs.faa.gov. R
-67. Boeing *Aero* 01 (1998), "Foreign Object Debris and Damage Prevention". https://www.boeing.com/commercial/aeromagazine. R
-68. ISO 6789-1:2017, hand torque tools: requirements and conformance. https://www.iso.org. R
-69. 40 CFR 211 subpart B (hearing-protector NRR labelling). https://www.ecfr.gov/current/title-40/chapter-I/subchapter-G/part-211. R
+59. 29 CFR 1910.95 (OSHA occupational noise, incl. Appendix B). https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95 (refuses curl); read in eCFR: https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95. V 2026-12-04
+60. NIOSH 98-126, *Criteria for a Recommended Standard: Occupational Noise Exposure*. https://www.cdc.gov/niosh/docs/98-126/pdfs/CriteriaDoc_98-126.pdf (summary). V 2026-12-04
+61. 29 CFR 1910.133 (OSHA eye and face protection). https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.133 (refuses curl); read in eCFR: https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-I/section-1910.133. V 2026-12-04
+62. ANSI/ISEA Z87.1-2020, *Occupational and Educational Personal Eye and Face Protection Devices*. https://safetyequipment.org. R (not reachable; high-velocity speeds cross-checked only against search extracts of US patents 7967435 and 8342679, image-ppubs.uspto.gov not reachable)
+63. 29 CFR 1910.146 (permit-required confined spaces). https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146 (refuses curl); read in eCFR: https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-J/section-1910.146. V 2026-12-04 (definitions)
+64. NFPA 70 (NEC) Article 513 (aircraft hangars); NFPA 409 (aircraft hangars); NFPA 410 (aircraft maintenance). https://www.nfpa.org. R (not reachable). Related, V 2026-12-04: 29 CFR 1910.307(a)(1) lists aircraft hangars among hazardous (classified) locations, https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-S/subject-group-ECFR63ab49e215d9639/section-1910.307
+65. SAE AS9146 (FOD prevention programme requirements); AIA NAS 412 (FOD prevention). https://www.sae.org ; https://www.aia-aerospace.org. R (neither host reachable)
+66. FAA AC 150/5210-24, *Airport Foreign Object Debris (FOD) Management* (9/30/2010). https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5210-24.pdf. V 2026-12-04 (title, date)
+67. Boeing *Aero* 01 (1998), "Foreign Object Debris and Damage Prevention". https://www.boeing.com/commercial/aeromagazine. R (not reachable)
+68. ISO 6789-1:2017, hand torque tools: requirements and conformance. https://www.iso.org/standard/62549.html. R (iso.org and norbar.com serve a Cloudflare challenge to curl)
+69. 40 CFR 211 subpart B (hearing-protector NRR labelling). https://www.ecfr.gov/current/title-40/chapter-I/subchapter-G/part-211. V 2026-12-04 (subpart B = Hearing Protective Devices)
 70. Repo records, verified 2026-12-04: `data/enterprise-ar-headsets.yaml` (`realwear-navigator-z1`, `microsoft-hololens-2-industrial`, `magicleap-ml2`, `microsoft-dynamics-365-guides`, `ge-aviation-skylight-torque-pilot`). V
 71. Repo design inputs: `requirements/use-cases.md` and `requirements/requirements.yaml` (setting values, all `ASSUMED`).
-72. EN 812:2012, industrial bump caps (CEN). https://www.cencenelec.eu. R
+72. EN 812:2012, industrial bump caps (CEN). https://www.cencenelec.eu. R (not reachable)
+73. NTSB Safety Recommendation Report ASR-19-01 (2019), *Assumptions Used in the Safety Assessment Process and the Effects of Multiple Alerts and Indications on Pilot Performance* (Lion Air 610 facts on p.2). https://www.ntsb.gov/investigations/AccidentReports/Reports/ASR1901.pdf. V 2026-12-04
+74. 14 CFR 3.403, falsification, reproduction, alteration, or omission (replaced 43.12 and 145.12 on 2025-11-03). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-A/part-3/subpart-D/section-3.403. V 2026-12-04

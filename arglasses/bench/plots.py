@@ -93,8 +93,8 @@ def fig_ocr_main(res, out: Path):
         ax_m.set_ylim(-0.01, max(0.05, ax_m.get_ylim()[1]))
         for ax in (ax_r, ax_m):
             ax.axvline(12, color=MUTED, lw=0.8, ls="--")
-            ax.text(12.2, 0.02 if ax is ax_r else ax_m.get_ylim()[1] * 0.95, "ocr_min_px = 12 (current guess)",
-                    color=MUTED, fontsize=7, va="bottom" if ax is ax_r else "top")
+            ax.text(12.2, ax.get_ylim()[1] * 0.97, "ocr_min_px = 12\n(current guess)", color=MUTED, fontsize=7,
+                    va="top")
     for ax in axes[1]:
         ax.set_xlabel("cap height in the camera image (px)")
     axes[0][0].legend(loc="lower right")
@@ -165,8 +165,13 @@ def _sweep_axis(ax, sweep, unit):
     ax.set_xlabel(SWEEP_UNITS[sweep].format(unit=unit))
     if sweep == "jpeg":
         ax.invert_xaxis()
+        ax.set_xlabel("JPEG quality (100 on this axis = lossless PNG)")
     if sweep == "contrast":
         ax.set_xscale("log", base=2)
+        ticks = [8, 16, 32, 64, 128, 195]
+        ax.set_xticks(ticks)
+        ax.set_xticklabels([str(t) for t in ticks])
+        ax.minorticks_off()
         ax.invert_xaxis()
 
 
