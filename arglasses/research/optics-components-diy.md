@@ -8,7 +8,7 @@
 
 ## Summary
 
-Individuals can buy: micro-OLED panels with HDMI/USB-C driver boards ($109-$400; Sony ECX335S/ECX336C, BOE 0.39", SeeYA 0.49"); TI DLP evaluation modules ($99-$359); and complete modules from the reseller DisplayModule: birdbath ($999-$1,499, 20-40% see-through) and LCoS or micro-OLED waveguides ($899-$4,599; vendor: >80-85% see-through, 500-1,000 nits). JBD microLED kits, Himax/OmniVision LCoS and Lumus, DigiLens, Dispelix, Cellid and Vuzix waveguides are B2B with no public price. North Star kits are sold out or discontinued; only the $15 combiner is in stock. At the bench (250 cd/m2 background) every option reaches contrast >=3. On the sunlit ramp (8,000 cd/m2) only microLED (6,000-8,000 nits, vendor) or a 1,000-nit waveguide dimmed to T <=0.15 reaches 1.4. Best HiFi buy: 2x ARM-105 ($3,398; 40 deg, 55 ppd). Best LoFi: DIY micro-OLED plus plate beamsplitter (about 30 deg H, about 60 ppd, T 0.5-0.7).
+Individuals can buy: micro-OLED panels with HDMI/USB-C driver boards ($109-$400; Sony ECX335S/ECX336C, BOE 0.39", SeeYA 0.49"); TI DLP evaluation modules ($99-$359); and complete modules from the reseller DisplayModule: birdbath ($999-$1,499, 20-40% see-through; all three birdbath pages return 404 on 2026-12-04, so treat them as delisted) and LCoS or micro-OLED waveguides ($899-$4,599; vendor: >80-85% see-through, 500-1,000 nits). JBD microLED kits, Himax/OmniVision LCoS and Lumus, DigiLens, Dispelix, Cellid and Vuzix waveguides are B2B with no public price. North Star kits are sold out or discontinued; only the $15 combiner is in stock. At the bench (250 cd/m2 background) every option reaches contrast >=3. On the sunlit ramp (8,000 cd/m2) only microLED (6,000-8,000 nits, vendor) or a 1,000-nit waveguide dimmed to T <=0.15 reaches 1.4. Best HiFi buy: 2x ARM-105 ($3,398; 40 deg, 55 ppd); but on 2026-12-04 ARM-105 and ARM-102 are no longer in the DisplayModule store (product .js 404, absent from products.json [122]), so of the waveguides only ARM-101, DMGTX0068WUNA and the 26° DMGTX0023WGNA ($499) can be bought there now [122]. Best LoFi: DIY micro-OLED plus plate beamsplitter (about 30 deg H, about 60 ppd, T 0.5-0.7).
 
 ## Findings
 
@@ -18,15 +18,15 @@ Formulas used for derived columns: horizontal FOV from a panel of width w behind
 
 | Part | Diag (in) | Res | Pitch µm (derived) | Max luminance (cd/m²) | Interface | Price USD (what is included) | Where sold | Availability 2026-12-04 | src |
 |---|---|---|---|---|---|---|---|---|---|
-| Sony ECX336C | 0.23 | 640x400 | 7.7 | 3,000 (FRAMOS) `CONFLICT` 2,400 (reach.dog title) | not in extract | 315 panel module (reach.dog) `UNVERIFIED` | reach.dog, Tindie, FRAMOS | listed | [1][2][3] |
+| Sony ECX336C (ECX336CN) | 0.23 | 640x400 | 7.8 (vendor; was 7.7 derived) | 3,000 typ. (DisplayModule DMGTX0023WGNA page naming ECX336CN [95]; FRAMOS) `CONFLICT` 2,400 (reach.dog title; DisplayModule unnamed DM-ADTTR-024) and 1,600 (DisplayModule "Sony 0.23-inch" panel listing, $139) | parallel RGB 24-bit / YCbCr [95] | 315 panel module (reach.dog; host refused) `UNVERIFIED` | reach.dog, Tindie, FRAMOS, DisplayModule | listed | [1][2][3][95] |
 | Sony ECX335S | 0.71 (Sony "0.7") | 1920x1080 | 8.2 | 3,000 (OLED-info; FRAMOS: nominal ≥3,000 needed for projection losses) `CONFLICT` 2,400 (reach.dog listing) | not in extract | 235 module; 395 with HDMI board (reach.dog); 245-253 kit (Walmart); 233.99 kit + about 40 shipping + 35 customs (eBay buyer review) `UNVERIFIED` | reach.dog, Walmart, eBay, Tindie, Panox | listed | [5][6][8][9][10][11] |
 | Sony ECX335B (older) | 0.7 | 1920x1080 | 8.2 | 500 | n/a | not found | n/a | legacy | [7] |
-| Sony ECX343E | 0.68 | 1920x1200 | 7.6 | 5,000 | not in extract | not published | FRAMOS (distributor) | listed | [13] |
+| Sony ECX343E (ECX343ENA) | 0.68 | 1920x1200 | 7.65 (vendor) | 5,000 (DisplayModule DMGTX0068WUNA spec table, which names this panel [46]) | LVDS (as used in the DMGTX module) | not published | FRAMOS (distributor) | listed | [13][46] |
 | Sony ECX348E | 0.55 | 1920x1080 | 6.3 | 5,000 at 90% duty; 100,000:1 | LVDS, sub-LVDS | not published | now via RESTAR FRAMOS; Macnica | listed | [14][15] |
 | Sony ECX350F | 0.44 | 1920x1080 | 5.1 (Sony) | 10,000 at 100% duty; ≥100,000:1; 120 fps | MIPI DSI | sample price 40,000 JPY before tax (Sony press release, samples planned Oct 2024) | Sony / distributors | sampling since 2024 (current retail listings not found) | [16] |
 | Sony ECX339A | 0.5 | 1600x1200 | n/a | 1,000 | not in extract | not published | FRAMOS | listed | [17] |
-| BOE 0.39" FHD (BO039M1920M at Panox; B039FH8A0) | 0.39 | 1920x1080 | 4.5 | 3,500 at 90 Hz (SID 2018 demo) `CONFLICT` 1,500 (aeri distributor, B039FH8A0) | MIPI (+I2C) | 139 bare panel (DisplayModule) | Panox, DisplayModule, Alibaba, Tindie | listed | [18][19][20][21] |
-| SeeYA 0.49" FHD (SY049 / SEY049) | 0.49 | 1920x1080 | 5.6 | 1,800 or 3,000 grades (OLED Marketplace); "20,000 nits" listings `UNVERIFIED` | MIPI | 109 bare 1,800-nit panel (Tindie) `UNVERIFIED`; 149 bare / 299 with HDMI-MIPI adapter (DisplayModule); 273.58 with HDMI board (Youritech) | Tindie, DisplayModule, Youritech, Alibaba (MOQ 1,000 at 97-114) | listed | [22][23][25][26] |
+| BOE 0.39" FHD (BO039M1920M at Panox; B039FH8A0; DisplayModule does not name the maker) | 0.39 | 1920x1080 | 4.5 (5,644 PPI, vendor) | 1,500 typical (DisplayModule page [21]; aeri); 3,500 at 90 Hz was a SID 2018 demo, not this part | MIPI DSI + I2C | 139 bare panel (DisplayModule store JSON, available) | Panox, DisplayModule, Alibaba, Tindie | listed | [18][19][20][21] |
+| SeeYA 0.49" FHD (SY049 / SEY049; DisplayModule does not name the maker) | 0.49 | 1920x1080 (2/3 SPR) | 5.616 (vendor) | 1,800 (DM-OLED049-686) or 3,000 (DM-OLED049-1003, $299) grades [23][96]; "20,000 nits" listings `UNVERIFIED` | MIPI DSI + I2C | 149 bare panel (DisplayModule store JSON); the $299 variant on that page is the DM-ADTTR-036 HDMI-to-MIPI adapter alone, so panel + adapter is about 448 (derived; was "299 with adapter"); 109 bare (Tindie, host refused) `UNVERIFIED`; 273.58 with HDMI board (Youritech) `UNVERIFIED` | Tindie, DisplayModule, Youritech, Alibaba (MOQ 1,000 at 97-114) | listed | [22][23][25][26][96] |
 
 Derived eyepiece trade-off (horizontal FOV ° / ppd) for a simple magnifier, panel width from diagonal and aspect:
 
@@ -45,9 +45,9 @@ Derived eyepiece trade-off (horizontal FOV ° / ppd) for a simple magnifier, pan
 |---|---|---|---|---|
 | reach.dog "Display Adapter HDMI Controller Board" | Sony ECX336A/B/C | 104 | HDMI and CVBS | [4] |
 | Tindie HDMI driver for ECX335A/ECX335S (single and dual) | ECX335 | 135, 229, 255.97 shown; dual 219 or 499; which price belongs to which option is unclear `UNVERIFIED` | dual board drives two panels (binocular) | [12] |
-| DisplayModule DMRXHMB / DMRXHMA / DMRXHRB micro driver | DisplayModule micro-OLEDs | 199 each | Micro-HDMI in, USB-C 5 V power | [24] |
+| DisplayModule DMRXHMB / DMRXHMA / DMRXHRB / DMRXHRA micro driver | "compatible DisplayModule screens" (not listed) | 199 each (store JSON, 2026-12-04) | Micro-HDMI in, USB-C 5 V / ≥1 A power | [24] |
 | Panox HDMI / Type-C to MIPI controller boards | Panox BOE / Sony panels | not published ("contact us") | site recommends its online store for small quantities | [18] |
-| DisplayModule USB-C binocular driver for DMGTX0068WUNA | 2x DMGTX0068WUNA | not published | needed for a binocular build | [46] |
+| DisplayModule USB-C binocular driver board for DMGTX0068WUNA | 2x DMGTX0068WUNA | not published; not a store item (absent from products.json, 2026-12-04) | the module itself takes LVDS (1920x1200 at 60 Hz). The product-page FAQ says DisplayModule "can provide a USB-C input binocular driver board for evaluation"; one board drives both modules and needs no USB-PD negotiation [46]. (Audit 2026-12-04: a verifier had rewritten this row as "not USB-C, none listed"; the FAQ supports the original USB-C board, so it is restored.) The store also sells a generic "Display Adapter for HDMI to LVDS", double screen $149 (DM-ADTTR-028), with no stated DMGTX compatibility [122] | [46][122] |
 
 ### F3. MicroLED (JBD and others)
 
@@ -70,7 +70,7 @@ Context: KGOnTech reports that all working microLED-waveguide headsets it had se
 | Himax HX7319FL front-lit LCoS (with AUO; Vuzix reference design) | 720x720 | projector module about 0.34 cc and 0.79 g; up to 350,000 nits and 1 lm; about 200 mW; 140% sRGB; about 0.09 cc / 0.21 g without collimator `UNVERIFIED` | no: evaluation units "to select OEM partners" | not published | [41][42][43] |
 | OmniVision OP02220 | 1920x1080 at 60 fps (720p at 120) | 0.39", 4.5 µm pixel, integrated driver; evaluation kit with reference board announced 2018 | eval kit via sales | not published | [44] |
 | OmniVision OP03021 | 1632x1536 at 90 Hz (1632x1472 display area) | samples now; mass production 1H 2026 | samples via sales | not published | [45] |
-| Avegant full-colour LCoS projectors | n/a | inside Vuzix Ultralite Pro OEM platform | OEM only | not published | [62] |
+| Avegant full-colour LCoS projectors | n/a | inside Vuzix Ultralite Pro OEM platform (Vuzix's OEM page says only "dual full-color LCoS"; Avegant not named there, ir.vuzix.com refused `UNVERIFIED`) | OEM only | not published | [62][123] |
 | TI DLPDLCR230NPEVM | 1920x1080 (0.23" DLP230NP DMD, DLPC3436, DLPA2005) | up to 100 lm plug-and-play optical engine | **yes** (DigiKey, Mouser, Arrow) | 358.80 (DigiKey US); 12-week lead time on one listing | [36][35] |
 | TI DLPDLCR2000EVM | 640x360 (nHD) | 20 lm (TI cross-reference) | **yes** | 99 (TI store, via aggregator) `UNVERIFIED`; 128.71 Mouser; 221.98 DigiKey; Element14 lead time 55 weeks | [37][38][39][40] |
 
@@ -80,19 +80,19 @@ DLP EVMs are projectors with a throw lens. Using one in a see-through display me
 
 | Product | Image source | Optics | FOV diag (H x V) | Res | ppd (derived) | Eye luminance (nits) | See-through T | Eyebox / virtual image | Price USD | Availability | src |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| DisplayModule DM-AR07-47-1 binocular birdbath | 0.7" OLED, 3,000 cd/m² max, LVDS 1 ch 6-bit, 60 Hz | birdbath | 47 (41.5 H, derived) | 1920x1080 | 46 | not published; 300-450 at 10-15% birdbath efficiency (derived from [70]) | 0.20-0.40 (customizable) | 14x8 mm; 136" at 4 m | 999 `CONFLICT` 1,099 (collection page) | listed; 15% off 200-499 pcs, 20% off >500 | [52] |
-| DisplayModule binocular birdbath dev kit (same module) | as above | birdbath | 48 `CONFLICT` 47 | 1920x1080 | 46 | not published | 0.20-0.40 | as above | 1,499 | listed | [53] |
-| DisplayModule 42° birdbath module, LVDS | OLED | birdbath | 42 | 1920x1080 | 52 (derived) | not published | 0.26 (customizable) | not published | 1,499 `UNVERIFIED` | listed | [54] |
+| DisplayModule DM-AR07-47-1 binocular birdbath | 0.7" OLED, 3,000 cd/m² max, LVDS 1 ch 6-bit, 60 Hz `UNVERIFIED` | birdbath | 47 (41.5 H, derived) | 1920x1080 | 46 | not published; 300-450 at 10-15% birdbath efficiency (derived from [70]) | 0.20-0.40 (customizable) `UNVERIFIED` | 14x8 mm; 136" at 4 m `UNVERIFIED` | 999 `CONFLICT` 1,099 (collection page), both from search extracts `UNVERIFIED` | **not listed on 2026-12-04**: product and collection URLs return 404 and the store catalog no longer has it | [52] |
+| DisplayModule binocular birdbath dev kit (same module) | as above | birdbath | 48 `CONFLICT` 47 | 1920x1080 | 46 | not published | 0.20-0.40 | as above | 1,499 `UNVERIFIED` | not listed (404 on 2026-12-04) | [53] |
+| DisplayModule 42° birdbath module, LVDS | OLED | birdbath | 42 | 1920x1080 | 52 (derived) | not published | 0.26 (customizable) | not published | 1,499 `UNVERIFIED` | not listed (404 on 2026-12-04) | [54] |
 | Tindie 0.49" FHD birdbath module | 0.49" micro-OLED | birdbath | ">39.8" | 1920x1080 | about 55 at 40° (derived) | not published | not published | not published | 558 (HDMI double driver optional) `UNVERIFIED` | listed; ships to some countries only | [27] |
 | Tindie 0.71" ECX335 birdbath, "FOV 50" | Sony ECX335SN, dual HDMI board | birdbath | 50 (title only) | 1920x1080 | 44 (derived) | not published (panel "3,000 nits") | not published | not published | about 528-579 shown, mapping unclear `UNVERIFIED` | listed | [55] |
-| DisplayModule ARM-101 (sheet labelled "AW70s") | LCoS | waveguide (type not published) | 30 (26.16 x 14.71) | 1280x720 | 49 | 800 | 0.85 | not published | 999 | listed | [48] |
-| DisplayModule ARM-105 "1920x1080 Vertical" | 0.55" LCoS | waveguide (type not published), focal length 21.5 mm | 40 (35.2 x 20.2) | 1920x1080 | 55 | 1,000 | >0.85 | not published | 1,299 lens; 1,699 with driver board | listed | [50] |
-| DisplayModule ARM-102 | LCoS | waveguide (type not published) | 60 (52.3 x 29.4) | 1920x1080 | 37 | 500 | 0.85 | not published | 3,999 lens only; 4,599 with driver board | listed | [49] |
-| DisplayModule DMGTX0068WUNA | 0.68" micro-OLED (size and res match Sony ECX343E `ASSUMED`) | waveguide (type not published) | 50 | 1920x1200 at 60 Hz (FAQ only) `UNVERIFIED` | 44 | not published | >0.80; 100,000:1 | 105" virtual image (distance not given) | 899; samples ship immediately, bulk 3 weeks | listed; -40 to +70 °C | [46] |
-| DisplayModule DMLXX0070WUNA | micro-OLED, LVDS | waveguide | not in extract | not in extract | n/a | not published | not in extract | not in extract | 2,999 | listed | [47] |
+| DisplayModule ARM-101 (sheet labelled "AW70s") | full-colour RGB LCoS (sheet p.4-5: LCoS specs, OVP0921 panel; read by the audit [131]) | waveguide (type not published) | 30 (26.16 x 14.71) | 1280x720 | 49 | 800 | 0.85; 500:1 | 10 x 10 mm eye movement range; imaging distance "Optical infinity" (sheet [131]; the page's "55 in @ 3 m" reads as a screen-size equivalent) | 999 lens; 1,499 lens + driver board; 2,699 binocular dev kit (2 lenses + board) | listed (store JSON, available) | [48] |
+| DisplayModule ARM-105 "1920x1080 Vertical" | 0.55" LCoS (Raontech RDP551F, RDC200A driver; MIPI or LVDS in) | waveguide (type not published; sheet speaks of an "LOE"), focal length 21.5 mm, F/0.51 | 40 (35.2 x 20.2) | 1920x1080 | 55 | 1,000 | >0.85; 200:1 | 12 mm (height) x 10 mm (width) eye movement range, 22 mm exit-pupil distance (was "not published", recalled); virtual image not published | 1,299 lens; 1,699 with driver board (cycle-0 extracts; page gone) `UNVERIFIED` | **not listed on 2026-12-04** (URL redirects home; .js 404) | [50][120][122] |
+| DisplayModule ARM-102 | LCoS, full-colour RGB, 8-bit | waveguide (type not published; sheet speaks of an "LOE") | 60 (52.3 x 29.4) | 1920x1080 | 37 | 500 | 0.85; 500:1 | 12 x 8 mm eye movement range (axes not labelled); imaging distance "optically infinite"; 4.4 cc | 3,999 lens only; 4,599 with driver board (cycle-0 extracts; page gone) `UNVERIFIED` | **not listed on 2026-12-04** (.js 404) | [49][121][122] |
+| DisplayModule DMGTX0068WUNA | Sony ECX343ENA 0.68" micro-OLED, 5,000 nits panel, LVDS, 60 Hz (vendor spec table, read 2026-12-04) | "array optical waveguide" (page wording; "array" is the reflective class, our gloss), 1.5 mm | 50 (42.4 x 26.5) | 1920x1200 at 60 Hz | 45 | 0-700 (adjustable) | >0.80; 100,000:1 | 9 mm H x 10 mm V eye box (datasheet [132]), 22 mm eye relief; 105-inch image "projected at a distance of three meters" (datasheet); about 25 g (table) `CONFLICT` about 19.5 g (datasheet text) | 899 (store JSON: available); lead time not published (the recalled "samples immediately, bulk 3 weeks" is not on the page) | listed; -40 to +70 °C | [46] |
+| DisplayModule DMLXX0070WUNA | micro-OLED, LVDS | waveguide | not in extract | not in extract | n/a | not published | not in extract | not in extract | 2,999 (recalled; product page returns 404 on 2026-12-04) `UNVERIFIED` | not listed (404) | [47] |
 | Other supplier, LCoS waveguide module with optional USB-C DP board (Global Sources) | LCoS | waveguide | not in extract | not in extract | n/a | not published | not published | n/a | 298-2,198 per unit | listed | [51] |
 
-DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs that search results tie to Lingxi AR, but this is not confirmed. Mass is not published for any module.
+DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs that search results tie to Lingxi AR; the ARM-105 sheet itself (p.9) says "Based on the reference schematic provided by Lingxi" [120], which supports but does not prove that Lingxi makes the optics. Mass is not published for any ARM module. Store check 2026-12-04 (verifier B, store JSON [122], vendor numbers not yet checked further): DisplayModule also lists a DMHYX0060FHNA 0.60" OLED AR optical module, 1920x1080, 45° ± 0.5° diagonal, virtual image 2.4 m, eyebox > 14 x 7 mm, $1,099 (optics type, nits and see-through not stated) [129]; a DMGTX0023WGNA 0.23" ECX336CN array waveguide, 26°, 0-400 nits, >80% T, $499 [95]; and a 0.40" 1440x1080 near-eye (non-see-through) module, 32° design FOV, $599. The DMHYX0060FHNA is the only listed module at the 45° HiFi FOV target and is worth a follow-up.
 
 ### F6. OEM waveguides and engines (B2B; no individual purchase found)
 
@@ -102,29 +102,29 @@ DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs 
 | DigiLens (Insight30 tabletop dev kit, ARGO) | holographic diffractive | 30 (Insight30) | not in extract | not in extract | sales@digilens.com only; ARGO price not public; ARGO Next program from Oct 2025 | not published | [58] |
 | Dispelix DPX 30° (dev kit), Selvä | diffractive | 30 | 200 nit/lm and 82% T (AWE deck, date not shown) `UNVERIFIED` | 0.82 `UNVERIFIED` | "dev kit available for ordering" (B2B press release); price not published | not published | [59][60] |
 | Cellid (2026 reference designs; Jorjin J9) | diffractive; plastic (green mono, mass-produced) and glass (full colour) | 60 (2021 sample module) | not published | not published | evaluation reference design "available now" to companies; price not published | not published | [61] |
-| Vuzix Ultralite Pro OEM platform; Vuzix + Himax Rx-ready reference design (CES 2026) | Vuzix waveguide + Avegant LCoS / Himax HX7319FL | not in extract | not published | not published | OEM programs only; no public dev-kit price as of late Sep 2026 | not published | [42][62] |
+| Vuzix Ultralite Pro OEM platform; Vuzix + Himax Rx-ready reference design (CES 2026) | Vuzix CI-30 dual full-colour waveguide + dual full-colour LCoS (Avegant per [62], not named on [123]) / Himax HX7319FL; Snapdragon AR1 Gen 1 | CI-30 (30 implied by the name `ASSUMED`) | not published | not published | OEM engagement only ("Talk to Our OEM Team"); no price on the Vuzix OEM page (2026-12-04); no public dev-kit price as of late Sep 2026 | not published | [42][62][123] |
 | LetinAR (PinTILT FrontiAR / FrontiAR Pro, PinMR) | pin-mirror / reflective | not in extract | 33% light efficiency (company claim) | not published | no listing found | n/a (non-diffractive) | [66] |
 | Lochn Optics (Shenzhen) | diffractive waveguides and modules | not published | not published | not published | no listing or price found; sales by phone | not published | [65] |
-| Lingxi AR | 2D reflective (array) waveguide | 60 (2021 module) | not published | not published | possibly via DisplayModule ARM series `UNVERIFIED` | n/a | [67] |
+| Lingxi AR | 2D reflective (array) waveguide | 60 (2021 module) `UNVERIFIED` (SPIE talk not readable; Crossref confirms only title, author Yu Zheng, SPIE AR/VR/MR Industry Talks 2022 [128]) | not published | not published | possibly via DisplayModule ARM series: the ARM-105 sheet credits Lingxi for its reference schematic [120] | n/a | [67][120][128] |
 | Raypai, Goolton | n/a | no product data found in search | | | | | n/a |
 
 ### F7. Project North Star (open-source reflector headset)
 
 | Item | Value | Tag | src |
 |---|---|---|---|
-| Displays (reference design) | 2x 1600x1440 at 120 Hz; later 2x 3.5" fast-switch BOE LCDs | | [71][72] |
-| FOV | 95° V x 75° H per eye, 65% overlap, >100° H combined `CONFLICT` 105° x 105° combined | CONFLICT | [71][72] |
-| ppd (derived) | 1440 / 75 ≈ 19 H; 1600 / 95 ≈ 17 V | derived | |
-| Combiner (v3.1SPC single piece) | polycarbonate; 50% reflective concave, broadband AR convex, oleophobic both sides; 30.7 g; **$15, in stock** | | [73][74] |
-| See-through T | ≤0.5 (one pass through a 50% reflector) | derived `ASSUMED` | [73] |
+| Displays (reference design) | 2x BOE 3.5" VS035ZSM-NW0 120 Hz LTPS 1440x1600 (Leap BOM row #700-002, via Smart Prototyping); Leap blog: "two 120 fps, 1600×1440 displays" | | [124][125] |
+| FOV | about 95° V x 70° H per eye, 65% stereo overlap, 20° downward tilt, over 100° combined (final design). Was "95 x 75, CONFLICT 105 x 105" (recalled): 105 high x 75 wide per eye and 105 x 105 combined describe the first 5.5-inch prototype. Community FAQ: about 110 x 70 | resolved (Leap blog mirror) | [125] |
+| ppd (derived) | 1440 / 70 ≈ 21 H (was 19 from 75°); 1600 / 95 ≈ 17 V | derived | [124][125] |
+| Combiner (v3.1SPC single piece) | polycarbonate; 50% reflective concave, broadband AR convex, oleophobic both sides; 30.7 g; **$15, in stock** (smart-prototyping.com refused 2026-12-04; not re-read `UNVERIFIED`) | | [73][74] |
+| See-through T | about 0.5: Leap silvered its reflectors "to reflect 50% of light and transmit 50% of light" | vendor (Leap blog) | [125] |
 | Eye luminance | 0.5 x LCD luminance; LCD luminance not published | derived | |
-| Link | DisplayPort + USB (original); Northstar Next: single USB-C, 85-90 Hz display board | | [75] |
+| Link | DisplayPort + USB (original); Northstar Next: single USB-C with DP Alt-Mode, LT7911D controller, same BOE 1440x1600 panels, 85-90 Hz | | [75][125] |
 | Smart Prototyping Kit A (no printed parts) | $299 (listing dates from about 2018-19) | UNVERIFIED current | [76] |
-| Kit B / Kit C / Electronics & Optics kit | $399 / $499 / $244, all DISCONTINUED | | [76] |
-| Deck X Kit A / Kit B | $349 / $499, SOLD OUT; Rebuild Kit to Deck X $129 BACKORDER | | [77] |
-| North Star Outfitters CR single-cable kit | $130, sold out | | [78] |
-| Northstar Next kits | "from Combine Reality" shop; price not found | | [75] |
-| Licence | Apache 2.0 (Leap Motion page) `CONFLICT` GPL-3.0 (CombineReality fork) | CONFLICT | [79] |
+| Kit B / Kit C / Electronics & Optics kit | $399 / $499 / $244, all DISCONTINUED | not re-read 2026-12-04 (smart-prototyping.com refused) | [76] |
+| Deck X Kit A / Kit B | $349 / $499, SOLD OUT; Rebuild Kit to Deck X $129 BACKORDER | not re-read 2026-12-04 (smart-prototyping.com refused) | [77] |
+| North Star Outfitters CR single-cable kit | $130, sold out | not re-read 2026-12-04 (shop.shenzhenlab.com refused) | [78] |
+| Northstar Next kits | from Combine Reality, shop.combinereality.com (host refused; price and stock not read) | | [75][125] |
+| Licence | Leap's 2018 open-source post: "published under an Apache license"; the LICENSE file now in both leapmotion/ProjectNorthStar and CombineReality/ProjectNorthStar is GPL-3.0 (read 2026-12-04) | changed over time | [79][124][125] |
 
 ### F8. Dimming for daylight
 
@@ -134,7 +134,7 @@ DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs 
 | Adafruit 3330 large LC light valve | as above | as above | | $7.50 (Adafruit) | as above | [83] |
 | LC-Tec PolarView ND212-AR (nematic, normally black) | 0.125 at the top of its recommended range | 0.00098 (ND1024) | not in extract | not published (2015-18 datasheets) | camera ND filter; too dark for see-through; production status unknown | [84][85] |
 | LC-Tec guest-host (eND) | not published | not published | not published | not published | polarizer-free guest-host; normally black | [86] |
-| Electrochromic (patent survey) | typical AR range 10-60%; one device about 85% clear | contrast about 6:1; one device 1.5% dark | about 5 s | n/a | slow; clear state may cost 15-40% of see-through | [87][88] |
+| Electrochromic (patent survey) | typical AR range 10-60%; one device about 85% clear `UNVERIFIED` (patents not readable: USPTO refused); research Zn-WO3 AR dimmer 85.3% bleached at 633 nm [130] | contrast about 6:1; one device 1.5% dark | about 5 s `UNVERIFIED`; research device 8.1 s colour / 5.8 s bleach at 5 x 5 cm [130] | n/a | slow; clear state may cost 15-40% of see-through | [87][88][130] |
 | Liquid-crystal dimmer (same patent survey) | range about 2-20% stated | | ≤100 ms | n/a | value from a patent, not a product | [87] |
 
 ### F9. Near focus (virtual image at 0.5-1 m for bench work)
@@ -145,13 +145,13 @@ DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs 
 | Virtual-image window for R-DSP-6 | HiFi ≤ 0.6 D → 0.36-0.62 m; LoFi ≤ 1.5 D → 0.26-1.39 m | derived from requirements.yaml targets |
 | Fixed shift of a micro-OLED / LCoS panel inside the focal point (Newton, Δz ≈ f²/d) | f = 20 mm: 0.89 mm (0.45 m), 0.53 mm (0.75 m), 0.40 mm (1 m). f = 21.5 mm (ARM-105): 1.03 / 0.62 / 0.46 mm | derived; f of ARM-105 from [50] |
 | Waveguides (output near infinity) | push-pull pair: -1.33 D eye-side + +1.33 D world-side lens sets about 0.75 m without changing the world view | derived `ASSUMED`; lens parts not priced this cycle |
-| Optotune EL-10-30 tunable lens | focal range +50 to +120 mm (TC) or +100 to +200 mm (C/Ci); +5 to +10 D Ci variants (Edmund); settling 15 ms (step) / 6 ms (controlled); 0-300 mA; -20 to +65 °C; €378 for an EL-10-30-CI-NIR-LD (Edmund EU) `UNVERIFIED`; mass not found | [89][90][91] |
+| Optotune EL-10-30 tunable lens | focal range +50 to +120 mm (TC) or +100 to +200 mm (C/Ci); +5 to +10 D Ci variants (Edmund); settling 15 ms (step) / 6 ms (controlled); 0-300 mA; -20 to +65 °C; €378 for an EL-10-30-CI-NIR-LD (Edmund EU) `UNVERIFIED`; mass not found. Not re-read 2026-12-04 (pyramidimaging.com, archive.optotune.com, edmundoptics.eu refused; edmundoptics.com Cloudflare 403). Optotune's EL series page no longer lists the EL-10-30; the current EL-12-30-TC is -6 to +10 dpt, 11.6 mm aperture, 3 ms response, 10 ms settling (conditioned) / 20 ms (step), ±250 mA nominal, -20 to 65 °C, 10.5 g | [89][90][91][127] |
 
 ### F10. Optical efficiency rules of thumb
 
 | Stat | Value | Tag | src |
 |---|---|---|---|
-| Diffractive waveguide light efficiency | 1-10% | UNVERIFIED | [68] |
+| Diffractive waveguide light efficiency | 1-10%; peer-reviewed example: 2024 SRG full-colour demos at 4,500 nits/lm (~10%) for 20° FoV and 1,300 nits/lm (~3%) for 30° FoV | 10% upper value confirmed [126]; 1% floor UNVERIFIED | [68][126] |
 | Geometric (reflective) waveguide efficiency | 30-50% | UNVERIFIED | [68] |
 | Early WaveOptics 40° module | about 200 nit/lm averaged over the FOV (2018) | UNVERIFIED | [69] |
 | Birdbath panel-to-eye efficiency / see-through | 10-15% / about 25% | UNVERIFIED (existing record `stat-birdbath-transmittance`) | [70] |
@@ -169,7 +169,7 @@ DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs 
 | DIY plate beamsplitter 70T/30R, 3,000-nit SeeYA (x 0.3 x 0.9) | 810 `ASSUMED` | 0.7 | 63 at f = 20 | 5.6 | 1.14 | 1.68 | 3.0 |
 | JBD Hummingbird I + diffractive waveguide | 6,000 (vendor) | 0.8 `ASSUMED` | 26 | 31 | 1.94 | 6.0 | 16 |
 | JBD Mini II (green) + diffractive waveguide | 8,000 (vendor) | 0.8 `ASSUMED` | 26 | 41 | 2.25 | 7.7 | 21 |
-| North Star with a 500-nit LCD `ASSUMED` | 250 | 0.5 | 19 | 3.0 | 1.06 | 1.21 | 1.62 |
+| North Star with a 500-nit LCD `ASSUMED` | 250 | 0.5 | 21 (was 19) | 3.0 | 1.06 | 1.21 | 1.62 |
 
 Reading: everything passes at the bench. On the ramp, only microLED passes without dimming. Every LCoS/OLED option needs a dimmer at T ≤ 0.15 to reach the HiFi target of 1.4.
 
@@ -177,24 +177,24 @@ Reading: everything passes at the bench. On the ramp, only microLED passes witho
 
 | Stack | Parts (price USD) | Optics cost | FOV diag | ppd | Nits to eye | T clear | Mass on head | Focus | Main risk |
 |---|---|---|---|---|---|---|---|---|---|
-| **LoFi-A** DIY monocular micro-OLED + plate beamsplitter (glanceable, head-locked) | SeeYA 0.49" FHD + HDMI-MIPI adapter, DisplayModule (299) [23]; eyepiece lens f = 20 mm + 50/50 or 70/30 plate beamsplitter + printed mount (not priced; `ASSUMED` < 100) | about 300-400 | about 35 (30.3 H) derived | 63 | about 800 `ASSUMED` | 0.5-0.7 | not published; about 25-40 g module `ASSUMED` | set to 0.75 m by moving the panel 0.53 mm | eyebox small; DIY alignment; ghost from the plate's second surface |
+| **LoFi-A** DIY monocular micro-OLED + plate beamsplitter (glanceable, head-locked) | SeeYA 0.49" FHD + HDMI-MIPI adapter, DisplayModule (149 + 299 = 448; was 299, recalled) [23]; eyepiece lens f = 20 mm + 50/50 or 70/30 plate beamsplitter + printed mount (not priced; `ASSUMED` < 100) | about 450-550 | about 34 (30.2 H, from the vendor 10.783 x 6.065 mm active area) derived | 64 | about 800 `ASSUMED` | 0.5-0.7 | not published; about 25-40 g module `ASSUMED` | set to 0.75 m by moving the panel 0.53 mm | eyebox small; DIY alignment; ghost from the plate's second surface |
 | **LoFi-B** donor birdbath glasses as the engine (binocular, head-locked) | VITURE Luma (399) or RayNeo Air 4 Pro (299), records in `cots-display-glasses` [93] | 299-399 | 50 (Luma) / 47 (Air 4 Pro) | 44 (Luma, 1920 px) | 1,000 (Luma) / 1,200 (Air 4 Pro) `UNVERIFIED` | about 0.25 `ASSUMED` | 76 g (Air 4 Pro) | about 4 m fixed; refocus by modification only | fails the LoFi see-through target (0.6); hard to fit over Z87 eyewear |
-| **LoFi-C** North Star reflector (world-locked prototyping) | v3.1SPC combiner (15) + 2x 3.5" 1440x1600 LCD + driver (source not found; kits sold out) + 3D print | 15 + display (unknown) | about 100 H combined `CONFLICT` | 17-19 | 0.5 x LCD (not published) | about 0.5 | combiner 30.7 g; headset not published | fixed by design | no in-stock display kit; low ppd; large; not eyewear-compatible |
-| **HiFi-A** 2x DisplayModule ARM-105 LCoS waveguide + dimmer + push-pull lenses | 2x 1,699 with driver boards = 3,398; LC or EC dimmer; ±1.8 D lens pair (not priced) | about 3,400-3,600 | 40 (35.2 x 20.2) | 55 | 1,000 | >0.85 (about 0.8 with lenses `ASSUMED`) | not published | 0.55 m with push-pull (0.40 D mismatch) | waveguide type and rainbow unknown; needs a dimmer at T ≤ 0.15 for the ramp; eye-box and IPD fit not published |
-| **HiFi-B** 2x DisplayModule DMGTX0068WUNA micro-OLED waveguide | 2x 899 = 1,798 + USB-C binocular driver (not published) + dimmer | about 2,000-2,500 | 50 | 44 | not published (open question) | >0.80 | not published | push-pull | unknown eye luminance; resolution from FAQ only |
+| **LoFi-C** North Star reflector (world-locked prototyping) | v3.1SPC combiner (15) + 2x 3.5" 1440x1600 LCD + driver (source not found; kits sold out) + 3D print | 15 + display (unknown) | over 100 combined; 95 V x 70 H per eye | 17-21 | 0.5 x LCD (not published) | about 0.5 | combiner 30.7 g; headset not published | 25 cm or 75 cm, set by the display tray (Leap BOM #111/#112) [124] | no in-stock display kit; low ppd; large; not eyewear-compatible |
+| **HiFi-A** 2x DisplayModule ARM-105 LCoS waveguide + dimmer + push-pull lenses | 2x 1,699 with driver boards = 3,398; LC or EC dimmer; ±1.8 D lens pair (not priced) | about 3,400-3,600 | 40 (35.2 x 20.2) | 55 | 1,000 | >0.85 (about 0.8 with lenses `ASSUMED`) | not published | 0.55 m with push-pull (0.40 D mismatch) | **not in the DisplayModule store on 2026-12-04**; waveguide type and rainbow unknown; needs a dimmer at T ≤ 0.15 for the ramp; eye box 12 x 10 mm and 22 mm eye relief per sheet [120]; IPD fit not published |
+| **HiFi-B** 2x DisplayModule DMGTX0068WUNA micro-OLED waveguide | 2x 899 = 1,798 + DisplayModule USB-C binocular driver board (offered in the page FAQ, price not published; modules take LVDS [46]) + dimmer | about 2,000-2,500 | 50 (42.4 x 26.5) | 45 | 700 (vendor spec table [46]) | >0.80 | about 2 x 25 g (vendor table; datasheet text says about 19.5 g each, `CONFLICT` [132]) | push-pull | driver-board price and latency not published; 9 x 10 mm eye box |
 | **HiFi-C** JBD Hummingbird I dev kit (monocular, daylight-first) | JBD kit (price by inquiry) | unknown, probably within 4k `ASSUMED` | 30 | 26 (below the HiFi 35 target) | 6,000 (vendor) | about 0.8 `ASSUMED` | projector 2.3 g + waveguide (not published) | waveguide near infinity, push-pull | individual purchase not confirmed; diffractive rainbow; low resolution |
 
 ## Implications
 
 ### LoFi (≤ $1k complete build)
-- The only optics under $400 that keep see-through at or above 0.5 are DIY: a SeeYA/BOE micro-OLED with an HDMI board ($299 for both from DisplayModule [23]) plus an eyepiece and plate beamsplitter. Expect about 30° H, about 60 ppd and about 800 nits. Budget a focus/alignment jig. This is LoFi-A; it meets R-DSP-1/2/3 on paper.
+- The only optics under $400 that keep see-through at or above 0.5 are DIY: a SeeYA/BOE micro-OLED with an HDMI board (DisplayModule: $149 panel + $299 HDMI-to-MIPI adapter, about $448 for both [23]; was "$299 for both", a misreading of the adapter variant) plus an eyepiece and plate beamsplitter. Expect about 30° H, about 60 ppd and about 800 nits. Budget a focus/alignment jig. This is LoFi-A; it meets R-DSP-1/2/3 on paper.
 - Donor birdbath glasses (LoFi-B) are the lowest-risk bright engine, but about 25% see-through sits near the R-DSP-5 zero (0.2). Use them only if the bench overlay matters more than seeing the work.
 - Set the near focus at assembly. Moving the panel about 0.5 mm toward an f = 20 mm eyepiece puts the image at 0.75 m (0.89 D mismatch at 0.45 m, inside the LoFi 1.5 D target).
 - Ramp daylight with LoFi-A: a clip-on passive tint or the $3-8 Adafruit LC valve (clear about 0.25, so flip-up only) brings stack T to 0.15-0.05 and raises ramp CR from 1.2 to 1.7-3.0.
-- Skip North Star for LoFi. Kits are sold out, ppd is 17-19 (below 25), and it does not fit over safety eyewear.
+- Skip North Star for LoFi. Kits are sold out, ppd is 17-21 (below 25), and it does not fit over safety eyewear.
 
 ### HiFi (≤ $10k complete build)
-- HiFi-A (2x ARM-105, $3,398) is the only buyable binocular optic that meets FOV ≥ 40°, ppd ≥ 35 and T ≥ 0.85 together. It needs (a) a dimmer at T ≤ 0.15 for ramp CR ≥ 1.4, and (b) a push-pull lens pair to bring the image in from near infinity. The R-DSP-6 HiFi target (≤ 0.6 D from 0.45 m) needs the virtual image between 0.36 m and 0.62 m. 0.75 m (±1.33 D) gives 0.89 D and fails; 0.55 m (±1.8 D) gives 0.40 D and passes.
+- HiFi-A (2x ARM-105, $3,398) was the only buyable binocular optic that meets FOV ≥ 40°, ppd ≥ 35 and T ≥ 0.85 together; on 2026-12-04 ARM-105 is no longer in the DisplayModule store [122]. It needs (a) a dimmer at T ≤ 0.15 for ramp CR ≥ 1.4, and (b) a push-pull lens pair to bring the image in from near infinity. The R-DSP-6 HiFi target (≤ 0.6 D from 0.45 m) needs the virtual image between 0.36 m and 0.62 m. 0.75 m (±1.33 D) gives 0.89 D and fails; 0.55 m (±1.8 D) gives 0.40 D and passes.
 - Electrochromic film is too slow (about 5 s) for walking from hangar to ramp. If its clear state is about 60%, see-through falls to about 0.5 and fails R-DSP-5. Prefer guest-host LC (≤100 ms) if a buyable part can be found (open question).
 - MicroLED is the only daylight-native path (6,000-8,000 nits to eye per JBD), but it is 640x480 (26 ppd) and sold only by inquiry. Keep it as a monocular "alert channel" option, not the main display.
 - None of the Lumus, DigiLens, Dispelix, Cellid or Vuzix OEM parts can be planned on without an NDA or OEM relationship. Design around the DisplayModule parts and treat the OEM parts as an upgrade path.
@@ -202,13 +202,13 @@ Reading: everything passes at the bench. On the ramp, only microLED passes witho
 
 ## Open questions
 
-1. What eye luminance (nits) and mass (g) does DisplayModule's DMGTX0068WUNA deliver, and is its panel the Sony ECX343E? Ask DisplayModule or measure with a luminance meter through the eyebox.
-2. Are ARM-101/102/105 geometric (array) or diffractive waveguides, who is the OEM (Lingxi?), and what are the eyebox (mm), virtual-image distance and rainbow behaviour? Request the full ARM-10x datasheets, and check whether the cdn.shopify.com ARM-103 and DM-ARM-104 PDFs describe other variants.
+1. ~~What eye luminance and mass does the DMGTX0068WUNA deliver, and is its panel the Sony ECX343E?~~ Answered by the vendor spec table [46] (read 2026-12-04): Sony ECX343ENA, 0-700 nits to the eye, about 25 g. Still open: the binocular driver-board price, and a luminance-meter check of the 700 nits through the eye box.
+2. Are ARM-101/102/105 geometric (array) or diffractive waveguides, who is the OEM (Lingxi?), and what are the eyebox (mm), virtual-image distance and rainbow behaviour? (Partly answered 2026-12-04 from the sheets [120][121]: ARM-105 eye box 12 x 10 mm, ARM-102 12 x 8 mm and "optically infinite"; the ARM-105 sheet credits Lingxi for its reference schematic; type and rainbow still open. ARM-102 and ARM-105 are no longer in the store.) Request the full ARM-10x datasheets, and check whether the cdn.shopify.com ARM-103 and DM-ARM-104 PDFs describe other variants.
 3. Can an individual order the JBD Hummingbird I development kit, and at what price and lead time? Email JBD sales through jb-display.com and check distributors.
 4. Aledia microLED: is any dev kit sold, with what resolution and nits? (not searched; budget ran out)
 5. Raontech LCoS (for example RDP550F/RDP551F), Optinvent, Sunny Optical and Goertek reference engines: buyable samples, FOV, efficiency, MOQ? (not searched)
 6. Free-form prism modules for 0.39-0.49" micro-OLEDs on AliExpress or Alibaba: FOV, see-through T, mass and price? (not searched)
-7. Is any Northstar Next or Deck X kit in stock at Combine Reality in Dec 2026, and what does its LCD measure in nits?
+7. Is any Northstar Next or Deck X kit in stock at Combine Reality (shop.combinereality.com, host refused 2026-12-04) in Dec 2026, and what does its LCD measure in nits?
 8. Is a polarizer-free guest-host LC dimmer cell (LC-Tec eND, or AliExpress "dimming film for glasses") buyable in single units, with clear T ≥ 0.7, dark T ≤ 0.15 and response ≤ 100 ms? Search LC-Tec, Gauzy, Merck licrivision and AliExpress.
 9. Prices of a matched ±1.5 to ±2.0 D push-pull lens pair (Rx lab blanks or Edmund) cut to ARM-105 size, and the added mass.
 10. Current list price and stock of the Sony ECX350F and ECX348E in single units (RESTAR FRAMOS, Macnica, Panox, AliExpress).
@@ -311,3 +311,91 @@ Reading: everything passes at the bench. On the ramp, only microLED passes witho
 92. /home/user/windshield-ARHUD/arglasses/requirements/requirements.yaml (reference backgrounds and working distance, internal, ASSUMED)
 93. /home/user/windshield-ARHUD/arglasses/data/cots-display-glasses.yaml (records `viture-luma`, `rayneo-air-4-pro`, `stat-birdbath-transmittance`)
 94. https://www.techtimes.com/articles/330507/20261111/rokid-glasses-2-ships-china-device-ai-national-intelligence-law-still-applies.htm
+95. https://www.displaymodule.com/products/dmgtx0023wgna-0-23-micro-oled-optical-waveguide-module-ar-smart-glasse (DisplayModule DMGTX0023WGNA spec table naming the Sony ECX336CN; read 2026-12-04)
+96. https://www.displaymodule.com/products/0-49-micro-oledos-display-1920x1080-90hz-3000nits-mipi-1003 (DisplayModule DM-OLED049-1003, 0.49-inch 3,000-nit grade, $299; read 2026-12-04)
+120. https://www.displaymodule.com/cdn/shop/files/ARM-105.pdf (ARM-105 sheet, 12 pages, read 2026-12-04; same file as the cdn.shopify.com URL in [50], which the proxy refuses)
+121. https://www.displaymodule.com/cdn/shop/files/ARM-102.pdf (ARM-102 sheet, read 2026-12-04; same file as in [49])
+122. https://www.displaymodule.com/products.json?limit=250&page=1 and page=2 (DisplayModule store catalog, 278 products, read 2026-12-04; per-product https://www.displaymodule.com/products/<handle>.js returns 404 for ar-module-arm-102, ar-optical-module-1920x1080 and dmlxx0070wuna)
+123. https://www.vuzix.com/pages/vuzix-ultralite-oem-platform (Vuzix Ultralite OEM platforms, read 2026-12-04)
+124. https://raw.githubusercontent.com/leapmotion/ProjectNorthStar/master/Mechanical/BOM%20North%20Star%20Update%203.1.tsv ; https://raw.githubusercontent.com/leapmotion/ProjectNorthStar/master/LICENSE ; https://raw.githubusercontent.com/CombineReality/ProjectNorthStar/master/LICENSE
+125. https://raw.githubusercontent.com/projectnorthstar/Documentation/master/blogs/our-journey-to-the-north-star.md (mirror of [71]) ; https://raw.githubusercontent.com/projectnorthstar/Documentation/master/blogs/project-north-star-is-now-open-source.md ; https://raw.githubusercontent.com/projectnorthstar/Documentation/master/getting-started/faq.md ; https://raw.githubusercontent.com/projectnorthstar/Documentation/master/northstar-next/introduction.md (source of [75])
+126. https://pmc.ncbi.nlm.nih.gov/articles/PMC11317523/ (Ding Y. et al., "Breaking the in-coupling efficiency limit in waveguide-based AR displays with polarization volume gratings", Light: Science & Applications, 2024, doi 10.1038/s41377-024-01537-8; read via the PMC OAI API)
+127. https://www.optotune.com/products/focus-tunable-lenses/el-series/ ; https://www.optotune.com/wp-content/uploads/OptotuneEL-12-30-TCdatasheet.pdf
+128. https://api.crossref.org/works/10.1117/12.2632539 (Zheng Y., "Development and application of two-dimensional reflective waveguide technology", SPIE AR, VR, MR Industry Talks 2022, p. 64, 2022-03-17)
+129. https://www.displaymodule.com/products/dmhyx0060fhna-0-60-inch-ar-optical-module-fhd-45fov-smart-glasses (read 2026-12-04 via the store catalog [122])
+130. https://pmc.ncbi.nlm.nih.gov/articles/PMC11837896/ (Wang et al., "Electro- and Photo- Dual Responsive Chromatic Devices for High-Contrast Dimmers", Advanced Materials, 2024, doi 10.1002/adma.202410703; read via the PMC OAI API)
+131. https://www.displaymodule.com/cdn/shop/files/ARM-101.pdf (ARM-101 "AW70s" sheet, 14 pages, read by the auditor 2026-12-04; same file as the cdn.shopify.com URL in [48])
+132. https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (DMGTX0068WUNA "M3050" datasheet, 11 pages, read by the auditor 2026-12-04; same file as the cdn.shopify.com link on [46])
+
+## Verification log (2026-12-04)
+
+Two verifiers (A: micro-OLED panels, drivers, microLED, LCoS/DLP, birdbaths, DMGTX; B: ARM waveguides, OEM waveguides, North Star, dimming, focus, statistics, stacks) reported 86 checks. Outcomes: **31 confirmed, 22 corrected, 6 not found, 27 unreachable** (host refused by the proxy).
+
+**Audit.** The auditor re-opened the source for all 53 confirmed or corrected checks with curl, on allowed hosts only, and used no web searches. Files read: the DMGTX0068WUNA page and `.js`; the ARM-101 page and `.json`; the ARM-105, ARM-102 and ARM-101 sheets and the DMGTX0068WUNA datasheet at www.displaymodule.com/cdn/shop/files/; `products.json` pages 1-3 (278 products); the `.js` and page URLs for ARM-105, ARM-102, DMLXX0070WUNA and the three birdbaths (all 404, and ARM-105's page redirects home); the 0.49-inch, 0.39-inch, 0.23-inch (two listings), DMGTX0023WGNA and DMRXHMB pages and their store JSON; the Type-C-to-MIPI adapter JSON; the Leap North Star BOM, the "Journey" and open-source blog posts, both LICENSE files and the Northstar Next introduction (raw.githubusercontent.com); PMC11317523 through the PMC OAI API; Crossref 10.1117/12.2632539; the Vuzix OEM page; and the Optotune EL-series page. **Result: 51 upheld as written and 2 fixed.** The checks cited by designs were included: `displaymodule-dmgtx0068wuna.price_usd` 899 and `.transmittance` 0.8, `displaymodule-arm-101.fov_diag_deg` 30, and ARM-105 not in the store.
+
+| Check | Re-read value | Verdict |
+|---|---|---|
+| DMGTX0068WUNA price (cited by `designs/hifi/bom.csv`) | `.js`: one variant, SKU DMGTX0068WUNA, 89900 cents, available | upheld |
+| DMGTX0068WUNA transmittance (cited by `designs/hifi/params.yaml`) | spec table "Waveguide Transmittance > 80%" | upheld |
+| DMGTX0068WUNA resolution, FOV, ppd | 1920 × 1200; 50° diagonal (H 42.4° / V 26.5°); 1920 / 42.4 = 45.3 | upheld |
+| DMGTX0068WUNA new specs | 5000 nits panel (Sony ECX343ENA); 0-700 nits to the eye; 7.65 µm; 60 Hz; LVDS; 105" @ 3 m; 22 mm; 9 × 10 mm²; 1.5 mm; 100,000:1; ~25 g; -40 to +70 °C | upheld |
+| DMGTX0068WUNA optics "array (reflective)" | the page says "array optical waveguide technology", not "reflective" | **fixed**: value now uses the page wording; "reflective class" is marked as our gloss |
+| Note F2 / F12: DMGTX driver "input LVDS, not USB-C, none listed" | module input is LVDS, but the page FAQ says DisplayModule "can provide a USB-C input binocular driver board for evaluation" (one board for two modules, no PD) | **fixed**: the USB-C board is restored in F2, F12 HiFi-B and the `stack-hifi-b` notes; price not published, not a store item |
+| ECX336C via DMGTX0023WGNA | Sony ECX336CN, 0.23", 640 × 400, 3000 nits typ., 7.8 µm, 60 Hz, parallel RGB/YCbCr; 0.23" listings: $139 / $119 / $239 at 1600 nits, and DM-ADTTR-024 $599 at 1600 min / 2000 typ / 2400 max | upheld (CONFLICT kept) |
+| ECX343E (via DMGTX table) | 0.68", 1920 × 1200, 5000 nits, 7.65 µm | upheld |
+| BOE 0.39" | DM-OLED039-694 $139 available; 1500 cd/m² typical; 5644 PPI (→ 4.50 µm); MIPI DSI + I2C; 0.39" | upheld |
+| SeeYA 0.49" price, pitch, $299 variant | variants Panel DM-OLED049-686 $149 and "HDMI-MIPI adapter" DM-ADTTR-036 $299; FAQ: DM-ADTTR-036 converts HDMI to MIPI; 5.616 µm; active area 10.783 × 6.065 mm; MIPI DSI + I2C. The store names combo variants explicitly elsewhere ("Panel and Adapter" $239 on the 0.23" listing), so reading $299 as the adapter alone is sound | upheld (448 stays labelled derived) |
+| stack-lofi-a FOV and ppd | 2·atan(10.783/40) = 30.2°; diagonal 12.37 mm → 34.4°; 1920 / 30.2 = 63.6 | upheld |
+| DMRXHMB | `.js` $199 available; Micro-HDMI video, USB-C 5 V power | upheld |
+| ARM-101 (cited by `designs/hifi/design.md`) | 30° = 26.16 (H) × 14.71 (V); 1280 × 720; 800 nits; 85%; 500:1; 10 × 10 mm; "55 inch @ 3M" next to "optically infinite"; $999 / $1,499 / $2,699 | upheld |
+| ARM-105 sheet values | p.3: 40° = 35.2 × 20.2; 21.5 mm; F/0.51; 0.55" LCoS 1920 × 1080, 6.4 µm; 1000 nits; 200:1; 22 mm; 12 mm height × 10 mm width; > 85%. p.5 stereo driver; p.9 Lingxi; p.10 symmetric L/R, 64 mm | upheld |
+| ARM-105 / ARM-102 availability (ARM-105 cited by `designs/hifi/design.md`) | ARM-105 URL gives 301 to the home page and `.js` 404; `ar-module-arm-102` page and `.js` 404; neither is in `products.json` (278 products) | upheld |
+| ARM-102 sheet | 60° = 52.3 × 29.4; 1920 × 1080; 500 nits; 500:1; > 90% uniformity; 12 × 8 mm; 85%; "Optically Infinite"; 4.4 cc; 63.5 mm | upheld |
+| North Star display, FOV, T, focus, licence, Northstar Next | BOM #700-002: BOE VS035ZSM-NW0, 120 Hz, 1440×1600, qty 2; trays #111/#112 at 75 cm or 25 cm; blog "sweet spot around 95° x 70°" and "reflect 50% ... transmit 50%"; both LICENSE files GPL-3.0; 2018 post "Apache license"; Next: USB-C DP Alt-Mode, LT7911D, 85-90 Hz | upheld. The blog does not label the axes of "95 x 70"; the src now says they are read as high × wide, like the post's earlier "105° high by 75° wide" |
+| stat-waveguide-efficiency max 0.10 | PMC11317523: "20° FoV ... 4500 nits lm⁻¹ (~10%) ... 30° FoV ... 1300 nits lm⁻¹ (~3%)", doi 10.1038/s41377-024-01537-8 | upheld |
+| Vuzix Ultralite Pro | "Full-color binocular", "CI-30 dual full-color waveguide", "Dual full-color LCoS", "Snapdragon AR1 Gen 1"; Avegant not named | upheld |
+| Optotune EL-10-30 availability | the EL-series page lists only EL-3-10, EL-3.1-10.8, EL-7-20-TC, EL-12-30-TC and EL-16-40-TC | upheld |
+| Lingxi citation | Crossref: Yu Zheng, "Development and application of two-dimensional reflective waveguide technology", SPIE AR, VR, MR Industry Talks 2022, p. 64, 2022-03-17 | upheld |
+
+**Other audit edits.**
+- The Summary said only ARM-101 and DMGTX0068WUNA were the store's waveguides. The store also lists the 26° DMGTX0023WGNA at $499, and the Summary now says so.
+- The verifiers listed the DMGTX0068WUNA and ARM-101 datasheets as unreachable on cdn.shopify.com. Both are served from the allowed mirror www.displaymodule.com/cdn/shop/files/, the same path the verifiers already used for ARM-102 and ARM-105, so the auditor read them [131][132]:
+  - **DMGTX0068WUNA:** the eye box is 9 mm horizontal x 10 mm vertical, so the `UNVERIFIED` tag is dropped. The image is "projected at a distance of three meters", so that `UNVERIFIED` tag is dropped too, with a caution to measure a sample. Mass is now `CONFLICT`: about 25 g in the table vs about 19.5 g in the datasheet text. The datasheet also names the optics maker, Good Display Technology.
+  - **ARM-101:** the "AW70s" sheet confirms LCoS (OVP0921 panel). It gives imaging distance as "Optical infinity", which resolves the "55 inch @ 3M" `CONFLICT`.
+
+**Hosts the verifiers wanted.** A wider allowlist would let a later cycle re-read these:
+- framos.com and www.framos.com: Sony ECX336C, ECX343E, ECX348E and ECX339A specs.
+- sony.mediaroom.com or www.sony-semicon.com: ECX350F values and its 40,000 JPY sample price.
+- reach.dog: the ECX336C $315, ECX335S $235/$395 and $104 HDMI-board prices.
+- www.tindie.com: the SeeYA $109 panel, the $558 birdbath and ECX335 birdbath/driver prices.
+- www.jb-display.com: JBD Hummingbird I, Mini II and Phoenix figures.
+- www.ti.com, www.digikey.com and www.mouser.com: DLP EVM prices, lumens and lead times.
+- www.ovt.com: OP02220 and OP03021.
+- ir.vuzix.com or www.himax.com.tw: HX7319FL figures, Avegant in Ultralite Pro, and OEM order dates.
+- cdn.shopify.com: no longer needed. The datasheets are on the allowed www.displaymodule.com/cdn/shop/files/ mirror.
+- www.oled-info.com and marketplace.oled-info.com: ECX335S 3,000 nits and the SeeYA grade mapping.
+- web.archive.org: the archived DM-AR07-47 birdbath page.
+- archive.optotune.com, pyramidimaging.com, www.edmundoptics.eu, and www.edmundoptics.com (Cloudflare 403): EL-10-30 datasheet, price and stock.
+- image-ppubs.uspto.gov or patents.google.com: the US 12092830 EC/LC dimmer values (`stat-ar-dimmer-ec-vs-lc`, cited by a design).
+- www.lc-tec.se: the PolarView ND212-AR range (cited by a design).
+- www.adafruit.com, littlebirdelectronics.com.au, thepihut.com and aggregate.org: LC light valve price, dark state and clear-state loss.
+- www.smart-prototyping.com and shop.combinereality.com: combiner and North Star / Northstar Next kit prices and stock.
+- gamesbeat.com and www.auganix.org: Lumus Z-30.
+- www.digilens.com: Insight30.
+- news.cision.com and es.slideshare.net: Dispelix DPX.
+- www.businesswire.com and en.prnasia.com: Cellid.
+- omdia.tech.informa.com: LetinAR's 33%.
+- www.insightmedia.info: Coretronic.
+- metavert.io and www.tomshardware.com: waveguide rules of thumb.
+- heise.de, www.uploadvr.com and www.bhphotovideo.com: the stack-lofi-b values.
+- photonics.com, www.panoxdisplay.com and www.globalsources.com: reseller rows.
+
+**Still UNVERIFIED (or search-extract only) after this cycle:**
+- **Prices:** ECX336C $315, ECX335S $235 and $395, the reach.dog $104 board, Tindie prices ($109, $558, $528-579, driver boards), the DLPDLCR230NPEVM $358.80 and DLPDLCR2000EVM $99, the North Star kit prices and combiner $15, and the Adafruit $7.50.
+- **Delisted DisplayModule items:** ARM-105 $1,299 / $1,699, so `stack-hifi-a` $3,398; ARM-102 $3,999 / $4,599; DM-AR07-47 $999 (CONFLICT $1,099) and all its specs; the dev kit $1,499; the 42° birdbath $1,499; DMLXX0070WUNA $2,999.
+- **DMGTX0068WUNA:** the mass (`CONFLICT`: 25 vs 19.5 g), the measured virtual-image distance, and the USB-C binocular driver price.
+- **ARM-101:** its OEM (Lingxi?).
+- **Panels:** the luminance CONFLICT for ECX336C (3,000 / 2,400 / 1,600) and ECX335S (3,000 / 2,400).
+- **Other parts:** Avegant in Ultralite Pro; JBD Hummingbird polychrome 3 lm and Hummingbird I 6,000 nits; Lumus Z-30 efficiency (CONFLICT); Dispelix 200 nit/lm and 0.82; DigiLens 30° (ASSUMED).
+- **Statistics:** the diffractive-efficiency 1% floor (the peer-reviewed example gives 3% at 30°), geometric 30-50%, WaveOptics 200 nit/lm, LetinAR 33%, all four `stat-ar-dimmer-ec-vs-lc` values (cited by a design), the Adafruit 3627 clear T 0.25, and the LC-Tec ND212-AR 0.125 / 0.00098 (cited by a design).
+- **Values only read from search extracts:** the Optotune EL-10-30 values, and every value whose src host is listed above as refused.

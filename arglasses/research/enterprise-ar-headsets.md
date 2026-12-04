@@ -8,7 +8,7 @@
 
 ## Summary
 
-Both benchmark optical see-through (OST) headsets are at end of life. Magic Leap 2 resellers may deliver only until 2026-12-31, and support ends 2027-12-31. HoloLens 2 updates stop 2027-12-31, and its Guides and Remote Assist apps stop on 2026-12-31. No current OST product matches ML2 on all of: 70° FOV, 2,000 nits with 0.3% segmented dimming, 60 Hz eye tracking, and raw access to every sensor. In-production options each drop something. XREAL AURA ($1,099–1,499) publishes no eye tracking or camera-frame API. Snap Specs ($2,195) has no eye tracking and lasts about 1 h measured. DigiLens ARGO has no published price. Monocular devices win on ruggedness: RealWear Navigator 520 (IP66, hot-swap) and Vuzix M4000 (5,000 nits, IP67). Passthrough headsets fail at the bench and aircraft: opaque on failure, no Z87.1 rating, 515–800 g, and measured loss of acuity and head movement. A $10k custom build is justified.
+Both benchmark optical see-through (OST) headsets are at end of life. Magic Leap 2 resellers may deliver only until 2026-12-31, and support ends 2027-12-31. HoloLens 2 updates stop 2027-12-31, and its Guides and Remote Assist apps stop on 2026-12-31. No current OST product matches ML2 on all of: 70° FOV, 2,000 nits with 0.3% segmented dimming, 60 Hz eye tracking, and raw access to every sensor. In-production options each drop something. XREAL AURA ($1,099–1,499) publishes no eye tracking or camera-frame API. Snap Specs ($2,195) has no eye tracking and lasts about 1 h measured. DigiLens ARGO has no published price. Monocular devices win on ruggedness: RealWear Navigator 520 (IP66, hot-swap) and Vuzix M400 (IP67, hot-swap, >2,000 nits, $1,499.99, supported to 2028-12-31); the see-through Vuzix M4000 is >1,000 nits per its 2025 sheet (not 5,000, corrected at verification) and is no longer listed by Vuzix. Passthrough headsets fail at the bench and aircraft: opaque on failure, no Z87.1 rating, 515–800 g, and measured loss of acuity and head movement. A $10k custom build is justified.
 
 ## Findings
 
@@ -18,12 +18,12 @@ All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `da
 
 | Device | Status on 2026-12-04 | Price USD (cheapest config) | End of support / key date | Src |
 |---|---|---|---|---|
-| Magic Leap 2 | Direct sales ended 2026-03-31. Resellers may deliver until 2026-12-31. Units sold after 2026-12-31 have no support or warranty. EU and Japan sales stopped earlier | Launch: $3,299 Base, $4,099 Dev Pro, $4,999 Enterprise. Reseller: $3,999 `UNVERIFIED`, listing undated | Support and warranty through 2027-12-31 | [1][2][3][4][5] |
+| Magic Leap 2 | Direct sales ended 2026-03-31. Resellers may deliver until 2026-12-31. Units sold after 2026-12-31 have no support or warranty. EU and Japan sales stopped earlier (not re-read at verification: every Magic Leap host and channelxr.com refused by the proxy) | Launch: $3,299 Base, $4,099 Dev Pro, $4,999 Enterprise. Reseller: $3,999 `UNVERIFIED`, listing undated | Support and warranty through 2027-12-31 | [1][2][3][4][5] |
 | Magic Leap (company) | Reported exit from first-party headsets, with 193 layoffs (2026-07-25) `UNVERIFIED` | n/a | n/a | [6] |
-| Microsoft HoloLens 2 | Production ended Oct 2024. Sold only while stock lasts | $3,500 (launch) | Security and regression fixes until 2027-12-31 | [7][8][9] |
-| HoloLens 2 Industrial Edition | Same end of life as HoloLens 2. Some regional store listings were out of stock | $4,950 | 2027-12-31 | [10][11] |
-| Trimble XR10 (HoloLens 2 inside) | `CONFLICT`: the Trimble page says "Order now $4,950"; the Microsoft Store says "not available" | $4,950 | Bound to HoloLens 2: 2027-12-31 | [12][13] |
-| Dynamics 365 Guides / Remote Assist | Sales and renewals ended 2025-11-01 | n/a | Apps stop on 2026-12-31. Microsoft names no successor | [14][15] |
+| Microsoft HoloLens 2 | No longer manufactured as of December 2024 and out of stock in all geographies (Microsoft Learn, verified; was "production ended Oct 2024, sold while stock lasts", press) | $3,500 (launch; techradar.com refused, not re-read; the same launch price is in the peer-reviewed table [A7]) | Final feature release Nov 2024; monthly security servicing through December 2027 (verified). UK PSTI minimum: 2028-02-28 for units bought until 2025-02-28 | [7][8][9][A1][A2] |
+| HoloLens 2 Industrial Edition | Same end of life as HoloLens 2. UK Microsoft Store: "currently not available", out of stock (verified) | $4,950 (not re-read) | December 2027 | [10][11][A1][A4] |
+| Trimble XR10 (HoloLens 2 inside) | Was `CONFLICT` (Trimble "Order now $4,950" vs Microsoft Store "not available"). On 2026-12-04 the Microsoft Store XR10 page returns HTTP 404 ("Page cannot be found"); trimble.com refused by the proxy, not re-read | $4,950 (not re-read) | Bound to HoloLens 2: December 2027 (derived from [A1]) | [12][13][A1][A3] |
+| Dynamics 365 Guides / Remote Assist | Sales and renewals ended 2025-11-01 (verified: "subscriptions may be purchased or renewed until November 1, 2025") | n/a | Apps stop on 2026-12-31 (verified: end of support, "apps will no longer be functional"; data kept in Dataverse). Microsoft names no successor; it points to Marketplace apps and Teams Mobile spatial annotation | [14][15]; Microsoft Lifecycle: https://learn.microsoft.com/en-us/lifecycle/announcements/dynamics-365-guides-remote-assist-end-of-support |
 | Snap Spectacles (5th gen, developer kit) | Developer rental only | $99/month, 12-month minimum ($1,188 total, derived) | not published | [16][17] |
 | Snap Specs (2026 consumer) | Shipping began 2026-12-03 (52 mm size first). New orders ship early 2027 | $2,195 | not published | [18][19][20] |
 | XREAL AURA (Android XR) | Orders opened 2026-10-28. Shipping from mid-Nov 2026 | List $1,279 (12/256 GB) and $1,499 (16/512 GB). Launch price $1,099 until the end of 2026 | not published | [21][22][23] |
@@ -32,31 +32,31 @@ All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `da
 | Meta Quest 3 | Consumer only. Commercial SKUs and Horizon Managed Services sales ended 2026-02-20 | $599.99 (512 GB, since 2026-04-19) | Existing HMS customers supported to 2030-01-04 | [30][31][32] |
 | Pico 4 Ultra Enterprise | Shipping via resellers | $899 / $877.99 `UNVERIFIED` | not published | [33][34] |
 | Varjo XR-4 (PC-tethered) | Shipping. No 2026 price found | $3,990 Standard; $9,990 Focal Edition (2023 launch prices) | not published | [35][36] |
-| Vuzix M400 | Shipping | $1,699.99 (Vuzix Remote Assist kit); kits $1,799.99 at resellers | not published | [37][38] |
-| Vuzix M4000 | Shipping | $2,499.99 MSRP `UNVERIFIED` (reseller); launched 2020 at $2,499 | not published | [39][40] |
-| Vuzix Blade 2 | `CONFLICT`: the Vuzix page is live; CDW says "discontinued 2024-07-12" | $1,299.99 (2022 launch) | not published | [41][42][43] |
-| Vuzix LX1 (warehouse) | Launched Aug 2025 | $2,199.99 | not published | [44][45] |
+| Vuzix M400 | Shipping (both kits in stock on vuzix.com, verified) | $1,499.99 (Xtreme or Extended Wear kit, vuzix.com, verified; was $1,699.99 from the Remote Assist kit page, now 404); kits $1,799.99 at resellers (not re-read) | Product and technical support through 2028-12-31; OS stays on Android 13 with no routine OS security updates (verified) | [37][A10] |
+| Vuzix M4000 | Was "shipping". On 2026-12-04 the Vuzix product URL redirects to a page that lists only LX1 and M400, so availability is unknown | $2,499.99 MSRP `UNVERIFIED` (reseller; shi.com refused); launched 2020 at $2,499 | not published | [39][40][A14] |
+| Vuzix Blade 2 | Was `CONFLICT` (Vuzix page live vs CDW "discontinued 2024-07-12"). The Vuzix product URL now redirects to a page that lists only LX1 and M400: no longer offered by Vuzix (verified 2026-12-04) | $1,299.99 (2022 launch; ir.vuzix.com refused, not re-read) | not published | [41][42][43][A14] |
+| Vuzix LX1 (warehouse) | Launched Aug 2025. In stock on vuzix.com (verified) | $2,199.99 (verified) | OS "Android 15 upgradable, SoC to 2030" (compare page) | [44][45][A10][A12] |
 | RealWear Navigator 520 | Shipping. Receiving Ari OS | `CONFLICT`: $3,150 (RealWear shop) vs $2,700 MSRP (SHI) | not published | [46][47][48] |
 | RealWear Arc 3 | Announced 2025-10-28. Shipping | $2,950 (shop); $2,462.99 (CDW); or $149/month with 12-month minimum | not published | [49][50][51] |
 | RealWear Navigator Z1 (intrinsically safe) | Shipping | $6,250 (1 yr support); $6,850 (2 yr) | not published | [52][53] |
 | DigiLens ARGO | Sold through sales contact only. The company has about 44 staff `UNVERIFIED` | Price not published | not published | [54][55][56] |
 | Lenovo ThinkReality A3 | Discontinued (CDW 2023-10-12). Lenovo XR business unit shut down | n/a | Support pages remain | [57][58] |
 | Meta Aria Gen 2 (research, no display) | Allocated to approved academic and corporate applicants. Broad rollout targeted Q2 2026; completion not confirmed | Not sold; price not published | n/a | [59][60] |
-| Lynx R2 (open sensors) | Reported as never launched `UNVERIFIED` | Never published | n/a | [61][62] |
-| ThirdEye X2 MR | Status in 2026 unknown | $1,950 at launch; $2,450 at a reseller `UNVERIFIED` | n/a | [63] |
+| Lynx R2 (open sensors) | Reported as never launched `UNVERIFIED`. Search extracts report the company entered liquidation before launch (VRARWiki: Nanterre court, 2026-03-04); roadtovr.com, uploadvr.com and lynx-r.com refused, not re-read | Never published | n/a | [61][62] |
+| ThirdEye X2 MR | Status in 2026 unknown | $1,950 at launch; $2,450 at a reseller `UNVERIFIED` (all source hosts refused; search extracts agree) | n/a | [63] |
 
 ### F2. Optics, display, luminance and dimming
 
 | Device | Optics | FOV | Resolution | Luminance | Transmittance / dimming | Src |
 |---|---|---|---|---|---|---|
-| Magic Leap 2 | Binocular OST waveguide, LCoS | 70° diag; 44.6° H × 53.6° V | 1440×1760 per eye at 120 Hz (about 32 ppd, derived) | 2,000 nits `UNVERIFIED` (secondary sources) | Global and segmented dimming. `CONFLICT`: range 0.3–20% (spec sheet) vs 22% down to 0.3% (2022 SPIE talk) | [64][65][66][67][132] |
-| HoloLens 2 | Binocular OST waveguide, MEMS laser scan; "2k 3:2 light engines" | 52° diag `UNVERIFIED` (press) | not published | `CONFLICT`: 16–538 nits measured at centre, Microsoft claim about 500 [68]; vs 2,366 cd/m² max in a medical display study [69] | `CONFLICT`: blocks about 60%, so T ≈ 0.40 [68]; vs attenuation k = 0.286 [70]. No active dimming | [9][68][69][70] |
+| Magic Leap 2 | Binocular OST waveguide, LCoS | 70° diag; 44.6° H × 53.6° V `UNVERIFIED` (arcompare.com refused) | 1440×1760 per eye (verified in two peer-reviewed spec tables [A6][A7]) at 120 Hz (about 32 ppd, derived) | 2,000 nits `UNVERIFIED` (secondary sources; not in [A6][A7]) | Global and segmented dimming. `CONFLICT`: range 0.3–20% (spec sheet) vs 22% down to 0.3% (2022 SPIE talk) | [64][65][66][67][132][A6][A7] |
+| HoloLens 2 | Binocular OST waveguide, MEMS laser scan; "2k 3:2 light engines" | 52° diag; 43° H × 29° V (peer-reviewed spec table [A5]; Microsoft's hardware page publishes no display FOV; was `UNVERIFIED` press) | not published | `CONFLICT`: 16–538 nits measured at centre, Microsoft claim about 500 [68]; vs 2,366 cd/m² max in a medical display study [69] (neither host reachable at verification) | `CONFLICT`: blocks about 60%, so T ≈ 0.40 [68]; "40% transmissivity" in [A5]; vs attenuation k = 0.286 [70] (par.nsf.gov refused). No active dimming | [9][68][69][70][A5] |
 | Snap Spectacles 5 | Binocular OST waveguide, LCoS | 46° diag | 37 ppd | not published | Auto-tint for indoor and outdoor use | [16][17] |
 | Snap Specs 2026 | Binocular OST waveguide, LCoS | 51° | not published | not published | Electrochromic, clear to tinted in 10 s | [18][71] |
 | XREAL AURA | Binocular OST, Sony micro-OLED (combiner type not retrieved) | 70° | 1920×1200 per eye at 120 Hz (about 32 ppd, approx. derived) | 1,050 nits | Electrochromic dimming; number of levels not published | [21][22] |
 | DigiLens ARGO | Binocular holographic waveguide | `CONFLICT`: 30° landscape [72] / 50° [73] / about 52° diag (executive quote) [74] | 1280×720 vs "HD" `UNVERIFIED` | 2,500 nits `UNVERIFIED` | not published | [54][72][73][74][75] |
-| Vuzix M4000 | Monocular OST waveguide, DLP | 28° diag | 854×480 (about 35 ppd, derived) | `CONFLICT`: 5,000 nits (Vuzix) vs >1,000 (older catalogue) | not published | [39][76] |
-| Vuzix M400 | Monocular occluding OLED | 16.8° diag | not retrieved | >2,000 nits | Occluding (not see-through) | [37] |
+| Vuzix M4000 | Monocular OST waveguide, DLP | 28° diag | 854×480 (about 35 ppd, derived) | >1,000 nits (Vuzix product sheet v6, 2025; corrected from `CONFLICT` 5,000 vs >1,000) | not published; see-through contrast >500:1 | [39][76][A9] |
+| Vuzix M400 | Monocular occluding OLED | 16.8° diag | nHD (product sheet) | >2,000 nits (product sheet) | Occluding (not see-through) | [37][A8][A10] |
 | RealWear Navigator 520 | Monocular occluding boom display | `CONFLICT`: 24° (RealWear) vs 20° (some resellers) | 1280×720 (about 61 ppd, derived) | not published | Not see-through | [46][48] |
 | RealWear Arc 3 | Monocular see-through micro-OLED, 95% DCI-P3 | 22° | 1920×1080 (about 100 ppd, derived) | Vendor says "outdoor visible"; nits not published | not published | [49][50] |
 | RealWear Navigator Z1 | Monocular LCoS, not see-through | 24° | 1280×720 | not published | Not see-through | [53] |
@@ -70,33 +70,33 @@ All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `da
 
 | Device | Eye tracking | Head tracking / depth | World camera | Raw sensor access for enterprise apps | Src |
 |---|---|---|---|---|---|
-| Magic Leap 2 | 4 IR eye cameras, about 60 Hz gaze ray. Accuracy best within about 15° of neutral gaze. Raw eye-camera frames available (experimental API) | 6DoF; 3 world cameras plus 1 depth camera | 12.6 MP RGB with autofocus; 4K30 or 1080p60 `UNVERIFIED` [133] | Pixel Sensor API (`XR_ML_pixel_sensor`, experimental, number 476) exposes RGB, 3 world, depth (raw and radial-metres) and 4 eye cameras with per-camera 6DoF pose. Depth and eye cameras need a "dangerous" permission | [65][80][81][82] |
-| HoloLens 2 | 2 IR cameras. Standard API about 30 Hz combined gaze. Extended API gives per-eye gaze at 30/60/90 fps | 4 visible-light tracking cameras, 1 MP time-of-flight depth, IMU | 8 MP stills; 1080p30 video | Research Mode exposes the visible-light tracking cameras, depth (AHAT and long-throw) and IMU. hl2ss streams them to a PC, but the front camera and AHAT cannot run together on current OS. Research Mode lowers device security | [9][83][84][85][86] |
-| Snap Spectacles / Specs | Not published or not mentioned | 6DoF and hand tracking (2 cameras on Specs 2026) | Camera Module: streams up to 30 fps; stills 3200×2400 for OCR | Lens (TypeScript) gets frames as texture or raw bytes. Camera plus internet needs a user permission prompt (experimental Lenses) | [18][87][88] |
+| Magic Leap 2 | 4 IR eye cameras, about 60 Hz gaze ray. Accuracy best within about 15° of neutral gaze. Raw eye-camera frames available (experimental API) | 6DoF; 3 world cameras plus 1 depth camera | 12.6 MP RGB with autofocus; 4K30 or 1080p60 `UNVERIFIED` [133] | Pixel Sensor API (`XR_ML_pixel_sensor`, experimental, number 476) exposes RGB, 3 world, depth (raw and radial-metres) and 4 eye cameras with per-camera 6DoF pose. Depth and eye cameras need a "dangerous" permission (partly verified in Magic Leap's Unity SDK on GitHub: extension string `XR_ML_pixel_sensor`, four `/pixelsensor/eye/nasal|temple/left|right` paths, `EYE_CAMERA` and `DEPTH_CAMERA` permissions at level "dangerous"; developer-docs.magicleap.cloud refused, so number 476 not re-read) | [65][80][81][82] |
+| HoloLens 2 | 2 IR cameras. Standard API about 30 Hz combined gaze. Extended API gives per-eye gaze at 30/60/90 fps | 4 visible-light tracking cameras, 1 MP time-of-flight depth, IMU | 8 MP stills; 1080p30 video | Research Mode (build 19041.1364+) exposes the 4 visible-light tracking cameras (640×480 at 30 fps via hl2ss), depth (AHAT 45 fps and long-throw 1–5 fps) and IMU. hl2ss streams them, the front camera and extended eye tracking (30/60/90 fps) to a PC; its README says multiple streams can run at once (the earlier "front camera and AHAT cannot run together" was recalled and is not in the README; dropped). Research Mode uses more battery and lowers device security | [9][83][84][85][86] |
+| Snap Spectacles / Specs | Not published or not mentioned | 6DoF and hand tracking (2 cameras on Specs 2026) | Camera Module: streams up to 30 fps `UNVERIFIED` (developers.snap.com refused; a docs search showed frame rates per `getSupportedStreams` entry, not a fixed 30 fps); stills 3200×2400 for OCR (search extract agrees) | Lens (TypeScript) gets frames as texture or raw bytes. Camera plus internet needs a user permission prompt (experimental Lenses) | [18][87][88] |
 | XREAL AURA | Not mentioned | 6DoF via 2 tracking cameras; hand tracking | Separate RGB camera with an LED privacy indicator | Third-party frame access is undocumented. An open developer question (Unreal forum) is unanswered | [22][89][90] |
 | Galaxy XR (VST) | 4 eye-tracking cameras (also iris ID) | 6 tracking cameras | 2 passthrough cameras; 6.5 MP 3D capture | Google: world-facing camera through standard Camera2/CameraX with user permission | [25][91] |
-| Vision Pro (VST) | Yes (built in) | Yes | Stereo main cameras, 18 mm f/2.0 | Main-camera access needs the `main-camera-access` entitlement plus an Enterprise License (business use only) and gives the stereo pair only | [27][92][93] |
-| Quest 3 (VST) | No | Yes | 2 RGB cameras | Passthrough Camera API via Camera2: 1280×960 or 1280×1280 (HzOS v83+). `CONFLICT` on capture latency: 20–40 ms (current docs) vs 40–60 ms (launch) | [94][95] |
+| Vision Pro (VST) | Yes (built in) | Yes | Stereo main cameras, 18 mm f/2.0 | Main-camera access needs the `main-camera-access` entitlement plus an Enterprise License (business use only) and gives the stereo pair only (verified in [92][93]; before visionOS 26 only in an immersive space). Since WWDC25, UVC video and Neural Engine access need no enterprise licence (verified: https://developer.apple.com/videos/play/wwdc2025/223/ transcript) | [27][92][93] |
+| Quest 3 (VST) | No | Yes | 2 RGB cameras | Passthrough Camera API via Camera2: 1280×960 or 1280×1280 (HzOS v83+). `CONFLICT` on capture latency: 20–40 ms (current docs) vs 40–60 ms (launch). developers.meta.com and uploadvr.com refused at verification; Meta's GitHub sample confirms Quest 3/3S, HzOS v74+, `horizonos.permission.HEADSET_CAMERA`, both cameras with pose, and a 1280×960 request (https://raw.githubusercontent.com/oculus-samples/Unity-PassthroughCameraApiSamples/main/README.md) | [94][95] |
 | Pico 4 Ultra Enterprise (VST) | not published | 4 tracking cameras plus iToF depth | 2 × 32 MP see-through cameras | Passthrough API not found | [33] |
 | Varjo XR-4 (VST) | Yes (Focal Edition uses gaze-driven autofocus) | Yes | 2 × 20 MP passthrough cameras; about 22 ms passthrough latency | Through PC SDK (not reviewed here) | [35][96] |
 | RealWear 520 / Arc 3 / Z1 | No | 3DoF head tracking, no world registration (assisted reality) | 520: 48 MP. Arc 3: 50 MP 82° plus 8 MP 120°, 4K30 | Android (AOSP 13 on Arc 3) with standard camera API | [47][49] |
-| Vuzix M400 / M4000 | No | No world registration | 12.8 MP (Vuzix: "up to 13 MP") | Android with standard camera API | [37][39] |
-| Meta Aria Gen 2 | Yes (eye-tracking cameras) | 6DoF SLAM cameras on-device; IMU, barometer, magnetometer, GNSS | RGB | Research SDK and datasets. No display. On-device SLAM, eye and hand tracking, and speech | [59][60] |
+| Vuzix M400 / M4000 | No | No world registration | M400: 12 MP, 1080p60 (compare page) / "up to 13-megapixel stills" (sheet); M4000: up to 12.8 MP stills, 4K30 video (sheet) | Android with standard camera API | [37][39][A8][A9][A10] |
+| Meta Aria Gen 2 | Yes (2 eye-tracking cameras) | 4 CV cameras (119°×119°, 512×512 global-shutter HDR) for on-device SLAM; 2 IMUs, barometer, magnetometer, GNSS | 12 MP RGB (Sony IMX681, 133°×99°, 4032×3024 at 24 fps) | Research SDK and datasets. No display. On-device SLAM, eye and hand tracking, and speech | [59][60]; hardware spec read on GitHub: https://raw.githubusercontent.com/facebookresearch/projectaria_tools/main/website/docs-technical-specs/device/hardware.mdx |
 
 ### F4. Compute, mass, power
 
 | Device | Compute | RAM | Head-borne mass | Off-head mass | Runtime | Hot-swap | Src |
 |---|---|---|---|---|---|---|---|
-| Magic Leap 2 | AMD Zen 2 x86, up to 2.4 GHz; RDNA 2 GPU; Android 10 AOSP; OpenXR | 16 GB | 260 g (`CONFLICT`: 248 g preview) | Compute pack 420 g; controller 140 g `UNVERIFIED` | 3.5 h `UNVERIFIED` | No | [64][97] |
-| HoloLens 2 | Snapdragon 850 plus custom HPU 2 | not retrieved | 566 g, all-in-one | 0 | 2–3 h active (press) | No | [9][98][138] |
+| Magic Leap 2 | AMD Zen 2 x86, up to 2.4 GHz; RDNA 2 GPU; Android 10 AOSP; OpenXR | 16 GB | 260 g (`CONFLICT`: 248 g preview) | Compute pack 420 g; controller 140 g `UNVERIFIED` | 3.5 h typical (peer-reviewed spec table [A7], read at audit; was `UNVERIFIED` reseller) | No | [64][97][A7] |
+| HoloLens 2 | Snapdragon 850 plus custom HPU 2 | 4 GB LPDDR4x (verified) | 566 g, all-in-one (verified) | 0 | 2–3 h active (verified on Microsoft Learn) | No | [9] |
 | Trimble XR10 | As HoloLens 2 | as HL2 | 790 g; 1.25 kg with hardhat and mobiWAN | 0 | as HL2 | No | [99] |
-| Snap Spectacles 5 | Dual Snapdragon (unnamed) | not published | 226 g | 0 | About 45 min; USB-C power bank extends it | No | [16][17] |
+| Snap Spectacles 5 | Dual Snapdragon (unnamed) | not published | 226 g `UNVERIFIED` (gsmarena.com and Snap hosts refused) | 0 | About 45 min (verified in [A13]); USB-C power bank extends it | No | [16][17][A13] |
 | Snap Specs 2026 | Dual Snapdragon (vision and Lenses) | not published | 132 g (47 mm) / 136 g (52 mm); 138 g measured | Case gives about 20 h total | `CONFLICT`: 4 h mixed claimed vs about 1 h measured (about 2%/min) | No | [18][19][20] |
 | XREAL AURA | Snapdragon "Reality Elite" puck `UNVERIFIED` name | 12 or 16 GB | About 95 g | Puck 265 g `UNVERIFIED`; 4,455 mAh | `CONFLICT`: 4–5 h vs not published | No | [21][22][23] |
 | DigiLens ARGO | Snapdragon XR2 | not published | not published | 0 | About 2 h; 6 Wh internal | Yes `UNVERIFIED` | [54][75] |
-| Vuzix M400 | Snapdragon XR1 octa-core 2.52 GHz | 6 GB | <85 g `UNVERIFIED` / about 99 g `CONFLICT` | External batteries: 1,000 mAh (IP67) or 3,200 mAh Xtreme | 2–12 h depending on battery | Yes (135 mAh internal bridge) | [37][38][100] |
-| Vuzix M4000 | Snapdragon XR1 | not retrieved | About 99 g `UNVERIFIED` | External battery | Up to 12 h `UNVERIFIED` | Yes (as M400) | [39][76] |
-| Vuzix LX1 | Qualcomm (unnamed); Android 15 | not published | not published | 7,000 mAh | 10 h | not published | [44][45] |
+| Vuzix M400 | Snapdragon XR1 octa-core 2.52 GHz | 6 GB | <85 g `UNVERIFIED` / about 99 g `CONFLICT` | External batteries: 1,000 mAh (IP67) or 3,200 mAh Xtreme | 2–12 h depending on battery `UNVERIFIED` (no hours on the current M400 page, compare page or sheet; the 2–12 h figure is on the M4000 sheet) | Yes (135 mAh internal bridge) | [37][38][100] |
+| Vuzix M4000 | Snapdragon XR1; Android 11 | 6 GB | Viewer < 3.5 oz (99 g) (sheet, verified) | External battery: 1,000 mAh IP67 or 4,800 mAh power bank | 2–12 h depending on battery (sheet, verified) | Yes (135 mAh internal battery) | [39][76][A9] |
+| Vuzix LX1 | Qualcomm octa-core 2.4 GHz (QCS4490 per the compare page); Android 15 | 6 GB LPDDR5 | not published | 7,000 mAh removable | 10 h (press release, not re-read: ir.vuzix.com refused); Vuzix now says "full shift" | not published | [44][45][A10][A11] |
 | RealWear Navigator 520 | Snapdragon 662 | 4 GB | `CONFLICT`: 270 g (RealWear) vs 274 g (CDW) | 0 | 6–8 h `UNVERIFIED` | Yes, 2,600 mAh | [46][48][135] |
 | RealWear Arc 3 | Snapdragon 662; Ari OS (Android 13 AOSP) | 4 GB | 179 g (`CONFLICT`: 175 g older sheet) | Arc Base charger | 2–3 h `UNVERIFIED`; 2,000 mAh | No | [49][50][101] |
 | RealWear Navigator Z1 | Qualcomm Dragonwing QCS6490 | 8 GB | 383 g | 0 | not retrieved | not retrieved | [53] |
@@ -105,24 +105,24 @@ All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `da
 | Quest 3 (VST) | Snapdragon XR2 Gen 2 | not retrieved | 515 g | 0 | not retrieved | No | [79] |
 | Pico 4 Ultra Ent. (VST) | Snapdragon XR2 Gen 2 | 12 GB | `CONFLICT`: 580 g vs 560 g | 0 | not retrieved | No | [33][34] |
 | Varjo XR-4 (VST) | Tethered PC | PC | `CONFLICT`: 665 g headset plus 356 g headband vs 1,021 g | PC | Mains | n/a | [35][96][137] |
-| Meta Aria Gen 2 | Meta custom co-processor | not published | About 75 g | 0 | 6–8 h | No | [59] |
+| Meta Aria Gen 2 | Meta custom co-processor | not published | About 75 g (not re-read: meta.com refused) | 0 | 6–8 h continuous recording (verified in Meta's Aria docs source on GitHub) | No | [59] |
 
 ### F5. Ruggedness, eye protection, hazardous-location variants
 
 | Device | IP | ANSI Z87.1 / eye PPE | Hazardous location | Operating temperature | Other certifications | Src |
 |---|---|---|---|---|---|---|
 | Magic Leap 2 | not published. Indoor use only; keep from liquids | Not certified. A Magic Leap regulatory document says Z87.1 testing is "ongoing"; lenses pass the 21 CFR 801.4 impact test | No | `CONFLICT`: 10–30 °C vs 10–25 °C | First device certified to UL 8400 (AR/VR/MR equipment safety). IEC 60601 for operating-room use | [102][103][104][105] |
-| HoloLens 2 | not published | Visor meets basic impact requirements of ANSI Z87.1, CSA Z94.3 and EN 166 | Industrial Edition only | not retrieved | — | [9] |
-| HoloLens 2 Industrial Ed. | not published | As HoloLens 2 | UL Class I Div 2, Groups A–D | not retrieved | Cleanroom `CONFLICT`: ISO 14644-1 Class 5–8 vs 6–8. 2-year warranty | [10][11] |
-| Trimble XR10 | not published | Visor: ANSI Z87.1-2015, CSA Z94.3-07, EN 166, AS/NZS 1337.1 (basic impact). Not full peripheral coverage | No | 10–27 °C | Hardhat ANSI/ISEA Z89.1-2014 Type 1 Class E; CSA Z94.1; EN 397 | [12][13][99] |
+| HoloLens 2 | IP50, dust protected (Microsoft comparison table, verified; was "not published") | Visor meets basic impact requirements of ANSI Z87.1, CSA Z94.3 and EN 166 (verified) | Industrial Edition and Trimble XR10 only | not retrieved | — | [9][A3] |
+| HoloLens 2 Industrial Ed. | IP50 (verified) | As HoloLens 2 | UL Class I Div 2, Groups A–D (verified) | not retrieved | Cleanroom `CONFLICT` inside Microsoft's own pages: ISO 14644-1 Class 5 (comparison table, store FAQ) vs "ISO Class 6 through ISO Class 8" (Learn intro). 2-year warranty and Rapid Replacement (verified) | [10][11][A3][A4] |
+| Trimble XR10 | IP50 (Microsoft comparison table, verified; was "not published") | Visor: ANSI Z87.1-2015, CSA Z94.3-07, EN 166, AS/NZS 1337.1 (basic impact). Not full peripheral coverage (Trimble sources refused at verification, not re-read) | UL Class I Div 2, Groups A–D (Microsoft comparison table, verified; was "No") | 10–27 °C (not re-read) | Hardhat ANSI/ISEA Z89.1-2014 Type 1 Class E; CSA Z94.1; EN 397. Microsoft: "PPE compliant in 40+ countries/regions"; 1-year warranty via Trimble | [12][13][99][A3] |
 | DigiLens ARGO | IP65 `UNVERIFIED` | Claims Z87.1 `UNVERIFIED` | No | not published | MIL-STD-810H `UNVERIFIED` | [75] |
-| Vuzix M400 / M4000 | IP67 | Not on the glasses. Vuzix sells M-Series safety frame kits; its Z87.1 claim covers the Shield and Rx inserts | No | M400 `CONFLICT`: −20 to 45 °C vs −20 to 50 °C | Drop tested to 2 m | [37][100][106][107] |
-| Vuzix Blade 2 | not retrieved | ANSI Z87.1 (vendor) | No | not retrieved | — | [41] |
-| Vuzix LX1 | IP67 `UNVERIFIED` | not confirmed for LX1 | No | −20 to 45 °C; freezer rated | — | [44][45] |
+| Vuzix M400 / M4000 | IP67 (M400 with the 3,200 mAh battery; M4000 "Longevity Series") (verified) | Not on the glasses: no Z87.1 among the M400 certifications on the compare page. Vuzix sells M-Series safety frame kits ($29.99) that "can be fitted for safety rated prescriptions"; the Shield/Rx Z87.1 claim was not re-read | No | −20 to 45 °C for both (sheets and compare page, verified; the M400 `CONFLICT` with −20 to 50 °C is resolved) | M400: drop safe to 2 m, IEC 60601-1-2, ISO 14644-1 Class 2 cleanroom. M4000: drop safe to 1 m, IEC 60601 | [37][100][106][107][A8][A9][A10] |
+| Vuzix Blade 2 | not retrieved | ANSI Z87.1 (vendor) `UNVERIFIED`: the Vuzix product page now redirects, claim not re-read | No | not retrieved | — | [41][A14] |
+| Vuzix LX1 | IP54 (corrected: was IP67 `UNVERIFIED`; Vuzix FAQ, compare page and sales sheet say IP54) | not confirmed for LX1 | No | −20 to 45 °C; freezer rated (verified) | Multiple 6 ft drops and 1,000+ 3 ft tumbles; EN 18031 cybersecurity | [44][45][A10][A11][A12] |
 | RealWear Navigator 520 | IP66 | Worn with the user's own safety glasses; Z87.1 not published | No | −20 to 50 °C `UNVERIFIED` | MIL-STD-810H. Hardhat clips (MSA, Honeywell, 3M, Petzl) | [47][48][108][136] |
 | RealWear Arc 3 | IP54; 1 m drop | not published | No | −20 to 45 °C | — | [49][50] |
 | RealWear Navigator Z1 | IP66 | not published | ATEX Zone 1, IECEx, CSA C1/D1 | −20 to 55 °C | MIL-STD-810H | [52][53] |
-| ThirdEye X2 MR | not retrieved | ANSI Z87.1 (vendor claim via press) | No | not retrieved | — | [63] |
+| ThirdEye X2 MR | not retrieved | ANSI Z87.1 (vendor claim via press) `UNVERIFIED` (thearea.org refused; a search found no Z87.1 mention) | No | not retrieved | — | [63] |
 | VST headsets (Galaxy XR, Vision Pro, Quest 3, Pico, Varjo) | not published | None claim Z87.1 | No | not retrieved | Apple: never use while operating heavy machinery or "in uncontrolled environments requiring attention to safety" | [109] |
 
 ### F6. Video-passthrough (VST) headsets at a lab bench or on an aircraft
@@ -131,12 +131,12 @@ All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `da
 |---|---|---|---|
 | Fail-safe | VST is opaque when power, compute or thermal fails; the user is blind until removal. An OST lens stays see-through (ML2 unpowered dimmer state: not published) | A mid-transfer pipette or torque step continues blind; not acceptable for error-intolerant work | design reasoning; [109] |
 | Vendor use restrictions | Apple: not for operating machinery or uncontrolled environments; the device "won't detect all obstacles" | Hangar and ramp are uncontrolled environments | [109] |
-| Eye protection | No VST headset claims Z87.1. HoloLens 2, XR10, Blade 2, ThirdEye X2 and ARGO (`UNVERIFIED`) do | Splash and impact PPE rules are unmet | F5 |
+| Eye protection | No VST headset claims Z87.1. HoloLens 2 and XR10 do; Blade 2, ThirdEye X2 and ARGO claims are `UNVERIFIED` | Splash and impact PPE rules are unmet | F5 |
 | Mass | 515 g (Quest 3) to 750–800 g (Vision Pro); Galaxy XR 545 g plus 302 g battery; vs Specs 132 g and ML2 260 g | Neck load over hours of bench work; snag risk in a biosafety cabinet sash | [24][27][79] |
-| Acuity and contrast | All VST devices tested are worse than natural vision in acuity, contrast and colour. Quest 3 contrast in low light falls in a range described as visual disability (`UNVERIFIED`, secondary summary). Quest 3 is about 20/40 (review) | Reading meniscus lines, vial labels, safety-wire twist and torque stripe is degraded | [110][111][112] |
-| Head-movement behaviour | N = 110: head rotational velocity fell about 4× in passthrough. Natural gaze shifts used about 30.8° of head rotation | Slower scanning for FOD, tool control and walk-around inspections | [113] |
+| Acuity and contrast | Natural vision significantly outperformed Vision Pro, Quest 3 and Quest Pro in acuity (logMAR) and contrast sensitivity (logCS); none reached normal acuity (logMAR ≤ 0) in either light level. Colour (TES) was significantly worse only for Quest 3 and Quest Pro (was "acuity, contrast and colour" for all devices, recalled). Quest 3 in low light and Quest Pro in both light levels reached logCS ≤ 1.0, "visual disability" (verified, [110] v2 PDF p.7). Quest 3 is about 20/40 (review, `UNVERIFIED`: roadtovr.com refused) | Reading meniscus lines, vial labels, safety-wire twist and torque stripe is degraded | [110][111][112] |
+| Head-movement behaviour | N = 110 (Meta Quest 3 passthrough vs natural, block assembly): mean head rotational velocity fell from 133.30 to 33.41 deg/s (about 4×, p.7). Head rotation between fixations was 30.79° natural vs 16.08° passthrough (p.8). Verified | Slower scanning for FOD, tool control and walk-around inspections | [113] |
 | Latency | Vision Pro R1: 12 ms photon-to-photon. Varjo about 22 ms. Quest app-side camera frames 20–40 ms | Display latency is acceptable; the AI pipeline sees frames 20–60 ms late | [27][35][94] |
-| Hygiene | A pilot metagenomic study found viable pathogenic microbes on shared VR headsets (foam face interfaces) | Face-sealed headsets conflict with aseptic and biosafety practice | [114] |
+| Hygiene | A pilot metagenomic study found viable pathogenic microbes on shared VR headsets after sanitation, most on surfaces closest to the eyes and on the internal facial interface (27 pathogenic species, 4 ESKAPE; MicrobiologyOpen 2026, doi 10.1002/mbo3.70255; verified via the PMC OAI record; the abstract does not say "foam") | Face-sealed headsets conflict with aseptic and biosafety practice | [114] |
 | Enterprise program risk | Meta stopped commercial Quest sales on 2026-02-20 | Fleet management is consumer-grade only | [31] |
 
 Verdict: VST headsets are acceptable for off-bench training, procedure authoring and the remote-expert station. They are not acceptable as the worn device at a live bench, in a biosafety cabinet, or on or under an aircraft.
@@ -145,46 +145,46 @@ Verdict: VST headsets are acceptable for off-bench training, procedure authoring
 
 | Setting | Device | Result | Evidence quality | Src |
 |---|---|---|---|---|
-| GE Aviation engine assembly; torque with a Wi-Fi wrench (Atlas Copco) | Glass EE plus Upskill Skylight | Mechanic efficiency +8–12% (GE / Upskill: 8–11%). The system checks the wrench value in real time before the next step. 85% agreed it "will reduce errors". No measured error rate | Vendor pilot | [115][116][117] |
-| MRO Holdings inspections | Vuzix M400 plus Telepresenz | Inspection turnaround −90%; 100% digital audit trail | Vendor case study | [118] |
-| HAECO MRO remote collaboration | Smart glasses plus other devices (Telepresenz) | Expert response time −80%; redundant inspections and revisits −70% | Vendor case study | [119] |
-| Aircraft-maintenance students, AR vs paper manual (IIUM) | not named | Completion time −54% to −71% across 3 tasks; AR group made 1 error in total | Small pilot | [120] |
-| Part 121 operator plus manufacturer (FAA-linked, HCII 2022) | HoloLens | "Preliminary" utility of AR maintenance instructions; no effect sizes published | Preliminary | [121][122] |
-| Review of aviation-maintenance AR/VR (2025) | various | Time −30% to −40%; errors −20% to −25% (pooled from other studies) | Secondary review `UNVERIFIED` | [123] |
-| Manual pipetting: 30 transfers into one 96-well plate (Univ. Würzburg) | HoloLens 2 vs tablet vs paper | AR and tablet both significantly reduced errors vs paper. The tablet was fastest. Exact counts not retrieved | Master's thesis plus pilot | [124][125] |
-| LabOS AI-XR co-scientist (Stanford / Princeton, bioRxiv 2025) | Viture glasses (<85 g, about 2 h) streaming to local GPU | Video at 4 fps to an on-prem VLM (7B–235B). Feedback loop about 5–10 s `UNVERIFIED`. Novices with 1 week of training matched experts on a protein-expression procedure. CRISPR workflow deviations flagged | Preprint | [126][127][128][129] |
-| Novo Nordisk GMP manufacturing | HoloLens 2 | More than 1,000 employees in the pilot; paper processes replaced; no deviation-rate figure | Vendor story | [130] |
-| Non-AR baseline: Well-Lit plate-pipetting assistant | LED light table | Manual 96-well filling with two-operator cross-check took ≥ 2 h per plate | Preprint | [131] |
+| GE Aviation engine assembly; torque with a Wi-Fi wrench (Atlas Copco) | Glass EE plus Upskill Skylight | Mechanic efficiency +8–12% (GE / Upskill: 8–11%). The system checks the wrench value in real time before the next step. 85% agreed it "will reduce errors". No measured error rate. Not re-read: every source host refused at verification; search extracts put 8–12% in the Upskill release, 8–11% on the Atlas Copco page, and the 85% among 15 mechanics (`UNVERIFIED`) | Vendor pilot | [115][116][117] |
+| MRO Holdings inspections | Vuzix M400 plus Telepresenz | Inspection turnaround −90%; 100% digital audit trail `UNVERIFIED` (telepresenz.com refused; no other copy found) | Vendor case study | [118] |
+| HAECO MRO remote collaboration | Smart glasses plus other devices (Telepresenz) | Expert response time −80%; redundant inspections and revisits −70% `UNVERIFIED` (telepresenz.com refused) | Vendor case study | [119] |
+| Aircraft-maintenance students, AR vs paper manual (IIUM) | not named | Completion time −54% to −71% across 3 tasks; AR group made 1 error in total `UNVERIFIED` (irep.iium.edu.my refused; a search extract names the paper: Johaidi, Abdullah, Mohd Ali 2026, J. Aeronautics, Astronautics and Aviation, but no numbers) | Small pilot | [120] |
+| FAA CAMI-linked maintenance study (HCII 2022; recalled as "Part 121 operator plus manufacturer", not re-read) | HoloLens (not re-read) | "Preliminary Findings: Application of Maintenance Instructions Displayed in Augmented Reality" (Key, Ma, Towne, Choi, Hu, Franzman, Aguilar, Schroeder, Avers; LNCS VAMR 2022, pp. 221–232; title and authors verified on Crossref); no effect sizes seen. [122] is not this study: it is the FAA CAMI review DOT/FAA/AM-25/07 (Jan 2025), "Operational Human Factors Considerations for Head-Worn Display (HWD) Usage in Civil Aviation", a cockpit-display literature review (verified) | Preliminary | [121][122] |
+| Review of aviation-maintenance AR/VR (2025) | various | Time −30% to −40%; errors −20% to −25% (pooled from other studies) | Secondary review `UNVERIFIED` (www.researchgate.net refused) | [123] |
+| Manual pipetting, Univ. Würzburg master's thesis (Lange, 2023) | HoloLens 2 vs tablet vs paper | Verified in [125]. Pilot (ARPAS v1): 30 transfers on a 96-well plate, 9 PhD students, within-subject Paper vs AR: errors 5 vs 0 in total, mean 391 s vs 345 s, no inferential statistics (Table 2.1, p.16). Main study (ARPAS v2): 48 lab professionals, 16 per group, about 30-min inter-container protocol scored by uranine fluorescence: errors AR 3, Paper 16, Tablet 2 in total (Kruskal–Wallis p < .001; Paper vs AR p = .004); mean time AR 1,620 s, Paper 1,633 s, Tablet 1,153 s (Tablet faster than both, AR vs Paper n.s., p = 0.995) (Tables 5.1–5.5, pp.63–66). AR cut errors like the tablet but saved no time | Master's thesis plus pilot | [124][125] (read via https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf) |
+| LabOS AI-XR co-scientist (Stanford / Princeton, bioRxiv 2025) | Viture glasses (<85 g, 2+ h) streaming to a local GPU server or the cloud | Verified in arXiv 2510.14861v2: 5–10 s video segments at 4 frames/s to the VLM (7B–235B), structured JSON back to the glasses (p.10; p.8). End-to-end loop latency is not stated (was "feedback loop about 5–10 s", a misreading of the segment length). Novices with 1 week of training matched experts on a protein-expression procedure (`UNVERIFIED`: not in the arXiv text; scientificamerican.com refused). Deviations such as broken sterile technique flagged in a stem-cell workflow | Preprint | [126][127][128][129]; https://arxiv.org/pdf/2510.14861v2 |
+| Novo Nordisk GMP manufacturing | HoloLens 2 | More than 1,000 employees in the pilot; paper processes replaced; no deviation-rate figure `UNVERIFIED` (news.microsoft.com refused) | Vendor story | [130] |
+| Non-AR baseline: Well-Lit plate-pipetting assistant | 12.3-inch touchscreen, barcode scanner and small PC, about US$550–600 (was "LED light table"; Crossref abstract) | Manual 96-well filling with two-operator cross-check took ≥ 2 h per plate `UNVERIFIED` (not in the Crossref abstract; www.biorxiv.org answered 503) | Preprint | [131]; Crossref 10.1101/2021.12.17.473010 |
 
 ### F8. What a $10k custom HiFi build must beat (best off-the-shelf value per axis)
 
 | Axis | Best off-the-shelf value | Device | Status | Src |
 |---|---|---|---|---|
 | FOV (OST, binocular) | 70° diag | Magic Leap 2; XREAL AURA | ML2 end of life; AURA shipping | [64][21] |
-| Luminance at the eye (OST) | 5,000 nits monocular; 2,000 nits binocular `UNVERIFIED` | Vuzix M4000; Magic Leap 2 | shipping; end of life | [39][132] |
+| Luminance at the eye (OST) | >1,000 nits monocular (corrected from 5,000 at verification); 2,000 nits binocular `UNVERIFIED` | Vuzix M4000; Magic Leap 2 | not listed by Vuzix (2026-12-04); end of life | [A9][A14][132] |
 | Dimming | 0.3% minimum transmittance, segmented | Magic Leap 2 | end of life | [65] |
 | Eye tracking | 4 cameras, 60 Hz with raw frames; 90 Hz per-eye gaze | Magic Leap 2; HoloLens 2 extended API | both end of life | [80][84] |
 | Raw sensor access | All cameras including depth and eye, with pose | ML2 Pixel Sensor API; HoloLens 2 Research Mode | end of life | [81][83] |
 | Head-borne mass (binocular, world-locked) | 95 g plus 265 g puck; 132 g standalone; 260 g plus 420 g pack | XREAL AURA; Snap Specs; Magic Leap 2 | shipping; shipping; end of life | [21][23][18][64] |
-| Runtime | 10 h (LX1); 6–8 h with hot-swap (Navigator 520); 2–12 h with hot-swap (M400) | Vuzix / RealWear (monocular) | shipping | [44][48][37] |
+| Runtime | 10 h (LX1, press release; Vuzix now says "full shift"); 6–8 h with hot-swap (Navigator 520, `UNVERIFIED`); 2–12 h with hot-swap (M4000 sheet; M400 hours not on current Vuzix pages) | Vuzix / RealWear (monocular) | shipping | [44][48][37][A9] |
 | Motion-to-photon latency (OST) | 13 ms | Snap Spectacles 5 | dev kit | [16] |
-| Ingress protection | IP67 / IP66 | Vuzix M400/M4000; RealWear 520/Z1 | shipping | [37][47] |
+| Ingress protection | IP67 / IP66 | Vuzix M400 (M4000 no longer listed); RealWear 520/Z1 | shipping | [37][47][A10] |
 | Eye-protection rating | ANSI Z87.1-2015 basic impact (visor) | HoloLens 2 / XR10 | end of life | [9][12] |
-| Hazardous location | ATEX Zone 1 / C1D1 | RealWear Navigator Z1 | shipping | [52] |
+| Hazardous location | ATEX Zone 1 / C1D1; UL C1D2 Groups A–D (HoloLens 2 Industrial Edition and Trimble XR10) | RealWear Navigator Z1; HoloLens 2 Industrial / XR10 | shipping; end of life | [52][A3] |
 | Price of the benchmark | $3,299–4,999 (ML2 launch); $3,500–4,950 (HoloLens 2 / XR10) | — | — | [3][7][10] |
 
 ### F9. Best off-the-shelf HiFi fallback (as of 2026-12-04)
 
 1. **Bench (biosafety cabinet, plate work):** the closest technical match is Magic Leap 2. It is world-locked, offers 0.3% segmented dimming, 60 Hz eye tracking and raw access to all sensors, and has an x86 compute pack. Units must be delivered by 2026-12-31 to keep support, which ends 2027-12-31. Treat it as a development and benchmark rig, not a product base.
 2. **In-production binocular OST:** XREAL AURA, $1,099–1,499, 70°, 1,050 nits, electrochromic dimming, 6DoF, Android XR. Weaknesses: tethered puck, eye tracking not published, third-party camera-frame access undocumented. Snap Specs is second: standalone, 132 g, Camera Module at 30 fps. It has about 1 h measured runtime, no eye tracking, and a closed Lens Studio runtime.
-3. **Ramp and hangar (daylight, rain, drops):** no binocular OST device is both IP-rated and in clear supply. The fallback is monocular assisted reality: Vuzix M4000 (5,000 nits, IP67, hot-swap) or RealWear Navigator 520 (IP66, hot-swap, 6–8 h). Both are head-locked with no world registration. DigiLens ARGO would fit (IP65, Z87.1, 2,500 nits, hot-swap, all `UNVERIFIED`) if a quote and delivery can be obtained.
+3. **Ramp and hangar (daylight, rain, drops):** no binocular OST device is both IP-rated and in clear supply. The fallback is monocular assisted reality: Vuzix M400 (IP67, hot-swap, >2,000 nits but occluding, $1,499.99) or RealWear Navigator 520 (IP66, hot-swap, 6–8 h). The see-through Vuzix M4000 (IP67, hot-swap) is only >1,000 nits per its 2025 sheet and no longer listed by Vuzix (verification, 2026-12-04). Both are head-locked with no world registration. DigiLens ARGO would fit (IP65, Z87.1, 2,500 nits, hot-swap, all `UNVERIFIED`) if a quote and delivery can be obtained.
 
 ## Implications
 
 ### LoFi (<= $1,000)
 - No enterprise device in this survey fits under $1,000 new. The cheapest relevant one is the Snap Spectacles developer rental at $99/month, a 12-month commitment ($1,188), which breaks the budget and requires returning the device.
 - The LabOS preprint shows a lab copilot working with sub-$1,000-class glasses: Viture, <85 g, about 2 h, 4 fps video to a local GPU. LoFi can copy this, with the owned Jetson Orin NX 16 GB or a mini PC as the "local GPU".
-- Benchmarks to cite for a LoFi head-locked display come from monocular enterprise units: 16.8–28° FOV, >2,000–5,000 nits, IP67, hot-swappable external battery (Vuzix M400/M4000). These set the ruggedness bar a LoFi build will probably not meet.
+- Benchmarks to cite for a LoFi head-locked display come from monocular enterprise units: 16.8–28° FOV, >1,000 nits (M4000, see-through) to >2,000 nits (M400, occluding), IP67, hot-swappable external battery (Vuzix M400/M4000; the 5,000-nit M4000 figure was corrected at verification). These set the ruggedness bar a LoFi build will probably not meet.
 - The GE/Upskill result (+8–12% efficiency, real-time torque-value check) came from head-locked glanceable glasses plus a connected wrench. World-locking is not required to catch torque errors when the tool reports its value.
 - Monocular, occluding displays (M400, Navigator 520) keep one eye unobstructed, which reduces the risk when a display fails.
 
@@ -192,10 +192,10 @@ Verdict: VST headsets are acceptable for off-bench training, procedure authoring
 - Do not base HiFi on Magic Leap 2 or HoloLens 2 as a product. Both lose support by 2027-12-31, and HoloLens 2 workflow apps (Guides, Remote Assist) stop on 2026-12-31. One or two ML2 units bought before 2026-12-31 are a good benchmark rig and data-collection device: Pixel Sensor API, eye cameras, depth.
 - A custom build must beat ML2 on availability and ruggedness, and match it on these targets: ≥ 50° FOV (ideally 70°); ≥ 2,000 nits with dimming down to ≤ 5% (or ~0.3% segmented); 60 Hz eye tracking with raw frames; head-borne mass ≤ 260 g; ≥ 3.5 h runtime with hot-swap; Z87.1 basic impact; IP54 or better for the ramp.
 - On-prem AI: HoloLens 2 (hl2ss) and Magic Leap 2 (Pixel Sensor) can stream raw frames to the owned Jetson Orin NX or mini PCs. XREAL AURA and Vision Pro cannot without an undocumented API (AURA) or an Apple Enterprise License (Vision Pro).
-- Passthrough headsets (Galaxy XR $1,799, Quest 3 $599.99, Vision Pro $3,699) should be excluded from the worn device at the bench and on aircraft. Reasons: blind on failure, no Z87.1, 515–800 g, measured acuity and contrast loss, 4× slower head rotation, hygiene of face-sealing foam. Use them only for training or authoring stations.
-- Daylight: HoloLens-class 500 nits without dimming gives about 1.1:1 contrast against an `ASSUMED` 10,000 cd/m² background. HiFi needs active dimming or 5,000-nit-class engines (M4000 shows this is possible in monocular).
+- Passthrough headsets (Galaxy XR $1,799, Quest 3 $599.99, Vision Pro $3,699) should be excluded from the worn device at the bench and on aircraft. Reasons: blind on failure, no Z87.1, 515–800 g, measured acuity and contrast loss, 4× slower head rotation, hygiene of shared face-sealed facial interfaces. Use them only for training or authoring stations.
+- Daylight: HoloLens-class 500 nits without dimming gives about 1.1:1 contrast against an `ASSUMED` 10,000 cd/m² background. HiFi needs active dimming or 5,000-nit-class engines; no device in this survey publishes 5,000 nits at the eye (the M4000 figure was corrected to >1,000 nits at verification).
 - Memory-price inflation raised Vision Pro (+$200) and Quest 3 (+$100) prices in 2026. Budget for 10–20% component price drift on RAM-heavy compute (`ASSUMED` range).
-- Intrinsic safety (fuel-tank or HAZLOC work) is available only as RealWear Navigator Z1 ($6,250, ATEX Zone 1/C1D1, monocular) or HoloLens 2 Industrial Edition (C1D2, end of life). A custom HiFi build should declare non-HAZLOC scope.
+- Intrinsic safety (fuel-tank or HAZLOC work) is available only as RealWear Navigator Z1 ($6,250, ATEX Zone 1/C1D1, monocular) or HoloLens 2 Industrial Edition and Trimble XR10 (UL C1D2, end of life; out of stock or delisted). A custom HiFi build should declare non-HAZLOC scope.
 
 ## Open questions
 
@@ -204,8 +204,8 @@ Verdict: VST headsets are acceptable for off-bench training, procedure authoring
 3. Does XREAL AURA have eye tracking or an eye-camera API? Check the XREAL AURA spec sheet on xreal.com.
 4. What are Snap Specs 2026 brightness (nits), resolution and ppd? Check the Snap developer docs or a teardown review after 2026-12-03.
 5. What is the DigiLens ARGO price, delivery lead time, FOV (30° vs 50° vs 52°) and weight? Request a quote at digilens.com and the current ARGO tech spec PDF.
-6. What are the exact misplacement-error counts and times in the Würzburg AR-pipetting thesis? Read the PDF tables at saschalange.github.io.
-7. What end-to-end latency did LabOS measure (video to cue), and which Viture model did it use? Read the bioRxiv 2025.10.16.679418 methods.
+6. What are the exact misplacement-error counts and times in the Würzburg AR-pipetting thesis? Read the PDF tables at saschalange.github.io. *(Answered at verification: see the F7 Würzburg row.)*
+7. What end-to-end latency did LabOS measure (video to cue), and which Viture model did it use? Read the bioRxiv 2025.10.16.679418 methods. *(Partly answered: arXiv 2510.14861v2 states 5–10 s segments at 4 frames/s but no end-to-end latency and no Viture model name.)*
 8. What is Magic Leap 2 measured luminance and contrast in sunlight? Search Karl Guttag or SID papers for ML2 nits and a measured dimming range.
 9. Is Galaxy XR still $1,799 after the 2026 memory-price increases, and does Samsung sell an enterprise SKU with camera access? Check samsung.com/us/business/xr.
 10. Can Magic Leap 2 units still be ordered from authorized resellers for delivery before 2026-12-31, and at what price? Contact Knoxlabs or ChannelXR.
@@ -356,3 +356,130 @@ All seen 2026-12-04.
 136. https://www.galaxus.ch/en/s1/product/realwear-navigator-520-ar-glasses-24935232
 137. https://www.adorama.com/us1931810.html
 138. https://www.elvac.eu/ipc/download/elvacipc/datasheet/HoloLens2.pdf
+
+Sources added by verifier A (read with curl on 2026-12-04; labelled A1–A14 so they do not collide with other additions):
+
+- [A1] https://learn.microsoft.com/en-us/hololens/hololens-release-notes (no longer manufactured as of Dec 2024; final feature release Nov 2024; security servicing through Dec 2027; UK PSTI minimum 2028-02-28)
+- [A2] https://learn.microsoft.com/en-us/hololens/hololens2-purchase ("no longer being manufactured and is currently out of stock in all geographies")
+- [A3] https://learn.microsoft.com/en-us/hololens/hololens2-options (edition comparison table: IP50 for all editions; UL Class I Div 2 Groups A–D for Industrial Edition and Trimble XR10; ISO 14644-1 Class 5 for Industrial Edition)
+- [A4] https://www.microsoft.com/en-GB/p/hololens-2-industrial-edition/8mqn5pzp01x5 (UK store: "currently not available", out of stock; tech specs weight 566 g)
+- [A5] https://pmc.ncbi.nlm.nih.gov/articles/PMC10054537/ (Zari et al., Sensors 2023, doi 10.3390/s23063040: HoloLens 2 52° diag, 43° H × 29° V, Table 1; "HoloLens 2 has 40% transmissivity")
+- [A6] https://pmc.ncbi.nlm.nih.gov/articles/PMC12934502/ (Healthcare Technology Letters 2026, doi 10.1049/htl2.70037, Table 1: Magic Leap 2 1440×1760 per eye, ~70° diag, ~248 g headset only, citing Magic Leap technical specifications)
+- [A7] https://pmc.ncbi.nlm.nih.gov/articles/PMC13766375/ (Sensors 2026, doi 10.3390/s26216966, Table 1 and Discussion: Magic Leap 2 1440×1760 per eye, 70° diag, 260 g; Table 1 also gives ML2 battery life 3.5 h typical and launch prices $3,299 (ML2) and $3,500 (HoloLens 2), read at audit)
+- [A8] https://vuzix-website.s3.amazonaws.com/files/Content/product-sheets/Vuzix-M400-Smart-Glasses.pdf (M400 product sheet)
+- [A9] https://vuzix-website.s3.amazonaws.com/files/Content/product-sheets/Vuzix-M4000-Smart-Glasses.pdf (M4000 product sheet v6, created 2025-05-05)
+- [A10] https://www.vuzix.com/pages/compare-smart-glasses (LX1 vs M400 comparison, with prices)
+- [A11] https://vuzix-website.s3.us-east-1.amazonaws.com/files/assets/sales-sheets/Vuzix-LX1-Smart-Glasses.pdf (LX1 sales sheet v2.8 11/26)
+- [A12] https://www.vuzix.com/products/vuzix-lx1-smart-glasses (LX1 store page and FAQ)
+- [A13] https://arxiv.org/html/2611.23534v1 (smart-glasses survey, Sec. 4.1: Snap Spectacles battery life 45 min)
+- [A14] https://www.vuzix.com/pages/smart-glasses (lists only LX1 and M400; the M4000 and Blade 2 product URLs redirect here)
+
+## Verification log (verifier B, 2026-12-04)
+
+Scope: the second half of `data/enterprise-ar-headsets.yaml` (from `lynx-r2` to `ul-8400`, plus a notes-only addition to `meta-aria-gen-2`) and the findings rows with no record of their own (F7 rows, F6 rows backed by statistic records). Read with curl: learn.microsoft.com, developer.apple.com (doc JSON and WWDC transcript), arxiv.org, PMC OAI, api.crossref.org, www.faa.gov, raw.githubusercontent.com. Refused by the proxy (values kept `UNVERIFIED` or left as tagged, with the reason in `src`): developers.meta.com, developers.snap.com, developer-docs.magicleap.cloud, www.ul.com, irep.iium.edu.my, telepresenz.com, www.ge.com, aviationweek.com, atlascopco.com, roadtovr.com, uploadvr.com, vrarwiki.com, thearea.org, www.researchgate.net, news.microsoft.com, www.scientificamerican.com, meta.com; www.biorxiv.org answered 429/503. 9 web searches were used, only to locate pages; no value was upgraded from a search extract.
+
+- **Confirmed:** Dynamics 365 Guides / Remote Assist end of support 2026-12-31 and last purchase or renewal 2025-11-01 (Microsoft Lifecycle page, now the record's src). HoloLens 2 Research Mode build 19041.1364, sensors, battery and security warning (Microsoft Learn; hl2ss README). visionOS main-camera entitlement, licence, business-only use, stereo pair; WWDC25 UVC and Neural Engine without a licence. Passthrough rigidity: N = 110, 133.30 → 33.41 deg/s (ratio 0.25), 30.79° (arXiv 2609.25002 pp.1, 7, 8; device Quest 3). Perceptual cost: Quest 3 low-light logCS in the visual-disability range (was `UNVERIFIED`, now read on p.8 of arXiv 2601.02805v2). LabOS 4 frames/s, < 85 g, 2+ h (arXiv 2510.14861v2 p.10; `video_fps_to_server` tag dropped). Aria Gen 2 runtime 6–8 h. VR-HMD microbial study bibliographic data. Würzburg 30-transfer task (pilot).
+- **Corrected:** `labos-ai-xr-copilot.feedback_loop_s` 7.5 s removed and replaced by `video_segment_s` [5, 10]: the 5–10 s is the length of the video segments sent to the server, and the paper states no loop latency. Würzburg: the "beat paper on speed" claim was wrong (AR vs paper time p = 0.995); error counts added (AR 3, Paper 16, Tablet 2 of 48 professionals; pilot 0 vs 5). Perceptual cost: colour was significantly worse only for Quest 3 and Quest Pro, not all VST devices. hl2ss: "front camera and AHAT cannot run together" is not in the README (dropped). F7 HCII row: [122] is an FAA cockpit HWD review, not the maintenance study. Well-Lit: a touchscreen, barcode scanner and PC device (~US$550–600), not an "LED light table".
+- **Downgraded:** `snap-spectacles-camera-module.camera_fps` (30) now `UNVERIFIED`: host refused, and the docs search showed per-stream frame rates rather than a fixed 30 fps.
+- **Not found / unreachable (kept `UNVERIFIED`, reason in src):** ThirdEye X2 (FOV, mass with conflicting extracts, Z87.1), Telepresenz MRO Holdings figures, IIUM figures, GE/Upskill figures (left as tagged), Meta PCA resolution and latency (left as tagged), Magic Leap eye-tracking 60 Hz and extension number 476 (left as tagged), Snap still resolution (left as tagged), Lynx R2 status, UL 8400 first certification.
+
+### Values cited elsewhere that changed
+
+No design, requirement or `assistant/sim/model.yaml` cites a value changed here. Other research notes repeat the LabOS "feedback loop about 5–10 s": `research/procedural-error-detection-ai.md` (F3 LabOS row and the L3 row "LabOS loop 5–10 s") and `research/software-platforms.md` (LabOS row). It should read "5–10 s video segments at 4 frames/s; loop latency not stated". `research/wetlab-domain.md` already carries the correction. No file cites `labos-ai-xr-copilot.feedback_loop_s` by spec key.
+
+## Verification log (verifier A, 2026-12-04)
+
+Scope: the first half of `data/enterprise-ar-headsets.yaml` (`magicleap-ml2` to `digilens-argo`) and the matching F1–F5, F8, F9, Summary and Implications text. No file in `designs/*/params.yaml`, `designs/*/bom.csv`, `requirements/requirements.yaml` or `assistant/sim/model.yaml` cites this note or its records. Read with curl: learn.microsoft.com, www.microsoft.com (UK store), www.vuzix.com and its S3 product sheets, developer.apple.com (documentation JSON), pmc.ncbi.nlm.nih.gov (OAI), arxiv.org, raw.githubusercontent.com (Khronos `xr.xml`), api.crossref.org. 5 web searches, used only to locate pages. Sources added: [A1]–[A14] in the Sources list.
+
+- **Confirmed:** HoloLens 2 mass 566 g, 8 MP / 1080p30 camera, 2–3 h runtime, Z87.1/CSA Z94.3/EN 166 basic impact, 90 fps extended eye tracking (30 Hz standard), servicing through December 2027 (Microsoft Learn); HoloLens 2 FOV 52° diag (43° × 29°) and 40% transmissivity (peer-reviewed table [A5]; Microsoft publishes no display FOV); Industrial Edition UL C1D2 Groups A–D, 2-year warranty, out of stock, mass 566 g (was `ASSUMED`); Magic Leap 2 1440×1760 per eye and 70° diag (two peer-reviewed spec tables [A6][A7]); Snap Spectacles 5 about 45 min (survey [A13]); visionOS main-camera access (entitlement plus licence, business use only, stereo pair); Vuzix M400 16.8°, >2,000 nits, 6 GB, IP67, hot-swap, no Z87.1; Vuzix M4000 28°, 854×480, see-through, 12.8 MP, <3.5 oz, 2–12 h, IP67 (all from the 2025 sheet, were `UNVERIFIED` wiki values); LX1 $2,199.99 and −20 to 45 °C. The Khronos registry reserves OpenXR extension number 476 for Magic Leap as a disabled placeholder (`XR_ML_extension_476`), consistent with an experimental `XR_ML_pixel_sensor`.
+- **Corrected:** Vuzix M4000 luminance 5,000 → >1,000 nits (2025 product sheet; this changes the Summary, F8, F9 and Implications); M4000 availability shipping → unknown (product URL redirects to a page listing only LX1 and M400); Vuzix M400 price $1,699.99 → $1,499.99 (vuzix.com; the Remote Assist kit page is 404), support through 2028-12-31 on Android 13 added; M400 camera 12.8 MP (reseller) → 12 MP (compare page; sheet says "up to 13 MP", tagged `CONFLICT`); M400 operating temperature `CONFLICT` resolved to −20 to 45 °C; Vuzix LX1 IP67 → IP54, "4K camera" → 12 MP / 1080p60; Vuzix Blade 2 availability unknown → discontinued (Vuzix URL redirects); HoloLens 2 "production ended Oct 2024, sold while stock lasts" → no longer manufactured as of December 2024 and out of stock in all geographies; HoloLens 2 RAM "not retrieved" → 4 GB; HoloLens 2, Industrial Edition and XR10 IP "not published" → IP50; Trimble XR10 hazardous location "No" → UL Class I Div 2 Groups A–D (Microsoft comparison table); XR10 support end `ASSUMED` → derived from the HoloLens 2 servicing date; Microsoft Store XR10 page now 404.
+- **Downgraded to `UNVERIFIED`:** M400 runtime 12 h (no hours on any current Vuzix page or sheet); Blade 2 Z87.1 (source page gone); Spectacles 5 camera 30 fps (host refused; matches verifier B's finding on the Camera Module record).
+- **Not re-read (hosts refused by the proxy, values kept with the reason in src or text):** every Magic Leap host, channelxr.com, tdsynnex.com and fcc.report (ML2 dates, reseller deadline 2026-12-31, prices, luminance, dimming, transmittance, eye tracking 60 Hz, camera, pack mass, runtime, temperature, Z87.1 status); techradar.com, windowscentral.com, kguttag.com, par.nsf.gov (HoloLens 2 prices and luminance); trimble.com, fieldtech.trimble.com, eduscol.education.fr (XR10 price, mass, temperature, Z87.1); Snap, gsmarena.com, neowin.net (Spectacles price, mass, ppd, latency); Samsung, heise.de, ifixit.com, androidcentral.com (Galaxy XR); apple.com, support.apple.com, macrumors.com (Vision Pro price and specs); meta.com, picoxr.com, knoxlabs.com, cdw.com, varjo.com, roadtovr.com, adorama.com (Quest 3, Pico, Varjo); all RealWear hosts, shi.com, bitnamic.net, galaxus.ch, wideum.com (Navigator 520, Arc 3, Z1); digilens.com, arcompare.com, reality-atlas.com, mixed-news.com, skillsive.com (ARGO); ir.vuzix.com (Blade 2 price, LX1 10 h).
+
+### Values cited elsewhere that changed (verifier A)
+
+No design param, BOM row, requirement or simulator constant cites a value changed here. Text elsewhere that repeats a corrected value:
+- `research/display-human-factors.md` line 70: "Vuzix M4000 (monocular) | 5,000 `CONFLICT` >1,000" should read >1,000 nits (2025 sheet [A9]).
+- `research/INDEX.md` line 19 repeats the old Summary: "Vuzix M4000 (5,000 nits, IP67)".
+- `designs/hifi/design.md` line 111: "HoloLens 2 ... Production ended Oct 2024" should read "no longer manufactured as of December 2024; out of stock in all geographies" ([A1][A2]); "updates stop 2027-12-31" and 566 g are confirmed.
+
+## Verification log (2026-12-04)
+
+Auditor pass over the two verifiers' reports (verifier A: `magicleap-ml2` to `digilens-argo` and F1–F5, F8, F9; verifier B: `lynx-r2` to `ul-8400` and F6–F7). The auditor re-opened every sampled source with curl and read the value, unit and product variant. Hosts read: learn.microsoft.com, www.microsoft.com (UK store, US store), www.vuzix.com (product pages, Shopify `.js` product JSON, compare page, smart-glasses listing), vuzix-website.s3 (M400, M4000 and LX1 sheets, OCR of page 2 with tesseract), pmc.ncbi.nlm.nih.gov (OAI API), arxiv.org, raw.githubusercontent.com, developer.apple.com (documentation JSON), api.crossref.org and www.faa.gov. One web search was used, and only to cross-check the Magic Leap 2 dates; it upgraded nothing.
+
+**Counts by outcome (88 checks reported):** confirmed 35, corrected 20, unreachable 29, not found 4.
+
+**Sample audited: 54 of the 55 confirmed or corrected checks.** The one left out is the Magic Leap Unity SDK permission table, which no other file cites. The sample favoured the values `designs/hifi/design.md` lines 110–111 cite: HoloLens 2 status, servicing end, 566 g and the Industrial Edition. Result: all 54 values were upheld. Six needed a citation or wording fix, and none needed a value reverted.
+
+| Check (verifier outcome) | Auditor result |
+|---|---|
+| HoloLens 2: no longer manufactured as of December 2024, out of stock everywhere (corrected) | Upheld: release notes ("As of December 2024, HoloLens devices are no longer manufactured") and the purchase page. `designs/hifi/design.md` line 111 still says "Production ended Oct 2024" (that file is not owned here) |
+| HoloLens 2 support end 2027-12-31; PSTI 2028-02-28 (confirmed) | Upheld: "monthly security servicing updates continue through December 2027" |
+| HoloLens 2: 566 g, 8 MP / 1080p30, 2–3 h, 4 GB LPDDR4x, Z87.1 / CSA Z94.3 / EN 166 basic impact (confirmed and corrected) | Upheld (hardware page) |
+| HoloLens 2: extended eye tracking 30/60/90 fps; Research Mode build 19041.1364, extra battery use and lower security (confirmed) | Upheld (Learn pages) |
+| HoloLens 2 FOV 52° diag (43° × 29°) and 40% transmissivity, PMC10054537 (confirmed) | Upheld (OAI full text, Table 1 and Discussion; doi 10.3390/s23063040) |
+| IP50 for all editions; UL C1D2 Groups A–D for Industrial, Industrial with Remote Assist and Trimble XR10 (corrected) | Upheld: the comparison table HTML was parsed cell by cell |
+| Industrial Edition: 566 g, "currently not available", out of stock; cleanroom `CONFLICT` (Class 5 vs Class 6–8) (confirmed) | Upheld: the UK store's tech-spec block reads 566g, and the Learn page has both Class statements |
+| XR10 support end derived from HoloLens 2 (confirmed); Microsoft Store XR10 page gone (corrected) | Upheld. Fixed wording: the page is a generic HTTP 404, "Page cannot be found", not "page no longer available" |
+| Vuzix M4000: >1000 nits; 28°, 854×480 16:9, see-through; up to 12.8 MP; viewer <3.5 oz; 2–12 h; IP67 (Longevity Series); −20 to 45 °C; 35 ppd derived (corrected and confirmed) | Upheld: sheet OCR (PDF created 2025-05-05) matches every value; 854 / (28 × 16/√337) = 35.0 |
+| M4000 availability unknown; Blade 2 discontinued (corrected) | Upheld: both product URLs return 301 to /pages/smart-glasses, which links only M400, LX1 and "in development" |
+| Vuzix M400: $1,499.99 for the Xtreme and Extended Wear kits, both available; support to 2028-12-31 on Android 13 (corrected) | Upheld: product JSON and the "M400 Product Support Commitment" text |
+| M400: 16.8°, 6 GB, IP67 with the 3,200 mAh battery, no Z87.1, 12 MP (compare page) vs up to 13 MP (sheet), >2000 nits, 135 mAh hot-swap, −20 to 45 °C (confirmed and corrected) | Upheld. Fixed residue: the M400 notes and the F4 row still said "2–12 h depending on battery" without a tag. That figure is on the M4000 sheet, not the M400's, so it is now `UNVERIFIED` |
+| Vuzix LX1: IP54, $2,199.99, −20 to 45 °C, up to 12 MP / 1080p60 (corrected and confirmed) | Upheld (FAQ, product JSON, sheet OCR) |
+| Magic Leap 2: 1440×1760 per eye, 70° diag, mass `CONFLICT` 260 g vs ~248 g (confirmed) | Upheld (PMC12934502 and PMC13766375 OAI). The auditor added: PMC13766375 Table 1 gives 3.5 h typical battery life, so `magicleap-ml2.runtime_h` moves from `UNVERIFIED` to a cited value, and it gives the $3,299 (ML2) and $3,500 (HoloLens 2) launch prices |
+| OpenXR number 476 reserved for Magic Leap (confirmed) | Upheld: `XR_ML_extension_476`, `supported="disabled"`, in the Khronos `xr.xml` |
+| Spectacles 5 runtime 45 min, arXiv 2611.23534v1 (confirmed) | Upheld: "battery life of just 45 minutes" in Sec. 4.1, Hardware Platforms (HTML section S4.SS1) |
+| visionOS main-camera access: entitlement, licence, business use only, no individual enrollees, stereo pair, immersive space before visionOS 26 (confirmed) | Upheld (documentation JSON). The WWDC25 transcript was not re-read |
+| Dynamics 365 Guides and Remote Assist end 2026-12-31; renewals until 2025-11-01 (confirmed) | Upheld (Lifecycle announcement) |
+| hl2ss: "Multiple streams can be active at the same time"; the AHAT/front-camera claim dropped (corrected) | Upheld (README, "Known issues and limitations") |
+| LabOS: 4 frames/s, 5–10 s segments, <85 g, 2+ h, Viture (confirmed and corrected) | Upheld (arXiv 2510.14861v2 p.10 and p.14). The "1 week" claim is now flagged `UNVERIFIED` inline in the record notes |
+| Würzburg: 30 transfers; pilot 0 vs 5 errors, 391 vs 345 s; main study errors 3 / 16 / 2, time p = 0.995, H = 15.375 (confirmed and corrected) | Upheld. Fixed citation: section 2.5.2 is on printed p.13, not p.15. Table 2.1 is on p.16 and Tables 5.1–5.5 are on pp.63–66 |
+| Perceptual cost: visual-disability logCS; colour worse only for Quest 3 and Quest Pro (confirmed and corrected) | Upheld. Fixed citation: the passage is on PDF p.7 of 2601.02805v2, not p.8 |
+| Passthrough rigidity: N = 110, 133.30 → 33.41 deg/s, 30.79° vs 16.08°, Quest 3, York (confirmed) | Upheld (p.1, p.7, p.8) |
+| Microbial-reservoir study: bibliographic data; abstract says "facial interface" (confirmed) | Upheld. Fixed residue: the record's first sentence and the HiFi Implications said "foam". Foam appears only in the body text, as one of several materials |
+| HCII 2022 title, authors, pp.221–232 (confirmed); [122] is FAA DOT/FAA/AM-25/07, Jan 2025, an HWD literature review (corrected) | Upheld (Crossref; FAA page) |
+| Aria Gen 2: 6–8 h of continuous recording (confirmed) | Upheld (`hardware.mdx` on GitHub) |
+| Well-Lit: touchscreen, PC and barcode scanner, about US$550–600 (corrected) | Upheld. Fixed wording: "under the plate" is not in the Crossref abstract, which says "12.3” touch screen" |
+
+**Hosts the verifiers wanted (all refused by the proxy; this pass re-checked and confirmed the refusal for magicleap.care, magicleap.com, developer-docs.magicleap.cloud, shi.com and ir.vuzix.com):**
+- www.magicleap.care / www.magicleap.com / developer-docs.magicleap.cloud: ML2 reseller deadline 2026-12-31, support end 2027-12-31, launch prices, Z87.1 "ongoing" status, eye tracking 60 Hz, Pixel Sensor API
+- www.tdsynnex.com (ML2 spec sheet v5.9 PDF): ML2 FOV H/V, 0.3–20% dimming, 16 GB RAM, luminance
+- fcc.report: ML2 operating temperature (10–25 vs 10–30 °C)
+- channelxr.com / www.knoxlabs.com: ML2 and Pico reseller prices and availability
+- shop.realwear.com / support.realwear.com: Navigator 520, Arc 3 and Z1 prices, IP ratings, runtime, mass, HAZLOC
+- www.apple.com / support.apple.com: Vision Pro price ($3,699), mass, runtime, safety warning
+- www.meta.com: Quest 3 price; end of commercial SKUs and HMS (2026-02-20)
+- news.samsung.com: Galaxy XR specs and price
+- trimble.com / fieldtech.trimble.com: XR10 price, mass, temperature, Z87.1 datasheet
+- newsroom.snap.com / developers.snap.com: Spectacles 5 FOV and latency; Camera Module frame rate (30 fps) and 3200×2400 still size
+- www.digilens.com: ARGO price, FOV, IP65, Z87.1
+- kguttag.com / par.nsf.gov: HoloLens 2 measured luminance and transmittance
+- ir.vuzix.com: LX1 10 h runtime, Blade 2 launch price
+- www.shi.com / www.cdw.com: reseller prices for M4000, Navigator 520 and Pico
+- varjo.com: XR-4 price and passthrough latency
+- developers.meta.com: Passthrough Camera API resolution (1280×1280 from HzOS v83) and capture latency (20–40 vs 40–60 ms)
+- developer-docs.magicleap.cloud: ML2 eye tracking 60 Hz and the `XR_ML_pixel_sensor` extension number 476
+- www.ul.com: UL 8400 first certification (Magic Leap 2, 2023)
+- irep.iium.edu.my: IIUM AR maintenance pilot task time (−54% to −71%) and error counts
+- telepresenz.com: MRO Holdings −90% turnaround and 100% auditability; HAECO −80% / −70%
+- www.ge.com, aviationweek.com, atlascopco.com: GE/Upskill efficiency 8–12% vs 8–11%, and 85% of 15 mechanics
+- www.biorxiv.org (429/503): Well-Lit ≥ 2 h per plate baseline; LabOS bioRxiv methods
+- www.scientificamerican.com: LabOS novices matched experts after 1 week
+- roadtovr.com / uploadvr.com: Lynx R2 FOV and liquidation; Quest 3 20/40 acuity
+- vrarwiki.com, thearea.org, thirdeyegen.com: ThirdEye X2 FOV, mass, Z87.1
+- meta.com: Aria Gen 2 mass (75 g) and rollout status
+- news.microsoft.com: Novo Nordisk HoloLens 2 pilot; www.researchgate.net: 2025 aviation AR/VR review
+
+**Still `UNVERIFIED`, or still resting on an unread source:**
+- **Magic Leap 2:** the dates and the $3,999 reseller price that `designs/hifi/design.md` line 110 cites (2026-03-31, 2026-12-31, 2027-12-31). One search extract agrees with all three dates but upgrades nothing. Also luminance 2,000 nits, transmittance and dimming range, eye tracking 60 Hz, camera, FOV H/V, pack mass, operating temperature, Z87.1 status, and extension number 476.
+- **HoloLens 2:** luminance (`CONFLICT`). The prices $3,500 and $4,950 rest on an unread price_src; the $3,500 launch price is corroborated by [A7].
+- **Trimble XR10:** price, mass, temperature, Z87.1 datasheet.
+- **Vuzix:** M4000 price; M400 mass (`CONFLICT`) and runtime; LX1 10 h; Blade 2 Z87.1 and price.
+- **Spectacles 5:** price, ppd, mass, latency, Camera Module 30 fps.
+- **Other headsets:** every Galaxy XR, Vision Pro, Quest 3, Pico, Varjo, RealWear, DigiLens, ThirdEye and Lynx value tagged `UNVERIFIED` or `CONFLICT`. Also the Meta Passthrough Camera API resolution and latency.
+- **Studies and other claims:** the GE/Upskill, Telepresenz/HAECO, IIUM, Novo Nordisk and 2025-review figures; the LabOS "1 week" claim; the Well-Lit ≥ 2 h baseline; the UL 8400 first certification; the Aria Gen 2 mass.
+
+**Values cited elsewhere:**
+- `designs/hifi/design.md` line 111: "Production ended Oct 2024" should read "no longer manufactured as of December 2024" (owner: HiFi designer).
+- `research/display-human-factors.md` line 70 and `research/INDEX.md` line 19 still give the M4000 5,000-nit figure.
+- No data-record citation (`src: data/enterprise-ar-headsets.yaml#...`) uses a key changed in this pass.

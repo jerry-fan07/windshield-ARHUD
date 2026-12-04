@@ -4,11 +4,11 @@
 - **Date researched:** 2026-12-04
 - **Role:** researcher
 - **Cycle:** 0
-- **Method note:** WebSearch only. WebFetch could not resolve vendor hosts from this sandbox (tutorials.xreal.com, roadtovr.com, evenrealities.com, wearables.developer.meta.com all failed DNS), so values come from search-engine extracts of the cited pages, not from reading the pages in full. Vendor URLs below are primary sources seen through search extracts. Review or retailer values are tagged `UNVERIFIED`. Every `[n]` resolves to the numbered Sources list. All values were seen on 2026-12-04.
+- **Method note:** WebSearch only. WebFetch could not resolve vendor hosts from this sandbox (tutorials.xreal.com, roadtovr.com, evenrealities.com, wearables.developer.meta.com all failed DNS), so values come from search-engine extracts of the cited pages, not from reading the pages in full. Vendor URLs below are primary sources seen through search extracts. Review or retailer values are tagged `UNVERIFIED`. Every `[n]` resolves to the numbered Sources list. All values were seen on 2026-12-04. Later the same day, verification passes read many vendor pages in full with curl (sources [136] to [146] and [201] to [214]); see the verification logs at the end.
 
 ## Summary
 
-No product under $1k combines a see-through display bright enough for the ramp, raw camera frames for third-party apps, a camera that focuses on a label at 40 cm, and an open SDK free of the vendor cloud. Plan LoFi as display glasses plus a separately chosen camera path. Best single devices: Rokid Glasses ($599; binocular green waveguide, 12 MP camera, CXR SDK) and Meta Ray-Ban Display ($799; DAT 1.0 stream capped at 720x1280 at 30 fps, 600x600 web-app HUD, phone required, publishing gated). Best open display-only option: Even G2 ($599; Enterprise SDK of 2026-11-10 talks direct over BLE with no Even server at runtime; no camera; 576x288 4-bit canvas). Birdbath/prism glasses (XREAL, VITURE, RayNeo Air) are bright and wide but see-through is dark (about 25%, UNVERIFIED), which is wrong for a biosafety cabinet or hangar. No vendor publishes camera autofocus or minimum focus distance.
+No product under $1k combines a see-through display bright enough for the ramp, raw camera frames for third-party apps, a camera that focuses on a label at 40 cm, and an open SDK free of the vendor cloud. Plan LoFi as display glasses plus a separately chosen camera path. Best single devices: Rokid Glasses ($699 on the Rokid store, out of stock in its US listing on 2026-12-04 [145]; binocular green waveguide, 12 MP camera, CXR SDK) and Meta Ray-Ban Display ($799; DAT 1.0 stream capped at 720x1280 at 30 fps, 600x600 web-app HUD, phone required, publishing gated). Best open display-only option: Even G2 ($599; Enterprise SDK of 2026-11-10 talks direct over BLE with no Even server at runtime; no camera; 576x288 green canvas, 4-bit `UNVERIFIED`). Birdbath/prism glasses (XREAL, VITURE, RayNeo Air) are bright and wide but see-through is dark (about 25%, UNVERIFIED), which is wrong for a biosafety cabinet or hangar. No vendor publishes camera autofocus or minimum focus distance.
 
 ## Findings
 
@@ -16,26 +16,26 @@ No product under $1k combines a see-through display bright enough for the ramp, 
 
 | Product | Optics | Mono/bino | Res per eye (px) | FOV (deg, diag) | Luminance to eye (nits) | See-through | Virtual image | Mass (g) | Price (USD) | Availability 2026-12-04 | src |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| XREAL 1S | birdbath `ASSUMED` (One used birdbath [134]) | bino | 1920x1200 | 52 | 700 `UNVERIFIED` | electrochromic, auto-adjusting; % not published | not published | 82 (2.9 oz) `UNVERIFIED` | 449 | shipping | [1][8][9][10][11] |
-| XREAL One Pro | "X-Prism" flat prism | bino | 1920x1080 (0.55" Sony micro-OLED) | 57 | 700 perceived | electrochromic, 3 levels; % not published | 171" at 4 m `CONFLICT` heise: 6 m | 87 | 649 list / 599 sale `CONFLICT` | shipping (superseded by 1 Pro+) | [2][3][4][5] |
-| XREAL 1 Pro+ | flat prism (carry-over) | bino | 1920x1080 | 57 | 1,200 peak | not published | not published | not published | 599 | shipping since 2026-10-15 | [6][7] |
-| XREAL Aura (Android XR) | not published in extracts | bino | 1920x1200 Sony micro-OLED, 120 Hz | 70 | 1,050 `UNVERIFIED` | not published | not published | 95 glasses + puck 265 `UNVERIFIED` (vendor: not published [19]) | 1,099 launch to end Dec 2026; 1,279 regular | shipping from mid-Nov 2026 (US/CA/JP/KR) | [17][18][19][20] |
+| XREAL 1S | birdbath `ASSUMED` (One used birdbath [134]; vendor does not name the 1S optics [141]) | bino | 1920x1200 ("1200P" [141]) | 52 [141] | 700 peak [141] | electrochromic, auto-adjusting; % not published | 154" equivalent at 4 m [141] | 82 [141] | 449 [141] | shipping | [1][8][9][141] |
+| XREAL One Pro | "X-Prism" flat prism [141] | bino | 1920x1080 (0.55" Sony micro-OLED) | 57 [141] | 700 peak [141] | electrochromic, 3 levels; % not published | 171" equivalent at 4 m [141] `CONFLICT` heise: 6 m | 87 [141] | 599 [141] (was "649 list / 599 sale `CONFLICT`", recalled) | shipping (superseded by 1 Pro+, still listed) | [2][3][4][5][141] |
+| XREAL 1 Pro+ | X Prism flat prism [142] | bino | 1920x1080 [142] | 57 [142] | 1,200 peak [142] | electrochromic, % not published | not published | not published | 599 (not re-read) | shipping since 2026-10-15 | [6][7][142] |
+| XREAL Aura (Android XR) | X Prism [144] | bino | 1920x1200 Sony micro-OLED, 120 Hz, 32 ppd [144] | 70 [144] | 1,050 peak [144] | 5-level electrochromic [144]; % not published | not published | 95 glasses + puck 265 [144] (vendor now publishes the puck mass) | 1,099 launch to end Dec 2026; 1,279 regular [144] | shipping from mid-Nov 2026 (US/CA/JP/KR) | [17][18][19][20][144] |
 | VITURE Luma | birdbath-class `ASSUMED` | bino | 1920x1200 | 50 | 1,000 | not published | not published | not published | 399 `CONFLICT` 400 | shipping | [23][25] |
 | VITURE Luma Pro | as above | bino | 1920x1200 | 52 | 1,000 | electrochromic | 152" (distance not given) | 79 (R) / 81 (L) | 499 | shipping | [24][28] |
 | VITURE Luma Ultra | as above | bino | 1920x1200 | 52 | 1,500 `CONFLICT` 1,250 | electrochromic | 152" | 83 | 599 | shipping | [23][27][28] |
 | VITURE The Beast | as above | bino | 1920x1200 | 58 | 1,250 | not published | not published | not published | 549 (pre-order) | shipping `UNVERIFIED` | [24][26] |
 | RayNeo Air 4 Pro | birdbath `ASSUMED` | bino | 0.6" micro-OLED, HDR10, 120 Hz | 47 `CONFLICT` 46 | 1,200 | none (no tint options) | 135" at 4 m to 201" at 6 m | 76 | 299 | shipping | [48][49][50] |
-| Rokid Max 2 | birdbath `ASSUMED` (Rokid Max was birdbath [134]) | bino | 1920x1200 | 50 | 600 | not published | not published | 75 | 529 MSRP / 399 street | shipping | [40][41] |
-| Rokid Glasses | microLED + waveguide, green mono | bino | 480x398 | 23 | 1,500 | high (waveguide); % not published | not published | 49 | 599 `CONFLICT` 499 intl store [32] | shipping (US, DE, Amazon) | [30][31][32][33] |
+| Rokid Max 2 | birdbath `ASSUMED` (Rokid Max was birdbath [134]) | bino | 1920x1200 `UNVERIFIED` | 50 `UNVERIFIED` | 600 `UNVERIFIED` | not published | not published | 75 | 179 / 199 glasses alone (out of stock in the US store); 359 with Station 2 (AR Spatial, in stock) [146]; was "529 MSRP / 399 street" (recalled) | shipping as the AR Spatial bundle | [40][41][146] |
+| Rokid Glasses | microLED + waveguide, green mono ("1 Micro LED + waveguide", binocular) [145] | bino | 480 x 640 [145] (was 480x398, recalled) | 30 [145] (was 23) | 1,500 [145] | high (waveguide); % not published | not published | 49 [145] | 699 [145] (was "599 `CONFLICT` 499", recalled) | US listing out of stock; EU/DE/ES listings in stock [145] | [30][31][32][33][145] |
 | Rokid Glasses 2 | microLED + waveguide, green mono | single display per [37] `CONFLICT` | 480x380 `CONFLICT` 480x398 carry-over | 25 | 1,500 | not published | not published | not published | CNY 3,699 (about 555) | China only; international at CES 2027 | [37][38][39] |
 | RayNeo X3 Pro | full-colour microLED + diffractive waveguide (Applied Materials) | bino | 640x480 | 30 | 6,000 peak / 3,500 avg | not published | not published | 76 | 1,169 sale / 1,299 list; 1,013 Black Friday `UNVERIFIED` | shipping | [43][44][45][46] |
 | INMO Air 3 | full-colour "array" waveguide, Sony 0.44" OLED | bino `ASSUMED` | 1920x1080 | 36 | not published | not published | not published | 48 `CONFLICT` about 135 | 799 VIP / 1,099 MSRP `CONFLICT` 899 Kickstarter | shipping (INMO site, Amazon) | [113][114][115][116][118] |
-| Even Realities G1 | microLED + waveguide, green | bino | 640x200 | 25 | 1,000 | high; % not published | not published | 44 `UNVERIFIED` | 599 `CONFLICT` 499 `UNVERIFIED` | shipping (succeeded by G2) | [63][64][65][66] |
-| Even Realities G2 | microLED + waveguide, green, 4-bit (16 levels) | bino | 640x350 marketing `CONFLICT` 576x288 SDK canvas | 27.5 | 1,200 | high; % not published; reflections in bright light | not published | 36 | 599 | shipping | [52][53][54][56][61] |
-| Vuzix Z100 | microLED + waveguide, green mono | mono (right) | 640x480 `UNVERIFIED` | 30 `UNVERIFIED` | not published | high; % not published | not published | 35 `CONFLICT` 36 / 38 | 499.99 (store says out of stock) | shipping `UNVERIFIED` stock | [78][79][82][83] |
-| Meta Ray-Ban Display | full-colour LCOS + geometric reflective waveguide (Lumus design, Schott glass) | mono (right) | 600x600, 42 ppd | 20 (14 H x 14 V) | 30 to 5,000 `UNVERIFIED` | Transitions lenses; % not published | not published | 69 `UNVERIFIED` [89] `CONFLICT` 68 [42] | 799 incl. Neural Band (UK 749 GBP, CA 1,149 CAD, DE/FR/IT 899 EUR) | shipping | [42][84][85][86][87][88][89] |
-| Brilliant Labs Frame | micro-OLED + prism | mono (right) | 640x400 | about 20 | not published | not published | not published | 39 `UNVERIFIED` | 349 | listed for sale | [67][68][71] |
-| Brilliant Labs Halo | 0.2" colour micro-OLED, peripheral | not published | not published | not published | not published | not published | diopter +2 to -6 adjustable | just over 40 | 299 | shipping batches after 2026 delays `UNVERIFIED` | [72][73][74][75] |
+| Even Realities G1 | microLED + waveguide, green [64] | bino | 640x200 [64] | 25 [64] | 1,000 [64] | 98% "passthrough" (vendor) [64] | about 2 m (vendor FAQ) [64] | 44 `UNVERIFIED` | 599 (G1 B, G1 A Grey) / 499 (G1 A Brown and Green) vendor list [138]; the old "599 `CONFLICT` 499" was a colour difference | out of stock at the vendor (all G1 A / G1 B offers OutOfStock); was "shipping" (recalled) | [63][64][65][66][138] |
+| Even Realities G2 | microLED + waveguide, green [136]; 4-bit (16 levels) `UNVERIFIED` (review extract; the SDKs give border colour 0-15, text brightness 0-4 and an "imageToGray4" image step, but no bit depth [139][212]) | bino [136] | 640x350 (spec block [136]) and 640x400 (product schema [137]) marketing `CONFLICT` 576x288 SDK canvas [139] | 27.5 [136] | 1,200 [136] | 98% "passthrough" (vendor) [136]; reflections in bright light | about 2 m (vendor FAQ) [136] | 36 [136] | 599 [137] | shipping (InStock) [137] | [52][53][54][56][61][136][137][139] |
+| Vuzix Z100 | microLED + waveguide, green mono | mono (right) | 640x480 `UNVERIFIED` | 30 `UNVERIFIED` | not published | high; % not published | not published | 35 `CONFLICT` 36 / 38 | 499.99 (earlier vendor listing, not re-readable) | **not on the vendor store** on 2026-12-04 (product URL redirects to a page listing only LX1 and M400) [201]; discontinuation not announced in what could be read | [78][79][82][83][201] |
+| Meta Ray-Ban Display | full-colour LCOS + geometric reflective waveguide (Lumus design, Schott glass) | mono (right) | 600x600 [204], 42 ppd | 20 (14 H x 14 V) | 30 to 5,000 `UNVERIFIED` | Transitions lenses; % not published | not published | 69 `UNVERIFIED` [89] `CONFLICT` 68 [42] | 799 incl. Neural Band (UK 749 GBP, CA 1,149 CAD, DE/FR/IT 899 EUR) | shipping | [42][84][85][86][87][88][89] |
+| Brilliant Labs Frame | 0.23" micro-OLED + prism [205] | mono (one display) [205] | 640x400 [205] | 20 (axis not stated) [205] | not published | not published | not published | 39 `UNVERIFIED` | 349 (store not readable) | unknown: store refused by the proxy; search extracts say sold out, no discontinuation notice read | [67][68][71][205] |
+| Brilliant Labs Halo | 0.2" colour OLEDoS, 640x480 panel with a 256x256 drawable area, top of frame [206] | not published | 256x256 drawable [206] | not published | not published (panel peak 5,000 nits, not at the eye [206]) | not published | diopter +2 to -6 adjustable | just over 40 `UNVERIFIED` | 299 `CONFLICT` 349 / 399 | shipping batches after 2026 delays `UNVERIFIED` | [72][73][74][75][206] |
 | Halliday G1 | 3.6 mm green microLED "DigiWindow" above right eye | mono | not published | not published | not published | clear Rx lens | 3.5" equivalent | 35 | 489 | shipped 2025 | [120] |
 | Halliday G2 | dual waveguides | bino `UNVERIFIED` | not published | not published | not published | not published | not published | not published | 599 `CONFLICT` 499 | planned Sept 2026; shipping not confirmed | [121][122][123] |
 
@@ -43,53 +43,57 @@ No product under $1k combines a see-through display bright enough for the ramp, 
 
 | Product | Camera | FOV (deg) | AF / min focus | Third-party raw access | Rate / latency | Mics / speakers | src |
 |---|---|---|---|---|---|---|---|
-| Meta Ray-Ban Display (and Ray-Ban Meta Gen 1/2, Oakley HSTN/Vanguard) | 12 MP ultra-wide; stills 3024x4032; video 3K30, 1080p30/60, 720p120 (Gen 2 figures; Display-specific `UNVERIFIED`) | 100 | not published; users report close text blurry `UNVERIFIED` | **Yes, via DAT 1.0** (phone app, iOS/Android): stream tiers 720x1280, 504x896, 360x640; decoded frames or HEVC; photo capture | 2/7/15/24/30 fps only; auto-fallback lowers res then fps, never below 15 fps; latency not published | mic count not published in extracts; DAT mic via BT HFP 8 kHz `UNVERIFIED` | [95][96][97][98][101][102] |
-| Rokid Glasses | 12 MP Sony IMX681 | 109 `UNVERIFIED` | not published | CXR-M (phone, Android Maven `com.rokid.cxr:client-m`) does photo, video, audio capture and real-time audio/visual data; community RTMP receiver exists | not published | mics and speakers not published in extracts | [31][34][35][36] |
+| Meta Ray-Ban Display (and Ray-Ban Meta Gen 1/2, Oakley HSTN/Vanguard) | 12 MP ultra-wide; stills 3024x4032; video 3K30, 1080p30/60, 720p120 (Gen 2 figures; Display-specific `UNVERIFIED`) | 100 | not published; users report close text blurry `UNVERIFIED` | **Yes, via DAT** (1.1.0 current [202]; phone app, iOS 17.2+/Android 10+): stream tiers 720x1280, 504x896, 360x640, cropped to 9:16, distortion-corrected, stabilised, HEVC over Bluetooth Classic, no intrinsics reported [203]; photo up to FULL 4032x3024 native sensor, **beta, apps using it cannot be published yet**, and not while streaming [203] | 2/7/15/24/30 fps only; auto-fallback lowers res then fps, never below 15 fps [203]; latency not published | mic count not published; DAT mic via BT HFP mono 16 or 8 kHz (negotiated); beta in-stream PCM audio [203] (was 8 kHz `UNVERIFIED`) | [95][96][97][98][101][102][202][203] |
+| Rokid Glasses | 12 MP Sony IMX681, F2.25; stills 3024x4032; video up to 3K30 [145] | 109 "ultra-wide" [145] (H or diagonal not stated) | not published | CXR-M (phone, Android Maven `com.rokid.cxr:client-m`) does photo, video, audio capture and real-time audio/visual data `UNVERIFIED` (docs host not reachable; vendor page says only "SDK supported" [145]); community RTMP receiver exists | not published | 4-mic array, dual speakers [145] | [31][34][35][36][145] |
 | Rokid Glasses 2 | 12 MP, 4K30 video | not published | not published | presumed CXR (not confirmed) | not published | 4 mics + bone-conduction mic | [37][39] |
 | RayNeo X3 Pro | 12 MP Sony IMX681 + mono tracking camera; 1440p video (3K by OTA) | camera FOV not published | not published | Android glass OS + ARDK (Android, Unity); camera API not documented in extracts | about 30 min continuous recording before battery empty (measured) | not published | [43][44][45][47] |
 | INMO Air 3 | 16 MP | 120 | not published | Android 14; "Open API & SDK for developers" | not published | not published | [113][114][115] |
-| XREAL Eye (for One / One Pro / 1S) | 12 MP, f/2.25, EIS; 1.5 g; 99 USD | not published | not published | **Yes**: XREAL SDK 3.x `XREALRGBCameraTexture`, YUV_420_888, Unity on an Android host; Android `CAMERA` permission | 1080p60 `CONFLICT` 4K60 | n/a (glasses: Bose audio, 4-mic array on 1S [11]) | [7][10][11][12][13][14][15][16] |
-| XREAL Aura | 2 tracking cameras + 1 RGB camera with privacy LED | not published | not published | Android XR model: world camera = `camera_id=0` via Camera2/CameraX with user permission; **not confirmed on Aura** (open forum question) | not published | not published | [19][21][22] |
+| XREAL Eye (for One / One Pro / 1S) | 12 MP [143], f/2.25, EIS; 1.35 g [143] (was 1.5 g, recalled); 99 USD (not re-read) | not published | not published | **Yes**: XREAL SDK 3.x `XREALRGBCameraTexture`, YUV_420_888, Unity on an Android host; Android `CAMERA` permission | 1080p60 `CONFLICT` 4K60 | n/a (glasses: Bose audio, 4-mic array on 1S [11]) | [7][10][11][12][13][14][15][16] |
+| XREAL Aura | 2 world-facing tracking cameras + 1 high-resolution camera with privacy LED [144] | not published | not published | Android XR model: world camera = `camera_id=0` via Camera2/CameraX with user permission; **not confirmed on Aura** (open forum question) | not published | 4-mic array, Bose-tuned audio [144] | [19][21][22][144] |
 | VITURE Luma Ultra | 1 RGB + 2 depth (greyscale fisheye) | not published | not published | Unity XR SDK camera API (colour images, hand tracking); tracking cameras only on Windows, Mac, Pro Neckband | not published | built-in mic | [23][28][29] |
 | VITURE Luma Pro | single RGB camera "basic tracking" `UNVERIFIED` | not published | not published | not published | not published | not published | [28] |
-| Mentra Live (no display) | 12 MP, 1080p video | 119 `CONFLICT` 112 | not published | **Yes**: MentraOS TypeScript SDK `requestPhoto()`, `startStream({rtmpUrl})` (exclusive camera), managed cloud streams (HLS/DASH, optional WebRTC; SRT path has higher latency) | docs example 1280x720 at 30 fps | 3 mics, stereo speakers | [104][105][107][108][109][110] |
-| Brilliant Labs Frame | OmniVision OV09734, 720p | not published | not published | Yes: Lua `camera` module on device; Python (`frame-sdk`, `frame-ble`) and Flutter host SDKs over BLE | BLE MTU-limited; throughput not published | not published in extracts | [68][69][70] |
-| Brilliant Labs Halo | camera + low-power optical sensor; resolution not published | not published | not published | Open source (Zephyr + Lua) | not published | 2 mics, 2 bone-conduction speakers | [72][75][76][77] |
-| Even G1 / G2, Vuzix Z100, Halliday G1/G2, RayNeo Air 4 Pro, Rokid Max 2, XREAL 1 Pro+ (without Eye) | **no camera** | n/a | n/a | n/a | n/a | G1: 2 mics; G2: no speakers; Z100: no camera, no speakers | [54][61][64][6][83] |
+| Mentra Live (no display) | 12 MP `UNVERIFIED`, 1080p video | settable 62 to 118 (axis not stated) [208] (was 119 `CONFLICT` 112) | not published | **Yes**, two ways [208]: (1) Mentra Bluetooth SDK (Android, iOS, native macOS, React Native): direct BLE, photos to your own webhook, RTMP/SRT/WebRTC to your own ingest, no Mentra cloud; (2) Miniapp SDK (beta, inside the Mentra App): `takePhoto`, `startStream()` managed by Mentra (SRT about 10-20 s latency; WHIP sub-second via a phone relay) or direct to your own URL | stream fps is set per call (examples 15 and 30); 1280x720 at 30 fps appears only as a recording-defaults example [208] | 3 mics `UNVERIFIED`, stereo speakers | [104][105][107][108][109][110][208] |
+| Brilliant Labs Frame | OmniVision OV09734; captured 1280x720, cropped to 720x720 YCbCr for BLE [205] | not published | not published | Yes: Lua `camera` module on device; Python (`frame-sdk`, `frame-ble`) and Flutter host SDKs over BLE | BLE MTU-limited; throughput not published | 1 mic (TDK ICS-41351) [205] | [68][69][70][205] |
+| Brilliant Labs Halo | PixArt PAG7982J1, 640x480 **global shutter** [206] | 81.2 H [206] | not published | Open source (Zephyr + Lua); Python host SDK `brilliant-msg` returns `RxPhoto` JPEGs, audio and IMU [209] | not published | 2 mics, 2 bone-conduction speakers [206] | [72][75][76][77][206][209] |
+| Even G1 / G2, Vuzix Z100, Halliday G1/G2, RayNeo Air 4 Pro, Rokid Max 2, XREAL 1 Pro+ (without Eye) | **no camera** | n/a | n/a | n/a | n/a | G1: 2 mics [64]; G2: 4 mics [136], no speakers; Z100: no camera, no speakers | [54][61][64][6][83][136] |
 
 ### F3. Compute, host link, battery, SDK openness
 
 | Product | Compute | Host link | Runtime | SDK / licence | Runs without a phone? | src |
 |---|---|---|---|---|---|---|
 | XREAL 1S / One Pro / 1 Pro+ | X1 chip (3DoF on glasses) | USB-C video in (DP alt `ASSUMED`) | host-powered | XREAL SDK 3.x (Unity, Android); NRSDK legacy | Yes as a display: any USB-C DP source. Eye camera SDK needs an Android host | [6][15][16] |
-| XREAL Aura | Snapdragon Reality Elite + X1S; puck NPU 48 TOPS `UNVERIFIED` (precision not stated) | cable to own puck | puck battery 4,455 mAh / 34.84 Wh; hours not published | Android XR: Jetpack XR, Unity, Godot, Unreal, OpenXR | Yes (own puck) | [19][20] |
+| XREAL Aura | Snapdragon Reality Elite + X1S; puck "AI Processing 48 TOPS" [144] (precision not stated); 12 GB/256 GB or 16 GB/512 GB | cable to own puck (USB-C glasses port; second USB-C takes charging and DP-alt input [144]) | puck battery 4,455 mAh / 34.84 Wh [144]; hours not published | Android XR: Jetpack XR, Unity, Godot, Unreal, OpenXR | Yes (own puck) | [19][20][144] |
 | VITURE Luma family | none on glasses | USB-C video | host-powered | Unity XR SDK (hand tracking, camera) | Yes as a display | [29] |
 | RayNeo Air 4 Pro, Rokid Max 2 | none | USB-C video | host-powered | not researched | Yes as a display | [48][40] |
-| Rokid Glasses | Snapdragon AR1 Gen 1 | BT/Wi-Fi to phone | up to 8 h `UNVERIFIED` | CXR-M (phone) + CXR-S (glasses); 30,000 registered devs `UNVERIFIED`; Python port of client-m exists (community) | Standalone AI features yes; custom apps phone-side | [31][34][35][36] |
+| Rokid Glasses | Snapdragon AR1, 2 GB RAM / 32 GB [145] | BT 5.3 / Wi-Fi 6 to phone [145] | up to 8 h `UNVERIFIED` (vendor: 210 mAh, "all-day", case up to 10 full charges, no hours [145]) | CXR-M (phone) + CXR-S (glasses); 30,000 registered devs `UNVERIFIED`; Python port of client-m exists (community) | Standalone AI features yes; custom apps phone-side | [31][34][35][36] |
 | RayNeo X3 Pro | Snapdragon AR1 Gen 1, 4 GB/32 GB | Wi-Fi/BT; standalone Android | 245 mAh; 5 h claimed; about 30 min of recording measured | RayNeo ARDK (Android, Unity) | Yes (standalone Android) | [44][45][47] |
 | INMO Air 3 | 8-core Snapdragon, 8 GB/128 GB, Android 14 | standalone + Ring 3 | 660 mAh; 2 h heavy / 7 h standby claimed | "Open API & SDK" | Yes (standalone Android) | [113][115][117] |
-| Even G2 | MCU; apps run on phone | BLE | 192 mAh / 0.744 Wh; up to 2 days; case recharges 7 times | Even Hub SDK (TypeScript, `@evenrealities/even_hub_sdk`, simulator) + **Enterprise SDK (2026-11-10)**: Flutter, native iOS/Android, direct BLE, Even servers not in runtime path, licences checked on glasses, Apache 2.0 source "planned" (no date), GitHub version beta `UNVERIFIED` | No: SDK lives in a mobile app | [53][56][57][58][59][60] |
-| Even G1 | MCU | BLE 5.2 | 1.5 days | no official SDK found; supported by MentraOS | No | [64][111] |
+| Even G2 | MCU; apps run on phone | BLE 5.4 [136] | 192 mAh / 0.744 Wh `UNVERIFIED` (vendor gives no mAh); up to 2 days; case holds 7 full charges [136] | Even Hub SDK (TypeScript, `@evenrealities/even_hub_sdk`, simulator) + **Enterprise SDK (2026-11-10)**: Flutter, native iOS/Android, direct BLE, Even servers not in runtime path, licences checked on glasses [58]; source now published on GitHub under Apache 2.0 [139] (was "planned, no date"); public releases iOS 0.1.0-beta.15 / Android 0.1.0-beta.14, so beta is confirmed [139]; three free development device licences per developer account [58] | No: SDK lives in a mobile app (Android/iOS only; protocol contracts are published [139]) | [53][56][57][58][59][60][136][139] |
+| Even G1 | MCU | BLE 5.2 [64] | 1.5 days [64] | no SDK, but Even publishes the G1 BLE protocol in an official demo app [140] (was "no official SDK found"); MentraOS official support has ended [207] (was "supported by MentraOS") | No | [64][111][140] |
 | Vuzix Z100 | MCU | BLE | up to 48 h | Ultralite SDK, Android + iOS (GitHub) | No: SDK is Android/iOS | [78][80] |
-| Meta Ray-Ban Display | SoC not published in extracts | BT + Wi-Fi to Meta AI app | about 6 h mixed; case to 30 h `CONFLICT` 24 h; Neural Band 18 h `UNVERIFIED` | DAT 1.0 (launched Connect 2026, rollout 2026-09-30; iOS/Android) + Web Apps (HTML/CSS/JS, 600x600 viewport, Neural Band and cap-touch become arrow/Enter keys); firmware v21+; store submission "coming soon"; only one third-party app registered at a time `UNVERIFIED` | No: needs a phone running the Meta AI app | [89][90][91][92][93][94][97][100] |
-| Mentra Live | MediaTek MTK8766, Android | Wi-Fi/BT to phone app + Mentra cloud | 260 mAh glasses, 2,200 mAh case `CONFLICT` | MentraOS (open source, TypeScript SDK, app store); supports Even G1, Even G2, Vuzix Z100, Mentra Mach1, Mentra Live | No: phone app + cloud | [104][106][107][111][112] |
+| Meta Ray-Ban Display | SoC not published in extracts | Bluetooth Classic to the Meta AI app (camera stream) [203] | about 6 h mixed `UNVERIFIED`; case to 30 h `CONFLICT` 24 h; Neural Band 18 h `UNVERIFIED` | DAT 1.0 launched at Connect 2026 (rollout 2026-09-30), **1.1.0 current** [202]; iOS/Android + Web Apps (HTML/CSS/JS, 600 × 600 additive display, Neural Band and cap-touch with directional navigation [204]); Meta AI app v272+ for Web Apps; one private invite-only Beta release channel per integration [210]; only one third-party app registered at a time **in Developer Mode** [210]; from 2026-12-09 Developer Mode needs business or identity verification [204] | No: needs a phone running the Meta AI app | [89][90][91][92][93][94][97][100][202][203][204][210] |
+| Mentra Live | MediaTek MTK8766, Android (not re-read) | BLE to your own Android/iOS/macOS app (Bluetooth SDK 3.4.1) or to the Mentra App (Miniapp SDK); streams leave over the glasses' Wi-Fi [208] | 260 mAh glasses, 2,200 mAh case `CONFLICT` | MentraOS (Apache 2.0, miniapp store); **officially supports Mentra Live and Even G2 only**; support for Even G1, Vuzix Z100 and Mentra Mach1 has ended [207] | Phone or Mac required as the BLE host; no Mentra cloud needed for direct streams; a Linux host is not documented [208] | [104][106][107][111][112][207][208] |
 | Brilliant Labs Frame | nRF52 + FPGA, Lua VM | BLE | not published | open source; Lua, Python, Flutter | **Yes**: BLE Python host on Linux (`frame-ble`) | [68][69][70] |
-| Brilliant Labs Halo | low-power AI processor, Zephyr + Lua | BLE `ASSUMED` | up to 14 h | fully open source (GitHub) | Probably, as with Frame `ASSUMED` | [72][75][76][77] |
+| Brilliant Labs Halo | Alif Balletto B1 (Cortex-M55 + Ethos-U55 NPU), Zephyr + Lua [206] | Bluetooth LE 5.3 [206] (was BLE `ASSUMED`) | up to 14 h (not re-read); 300 mAh [206] | fully open source (GitHub); Python (`brilliant-ble` over Bleak, `brilliant-msg`), Flutter, Web Bluetooth [209] | **Yes**: Python BLE host SDK [209] (was "Probably" `ASSUMED`); Linux use rests on Bleak, not tested | [72][75][76][77][206][209] |
 | Halliday G1 / G2 | not published | BLE to phone | G1: 8 h | **no SDK found** | No | [120][121] |
 
 ### F4. Meta Wearables Device Access Toolkit (DAT): exact limits
 
 | Item | Value | src |
 |---|---|---|
-| Status | 1.0 launched at Connect 2026; rollout from 2026-09-30; publishing/submission "more information coming soon" | [90][91] |
-| Devices | Ray-Ban Meta Gen 1 and Gen 2, Meta Ray-Ban Display, Oakley Meta HSTN, Oakley Meta Vanguard (Gen 3 not confirmed) | [100] `UNVERIFIED` |
-| Camera stream tiers (px) | 720x1280 (high), 504x896 (medium), 360x640 (low) | [96][97] |
-| Camera stream fps | 2, 7, 15, 24, 30 only | [95] |
-| Bandwidth fallback | resolution down one step first, then fps; never below 15 fps | [95] |
-| Quality note | Meta: lower res and fps give better visual quality because of less Bluetooth compression | [95][97] |
-| Transport | Bluetooth Classic; Wi-Fi for high-bandwidth streaming on iOS; denying local-network access leaves BLE only and no streaming | [97][99] |
+| Status | 1.0 launched at Connect 2026; rollout from 2026-09-30; **1.1.0 is current** (firmware V130+, Meta AI app V292+) [202]. Distribution: one private, invite-only "Beta" release channel per integration [210]; standalone photo capture and in-stream audio are beta and cannot ship in a published app yet [203] | [90][91][202][203][210] |
+| Devices | Ray-Ban Meta Gen 1 and Gen 2, Ray-Ban Meta Optics, "Meta glasses", Meta Ray-Ban Display, Oakley Meta HSTN, Oakley Meta Vanguard; Gen 3 not named [202] (was [100] `UNVERIFIED`) | [202] |
+| Camera stream tiers (px) | 720x1280 (high), 504x896 (medium), 360x640 (low) | [96][97][203] |
+| Camera stream fps | 2, 7, 15, 24, 30 only | [203] |
+| Bandwidth fallback | resolution down one step first, then fps; never below 15 fps | [203] |
+| Quality note | Meta: lower res and fps can give better visual quality because of less per-frame compression over Bluetooth Classic | [203] |
+| Stream processing | glasses crop to 9:16 (narrower FOV than a photo), correct distortion, stabilise and encode HEVC; no camera intrinsics reported | [203] |
+| Photo (beta) | SMALL/MEDIUM/LARGE size classes and FULL 4032 x 3024 native sensor; JPEG or HEIC; not while a stream runs; apps that use it cannot be published yet | [203] |
+| Audio in | HFP mono 16 or 8 kHz (negotiated); beta in-stream 16-bit PCM at a chosen rate | [203] |
+| Transport | Bluetooth Classic is the stated stream constraint [203]; "Wi-Fi for high-bandwidth streaming on iOS" and the local-network note were not found on the pages read (iOS integration page not re-read) | [97][99][203] |
+| Registration | only one third-party app can stay registered at a time **in Developer Mode**; registering another unregisters the first; from 2026-12-09 Developer Mode requires business or identity verification | [204][210] |
 | Older figure | forum: samples limited to 1440x1080 `CONFLICT` with 720p ceiling | [135] |
-| Display (Ray-Ban Display only) | Web Apps: fixed 600x600 viewport, no scrolling; inputs: Neural Band + cap-touch become arrow/Enter keys; no mouse/touch/keyboard; IMU motion/orientation, phone location, local storage; on-glasses handwriting/dictation composer for text fields | [93][94] |
+| Display (Ray-Ban Display only) | Web Apps: 600 × 600 additive-light display [204] (no scrolling: not re-read); inputs: Neural Band + cap-touch become arrow/Enter keys; no mouse/touch/keyboard; IMU motion/orientation, phone location, local storage; on-glasses handwriting/dictation composer for text fields | [93][94] |
 | Raw IMU / eye / depth | not offered (only device motion/orientation in Web Apps) | [93] |
 | Region | full capabilities only in countries where AI glasses are supported | [91] |
 
@@ -100,11 +104,13 @@ No product under $1k combines a see-through display bright enough for the ramp, 
 | Runs in | the customer's own mobile app; connects to glasses directly over BLE | [58][59] |
 | Platforms | Flutter, native iOS, native Android | [58] |
 | Accounts | staff need no consumer app or personal account; developers register on developer portal | [58] |
-| Cloud | Even servers not in the runtime connection; device licences checked on the glasses | [59] |
-| Licence | source to be published under Apache 2.0 with protocol docs and samples; no date | [58] |
-| Maturity | beta version number on GitHub `UNVERIFIED` | [60] |
-| Display model (Even Hub docs) | 576x288 per eye, 4-bit greyscale (16 green levels), absolute pixel containers, max 4 image + 8 other containers per page, one event-capture container; `zOrderIndex` from SDK 0.0.12 | [56][57] |
-| Even Hub store open | March 2026 [62] `CONFLICT` 2026-04-03 with about 50 apps [61] | [61][62] |
+| Cloud | Even servers not in the runtime connection; device licences checked on the glasses (vendor blog, read 2026-12-04) | [58][59] |
+| Licence | was "to be published under Apache 2.0; no date" [58]; on 2026-12-04 the repository `even-realities/enterprise_sdk` is public under Apache 2.0 (LICENSE file), with Android/iOS guides, protocol contracts and example apps | [139] |
+| Maturity | beta confirmed: public releases iOS 0.1.0-beta.15 and Android 0.1.0-beta.14 (the Android guide targets beta.15 from a local Maven bundle) | [139] |
+| Licensing per device | each glasses serial number needs a signed licence; firmware must expose the enterprise G2 service; each registered developer account includes three free device licences for development and testing; production licence price not published | [58][139] |
+| Canvas and containers (Enterprise SDK) | 576x288 canvas; up to 8 text, 4 list and 4 image containers (1 to 12 in total); text/list width 1-576 and height 1-288; images 20-288 x 20-144 px in firmware format; border colour 0-15 | [139] |
+| Display model (Even Hub) | 576x288, "one color, monochrome green" [211]; 16 grey levels `UNVERIFIED` (hub docs refused by the proxy; the npm SDK caps text brightness at 0-4 [212]); max 4 image and 8 text containers, 1 to 12 per page [212]; one event-capture container; `zOrderIndex` added in SDK 0.0.12 [212]; apps run sandboxed on the phone inside the Even Realities app [211] | [56][57][211][212] |
+| Even Hub store open | March 2026, vendor: "In March 2026 ... We opened Even Hub inside the Even Realities app" [211] (was `CONFLICT` with 2026-04-03 and about 50 apps [61], not re-read) | [61][62][211] |
 | Input | temple touch; R1 ring (249 USD) | [53] |
 
 ### F6. Can the camera read a tube or task-card label at 40 cm? (derived, not sourced)
@@ -115,10 +121,10 @@ Assumptions (`ASSUMED`): label glyph height 2 mm at 400 mm, so it subtends 0.29 
 |---|---|---|---|---|---|
 | Meta DAT stream, high (720 short side) | 720 | 100 | 7.2 | 2.1 | cannot read |
 | Meta DAT stream, high (1280 long side) | 1280 | 100 | 12.8 | 3.7 | cannot read |
-| Meta 12 MP still (4032) | 4032 | 100 | 40 | 11.6 | marginal; needs focus |
-| Mentra Live RTMP 1280x720 | 1280 | 119 | 10.8 | 3.1 | cannot read |
-| Mentra / Rokid 12 MP still (4032) | 4032 | 119 / 109 | 34 / 37 | 9.7 / 10.6 | marginal |
-| INMO Air 3 16 MP still (4608 `ASSUMED` 4:3) | 4608 | 120 | 38 | 11.1 | marginal |
+| Meta 12 MP still (4032; through DAT only as the beta FULL photo, not yet publishable [203]) | 4032 | 100 | 40 | 11.6 | marginal; needs focus |
+| Mentra Live RTMP 1280x720 | 1280 | 118 (widest settable FOV [208]; was 119) | 10.8 | 3.1 | cannot read |
+| Mentra / Rokid 12 MP still (4032) | 4032 | 118 / 109 | 34 / 37 | 9.8 / 10.6 | marginal |
+| INMO Air 3 16 MP still (4608 `ASSUMED` 4:3) | 4608 | 120 | 38 | 11.0 (was 11.1: arithmetic, 38.4 px/deg x 0.286 deg) | marginal |
 
 Conclusion: an ultra-wide glasses camera reads labels only from a full-resolution still, and then only marginally. Live streams cannot read labels. Error checks that depend on labels need a narrow-FOV or autofocus camera, or the AI must ask the user to bring the item closer to the camera.
 
@@ -127,34 +133,34 @@ Conclusion: an ultra-wide glasses camera reads labels only from a full-resolutio
 | Product | Price (USD) | Key numbers | Status | src |
 |---|---|---|---|---|
 | Snap Specs (consumer) | 2,195 | 51 deg FOV; 132 g (47 mm) / 136 g (52 mm); standalone, dual Snapdragon; about 45 min AR-on, about 4 h mixed (Snap claim); Lens Studio + NDK | shipping to pre-order customers (reviews 2026-12-03) | [124][125][126][127][128][129] |
-| XREAL Aura | 1,099 (launch, to end Dec 2026) / 1,279 | see F1 | shipping | [17][18] |
+| XREAL Aura | 1,099 (launch, to end Dec 2026) / 1,279 [144] | see F1 | shipping | [17][18][144] |
 | Samsung "Intelligent Eyewear" (Android XR; Warby Parker / Gentle Monster) | 395 / 449 to 489 | **no display**; Snapdragon AR1 Gen 1, 12 MP, 9 h, 64 GB `UNVERIFIED` | pre-order; ships 2026-12-10 (US) | [130][131] |
 | Android XR display glasses (Samsung + Google partners) | not published | Jetpack Compose Glimmer UI for display glasses; prototype only via Developer Catalyst program | announced; no date | [132][133] |
-| Ray-Ban Meta Gen 3 (camera only) | 449 | 12 MP, 3K video, 9 h `UNVERIFIED` | shipping | [88] |
-| Ray-Ban Meta Gen 2 (camera only) | 379 (launch) | 12 MP, 100 deg, 3K30 | shipping | [101][102][103] |
+| Ray-Ban Meta Gen 3 (camera only) | 449 (not re-read) | 12 MP, 3K video, 9 h `UNVERIFIED`; **not in Meta's DAT device list** [202] | shipping | [88][202] |
+| Ray-Ban Meta Gen 2 (camera only) | 379 (launch, not re-read) | 12 MP (DAT FULL photo 4032 x 3024 [203]), 100 deg (not re-read), 3K30; in the DAT device list [202] | shipping | [101][102][103][202][203] |
 
 ### F8. Optics class properties (secondary)
 
 | Property | Value | src |
 |---|---|---|
-| Birdbath real-world transmission | about 25% (behaves like dark sunglasses) `UNVERIFIED` | [134] |
-| Birdbath panel-to-eye efficiency | about 10 to 15% of panel nits `UNVERIFIED` | [134] |
-| Meta Ray-Ban Display waveguide | each partial mirror reflects about 5% of the light passing through it | [86] |
+| Birdbath real-world transmission | about 25% (behaves like dark sunglasses) `UNVERIFIED` (wiki not on the proxy allowlist; the Xiong et al. 2021 review [213] describes birdbath optics but gives no figure) | [134][213] |
+| Birdbath panel-to-eye efficiency | about 10 to 15% of panel nits `UNVERIFIED` (same) | [134][213] |
+| Meta Ray-Ban Display waveguide | each partial mirror reflects about 5% of the light passing through it `UNVERIFIED` (ifixit.com not on the proxy allowlist; not re-read) | [86] |
 | Waveguide transmittance (diffractive) | 97% claim `UNVERIFIED`, not measured | [134] |
 
 ## Ranked LoFi shortlist (budget includes buying a host if the SDK needs one; the owned Jetson Orin NX and x86 mini PCs are free)
 
 | Rank | Pick | Est. cost (USD) | Why | Catch |
 |---|---|---|---|---|
-| 1 | **Rokid Glasses** | 599 | Binocular see-through waveguide at 1,500 nits; 49 g; 12 MP camera; phone SDK can capture photo, video and audio; global retail | Green mono 480x398, 23 deg; SDK docs mostly Chinese; stream fps, latency and focus not published; custom apps need an Android phone (buy one; price not researched); Glasses 2 arrives internationally at CES 2027 |
-| 2 | **Meta Ray-Ban Display + Neural Band** | 799 + phone | Only sub-$1k product with a colour HUD, a documented camera API (DAT 1.0) and a wrist EMG input that may work with gloved hands (untested, see Q10) | Stream max 720x1280 at 30 fps and compressed, so it cannot read labels; mono 20 deg; HUD only through 600x600 web apps; phone + Meta AI app + Meta account required; store publishing still gated; one third-party app at a time `UNVERIFIED`; data leaves via Meta's phone app, a governance issue for labs and MRO |
-| 3 | **Even G2 + Mentra Live as camera** | 599 + 299 = 898 + phone | Best see-through and comfort (36 g); Enterprise SDK has no vendor cloud at runtime; Mentra Live gives an open RTMP/photo camera | Two devices; G2 has no camera or speaker and a 576x288 4-bit canvas; Mentra Live 1280x720 stream cannot read labels; the phone pushes total cost to about $1k |
+| 1 | **Rokid Glasses** | 699 [145] (was 599, recalled) | Binocular see-through waveguide at 1,500 nits; 49 g; 12 MP camera; phone SDK can capture photo, video and audio; global retail | US store listing out of stock on 2026-12-04 (EU/DE/ES listings in stock) [145]; green mono 480 x 640, 30 deg [145]; SDK docs mostly Chinese; stream fps, latency and focus not published; custom apps need an Android phone (buy one; price not researched); Glasses 2 arrives internationally at CES 2027 |
+| 2 | **Meta Ray-Ban Display + Neural Band** | 799 + phone | Only sub-$1k product with a colour HUD, a documented camera API (DAT 1.0) and a wrist EMG input that may work with gloved hands (untested, see Q10) | Stream max 720x1280 at 30 fps and compressed, so it cannot read labels; mono 20 deg; HUD only through 600x600 web apps; phone + Meta AI app + Meta account required; store publishing still gated; one third-party app registered at a time in Developer Mode [210]; data leaves via Meta's phone app, a governance issue for labs and MRO |
+| 3 | **Even G2 + Mentra Live as camera** | 599 + 299 = 898 + phone | Best see-through and comfort (36 g); Enterprise SDK has no vendor cloud at runtime; Mentra Live gives an open RTMP/SRT/WebRTC/photo camera that its Bluetooth SDK can drive from your own app to your own endpoint, with no Mentra cloud [208]; MentraOS officially supports both devices [207] | Two devices; Mentra Live price 299 `CONFLICT` 449 (incl. case and cable); G2 has no camera or speaker and a 576x288 green canvas (4-bit `UNVERIFIED`); Mentra Live 1280x720 stream cannot read labels; the phone pushes total cost to about $1k |
 | 4 | **XREAL 1S + XREAL Eye** | 449 + 99 = 548 | Bright 1200p, 52 deg; camera SDK exposes YUV frames; video input works from any USB-C DP host (mini PC) | Dark see-through (about 25% `UNVERIFIED`), so it blocks the cabinet or work view; tethered by cable; Eye SDK targets an Android host, not the Jetson; head-locked only (3DoF) without Eye |
 | 5 | **RayNeo X3 Pro** | 1,013 to 1,299 | Binocular full colour at 6,000 nits peak (best ramp candidate); standalone Android, so camera reachable from your own app `ASSUMED` | At or over the cap; about 30 min of recording per charge measured; 640x480 30 deg; camera FOV not published |
 | 6 | **INMO Air 3** | 799 to 1,099 | 1080p colour waveguide 36 deg; Android 14; 16 MP 120 deg; open SDK | Weight `CONFLICT` (48 vs about 135 g); 2 h heavy use; crowdfunded origin; brightness not published |
-| 7 | **Brilliant Labs Frame** | 349 | Fully open; BLE Python host runs on Linux, so it can talk straight to the Jetson with no phone | 640x400 single-eye 20 deg; 720p camera; BLE image transfer is MTU-limited (speed not published); brightness not published |
-| 8 | **Vuzix Z100** | 499.99 | 35 g, 48 h, open Android/iOS SDK, supported by MentraOS | No camera; mono green 640x480 `UNVERIFIED`; store shows out of stock |
-| 9 | **Brilliant Labs Halo** | 299 | Open source, colour, camera, 14 h | Resolution, FOV and camera specs not published; shipping history slipped |
+| 7 | **Brilliant Labs Frame** | 349 (not re-read) | Fully open; BLE Python host runs on Linux, so it can talk straight to the Jetson with no phone | 640x400 single-eye 20 deg [205]; 720x720 camera crop [205]; BLE image transfer is MTU-limited (speed not published); brightness not published; availability unknown (reportedly sold out, store not readable) |
+| 8 | **Vuzix Z100** | 499.99 (earlier listing) | 35 g, 48 h, open Android SDK [214] | No camera; mono green 640x480 `UNVERIFIED`; **no longer on the vendor store** [201]; MentraOS support has ended [207] |
+| 9 | **Brilliant Labs Halo** | 299 `CONFLICT` 349 / 399 | Open source, colour, global-shutter camera, Python BLE host [209], 14 h (not re-read) | 256x256 drawable display area; display FOV not published; 640x480 camera, 81.2° H [206]; shipping history slipped |
 | — | Not recommended | — | Halliday G1/G2 (no SDK, G2 camera-free); Snap Specs (2,195); Samsung Intelligent Eyewear (no display) | — |
 
 ## Implications
@@ -162,10 +168,10 @@ Conclusion: an ultra-wide glasses camera reads labels only from a full-resolutio
 ### LoFi (≤ $1,000)
 
 - Budget the **camera path separately from the display**. Label reading at 40 cm needs a full-res still or a narrow-FOV close-focus camera. None of the glasses streams can do it (F6).
-- **Phone-free hosts matter.** Owned compute (Jetson, mini PCs) can drive USB-C DP glasses (XREAL/VITURE/RayNeo Air) and BLE-Python glasses (Brilliant Frame) directly. Rokid, Even, Vuzix and Meta SDKs are mobile-only, so a cheap Android phone has to come out of the $1k.
+- **Phone-free hosts matter.** Owned compute (Jetson, mini PCs) can drive USB-C DP glasses (XREAL/VITURE/RayNeo Air) and BLE-Python glasses (Brilliant Frame, and Halo via `brilliant-ble` [209]) directly. Rokid, Even, Vuzix and Meta SDKs are mobile-only, and Mentra's Bluetooth SDK adds macOS but not Linux [208], so a cheap Android phone has to come out of the $1k.
 - For **biosafety cabinet and hangar** work, prefer waveguide see-through (Rokid, Even, Vuzix, Meta, RayNeo X3) over birdbath/prism (about 25% transmission `UNVERIFIED`), because users must see the pipette tip and FOD.
 - For the **outdoor ramp** under $1k, only RayNeo X3 Pro (6,000 nits peak) and Meta Ray-Ban Display (up to 5,000 nits `UNVERIFIED`) publish high brightness. The 1,200 to 1,500 nit green waveguides may wash out; measure them.
-- **UI budget:** design the HUD for the worst case. That is 576x288 green 4-bit (Even G2) or 480x398 green (Rokid): about 3 to 5 short lines and icon-scale glyphs. Colour cues (red/green go/no-go) are not available on green-mono devices.
+- **UI budget:** design the HUD for the worst case. That is 576x288 green, 4-bit `UNVERIFIED` (Even G2) or 480 x 640 green (Rokid, vendor figure [145]; was 480x398, recalled): about 3 to 5 short lines and icon-scale glyphs. Colour cues (red/green go/no-go) are not available on green-mono devices.
 - **Governance:** Meta DAT routes through the Meta AI app and Meta account. Even's Enterprise SDK and Brilliant's open firmware keep data local. That is relevant to GLP/21 CFR Part 11 and MRO records.
 
 ### HiFi (≤ $10,000)
@@ -185,12 +191,12 @@ Conclusion: an ultra-wide glasses camera reads labels only from a full-resolutio
 6. Measured see-through transmittance (%) for XREAL 1S, VITURE Luma Pro (clear setting), RayNeo Air 4 Pro, Rokid Glasses, Even G2, Meta Ray-Ban Display: search for a Yole "AR glasses performance comparison 2025" excerpt or measure with a lux meter.
 7. Real-world luminance at the eye outdoors for Rokid Glasses, Even G2, Vuzix Z100 and Meta Ray-Ban Display: measure contrast against 10,000 cd/m^2 sky / concrete background.
 8. Can MentraOS drive a display glasses unit (Even G2) and Mentra Live at the same time from one phone? Check MentraOS docs and issues.
-9. When will the Even Enterprise SDK source (Apache 2.0) and protocol docs be published, and does the protocol allow a Linux BLE host (no phone)? Watch the evenrealities GitHub.
+9. When will the Even Enterprise SDK source (Apache 2.0) and protocol docs be published, and does the protocol allow a Linux BLE host (no phone)? Watch the evenrealities GitHub. (Partly answered 2026-12-04: the source, guides and protocol contracts are public under Apache 2.0 [139]; the shipped SDKs are Android/iOS only, so a Linux BLE host is still undocumented.)
 10. Does the Meta Neural Band work through nitrile gloves and in a biosafety cabinet with the sash down? Search accessibility and glove reports, or test.
-11. Is the Meta DAT "one third-party app registered at a time" limit current in 1.0, and can an enterprise sideload without store approval? Read the DAT 1.0 FAQ and terms.
+11. Partly answered (2026-12-04): the one-app limit applies in Developer Mode, and distributed builds reach users through one private invite-only release channel per integration [210]. Still open: is there any public or enterprise distribution beyond that channel, and what tester limit applies? Read the DAT terms and the Developer Center channel page.
 12. Resolve INMO Air 3 mass (48 vs about 135 g) and brightness: search the INMO official spec page or a scale-measured review.
-13. Halo camera resolution, display resolution and FOV: search the docs.brilliant.xyz/halo hardware page.
-14. Is Vuzix Z100 still in stock? What is the 2026 status of the Z100 vs Ultralite Pro / Ultralite Color OEM platforms (announced 2026-11-18, OEM-only)?
+13. Partly answered (2026-12-04): Halo camera 640x480 global shutter, 81.2° H; panel 640x480 with a 256x256 drawable area [206]. Still open: display FOV, luminance at the eye, mass and runtime from a primary source.
+14. Partly answered (2026-12-04): the Z100 is no longer on the Vuzix store [201]. Still open: is it end-of-life (the 10-K on ir.vuzix.com was refused by the proxy), and what is the status of the Ultralite Pro / Ultralite Color OEM platforms (announced 2026-11-18, OEM-only, not re-read)?
 
 ## Sources
 
@@ -331,3 +337,134 @@ All seen 2026-12-04 (through search-engine extracts; see method note).
 133. https://android-developers.googleblog.com/2025/12/start-building-for-glasses-new-devices.html
 134. https://vrarwiki.com/wiki/Birdbath_optics
 135. https://communityforums.atmeta.com/discussions/Questions_Discussions/camera-access-limitations-in-the-meta-wearable-device-toolkit/1365415
+136. https://www.evenrealities.com/smart-glasses (Even G2 spec block and FAQ: Waveguides, Binocular, Passthrough 98%, 640*350, FoV 27.5°, 60Hz, 1200 nits, Micro LED green, Four Microphones, BLE 5.4, IP65, "Just 36 grams", up to 2 days, ~2 m; read with curl 2026-12-04)
+137. https://www.evenrealities.com/products/g2-a (schema.org Offer 599 USD InStock, priceValidUntil 2026-12-31; additionalProperty "Display Resolution 640×400", IP65; read with curl 2026-12-04)
+138. https://www.evenrealities.com/products/g1-a and https://www.evenrealities.com/products/g1-b (schema.org Offers: G1 A Grey 599 / 749 USD, G1 A Brown and Green 499 / 658 USD, G1 B 599 / 749 USD (without prescription / single vision), all OutOfStock; /products/g1 redirects to the G2 frame selection; read with curl 2026-12-04)
+139. https://raw.githubusercontent.com/even-realities/enterprise_sdk/HEAD/README.md, .../LICENSE and .../docs/enterprise/enterprise-android-sdk.md (Apache 2.0; iOS 0.1.0-beta.15, Android 0.1.0-beta.14; 576×288 canvas and container limits; read 2026-12-04)
+140. https://raw.githubusercontent.com/even-realities/EvenDemoApp/HEAD/README.md (official G1 demo app and BLE protocol: dual BLE, 1-bit 576×136 BMP, text width 488 px; read 2026-12-04)
+141. https://www.xreal.com/us/1s (XREAL 1S page and product compare table: 1S $449.00, 82 g, 700 nits, 52°, 154" at 4 m, 120 Hz; One Pro $599.00, 87 g, 700 nits, 57°, 171" at 4 m; read with curl 2026-12-04)
+142. https://www.xreal.com/us/1-pro-plus (X Prism 57°, 1,200 nits peak, 1080p per eye, 120 Hz; no price shown; read with curl 2026-12-04)
+143. https://www.xreal.com/us/eye (12 MP camera, "Weighs only 1.35g"; read with curl 2026-12-04)
+144. https://www.xreal.com/us/aura (spec sheet: X Prism 70°, 1920×1200, 1050 nits, 32 PPD, 95 g glasses, 265 g puck, 4,455 mAh / 34.84 Wh, 48 TOPS; launch offer $1,099 / $1,299; read with curl 2026-12-04)
+145. https://global.rokid.com/products/rokid-glasses (Specifications: 49 g, binocular Micro LED waveguide, single green, 30°, 1500 nits, 480 x 640, 12 MP IMX681 F2.25, 109°, 4 mics, 210 mAh, IPX4; schema.org 699.00 USD OutOfStock; EU listing https://global.rokid.com/products/eu-rokid-glasses-with-display InStock; read with curl 2026-12-04)
+146. https://global.rokid.com/products/rokid-max-2-ar-glasses and https://global.rokid.com/products/rokid-ar-spatial (Max 2 alone 179 / 199 USD OutOfStock; AR Spatial bundle with Station 2 359 USD available; catalogue https://global.rokid.com/products.json; read with curl 2026-12-04)
+
+Sources added by verifier B (numbered from 201 so they cannot collide with verifier A's additions; all read with curl 2026-12-04):
+
+201. https://www.vuzix.com/pages/smart-glasses (target of the 301 from https://www.vuzix.com/products/z100-smart-glasses; lists LX1 and M400 only), https://www.vuzix.com/sitemap.xml (products sitemap: no Z100 glasses, only the Z100 charging cable) and https://www.vuzix.com/search?q=z100 (one product: Z100 USB-A magnetic charging cable, $29.99)
+202. https://wearables.developer.meta.com/docs/develop/dat/getting-started-toolkit/ (supported devices; iOS 17.2+, Android 10+) and https://wearables.developer.meta.com/docs/develop/dat/version-dependencies/ (releases 1.1.0 back to 0.3.0; 1.1.0 needs Meta AI app V292 and glasses firmware V130)
+203. https://wearables.developer.meta.com/docs/develop/dat/streaming/ (updated Nov 27, 2026: tiers, 2/7/15/24/30 fps, Bluetooth Classic ladder, never below 15 fps), https://wearables.developer.meta.com/docs/develop/dat/camera-stream-processing/ (9:16 crop, distortion correction, stabilisation, HEVC, no intrinsics), https://wearables.developer.meta.com/docs/develop/dat/camera-capture/ (photo FULL 4032 x 3024, beta, not publishable) and https://wearables.developer.meta.com/docs/develop/dat/microphones-and-speakers/ (HFP 16 or 8 kHz; beta in-stream PCM)
+204. https://wearables.developer.meta.com/docs/develop/webapps (capabilities list), https://wearables.developer.meta.com/docs/develop/webapps/build/ ("600 × 600 additive-light display") and https://wearables.developer.meta.com/docs/develop/webapps/setup/ (Meta AI app v272+; developer verification from 2026-12-09)
+205. https://docs.brilliant.xyz/frame/hardware/ (Frame: 0.23" micro OLED, 640x400, prism, 20° FOV, OV09734 1280x720 cropped to 720x720, nRF52840, CrossLink-NX FPGA, one ICS-41351 mic, 210 mAh)
+206. https://docs.brilliant.xyz/halo/hardware/ (Halo: 0.2" VGA020 OLEDoS 640x480, 256x256 drawable, panel peak 5,000 nits; PAG7982J1 640x480 global shutter, 81.2° H; dual T5838 mics; stereo bone conduction; Alif Balletto B1; BLE 5.3; 300 mAh)
+207. https://raw.githubusercontent.com/Mentra-Community/MentraOS/HEAD/README.md (Apache 2.0; "Officially supported: Mentra Live and Even Realities G2"; support for G1, Z100 and Mach1 ended)
+208. https://docs.mentraglass.com/llms.txt and the pages it lists: bluetooth-sdk/overview.md, bluetooth-sdk/camera-streaming.md (FOV 62-118, RTMP/SRT/WHIP to your own ingest), bluetooth-sdk/hardware.md, app-devs/core-concepts/stream.md (managed SRT about 10-20 s, WHIP sub-second via phone relay, direct streaming), app-devs/core-concepts/camera/photos.md
+209. https://docs.brilliant.xyz/halo/halo-sdk-python/ (brilliant-ble over Bleak; brilliant-msg RxPhoto, RxAudio, RxIMU)
+210. https://wearables.developer.meta.com/docs/develop/dat/permissions-requests/ (one third-party app registered at a time in Developer Mode) and https://wearables.developer.meta.com/docs/develop/dat/set-up-release-channels (one private invite-only Beta channel per integration)
+211. https://www.evenrealities.com/en-PL/blogs/even-insider/the-unfinished-glasses (Even Insider, 2026-08-07: Even Hub opened March 2026; display 576 by 288, monochrome green; apps run sandboxed on the phone inside the Even Realities app; TypeScript SDK; .ehpk)
+212. https://registry.npmjs.org/@evenrealities/even_hub_sdk and the 0.0.16 tarball (MIT; README: 1 to 12 containers, at most 8 text; zOrderIndex added in 0.0.12; dist/index.d.ts: Image_Object max_count 4, Text_Object max_count 8, image 20-288 x 20-144, text brightness 0-4)
+213. https://pmc.ncbi.nlm.nih.gov/articles/PMC8546092/ (Xiong et al. 2021, "Augmented reality and virtual reality displays: emerging technologies and future perspectives", read through the PMC OAI API; describes birdbath optics, no transmittance figure)
+214. https://raw.githubusercontent.com/Vuzix/ultralite-sdk-android/HEAD/README.md (Ultralite SDK for Android 12+, JitPack; text, notifications and images to the Z100)
+
+## Verification log (verifier B, 2026-12-04)
+
+Scope: data records even-realities-g2 to stat-birdbath-transmittance (second half of data/cots-display-glasses.yaml), skipping the fields designs cite and the records verifier A had already reworked (even-realities-g2, even-realities-g2-enterprise-sdk), then the note's tables without a record (F4 extra rows, F6, F7, F8, shortlist). Web searches used: 5 of 10. Vendor hosts read: wearables.developer.meta.com, docs.brilliant.xyz, docs.mentraglass.com, www.vuzix.com, www.evenrealities.com, raw.githubusercontent.com, registry.npmjs.org, pmc.ncbi.nlm.nih.gov. Refused or unresolvable: www.meta.com, developers.meta.com, ir.vuzix.com, brilliant.xyz, mentraglass.com, hub.evenrealities.com; review sites (Tom's Guide, UploadVR, Engadget, Notebookcheck, 9to5google, retailers) are not on the proxy allowlist, so values sourced only there stay `UNVERIFIED`.
+
+Corrected:
+- `mentraos.supported_glasses`: was Mentra Live, Mach1, Vuzix Z100, Even G1, Even G2; now Mentra Live and Even G2 only (support for the others ended) [207].
+- `mentra-live.camera_hfov_deg`: was 119 `CONFLICT` 112; now 118, the widest settable FOV (axis not stated) [208]. F6 rows recomputed (9.8 px instead of 9.7 for the Mentra still).
+- `mentra-live` runtime path: was "phone app + Mentra cloud"; the Bluetooth SDK drives the glasses from your own Android/iOS/macOS app and streams to your own endpoint [208]. `stream_res` 1280x720 downgraded to `UNVERIFIED` (only a recording-defaults example remains).
+- `meta-wearables-dat.audio_in_khz`: was 8 `UNVERIFIED`; now [8, 16] (HFP, negotiated) [203]. Current DAT release is 1.1.0, not 1.0 [202]. The one-app limit applies in Developer Mode [210].
+- `meta-ray-ban-display.raw_camera_access`: was "compressed over BT/Wi-Fi"; the stream is HEVC over Bluetooth Classic, and a beta full-sensor photo (4032 x 3024) exists but cannot be published yet [203].
+- `vuzix-z100.availability`: was shipping; now unknown, the Z100 is gone from the vendor store [201]. `runtime_h` downgraded to `UNVERIFIED` (its source page is gone).
+- `brilliant-labs-frame.availability`: was shipping; now unknown (store refused; search extracts say sold out).
+- `even-hub-sdk.grey_levels`: tag null downgraded to `UNVERIFIED` (hub docs refused; npm SDK text brightness is 0-4). Store opening resolved to March 2026 from the vendor [211].
+- F6 INMO row: 11.1 → 11.0 px (arithmetic).
+
+Confirmed (src now a page read on 2026-12-04): Frame optics, monocular, 640x400, 20°, 720 camera rows [205]; Halo panel 0.2", 2 mics [206]; Meta Display 600x600 [204]; DAT tiers, fps set, 15 fps floor, 600x600 viewport [203][204]; Ray-Ban Meta Gen 2 12 MP and 3024x4032 stills (DAT FULL photo) [203]; Even Hub canvas 576x288 [211], 4 image / 8 text containers and $0 (public MIT npm package) [212]; MentraOS price 0 (Apache 2.0) [207].
+
+Not reachable (kept `UNVERIFIED` or tag unchanged, reason appended to src): Meta Display luminance, mass, runtime, camera FOV and price; Ray-Ban Meta Gen 3 price and specs; Mentra Live price, MP, mass, mics; Frame mass and price; Halo runtime, mass and price (299 `CONFLICT` 349 / 399); Vuzix Z100 optics, resolution, FOV, mass; Halliday G2; Snap Specs; Samsung Intelligent Eyewear; birdbath transmittance and efficiency (no primary figure found [213]).
+
+### Values cited elsewhere that changed
+
+None. The only record in this half cited outside this note is `even-hub-sdk` (designs/lofi/design.md, A-fallback row: canvas 576 x 288 and the $0 SDK price); both values are unchanged and now cite pages that were read. A fact relevant to that row's open question Q1: Even's own post says Even Hub apps run sandboxed on the phone inside the Even Realities app [211], so the Even consumer app is in the runtime path of the fallback. design.md option D cites `brilliant-labs-frame` for 640 x 400, 20° and monocular as `UNVERIFIED`; those are now confirmed from the vendor hardware docs [205], unchanged in value, and the record's availability is now unknown.
+
+## Verification log (2026-12-04)
+
+Audit of the two verifier passes above (verifier A: Even, XREAL, Rokid records; verifier B: the rest). Auditor role; web searches used: 0 of 6. Every sampled source was re-read with curl on 2026-12-04 (hosts: www.evenrealities.com, raw.githubusercontent.com, registry.npmjs.org, www.xreal.com, global.rokid.com, www.vuzix.com, wearables.developer.meta.com, docs.mentraglass.com, docs.brilliant.xyz). A spot check on the same day confirmed that the hosts the verifiers called unreachable (www.viture.com, hub.evenrealities.com, us.shop.xreal.com, www.notebookcheck.net, vrarwiki.com, brilliant.xyz, mentraglass.com, www.meta.com, developers.meta.com, ir.vuzix.com, www.rayneo.com, www.inmoxr.com, docs.xreal.com, support.evenrealities.com, www.rokid.com) return no response through the proxy.
+
+### Counts by outcome (96 verifier checks)
+
+| Outcome | Count |
+|---|---|
+| confirmed | 44 |
+| corrected | 22 |
+| unreachable | 26 |
+| not_found | 4 |
+
+### Sample audited: 56 of the 66 confirmed or corrected checks
+
+Chosen to cover every value that designs or other data files cite (designs/lofi/params.yaml and bom.csv: `even-realities-g2` price, FOV, luminance, mass, resolution `CONFLICT`; design.md: `even-realities-g2-enterprise-sdk` free licences and vendor cloud, `even-hub-sdk`, `rokid-glasses`, `brilliant-labs-frame`; data/display-human-factors.yaml: `xreal-one-pro.virtual_image_m`), then every correction.
+
+| Checks (record.field) | Re-read source | Result |
+|---|---|---|
+| even-realities-g2 price 599 InStock, shipping 15 USD; IP65; 640×400 schema property; "15% lighter than G1" | /products/g2-a schema.org [137] | upheld |
+| even-realities-g2 FoV 27.5, 1,200 nits, 36 g, 60 Hz, passthrough 98%, about 2 m, four mics, up to 2 days, waveguide/micro LED/green/binocular, 640*350 | /smart-glasses spec block and FAQ [136] | upheld, except "4-bit" in `optics` (below) |
+| even-realities-g2 576×288 `CONFLICT` | enterprise Android SDK doc container schema [139] | upheld |
+| even-realities-g2-enterprise-sdk: no Even server at runtime, licences checked on glasses, three free development licences, 2026-11-10 | vendor blog [58] | upheld |
+| even-realities-g2-enterprise-sdk: Apache 2.0, iOS beta.15 / Android beta.14 | GitHub README and LICENSE [139] | upheld |
+| even-realities-g1 640*200, 25°, 1,000 nits, 20 Hz, 98%, two mics, BLE 5.2, 1.5 days, about 2 m, R1 G2-only | /en-GB/g1 [64] | upheld |
+| even-realities-g1 availability unknown (all offers OutOfStock; /products/g1 301 to the G2 frame selection) | /products/g1-a, /products/g1-b [138] | upheld |
+| even-realities-g1 price "599; every offer 599/749; 499 cut stays `UNVERIFIED`" | /products/g1-a, /products/g1-b [138] | **wrong**: G1 A Brown and Green are listed at 499 (658 with single-vision lenses); fixed |
+| even-realities-g1 SDK note (official demo app: dual BLE, 1-bit 576×136 BMP, 488 px text width, LC3) | EvenDemoApp README [140] | upheld |
+| even-hub-sdk canvas 576×288, March 2026 store, 4 image / 8 text containers, MIT 0.0.16, price 0 | Even Insider post [211]; npm tarball [212] | upheld |
+| xreal-1s 449, 82 g, 700 nits, 52°, 120 Hz, 1200P | /us/1s page and compare-table JSON [141] | upheld |
+| xreal-one-pro 599, 87 g, 700 nits, 57°, 171" at 4 m, 120 Hz, 0.55" Sony micro-OLED | /us/1s compare table [141]; /us/one-pro meta description | upheld |
+| xreal-1-pro-plus X Prism 57°, 1,200 nits, 1080p per eye, 120 Hz | /us/1-pro-plus [142] | upheld |
+| xreal-eye 1.35 g (was 1.5), 12 MP | /us/eye [143] | upheld |
+| xreal-aura 1,099 / 1,279 launch offer, 1,050 nits, 265 g puck, 34.84 Wh, 48 TOPS, 95 g, 1920×1200, 70°, 120 Hz, 32 ppd | /us/aura spec sheet [144] | upheld |
+| rokid-max-2 359 (AR Spatial = Max 2 + Station 2, available); glasses alone 179/199 not available | Shopify product JSON for both pages [146] | upheld |
+| rokid-glasses 699 (US not available, EU available), 480 x 640, 30°, 1,500 nits, 49 g, 12 MP IMX681, 109°, 3K30, 4 mics, 2 GB, IPX4 | product page specifications and Shopify JSON [145] | upheld |
+| vuzix-z100 availability unknown; MentraOS support ended | 301 to /pages/smart-glasses (LX1, M400 only), store search [201]; MentraOS README [207] | upheld |
+| mentraos supported glasses (Live and G2 only) | MentraOS README [207] | upheld |
+| mentra-live FOV 62-118 (presets 82/102/118); RTMP/SRT/WHIP to own ingest; 1280x720 only as a recording-defaults example | camera-streaming.md [208] | upheld |
+| meta-wearables-dat tiers 720x1280 / 504x896 / 360x640, fps 2/7/15/24/30, never below 15 fps, Bluetooth Classic, updated Nov 27, 2026; HFP 16 or 8 kHz; device list without Gen 3; iOS 17.2+ / Android 10+; developer verification from December 9, 2026; Meta AI app v272+ | streaming, microphones-and-speakers, getting-started-toolkit and webapps/setup pages [202][203][204] | upheld |
+| brilliant-labs-frame 0.23" micro OLED + prism, 640x400, 20°, 1280x720 cropped to 720x720; brilliant-labs-halo 0.2" panel, stereo (dual T5838) mics, no display FOV | docs.brilliant.xyz hardware pages [205][206] | upheld |
+| F6 INMO 11.0 px and Mentra 118° / 9.8 px | arithmetic (4608/120 × 0.2865 = 11.0; 4032/118 × 0.2865 = 9.8; 1280/118 × 0.2865 = 3.1) | upheld |
+
+Result: 54 of 56 upheld, 2 fixed:
+
+1. `even-realities-g1` price: the vendor schema lists 499 USD for the G1 A in Brown and Green (658 with single-vision lenses) next to 599 / 749 for Grey and for the G1 B, all out of stock. `price_usd` stays 599 (G1 B and Grey G1 A). `price_src`, notes, the F1 row and source [138] now give both prices, and the "499 cut `UNVERIFIED`" note is removed: it was a colour difference, not a cut.
+2. `even-realities-g2.optics`: the verifier moved the src from Tom's Guide to the vendor spec block and justified "4-bit" by the enterprise SDK's border colour 0-15. The vendor pages do not state a bit depth. The SDKs give border colour 0-15, text brightness 0-4 and an image result named `imageToGray4Failed` [212], which does not say whether Gray4 means 4 bits or 4 levels. `optics` is now "microLED + waveguide (green)" (vendor), and the depth moved to a new spec `grey_bits: 4` tagged `UNVERIFIED` (Tom's Guide, recalled). The Summary, F1, shortlist and Implications now say "4-bit `UNVERIFIED`". No design or data file cites the G2 grey depth.
+
+Also fixed (stale text that the verifiers' own findings contradict): the G1 record notes and the F3 G1 row still said "supported by MentraOS", though the MentraOS README says G1 support has ended [207]. Shortlist rank 2 still said "one third-party app at a time `UNVERIFIED`", though [210] confirms it for Developer Mode. The method note now points to the verification passes.
+
+### Values cited elsewhere that changed
+
+None. The values designs cite (`even-realities-g2` price 599, FoV 27.5, 1,200 nits, 36 g, 576x288 `CONFLICT`; enterprise SDK three free licences and no vendor cloud at runtime; `even-hub-sdk` canvas and $0; `rokid-glasses`; `brilliant-labs-frame`) and `xreal-one-pro.virtual_image_m` 4 `CONFLICT` (data/display-human-factors.yaml) all re-read correctly and are unchanged.
+
+### Hosts the verifiers wanted (open question: allow them on the proxy)
+
+- www.viture.com: VITURE Luma, Luma Pro, Luma Ultra and The Beast specs (nits, resolution, mass), prices, camera SDK
+- www.rayneo.com and rayneo.gitbook.io: RayNeo Air 4 Pro FOV and virtual image, X3 Pro price, the X3 Pro Unity "sharecamera" camera API page
+- www.inmoxr.com: INMO Air 3 FOV, mass (48 vs 135 g), price, runtime
+- us.shop.xreal.com: XREAL 1 Pro+ price, Eye $99 and the $648 bundle, stock status
+- docs.xreal.com, developer.xreal.com, tutorials.xreal.com: XREAL Eye RGB camera API (`XREALRGBCameraTexture`, YUV_420_888), Eye aperture, FOV and video mode
+- hub.evenrealities.com: Even Hub display guide (576x288, 16 grey levels / 4-bit, container limits for the consumer SDK)
+- support.evenrealities.com: Even G2 battery mAh / Wh
+- www.rokid.com and developer.aliyun.com: Rokid Glasses 2 specs; CXR-M continuous camera stream
+- vrarwiki.com: Rokid Max 2 display specs, Even G1 mass
+- notebookcheck.net / www.notebookcheck.net: Rokid Glasses runtime, Even G2 0.744 Wh battery, Halo 14 h runtime
+- www.meta.com: Meta Ray-Ban Display and Ray-Ban Meta Gen 2 / Gen 3 current US price, stock, mass, brightness, battery
+- developers.meta.com: DAT FAQ (pricing, publishing and region limits)
+- ir.vuzix.com: Vuzix 10-K and press releases (Z100 end-of-life status, mass 35 g)
+- brilliant.xyz: Frame and Halo current price and stock; the Halo $299 / $349 / $399 conflict
+- mentraglass.com: Mentra Live price ($299 vs $449), camera MP, mass, mic count
+- www.snap.com or developers.snap.com: Snap Specs FOV, mass, runtime
+
+### What remains `UNVERIFIED` (47 specs in 22 records), `CONFLICT` (13) and `ASSUMED` (4)
+
+- `UNVERIFIED`: xreal-1s mic_count; viture-luma luminance; viture-luma-pro resolution, luminance, mass; viture-the-beast luminance; rayneo-air-4-pro virtual_image_m; rokid-max-2 resolution, FOV, luminance; rokid-glasses runtime_h, raw_camera_access; rokid-glasses-2 FOV, luminance, mic_count; inmo-air-3 FOV, runtime_h; even-realities-g1 mass_g; even-realities-g2 grey_bits (new), battery_wh; even-hub-sdk grey_levels; vuzix-z100 optics, binocular, resolution, FOV, runtime_h; meta-ray-ban-display luminance, runtime_h, camera_hfov_deg; ray-ban-meta-gen-3 camera_mp, runtime_h; mentra-live camera_mp, stream_res, mass_g, mic_count; brilliant-labs-frame mass_g; brilliant-labs-halo mass_g; halliday-g2 binocular; snap-specs-2026 FOV, mass_g; samsung-intelligent-eyewear camera_mp, runtime_h; stat-birdbath-transmittance transmittance, panel_to_eye_efficiency.
+- `CONFLICT`: xreal-one-pro virtual_image_m (4 m vendor vs 6 m heise); xreal-eye camera_fps; viture-luma-ultra luminance; rayneo-air-4-pro FOV; rokid-glasses-2 resolution; rayneo-x3-pro runtime_h; inmo-air-3 mass_g; even-realities-g2 resolution (576x288 SDK vs 640x350 / 640x400 marketing); vuzix-z100 mass_g; meta-ray-ban-display mass_g; snap-specs-2026 runtime_h.
+- `ASSUMED`: xreal-1s optics and transmittance; rayneo-air-4-pro optics; rokid-max-2 optics.
+- Prices not re-read (sources unreachable): XREAL 1 Pro+ 599, XREAL Eye 99, VITURE (all four), RayNeo Air 4 Pro 299 and X3 Pro 1,169, INMO Air 3 799, Meta Ray-Ban Display 799, Ray-Ban Meta Gen 3 449 and Gen 2 379, Mentra Live 299 `CONFLICT` 449, Brilliant Frame 349, Halo 299 `CONFLICT` 349 / 399, Vuzix Z100 499.99 (product page gone), Halliday G2, Snap Specs, Samsung Intelligent Eyewear.

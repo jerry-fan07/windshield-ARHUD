@@ -36,7 +36,7 @@
   name: Raspberry Pi Camera Module 3 (standard, IMX708, autofocus)
   vendor: Raspberry Pi
   price_usd: 25
-  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
+  price_src: "https://www.raspberrypi.com/products/camera-module-3/ (verifier A 2026-12-04, read via WebFetch: 'Available from $25 with your choice of standard and wide lenses, with or without an infrared filter'; $25 is the from-price for the four variants and the page does not say which one costs exactly $25, so assigning it to the standard lens is inferred (auditor 2026-12-04, page re-read via WebFetch); curl is refused by the site)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -52,9 +52,9 @@
     camera_af: {v: true, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_min_focus_mm: {v: 100, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 56, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    camera_fps_full_res: {v: 14.35, src: "UNVERIFIED: recall of libcamera imx708 sensor-mode list (rpicam-hello --list-cameras)", tag: UNVERIFIED}
+    camera_fps_full_res: {v: 14.35, src: "UNVERIFIED: recall of libcamera imx708 sensor-mode list (rpicam-hello --list-cameras); not_found by verifier A 2026-12-04: the Pi docs list-cameras example (accessories/camera/rpicam-options-common.adoc) shows only imx219 and imx477 modes, and the product page gives 1080p50/720p120 only", tag: UNVERIFIED}
     camera_fps_crop_1536x864: {v: 120, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated there: verifier A 2026-12-04 found only the GS camera described as global shutter in accessories/camera/intro.adoc; rolling is inferred, not read)", tag: UNVERIFIED}
     mass_g: {v: 4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     size_mm: {v: [25, 24, 11.5], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     power_w: {v: null, src: "not published (recall)", tag: null}
@@ -75,13 +75,17 @@
     CSI-2 ribbon to a Pi 5 (22-pin mini connector on Pi 5). Jetson Orin carriers do not ship an IMX708 driver in
     NVIDIA's stock JetPack (recall; verify with Seeed/Arducam), so on the owned J4012 use a UVC module or an OAK.
     NoIR variant same price (recall).
+    Verifier A 2026-12-04: re-read the docs table (all cited specs confirmed: 4608 px, 66 deg HFOV, motorised AF,
+    approx 10 cm to infinity, F1.8, 4.74 mm, 1.4 um, 4 g). Price $25 confirmed as the "from" price on the vendor
+    product page (WebFetch); the same page lists "Common video modes: 1080p50, 720p120" (output modes, not the
+    sensor modes in the docs table).
 
 - id: rpi-camera-module-3-wide
   category: camera
   name: Raspberry Pi Camera Module 3 Wide (IMX708, autofocus)
   vendor: Raspberry Pi
   price_usd: 35
-  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
+  price_src: "UNVERIFIED: recall of list price; not_found by verifier A 2026-12-04: the vendor page https://www.raspberrypi.com/products/camera-module-3/ (WebFetch) gives only 'Available from $25' for all four variants, no per-variant price"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -96,7 +100,7 @@
     camera_af: {v: true, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_min_focus_mm: {v: 50, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 56, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated there: verifier A 2026-12-04 found only the GS camera described as global shutter in accessories/camera/intro.adoc; rolling is inferred, not read)", tag: UNVERIFIED}
     mass_g: {v: 4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     size_mm: {v: [25, 24, 12.4], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
@@ -112,7 +116,7 @@
   name: Raspberry Pi High Quality Camera (IMX477, C/CS mount)
   vendor: Raspberry Pi
   price_usd: 50
-  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
+  price_src: "UNVERIFIED: recall of list price; not_found by verifier A 2026-12-04: the vendor page https://www.raspberrypi.com/products/raspberry-pi-high-quality-camera/ (WebFetch) shows no price; the docs table lists none"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -120,9 +124,9 @@
     camera_mp: {v: 12.3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     res_h_px: {v: 4056, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     res_v_px: {v: 3040, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    pixel_um: {v: 1.55, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    camera_af: {v: false, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    pixel_um: {v: 1.55, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc (HQ Camera pixel size 1.55 um x 1.55 um; read by verifier A 2026-12-04)", tag: null}
+    camera_af: {v: false, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc (HQ Camera: Focus 'Adjustable', Autofocus 'N/A')", tag: null}
+    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated in the docs or on the HQ product page read by verifier A 2026-12-04; rolling is inferred from the GS camera being the only global-shutter model)", tag: UNVERIFIED}
     mass_g: {v: 30.4, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 50, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     size_mm: {v: [38, 38, 18.4], src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
@@ -137,7 +141,7 @@
   name: Raspberry Pi Global Shutter Camera (IMX296, C/CS mount)
   vendor: Raspberry Pi
   price_usd: 50
-  price_src: "UNVERIFIED: recall of list price (Raspberry Pi product page on www.raspberrypi.com, not reachable this cycle); the docs table lists no price"
+  price_src: "UNVERIFIED: recall of list price; not_found by verifier A 2026-12-04: the vendor page https://www.raspberrypi.com/products/raspberry-pi-global-shutter-camera/ (WebFetch) shows no price"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -146,7 +150,7 @@
     res_h_px: {v: 1456, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     res_v_px: {v: 1088, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     pixel_um: {v: 3.45, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: global, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    shutter: {v: global, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/intro.adoc (Global Shutter Camera: 'Uses a global shutter mechanism. It captures light from every pixel in the scene at once'); also the product page https://www.raspberrypi.com/products/raspberry-pi-global-shutter-camera/ ('without introducing artefacts typical of rolling shutter cameras'); read by verifier A 2026-12-04", tag: null}
     camera_fps: {v: 60, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     mass_g: {v: 34, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
   notes: >-
@@ -161,7 +165,7 @@
   name: Raspberry Pi Camera Module 2 (Sony IMX219; IMX355 in modules made from November 2026)
   vendor: Raspberry Pi
   price_usd: 25
-  price_src: "UNVERIFIED: recall of list price (https://www.raspberrypi.com/products/camera-module-v2/); not re-checked"
+  price_src: "UNVERIFIED: recall of list price (https://www.raspberrypi.com/products/camera-module-v2/); not_found by verifier A 2026-12-04: that page (WebFetch) shows no USD price and still names only the IMX219"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -175,7 +179,7 @@
     focal_length_mm: {v: 3.04, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_af: {v: false, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_fps: {v: 47, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
-    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html", tag: UNVERIFIED}
+    shutter: {v: rolling, src: "https://www.raspberrypi.com/documentation/accessories/camera.html (not stated there: verifier A 2026-12-04 found only the GS camera described as global shutter in accessories/camera/intro.adoc; rolling is inferred, not read)", tag: UNVERIFIED}
     mass_g: {v: 3, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     f_number: {v: 2.0, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
     camera_min_focus_mm: {v: 100, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/camera/hardware-specification.adoc", tag: null}
@@ -193,13 +197,16 @@
     px/deg at full res = 15 px across a 2 mm glyph at 400 mm. The 1080p47 mode is a centre crop at native pitch
     (recall), so it keeps 15 px per glyph but sees only about 36 x 21 deg (derived); the binned 1640x1232p41 mode sees
     the full 62 x 49 deg at about 7.6 px per glyph (derived).
+    Verifier A 2026-12-04: the crop is confirmed in the Pi docs list-cameras example
+    (accessories/camera/rpicam-options-common.adoc, imx219): 1920x1080 [47.57 fps - (680, 692)/1920x1080 crop],
+    1640x1232 [41.85 fps - (0, 0)/3280x2464 crop], 640x480 [206.65 fps], and full 3280x2464 at 21.19 fps.
 
 - id: rpi-ai-camera-imx500
   category: camera
   name: Raspberry Pi AI Camera (Sony IMX500 with on-sensor inference)
   vendor: Raspberry Pi
   price_usd: 70
-  price_src: "UNVERIFIED: recall of launch price (https://www.raspberrypi.com/products/ai-camera/); not re-checked"
+  price_src: "https://www.raspberrypi.com/products/ai-camera/ (verifier A 2026-12-04, WebFetch: 'Available now for $70.')"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -232,14 +239,18 @@
   availability: shipping
   evidence: recall
   specs:
-    camera_mp: {v: 16, src: "UNVERIFIED: recall of Arducam IMX519 product page", tag: UNVERIFIED}
-    res_h_px: {v: 4656, src: "UNVERIFIED: recall of Arducam IMX519 product page", tag: UNVERIFIED}
-    res_v_px: {v: 3496, src: "UNVERIFIED: recall of Arducam IMX519 product page", tag: UNVERIFIED}
-    camera_af: {v: true, src: "UNVERIFIED: recall of Arducam IMX519 product page", tag: UNVERIFIED}
-    shutter: {v: rolling, src: "UNVERIFIED: recall", tag: UNVERIFIED}
+    camera_mp: {v: 16, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Image Sensor table: Resolution 16MP; read by verifier A 2026-12-04)", tag: null}
+    res_h_px: {v: 4656, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Active Pixels 4656 (H) x 3496 (V))", tag: null}
+    res_v_px: {v: 3496, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Active Pixels 4656 (H) x 3496 (V))", tag: null}
+    pixel_um: {v: 1.22, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Pixel Size 1.22 um, Type 1/2.53 inch)", tag: null}
+    camera_af: {v: true, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Products Catalog: B0371, 22-pin, AutoFocus, 650 nm IR-cut)", tag: null}
+    shutter: {v: rolling, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/16MP-IMX519/ (Shutter Type: Rolling Shutter)", tag: null}
   notes: >-
     Pixel count vs IMX708 (corrected in the second pass, derived): 1.01x horizontally and 1.35x vertically (4:3 vs 16:9), so per-degree resolution is about the same if the lens FOV is similar; FOV, min focus, mass and price must be
     read from the Arducam page in cycle 1. Pi 5 libcamera support via Arducam driver (recall).
+    Verifier A 2026-12-04 (Arducam wiki page): IMX519, rolling shutter, 4656 x 3496, 16MP, 1/2.53 inch, 1.22 um,
+    2-lane CSI-2; supported on Pi 5 / CM5 under Trixie and Bookworm. The AF SKU is B0371 (FOV not listed for it;
+    the fixed-focus mini B0386 is 66 x 49.5 deg). Price not on the wiki (www.arducam.com store not read).
 
 - id: arducam-ov64a40-64mp-af
   category: camera
@@ -251,13 +262,20 @@
   availability: shipping
   evidence: recall
   specs:
-    camera_mp: {v: 64, src: "UNVERIFIED: recall of Arducam 64MP Hawkeye product page", tag: UNVERIFIED}
-    res_h_px: {v: 9152, src: "UNVERIFIED: recall of Arducam 64MP Hawkeye product page", tag: UNVERIFIED}
-    res_v_px: {v: 6944, src: "UNVERIFIED: recall of Arducam 64MP Hawkeye product page", tag: UNVERIFIED}
-    camera_af: {v: true, src: "UNVERIFIED: recall", tag: UNVERIFIED}
+    camera_mp: {v: 64, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (Image Sensor table: Resolution 64MP; read by verifier A 2026-12-04)", tag: null}
+    res_h_px: {v: 9152, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (Active Pixels 9152 (H) x 6944 (V))", tag: null}
+    res_v_px: {v: 6944, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (Active Pixels 9152 (H) x 6944 (V))", tag: null}
+    camera_af: {v: true, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (Product Catalog: B0399, Focus Type Autofocus; 'Motorized Focus')", tag: null}
+    camera_hfov_deg: {v: 72, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (B0399 stock lens: 72 deg (H) x 54.6 deg (V))", tag: null}
+    camera_vfov_deg: {v: 54.6, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (B0399 stock lens: 72 deg (H) x 54.6 deg (V))", tag: null}
+    pixel_um: {v: 0.8, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/64MP-Hawkeye/ (Pixel Size 0.8 um x 0.8 um, Type 1/1.7 inch, rolling shutter)", tag: null}
   notes: >-
     Highest-resolution Pi-ecosystem AF camera; full-res stills are slow and large, so useful for "read the label"
     stills on demand, not video. OV64A40 driver is in the Raspberry Pi kernel (recall). FOV, min focus, mass not recorded.
+    Verifier A 2026-12-04 (Arducam wiki): 9152 x 6944, rolling shutter, 0.8 um, 1/1.7 inch, motorized focus, B0399
+    stock lens 72 x 54.6 deg, Pi 5 supported (Trixie, Bookworm). The wiki names the sensor only "64MP Hawkeye"; the
+    OmniVision OV64A40 identity stays recall. Derived: 9152 px / 72 deg = 127 px/deg, 36 px across a 2 mm glyph at
+    400 mm.
 
 - id: arducam-ov9281-global-shutter
   category: camera
@@ -269,11 +287,11 @@
   availability: shipping
   evidence: recall
   specs:
-    res_h_px: {v: 1280, src: "UNVERIFIED: recall of OmniVision OV9281 product brief", tag: UNVERIFIED}
-    res_v_px: {v: 800, src: "UNVERIFIED: recall of OmniVision OV9281 product brief", tag: UNVERIFIED}
-    pixel_um: {v: 3.0, src: "UNVERIFIED: recall of OmniVision OV9281 product brief", tag: UNVERIFIED}
-    camera_fps: {v: 120, src: "UNVERIFIED: recall of OmniVision OV9281 product brief", tag: UNVERIFIED}
-    shutter: {v: global, src: "UNVERIFIED: recall", tag: UNVERIFIED}
+    res_h_px: {v: 1280, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/Global-Shutter/1MP-OV9281-OV9282/ (Active Pixels 1280x800; read by verifier A 2026-12-04)", tag: null}
+    res_v_px: {v: 800, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/Global-Shutter/1MP-OV9281-OV9282/ (Active Pixels 1280x800)", tag: null}
+    pixel_um: {v: 3.0, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/Global-Shutter/1MP-OV9281-OV9282/ (Pixel Size 3 um x 3 um, 1/4 inch, monochrome)", tag: null}
+    camera_fps: {v: 120, src: "UNVERIFIED: recall of OmniVision OV9281 product brief; not on the Arducam wiki page read by verifier A 2026-12-04 (www.ovt.com not on the allowed host list)", tag: UNVERIFIED}
+    shutter: {v: global, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Native-camera/Global-Shutter/1MP-OV9281-OV9282/ (Shutter Type: Global Shutter)", tag: null}
   notes: >-
     The usual DIY VIO / tracking-camera sensor (also used, as the colour sibling OV9782, in the OAK-D SR). Pair two
     with an IMU for stereo VIO on the HiFi head. Also usable as an IR eye camera if the IR-cut filter is absent.
@@ -288,8 +306,8 @@
   availability: shipping
   evidence: recall
   specs:
-    camera_mp: {v: 48, src: "UNVERIFIED: recall of Sony press release (July 2018)", tag: UNVERIFIED}
-    pixel_um: {v: 0.8, src: "UNVERIFIED: recall of Sony press release (July 2018)", tag: UNVERIFIED}
+    camera_mp: {v: 48, src: "UNVERIFIED: recall of Sony press release (July 2018); unreachable for verifier A 2026-12-04: www.sony-semicon.com and www.sony.com refused by the proxy", tag: UNVERIFIED}
+    pixel_um: {v: 0.8, src: "UNVERIFIED: recall of Sony press release (July 2018); unreachable for verifier A 2026-12-04: www.sony-semicon.com and www.sony.com refused by the proxy", tag: UNVERIFIED}
   notes: >-
     1/2-type sensor; Quad Bayer output is 12 MP binned for low light. Found in USB/UVC modules and in the Luxonis OAK4
     colour camera (recall). 0.8 um pixels need good light and short exposure for blur-free close work.
@@ -300,48 +318,60 @@
   name: Luxonis OAK-D SR (short-range stereo, RVC2)
   vendor: Luxonis
   price_usd: 329
-  price_src: https://new-store.luxonis.com/products/oak-d-sr
+  price_src: "UNVERIFIED: https://new-store.luxonis.com/products/oak-d-sr (first-pass search extract; not re-read by verifier A 2026-12-04: shop.luxonis.com refused by WebFetch, www.arducam.com/oak-d-sr.html answers 403 to curl; auditor 2026-12-04: new-store.luxonis.com does not resolve from this sandbox either, so the price was never read on the page and is marked UNVERIFIED to match the note and the verifier's stated outcome)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
   specs:
-    baseline_mm: {v: 20, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md", tag: null}
-    depth_min_mm: {v: 200, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md", tag: null}
-    depth_max_mm: {v: 1000, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md", tag: CONFLICT}
-    shutter: {v: global, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md", tag: null}
-    res_h_px: {v: 1280, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    res_v_px: {v: 800, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    fov_diag_deg: {v: 89.5, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 80, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    camera_vfov_deg: {v: 55, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    camera_fps: {v: 60, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    mass_g: {v: 72, src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    size_mm: {v: [56, 36, 25.5], src: "https://www.arducam.com/oak-d-sr.html", tag: UNVERIFIED}
-    power_w: {v: null, src: "not found this cycle", tag: null}
+    baseline_mm: {v: 20, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (Stereo depth perception: 'a baseline of 20mm'; re-read by verifier A 2026-12-04)", tag: null}
+    depth_min_mm: {v: 100, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (MinZ: '10cm (800P), 5cm (480P)'; read by verifier A 2026-12-04)", tag: null}
+    depth_max_mm: {v: 1000, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (Ideal range: '10cm - 1m'; read by verifier A 2026-12-04, now matching the shop page)", tag: null}
+    shutter: {v: global, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (Sensor 1, 2 - OV9782: 'Shutter: Global')", tag: null}
+    res_h_px: {v: 1280, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782 FOV-calculator link carries horizontalResolution=1280; MinZ quoted at 800P)", tag: null}
+    res_v_px: {v: 800, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782 FOV-calculator link carries verticalResolution=800; MinZ quoted at 800P)", tag: null}
+    fov_diag_deg: {v: 89.5, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782: 'DFOV / HFOV / VFOV: 89.5 / 80 / 55 deg')", tag: null}
+    camera_hfov_deg: {v: 80, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782: 'DFOV / HFOV / VFOV: 89.5 / 80 / 55 deg')", tag: null}
+    camera_vfov_deg: {v: 55, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (OV9782: 'DFOV / HFOV / VFOV: 89.5 / 80 / 55 deg')", tag: null}
+    camera_fps: {v: 60, src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; the Luxonis docs page gives no sensor frame rate, only 1080P/60FPS encoding)", tag: UNVERIFIED}
+    mass_g: {v: 72, src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; not on the Luxonis docs product page)", tag: UNVERIFIED}
+    size_mm: {v: [56, 36, 25.5], src: "https://www.arducam.com/oak-d-sr.html (reseller; answers 403 to curl for verifier A 2026-12-04; not on the Luxonis docs product page)", tag: UNVERIFIED}
+    power_w: {v: 3.0, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (Power consumption: 'Base consumption + camera streaming: 2.5W - 3W'; v is the upper end; read by verifier A 2026-12-04)", tag: null}
+    max_w: {v: 5.0, src: "derived: 3 W base + up to 1 W AI + up to 0.5 W stereo depth + up to 0.5 W video encoder (subsystem figures in https://docs.luxonis.com/hardware/products/OAK-D%20SR.md)", tag: null}
+    tops_int8: {v: 1.4, src: "https://docs.luxonis.com/hardware/products/OAK-D%20SR.md (RVC2: '4 TOPS of processing power (1.4 TOPS for AI)')", tag: null}
   notes: >-
     Two OV9782 global-shutter colour cameras, 20 mm baseline, OAK-SoM-Pro (RVC2), USB-C. Ideal range CONFLICT:
     30 cm-1 m (Luxonis docs) vs 10 cm-1 m (shop page); MinZ 20 cm at 800P. Price CONFLICT by date: $329 on the new
     Luxonis store, Arducam and Roboflow vs $229 (old checkout page) and $199 (forum post), older figures likely outdated.
     Units made after May 2026 ship without eMMC (new store). 72 g is too heavy for a glasses temple; it fits a bump-cap
     brim, a chest mount or a fixed bench mount looking at the plate. A PoE variant adds a ToF sensor (up to ~3 m).
+    CORRECTED 2026-12-04 (verifier A) on the Luxonis docs page (docs.luxonis.com/hardware/products/OAK-D%20SR.md):
+    depth_min_mm was 200 (MinZ 20 cm at 800P, earlier docs); the page now says MinZ 10 cm (800P), 5 cm (480P), and
+    the ideal range is now 10 cm - 1 m in the docs too, so the range CONFLICT above is resolved and depth_max_mm loses
+    its CONFLICT tag. FOV 89.5/80/55 deg, global shutter, 1280x800, integrated BMI270 IMU, units after May 2026 without
+    eMMC: confirmed. Added power from the docs: base + streaming 2.5-3 W, plus up to 1 W AI, 0.5 W stereo, 0.5 W
+    encoder (max about 5 W, derived). Mass, size, sensor fps and price stay as read by the first pass (reseller and
+    store hosts refused).
 
 - id: luxonis-oak-d-lite
   category: depth
   name: Luxonis OAK-D Lite (stereo + 13 MP colour, RVC2)
   vendor: Luxonis
   price_usd: 149
-  price_src: "UNVERIFIED: recall of Luxonis shop price"
+  price_src: "UNVERIFIED: recall of Luxonis shop price; unreachable for verifier A 2026-12-04 (shop.luxonis.com refused; the docs page has no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
   specs:
-    camera_mp: {v: 13, src: "UNVERIFIED: recall of Luxonis OAK-D Lite docs (IMX214 colour)", tag: UNVERIFIED}
-    baseline_mm: {v: 75, src: "UNVERIFIED: recall of Luxonis OAK-D Lite docs", tag: UNVERIFIED}
-    mass_g: {v: 61, src: "UNVERIFIED: recall of Luxonis OAK-D Lite docs", tag: UNVERIFIED}
-    tops_int8: {v: 1.4, src: "UNVERIFIED: recall (RVC2: 4 TOPS total, 1.4 TOPS for AI)", tag: UNVERIFIED}
+    camera_mp: {v: 13, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Lite.md (Sensor 2 - IMX214, colour; FOV-calculator link gives 4208 x 3120 px = 13.1 MP, derived; read by verifier A 2026-12-04)", tag: null}
+    baseline_mm: {v: 75, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Lite.md ('a baseline of 7.5 cm (75 mm)')", tag: null}
+    mass_g: {v: 61, src: "UNVERIFIED: recall of Luxonis OAK-D Lite docs; not on the docs product page read by verifier A 2026-12-04", tag: UNVERIFIED}
+    tops_int8: {v: 1.4, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Lite.md (RVC2: '4 TOPS of processing power (1.4 TOPS for AI)')", tag: null}
   notes: >-
     Cheapest OAK with on-camera inference; mono stereo pair is OV7251 640x480 (recall). 75 mm baseline favours 0.4-8 m
     rather than bench distances; the SR is the bench choice.
+    Verifier A 2026-12-04 (Luxonis docs page): OV7251 mono 640x480 stereo pair and IMX214 colour confirmed; ideal range
+    "~80cm - 12m", MinZ ~20 cm (400P + extended disparity) to ~80 cm (800P); integrated BMI270 IMU (Kickstarter units
+    have none); power: base + streaming 2.5-3 W plus subsystems up to 2 W.
 
 - id: luxonis-oak-d-pro
   category: depth
@@ -353,11 +383,15 @@
   availability: shipping
   evidence: repo-doc
   specs:
-    power_w: {v: 6.0, src: "UNVERIFIED: repo docs/arhud-build-src/parts/05_b3.html (Luxonis rating: 6 W typical)", tag: UNVERIFIED}
-    max_w: {v: 7.5, src: "UNVERIFIED: repo docs/arhud-build-src/parts/05_b3.html (7.5 W max with IR emitters)", tag: UNVERIFIED}
+    power_w: {v: 6.0, src: "UNVERIFIED: repo docs/arhud-build-src/parts/05_b3.html (Luxonis rating: 6 W typical); not_found by verifier A 2026-12-04: the Luxonis docs page (docs.luxonis.com/hardware/products/OAK-D%20Pro.md) gives base + streaming 2.5-3 W, subsystems up to 2 W and IR dot projector and flood LED up to 1 W each, no typical total", tag: UNVERIFIED}
+    max_w: {v: 15, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Power consumption: 'Pro devices can consume up to 15W. Power them through the Y-adapter with a USB-C power adapter rated for 5V / 3A (15W) or more'; read by verifier A 2026-12-04)", tag: null}
   notes: >-
     In the windshield-HUD plan as the driver camera (may already be bought: check). 6-7.5 W exceeds a 900 mA USB port;
     needs the Y-adapter. Gives a power reference for any RVC2 OAK on a belt battery.
+    CORRECTED 2026-12-04 (verifier A): max_w was 7.5 (repo build guide); the Luxonis docs say Pro devices can draw up
+    to 15 W and need a 5 V 3 A supply via the Y-adapter. The subsystem figures in the same page sum to about 7 W
+    (3 + 1 + 0.5 + 0.5 + 1 + 1, derived). The Pro carries a BNO086 9-axis IMU (docs), not a BMI270. 75 mm baseline,
+    940 nm Belago1.1 dot projector (4700 dots), price still repo-doc.
 
 - id: luxonis-oak4-d
   category: depth
@@ -369,29 +403,36 @@
   availability: shipping
   evidence: recall
   specs:
-    tops_int8: {v: 52, src: "UNVERIFIED: recall of Luxonis OAK4 announcement (RVC4)", tag: UNVERIFIED}
-    camera_mp: {v: 48, src: "UNVERIFIED: recall (IMX586 colour camera)", tag: UNVERIFIED}
-    ram_gb: {v: 8, src: "UNVERIFIED: recall", tag: UNVERIFIED}
+    tops_int8: {v: 48, src: "https://docs.luxonis.com/hardware/platform/rvc/rvc4.md (RVC4 main specs: 'AI: 48 INT8, 12 FP16 TOPS', GPU 4 FP16 TOPS; read by verifier A 2026-12-04)", tag: null}
+    camera_mp: {v: 48, src: "UNVERIFIED: recall (IMX586 colour camera); the RVC4 docs page supports 48MP cameras (one at up to 13.5 FPS) but the OAK4 D product page (docs.luxonis.com/hardware/products/OAK4%20D.md) returned 404 for verifier A 2026-12-04", tag: UNVERIFIED}
+    ram_gb: {v: 8, src: "UNVERIFIED: recall; not on the RVC4 platform page, OAK4 D product page 404 (verifier A 2026-12-04)", tag: UNVERIFIED}
+    power_peak_w: {v: 25, src: "https://docs.luxonis.com/hardware/platform/rvc/rvc4.md ('The RVC4 itself has a maximum power peaks of about 25W, which is mainly consumed by the SoC, Qualcomm's QCS8550')", tag: null}
   notes: >-
     On-camera compute large enough for detectors and small VLMs, but it is a box camera (mass not recorded, likely
     hundreds of grams), so it is a fixed bench/ramp sensor, not head-worn. Verify price, power and mass in cycle 1.
+    CORRECTED 2026-12-04 (verifier A): tops_int8 was 52 (recall; 52 is the 48 INT8 AI + 4 FP16 GPU marketing total).
+    The Luxonis RVC4 page gives AI 48 INT8 / 12 FP16 TOPS, GPU 4 FP16 TOPS, 6-core ARMv8 CPU, peaks of about 25 W.
 
 - id: arducam-tof-camera
   category: depth
   name: Arducam Time-of-Flight camera for Raspberry Pi
   vendor: Arducam
-  price_usd: null
-  price_src: "UNVERIFIED: price not recorded this cycle"
+  price_usd: 50
+  price_src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/TOF-Camera/ (Specifications table, Price: '$29.99 - Kickstarter $50 - MSRP'; v is the MSRP; read by verifier A 2026-12-04; store price not checked)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    res_h_px: {v: 240, src: "UNVERIFIED: recall of Arducam ToF product page", tag: UNVERIFIED}
-    res_v_px: {v: 180, src: "UNVERIFIED: recall of Arducam ToF product page", tag: UNVERIFIED}
-    depth_max_mm: {v: 4000, src: "UNVERIFIED: recall (2 m near mode / 4 m far mode)", tag: UNVERIFIED}
+    res_h_px: {v: 240, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/TOF-Camera/ (Number of Effective Pixels 240x180; read by verifier A 2026-12-04)", tag: null}
+    res_v_px: {v: 180, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/TOF-Camera/ (Number of Effective Pixels 240x180)", tag: null}
+    depth_max_mm: {v: 4000, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/TOF-Camera/ (Measurement Distance: Far Mode 4m, Near Mode 2m)", tag: null}
+    power_w: {v: 3.5, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/TOF-Camera/ (TDP 3.5W; Pi supply should be at least 5V/4A)", tag: null}
+    fov_diag_deg: {v: 70, src: "https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/TOF-Camera/ (Viewing Angle 70 deg diagonal; product table B0410 lists 62.8 x 37.9 deg H x V)", tag: null}
   notes: >-
     Low-resolution active depth over CSI; 240x180 cannot resolve wells (9 mm pitch at 0.4 m needs ~1.3 deg; derived
     ~0.3 deg/px if FOV ~70 deg, so ~4 px per well). Hand-presence / reach-zone sensing only. Active IR: check IEC 62471.
+    Verifier A 2026-12-04 (Arducam wiki): 240x180, 1/6 inch, sensor up to 120 fps, depth 30 fps (4-phase) on a Pi,
+    4 m far / 2 m near mode with "sub-2cm precision", 940 nm VCSEL illuminator, TDP 3.5 W, 38 x 38 mm board, MSRP $50.
 
 - id: intel-realsense-d405
   category: depth
@@ -403,10 +444,10 @@
   availability: shipping
   evidence: recall
   specs:
-    depth_min_mm: {v: 70, src: "UNVERIFIED: recall of D405 product page (7-50 cm)", tag: UNVERIFIED}
-    depth_max_mm: {v: 500, src: "UNVERIFIED: recall of D405 product page (7-50 cm)", tag: UNVERIFIED}
-    camera_hfov_deg: {v: 87, src: "UNVERIFIED: recall", tag: UNVERIFIED}
-    shutter: {v: global, src: "UNVERIFIED: recall", tag: UNVERIFIED}
+    depth_min_mm: {v: 70, src: "UNVERIFIED: recall of D405 product page (7-50 cm); unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
+    depth_max_mm: {v: 500, src: "UNVERIFIED: recall of D405 product page (7-50 cm); unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
+    camera_hfov_deg: {v: 87, src: "UNVERIFIED: recall; unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
+    shutter: {v: global, src: "UNVERIFIED: recall; unreachable for verifier A 2026-12-04: www.realsenseai.com, www.intelrealsense.com and dev.intelrealsense.com refused by the proxy, and no D405 spec page was found by file name in the librealsense GitHub repo", tag: UNVERIFIED}
   notes: >-
     Status: RealSense was spun out of Intel as an independent company in mid-2025 with outside funding (recall,
     UNVERIFIED); the D400 line continued. Range 7-50 cm matches bench work. Mass and price must be re-read.
@@ -422,12 +463,13 @@
   availability: shipping
   evidence: recall
   specs:
-    ate_m: {v: 0.036, src: "https://arxiv.org/abs/2007.11898", tag: UNVERIFIED}
-    ate_room_m: {v: 0.009, src: "https://arxiv.org/abs/2007.11898", tag: UNVERIFIED}
+    ate_m: {v: 0.036, src: "https://arxiv.org/abs/2007.11898 (abstract: 'our stereo-inertial SLAM achieves an average accuracy of 3.6 cm on the EuRoC drone'; read by verifier A 2026-12-04)", tag: null}
+    ate_room_m: {v: 0.009, src: "https://arxiv.org/abs/2007.11898 (abstract: '9 mm under quick hand-held motions in the room of TUM-VI dataset')", tag: null}
   notes: >-
     Abstract (recall): stereo-inertial average accuracy 3.6 cm on the EuRoC drone and 9 mm under quick hand-held motion
     in the TUM-VI room sequences, "a setting representative of AR/VR scenarios". CORRECTED 2026-12-04 (second pass)
-    from 3.5 cm; arxiv.org was not reachable, so still UNVERIFIED. GPLv3 licence (copyleft;
+    from 3.5 cm; arxiv.org was not reachable, so still UNVERIFIED. VERIFIED 2026-12-04 (verifier A): the arXiv
+    abstract states 3.6 cm and 9 mm exactly; the GitHub README states GPLv3. GPLv3 licence (copyleft;
     matters for a product). ATE is global trajectory error, not overlay registration error: 9 mm at 0.45 m is
     ~1.1 deg, well above the 0.3 deg HiFi target, so plate/fixture overlays need object-anchored registration (markers
     or model tracking) on top of VIO.
@@ -443,7 +485,10 @@
   evidence: recall
   specs:
     ate_m: {v: null, src: "not recorded this cycle (see https://docs.openvins.com)", tag: null}
-  notes: GPL-3.0 (recall). Filter-based, light on CPU; mono or stereo + IMU. EuRoC accuracy not recorded this cycle.
+  notes: >-
+    GPL-3.0 (recall; confirmed 2026-12-04 by verifier A in https://github.com/rpng/open_vins/blob/master/ReadMe.md:
+    "licensed under the GNU General Public License v3 (GPL-3)"). Filter-based, light on CPU; mono or stereo + IMU.
+    EuRoC accuracy not recorded this cycle.
 
 - id: basalt-vio
   category: software
@@ -459,6 +504,10 @@
   notes: >-
     BSD-3-Clause (recall), the permissive option. Used by Monado (open-source OpenXR runtime) for SLAM tracking
     (recall). EuRoC accuracy not recorded this cycle.
+    Licence confirmed 2026-12-04 (verifier A) in the author's GitHub mirror,
+    https://github.com/VladyslavUsenko/basalt-mirror/blob/master/LICENSE ("BSD 3-Clause License", copyright 2019
+    Vladyslav Usenko and Nikolaus Demmel); the README notes different licences for third-party code. gitlab.com is not
+    on the allowed host list. The Monado use is still recall.
 
 # ---------------------------------------------------------------- IMUs (second pass, all recall)
 - id: tdk-icm-42688-p
@@ -469,16 +518,21 @@
   price_src: "not recorded (chip sold through distributors; recall of roughly $4-8 per unit, not re-read)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    gyro_noise_dps_rthz: {v: 0.0028, src: "UNVERIFIED: recall of TDK datasheet DS-000347", tag: UNVERIFIED}
-    accel_noise_ug_rthz: {v: 70, src: "UNVERIFIED: recall of TDK datasheet DS-000347", tag: UNVERIFIED}
-    current_ma: {v: 0.88, src: "UNVERIFIED: recall of TDK datasheet DS-000347 (6-axis low-noise mode)", tag: UNVERIFIED}
-    gyro_range_dps: {v: 2000, src: "UNVERIFIED: recall of TDK datasheet DS-000347", tag: UNVERIFIED}
-    size_mm: {v: [2.5, 3.0, 0.91], src: "UNVERIFIED: recall of TDK datasheet DS-000347 (LGA-14)", tag: UNVERIFIED}
+    gyro_noise_dps_rthz: {v: 0.0028, src: "https://github.com/finani/ICM42688/blob/master/extras/InvenSense-ICM-42688-P-datasheet.pdf (TDK DS-000347 rev 1.5, pdf p. 11, gyroscope table: Rate Noise Spectral Density @ 10 Hz 0.0028 dps/rtHz; read by verifier A 2026-12-04; TDK's own host invensense.tdk.com refused)", tag: null}
+    accel_noise_ug_rthz: {v: 70, src: "https://github.com/finani/ICM42688/blob/master/extras/InvenSense-ICM-42688-P-datasheet.pdf (DS-000347 rev 1.5, pdf p. 12, accelerometer Power Spectral Density @ 10 Hz: X and Y 65, Z 70 ug/rtHz; v is the Z-axis / worst axis, as on the cover page)", tag: null}
+    current_ma: {v: 0.88, src: "https://github.com/finani/ICM42688/blob/master/extras/InvenSense-ICM-42688-P-datasheet.pdf (DS-000347 rev 1.5, pdf p. 13, Supply currents, Low-Noise Mode, 6-axis gyroscope + accelerometer 0.88 mA)", tag: null}
+    gyro_range_dps: {v: 2000, src: "https://github.com/finani/ICM42688/blob/master/extras/InvenSense-ICM-42688-P-datasheet.pdf (DS-000347 rev 1.5: full-scale ranges +/-15.625 to +/-2000 dps)", tag: null}
+    size_mm: {v: [2.5, 3.0, 0.91], src: "https://github.com/finani/ICM42688/blob/master/extras/InvenSense-ICM-42688-P-datasheet.pdf (DS-000347 rev 1.5: 2.5x3x0.91 mm 14-pin LGA)", tag: null}
   notes: >-
     The low-noise choice for DIY VIO on the HiFi head: about 3x lower gyro noise than BMI270 (recall). Has an external
     clock input (CLKIN) and frame-sync input for time-aligning to camera exposures (recall), which VIO needs.
+    VERIFIED 2026-12-04 (verifier A) in a copy of TDK datasheet DS-000347 revision 1.5 kept in the finani/ICM42688
+    driver repo (TDK's current version is 1.8, 2023-07-27, per a search extract; not read). All five specs match the
+    recall. The datasheet has an RTC (CLKIN) input and an FSYNC input with FSYNC timestamping (TMST_FSYNC registers),
+    confirming the time-alignment features. Gyro noise ratio vs BMI270 (both datasheets, derived): 0.007/0.0028 =
+    2.5x lower than BMI270 in its performance mode, 3.6x lower than BMI270 in normal mode (0.010).
     Breakout boards exist from hobby vendors (not priced this cycle). Allan-variance bias instability must be measured
     on the unit (MEASURED) for the VIO noise model.
 
@@ -490,30 +544,47 @@
   price_src: "not recorded (chip sold through distributors; recall of roughly $2-5, not re-read)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    gyro_noise_dps_rthz: {v: 0.008, src: "UNVERIFIED: low-confidence recall of Bosch BMI270 datasheet", tag: UNVERIFIED}
-    accel_noise_ug_rthz: {v: 160, src: "UNVERIFIED: low-confidence recall of Bosch BMI270 datasheet", tag: UNVERIFIED}
+    gyro_noise_dps_rthz: {v: 0.007, src: "https://github.com/sparkfun/SparkFun_BMI270_Arduino_Library/blob/main/documents/BMI270-Datasheet.pdf (Bosch BST-BMI270-DS000-07 rev 1.5, pdf p. 14, gyroscope Output Noise nG,nd: performance mode 0.007 dps/rtHz, normal mode 0.010; read by verifier A 2026-12-04; www.bosch-sensortec.com not on the allowed list)", tag: null}
+    accel_noise_ug_rthz: {v: 160, src: "https://github.com/sparkfun/SparkFun_BMI270_Arduino_Library/blob/main/documents/BMI270-Datasheet.pdf (BST-BMI270-DS000-07 rev 1.5, pdf p. 12, accelerometer Output Noise nA,nd: normal mode 0.16 mg/rtHz, range 8g)", tag: null}
+    current_ma: {v: 0.685, src: "https://github.com/sparkfun/SparkFun_BMI270_Arduino_Library/blob/main/documents/BMI270-Datasheet.pdf (BST-BMI270-DS000-07 rev 1.5, pdf p. 11, IDD A+G normal mode at ODRmax 685 uA; performance mode 970 uA)", tag: null}
+    gyro_range_dps: {v: 2000, src: "https://github.com/sparkfun/SparkFun_BMI270_Arduino_Library/blob/main/documents/BMI270-Datasheet.pdf (16-bit gyroscope, +/-125 to +/-2000 dps)", tag: null}
+    size_mm: {v: [2.5, 3.0, 0.83], src: "https://github.com/sparkfun/SparkFun_BMI270_Arduino_Library/blob/main/documents/BMI270-Datasheet.pdf (LGA 14 pins, footprint 2.5x3.0 mm, height 0.83 mm)", tag: null}
   notes: >-
     Wearables-class IMU with on-chip gesture/step features; the IMU fitted to Luxonis OAK-D Lite/Pro (recall). Adequate
     for head-pose smoothing and motion gating in LoFi; noisier than ICM-42688-P for VIO. Current draw not recorded.
+    CORRECTED 2026-12-04 (verifier A) against Bosch datasheet BST-BMI270-DS000-07 (rev 1.5, copy in the SparkFun
+    BMI270 library repo): gyro noise was 0.008 dps/rtHz (low-confidence recall); the datasheet gives 0.007 in
+    performance mode and 0.010 in normal mode. Accel 160 ug/rtHz (0.16 mg/rtHz, normal mode) confirmed. Added current
+    0.685 mA (A+G normal, full ODR) and size. IMU fit: the Luxonis docs confirm a BMI270 in the OAK-D Lite and OAK-D SR;
+    the OAK-D Pro now carries a BNO086 (docs.luxonis.com product pages read 2026-12-04).
 
 - id: ceva-bno085
   category: sensor
   name: CEVA (Hillcrest) BNO085 9-axis IMU with on-chip sensor fusion (Adafruit breakout)
   vendor: CEVA / Adafruit
   price_usd: 24.95
-  price_src: "UNVERIFIED: recall of Adafruit product 4754 price (https://www.adafruit.com/product/4754); not re-checked"
+  price_src: "UNVERIFIED: recall of Adafruit product 4754 price (https://www.adafruit.com/product/4754); unreachable for verifier A 2026-12-04 (www.adafruit.com not on the allowed host list)"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
   specs:
     gyro_noise_dps_rthz: {v: null, src: "not published as a noise density (fusion SiP; datasheet gives orientation accuracy)", tag: null}
-    fusion_output: {v: "rotation vector, game rotation vector, gyro-integrated rotation vector (high rate, for AR/VR)", src: "UNVERIFIED: recall of the BNO08x datasheet", tag: UNVERIFIED}
+    fusion_output: {v: "rotation vector, game rotation vector, gyro-integrated rotation vector (high rate, for AR/VR)", src: "https://github.com/sparkfun/SparkFun_VR_IMU_Breakout_BNO086_QWIIC/blob/main/docs/assets/component_documentation/BNO080_085-Datasheet_v1.16.pdf (CEVA BNO08X datasheet v1.16, section 2.2: rotation, game, AR/VR-stabilised and gyro rotation vectors; 'Low latency, 1kHz gyro rotation vector for AR/VR'; read by verifier A 2026-12-04)", tag: null}
+    rotation_error_dynamic_deg: {v: 3.5, src: "https://github.com/sparkfun/SparkFun_VR_IMU_Breakout_BNO086_QWIIC/blob/main/docs/assets/component_documentation/BNO080_085-Datasheet_v1.16.pdf (section 6.7, Figure 6-14 BNO08X Performance: Rotation Vector dynamic rotation error 3.5 deg, static 2.0 deg; 'generated by simulation', 210 devices characterised)", tag: null}
+    game_rv_non_heading_error_dynamic_deg: {v: 2.5, src: "https://github.com/sparkfun/SparkFun_VR_IMU_Breakout_BNO086_QWIIC/blob/main/docs/assets/component_documentation/BNO080_085-Datasheet_v1.16.pdf (Figure 6-14: Gaming Rotation Vector dynamic non-heading error 2.5 deg, static 1.5 deg, dynamic heading drift 0.5 deg/min)", tag: null}
+    gyro_range_dps: {v: 2000, src: "https://github.com/sparkfun/SparkFun_VR_IMU_Breakout_BNO086_QWIIC/blob/main/docs/assets/component_documentation/BNO080_085-Datasheet_v1.16.pdf (section 1: 16-bit gyroscope, +/-2000 dps; 12-bit accelerometer +/-8 g)", tag: null}
   notes: >-
     Gives a fused head orientation over I2C/SPI/UART without writing a filter: the fastest LoFi way to get 3DoF head
     pose for gaze-zone or head-locked UI stabilisation. Not a VIO IMU (fusion hides raw timing and noise). CEVA has a
     newer BNO086 (recall). Orientation-accuracy figures not recorded this cycle.
+    Verifier A 2026-12-04: CEVA BNO08X datasheet v1.16 (copy in SparkFun's BNO086 breakout repo) read. It covers the
+    BNO085/BNO086 family and says the BNO086 is a drop-in replacement for the BNO085 (14-bit accelerometer fusion, lower
+    idle power), so the newer part is confirmed. Orientation accuracy now recorded: rotation vector 3.5 deg dynamic /
+    2.0 deg static; game rotation vector 2.5 deg dynamic / 1.5 deg static non-heading error with 0.5 deg/min heading
+    drift (simulation-based figures). The silicon is Bosch-made running CEVA SH-2 firmware. Adafruit price not re-read
+    (www.adafruit.com is not on the allowed host list).
 
 # ---------------------------------------------------------------- eye tracking
 - id: pupil-labs-neon
@@ -527,7 +598,7 @@
   evidence: web-2026-12-04
   specs:
     eye_tracking_hz: {v: 200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
-    gaze_accuracy_deg: {v: 1.8, src: "https://pupil-labs.com/products/neon", tag: UNVERIFIED}
+    gaze_accuracy_deg: {v: 1.8, src: "https://pupil-labs.com/products/neon (unreachable for verifier A 2026-12-04: pupil-labs.com and zenodo.org refused). The Neon docs (pupil-docs neon/data-collection/data-streams) point to the accuracy white paper doi:10.5281/zenodo.10420388; a web-search extract of that report (Baumann and Dierkes, v1 Dec 2023; v2 doi:10.5281/zenodo.18504792, Feb 2026) gives a per-subject median 1.8 deg without calibration at 1.3 m over a 60 x 35 deg field, 1.3 deg with offset correction; PDF not read", tag: UNVERIFIED}
     res_h_px: {v: 1600, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
     res_v_px: {v: 1200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
     camera_hfov_deg: {v: 103, src: "https://github.com/pupil-labs/pupil-docs/blob/master/neon/data-collection/data-streams/index.md", tag: null}
@@ -560,13 +631,17 @@
   availability: unknown
   evidence: recall
   specs:
-    gaze_accuracy_deg: {v: 0.6, src: "https://pupil-labs.com/products/core", tag: UNVERIFIED}
-    gaze_precision_deg: {v: 0.02, src: "https://pupil-labs.com/products/core", tag: UNVERIFIED}
-    eye_tracking_hz: {v: 200, src: "https://pupil-labs.com/products/core", tag: UNVERIFIED}
-    mass_g: {v: 22.75, src: "https://pupil-labs.com/products/core", tag: UNVERIFIED}
+    gaze_accuracy_deg: {v: 0.6, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: pupil-labs.com refused). The Core docs (https://github.com/pupil-labs/pupil-docs/blob/master/core/best-practices/index.md) say only: 2D pipeline best accuracy under ideal conditions '< 1 deg visual error', 3D pipeline '~1.0-2.0 deg'", tag: UNVERIFIED}
+    gaze_precision_deg: {v: 0.02, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: host refused; not in the pupil-docs Core pages read)", tag: UNVERIFIED}
+    eye_tracking_hz: {v: 200, src: "https://github.com/pupil-labs/pupil-docs/blob/master/core/hardware/index.md ('No Focus 200Hz Eye Camera'; 'works for all existing 120 and 200Hz systems'; read by verifier A 2026-12-04)", tag: null}
+    mass_g: {v: 22.75, src: "https://pupil-labs.com/products/core (unreachable for verifier A 2026-12-04: host refused; not in the pupil-docs Core hardware page)", tag: UNVERIFIED}
   notes: >-
     0.6 deg is the vendor figure under ideal (calibrated, lab) conditions; slippage degrades it. Software is open source
     (github.com/pupil-labs/pupil, LGPL-3.0, recall) and supports DIY UVC eye cameras. Check whether Core is still sold.
+    Verifier A 2026-12-04: LGPL v3.0 confirmed in https://github.com/pupil-labs/pupil/blob/master/README.md (License
+    section). 200 Hz eye cameras confirmed in the Core hardware docs. The 0.6 deg / 0.02 deg / 22.75 g product-page
+    figures could not be read (pupil-labs.com refused); the docs' own best-practice page gives < 1 deg (2D pipeline,
+    ideal conditions) and about 1.0-2.0 deg (3D pipeline).
 
 - id: pupil-core-diy-ir
   category: eye_tracking
@@ -582,21 +657,25 @@
   notes: >-
     Pupil Labs documents a DIY headset path for Core software (recall). Accuracy depends on camera placement and
     calibration and must be MEASURED. Head-worn IR LEDs must stay within IEC 62471 exempt-group limits (program rule).
+    Verifier A 2026-12-04: the DIY path is confirmed in https://github.com/pupil-labs/pupil-docs/blob/master/core/diy/index.md
+    (modify off-the-shelf cameras, bill of materials linked). That page also says "The Pupil DIY Kit is not for
+    commercial use or commercial clients" and is meant for individuals using Pupil exclusively for noncommercial
+    purposes, so a product built on the DIY kit design needs a licence check (the Core software itself is LGPL v3.0).
 
 # ---------------------------------------------------------------- compute
 - id: rpi-5-8gb
   category: compute
   name: Raspberry Pi 5 (8 GB)
   vendor: Raspberry Pi
-  price_usd: 95
-  price_src: "CONFLICT (recall, UNVERIFIED): $80 at launch (2023) vs $95 after the memory-driven rise announced on the Raspberry Pi news page on 2025-12-01 (https://www.raspberrypi.com/news/); any 2026 change not checked, so $95 is a floor"
+  price_usd: 175
+  price_src: "derived: list price from three official Raspberry Pi news posts read 2026-12-04 by verifier A (WebFetch; curl refused by the site): $95 after https://www.raspberrypi.com/news/1gb-raspberry-pi-5-now-available-at-45-and-memory-driven-price-rises/ (2025-12-01 table: 8GB $80 -> $95) + $30 for 8GB in https://www.raspberrypi.com/news/more-memory-driven-price-rises/ (2026-02-02) + $50 for 8GB in https://www.raspberrypi.com/news/a-new-3gb-raspberry-pi-4-for-83-75-and-more-memory-driven-price-increases/ (2026-04-01) = $175. Cross-check: the same chain gives the 16GB $145 + 60 + 100 = $305, which the product page https://www.raspberrypi.com/products/raspberry-pi-5/ states today ('available now for $305'); the page shows no 8GB price. Reseller street prices may differ. Auditor 2026-12-04: the chain re-read (WebFetch) and confirmed; the later post https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (2026-10-01) raises only the 2GB variants by $12.50 (Pi 5 2GB $77.50), so the 8GB stays at $175"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    ram_gb: {v: 8, src: "https://www.raspberrypi.com/products/raspberry-pi-5/", tag: UNVERIFIED}
+    ram_gb: {v: 8, src: "https://www.raspberrypi.com/products/raspberry-pi-5/ (8GB model in the buy list; read via WebFetch 2026-12-04)", tag: null}
     psu_w: {v: 27, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
-    input_v: {v: 5, src: "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html", tag: UNVERIFIED}
+    input_v: {v: 5, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc (all models require a 5.1V supply; Pi 5 USB budget quoted for a supply of 5 A at +5 V)", tag: null}
     power_w: {v: 6.0, src: "ASSUMED: typical mixed load; Raspberry Pi publishes the 27 W supply, not a typical draw", tag: ASSUMED}
     psu_a: {v: 5.0, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
     power_typical_bare_w: {v: 4.0, src: "derived: 800 mA typical bare-board active current x 5 V (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc)", tag: null}
@@ -608,6 +687,11 @@
     USB) but not a power-hungry USB peripheral.
     PRICE CORRECTED 2026-12-04 (second pass) from $80 to $95 with a CONFLICT tag; recall of the 2025-12-01 rise:
     4 GB $60 -> $70, 8 GB $80 -> $95, 16 GB $120 -> $145, and a new 1 GB model at $45. Re-read before ordering.
+    PRICE CORRECTED 2026-12-04 (verifier A) from $95 (CONFLICT $80, recall) to $175: the 2025-12-01 table is
+    confirmed as recalled, but two further official rises followed (8GB +$30 on 2026-02-02, +$50 on 2026-04-01;
+    4GB +$15 and +$25, i.e. $110; 16GB +$60 and +$100, i.e. $305, which the product page confirms). The 2.4 GHz,
+    PCIe and CSI details below remain recall. Power rows re-read in the docs table: 5.0A PSU, 1.6A USB (600mA if
+    using a 3A supply), 800mA typical bare-board (all confirmed).
     4x Cortex-A76 at 2.4 GHz, two 4-lane MIPI camera/display connectors, PCIe 2.0 x1 (Gen 3 usable with the AI HAT+)
     (recall). Wants 5 V 5 A USB-PD; on a 5 V 3 A source it boots but limits USB peripherals to 600 mA total (recall),
     which is fine for a CSI camera + HAT. Power banks rarely offer 5 V 5 A. 4 GB variant was $60 at launch.
@@ -616,32 +700,36 @@
   category: compute
   name: Raspberry Pi Compute Module 5
   vendor: Raspberry Pi
-  price_usd: 45
-  price_src: "UNVERIFIED: launch 'from $45' (https://www.raspberrypi.com/products/compute-module-5/); not re-checked"
+  price_usd: 67.5
+  price_src: "https://www.raspberrypi.com/products/compute-module-5/ (verifier A 2026-12-04, WebFetch: 'Available now from $67.50'; the cheapest, 2GB configuration)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    ram_gb: {v: 2, src: "https://www.raspberrypi.com/products/compute-module-5/", tag: UNVERIFIED}
+    ram_gb: {v: 2, src: "https://www.raspberrypi.com/products/compute-module-5/ (spec: '2GB, 4GB, 8GB, or 16GB LPDDR4-4267 SDRAM with ECC'; v is the smallest option)", tag: null}
+    size_mm: {v: [55, 40, 4.7], src: "https://www.raspberrypi.com/products/compute-module-5/ (spec: '55 mm x 40 mm x 4.7 mm module')", tag: null}
   notes: >-
     Same SoC as Pi 5 on a 55x40 mm module; the route to a custom small belt pack (custom carrier with PCIe for a Hailo
     M.2). Cheapest config has 2 GB; pick 8 GB for VLM pre/post-processing. CM5 prices also rose in late 2025 (recall);
     $45 is a floor.
+    PRICE CORRECTED 2026-12-04 (verifier A) from $45 (launch, recall) to the vendor's current "from $67.50"; the
+    2026-04-01 Raspberry Pi news post raised CM5 2GB/4GB/8GB/16GB by $12.50/$25/$50/$100, so 8 GB costs far more than
+    the from-price. Development Kit for CM5: $195 (same page).
 
 - id: rpi-zero-2-w
   category: compute
   name: Raspberry Pi Zero 2 W (thin camera/streaming node)
   vendor: Raspberry Pi
   price_usd: 15
-  price_src: "UNVERIFIED: recall of launch price (https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/); not re-checked"
+  price_src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/ (verifier A 2026-12-04, WebFetch: 'Your tiny, tiny $15 computer'; the 2025-12-01 price-rise post says Zero prices remain unchanged)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    ram_gb: {v: 0.5, src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", tag: UNVERIFIED}
-    size_mm: {v: [65, 30], src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", tag: UNVERIFIED}
-    wifi: {v: "2.4 GHz 802.11 b/g/n only", src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", tag: UNVERIFIED}
-    h264_encode: {v: "1080p30", src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/", tag: UNVERIFIED}
+    ram_gb: {v: 0.5, src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/ (spec: '512MB SDRAM'; WebFetch 2026-12-04)", tag: null}
+    size_mm: {v: [65, 30], src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/ (spec: '65mm x 30mm')", tag: null}
+    wifi: {v: "2.4 GHz 802.11 b/g/n only", src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/ (spec: '2.4GHz 802.11 b/g/n wireless LAN')", tag: null}
+    h264_encode: {v: "1080p30", src: "https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/ (spec: 'H.264 encode (1080p30)')", tag: null}
     power_w: {v: 2.5, src: "ASSUMED: camera capture + H.264 encode + Wi-Fi streaming; MEASURE with a USB power meter", tag: ASSUMED}
     mass_g: {v: null, src: "not recorded; weigh (MEASURED)", tag: null}
     power_typical_bare_w: {v: 1.75, src: "derived: 350 mA typical bare-board active current x 5 V (https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc)", tag: null}
@@ -658,7 +746,7 @@
   name: Raspberry Pi AI HAT+ 13 TOPS (Hailo-8L)
   vendor: Raspberry Pi
   price_usd: 70
-  price_src: "UNVERIFIED: launch price (https://www.raspberrypi.com/products/ai-hat/); not re-checked"
+  price_src: "https://www.raspberrypi.com/products/ai-hat/ (verifier A 2026-12-04, WebFetch: 'Available now from $70.' for the AI HAT+ family; $70 is the from-price and the page gives no per-variant price, so assigning it to the cheaper 13 TOPS variant is inferred (auditor 2026-12-04, page re-read via WebFetch))"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -681,13 +769,13 @@
   name: Raspberry Pi AI HAT+ 26 TOPS (Hailo-8)
   vendor: Raspberry Pi
   price_usd: 110
-  price_src: "UNVERIFIED: launch price (https://www.raspberrypi.com/products/ai-hat/); not re-checked"
+  price_src: "UNVERIFIED: launch price (https://www.raspberrypi.com/products/ai-hat/); verifier A 2026-12-04 read that page (WebFetch): it states only 'from $70' and no per-variant price, so the 26 TOPS price is not_found"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
   specs:
     tops_int8: {v: 26, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
-    power_w: {v: 2.5, src: "https://hailo.ai/products/ai-accelerators/hailo-8-ai-accelerator/", tag: UNVERIFIED}
+    power_w: {v: 2.5, src: "https://hailo.ai/products/ai-accelerators/hailo-8-ai-accelerator/ (unreachable for verifier A 2026-12-04: host refused hailo.ai, and www.hailo.ai redirects there; not in the Hailo GitHub READMEs or the Pi docs)", tag: UNVERIFIED}
     yolo11s_fps_bs1: {v: 111, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
     yolo11s_fps_bs8: {v: 303, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
     yolov8s_fps_bs1: {v: 491, src: "https://github.com/hailo-ai/hailo_model_zoo/blob/master/docs/public_models/HAILO8/HAILO8_object_detection.rst", tag: null}
@@ -705,14 +793,14 @@
   category: accelerator
   name: Raspberry Pi AI HAT+ 2 (Hailo-10H, 8 GB on-board RAM)
   vendor: Raspberry Pi
-  price_usd: 130
-  price_src: https://www.theregister.com/2026/01/15/pi_5_ai_hat_2/
+  price_usd: 200
+  price_src: "https://www.raspberrypi.com/products/ai-hat-plus-2/ (verifier A 2026-12-04, WebFetch: 'Available now for $200.'; the 2026-04-01 Raspberry Pi news post lists a $50 rise for the AI HAT+ 2; launch press figure was $130, https://www.theregister.com/2026/01/15/pi_5_ai_hat_2/)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
   specs:
     tops_int4: {v: 40, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
-    tops_int8: {v: 20, src: "https://heise.de/-11136612", tag: UNVERIFIED}
+    tops_int8: {v: 20, src: "https://heise.de/-11136612 (not re-read by verifier A 2026-12-04: heise.de is not on the allowed host list; the Pi docs and product page give only 40 TOPS INT4)", tag: UNVERIFIED}
     ram_gb: {v: 8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
     power_w: {v: null, src: "not found this cycle", tag: null}
     llm_vlm_max_params_b: {v: 6, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc", tag: null}
@@ -726,6 +814,11 @@
     Jeff Geerling measured the Pi 5 CPU beating the Hailo-10H on LLM inference speed, with the NPU slightly more
     energy-efficient in most cases (jeffgeerling.com/blog/2026/raspberry-pi-ai-hat-2). Verdict: buy the 26 TOPS HAT+
     for LoFi vision; do not count on this HAT for useful VLM latency.
+    PRICE CORRECTED 2026-12-04 (verifier A): was $130 with a CONFLICT vs $200; the vendor product page now states
+    "Available now for $200", so the CONFLICT is resolved to $200. The official 2026-04-01 price-rise post lists the
+    AI HAT+ 2 at +$50 (from $130 that gives $180, not $200, so a further rise or a launch price above $130 is likely;
+    not resolved). Same page: "40 TOPS (INT4)", "8GB of on-board RAM", vision "comparable to the Raspberry Pi AI HAT+
+    (26 TOPS)"; no power figure.
 
 - id: hailo-10h-m2
   category: accelerator
@@ -737,9 +830,9 @@
   availability: shipping
   evidence: recall
   specs:
-    tops_int4: {v: 40, src: "UNVERIFIED: recall of the Hailo-10H product page on hailo.ai (exact URL not re-read)", tag: UNVERIFIED}
-    power_w: {v: 2.5, src: "UNVERIFIED: recall of the Hailo-10H product page on hailo.ai (exact URL not re-read)", tag: UNVERIFIED}
-    ram_gb: {v: 8, src: "https://www.raspberrypi.com/products/ai-hat-plus-2", tag: null}
+    tops_int4: {v: 40, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/accessories/ai-hat-plus/about.adoc (chip figure: 'Hailo-10H (40 TOPS, INT4)', read by verifier A 2026-12-04; the M.2 module page on hailo.ai was refused, so the module figure is taken to equal the chip figure)", tag: null}
+    power_w: {v: 2.5, src: "UNVERIFIED: recall of the Hailo-10H product page on hailo.ai (exact URL not re-read); unreachable for verifier A 2026-12-04: host refused hailo.ai (www.hailo.ai redirects there)", tag: UNVERIFIED}
+    ram_gb: {v: 8, src: "https://www.raspberrypi.com/products/ai-hat-plus-2 (this is the AI HAT+ 2's 8 GB, not a Hailo M.2 module figure; verifier A 2026-12-04 could not read the hailo.ai module page, host refused)", tag: UNVERIFIED}
   notes: >-
     Added in the second pass. Announced 2024 as an M.2 (key M) module with its own LPDDR so LLM/VLM weights do not
     cross PCIe; 40 TOPS INT4 and ~2.5 W typical are Hailo's figures (recall, UNVERIFIED). The 8 GB comes from the AI HAT+ 2
@@ -751,22 +844,26 @@
   category: compute
   name: NVIDIA Jetson Orin Nano Super Developer Kit (8 GB)
   vendor: NVIDIA
-  price_usd: 249
-  price_src: "UNVERIFIED: launch price (https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/); not re-checked"
+  price_usd: 399
+  price_src: "https://developer.nvidia.com/embedded/faq (section 'What is the price of Jetson products?', MSRP table: 'Jetson Orin Nano Super Developer Kit $399'; read by verifier A 2026-12-04. The Dec 2024 launch price was $249: https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    tops_int8: {v: 67, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    ram_gb: {v: 8, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    power_w: {v: 25, src: "https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/", tag: UNVERIFIED}
-    mem_bw_gbps: {v: 102, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    tops_int8: {v: 67, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (spec table: 67 TOPS sparse, 33 dense; INT8)", tag: null}
+    ram_gb: {v: 8, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (spec table: 8GB 128-bit LPDDR5)", tag: null}
+    power_w: {v: 25, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (spec table, module power: 7W | 15W | 25W with the Super update)", tag: null}
+    mem_bw_gbps: {v: 102, src: "https://developer.nvidia.com/blog/nvidia-jetson-orin-nano-developer-kit-gets-a-super-boost/ (spec table: 102 GB/s, up from 68 GB/s)", tag: null}
     yolo26s_fp16_ms: {v: 7.17, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: null}
   notes: >-
     Re-read 2026-12-04 (second pass), Ultralytics Jetson guide: 67 TOPS, 8 GB 128-bit LPDDR5 at 102 GB/s; YOLO26s
     TensorRT FP16 7.17 ms per image (inference only). Price and power modes still recall.
     67 TOPS is sparse INT8; power modes 7-25 W (recall). 8 GB shared memory limits VLMs to ~3-4B parameters at 4-bit.
     Cheapest second CUDA belt pack if the owned J4012 stays on the bench.
+    Verifier A 2026-12-04: PRICE CORRECTED from $249 (Dec 2024 launch price, recall) to $399, NVIDIA's current MSRP
+    in its Jetson FAQ price table. Specs confirmed in NVIDIA's Super-boost launch post: 67 sparse / 33 dense INT8
+    TOPS, 8GB 128-bit LPDDR5, 102 GB/s, module power 7W | 15W | 25W. YOLO26s FP16 7.17 ms re-read in the
+    Ultralytics guide.
 
 - id: seeed-recomputer-j4012
   category: compute
@@ -778,13 +875,13 @@
   availability: shipping
   evidence: repo-doc
   specs:
-    ram_gb: {v: 16, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
-    tops_int8: {v: 100, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    power_w: {v: 25, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
-    power_modes_w: {v: [10, 15, 25], src: "UNVERIFIED: repo docs/arhud-build-src/parts/04_b2.html (nvpmodel on the standard configuration: 0 = MAXN, 1 = 10 W, 2 = 15 W, 3 = 25 W)", tag: UNVERIFIED}
-    input_v: {v: [9, 19], src: "UNVERIFIED: repo docs/arhud-build-src/parts/04_b2.html (Seeed spec as read 2026-10)", tag: UNVERIFIED}
+    ram_gb: {v: 16, src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table, J4012 column: Jetson Orin NX 16GB, 16GB 128-bit LPDDR5 102.4GB/s; read by verifier A 2026-12-04)", tag: null}
+    tops_int8: {v: 100, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Orin NX 16GB: 100 TOPS sparse / 50 dense INT8 on the existing power modes, 157 sparse with Super mode); also the Seeed wiki J4012 column 'AI Performance 100 TOPS'", tag: null}
+    power_w: {v: 25, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 1: Orin NX 16GB existing reference power modes 10W, 15W, 25W, MAXN; 25 W is the highest capped mode; read by verifier A 2026-12-04)", tag: null}
+    power_modes_w: {v: [10, 15, 25], src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 1: Orin NX 16GB existing modes 10W, 15W, 25W, MAXN; new flashing configs add 40W and MAXN SUPER, which Seeed says the J401 carrier cannot cool)", tag: null}
+    input_v: {v: [9, 19], src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: Power 9-19V, power adapter not included; read by verifier A 2026-12-04)", tag: null}
     mass_g: {v: null, src: "not published; weigh the owned unit (MEASURED)", tag: null}
-    mem_bw_gbps: {v: 102.4, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    mem_bw_gbps: {v: 102.4, src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: 16GB 128-bit LPDDR5 102.4GB/s); NVIDIA's Super-mode post rounds it to 102 GB/s", tag: null}
   notes: >-
     Re-read 2026-12-04 (second pass), Ultralytics Jetson guide (benchmarks run on a reComputer J4012): Orin NX 16
     GB, 100 TOPS, 16 GB 128-bit LPDDR5 at 102.4 GB/s; YOLO26s TensorRT FP16 6.41 ms per 640 px image
@@ -800,22 +897,35 @@
     (repo doc). 9-19 V input means a USB-PD trigger must request 15 V (or 12 V), never 20 V. Measured reference:
     YOLO11s TensorRT FP16 at 640 px = 7.9 ms/image on Orin NX 16 GB (Ultralytics, via repo doc). Box with fan: a
     belt pack only in a ventilated pouch.
+    Verifier A 2026-12-04: specs re-read in primary sources. NVIDIA's JetPack 6.2 Super-mode post (Table 1) gives Orin
+    NX 16GB existing reference modes 10/15/25 W + MAXN and 100 sparse INT8 TOPS (157 with Super; 40 W mode); the
+    Seeed wiki J4012 spec table gives 100 TOPS, 16GB 128-bit LPDDR5 102.4GB/s, 9-19V input, and warns "do not enable
+    MAXN SUPER mode" on Orin NX in the J401 carrier. Ultralytics guide re-read: YOLO26s TensorRT FP16 6.41 ms (Orin NX
+    16GB) and 7.17 ms (Orin Nano Super). Jetson AI Lab benchmarks.json re-read (raw.githubusercontent.com
+    NVIDIA-AI-IOT/jetson-generative-ai-playground src/data/benchmarks.json): orin-nano llama.cpp c1 Gemma 4 E2B 21.3
+    (MTP 43.4) and Qwen3.5-4B 10.2 (MTP 21.6) tok/s, confirmed. Every spec on this record is now read in a primary
+    source (no UNVERIFIED tag left); mass is still unpublished.
 
 - id: nvidia-jetson-agx-orin-64gb-devkit
   category: compute
   name: NVIDIA Jetson AGX Orin 64 GB Developer Kit
   vendor: NVIDIA
-  price_usd: 1999
-  price_src: "UNVERIFIED: launch price; not re-checked"
+  price_usd: 3499
+  price_src: "https://developer.nvidia.com/embedded/faq (verifier A 2026-12-04: 'The price of the Jetson AGX Orin developer kit with 64GB of memory is $3499', and the MSRP table lists 'Jetson AGX Orin Developer Kit $3499'; the 2022-2023 launch price was $1,999)"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    tops_int8: {v: 275, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    ram_gb: {v: 64, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    power_w: {v: 60, src: "https://developer.nvidia.com/embedded/jetson-modules", tag: UNVERIFIED}
-    mem_bw_gbps: {v: 204.8, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    tops_int8: {v: 275, src: "https://developer.nvidia.com/blog/delivering-server-class-performance-at-the-edge-with-nvidia-jetson-orin/ (Jetson AGX Orin 64GB: 275 sparse / 138 dense INT8 TOPS; read by verifier A 2026-12-04)", tag: null}
+    ram_gb: {v: 64, src: "https://developer.nvidia.com/embedded/faq (the developer kit 'has been upgraded with 64GB of memory', same 275 TOPS performance as the original 32GB kit)", tag: null}
+    power_w: {v: 60, src: "https://developer.nvidia.com/blog/delivering-server-class-performance-at-the-edge-with-nvidia-jetson-orin/ ('Jetson AGX Orin 64GB delivers up to 275 TOPS with power configurable between 15W and 60W')", tag: null}
+    mem_bw_gbps: {v: 204.8, src: "https://developer.nvidia.com/blog/delivering-server-class-performance-at-the-edge-with-nvidia-jetson-orin/ (developer kit: 204.8 GB/s memory bandwidth); Ultralytics guide: 64GB 256-bit LPDDR5 204.8GB/s", tag: null}
   notes: >-
+    PRICE CORRECTED 2026-12-04 (verifier A) from $1,999 (launch price, recall) to $3,499, NVIDIA's current figure
+    in its Jetson FAQ (the same table lists the AGX Thor Developer Kit at $5,499 and the Orin Nano Super Developer
+    Kit at $399; NVIDIA Marketplace also shows $3,499 per a search extract). Specs confirmed in NVIDIA's 2022 Orin
+    post (275 TOPS, 15-60 W, 204.8 GB/s) and the FAQ (64 GB). Jetson AI Lab benchmarks.json re-read: orin vLLM c1
+    Gemma 4 E2B 51.0 (MTP 134), Qwen3.5-4B 27.9 tok/s, confirmed.
     Specs re-read 2026-12-04 (second pass) in the Ultralytics Jetson guide: 275 TOPS, 64 GB 256-bit LPDDR5 at 204.8
     GB/s (secondary). Measured VLM decode (Jetson AI Lab, via data/procedural-error-detection-ai.yaml): Qwen3.5-4B
     27.9 tok/s, Gemma 4 E2B 51.0 tok/s (134 with MTP), vLLM batch 1. Power range and price still recall.
@@ -825,24 +935,28 @@
   category: compute
   name: NVIDIA Jetson AGX Thor Developer Kit (T5000, Blackwell)
   vendor: NVIDIA
-  price_usd: 3499
-  price_src: "UNVERIFIED: launch price Aug 2025 (https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/); not re-checked"
+  price_usd: 5499
+  price_src: "https://developer.nvidia.com/embedded/faq (MSRP table under 'What is the price of Jetson products?': 'Jetson AGX Thor Developer Kit $5499'; read by verifier A 2026-12-04). Launch price was $3,499: https://developer.nvidia.com/blog/introducing-nvidia-jetson-thor-the-ultimate-platform-for-physical-ai/ (Aug 2025, 'Developer Kit, priced at $3,499')"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    tflops_fp4: {v: 2070, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    ram_gb: {v: 128, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    power_w: {v: 130, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    power_min_w: {v: 40, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
-    mem_bw_gbps: {v: 273, src: "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/nvidia-jetson.md", tag: UNVERIFIED}
+    tflops_fp4: {v: 2070, src: "https://developer.nvidia.com/embedded/jetson-modules (Jetson AGX Thor series: up to 2070 FP4 TFLOPS)", tag: null}
+    ram_gb: {v: 128, src: "https://developer.nvidia.com/embedded/jetson-modules (T5000 spec table: 128 GB 256-bit LPDDR5X)", tag: null}
+    power_w: {v: 130, src: "https://developer.nvidia.com/embedded/jetson-modules (power configurable between 40 W and 130 W)", tag: null}
+    power_min_w: {v: 40, src: "https://developer.nvidia.com/embedded/jetson-modules (power configurable between 40 W and 130 W)", tag: null}
+    mem_bw_gbps: {v: 273, src: "https://developer.nvidia.com/embedded/jetson-modules (T5000 spec table: 273 GB/s)", tag: null}
   notes: >-
-    Specs re-read 2026-12-04 (second pass) in the Ultralytics Jetson guide (secondary, hence still UNVERIFIED):
-    T5000, 2070 TFLOPS, 128 GB 256-bit LPDDR5X at 273 GB/s, power configurable 40-130 W; JetPack 7.2. Measured VLM
-    decode on Thor (NVIDIA Jetson AI Lab, via data/procedural-error-detection-ai.yaml): Qwen3.5-4B 56.1 tok/s, Gemma
-    4 E2B 69.4 tok/s (vLLM, batch 1). Price still recall.
-    40-130 W configurable (recall); 2070 TFLOPS is sparse FP4. 128 GB runs 7-32B VLMs on-prem. Too hot for a belt;
-    the HiFi "fully on-prem" server candidate. Measured VLM throughput not recorded this cycle.
+    Specs verified 2026-12-04 (verifier B) on NVIDIA's Jetson modules page; $5,499 MSRP re-read by verifier B in the
+    NVIDIA Jetson FAQ price table (agrees with verifier A's correction below); VLM decode figures
+    below re-read in NVIDIA-AI-IOT/jetson-generative-ai-playground src/data/benchmarks.json (Gemma 4 E2B vLLM c1 69.4,
+    MTP 182; Qwen3.5-4B vLLM c1 56.1).
+    Specs also in the Ultralytics Jetson guide (second pass, secondary): T5000, 2070 TFLOPS, 128 GB 256-bit LPDDR5X
+    at 273 GB/s, power configurable 40-130 W; JetPack 7.2. 2070 TFLOPS is sparse FP4. 128 GB runs 7-32B VLMs on-prem. Too hot for a belt;
+    the HiFi "fully on-prem" server candidate.
+    PRICE CORRECTED 2026-12-04 (verifier A) from $3,499 (Aug 2025 launch price) to $5,499, the current MSRP in
+    NVIDIA's Jetson FAQ price table (developer.nvidia.com/embedded/faq), which also lists the T5000 module at $4,999
+    (1KU+).
 
 - id: qualcomm-snapdragon-ar1-plus-gen1
   category: compute
@@ -855,7 +969,7 @@
   evidence: sibling-web-2026-12-04
   specs:
     tops_int8: {v: null, src: "not published (recall)", tag: null}
-    in_product: {v: "Rokid Glasses 2 (China launch 2026-10-27; international launch planned at CES 2027)", src: "https://notebookcheck.net/Rokid-Glasses-2-launch-with-upgraded-design-bigger-battery-and-Dolby-Audio-support.1435436.0.html", tag: UNVERIFIED}
+    in_product: {v: "Rokid Glasses 2 (China launch 2026-10-27; international launch planned at CES 2027)", src: "https://notebookcheck.net/Rokid-Glasses-2-launch-with-upgraded-design-bigger-battery-and-Dolby-Audio-support.1435436.0.html (not re-read 2026-12-04: notebookcheck.net is not on the allowed host list; the global.rokid.com storefront, read 2026-12-04 by verifier B, lists Rokid Glasses and Rokid Glasses Style but no Rokid Glasses 2, consistent with a China-only launch)", tag: UNVERIFIED}
   notes: >-
     AVAILABILITY CORRECTED 2026-12-04 (second pass) from enterprise-only: the sibling COTS survey found the AR1+ shipping
     in Rokid Glasses 2 (with a BES2800BP co-processor) in China, so the chip is in a buyable product, not as a dev kit.
@@ -874,7 +988,7 @@
   availability: enterprise-only
   evidence: recall
   specs:
-    res_h_px: {v: null, src: "UNVERIFIED: recall - supports 4.3K per eye at 90 fps and 12+ concurrent cameras", tag: null}
+    res_h_px: {v: null, src: "UNVERIFIED: 4.3K x 4.3K per eye at 90 fps and 12 or more concurrent cameras per search extract (2026-12-04, verifier B) of https://www.qualcomm.com/xr-vr-ar/products/vr-mr-series/snapdragon-xr2-plus-gen-2-platform (announced 2024-01-04); www.qualcomm.com refused by the proxy, page not read", tag: null}
   notes: >-
     Announced Jan 2024 (recall). Reference designs go to OEMs; the practical way to get one is a Galaxy XR headset.
 
@@ -886,19 +1000,23 @@
   price_src: "UNVERIFIED: board prices not recorded this cycle"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    tops_int8: {v: 6, src: "UNVERIFIED: recall of Rockchip RK3588 brief (3-core NPU)", tag: UNVERIFIED}
+    tops_int8: {v: 6, src: "https://github.com/radxa-docs/docs/blob/main/i18n/en/docusaurus-plugin-content-docs/current/som/nx/nx5/README.md (Radxa NX5 spec table, RK3588S: NPU 6 TOPS@INT8; board-maker page, RK3588S shares the RK3588 NPU)", tag: null}
   notes: >-
-    RKNN toolkit for CNNs; RKLLM (github.com/airockchip/rknn-llm) runs small LLMs/VLMs on the NPU (recall). Measured
-    VLM throughput not recorded. Cheaper than Jetson but weaker toolchain; no advantage over owned Orin NX.
+    Verified 2026-12-04 (verifier B): RKLLM README lists RK3588 as a supported platform; its benchmark.md
+    (https://github.com/airockchip/rknn-llm/blob/main/benchmark.md) gives RK3588 w8a8 decode for Gemma 4 E2B 11.12
+    tok/s (TTFT 599 ms, 128-token prompt) and, multimodal, Qwen2.5-VL-3B image encoder 2.93 s (392x392) + prefill
+    1.12 s + decode 8.66 tok/s; Qwen3-VL-2B encoder 2.08 s (448x448), decode 14.91 tok/s. Was "measured VLM
+    throughput not recorded".
+    RKNN toolkit for CNNs; RKLLM (github.com/airockchip/rknn-llm) runs small LLMs/VLMs on the NPU. Cheaper than Jetson but weaker toolchain; no advantage over owned Orin NX.
 
 - id: google-pixel-10
   category: compute
   name: Google Pixel 10 (Tensor G5) as compute puck
   vendor: Google
   price_usd: 799
-  price_src: "UNVERIFIED: launch price Aug 2025; not re-checked"
+  price_src: "UNVERIFIED: launch price $799 for 128 GB ($899 for 256 GB) per search extracts of TechRadar and Android Central, 2026-12-04 (verifier B); store.google.com refused by the proxy; results mention a Pixel 11 successor, so the current street price may be lower"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
@@ -913,7 +1031,7 @@
   name: Apple iPhone 17 (A19) as compute puck
   vendor: Apple
   price_usd: 799
-  price_src: "UNVERIFIED: launch price Sep 2025; not re-checked"
+  price_src: "UNVERIFIED: launch price $799 with 256 GB base storage (Sept 2025) per search extracts of TechRadar and Android Central, 2026-12-04 (verifier B); www.apple.com refused by the proxy"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
@@ -930,15 +1048,20 @@
   price_src: https://docs.ultralytics.com/guides/nvidia-jetson/
   seen: 2026-12-04
   availability: shipping
-  evidence: repo-doc
+  evidence: web-2026-12-04
   specs:
-    latency_ms: {v: 7.9, src: "UNVERIFIED: repo docs/arhud-build-src/parts/06_b4.html citing Ultralytics Jetson benchmarks (Orin NX 16 GB)", tag: UNVERIFIED}
+    latency_ms: {v: 7.31, src: "https://github.com/ultralytics/ultralytics/blob/v8.3.250/docs/en/guides/nvidia-jetson.md (last YOLO11 benchmark table, section NVIDIA Jetson Orin NX 16GB, tab YOLO11s: TensorRT (FP16) 7.31 ms/im, inference only, 640 px)", tag: null}
   notes: >-
+    CORRECTED 2026-12-04 (verifier B): latency was 7.9 ms (repo build guide, citing Ultralytics); no tagged version of
+    the Ultralytics Jetson guide gives 7.9 ms for YOLO11s FP16 on the Orin NX 16 GB. The tables read: v8.3.30-v8.3.50
+    7.47 ms, v8.3.100-v8.3.150 7.55 ms, v8.3.200-v8.4.0 7.31 ms (the 7.94 ms in the last table is YOLO11n TensorRT
+    FP32). The INT8 "collapse" is in the older coco8 tables only (v8.3.100: INT8 mAP50-95 0.32 vs FP16 0.74); the
+    v8.3.200+ coco128 table gives INT8 0.5735 vs FP16 0.5796, 5.33 ms. FP16 is still the safe default.
     Second pass: the current Ultralytics Jetson guide no longer lists YOLO11; it benchmarks YOLO26 (YOLO26s FP16
     6.41 ms on the J4012, data/procedural-error-detection-ai.yaml#yolo26-orin-nx). Hailo Model Zoo YOLO11s: 91.9 FPS
     (Hailo-8L) / 111 FPS (Hailo-8), batch 1 (rpi-ai-hat-plus-13 / -26). Keep this record for the repo build guide
     figure.
-    Per-image inference on Orin NX 16 GB; INT8 accuracy collapses on this board per Ultralytics (repo doc), so use FP16.
+    Per-image inference on Orin NX 16 GB.
     AGPL-3.0; RF-DETR Nano (Apache-2.0) is the permissive alternative. Gives the fast-path budget: detector << 50 ms.
 
 - id: openai-whisper-large-v2
@@ -949,9 +1072,9 @@
   price_src: https://github.com/openai/whisper
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    wer_pct: {v: 2.7, src: "https://arxiv.org/abs/2212.04356", tag: UNVERIFIED}
+    wer_pct: {v: 2.7, src: "https://arxiv.org/pdf/2212.04356 (Appendix D.1.1 greedy decoding table, pdf p. 22: large-v2 LibriSpeech.test-clean 2.7)", tag: null}
     params_m: {v: 1550, src: "https://github.com/openai/whisper/blob/main/README.md", tag: null}
     vram_gb: {v: 10, src: "https://github.com/openai/whisper/blob/main/README.md", tag: null}
   notes: >-
@@ -959,7 +1082,7 @@
     large-v3) 809M, ~6 GB, ~8x; small 244M ~2 GB ~4x; base 74M ~1 GB ~7x; tiny 39M ~1 GB ~10x (relative speeds on an
     A100, English). .en models are better for English at tiny/base sizes. The README gives no noise-robustness
     numbers; the paper figure was not reachable.
-    2.7% is LibriSpeech test-clean (recall). The paper's noise-robustness figure (white and pub noise vs SNR) shows WER
+    2.7% is LibriSpeech test-clean (paper Appendix D.1.1, greedy decoding; verified 2026-12-04, verifier B; large-v2 test-other 5.2%). The paper's noise-robustness figure (white and pub noise vs SNR) shows WER
     rising steeply below ~10 dB SNR; values not transcribed this cycle. MIT licence. Runs on Jetson via whisper.cpp
     (CUDA) or faster-whisper; distilled/turbo variants trade accuracy for speed.
 
@@ -971,14 +1094,16 @@
   price_src: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    wer_pct: {v: 6.05, src: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2", tag: UNVERIFIED}
-    params_m: {v: 600, src: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2", tag: UNVERIFIED}
-    rtfx: {v: 3380, src: "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard", tag: UNVERIFIED}
+    wer_pct: {v: 6.05, src: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (model card, Performance: Base Performance table, Avg WER)", tag: null}
+    params_m: {v: 600, src: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (model card: 600 million model parameters)", tag: null}
+    rtfx: {v: 3380, src: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 (model card: RTFx of 3380 on the HF Open ASR leaderboard at batch size 128)", tag: null}
   notes: >-
-    6.05% is the Open ASR Leaderboard average over its English test sets (recall), not a noisy-hangar figure. CC-BY-4.0.
-    RTFx measured on a datacentre GPU with batching; Jetson throughput not recorded.
+    6.05% is the Open ASR Leaderboard average over its English test sets (model card), not a noisy-hangar figure. CC-BY-4.0.
+    RTFx measured on a datacentre GPU with batching (batch 128); Jetson throughput not recorded. Verified 2026-12-04
+    (verifier B) on the model card, which also gives a noise-robustness table (MUSAN music and noise): average WER
+    6.95% at 10 dB SNR, 8.23% at 5 dB, 11.88% at 0 dB, 20.26% at -5 dB.
 
 - id: useful-sensors-moonshine
   category: model
@@ -988,18 +1113,20 @@
   price_src: https://github.com/usefulsensors/moonshine
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    params_m: {v: 27, src: "https://github.com/usefulsensors/moonshine", tag: UNVERIFIED}
+    params_m: {v: 27.1, src: "https://arxiv.org/pdf/2410.15608 (Moonshine paper, Table 1, pdf p. 4: Tiny 27.1 M, Base 61.5 M parameters)", tag: null}
     licence: {v: "MIT (streaming models, all sizes); legacy non-streaming non-English models under the non-commercial Moonshine Community License", src: "https://github.com/usefulsensors/moonshine/blob/main/README.md", tag: null}
   notes: >-
     Re-read 2026-12-04 (second pass), project README: now shipped as the pip package moonshine-voice for Python,
     JS/WASM, iOS, Android, macOS, Linux, Windows and Raspberry Pi; "optimized for live streaming, with low latency
     by doing work while the user is still talking"; models "from higher accuracy than Whisper Large V3 down to tiny
     1MB models" (vendor claim citing the Open ASR Leaderboard; no WER table in the README). No noise-robustness
-    statement. The 27M/61M sizes below are the 2024 tiny/base models (recall).
-    Tiny ~27M, base ~61M parameters (recall); designed for live transcription on CPUs like the Pi 5, with compute that
-    scales with audio length (no 30 s padding). Noise WER not recorded. MIT licence (recall).
+    statement. The 2024 tiny/base sizes were verified 2026-12-04 (verifier B) in the Moonshine paper (arXiv 2410.15608,
+    Table 1): Tiny 27.1 M, Base 61.5 M parameters (was "27 M / 61 M", recalled); the abstract reports Moonshine Tiny
+    at 5x less compute than Whisper tiny.en for a 10 s segment with no WER increase.
+    Designed for live transcription on CPUs like the Pi 5, with compute that scales with audio length (no 30 s
+    padding). Noise WER not recorded. MIT licence (README, read 2026-12-04).
 
 - id: whisper-cpp
   category: software
@@ -1009,10 +1136,10 @@
   price_src: https://github.com/ggml-org/whisper.cpp
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
     latency_ms: {v: null, src: "not recorded; MEASURE on the J4012 and Pi 5", tag: null}
-  notes: MIT licence. The default way to run Whisper on Pi 5 (CPU) and Jetson (CUDA) without Python.
+  notes: MIT licence (https://github.com/ggml-org/whisper.cpp/blob/master/LICENSE, read 2026-12-04; README lists Raspberry Pi among supported platforms). The default way to run Whisper on Pi 5 (CPU) and Jetson (CUDA) without Python.
 
 # ---------------------------------------------------------------- power
 - id: usb-pd-3-1
@@ -1025,8 +1152,8 @@
   availability: shipping
   evidence: recall
   specs:
-    max_w: {v: 240, src: "https://www.usb.org/usb-charger-pd", tag: UNVERIFIED}
-    spr_max_w: {v: 100, src: "https://www.usb.org/usb-charger-pd", tag: UNVERIFIED}
+    max_w: {v: 240, src: "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf (USB Promoter Group PD 3.1 announcement; search extract 2026-12-04: 240 W EPR, new 28/36/48 V fixed voltages; www.usb.org refused by the proxy, not read)", tag: UNVERIFIED}
+    spr_max_w: {v: 100, src: "https://www.usb.org/sites/default/files/2021-05/USB%20PG%20USB%20PD%203.1%20DevUpdate%20Announcement_FINAL.pdf (search extract 2026-12-04: before PD 3.1, 100 W from 20 V on 5 A Type-C cables; www.usb.org refused by the proxy, not read)", tag: UNVERIFIED}
   notes: >-
     SPR fixed voltages 5/9/15/20 V up to 5 A (100 W); EPR adds 28/36/48 V up to 240 W; PPS programmable ~3.3-21 V
     (recall). Belt packs: a PD "trigger" board requests 15 V for the J4012 (9-19 V input) and 5 V for the Pi 5.
@@ -1061,6 +1188,10 @@
   notes: >-
     runtime_h = battery_wh x conversion_eff / load_w. 26,800 mAh x 3.7 V = 99 Wh (the usual airline-limit bank).
     Pack mass not recorded; ASSUMED 150-180 Wh/kg at pack level, so 74 Wh ~ 410-490 g and 99 Wh ~ 550-660 g.
+    Check (verifier B, 2026-12-04, retailer search extracts only, pages not read): 140 W banks near the 99 Wh limit
+    weigh 635-655 g (CHOETECH 26,800 mAh 655 g at alza.sk; ALOGIC Ark 27,000 mAh 635 g at bhphotovideo.com;
+    Dellonda DL168 27,000 mAh 0.64 kg at sealey.co.uk), i.e. about 150-155 Wh/kg, at the low end of the ASSUMED range;
+    Anker 737 (86.4 Wh, 630 g) is 137 Wh/kg. Budget about 640 g per 99 Wh pack.
 
 - id: anker-737-power-bank-24k
   category: battery
@@ -1072,9 +1203,9 @@
   availability: unknown
   evidence: recall
   specs:
-    battery_wh: {v: 86.4, src: "UNVERIFIED: recall of Anker A1289 spec (24,000 mAh x 3.6 V)", tag: UNVERIFIED}
-    max_w: {v: 140, src: "UNVERIFIED: recall of Anker A1289 spec", tag: UNVERIFIED}
-    mass_g: {v: 630, src: "UNVERIFIED: recall of Anker A1289 spec (about 1.4 lb)", tag: UNVERIFIED}
+    battery_wh: {v: 86.4, src: "https://www.anker.com/products/a1289 (search extract 2026-12-04, verifier B: 24,000 mAh, 86.4 Wh; www.anker.com refused by the proxy, page not read)", tag: UNVERIFIED}
+    max_w: {v: 140, src: "https://www.anker.com/products/a1289 (search extract 2026-12-04: 140 W max total output, 2 USB-C + 1 USB-A; not read)", tag: UNVERIFIED}
+    mass_g: {v: 630, src: "https://www.anker.com/products/a1289 (search extract 2026-12-04: 22.22 oz / 630 g on Anker US/AU listings; Anker UK service page 607 g, AU service page 632 g; not read)", tag: UNVERIFIED}
   notes: >-
     Added in the second pass as a concrete under-100 Wh belt pack with a small display of watts in/out (recall). Its
     PD source offers 15 V fixed (needed for the J4012 through a trigger cable) and 5 V 3 A for a Pi 5. Derived: 137 Wh/kg
@@ -1115,13 +1246,16 @@
   price_src: "standard"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    limit_dba: {v: 90, src: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95", tag: UNVERIFIED}
-    action_level_dba: {v: 85, src: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95", tag: UNVERIFIED}
-    exchange_db: {v: 5, src: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95", tag: UNVERIFIED}
+    limit_dba: {v: 90, src: "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95 (Table G-16: 8 h at 90 dBA slow)", tag: null}
+    action_level_dba: {v: 85, src: "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95 (paragraph (c)(2): 8-h TWA of 85 dB is the action level)", tag: null}
+    exchange_db: {v: 5, src: "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95 (Table G-16: 8 h 90, 4 h 95, 2 h 100 dBA)", tag: null}
   notes: >-
-    PEL 90 dBA 8-h TWA, 5 dB exchange; hearing conservation programme at 85 dBA (recall). Hangar work at 85-95 dBA
+    Verified 2026-12-04 (verifier B) on eCFR (www.osha.gov answers 403 to curl): Table G-16 permissible exposures 8 h
+    90 dBA, 4 h 95, 2 h 100, 1/4 h or less 115; action level 85 dB 8-h TWA (c)(2); Appendix B: with an A-weighted
+    TWA, subtract 7 dB from the NRR.
+    PEL 90 dBA 8-h TWA, 5 dB exchange; hearing conservation programme at 85 dBA. Hangar work at 85-95 dBA
     therefore implies hearing protection is worn: audio cues must reach the ear through or around it.
 
 - id: niosh-rel-noise
@@ -1132,11 +1266,13 @@
   price_src: "standard"
   seen: 2026-12-04
   availability: shipping
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    limit_dba: {v: 85, src: "https://www.cdc.gov/niosh/docs/98-126/", tag: UNVERIFIED}
-    exchange_db: {v: 3, src: "https://www.cdc.gov/niosh/docs/98-126/", tag: UNVERIFIED}
-  notes: 85 dBA 8-h TWA with a 3 dB exchange rate (recall); 100 dBA is allowed for only ~15 min.
+    limit_dba: {v: 85, src: "https://www.cdc.gov/niosh/docs/98-126/pdfs/CriteriaDoc_98-126.pdf (abstract, pdf p. 7: REL 85 dBA as an 8-hr TWA)", tag: null}
+    exchange_db: {v: 3, src: "https://www.cdc.gov/niosh/docs/98-126/pdfs/CriteriaDoc_98-126.pdf (abstract, pdf p. 7: 3-dB exchange rate; Table 1-1)", tag: null}
+  notes: >-
+    85 dBA 8-h TWA with a 3 dB exchange rate; Table 1-1 allows 100 dBA for 15 min (verified 2026-12-04, verifier B,
+    criteria document PDF).
 
 - id: ansi-s3-5-speech-levels
   category: standard
@@ -1148,25 +1284,32 @@
   availability: shipping
   evidence: recall
   specs:
-    spl_db_at_1m_normal: {v: 62.35, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3", tag: UNVERIFIED}
-    spl_db_at_1m_raised: {v: 68.34, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3", tag: UNVERIFIED}
-    spl_db_at_1m_loud: {v: 74.85, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3", tag: UNVERIFIED}
-    spl_db_at_1m_shout: {v: 82.30, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3", tag: UNVERIFIED}
+    spl_db_at_1m_normal: {v: 62.35, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3 (standard paywalled at webstore.ansi.org). Cross-check by verifier A 2026-12-04: power sum of the Table 3 one-third-octave 'normal' spectrum levels + band widths (15.65-32.65 dB) as transcribed in https://github.com/google/speech_intelligibility_index/blob/master/speech_intelligibility_index/sii.py (speech_spectrum) = 62.36 dB, derived", tag: UNVERIFIED}
+    spl_db_at_1m_raised: {v: 68.34, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3 (standard paywalled at webstore.ansi.org). Cross-check by verifier A 2026-12-04: power sum of the Table 3 one-third-octave 'raised' spectrum levels + band widths as transcribed in https://github.com/google/speech_intelligibility_index/blob/master/speech_intelligibility_index/sii.py (speech_spectrum) = 68.28 dB, derived, 0.06 dB below the recalled figure", tag: UNVERIFIED}
+    spl_db_at_1m_loud: {v: 74.85, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3 (standard paywalled). Cross-check by verifier A 2026-12-04: the same power sum over the google/speech_intelligibility_index transcription = 74.86 dB, derived", tag: UNVERIFIED}
+    spl_db_at_1m_shout: {v: 82.30, src: "UNVERIFIED: recall of ANSI S3.5-1997 Table 3 (standard paywalled). Cross-check by verifier A 2026-12-04: the same power sum over the google/speech_intelligibility_index transcription = 82.36 dB, derived", tag: UNVERIFIED}
   notes: >-
     Used in the note's SNR estimate: a frame mic ~10 cm from the mouth gains ~20 dB over 1 m (inverse-square,
     ASSUMED, near-field ignored), so a raised voice gives ~88 dB vs 95 dBA noise = about -7 dB SNR before processing.
+    Verifier A 2026-12-04: the standard itself could not be read (paywalled). Google's Apache-2.0 implementation of
+    ANSI S3.5-1997 (PyPI speech-intelligibility-index 1.0.2, GitHub google/speech_intelligibility_index) transcribes
+    the Table 3 standard speech spectrum levels for normal/raised/loud/shout in 18 one-third-octave bands (160-8000
+    Hz) and states they assume the reference condition "talker 1 meter in front of listener". Summing band levels
+    (spectrum level + 10log10 bandwidth) gives 62.36 / 68.28 / 74.86 / 82.36 dB, within 0.06 dB of the recalled
+    overall levels, so the recall is corroborated but the printed overall row is still unread. Values are overall
+    (unweighted) dB SPL, not dBA.
 
 - id: shokz-opencomm2
   category: audio
   name: Shokz OpenComm2 (bone-conduction headset with noise-cancelling boom mic)
   vendor: Shokz
   price_usd: 199
-  price_src: "UNVERIFIED: recall of Shokz list price; not re-checked"
+  price_src: "UNVERIFIED: recall of Shokz list price. Verifier A 2026-12-04: shokz.com refused (WebFetch DNS block); a web-search extract shows US retailers (Walmart, Abt, a Home Depot spec sheet) at $199.95 for the OpenComm2 / OpenComm2 UC 2025 Upgrade, and Shokz CA at CAD 209.95 (sold out); not read directly"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
   specs:
-    runtime_h: {v: 16, src: "UNVERIFIED: recall (talk time)", tag: UNVERIFIED}
+    runtime_h: {v: 16, src: "UNVERIFIED: recall (talk time). Verifier A 2026-12-04: a web-search extract of https://uk.shokz.com/products/opencomm2 shows 'Talk time Up to 16 Hours, Listen time Up to 8 Hours'; the page itself was not readable (shokz hosts refused)", tag: UNVERIFIED}
     mic_count: {v: null, src: "not recorded", tag: null}
   notes: >-
     Leaves the ear canal free for earplugs; bone-conduction playback is heard with plugs in (occlusion effect, ASSUMED).
@@ -1180,15 +1323,16 @@
   name: Seeed ReSpeaker XVF3800 USB 4-mic array (XMOS XVF3800 voice processor)
   vendor: Seeed Studio
   price_usd: null
-  price_src: "not recorded this cycle (no web access)"
+  price_src: "not recorded: store page https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-Mic-Array-p-6488.html answers curl with a Cloudflare challenge (403), 2026-12-04"
   seen: 2026-12-04
   availability: unknown
-  evidence: recall
+  evidence: web-2026-12-04
   specs:
-    mic_count: {v: 4, src: "UNVERIFIED: recall of the Seeed wiki page for ReSpeaker XVF3800", tag: UNVERIFIED}
+    mic_count: {v: 4, src: "https://github.com/Seeed-Studio/wiki-documents/blob/docusaurus-version/sites/en/docs/Sensor/reSpeaker_XVF3800_USB_4_Mic_Array/respeaker_xvf3800_usb_4_mic_array.md (Seeed wiki source: quad PDM MEMS microphones, circular, 360 deg far-field to 5 m)", tag: null}
   notes: >-
-    Beam-forming far-field array with on-chip AEC, noise suppression and direction of arrival, USB audio class
-    (recall, UNVERIFIED). A bench or biosafety-cabinet-frame microphone for the lab (60-67 dBA), not a head-worn or
+    Verified 2026-12-04 (verifier B) in the Seeed wiki source on GitHub: XMOS XVF3800 with AEC, beamforming,
+    dereverberation, DoA, DNN-based noise suppression and 60 dB AGC; USB-C for power and data, USB Audio Class 2.0
+    compliant; 3.5 mm output jack. A bench or biosafety-cabinet-frame microphone for the lab (60-67 dBA), not a head-worn or
     hangar mic: at 0.5-1 m in 90+ dBA noise the speech-to-noise ratio is negative even after beam-forming (derived from
     ansi-s3-5-speech-levels). Price, size and the release date must be read in cycle 1.
 
@@ -1202,8 +1346,8 @@
   availability: shipping
   evidence: recall
   specs:
-    interface: {v: TDM, src: "UNVERIFIED: recall of the ST LIS25BA datasheet", tag: UNVERIFIED}
-    bandwidth_hz: {v: null, src: "not recorded this cycle", tag: null}
+    interface: {v: TDM, src: "https://github.com/STMicroelectronics/lis25ba-pid/blob/master/lis25ba_reg.h (ST's own driver: TDM_CTRL_REG 0x2E, TDM data stream; register access over I2C; output data rate 8, 16 or 24 kHz)", tag: null}
+    bandwidth_hz: {v: null, src: "not recorded: datasheet on www.st.com not on the allowed host list (driver header gives only the 8/16/24 kHz sample rates)", tag: null}
   notes: >-
     A 3-axis accelerometer specified for audio-band bone-conduction voice pickup (recall). Pressed against the nose pad
     or temple it hears the wearer's voice through the skull and is largely blind to airborne noise, so it is the
@@ -1221,7 +1365,7 @@
   availability: unknown
   evidence: recall
   specs:
-    nrr_db: {v: 25, src: "UNVERIFIED: recall of 3M product data (headband version)", tag: UNVERIFIED}
+    nrr_db: {v: 25, src: "UNVERIFIED: recall of 3M product data (headband version). not_found 2026-12-04 (verifier B): search extracts of 3M pages give no US NRR for the WS ALERT XPI; the EU technical datasheet (https://multimedia.3m.com/mws/media/1393810O/3m-peltor-technical-datasheet-ws-alert-xpi-en-pdf.pdf, extract) gives headband SNR 30 dB (H 35, M 27, L 18), which is not an NRR. Hosts www.3m.com, multimedia.3m.com and www.3mcanada.ca refused by the proxy", tag: UNVERIFIED}
   notes: >-
     Earmuff with Bluetooth multipoint, level-dependent ambient listening and a noise-cancelling boom mic (recall). The
     hangar/ramp answer to "voice in 85-100 dBA plus cues through hearing protection": the assistant's TTS goes into the
@@ -1239,7 +1383,7 @@
   availability: shipping
   evidence: recall
   specs:
-    limit_dba: {v: 67, src: "UNVERIFIED: recall of NSF/ANSI 49 noise-level test", tag: UNVERIFIED}
+    limit_dba: {v: 67, src: "UNVERIFIED: recall of NSF/ANSI 49 noise-level test. Search extract 2026-12-04 (verifier B) of the NSF joint-committee ballot 49i177r3 (https://standards.nsf.org/higherlogic/ws/public/download/76063/49i177r3%20-%20Noise%20Level%20-%20JC%20Memo%20and%20Ballot.pdf) and an NIH BSC specification agree: 67 dBA net in front of a cabinet with an access opening under 12 in, background <= 57 dBA (69 dBA for openings of 12 in or more); the ballot draft is internally inconsistent and the 2026 edition revised the noise test. Standard paywalled; standards.nsf.org and ors.od.nih.gov refused by the proxy", tag: UNVERIFIED}
   notes: >-
     Upper bound for the lab's worst normal noise source at the operator's head (recall). Speech at raised effort from a
     frame mic 10 cm from the mouth is ~88 dB (ansi-s3-5-speech-levels), so lab SNR is about +20 dB: commodity ASR works
@@ -1273,7 +1417,7 @@
   availability: unknown
   evidence: recall
   specs:
-    public_api: {v: null, src: "not found (not searched this cycle)", tag: null}
+    public_api: {v: null, src: "not found: www.gilson.com refused by the proxy (2026-12-04, verifier B); not searched (search ration spent on higher-priority values)", tag: null}
   notes: The closest commercial analogue to the program's bench assistant (recall); a benchmark for features and records.
 
 - id: sartorius-picus-2
@@ -1300,9 +1444,11 @@
   availability: unknown
   evidence: recall
   specs:
-    ble: {v: true, src: "UNVERIFIED: recall (Bluetooth wrench + software that sends specs and records results)", tag: UNVERIFIED}
-    public_api: {v: null, src: "not found (not searched this cycle)", tag: null}
+    ble: {v: true, src: "https://apps.apple.com/us/app/-/id1523451422 (ConnecTorq app listing, search extract 2026-12-04: 'communicates with Snap-on Bluetooth LE enabled torque tools ... configure tools, collect torque data, and send data to other devices'; apps.apple.com and www.snapon.com refused by the proxy, page not read)", tag: UNVERIFIED}
+    public_api: {v: null, src: "not found: search extract (2026-12-04) found no BLE GATT spec, SDK or documented export for ConnecTorq; www.snapon.com refused by the proxy", tag: null}
   notes: >-
+    Search extract (verifier B, 2026-12-04): Snap-on ControlTech wireless wrenches record torque and turn angle and
+    transfer it through the ConnecTorq app (newequipment.com, not read).
     Aimed at aerospace/industrial torque traceability (recall). Whether a third party can read live readings (BLE
     GATT spec, SDK or export) is the key unknown.
 
@@ -1316,10 +1462,16 @@
   availability: shipping
   evidence: recall
   specs:
-    ble: {v: null, src: "not verified this cycle", tag: null}
+    ble: {v: true, src: "https://www.norbar.com/products/view/product/categoryname/electronic-torque-wrenches/rangename/nortronic/pname/nortronic-bluetooth-1-2-square-drive-200-n-m/category_multid/48/range_multid/369/id/24298 (NorTronic Bluetooth 1/2 in, 200 N m; search extract 2026-12-04: 'Bluetooth interface with plaintext protocol', 'stream live torque and angle data using your own software ... via Bluetooth or USB'; www.norbar.com answers curl with a Cloudflare 403, page not read)", tag: UNVERIFIED}
   notes: >-
-    Stores readings and downloads to PC (recall); live wireless output not verified. Post-hoc download cannot catch an
-    error before the lock is installed, so it counts only as a record channel unless a live link exists.
+    CORRECTION PENDING (verifier B, 2026-12-04, search extract only): was "stores readings and downloads to PC; live
+    wireless output not verified" (recalled). Norbar's own product listing, as extracted by search, describes a
+    NorTronic Bluetooth model with a plaintext Bluetooth protocol that streams live torque and angle to the user's own
+    software, and the TDS PC software that collects results over USB or wireless; the 330 N m Bluetooth model is
+    listed as obsolete. If a reader confirms the page, this is a live third-party torque feed for R-SNS-5 HiFi,
+    with no controller. Read the NorTronic operator manual (norbar.com Support, Manuals) for the protocol.
+    Post-hoc download alone cannot catch an error before the lock is installed, so the TDS route is a record channel;
+    the Bluetooth live stream is the catch channel.
 
 - id: atlas-copco-saltus-mwr-ta
   category: connected_tool
@@ -1331,9 +1483,9 @@
   availability: unknown
   evidence: sibling-web-2026-12-04
   specs:
-    wireless: {v: Wi-Fi, src: "https://aviationweek.com/upskill-unveils-ge-aviation-smart-glasses-pilot", tag: UNVERIFIED}
+    wireless: {v: Wi-Fi, src: "https://aviationweek.com/upskill-unveils-ge-aviation-smart-glasses-pilot (not re-read 2026-12-04: aviationweek.com and www.atlascopco.com are not on the allowed host list)", tag: UNVERIFIED}
     public_api: {v: null, src: "not verified this cycle", tag: null}
-    controller_protocol: {v: "Atlas Copco Open Protocol (TCP, example port 4545; last-tightening subscription)", src: "https://github.com/st-one-io/node-open-protocol/blob/master/README.md", tag: UNVERIFIED}
+    controller_protocol: {v: "Atlas Copco Open Protocol (TCP, example port 4545; last-tightening subscription)", src: "https://github.com/st-one-io/node-open-protocol/blob/master/README.md (re-read 2026-12-04, verifier B: controllerPort 4545, subscribe lastTightening, tested with PowerFocus4000/6000, PowerMacs, Stanley Alpha 4; third-party library, Atlas Copco's own Open Protocol specification not found on an allowed host)", tag: UNVERIFIED}
   notes: >-
     Second pass: a third-party open-source library README (node-open-protocol, ST-One) confirms Atlas Copco Open
     Protocol as a documented interface for "remote control or data subscription of industrial tightening
@@ -1356,7 +1508,7 @@
   availability: shipping
   evidence: recall
   specs:
-    public_api: {v: true, src: "UNVERIFIED: recall of the MT-SICS reference manual", tag: UNVERIFIED}
+    public_api: {v: true, src: "https://github.com/Atlantis-Software/mt-sics/blob/master/README.md (third-party MT-SICS library, read 2026-12-04, verifier B: RS232 9600 8N1, get stable net weight, zero immediately; www.mt.com refused by the proxy, so the vendor reference manual was not read)", tag: UNVERIFIED}
   notes: >-
     Documented ASCII command set (e.g. stable/immediate weight) over RS-232/USB/Ethernet (recall). A lab balance is the
     easiest connected instrument for buffer prep and gravimetric checks; Sartorius balances have their own documented
@@ -1369,8 +1521,8 @@
   category: other
   name: "LoFi-A (recommended): Camera Module 3 on the temple, Pi 5 8 GB + AI HAT+ 26 TOPS on the belt, 74-99 Wh PD bank"
   vendor: n/a
-  price_usd: 355
-  price_src: "derived: rpi-camera-module-3 $25 + temple clip/CSI cable $15 (ASSUMED, designs/lofi/bom.csv) + rpi-5-8gb $95 + rpi-ai-hat-plus-26 $110 + active cooler $5 (ASSUMED) + 74 Wh PD bank $45 (ASSUMED) + wired boom headset $40 (ASSUMED) + belt pouch $20 (ASSUMED)"
+  price_usd: 435
+  price_src: "derived: rpi-camera-module-3 $25 + temple clip/CSI cable $15 (ASSUMED, designs/lofi/bom.csv) + rpi-5-8gb $175 (verifier A's corrected list price; was $95, total was $355) + rpi-ai-hat-plus-26 $110 + active cooler $5 (ASSUMED) + 74 Wh PD bank $45 (ASSUMED) + wired boom headset $40 (ASSUMED) + belt pouch $20 (ASSUMED)"
   seen: 2026-12-04
   availability: shipping
   evidence: derived
@@ -1386,8 +1538,10 @@
     Detector headroom: YOLO11s at 111 FPS batch 1 on the Hailo-8 (Hailo Model Zoo, x86 host; Pi 5 single-lane PCIe
     will be lower, MEASURE), i.e. 30 fps camera rate with room for a second model. Self-contained: works with no network (detector on the HAT, Moonshine or whisper.cpp ASR on the CPU, rule-based
     step checks), and uses the owned J4012 or a mini PC over Wi-Fi for VLM reasoning when available. Fits the LoFi cap
-    with a $599 display ($599 + $15 Z87 glasses + $355 = $969; derived). Swap to the 13 TOPS HAT (-$40) if the display
-    costs more. Risks: CSI ribbon from temple to belt (~1 m) is fragile and may need an extender or a UVC camera
+    with a display of at most $550 ($550 + $15 Z87 glasses + $435 = $1,000; derived). UPDATED 2026-12-04 (verifier B):
+    with the Pi 5 8 GB at $175 (rpi-5-8gb, corrected by verifier A) a $599 display no longer fits ($599 + $15 + $435 =
+    $1,049; was $969); the 13 TOPS HAT (-$40) gives $1,009, still over, so LoFi-A needs a cheaper display, a 4 GB Pi 5
+    or the LoFi-B thin node. Risks: CSI ribbon from temple to belt (~1 m) is fragile and may need an extender or a UVC camera
     (open question); Pi 5 on a 5 V 3 A bank limits USB current; the BOM's 10,000 mAh bank (~37 Wh) gives only ~3 h at
     10 W (derived), so buy 74-99 Wh. Hangar audio needs a hearing-protection headset that this budget does not cover.
 
@@ -1407,7 +1561,7 @@
     battery_wh: {v: 37, src: "derived: 10,000 mAh x 3.7 V", tag: null}
     runtime_h: {v: 12.6, src: "derived: 37 Wh x 0.85 / 2.5 W", tag: ASSUMED}
   notes: >-
-    Lightest and cheapest; all AI runs on owned hardware (the J4012's YOLO11s FP16 at 7.9 ms per frame leaves room for
+    Lightest and cheapest; all AI runs on owned hardware (the J4012's YOLO11s FP16 at 7.31 ms per frame, ultralytics-yolo11s, leaves room for
     ASR and a small VLM). Costs: needs a working local network (a private AP on a cart for the ramp), adds Wi-Fi +
     encode/decode latency (not measured: MEASURE glass-to-cue), and fails silent when the link drops, so the glasses
     must show a link-lost state. Good for the first bench experiments even if LoFi-A is the deliverable.
@@ -1416,8 +1570,8 @@
   category: other
   name: "HiFi: world AF camera + stereo global-shutter pair + ICM-42688-P + DIY IR eye cameras on the frame; owned Orin NX on the belt; AGX Orin 64 GB on-prem; hot-swap 99 Wh packs"
   vendor: n/a
-  price_usd: 3428
-  price_src: "derived: world camera $25 (rpi-camera-module-3 class) + 2x OV9281 global-shutter boards $150 (ASSUMED) + IMU breakout $25 (ASSUMED) + DIY eye tracking $400 (ASSUMED, designs/hifi/bom.csv) + J4012 owned $0 + nvidia-jetson-agx-orin-64gb-devkit $1,999 + 3x 99 Wh PD packs $330 (ASSUMED) + hot-swap OR/buffer board $50 (ASSUMED) + hearing-protection BT headset $250 (ASSUMED) + shokz-opencomm2 $199; connected tools excluded"
+  price_usd: 4928
+  price_src: "derived: world camera $25 (rpi-camera-module-3 class) + 2x OV9281 global-shutter boards $150 (ASSUMED) + IMU breakout $25 (ASSUMED) + DIY eye tracking $400 (ASSUMED, designs/hifi/bom.csv) + J4012 owned $0 + nvidia-jetson-agx-orin-64gb-devkit $3,499 (NVIDIA FAQ MSRP; was $1,999 launch price, so this total was $3,428) + 3x 99 Wh PD packs $330 (ASSUMED) + hot-swap OR/buffer board $50 (ASSUMED) + hearing-protection BT headset $250 (ASSUMED) + shokz-opencomm2 $199; connected tools excluded"
   seen: 2026-12-04
   availability: shipping
   evidence: derived
@@ -1430,7 +1584,8 @@
   notes: >-
     Fast path on the belt (detector, VIO with Basalt (BSD) or ORB-SLAM3 (GPL), eye-tracking pipeline, ASR) at the J4012's
     15 W mode; slow path (procedure VLM, 7-13B class) on an AGX Orin 64 GB on a cart or bench over local Wi-Fi.
-    AGX Thor ($3,499, 128 GB) is the stronger on-prem server but would push the $10k HiFi total over budget with
-    ~$3.4k of optics (derived from the optics note's HiFi-A); revisit when prices are re-read. VIO ATE of ~1 cm
+    AGX Thor ($5,499 MSRP in NVIDIA's Jetson FAQ, read 2026-12-04; $3,499 at launch; 128 GB) is the stronger on-prem
+    server but would push the $10k HiFi total over budget with ~$3.4k of optics (derived from the optics note's
+    HiFi-A). Price total updated 2026-12-04 (verifier B) for the AGX Orin dev kit's $3,499 MSRP (was $3,428). VIO ATE of ~1 cm
     (orb-slam3.ate_room_m) is ~1.1 deg at 0.45 m, so world-locked well overlays also need object-anchored registration.
     Eye tracking DIY accuracy is unmeasured; Pupil Neon (1.3-1.8 deg) is the bought fallback at several thousand EUR.
