@@ -12,7 +12,7 @@
 
 ## Summary
 
-Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber & Marx), against 30% incorrect installation and 8% wrong parts. Incomplete installation caused 33% of 120 engine shutdowns (Pratt & Whitney). The landmark accidents follow the same pattern, and most were visible at 30–80 cm before close-up: 47 screws not refitted (Continental Express 2574), 84 of 90 bolts undersize (BA5390), O-rings missing on all three engines (Eastern 855), a switch left in MAN (Helios 522), door-plug bolts not reinstalled (Alaska 1282). The core of the assistant is therefore a persistent step, part and fastener ledger with close-range checks at the commit point, not world-locked graphics. 14 CFR 43.9 and 121.371 and EASA 145.A.48 make it an aid only: it never signs or acts as the required inspector. Export control and OEM data licences favour on-prem AI. Fuel-tank entry is out of scope. All values are `UNVERIFIED` unless marked V.
+Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber & Marx), against 30% incorrect installation and 8% wrong parts. Incomplete installation caused 33% of 120 engine shutdowns (Pratt & Whitney; still `UNVERIFIED`). The landmark accidents follow the same pattern, and most were visible at 30–80 cm before close-up: 47 screws not refitted (Continental Express 2574), 84 of 90 bolts undersize (BA5390), O-rings missing on all three engines (Eastern 855), a switch left in MAN (Helios 522), door-plug bolts not reinstalled (Alaska 1282). The core of the assistant is therefore a persistent step, part and fastener ledger with close-range checks at the commit point, not world-locked graphics. 14 CFR 43.9 and 121.371 and EASA 145.A.48 make it an aid only: it never signs or acts as the required inspector. Export control and OEM data licences favour on-prem AI. Fuel-tank entry is out of scope. All values are `UNVERIFIED` unless marked V.
 
 ## Findings
 
@@ -22,13 +22,13 @@ Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber 
 
 | Statistic | Value | Unit | Seen | Src |
 |---|---|---|---|---|
-| Graeber & Marx (Boeing, 1993): maintenance errors analysed, one major airline over 3 years | 122 | errors | R | [1][2][5] |
-| … omissions | 56 | % | R | [1][2] |
-| … incorrect installation | 30 | % | R | [1][2] |
-| … wrong parts | 8 | % | R | [1][2] |
-| … other | 6 | % | R | [1][2] |
-| Omission sub-types in that set (shares to verify): fastenings undone or incomplete; items left locked or pins not removed; caps loose or missing; items left loose or disconnected; spacers or washers missing; tools or spare fastenings not removed; lack of lubrication; panels left off | list | n/a | R (order and % not re-checked) | [2] |
-| Pratt & Whitney (1992): in-flight engine shutdowns (B747, 1991) analysed | 120 | events | R | [2][5] |
+| Graeber & Marx (Boeing, 1993): maintenance errors analysed, one airline, 1989–1991 | 122 | errors | V (CAP 718 ch. 2 para 1.6, PDF p. 17; CAP 715 ch. 8 para 2.7.1) | [8][75] |
+| … omissions | 56 | % | V | [8][75] |
+| … incorrect installation | 30 | % | V | [8][75] |
+| … wrong parts | 8 | % | V | [8][75] |
+| … other | 6 | % | V (CAP 718 prints 06; CAP 716 App. D prints "8%", a misprint since the four then sum to 102) | [8][6] |
+| Omission sub-types (Reason 1997, as reproduced in CAP 716 App. D p. 6): fastenings undone or incomplete 22%; items left locked or pins not removed 13%; caps loose or missing 11%; items left loose or disconnected 10%; items missing 10%; tools or spare fastenings not removed 10%; lack of lubrication 7%; panels left off 3% | 8 sub-types | % | V, corrected (was "spacers or washers missing", recalled, and no shares) | [6] |
+| Pratt & Whitney (1992): in-flight engine shutdowns (B747, 1991) analysed. Whole P&W block still `UNVERIFIED`: ICAO Doc 9824 not readable (www.icao.int returns Cloudflare 403 to curl); the table is not in CAP 715, 716 or 718 | 120 | events | R | [2][5] |
 | … incomplete installation | 33 | % | R | [2][5] |
 | … damaged on installation | 14.5 | % | R | [2][5] |
 | … improper installation | 11 | % | R | [2][5] |
@@ -36,15 +36,15 @@ Omissions dominate maintenance error: 56% of 122 Boeing-studied errors (Graeber 
 | … foreign object damage | 6.5 | % | R | [2][5] |
 | … improper fault isolation, inspection or test | 6 | % | R | [2][5] |
 | … equipment not activated or deactivated | 4 | % | R | [2][5] |
-| Boeing / Rankin: maintenance as a contributing factor in commercial jet accidents | about 15 | % | R | [3][4] |
-| Boeing / Rankin: engine in-flight shutdowns caused by maintenance error | 20–30 | % | R | [3][4] |
-| Boeing / Rankin: engine-related flight delays and cancellations caused by maintenance error | about 50 | % | R | [3][4] |
-| UK CAA (1992) top maintenance problems, in rank order: (1) incorrect installation of components; (2) fitting of wrong parts; (3) electrical wiring discrepancies, incl. cross-connections; (4) loose objects (tools etc.) left in the aircraft; (5) inadequate lubrication; (6) cowlings, access panels and fairings not secured; (7) landing gear ground lock pins not removed before departure | 7 | ranked items | R | [5][6][8] |
-| Reason: a bolt carrying 8 marked nuts has 1 disassembly order and 8! reassembly orders | 40,320 | orders | R (arithmetic exact) | [1][2] |
-| Boeing MEDA error types: installation; servicing; repair; fault isolation, test or inspection; foreign object damage; airplane or equipment damage; personal injury; other | 8 | categories | R | [3][4] |
-| MEDA contributing-factor groups: information; equipment, tools and safety equipment; aircraft design, configuration and parts; job or task; technical knowledge and skills; individual factors; environment and facilities; organizational factors; leadership and supervision; communication; other | 11 | groups | R | [3][4] |
-| "Dirty Dozen" (Dupont, Transport Canada, 1993): lack of communication, complacency, lack of knowledge, distraction, lack of teamwork, fatigue, lack of resources, pressure, lack of assertiveness, stress, lack of awareness, norms | 12 | items | R | [9] |
-| UK CAA CAP 1367 (2016), *Aircraft Maintenance Incident Analysis*: shares by event type | not retrieved | % | — | [7] |
+| Boeing (1995, Graeber & Marx): commercial aviation accidents 1982–1991 with maintenance as a contributing factor: 39 of 264 | 15 | % | V (CAP 716 App. D p. 6, PDF p. 154) | [6] |
+| Boeing / Rankin: engine in-flight shutdowns caused by maintenance error | 20–30 | % | R (Boeing Aero host refused) | [3][4] |
+| Boeing / Rankin: engine-related flight delays and cancellations caused by maintenance error | about 50 | % | R (Boeing Aero host refused) | [3][4] |
+| UK CAA (1992) top maintenance problems, in rank order: (1) incorrect installation of components; (2) fitting of wrong parts; (3) electrical wiring discrepancies, incl. cross-connections; (4) loose objects (tools etc.) left in the aircraft; (5) inadequate lubrication; (6) cowlings, access panels and fairings not secured; (7) landing gear ground lock pins not removed before departure | 7 | ranked items | V (CAP 718 ch. 2 para 1.5, PDF p. 16; CAP 716 App. D Table 2; source UK CAA, "Maintenance Error", Asia Pacific Air Safety, Sept 1992) | [6][8] |
+| Reason: a bolt carrying 8 marked nuts (A–H) has 1 disassembly order and "about 40,000" reassembly orders (8! = 40,320) | 40,320 | orders | V (CAP 715 ch. 8 Fig. 26, PDF p. 114–115; arithmetic exact) | [75] |
+| Boeing MEDA error types: installation; servicing; repair; fault isolation, test or inspection; foreign object damage; airplane or equipment damage; personal injury; other | 8 | categories | V (MEDA form rev g, CAP 716 App. K, PDF p. 183) | [6] |
+| MEDA contributing-factor groups: information; equipment, tools and safety equipment; aircraft design, configuration and parts; job or task; technical knowledge and skills; individual factors; environment and facilities; organizational factors; leadership and supervision; communication; other | 11 | groups | V (A–K, CAP 716 App. K, PDF p. 184–185) | [6] |
+| "Dirty Dozen" (Transport Canada, late 1980s / early 1990s; the Dupont 1993 attribution is not in the FAA text): lack of communication, complacency, lack of knowledge, distraction, lack of teamwork, fatigue, lack of resources, pressure, lack of assertiveness, stress, lack of awareness, norms | 12 | items | V (FAA-H-8083-30B ch. 14, PDF p. 625 and 636) | [9] |
+| UK CAA CAP 1367 (January 2016), *Aircraft Maintenance Incident Analysis*: shares by event type | not retrieved | % | — (PDF reachable, shares not extracted) | [7] |
 | CAP 716 (HF guidance for Part-145 organisations); FAA AC 120-72A *Maintenance Human Factors Training* (4/11/17), which cancelled AC 120-72 *MRM Training* (9/28/00). Corrected: was "120-72A not verified" | guidance | n/a | R (CAP 716) / V (AC 120-72A, faa.gov PDF) | [6][10] |
 
 ### F2. Omission-prone task features (Reason & Hobbs) and the design rule each implies
@@ -331,3 +331,4 @@ Scores 1–5 each, product shown (derived). F and C rest on F1 and F3. D is an e
 72. EN 812:2012, industrial bump caps (CEN). https://www.cencenelec.eu. R (not reachable)
 73. NTSB Safety Recommendation Report ASR-19-01 (2019), *Assumptions Used in the Safety Assessment Process and the Effects of Multiple Alerts and Indications on Pilot Performance* (Lion Air 610 facts on p.2). https://www.ntsb.gov/investigations/AccidentReports/Reports/ASR1901.pdf. V 2026-12-04
 74. 14 CFR 3.403, falsification, reproduction, alteration, or omission (replaced 43.12 and 145.12 on 2025-11-03). https://www.ecfr.gov/current/title-14/chapter-I/subchapter-A/part-3/subpart-D/section-3.403. V 2026-12-04
+75. UK CAA CAP 715, *An Introduction to Aircraft Maintenance Engineering Human Factors for JAR 66* (22 January 2002). https://www.caa.co.uk/publication/download/12244 (ch. 1 PDF p. 18–19: BA5390, G-KMAM, G-OBMM, Aloha; ch. 8 PDF p. 114–115: Reason's 122-incident split and bolt-and-nuts example). V 2026-12-04

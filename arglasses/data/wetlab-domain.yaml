@@ -220,10 +220,11 @@
   availability: unknown
   verified_online: true
   specs:
-    wetlab_error_detection_frac: {v: 0.9, src: "https://arxiv.org/pdf/2510.14861v1#page=8", tag: null}
+    wetlab_error_detection_frac: {v: 0.9, src: "https://arxiv.org/pdf/2510.14861v2#page=8", tag: null}
     commercial_baseline_error_detection_frac: {v: 0.4, src: "https://github.com/zaixizhang/LabOS/blob/HEAD/README.md", tag: null}
   notes: >-
-    README: "> 90%" wet-lab error detection vs "~40% commercial" (self-reported, not peer-reviewed, hence UNVERIFIED).
+    README: "> 90%" wet-lab error detection vs "~40% commercial" (self-reported, not peer-reviewed; both values now read
+    in the preprint or README, see below).
     LSV is described as "the first VLM benchmark spanning biomedical and materials science laboratories"; size not
     stated on GitHub. The released agents run Gemini 3 via OpenRouter on the STELLA framework, with 98 biomedical tools.
     arXiv 2510.14861. Hardware and loop details are in labos-ai-xr-copilot (enterprise-ar-headsets.yaml).
@@ -232,10 +233,17 @@
     Cong et al., submitted 2025-10-16). p.8: "On the held-out subset of evaluation data, LabOS VLM-235B achieves >90%
     accuracy in error detection" (0.9 is a lower bound, for the fine-tuned 235B model, self-reported, not peer-reviewed).
     p.8: for issue/error identification "leading models like Gemini, GPT4o only managed to score ~2 out of 5" on a 0-5
-    expert rubric; the README's "~40% commercial" is that score normalised, not a measured detection rate. p.5: LSV has
+    expert rubric (the verifier read the README's "~40% commercial" as this score normalised; see the auditor's
+    correction below). p.5: LSV has
     >200 video sessions (typically 2-10 min, up to 45 min) recorded by 7 researchers, annotated by 5 experts with step
     segments and error events (sterile breach, step mismatch, timing deviation). p.10: glasses stream 5-10 s segments
     at 4 frames/s to a local GPU server (or the cloud); glasses < 85 g, 2+ h battery, 1200+ nits.
+    Auditor 2026-12-04 (re-read both arXiv versions): the page numbers above are those of v2 (submitted 2025-12-08,
+    19 pp.); in v1 (2025-10-16, 13 pp.) the same sentences are on PDF pp. 5, 7 and 9, so the src now cites v2#page=8.
+    Wording is identical in both versions. Correction: the paper does not say that "~40%" is the normalised rubric
+    score. Its text gives only "~2 out of 5" (Fig. 2c), and Fig. 2e plots the baselines' "error-detection rate"
+    (Claude Opus-4.1, GPT-5, Gemini 2.5 Pro; image not read). The README's 0.4 may come from either, so treat it as a
+    README figure of unclear basis, not as a measured detection rate.
 
 - id: finebio-dataset
   category: dataset
@@ -461,7 +469,8 @@
   notes: >-
     The 2D codes on SBS-rack tubes are usually on the tube bottom and read from below by a rack scanner. Glasses cannot
     see them in a rack; they need side or cap codes, or the tube lifted. At a 0.25 mm module and 2 px/module the camera
-    needs 8 px/mm, which is 3,695 px across a 70 deg HFOV at 400 mm (derived). Verifier A 2026-12-04: the standard is
+    needs 8 px/mm, which is 4,481 px across a 70 deg HFOV at 400 mm (derived; corrected by the auditor 2026-12-04 from
+    3,695, the tan 30 deg slip fixed in derived-wetlab-label-reading). Verifier A 2026-12-04: the standard is
     paywalled; the symbol table was read in zxing-cpp core/src/datamatrix/DMVersion.cpp (comment "See ISO 16022:2006
     5.5.1 Table 7"; first entry {1, 10, 10, 8, 8, {5, {{1, 3}}}} = 10x10 symbol, 5 EC and 3 data codewords).
 
@@ -499,16 +508,17 @@
   verified_online: false
   specs:
     d3_on_spectacles: {v: false, src: "UNVERIFIED: ANSI/ISEA Z87.1-2020 D3 droplet test applies to goggles, splash test to face shields (not read: the IBR copy at law.resource.org, safetyequipment.org, wwwn.cdc.gov and stacks.cdc.gov are refused by the proxy; www.osha.gov answers curl with a CloudFront 403)", tag: UNVERIFIED}
-    high_impact_goggle_mps: {v: 76.2, src: "UNVERIFIED: ANSI/ISEA Z87.1-2020 high velocity, goggles 250 ft/s (recall; not resolved: Table 6 text at law.resource.org refused by the proxy, search extracts give no goggle value in ft/s)", tag: CONFLICT}
+    high_impact_goggle_mps: {v: 76.2, src: "UNVERIFIED: ANSI/ISEA Z87.1-2020 high velocity, goggles 250 ft/s (recall; agrees since 2026-12-04 with aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests.hv_goggle_mps, itself from patent search extracts; standard not read: Table 6 at law.resource.org refused by the proxy)", tag: UNVERIFIED}
   notes: >-
     Impact tests are recorded in aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests and clear-lens transmittance
-    in display-human-factors.yaml#ansi-isea-z87-1-2020-lens-transmittance. CONFLICT (both from recall): goggle
+    in display-human-factors.yaml#ansi-isea-z87-1-2020-lens-transmittance. Was CONFLICT (both from recall; closed by
+    agreement 2026-12-04, see the auditor note below): goggle
     high-velocity speed is 76.2 m/s (250 ft/s) here vs 68.6 m/s (225 ft/s) in the aviation record; verify in the standard.
     Lab-relevant markings: Z87 basic, Z87+ high impact, D3 droplet (goggles) / splash (face shield), D4 dust, D5 fine
     dust, H small head, V photochromic, S special purpose, Z87-2 prescription. Safety spectacles cannot carry D3, so
     chemical-splash steps need goggles or a face shield over glasses. A bench display must either be goggle-integrated or
     fit under goggles. Whether a 2025 revision exists is not verified (open question 8).
-    Verifier A 2026-12-04, CONFLICT still open. Search extracts only (pages not readable here): a trade article on the
+    Verifier A 2026-12-04, CONFLICT still open at the time. Search extracts only (pages not readable here): a trade article on the
     2003 edition gives 150 ft/s (45.7 m/s) for spectacles, which matches the aviation record; one magazine says goggles
     "250 mph", a unit that cannot be right for this test; no extract gave the 2020 Table 6 goggle value. For D3, an OSHA
     SHMS Manual chapter 8 extract lists "Splash/droplet: D3" with indirect-vent goggles or a face shield over goggles;
@@ -517,6 +527,12 @@
     lists "safety glasses, goggles, mask, face shield or other splatter guard" for splash or spray work, so the biosafety
     rule does not by itself require D3 goggles; chemical-splash steps still do under the Chemical Hygiene Plan.
     To resolve: allow law.resource.org (ANSI/ISEA Z87.1-2020 incorporated by reference) and read Table 6 and the D3 clause.
+    Auditor 2026-12-04: the aviation record was changed in the same verification pass from 68.6 to 76.2 m/s (search
+    extracts of US patents 7967435 and 8342679 quoting Z87.1: 150 / 250 / 300 ft/s), so the two records no longer
+    disagree and the tag is now UNVERIFIED instead of CONFLICT (same 0.5 grade). One auditor search found a 150 ft/s
+    spectacle figure and an MSC Direct page saying goggles "250 mph" (likely a unit slip), but no extract giving the
+    goggle speed in ft/s; law.resource.org, stacks.cdc.gov and the ASSP PDF were refused by the proxy. Neither record
+    has read the standard.
 - id: en-166-2001
   category: standard
   name: EN 166:2001 personal eye protection (EU), successor ISO 16321-1:2021
@@ -641,6 +657,10 @@
     qualifier), and "gloves must not touch clean surfaces" (not found in the BSL-2 text). Consequence for the glasses:
     no touch input; no adjusting the glasses with gloved hands; surfaces wipeable with lab disinfectants; nothing left
     in the cabinet during UV cycles.
+    Auditor 2026-12-04: every quote above re-read in the same PDF and confirmed. The "p." numbers in this record are
+    the printed page numbers; the PDF page is 28 higher (p. 38 = #page=66, p. 41 = #page=69, p. 378 = #page=406,
+    p. 379 = #page=407, p. 385 = #page=413). The #page= links in nsf-ansi-49-bsc and derived-wetlab-environment are
+    PDF pages (#page=408 = printed p. 380).
 
 # ---------------------------------------------------------------- standards: records and data integrity
 - id: cfr-21-part-11
