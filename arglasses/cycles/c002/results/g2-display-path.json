@@ -1,0 +1,36 @@
+{
+ "id": "g2-display-path",
+ "role": "researcher",
+ "title": "De-risk the LoFi display path before the $599 purchase: G2 enterprise enablement (M27), Even Hub cloud path, a Linux BLE host, and sourced fallback glasses",
+ "status": "done",
+ "report": "cycles/c002/g2-display-path.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 21,
+  "refuted": 8,
+  "unverifiable": 1
+ },
+ "summary": "The fixer re-read the primary pages and code and applied the three red-team lenses' fixes to research/g2-display-path.md and data/g2-display-path.yaml (now 19 records). The changes: return-policy conditions; a $49-a-month rental route run by Whim; the gateway's 0-100 ms text queue (583 ms mean / 633 ms worst at its default); photon M1 pass lines of 250/260 ms; the even-g2-js 62.5 ms figure recast as a timer bound; Frame and Halo rank swap with Frame probably not sold new; and rev 1.1 baselines (132.2 g, $949.07). Fallback contrast and T now include the OG110AF factor, and three candidates compute all five R-DSP rows on an ASSUMED T. Kill fact (a) stays narrowed. calc.sources reports 0 errors and pytest 309 passed. The report is at cycles/c002/g2-display-path.md.",
+ "rule_changes": [],
+ "issues_left": [
+  "Acceptance 3 rests on ASSUMED T for all three fully computed candidates (XREAL 1S, Z100, Rokid), and the Rokid is over the price cap. Acceptance: a lux-meter session for any bought candidate; its transmittance and luminance_eye_nits specs then carry MEASURED: srcs and the F3 rows are recomputed",
+  "Even's answers to F4 questions 1-9 (B-53). Acceptance: answers recorded as sourced specs in g2path-enterprise-enablement, g2path-g2a-purchase-terms.restocking_fee_usd and g2path-g2a-rental.enterprise_enablement_on_rental, replacing ASSUMED values",
+  "M27 bench. Acceptance: a MEASURED log records the firmware version and whether 8450 is present, the community text path from the Pi 5 in the closed pouch for >= 1 h, and M1 photon median and p95 (100 updates) at the minimum and default gateway queue intervals, plus the keep/return or rent/buy decision",
+  "Whim rental terms. Acceptance: minimum term, damage fees and firmware-change policy recorded in g2path-g2a-rental.rental_terms with a source",
+  "Frame new stock and ENGO 3 lens category need www.brilliant.xyz and us.engoeyewear.com. Acceptance: new_stock and the ENGO transmittance sourced from the vendor pages, with the UNVERIFIED/ASSUMED tags removed"
+ ],
+ "followups": [
+  "Designer (LoFi): fix designs/lofi/design.md section 6 step 6 and the M27 row, which say startOta can install the first enterprise image; the route is Even's. Add the Pi-hosted community BLE path as an option ahead of Even Hub in the trade table, citing data/g2-display-path.yaml. Acceptance: design.md no longer claims startOta installs the first image, the trade table has a Pi-host row with sourced phone, cloud and latency cells, and calc.sources reports 0 errors.",
+  "Builder (B-11): write the G2 display adapter against an interface with two backends, a local HTTP text endpoint (men-g2-ble-gateway POST /api/display) and the Android enterprise-SDK relay. Acceptance: a dry-run replays a JSONL session through a mock HTTP backend, and tests pass.",
+  "User (B-53): before ordering, register an Even developer account, apply for alpha access, and send the F4 message in research/g2-display-path.md. Then order the G2 A without prescription lenses. Acceptance: Even's answers are recorded as sourced specs in data/g2-display-path.yaml#g2path-enterprise-enablement, replacing the ASSUMED values.",
+  "Bench (M27, inside the 14-day return window): run the protocol in F5 steps 2-6 of research/g2-display-path.md. Acceptance: a MEASURED log under the repo records the firmware version, whether 8450 is present, community text on the Pi 5 with at least 1 h link stability, and M1 photon latency (median and p95, 100 updates). The keep-or-return decision is logged by day 12.",
+  "Side lane (cots-display-glasses): update #even-realities-g2-enterprise-sdk.version to Android 0.1.0-beta.15 (Maven Central). Upgrade #even-hub-sdk.grey_levels and #even-realities-g2.grey_bits, citing the evenhub-templates README ('4-bit greyscale (16 shades of green)'). Acceptance: calc.sources reports 0 errors and the tags are removed.",
+  "Integrator: rebuild research/INDEX.md with python3 research/make_index.py so it lists g2-display-path. Acceptance: INDEX.md has a g2-display-path entry showing 18 records.",
+  "Designer (LoFi): fix design.md section 6 step 6 (lines 384-385) and the M27 row (line 499), since startOta cannot install the first enterprise image. Add the Pi-hosted community BLE path as option A-fallback 0. State the M1 convention (photon replacing ble_display+display_frame: 250/260 ms; or ble_display alone: 233/243 ms). Decide whether the calc should attenuate display L by the protector (physical cr 5.90/1.153 for the G2). Acceptance: no startOta first-install claim; a Pi-host trade-table row with sourced cells; calc.sources 0 errors",
+  "Builder (B-11): G2 display adapter with two backends, local gateway POST /api/display (configurable and logged text_queue_interval_ms, or queue bypass) and the Android enterprise-SDK relay. Acceptance: JSONL dry-run through a mock HTTP backend with per-cue timestamps; tests pass",
+  "User (B-53): register the Even developer account, apply for alpha access, send the F4 message; in the contiguous US consider the $49 rental for M27 steps 2-3 before buying",
+  "Side lane (cots-display-glasses): set #even-realities-g2-enterprise-sdk to Android 0.1.0-beta.15 (Maven Central and the Flutter README); upgrade the #even-hub-sdk grey levels and #even-realities-g2.grey_bits with the evenhub-templates README",
+  "Integrator: rebuild research/INDEX.md (python3 research/make_index.py), expecting a g2-display-path entry with 19 records. If LoFi rev 1.1 does not land, add 12.2 g to every head_mass_lofi_g and use a $988.57 BOM base"
+ ]
+}
