@@ -6,9 +6,11 @@
 Matching: an injected error is caught by the earliest ALERT (or a timing CUE) of a compatible type about the same
 step, or by an ASK about that step if the person then notices (P_NOTICE). It is caught before commit if that
 happens by the error's deadline. Every ALERT that matches no injected error is a false alarm.
-An alert may match an injection only if it fires at or after the error happened (alert.t >= inj.t; for an omission,
-inj.t is the start of the omitted step): an ASK or ALERT that fires before the step it is about has started cannot
-have seen the error (backlog B-23). Such an alert matches nothing; an early ALERT counts as a false alarm. The number
+An alert may match an injection only if it fires at or after the error happened (alert.t >= error_time; for an
+omission, the start of the omitted step): an ASK or ALERT that fires before the step it is about has started cannot
+have seen the error (backlog B-23). error_time is inj.t, except for wrong_order: trace.py sets inj.t to the start of
+the step done late (after the swap), but the error happens when the next step is started first, so error_time is
+the earlier of the two starts (error_time()). Such an alert matches nothing; an early ALERT counts as a false alarm. The number
 refused is reported, unscored, as summary.early_alerts_refused (block early_alerts gives the detail).
 Whether the person notices an ASK is drawn once per check of the injected step, before matching, so the number of
 draws does not depend on which alerts fired (common random numbers: with the same seed, a change that only removes or
@@ -113,6 +115,16 @@ def run_once(proc, params, ref, rng, inject):
     return tr, alerts
 
 
+def error_time(tr, inj) -> float:
+    """When an injected error happened, for the early-match rule (module docstring)."""
+    e = inj.err
+    if e.type != "wrong_order":
+        return inj.t
+    ids = [s.id for s in tr.proc.steps]
+    k = ids.index(e.step)
+    return min(inj.t, tr.by_id(ids[k + 1]).start) if k + 1 < len(ids) else inj.t
+
+
 def score_run(tr, alerts, rng):
     used = set()
     results = []
@@ -124,6 +136,7 @@ def score_run(tr, alerts, rng):
         early = []  # indices of compatible alerts refused because they fired before the error happened
         # one notice draw per check of the step, whatever alerts fired (an engine asks each check at most once)
         notice = {c: rng.random() for c in tr.proc.step(e.step).checks()}
+        t_err = error_time(tr, inj)
         for ai, a in enumerate(alerts):
             if a.step not in steps:
                 continue
@@ -132,7 +145,7 @@ def score_run(tr, alerts, rng):
                 continue
             if not ok_type:
                 continue
-            if a.t < inj.t:  # fired before the error happened: cannot have seen it (module docstring)
+            if a.t < t_err:  # fired before the error happened: cannot have seen it (module docstring)
                 early.append(ai)
                 continue
             if a.level == "ASK" and notice[a.evidence["check"]] >= P_NOTICE:
@@ -152,7 +165,7 @@ def score_run(tr, alerts, rng):
         before = best is not None and best.t <= inj.deadline
         results.append(dict(error=e.id, type=e.type, severity=e.severity, caught=best is not None, before=before,
                             p_prevented=p_prev, protected=p_prev + (1 - p_prev) * float(before),
-                            latency=None if best is None else best.t - inj.t, matched=matched,
+                            latency=None if best is None else best.t - t_err, matched=matched,
                             deadline=inj.deadline, early_refused=early))
     fa = [a for i, a in enumerate(alerts) if a.level == "ALERT" and i not in used]
     asks = [a for a in alerts if a.level == "ASK"]
@@ -454,8 +467,9 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=
                early_alerts=dict(refused=early["refused"], by_level=dict(sorted(early["by_level"].items())),
                                  by_error_type=dict(sorted(early["by_type"].items())),
                                  injections_with_only_early_alerts=early["injections_only_early"],
-                                 rule="an alert matches an injection only if alert.t >= inj.t (omission: the start "
-                                      "of the omitted step); unscored"),
+                                 rule="an alert matches an injection only if alert.t >= the error's time (omission: "
+                                      "the start of the omitted step; wrong_order: the earlier start of the swapped "
+                                      "pair); unscored"),
                by_type={k: dict(recall=round(v[1] / v[0], 3), before_commit=round(v[2] / v[0], 3))
                         for k, v in sorted(by_type.items())},
                per_procedure=per_proc,

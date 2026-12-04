@@ -1,60 +1,68 @@
 # Perception-gap records: published numbers for the ai.channels leaves that both designs still carry as ASSUMED
 # (item perception-gap-records, cycle 2, backlog B-33 / B-52). Research note: research/perception-gaps.md.
-# Seen 2026-12-04. Every decisive number below was re-read by the worker on 2026-12-04 from the primary PDF
-# (arxiv.org) or the PMC OAI full text (pmc.ncbi.nlm.nih.gov); the notes say where a value is a scout read only.
+# Seen 2026-12-04. Every decisive number below was re-read on 2026-12-04 from the primary PDF (arxiv.org) or the PMC
+# OAI full text (pmc.ncbi.nlm.nih.gov), by the worker and again by the fixer after the red-team review.
 #
 # Same conventions as data/perception-channels.yaml (header there):
 #   recall      zone: chance of one zone_breach detection per breach (0-1), assistant/sim/perception.py, zone block
 #   fp_per_min  step: spurious step_seen events per minute, Poisson over the whole run (spurious-step block)
-#   fp          count: read here as the per-gate wrong-count probability (the item's definition); the simulator
-#               applies it only when the count is unresolved, and the notes of each count record say what that does
-# A spec whose key is one of these simulator keys holds the value meant for that key, with its mapping written in
-# the src. Every other key is context (the published number it rests on, or an alternative reading) and should not
-# back an ai.channels value. A value mapped from another metric (F-measure, AP, accuracy, a per-decision rate) has
-# tag UNVERIFIED and src "derived: <arithmetic> from <URL>#page". Where a paper's metric is called recall, the key
-# and src say what it measures in plain words, because calc/sources.py reads that word after a URL as a value
-# recalled from memory. No record here backs ai.channels.tool.p: no usable delivery rate is published (null result
-# in research/perception-gaps.md F4).
+#   fp          count: P(a wrong count is emitted | the gate is unresolved); a resolved gate is always counted right
+#               (counts block). No record here holds a count.fp value: no published number means that (F3).
+# Only a spec whose key is one of these simulator keys holds a value meant for a design leaf, with its mapping written
+# in the src. There are two: gap-zone-interaction-headworn-enigma51.recall (HiFi zone.recall) and
+# gap-step-vlm-zeroshot-proactive-glasses.fp_per_min (LoFi step.fp_per_min). Every other key is context.
+# Context that is a share, score or probability is stored in percent (keys ending _pct) or as a count or per-hour
+# rate, so that no context key can pass the 2% value check of calc/sources.py for a 0-1 channel leaf (fixer rule,
+# cycle 2: a context spec in 0-1 units with a URL src would grade 1.0 if a design cited it at a nearby design value).
+# A value mapped from another metric has tag UNVERIFIED and src "derived: <arithmetic> from <URL>#page"; a value
+# whose source is internally inconsistent has tag CONFLICT.
+# Null results (no record): LoFi zone.recall (F1), HiFi count.fp (F3), HiFi tool.p (F4) in research/perception-gaps.md.
 
 # ---------------------------------------------------------------- aseptic zone (ai.channels.zone.recall)
 - id: gap-zone-contact-offtheshelf-epic
   category: model
-  name: Off-the-shelf egocentric hand-object contact detector (100DOH Shan-Full) scored on contact transitions, EPIC-KITCHENS
+  name: Off-the-shelf egocentric hand-object contact detectors scored on per-track contact boundaries, EPIC-KITCHENS (context; backs no design leaf)
   vendor: Yagi, Hasan, Sato, BMVC 2021 (arXiv 2110.10174)
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
   specs:
-    recall: {v: 0.477, src: "derived: zone.recall read as the contact-transition F-measure at precision = recall, i.e. one breach = one hand-object contact onset; Shan-Full (the authors' 100DOH 100k+ego pre-trained model used off the shelf) Boundary Score 0.477 from https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1); Boundary Score is the F-measure of contact/no-contact boundaries matched within six frames, #page=7 (Sec. 4.2)", tag: UNVERIFIED}
-    boundary_f_shan_full: {v: 0.477, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Shan-Full, Boundary Score)", tag: null}
-    boundary_f_shan_contact: {v: 0.516, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Shan-Contact, Boundary Score)", tag: null}
-    boundary_f_contacthands: {v: 0.440, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, ContactHands, Boundary Score)", tag: null}
-    boundary_f_iou_heuristic: {v: 0.505, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, IoU of hand mask and object box, Boundary Score)", tag: null}
-    boundary_f_trained_in_domain: {v: 0.681, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Proposed, Boundary Score)", tag: null}
-    frame_acc_balanced_shan_full: {v: 0.746, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Shan-Full, Frame Acc., balanced by label ratio per #page=7)", tag: null}
-    frame_acc_balanced_trained_in_domain: {v: 0.836, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Proposed, Frame Acc.)", tag: null}
-    boundary_tolerance_frames: {v: 6, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Sec. 4.2, continued: a predicted boundary counts if within six frames of the ground truth)", tag: null}
-    test_tracks_n: {v: 700, src: "https://arxiv.org/pdf/2110.10174v1#page=7 (Sec. 4: 1,200 annotated tracks, 67,000 frames; 240 train / 260 val / 700 test)", tag: null}
+    boundary_f_shan_full_pct: {v: 47.7, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Shan-Full, Boundary Score x 100)", tag: null}
+    boundary_f_fixed_always_contact_pct: {v: 39.4, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Fixed: predicts always contact, so it never predicts a contact change; Sec. 4.3; Boundary Score x 100)", tag: null}
+    boundary_f_shan_contact_pct: {v: 51.6, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Shan-Contact, Boundary Score x 100)", tag: null}
+    boundary_f_contacthands_pct: {v: 44.0, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, ContactHands, Boundary Score x 100)", tag: null}
+    boundary_f_iou_heuristic_pct: {v: 50.5, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, IoU of the input hand mask and object box, Boundary Score x 100)", tag: null}
+    boundary_f_trained_in_domain_pct: {v: 68.1, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Proposed, Boundary Score x 100)", tag: null}
+    frame_acc_balanced_fixed_pct: {v: 50.0, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Fixed, Frame Acc. x 100, balanced by label ratio per Sec. 4.2)", tag: null}
+    frame_acc_balanced_shan_full_pct: {v: 74.6, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Shan-Full, Frame Acc. x 100, balanced by label ratio per Sec. 4.2)", tag: null}
+    frame_acc_balanced_trained_in_domain_pct: {v: 83.6, src: "https://arxiv.org/pdf/2110.10174v1#page=8 (Table 1, Proposed, Frame Acc. x 100)", tag: null}
+    test_tracks_n: {v: 700, src: "https://arxiv.org/pdf/2110.10174v1#page=7 (Sec. 4: 1,200 annotated tracks; 240 train / 260 val / 700 test)", tag: null}
+    tracks_constant_contact_n: {v: 284, src: "https://arxiv.org/pdf/2110.10174v1#page=16 (A.3 Trusted labels: tracks in constant contact, of 1,200 annotated)", tag: null}
+    tracks_never_in_contact_n: {v: 246, src: "https://arxiv.org/pdf/2110.10174v1#page=16 (A.3 Trusted labels: tracks not in contact, of 1,200 annotated)", tag: null}
+    tracks_mixed_contact_n: {v: 670, src: "https://arxiv.org/pdf/2110.10174v1#page=16 (A.3 Trusted labels: tracks with mixed contact states, of 1,200 annotated)", tag: null}
   notes: >-
-    Would back LoFi ai.channels.zone.recall (current design value 0.5, src ASSUMED, grade 0). Citing
-    data/perception-gaps.yaml#gap-zone-contact-offtheshelf-epic.recall with v 0.477 grades 0.5 (derived, UNVERIFIED;
-    0.5 sits 4.8% from 0.477, outside the 2% value check, so the design must carry 0.477). Value vs current: 0.477
-    against 0.5, about equal (0.023 lower). Why this row for LoFi: the LoFi has no glove-trained zone detector and runs
-    zero-shot models (designs/lofi/design.md, open issue 9), and Shan-Full is an off-the-shelf egocentric contact model
-    with no training on this task (it was pre-trained on 100DOH plus egocentric video including EPIC-KITCHENS, #page=8
-    Sec. 4.3; combination rule in appendix A.2, #page=15). Mapping caveats, each cutting a different way: (1) the hand
-    mask and the object box track are given from ground truth (#page=1 abstract, #page=7), so detection of the
-    (gloved) hand and of the zone are not part of the score: optimistic for a real system; (2) the score counts both
-    contact onsets and releases, and the six-frame tolerance (about 0.2-0.24 s at the 25 or 30 fps used, #page=15
-    A.1) is far stricter than a zone channel needs: pessimistic; (3) the authors note the frame-based detectors
-    produce many false positives (#page=8 Sec. 4.4), so precision = recall is a convenience, not a published operating
-    point; (4) bare hands in home kitchens, not gloves in a biosafety cabinet; (5) the LoFi plan is a VLM at about
-    0.2 fps, which can miss a breach shorter than its 5-s sampling interval altogether: optimistic. The same table's
-    in-domain trained model reaches 0.681 (boundary_f_trained_in_domain) with the same given masks; it is context for
-    HiFi, which cites the head-worn record gap-zone-interaction-headworn-enigma51 instead. No paper publishes
-    per-event recall or false triggers per minute for a head-worn or gloved hand-in-zone detector (null result,
-    research/perception-gaps.md F1); zone.fp_per_min stays on data/perception-channels.yaml#chan-zone-fixed-depth (0.32).
+    Context only: does not back LoFi ai.channels.zone.recall (current design value 0.5, src ASSUMED, grade 0), which
+    is a null result (research/perception-gaps.md F1) and stays ASSUMED. The worker's draft offered recall 0.477
+    (Shan-Full's Boundary Score read as per-onset recall); the red team refuted that mapping and the fixer withdrew it.
+    Boundary Score is a per-track F-measure of contact/no-contact boundaries matched within six frames (#page=8 Sec.
+    4.2), and it credits tracks with no contact change when none is predicted: the Fixed baseline, which always
+    predicts contact and so never detects an onset (per-onset recall 0), scores 39.4 (Table 1). 530 of the 1,200
+    annotated tracks (284 constant contact + 246 never in contact, #page=16 A.3) have no contact change. Shan-Full's
+    47.7 is therefore only 8.3 points above a zero-recall predictor and below the IoU heuristic (50.5); its per-onset
+    recall is not published (derived bound on the tracks that do change, if the 39.4-point floor is the share of
+    no-change test tracks: (47.7 - 39.4)/60.6 = 0.14 to 47.7/60.6 = 0.79, too wide to back a value). Other caveats:
+    (1) the hand mask and the object box track are given as inputs (object box tracks annotated; hand instance masks
+    from the authors' hand segmentation network, not annotated, #page=16 A.3), so finding the (gloved) hand and the
+    zone is not scored: optimistic for a real system; (2) the score counts both onsets and releases, with a six-frame
+    tolerance (about 0.2-0.24 s at the 25 or 30 fps used, #page=15 A.1); (3) the authors say the frame-based detectors
+    performed equal or worse than IoU, "producing many false positive predictions" (#page=8 Sec. 4.4); (4) bare
+    hands in home kitchens, not gloves in a biosafety cabinet; (5) the LoFi plan is a VLM at about 0.2 fps, which can
+    miss a breach shorter than its 5-s sampling interval. Small integer counts (the six-frame tolerance) are kept in
+    these notes, not as specs, so they cannot back an integer design leaf such as a frame count. The context values are stored in percent so that none can
+    back a 0-1 zone.recall: the trained in-domain frame accuracy (83.6) would otherwise pass the 2% check at HiFi's
+    old 0.85, and the IoU heuristic (50.5) at LoFi's 0.5. zone.fp_per_min stays on
+    data/perception-channels.yaml#chan-zone-fixed-depth (0.32).
 
 - id: gap-zone-interaction-headworn-enigma51
   category: model
@@ -65,33 +73,42 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    recall: {v: 0.570, src: "derived: zone.recall read as point-level detection AP at precision = recall, one breach = one first-contact event; first contact vs de-contact p-mAP 56.97 at a 1 s temporal offset threshold (the tightest published threshold, and the one nearest the simulator's emission at breach time plus fast-path latency) from https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3); task and matching rule on #page=7 (Sec. 4.1)", tag: UNVERIFIED}
+    recall: {v: 0.570, src: "derived: zone.recall read as point-level detection AP at precision = recall, one breach = one contact event; first contact vs de-contact p-mAP 56.97 at the 1 s temporal offset threshold (mean AP over the first-contact and de-contact classes; the first-contact class alone is not published), from https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3); task and matching rule (|predicted - true timestamp| within the threshold) on #page=7 (Sec. 4.1). The 1-s threshold is taken as the conservative end: the scorer (assistant/sim/run.py score_run) credits a zone_breach anywhere between the breach and the end of its step, so the 10-s value 0.740 and the 1-10 s mean 0.664 are the less conservative readings, but a looser p-mAP threshold also credits predictions up to t s before the event, which the scorer refuses, and the baseline is offline", tag: UNVERIFIED}
     pmap_contact_pct_1s: {v: 56.97, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, first contact vs. de-contact, 1 s)", tag: null}
     pmap_contact_pct_2s: {v: 59.93, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, first contact vs. de-contact, 2 s)", tag: null}
     pmap_contact_pct_5s: {v: 66.09, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, first contact vs. de-contact, 5 s)", tag: null}
     pmap_contact_pct_10s: {v: 74.02, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, first contact vs. de-contact, 10 s)", tag: null}
-    mpmap_contact_pct: {v: 66.41, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, first contact vs. de-contact, mean over 1-10 s)", tag: null}
+    mpmap_contact_pct: {v: 66.41, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, first contact vs. de-contact, mean over the ten thresholds 1-10 s)", tag: null}
     mpmap_take_release_pct: {v: 41.45, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 3, take vs. release, mean over 1-10 s)", tag: null}
     ap_hand_state_pct: {v: 73.31, src: "https://arxiv.org/pdf/2309.14809v2#page=8 (Table 4, AP Hand+State, per-frame contact state)", tag: null}
     interactions_n: {v: 14036, src: "https://arxiv.org/pdf/2309.14809v2#page=5 (Sec. 3.1, temporal and verb annotations)", tag: null}
     video_h: {v: 22, src: "https://arxiv.org/pdf/2309.14809v2#page=5 (Sec. 3.1: HoloLens 2, 2272x1278 at 30 fps, 22 hours of video)", tag: null}
   notes: >-
-    Would back HiFi ai.channels.zone.recall (current design value 0.85, src ASSUMED FM-17, grade 0). Citing
+    Would back HiFi ai.channels.zone.recall (pre-cycle design value 0.85, src ASSUMED FM-17, grade 0). Citing
     data/perception-gaps.yaml#gap-zone-interaction-headworn-enigma51.recall with v 0.57 grades 0.5 (derived,
-    UNVERIFIED). Value vs current: 0.570 against 0.85, i.e. 0.28 lower: the ASSUMED 0.85 is optimistic against every
-    trained egocentric contact result found (0.57-0.74 here across 1-10 s thresholds; 0.681 for an in-domain model
-    with ground-truth masks, gap-zone-contact-offtheshelf-epic). Why this row for HiFi: head-worn HoloLens 2 RGB, an
-    industrial lab bench (19 subjects repairing electrical boards), a model trained in-domain, and detection of
-    first-contact events from untrimmed video, which is the HiFi class (trained detector on the Orin NX). Mapping
-    caveats: (1) AP is the area under the precision-score curve, not recall at an operating point; the break-even
-    point is not published; (2) ActionFormer runs offline on pre-extracted features of the whole video, so an online
-    detector would likely do worse; (3) the 1-s threshold is a choice: the 10-s threshold gives 0.74, still 0.11 below
-    0.85; (4) whether participants wore gloves is not stated; on GlovEgo-HOI-Real (16.56% of hands carry inpainted
-    work gloves) per-frame AP Hand+State is 43-49 against 73.31 here (research/perception-gaps.md F1), so gloves likely
-    lower it further; (5) a zone breach (hand crossing a hood sash or passing over an open vessel) is not the same
-    event as touching an object. False triggers: no rate is published; at precision = recall about 0.43 false events
-    per true one (derived: R(1 - P)/P at P = R = 0.57), and ENIGMA-51 has about 10.6 interactions per minute (14,036 in 22 h), which are object
-    interactions, not zone approaches, so they cannot be turned into zone.fp_per_min.
+    UNVERIFIED). Value vs that design value: 0.570 against 0.85, 0.28 lower. (On 2026-12-04 the concurrent HiFi design
+    item already carries 0.57 with a derived src citing the same table.) The ASSUMED 0.85 is optimistic against every
+    trained egocentric contact result found: event p-mAP 0.57-0.74 here across 1-10 s thresholds; per-frame contact
+    AP up to 0.787 on VISOR (https://arxiv.org/pdf/2209.13064#page=9 Table 4, test mask AP Hand, Contact 78.7); 68.1
+    boundary F for an in-domain model with given masks (gap-zone-contact-offtheshelf-epic). Why this row for HiFi:
+    head-worn HoloLens 2 RGB, an industrial lab bench (19 subjects repairing electrical boards), a model trained
+    in-domain, and detection of contact events from untrimmed video, which is the HiFi class (trained detector on the
+    Orin NX). Mapping caveats: (1) AP is the area under the precision-score curve, not recall at an operating point;
+    the break-even point is not published; (2) ActionFormer runs offline on pre-extracted features of the whole video,
+    so an online detector would likely do worse; (3) the 1-s threshold is a choice (src): 10 s gives 0.74, still 0.11
+    below 0.85; (4) gloves are not stated (GlovEgo-HOI, https://arxiv.org/pdf/2601.09528v1#page=3 Table 1, lists
+    ENIGMA-51 without PPE annotations). GlovEgo-HOI-Real reports AP Hand+State 42.85-51.16 (#page=6 Table 3) on a
+    different dataset (EgoISM-HOI frames) and model, where only 16.56% of test hands carry inpainted gloves and the
+    real training set is 1,010 images (#page=4 Table 2); the paper does not isolate a glove effect, so no glove
+    penalty can be derived from it; FM-17 must measure it; (5) a zone breach (hand crossing a hood sash or passing
+    over an open vessel) is not the same event as touching an object; (6) p-mAP is the mean over the first-contact and
+    de-contact classes; first contact alone is not published. False triggers: no rate is published; at precision =
+    recall about 0.43 false events per true one (derived: R(1 - P)/P at P = R = 0.57), and ENIGMA-51 has about 10.6
+    interactions per minute (14,036 in 22 h), which are object interactions, not zone approaches, so they cannot be
+    turned into zone.fp_per_min. Simulator effect (fixer re-run, 2026-12-04 working tree, 5 seeds x 300 runs,
+    research/perception-gaps.md F5): 0.85 -> 0.57 (count.fp 0.05) lowers HiFi R-AI-4 0.865 -> 0.855 and R-AI-5
+    0.793 -> 0.784 (means of 5 seeds; seed spread 0.002-0.006) and aseptic-type recall 0.887 -> 0.673; the
+    integrator reruns on the final tree.
 
 # ---------------------------------------------------------------- step recognition (ai.channels.step.fp_per_min)
 - id: gap-step-vlm-zeroshot-proactive-glasses
@@ -103,87 +120,101 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    fp_per_min: {v: 1.20, src: "derived: false interrupts per silent decision x mid-step decisions per minute = 0.168 x (7.5 - 0.346) = 1.20, deciding once per 8-s clip (7.5 per minute) with the program's 0.346 steps/min taken out; 0.168 is GPT-5.6, the median of the three proprietary models (Gemini 3.6 Flash 0.159, Claude Opus 5 0.280), zero-shot, no plan, on EgoProactive, solved from interrupt F1 .602 and silent F1 .686 with 5,338 interrupt and 4,561 silent points, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5); 8-s clip from #page=3 (Sec. 2.1)", tag: UNVERIFIED}
+    fp_per_min: {v: 1.96, src: "derived: false interrupts per silent decision x LoFi mid-step polls per minute = 0.168 x (12 - 0.346) = 1.96, one VLM crop every 5 s (LoFi plan, designs/lofi/design.md section 11: 'planned 0.2 fps (one crop every 5 s while a procedure runs)') less the program's 0.346 step boundaries per minute; 0.168 is GPT-5.6, the median of the three proprietary models (Gemini 3.6 Flash 0.159, Claude Opus 5 0.280), zero-shot, no plan, on EgoProactive, solved from interrupt F1 .602 and silent F1 .686 with 5,338 interrupt and 4,561 silent points, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5)", tag: UNVERIFIED}
+    fp_per_min_8s_clip: {v: 1.20, src: "derived: 0.168 x (7.5 - 0.346) = 1.20 if a poller decided once per 8-s clip (7.5 per minute), a cadence the LoFi does not use; inputs as fp_per_min, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16), #page=16 (Table 5) and #page=3 (Sec. 2.1, 8-s clip)", tag: UNVERIFIED}
     fp_per_silent_decision: {v: 0.168, src: "derived: confusion matrix solved from interrupt F1 .602 and silent F1 .686 (GPT-5.6, no plan) with 5,338 interrupt and 4,561 silent points: 765 of 4,561 silent points answered interrupt, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5); the same counts reproduce the always-interrupt and always-silent baselines of #page=17 (Table 6)", tag: UNVERIFIED}
     fp_per_silent_decision_gemini36flash: {v: 0.159, src: "derived: as fp_per_silent_decision, Gemini 3.6 Flash no plan, interrupt F1 .590, silent F1 .685, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5)", tag: UNVERIFIED}
     fp_per_silent_decision_opus5: {v: 0.280, src: "derived: as fp_per_silent_decision, Claude Opus 5 no plan, interrupt F1 .695, silent F1 .680, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5)", tag: UNVERIFIED}
+    fp_per_silent_decision_median_all8: {v: 0.332, src: "derived: median of the eight no-plan EgoProactive rows, (0.280 + 0.385)/2 = 0.332 (Kimi K3 0.150, Gemini 3.6 Flash 0.159, GPT-5.6 0.168, Opus 5 0.280, Gemma 31B 0.385, Inkling 0.560, Qwen 27B 0.582, Muse 30B 0.612), each solved from IF1/SF1 with the Table 5 counts, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5)", tag: UNVERIFIED}
     fp_per_silent_decision_holoassist_gpt56: {v: 0.370, src: "derived: as fp_per_silent_decision on HoloAssist (HoloLens 2), GPT-5.6 no plan, interrupt F1 .417, silent F1 .532, 1,695 interrupt and 1,493 silent points, from https://arxiv.org/pdf/2606.04970v2#page=21 (Table 15) and #page=16 (Table 5)", tag: UNVERIFIED}
-    fp_per_min_lofi_poll_5s: {v: 2.02, src: "derived: 0.168 false interrupts per silent decision x 12 decisions per minute (one VLM call every 5 s, designs/lofi/design.md section 11) from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5)", tag: UNVERIFIED}
     false_interrupts_per_interrupt_point: {v: 0.143, src: "derived: 765 false interrupts / 5,338 interrupt points (GPT-5.6, no plan, EgoProactive); a ratio of the benchmark's annotation density (0.85 silent points per interrupt point), not of a deployed poller, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16) and #page=16 (Table 5)", tag: UNVERIFIED}
-    interrupt_f1_gpt56_egoproactive: {v: 0.602, src: "https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16, GPT-5.6, No plan, IF1)", tag: null}
-    silent_f1_gpt56_egoproactive: {v: 0.686, src: "https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16, GPT-5.6, No plan, SF1)", tag: null}
+    false_interrupts_per_video_h_benchmark: {v: 24.4, src: "derived: 765 false interrupts (GPT-5.6, no plan) / 31.4 h of EgoProactive video, from https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16), #page=16 (Table 5) and #page=3 (Sec. 2.2); set by how densely silent points were placed, context only", tag: UNVERIFIED}
+    silent_points_per_video_h: {v: 145.3, src: "derived: 4,561 silent points / 31.4 h of EgoProactive video (2.42 per minute), from https://arxiv.org/pdf/2606.04970v2#page=16 (Table 5) and #page=3 (Sec. 2.2)", tag: UNVERIFIED}
+    video_h_egoproactive: {v: 31.4, src: "https://arxiv.org/pdf/2606.04970v2#page=3 (Sec. 2.2: 700 sessions totaling 31.4 hours from about 30 participants)", tag: null}
+    interrupt_f1_gpt56_egoproactive_pct: {v: 60.2, src: "https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16, GPT-5.6, No plan, IF1 x 100)", tag: null}
+    silent_f1_gpt56_egoproactive_pct: {v: 68.6, src: "https://arxiv.org/pdf/2606.04970v2#page=22 (Table 16, GPT-5.6, No plan, SF1 x 100)", tag: null}
     interrupt_points_egoproactive_n: {v: 5338, src: "https://arxiv.org/pdf/2606.04970v2#page=16 (Table 5, EgoProactive, Interrupt)", tag: null}
     silent_points_egoproactive_n: {v: 4561, src: "https://arxiv.org/pdf/2606.04970v2#page=16 (Table 5, EgoProactive, Silent)", tag: null}
     decision_clip_s: {v: 8, src: "https://arxiv.org/pdf/2606.04970v2#page=3 (Sec. 2.1: a decision point is a time t with the 8 s clip ending at t, sampled at 2 fps per #page=6)", tag: null}
   notes: >-
     Would back LoFi ai.channels.step.fp_per_min (current design value 0.1, src ASSUMED, grade 0). Citing
-    data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min with v 1.2 grades 0.5 (derived,
-    UNVERIFIED). Value vs current: 1.20 against 0.1, twelve times higher: the 0.1 is optimistic for a zero-shot
-    frontier VLM. Setting: Pro2 Bench decision points, each the 8-s clip (up to 16 frames at 2 fps) ending at t plus
-    the reference dialogue history; interrupt points sit at step boundaries and out-of-plan onsets, silent points
-    between them with no interrupt within the clip or the next 2 s (#page=3 Sec. 2.1). A false interrupt is the model
-    saying a step is done (or a deviation happened) mid-step, which is what a spurious step_seen is in the simulator.
-    EgoProactive is the smart-glasses source and is held out from all training (#page=7). Mapping caveats:
-    (1) the confusion matrix assumes every output parsed as silent or interrupt (invalid outputs count as errors in the
-    paper; their share is not published); (2) each decision uses the reference history, so errors do not compound;
-    (3) consecutive decisions in a deployed poller are correlated, so independence per 8 s is a model; a k-of-n
-    debounce would lower the rate, but no paper publishes a debounced rate; (4) the LoFi sends one crop per call to
-    Claude Haiku 5.5, which no paper has tested; a single frame carries less evidence than a 16-frame clip; (5) at the
-    LoFi's own planned cadence (one call every 5 s) the same per-decision rate gives 2.02/min
-    (fp_per_min_lofi_poll_5s); (6) per true step the benchmark gives 0.143 false interrupts
-    (false_interrupts_per_interrupt_point), i.e. 0.05/min at 0.346 steps/min, but that ratio is set by how densely the
-    annotators placed silent points (0.85 per interrupt point), not by how often a deployed system asks, so it should
-    not back fp_per_min. Zero-shot, no model completes more than 26% of a procedure's interventions before its first
-    error (#page=7 Table 2). The paper's "Plan" rows (a fixed or row-local plan, best-of selection, #page=13) give
-    0.20-0.36 per silent decision on EgoProactive (derived, research/perception-gaps.md F2), no lower. Simulator
-    effect (private run on a working-tree snapshot, research/perception-gaps.md F5): with trust_sequence false,
-    0.1 -> 1.2 changed LoFi R-AI-4 0.800 -> 0.795 and asks/h 3.52 -> 3.41, FA/h unchanged.
+    data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min with v 1.96 grades 0.5 (derived,
+    UNVERIFIED). Value vs current: 1.96 against 0.1, about 20 times higher: the 0.1 is optimistic for a zero-shot
+    frontier VLM. The stored value uses the LoFi's own planned cadence (one crop every 5 s); the worker's draft stored
+    1.20, which assumed one decision per 8-s clip (kept as fp_per_min_8s_clip, context). Setting: Pro2 Bench decision
+    points, each the 8-s clip (up to 16 frames at 2 fps) ending at t plus the reference dialogue history; interrupt
+    points sit at step boundaries and out-of-plan onsets, silent points between them (#page=3 Sec. 2.1). A false
+    interrupt is the model saying a step is done (or a deviation happened) mid-step, which is what a spurious step_seen
+    is in the simulator. EgoProactive is the smart-glasses source and is held out from all training (#page=7). Mapping
+    caveats: (1) the confusion matrix assumes every output parsed as silent or interrupt (invalid outputs count as
+    errors in the paper; their share is not published); (2) each decision uses the reference history, so errors do
+    not compound; (3) consecutive polls are correlated, so independence per poll is a model; a k-of-n debounce would
+    lower the rate, but no paper publishes a debounced rate; (4) the LoFi sends one crop per call to Claude Haiku 5.5,
+    which no paper has tested; a single frame carries less evidence than a 16-frame clip; (5) per true step the
+    benchmark gives 0.143 false interrupts (false_interrupts_per_interrupt_point), and per hour of its video 24.4
+    (0.41/min), but both are set by how densely the annotators placed silent points (2.42 per minute; 0.85 per
+    interrupt point), not by how often a deployed system asks, so they must not back fp_per_min; (6) the Pro2
+    authors' own system decides every 500 ms (#page=6), so a fixed-cadence poller is the deployed reading; (7) the
+    per-decision rate is a lower bound: a silent point has no interrupt point within its 8-s clip or the following
+    2 s (#page=3 Sec. 2.1), so the polls in the 8 s after and the 2 s before each boundary, the hardest for a
+    deployed recogniser, are not in the denominator, and 0.168 is the third-lowest of the eight no-plan models; Haiku
+    5.5 is a small model, so its per-poll rate is likely higher (Opus 5 0.280 gives 3.26/min at the 5-s cadence; the
+    all-eight median 0.332 gives 3.88/min; derived). Zero-shot, no model completes more than 26% of a procedure's
+    interventions before its first error (#page=7 Table 2). The paper's "Plan" rows give 0.20-0.36 per silent
+    decision on EgoProactive (derived, research/perception-gaps.md F2), no lower. Simulator effect (fixer re-run,
+    2026-12-04 working tree, 5 seeds x 300 runs, research/perception-gaps.md F5): with trust_sequence false, 0.1 ->
+    1.96 lowers LoFi R-AI-4 0.794 -> 0.786 and R-AI-5 0.703 -> 0.696 (means of 5 seeds) and asks/h 3.39 -> 3.28, FA/h
+    unchanged; the integrator reruns on the final tree.
 
-# ---------------------------------------------------------------- counting (ai.channels.count.fp)
+# ---------------------------------------------------------------- counting (context for ai.channels.count.fp)
 - id: gap-count-rebar-uav-trained
   category: model
-  name: Trained detectors counting rebar ends in close-range (1-2 m) handheld-drone images, per-image exact-count accuracy
+  name: Trained detectors counting rebar ends in close-range (1-2 m) images from a manually flown drone (DJI Phantom 4 Pro), reported per-image exact-count accuracy
   vendor: Wang et al., Scientific Reports 15:33702 (2025), doi 10.1038/s41598-025-18964-1
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
   specs:
-    fp: {v: 0.137, src: "derived: count.fp read as the per-gate wrong-count probability of a trained detector at N about 25 (am2 fasteners N=24): 1 - 0.8627 rebar-count accuracy (share of images whose predicted count equals the true count) of YOLOv10-PVT + shearing, the configuration with the best validation count accuracy of the 60 trained (87.36, Tables 2-3), on the 146-image held-out test set with 3,700 rebars, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4; metric defined under Evaluation metrics; test-set size in Table 1)", tag: UNVERIFIED}
-    count_acc_test_pct_yolov10_pvt_shearing: {v: 86.27, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, YOLOv10 PVT Shearing, test, rebar count accuracy)", tag: null}
-    count_acc_test_pct_yolov10_pvt_original: {v: 80.28, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 6, YOLOv10-PVT, Original (baseline), test, rebar-count accuracy)", tag: null}
-    count_acc_test_pct_frcnn_r101_contrast: {v: 83.88, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, Faster R-CNN ResNet-101 Contrast, test, rebar count accuracy)", tag: null}
-    count_acc_test_pct_frcnn_r152_sum: {v: 81.30, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, Faster R-CNN ResNet-152 A sum of techniques, test, rebar count accuracy)", tag: null}
+    wrong_count_share_resolved_pct_n25: {v: 13.7, src: "derived: 100 - 86.27 reported rebar-count accuracy ('the proportion of images for which the predicted rebar count equals the ground-truth count') of YOLOv10-PVT + shearing on the 146-image test set with 3,700 rebars (25.3 per image), i.e. a wrong-count share on images where the parts are in view; the reported accuracies are not attainable as shares of 146 images (see notes), from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4; metric under Evaluation metrics; test-set size in Table 1)", tag: CONFLICT}
+    count_acc_test_pct_yolov10_pvt_shearing: {v: 86.27, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, YOLOv10 PVT Shearing, test, rebar count accuracy; 86.27% x 146 = 125.95 images, not an integer)", tag: CONFLICT}
+    count_acc_test_pct_yolov10_pvt_original: {v: 80.28, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 6, YOLOv10-PVT, Original (baseline), test, rebar-count accuracy; 80.28% x 146 = 117.21, not an integer)", tag: CONFLICT}
+    count_acc_test_pct_frcnn_r101_contrast: {v: 83.88, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, Faster R-CNN ResNet-101 Contrast, test, rebar count accuracy; 83.88% x 146 = 122.46, not an integer)", tag: CONFLICT}
+    count_acc_test_pct_frcnn_r152_sum: {v: 81.30, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, Faster R-CNN ResNet-152 A sum of techniques, test, rebar count accuracy; 81.30% x 146 = 118.70, not an integer)", tag: CONFLICT}
+    ap50_test_pct_yolov10_pvt_shearing: {v: 87.71, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 4, YOLOv10 PVT Shearing, test, AP50)", tag: null}
     test_images_n: {v: 146, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 1, Test row; Model evaluation in test images)", tag: null}
     test_rebars_n: {v: 3700, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Table 1, Test row)", tag: null}
-    per_object_error_independent: {v: 0.0058, src: "derived: 1 - 0.8627^(1/25.34), 25.34 = 3,700 rebars / 146 test images, if every rebar is miscounted independently, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: UNVERIFIED}
-    wrong_count_share_n4: {v: 0.023, src: "derived: 1 - (1 - 0.0058)^4 under the independence rule above, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: UNVERIFIED}
-    wrong_count_share_n14: {v: 0.078, src: "derived: 1 - (1 - 0.0058)^14 under the independence rule above, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: UNVERIFIED}
-    wrong_count_share_n24: {v: 0.131, src: "derived: 1 - (1 - 0.0058)^24 under the independence rule above, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: UNVERIFIED}
+    per_rebar_error_per_1000_independent: {v: 5.8, src: "derived: 1000 x (1 - 0.8627^(1/25.34)), 25.34 = 3,700 rebars / 146 test images, if every rebar is miscounted independently, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4); rests on the CONFLICT accuracy", tag: CONFLICT}
+    wrong_count_share_pct_n4: {v: 2.3, src: "derived: 100 x (1 - (1 - 0.0058)^4) under the independence rule above, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: CONFLICT}
+    wrong_count_share_pct_n14: {v: 7.8, src: "derived: 100 x (1 - (1 - 0.0058)^14) under the independence rule above, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: CONFLICT}
+    wrong_count_share_pct_n24: {v: 13.1, src: "derived: 100 x (1 - (1 - 0.0058)^24) under the independence rule above, from https://pmc.ncbi.nlm.nih.gov/articles/PMC12480898/ (Tables 1 and 4)", tag: CONFLICT}
   notes: >-
-    Would back HiFi ai.channels.count.fp (current design value 0.05, src ASSUMED FM-16, grade 0). Citing
-    data/perception-gaps.yaml#gap-count-rebar-uav-trained.fp with v 0.137 grades 0.5 (derived, UNVERIFIED). Value vs
-    current: 0.137 against 0.05, 2.7 times higher; 0.05 is at the optimistic end, matched only by a fixed industrial
-    rig (gap-count-screw-fixed-rig, 0.046 at N=24). Why this source: it is the only one found that publishes the
-    per-image exact-count share itself ("the proportion of images for which the predicted rebar count equals the
-    ground-truth count", with a confidence threshold fixed on the validation set), at about the am2 gate's N (25.3
-    per test image against 24), from a hand-flown camera 1-2 m above real construction sites (DJI Phantom 4 Pro,
-    1500 x 900 px images, five sites). The augmentation was chosen on validation (Tables 2-3) and then tested, so
-    the test figure is not test-selected. The paper says the test images come from previously unseen sites but also
-    that the 728 images were split at random 80/20 (CONFLICT within the paper). SIMULATOR SEMANTICS (read first):
-    assistant/sim/perception.py applies count.fp only when the count is unresolved (probability 1 - IN_VIEW x
-    sigmoid) and counts every resolved gate right at any N. The published 0.137 is a wrong-count share on images where
-    the parts are in view and resolved, i.e. the resolved-but-wrong error the simulator sets to zero. Citing it as
-    count.fp therefore still leaves the simulated per-gate wrong-count rate at about (1 - 0.85) x 0.137 = 0.021 on a
-    well-resolved gate, against at least 0.85 x 0.137 = 0.116 for a detector that answers whenever the gate is in
-    view; a false-alarm-matched value would be 0.116 / 0.15 = 0.78 if out-of-view gates abstain, up to 1.0 if they
-    answer (IN_VIEW 0.85, assistant/sim/model.yaml; research/perception-gaps.md F3). In the simulator a larger count.fp also raises count-error
-    detection, because an unresolved gate emits expected +/- 1, which alerts whether or not a part is missing. Model
-    gaps for assistant/: a resolved-but-wrong branch that grows with N, and an unresolved wrong count drawn
-    independently of the true count. N-dependence is not published for trained counters; the wrong_count_share_n*
-    keys use an independent-error rule (the Ishikura power rule) and are context for the am4 (N=4) and am1 (N=14)
-    gates. No source measures a nonzero count on an empty scene (the am2 loose-items gate, N=0). Domain: rebar from
-    above, bare structure, no gloves or hands in view; not aircraft fasteners at 600 mm from a head-worn camera.
+    Context for HiFi ai.channels.count.fp, not a value for it (no fp key): HiFi count.fp is a null result under the
+    current simulator semantics (research/perception-gaps.md F3). Pre-cycle design value 0.05 (src ASSUMED FM-16,
+    grade 0); on 2026-12-04 the concurrent HiFi design item carries 0.137 with a derived src citing this paper
+    directly, which this record does not support. SIMULATOR SEMANTICS: assistant/sim/perception.py (counts block)
+    uses count.fp only as P(wrong count | unresolved), the unresolved share being 1 - IN_VIEW x sigmoid (0.15 at
+    every HiFi gate), and counts every resolved gate right at any N. The program convention sets an always-answer
+    counter to 1.0 (data/perception-channels.yaml#chan-count-vlm-crop.fp), and the cycle-1 LoFi fix ruled a
+    wrong-answer share "context, not a value for count.fp" (designs/lofi/params.yaml count.fp note). The share
+    reported here is a resolved-but-wrong error, for which the simulator has no slot: citing 13.7% as count.fp would
+    give about 0.15 x 0.137 = 0.021 simulated wrong counts per gate, against at least 0.85 x 0.137 = 0.116 for a
+    detector answering whenever the gate is in view, and in the simulator a larger count.fp raises count-error
+    detection, because an unresolved gate emits expected +/- 1, which alerts whether or not a part is missing (fixer
+    re-run, HiFi with zone.recall 0.57, means of 5 seeds: count.fp 0.05 -> 0.137 leaves R-AI-4 within the seed spread
+    (0.855 -> 0.854) while count-type recall rises 0.944 -> 0.950; 0.78 gives 0.984 and 1.0 gives 1.000, F5). It moves when assistant/ adds a resolved-but-wrong branch;
+    then a 0-1 key with its mapping can be added here. SOURCE CONSISTENCY (CONFLICT): the paper defines rebar-count
+    accuracy as the share of images whose predicted count equals the true count, but none of the 15 distinct
+    test-set accuracies in Tables 4 and 6 equals k/146 at two decimals (86.27% x 146 = 125.95; 126/146 = 86.30), and
+    every test accuracy is 0.981-0.991 x the same row's AP50 (86.27/87.71 = 0.984), so the reported figure may not be
+    the per-image share it is defined as. The paper also reports a validation column and a validation-set confidence
+    threshold while describing only a random 80/20 train/test split of 728 images, and says the test images come
+    from previously unseen sites while also calling the split random. Setting: a DJI Phantom 4 Pro operated manually
+    by inspectors 1-2 m above rebar at five construction sites, 1500 x 900 px images, about 25 rebars per test image
+    (am2 has 24 fasteners). The wrong_count_share_pct_n* keys use an independent-error rule (the Ishikura power rule)
+    and rest on the CONFLICT accuracy. No source measures a nonzero count on an empty scene (the am2 loose-items gate,
+    N=0). Domain: rebar from above, no gloves or hands in view; not aircraft fasteners at 600 mm from a head-worn
+    camera.
 
 - id: gap-count-screw-fixed-rig
   category: model
@@ -196,22 +227,22 @@
   specs:
     screws_tested_n: {v: 3070, src: "https://arxiv.org/pdf/2603.29363#page=10 (Sec. 4.2, Test Evaluation Gauge)", tag: null}
     true_positives_n: {v: 3064, src: "https://arxiv.org/pdf/2603.29363#page=10 (Sec. 4.2: 3,064 TP, 6 FN, 0 FP)", tag: null}
-    false_negatives_n: {v: 6, src: "https://arxiv.org/pdf/2603.29363#page=10 (Sec. 4.2)", tag: null}
     false_positives_n: {v: 0, src: "https://arxiv.org/pdf/2603.29363#page=10 (Sec. 4.2; TN not applicable, positives only)", tag: null}
-    per_screw_miss: {v: 0.00195, src: "derived: 6 / 3,070 from https://arxiv.org/pdf/2603.29363#page=10 (Sec. 4.2)", tag: UNVERIFIED}
-    wrong_count_share_n4: {v: 0.0078, src: "derived: 1 - (3064/3070)^4 with the authors' rule that the batch rate is the per-screw rate to the power N (https://arxiv.org/pdf/2603.29363#page=7), counts from #page=10", tag: UNVERIFIED}
-    wrong_count_share_n14: {v: 0.027, src: "derived: 1 - (3064/3070)^14, same rule, from https://arxiv.org/pdf/2603.29363#page=7 and #page=10", tag: UNVERIFIED}
-    wrong_count_share_n24: {v: 0.046, src: "derived: 1 - (3064/3070)^24, same rule, from https://arxiv.org/pdf/2603.29363#page=7 and #page=10", tag: UNVERIFIED}
+    per_screw_miss_pct: {v: 0.195, src: "derived: 100 x 6 / 3,070 from https://arxiv.org/pdf/2603.29363#page=10 (Sec. 4.2)", tag: UNVERIFIED}
+    wrong_count_share_pct_n4: {v: 0.78, src: "derived: 100 x (1 - (3064/3070)^4) with the authors' rule that the batch rate is the per-screw rate to the power N (https://arxiv.org/pdf/2603.29363#page=7), counts from #page=10", tag: UNVERIFIED}
+    wrong_count_share_pct_n14: {v: 2.7, src: "derived: 100 x (1 - (3064/3070)^14), same rule, from https://arxiv.org/pdf/2603.29363#page=7 and #page=10", tag: UNVERIFIED}
+    wrong_count_share_pct_n24: {v: 4.6, src: "derived: 100 x (1 - (3064/3070)^24), same rule, from https://arxiv.org/pdf/2603.29363#page=7 and #page=10", tag: UNVERIFIED}
     camera_res_h_px: {v: 4104, src: "https://arxiv.org/pdf/2603.29363#page=5 (wide-view camera 4104 x 3006 px, 16 mm lens)", tag: null}
   notes: >-
-    Context for HiFi ai.channels.count.fp, not a value for it (no fp key): the best case found. A fixed wide-view
-    camera about 1,500 mm from the unit (#page=6), a Test Evaluation Gauge built to the size of an air-conditioner
-    outdoor unit with +/-4 deg rotation and +/-6 deg tilt variation (#page=10), positives only (no empty or
-    distractor scenes, so the 0 FP says nothing about false counts), no hands or gloves in view, and a two-stage
-    ensemble tuned for detection above 99.5% per screw (#page=7). Its per-gate wrong-count share at N=24 (0.046)
-    equals the HiFi's 0.05; a head-worn camera at a hangar panel is further from this setting than the rebar record
-    (gap-count-rebar-uav-trained), which is why the rebar value is the one offered for count.fp. The independence
-    rule is the authors' (overall rate = per-screw rate to the power 20, #page=7; 0.95^20 about 36%, #page=3).
+    Context for HiFi ai.channels.count.fp, not a value for it (no fp key; HiFi count.fp is a null result under the
+    current simulator semantics, research/perception-gaps.md F3): the best case found. A fixed wide-view camera
+    about 1,500 mm from the unit (#page=6), a Test Evaluation Gauge built to the size of an air-conditioner outdoor
+    unit with +/-4 deg rotation and +/-6 deg tilt variation (#page=10), positives only (no empty or distractor scenes,
+    so the 0 FP says nothing about false counts; 6 FN of 3,070, #page=10), no hands or gloves in view, and a two-stage ensemble tuned for
+    detection above 99.5% per screw (#page=7). Its resolved-but-wrong share at N=24 (4.6%) is close to the HiFi's
+    pre-cycle 0.05, but it is a resolved-gate error like the rebar share, so it has no slot in the simulator either;
+    the shares are stored in percent so that none can back a 0-1 count.fp. The independence rule is the authors'
+    (overall rate = per-screw rate to the power 20, #page=7; 0.95^20 about 36%, #page=3).
 
 - id: gap-count-surgical-tray-yolov9
   category: model
@@ -222,17 +253,18 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    test_images_n: {v: 200, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results, first paragraph: 200 test images, 2655 tool instances)", tag: null}
-    test_tools_n: {v: 2655, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results, first paragraph)", tag: null}
-    predictions_n: {v: 2693, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results: the model made 2,693 surgical tool predictions)", tag: null}
-    false_positives_n: {v: 41, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results: 41 background regions called a tool)", tag: null}
-    false_negatives_n: {v: 3, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results: three tools labelled background)", tag: null}
-    errors_per_image: {v: 0.22, src: "derived: (41 + 3) / 200 from https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results)", tag: UNVERIFIED}
-    wrong_count_share_poisson: {v: 0.197, src: "derived: 1 - exp(-0.22) if detection errors fall on images as a Poisson process (an extra and a missed tool in one image would cancel, so slightly lower), from https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results)", tag: UNVERIFIED}
+    test_images_n: {v: 200, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results section, first paragraph: 200 test images with 2655 tool instances; split 603 / 201 / 200 of 1004 images)", tag: null}
+    test_tools_n: {v: 2655, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results section, first paragraph: 2655 tool instances in the 200 test images)", tag: null}
+    predictions_n: {v: 2693, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results section, first paragraph: the model made 2,693 surgical tool predictions on the test set)", tag: null}
+    false_positives_n: {v: 41, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results section, first paragraph: 41 instances of background called a tool; precision 98.5%)", tag: null}
+    errors_per_image: {v: 0.22, src: "derived: (41 + 3) / 200 from https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results section, first paragraph)", tag: UNVERIFIED}
+    wrong_count_share_poisson_pct: {v: 19.7, src: "derived: 100 x (1 - exp(-0.22)) if detection errors fall on images as a Poisson process (an extra and a missed tool in one image would cancel, so slightly lower), from https://pmc.ncbi.nlm.nih.gov/articles/PMC11265075/ (Results section, first paragraph)", tag: UNVERIFIED}
   notes: >-
-    Context for HiFi ai.channels.count.fp, not a value for it (no fp key): a less controlled trained detector at N
-    about 13 (2,655 tools / 200 images; the am1 shadow-board gate has N=14). 1,004 images, 11 tool classes, blue
-    surgical cloth, views at 90, 70 and 30 degrees, images resized to 640 x 640 (Methods). Errors are mostly false
-    positives on background. Derived wrong-count share about 0.20 per image, four times the HiFi's 0.05. In a 1-h
-    simulated-surgery video (108,128 frames) the count was right in all non-transition frames (Results), so per-still
-    errors may be removed by voting over frames; the per-image exact-count share is not published. Not head-worn.
+    Context for HiFi ai.channels.count.fp, not a value for it (no fp key; null result under the current simulator
+    semantics, research/perception-gaps.md F3): a less controlled trained detector at N about 13 (2,655 tools / 200
+    images; the am1 shadow-board gate has N=14). 1,004 images, 11 tool classes (per-class precision and recall in
+    Table 1, confusion matrices in Fig. 2), blue surgical cloth, views at 90, 70 and 30 degrees, images resized to 640
+    x 640 (Methods). Errors are mostly false positives on background (41 FP; 3 tools labelled background, recall 99.9%, Results section, first paragraph). Derived wrong-count share about 20% per image,
+    a resolved-gate error with no simulator slot (F3). In a 1-h simulated-surgery video (108,128 frames) the count was
+    right in all non-transition frames (Results), so per-still errors may be removed by voting over frames; the
+    per-image exact-count share is not published. Not head-worn.

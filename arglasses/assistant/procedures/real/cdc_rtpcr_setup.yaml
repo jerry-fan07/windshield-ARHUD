@@ -3,6 +3,10 @@
 # Source document (read in full for pp.5-20 and pp.26-37 on 2026-12-04, HTTP 200, 80 pages, 1,792,123 bytes):
 #   CDC-006-00019, Revision 08, effective 03/07/2023, "CDC 2019-nCoV Real-Time RT-PCR Diagnostic Panel - Instructions
 #   for Use" (IFU), https://www.fda.gov/media/134922/download
+#   Status (checked 2026-12-04): FDA's list of SARS-CoV-2 molecular EUAs (fda.gov, fetched 2026-12-04) still lists the
+#   panel, most recent revision 03/07/2023 (= this Rev 08). CDC's lab alert of 07/21/2021 said CDC would withdraw its
+#   EUA request for the panel after 2021-12-31 and advised labs to move to another FDA-authorized test (UNVERIFIED:
+#   search-result extracts; the CDC alert page answered 404). Used here as a public example SOP, not a current method.
 #   Page references read "p.N (PDF N+1)": the printed page number, then the PDF page that #page= opens.
 #
 # This is a hand-authored gold reference (backlog B-10): every step maps to a numbered IFU step, every expected value
@@ -31,8 +35,13 @@
 #   - rate: per run in real work. Every rate is a bare number, i.e. ASSUMED; no source gives these error rates.
 #   - Gates: the step named as an error's commit point lists that error's step in `verify` (the procedure.py
 #     convention, "a commit step lists in verify the earlier steps whose evidence must exist before it may start"), so
-#     the engine asks before the commit, not after it. The one exception is wrong_well_tpl, whose commit is inside
+#     the engine asks before the commit, not after it, when a confirming signal (voice "next", or an object, value or
+#     well read) reaches the commit step before its deadline; count and detail reads do not confirm a step
+#     (assistant/engine.py docstring; README gap G18). The one exception is wrong_well_tpl, whose commit is inside
 #     tpl_add (README gap G10).
+#   - AUTHORING (not IFU text): steps mm_set_vol and tpl_set_vol (splits of IFU step 10 and template step 4) and every
+#     verify list are added so that the engine asks before each commit; a B-10 extraction should be scored without
+#     them.
 id: CDC-RTPCR
 title: "CDC 2019-nCoV rRT-PCR panel: master mix and plate set-up (TaqPath, Figure 1/2 layout, 10 samples)"
 setting: lab_bench
@@ -44,6 +53,9 @@ steps:
   # centrifuges, and other equipment prior to use" with 10% bleach, 70% ethanol, DNAZap or RNase AWAY; p.11 (PDF 12):
   # "Residual bleach should be removed using 70% ethanol." No check dict: nothing to read; only the step recogniser
   # and the gate at reagents_cold can see it.
+  # PPE, p.11 (PDF 12): "Use personal protective equipment such as (but not limited to) gloves, eye protection, and lab
+  # coats when handling kit reagents while performing this assay". A standing condition the format cannot hold (README
+  # gap G11); the glasses must themselves keep ANSI Z87.1 eye protection (CYCLE.md rule 5).
   - {id: decon, name: "Decontaminate surfaces, pipettes and centrifuges (10% bleach / DNAZap / RNase AWAY, then 70% ethanol)", dur_s: [180, 420]}
   # Step 1, p.16 (PDF 17): "In the reagent set-up room clean hood, place rRT-PCR buffer, enzyme, and primer/probes on
   # ice or cold-block. Keep cold during preparation and use." "Keep cold" is a standing condition the format cannot
@@ -60,7 +72,7 @@ steps:
   # amount of each reagent". The format has no computed quantities (README gap G3): the N = 13 volumes below are
   # written out by hand for n = 12.
   - {id: calc_n, name: "Determine N (n = 12 per set -> N = 13) and calculate each reagent volume", dur_s: [30, 120]}
-  # Step 7 + TaqPath table, p.17 (PDF 18). One pipette setting serves all three tubes; the format has one value per
+  # TaqPath table, p.17 (PDF 18); step 7, p.18 (PDF 19). One pipette setting serves all three tubes; the format has one value per
   # step and cannot check three dispenses (README gap G7).
   - id: mm_water
     name: "Add nuclease-free water, N x 8.5 = 110.5 uL, to each of the N1, N2 and RP tubes"
@@ -320,7 +332,11 @@ errors:
   - {id: decon_skipped, type: omission, step: decon, commit: reagents_cold, severity: 2, rate: 0.01, note: "IFU p.14 (PDF 15) Equipment Preparation; rate ASSUMED"}
   # Wrong primer/probe set into a tube: N1 and N2 labels differ by one character (p.6). N2 mix in the N1 tube gives an
   # N2 result in row A; the nCoVPC is positive for both, so no control shows it: severity 3. Commit: the mix is split
-  # into wells (dispense_mm); until then one tube can be remade (use-cases.md WL-1 'Component omitted' commit).
+  # into wells (dispense_mm); until then one tube can be remade. This departs from requirements/use-cases.md WL-1
+  # "Wrong primer/probe tube picked", whose commit is "aspirate from the tube" (catch "before the dispense into the
+  # mix"), and matches wl1_qpcr.yaml (wrong_primer_f: commit dispense_mm), so the two stay comparable. With self_end,
+  # the nearest the format has to the use-cases commit, the private-sim before-commit is lower (README, Private
+  # simulation).
   - {id: wrong_pp_n1, type: wrong_object, step: mm_pp_n1, commit: dispense_mm, severity: 3, rate: 0.005, note: "IFU p.6 labels; p.34 nCoVPC is +ve for N1, N2 and RP so a N1/N2 swap is silent; rate ASSUMED"}
   - {id: wrong_pp_n2, type: wrong_object, step: mm_pp_n2, commit: dispense_mm, severity: 3, rate: 0.005, note: "as wrong_pp_n1; rate ASSUMED"}
   # An N1 or N2 set in the RP tube makes the HSC fail its RP+ / N- pattern and clinical RP fail (pp.34-36): severity 2.
@@ -329,9 +345,14 @@ errors:
   - {id: omit_pp_n2, type: omission, step: mm_pp_n2, commit: dispense_mm, severity: 2, rate: 0.005, note: "IFU p.35 (PDF 36): control not as expected -> 'Invalidate the run and re-test'; rate ASSUMED"}
   # Calculation slips (per-reaction volume set instead of N x). Commit: the next addition to the same tubes; the
   # format has no commit at the aspirate itself (use-cases.md WL-1 'at aspirate'), so this is optimistic by one step
-  # (README gap G10). A short reaction shifts Ct and can pass the controls: severity 2.
+  # (README gap G10). Severity, ASSUMED, by what the person can see: a water slip leaves 8.5 + 19.5 + 65.0 = 93.0 uL
+  # per tube and an enzyme slip 110.5 + 19.5 + 5.0 = 135.0 uL, against 12 x 15 = 180 uL to dispense per row (step 10,
+  # Figure 1), so the tube runs dry part-way along the row: severity 2. A primer/probe slip leaves 177.0 uL, short by
+  # about one well, with the N1 marker at 1/13 strength; the nCoVPC monitors "Substantial reagent failure including
+  # primer and probe integrity" but passes at any Ct below 40.00 (p.34, PDF 35), so the controls may pass while weak
+  # positives read negative: severity 3.
   - {id: vol_water, type: wrong_value, step: mm_water, commit: mm_pp_n1, severity: 2, rate: 0.01, note: "IFU p.17 table; rate ASSUMED"}
-  - {id: vol_pp_n1, type: wrong_value, step: mm_pp_n1, commit: mm_pp_n2, severity: 2, rate: 0.01, note: "IFU p.17 table; rate ASSUMED"}
+  - {id: vol_pp_n1, type: wrong_value, step: mm_pp_n1, commit: mm_pp_n2, severity: 3, rate: 0.01, note: "IFU p.17 table, p.34 nCoVPC Ct < 40.00; severity and rate ASSUMED"}
   - {id: vol_enzyme, type: wrong_value, step: mm_enzyme, commit: mm_mix, severity: 2, rate: 0.01, note: "IFU p.17 table; rate ASSUMED"}
   # Wrong master mix: p.11 'Do not substitute or mix reagents ... from other manufacturers'. A 2X mix at the 4X volume
   # halves the enzyme; the controls are expected to fail: severity 2 (ASSUMED). Commit as wrong_pp_n1.

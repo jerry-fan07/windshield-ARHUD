@@ -21,9 +21,9 @@ The ramp dimmer, the on-prem VLM host and the eye tracker are deliberately $0 (s
 |---|---|---:|---|
 | Optics pair | 2x DMGTX0068WUNA $899 (store JSON read); USB-C binocular driver board $701 (**blocking quote**, proxy); DM-ADTTR-019 HDMI→USB-C $99 (read) | 2,598.00 | 1.0 / 0.5 / 1.0 |
 | Video link and adapter supply | StarTech USB315CCV2M 2 m USB-C $35.99; DFRobot DFR0884 15 V→5 V 3 A buck $8.50; 2x Seeed USB-C to A 1 m $2.50 (read) | 49.49 | 0.5 / 0.5 / 1.0 |
-| Near-focus lenses | Lensabl -2.00 D polycarbonate/Trivex AR pair $127 (eye side); Lensabl +2.00 D CR-39 AR pair $127, 54 x 45 mm (world side) | 254.00 | 0.5 (search extracts; $77/$97/$127 CONFLICT, high used) |
+| Near-focus lenses | Lensabl -2.00 D polycarbonate/Trivex AR pair $127 (eye side); Lensabl +2.00 D CR-39 AR pair $127, 54 x 45 mm (world side) | 254.00 | 0.5 (search extracts; $77/$97/$127 seen, settled at the high) |
 | Tracker | Luxonis OAK-D SR $329; StarTech USB315CCV2M 2 m $35.99; StarTech USB31CAADP C-to-A adapter $14.99 | 379.98 | 0.5 |
-| World camera | Arducam B0371 IMX519 AF $24.99; Arducam U6279 LAN extension kit $69.20 (high of three, CONFLICT) | 94.19 | 0.5 |
+| World camera | Arducam B0371 IMX519 AF $24.99; Arducam U6279 LAN extension kit $69.20 (settled at the high of three) | 94.19 | 0.5 |
 | Protector and dimmer | Uvex Stealth OTG S3970HS clear $30.38 (Motion, In Stock); S3971HS gray $32.88 (derived proxy) | 63.26 | 0.5 |
 | Frame, targets, hardware | MJF PA12 frame and two lens carriers, 3 iterations $144 (derived); SPAAM stylus + 3 tag plates $44 (derived); 2x Seeed Grove M2 screw packs $2.20 (read) | 192.40 | 0.5 / 0.5 / 1.0 |
 | Audio | Shokz OpenComm2 2025 Upgrade (Bluetooth-only) | 159.95 | 0.5 |
@@ -32,7 +32,7 @@ The ramp dimmer, the on-prem VLM host and the eye tracker are deliberately $0 (s
 | Connected tools | Norbar NorTronic 43536 BLE $1,677.95 (proxy: the 43506's price); Sartorius Entris II BCE323I-1S $1,920 (US list, read); Seeed isolated USB-RS232 $23.90 (read) | 3,621.85 | 0.5 / 1.0 / 1.0 |
 | **Total** | 30 BOM lines, no allowance line | **9,403.07** | **56.4% of dollars at grade 1.0; BOM grade 0.78** |
 
-**Margin.** At the prices used the margin is **$596.93**. With every CONFLICT at its high value the total is **$9,624.16** and the margin **$375.84**:
+**Margin.** At the prices used the margin is **$596.93**. With every price conflict at its high value the total is **$9,624.16** and the margin **$375.84**:
 
 | High-value sensitivity | Add |
 |---|---:|
@@ -47,7 +47,7 @@ Not in any total because no figure exists: the Lensabl polycarbonate/Trivex upch
 Price evidence:
 
 - **Grade 1.0 (read on the vendor's page): $5,302.29, 56.4% of dollars**, below the 80% target. Read with curl: the two engines, the DM-ADTTR-019 and the J4012 (Seeed US warehouse, B-37). Read with WebFetch where curl got a Cloudflare or Akamai 403: the Sartorius price list PDF and the three Seeed accessories.
-- Grade 0.5: every other line. Most are prices seen only in a search-engine extract of a vendor page that the proxy refuses (`UNVERIFIED: search extract of <URL>`); three are derived (driver-board proxy, MJF prints, gray goggle).
+- Grade 0.5: every other line. Most are prices seen only in a search-engine extract of a vendor page that the proxy refuses (`UNVERIFIED: search extract of <URL>`); four lines are derived (driver-board proxy, the two MJF prints, gray goggle).
 - The cycle-1 $300 ASSUMED small-parts allowance is gone: it is itemised into ten priced lines (section 1a). No line grades 0.
 
 **Blocking hosts.** Each line below grade 1.0 and the host that would lift it (all refused by the proxy or by the site):
@@ -137,7 +137,7 @@ Seen date 2026-12-04 for every line. "Read" = the price was read on the vendor's
 | 28 | Sartorius | BCE323I-1S | https://www.sartorius.com/resource/blob/1589380/93cc5d27f85aa4979a91cd58f3c8c479/link-promo-entris-ii-pricing-data.pdf | 1 | 1,920.00 | read (WebFetch, PDF of 2024-06-14) | not shown | not published; confirm at order |
 | 29 | Seeed Studio | 103990383 | https://www.seeedstudio.com/USB-TO-RS232--RS485--TTL-Industrial-Isolated-Converter-p-3231.html | 1 | 23.90 | read (WebFetch) | not shown | not published |
 
-Lines 4 and 9-10 are one BOM row each per use (bom.csv has 30 rows; the StarTech cable appears twice).
+Order line 4 (qty 2) covers two bom.csv rows (the video link and the OAK-D SR cable), so the sheet has 29 lines for the 30 BOM rows.
 
 **The blocking quote (line 2, backlog B-53).** It is the only line that cannot be ordered from a page. Purchase conditions, all in writing from DisplayModule before the DMGTX pair is ordered:
 
@@ -173,7 +173,7 @@ Both tools are live, not record-only. Each is a `connected_tools` entry in param
 | Tool | ref_id (parent record) | kinds | Live interface | BOM line |
 |---|---|---|---|---|
 | Norbar NorTronic **43536**, 1/2 in, 20-200 N·m (14.75-147.5 lbf·ft), Bluetooth LE | `norbar-nortronic`; SKU record `data/hifi-parts.yaml#norbar-nortronic-43536` | `{v: [torque_ftlb], src: data/hifi-parts.yaml#norbar-nortronic-43536, tag: UNVERIFIED}` | Rev 1.1: **direct BLE** from the J4012's AX210, with Norbar's data profile requested with the order (one search extract says Norbar gives the GATT profile on request). The ASCII-mode USB Bluetooth Smart adapter #43513 (handbook 34472, search extract) has no price anywhere found, so it is the quoted fallback, not a BOM line. Norbar documents (search extracts) list the same-range **43506** as the 915 MHz radio version: it cannot talk BLE. | $1,677.95 (43506 price as a proxy) |
-| Sartorius Entris II Essential **BCE323I-1S**, 320 g x 1 mg, internal isoCAL adjustment | `sartorius-entris-ii-sbi`; SKU record `data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s` | `{v: [mass_g], src: data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s, tag: UNVERIFIED}` | SBI over the RS232 9-pin port (default 9600 baud; data output to the PC, ESC commands from it) through the Seeed isolated USB-RS232 converter; the same SBI menu exists on the USB-C port (fallback, via the Seeed C-to-A cable). Read in the Entris II brochure and the BCE precision-model manual (www.sartorius.com, WebFetch); the BCE323I's own manual was not read, so FM-12 sends an SBI print command on arrival. | $1,920 (US list, read) + $23.90 converter (read) |
+| Sartorius Entris II Essential **BCE323I-1S**, 320 g x 1 mg, internal isoCAL adjustment | `sartorius-entris-ii-bce323i-1s` (no parent record; SKU record `data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s`) | `{v: [mass_g], src: data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s, tag: UNVERIFIED}` | SBI over the RS232 9-pin port (default 9600 baud; data output to the PC, ESC commands from it) through the Seeed isolated USB-RS232 converter; the same SBI menu exists on the USB-C port (fallback, via the Seeed C-to-A cable). Read in the Entris II brochure and the BCE precision-model manual (www.sartorius.com, WebFetch); the BCE323I's own manual was not read, so FM-12 sends an SBI print command on arrival. | $1,920 (US list, read) + $23.90 converter (read) |
 
 **Why the balance changed (rev 1.1).** The Mettler ME203E's $2,125.30 is Fisher's web promotional price (search extract), Mettler's own list was not readable, and MT-SICS on that model was unconfirmed. The Entris II BCE323I-1S is $205.30 cheaper at Sartorius's own US list, its capacity, readability and price are read on the maker's pages, and its PC protocol is documented for the line. Its 320 g capacity and 1 mg readability cover WL-4's 0.02 g and 0.05 g tolerances. The `mass_g_range` [0.001, 320] the simulator reads comes from the brochure row.
 
@@ -195,7 +195,7 @@ The tool channel's `tool.p` 0.99 holds only if a step stays open until its readi
 
 | Option | Why not (numbers) | Source |
 |---|---|---|
-| Magic Leap 2 as the base ($3,999 reseller) | End of life: resellers until 2026-12-31, support ends 2027-12-31 (dates and price rest on search extracts). FOV 44° x 53° (H x V), 33 ppd (PMC10088349 Table 1, read via the PMC API). z87 is false. | `research/enterprise-ar-headsets.md` (Summary, F1); `data/enterprise-ar-headsets.yaml#magicleap-ml2` |
+| Magic Leap 2 as the base ($3,999 reseller) | End of life: resellers until 2026-12-31, support ends 2027-12-31 (dates and price rest on search extracts). FOV 44° x 53° (H x V; PMC10088349 Table 1, read via the PMC API), 33 ppd (1440 px / 44°, derived in the record). z87 is false. | `research/enterprise-ar-headsets.md` (Summary, F1); `data/enterprise-ar-headsets.yaml#magicleap-ml2` |
 | HoloLens 2 / Industrial ($3,500 / $4,950) | No longer manufactured as of December 2024, serviced through December 2027 (Microsoft Learn, read). 566 g. | `research/enterprise-ar-headsets.md` F1; `data/enterprise-ar-headsets.yaml#microsoft-hololens-2` |
 | 2x ARM-105 (stack-hifi-a) | Not in the store listing on 2026-12-04, so not buildable. 40° anyway. | store JSON read; `data/optics-components-diy.yaml#stack-hifi-a-2x-arm-105` |
 | ARM-101 binocular kit ($2,699, kit includes a driver) | 30° diagonal: fails R-DSP-1 (target 45, zero 25). | `data/optics-components-diy.yaml#displaymodule-arm-101.fov_diag_deg` |
@@ -237,29 +237,29 @@ S = sourced (link or record). FM = first measurement, with its procedure in sect
 | a1 | Optics availability | DMGTX0068WUNA $899, available; lead time not published | S: store JSON read 2026-12-04, https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses. Lead time comes with the driver-board quote (open question 1). |
 | a2 | Driver input | LVDS 1920x1200 at 60 Hz, rails 1.8 / 3.3 / -6.6 V. No boxed EVK. "One board can drive both displays" (USB-C input, no PD negotiation). HDMI sources need an HDMI-to-USB-C converter. | S: same page (spec table and FAQ). Board price: quote, with a $701 proxy (`data/hifi-parts.yaml#displaymodule-dmgtx-binocular-driver-proxy`). |
 | a3 | Mass | ~25 g per engine ("varies with waveguide shape"); engine 47 x 22 x 19 mm | S: same page |
-| a4 | Eyebox and eye relief | 9 x 10 mm² (which side is horizontal is not published); exit pupil distance 22 mm | S: same page; orientation FM-19 |
-| a5 | IPD fit | Vendor recommends 64 mm IPD for binocular use. With the engines fixed at 64 mm, each eye may sit ±4.5 mm (or ±5 mm) from its eyebox centre, so the fixed engines cover an IPD of about 55-73 mm (54-74 mm) at zero slip margin. The frame gets ±6 mm slotted engine mounts. | S (64 mm, eyebox); FM-19 (users' IPD vs slot range, eyebox orientation) |
+| a4 | Eyebox and eye relief | **9 mm horizontal x 10 mm vertical**; exit pupil distance 22 mm | S: datasheet (https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf, p.3 text and p.4 table; `data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.eyebox_h_mm`) |
+| a5 | IPD fit | Vendor recommends 64 mm IPD for binocular use. With the engines fixed at 64 mm, each eye may sit ±4.5 mm horizontally from its eyebox centre (9 mm horizontal eyebox, a4), so the fixed engines cover an IPD of about 55-73 mm at zero slip margin. The frame gets ±6 mm slotted engine mounts. | S (64 mm, eyebox); FM-19 (users' IPD vs slot range) |
 | a6 | **Binocular input mode** | World-locked overlays need each eye to get its own image with the right disparity, so the board must take a side-by-side 3840x1200 (or two-input) stream. 3840 x 1200 x 60 Hz x 24 bpp is about 6.6 Gb/s, within DP 1.2. Whether the quoted board takes it or only mirrors one 1920x1200 image is **not published**. With a mirrored image and parallel engines, an overlay at 0.45 m is off by atan(32/450) = 4.07° per eye; with engines toed in to 0.45 m it is still about 1.0° per eye at 0.60 m. Either fails R-DSP-7. | Open, on the driver quote (open question 1); side-by-side support is a purchase condition (build step 1); FM-5 checks it |
-| b1 | Near-focus lenses | Eye side: -2.00 D single vision in **polycarbonate or Trivex, CT ≥ 2.0 mm** (impact shield, section 8). World side: +2.00 D CR-39, edged to 54 x 45 mm so that from 27 mm it covers the eye-side lens's 90° x 80° field. Lensabl edges one set of lenses per frame (FAQ, search extract), so the two pairs go in two printed carriers, each mailed as its own frame. $97 each is the "starting at" price; the material upcharge and AR are not confirmed. | S: `data/hifi-parts.yaml#lensabl-sv-cr39-ar-pair` (search extract, UNVERIFIED) |
+| b1 | Near-focus lenses | Eye side: -2.00 D single vision in **polycarbonate or Trivex, CT ≥ 2.0 mm** (impact shield, section 8). World side: +2.00 D CR-39, edged to 54 x 45 mm so that from 27 mm it covers the eye-side lens's 90° x 80° field. Lensabl edges one set of lenses per frame (FAQ, search extract), so the two pairs go in two printed carriers, each mailed as its own frame. Rev 1.1: both pairs **AR coated** (standard on every Lensabl lens, search extract), $127 each (the high of $77/$97/$127, CONFLICT); the polycarbonate/Trivex upcharge is not published and comes out of the margin. | S: `data/hifi-parts.yaml#lensabl-sv-pc-ar-pair`, `#lensabl-sv-cr39-ar-pair` (search extracts, UNVERIFIED) |
 | b2 | virtual_image_m | 1/(1/3 m + 2.00 D) = 0.429 m behind the lens, +0.015 m to the eye = **0.44 m**, giving \|1/0.44 - 1/0.45\| = **0.05 D** ≤ 0.6. This reads "105 in @ 3 m" as an image at 3 m. The same vendor's ARM-101 page gives "55 inch@ 3M" together with "optically infinite imaging distance", so "@ 3 m" may only be a screen-size equivalent. If the bare image is at infinity: 0.515 m and 0.28 D, which still passes. | derived, UNVERIFIED reading; FM-6 measures the image distance with a focusable camera |
 | b3 | World through the pair | P = P1 + P2 - t P1 P2 = +0.048 D for t = 12 mm (lenses at 15 and 27 mm). The world is magnified about x1.025 through the pair; SPAAM absorbs it inside the lens aperture. The display is minified by 1/(1 + 0.015 x 2) = 0.971, giving 41.3° H x 25.8° V, a 47.6° diagonal in tangent space (46.5 ppd). The vendor's H 42.4 / V 26.5 are a linear split of its 50° diagonal (their own tangent-space diagonal is 48.8°), so the smaller H/V pair is used. | derived |
-| b4 | Lens T and mass | Uncoated bounds: polycarbonate n = 1.586 gives 0.9487 per surface, **0.900 per lens**; CR-39 n = 1.50 gives **0.9216 per lens** (indices are recall). AR coatings raise both. Mass: eye side 2 x 1.53 g (30 x 25 mm ellipse, CT 2.0 mm, PC 1.20 g/cm³, recall); world side 2 x 4.64 g (54 x 45 mm ellipse, ET 1.0 mm, CT 2.46 mm, CR-39 1.32 g/cm³, recall); **12.3 g** total. | derived; FM-6 (T), FM-2 (mass) |
-| b5 | stack-hifi-a ASSUMED values replaced | virtual_image 0.55 → 0.44 (derived); transmittance 0.80 → 0.610 (derived); dimming 0.15 → 0.119 (derived). That record's ARM-105 is unbuyable (a1). | derived; followup for the data owner |
+| b4 | Lens T and mass | **AR coated (rev 1.1): 0.9805 per lens** = (1 - 0.0098)², at the worst published two-layer AR reflectance (0.95-0.98% single side, PMC9716534 table, read via the PMC API); multilayer AR is 0.5% per surface (Revak 1979, PubMed abstract read), giving 0.990 per lens. Lensabl's own coating reflectance is not published. Uncoated, for reference: polycarbonate 0.900 per lens, CR-39 0.9216 (indices are recall). Mass: eye side 2 x 1.53 g (30 x 25 mm ellipse, CT 2.0 mm, PC 1.20 g/cm³, recall); world side 2 x 4.64 g (54 x 45 mm ellipse, ET 1.0 mm, CT 2.46 mm, CR-39 1.32 g/cm³, recall); **12.3 g** total. | derived from `data/hifi-parts.yaml#ar-coating-reflectance-spectacle-lens`; FM-6 (T), FM-2 (mass) |
+| b5 | stack-hifi-a ASSUMED values replaced | virtual_image 0.55 → 0.44 (derived); transmittance 0.80 → 0.708 (derived, rev 1.1 with AR lenses); dimming 0.15 → 0.138 (derived). That record's ARM-105 is unbuyable (a1). | derived; followup for the data owner |
 | c1 | Ramp shade | Uvex Stealth OTG **S3971HS gray**, swapped for the clear goggle before the ramp. Its VLT is **not published for this SKU**. Honeywell's generic Uvex lens-tint trifold gives standard gray at about 15% (search extract, UNVERIFIED), which is ISO 12312-1 category 3. The design uses the category-3 upper bound **0.18**. The worker's earlier 14% came from uvex-safety.com, the German UVEX SAFETY GROUP, a different company. | `data/hifi-parts.yaml#uvex-stealth-otg-s3971hs.transmittance` (UNVERIFIED); `data/display-human-factors.yaml#iso-12312-1-sunglass-categories.transmittance_cat2_min`; FM-7 measures T |
-| c2 | Clear T of the protector | 0.92 (uvex clear) | S: `data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.transmittance` (UNVERIFIED) |
-| c3 | display.dimming_min_transmittance | 0.80 x 0.900 x 0.9216 x 0.18 = **0.119** | derived |
-| c4 | display.transmittance (clear product) | 0.80 waveguide x 0.900 PC lens x 0.9216 CR-39 lens x 0.92 goggle = **0.610**: misses R-DSP-5's 0.7. With AR coatings near 0.99 per surface it would be about 0.71. | derived; FM-6 |
-| c5 | Ramp contrast | L at the eye = 700 x 0.900 = 630 nit. CR = 1 + 630 / (8000 x 0.119) = **1.66** ≥ 1.4. It is 1.79 at 15%, 1.52 at 23%, and **1.28 (fail)** if the S3971HS were category 2 (T up to 0.43). | derived; FM-7 with a luminance meter on the ramp |
+| c2 | Clear T of the protector | 0.92 (Honeywell Uvex clear-lens figure, not a per-SKU test). ANSI Z87.1's clear-lens floor is 0.85; at that floor display.transmittance would be 0.654 and R-DSP-5 would fail | S: `data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.transmittance` (UNVERIFIED); FM-6 measures it |
+| c3 | display.dimming_min_transmittance | 0.80 x 0.9805 x 0.9805 x 0.18 = **0.138** | derived |
+| c4 | display.transmittance (clear product) | 0.80 waveguide x 0.9805 AR PC lens x 0.9805 AR CR-39 lens x 0.92 goggle = **0.708**: passes R-DSP-5's 0.70 by 0.008. It passes only while each delivered AR surface reflects ≤ **1.246%**; at multilayer 0.5% it is 0.721; at the 2.5% ISO 8980-4 cap (Hoya white-paper extract, not read) it is 0.665. Bulk absorption of the lens materials is not sourced and is left out. | derived (UNVERIFIED goggle T); FM-6 measures each lens and the stack |
+| c5 | Ramp contrast | L at the eye = 700 x 0.9805 = 686 nit. CR = 1 + 686 / (8000 x 0.138) = **1.62** ≥ 1.4. It is 1.74 at 15%, 1.48 at 23%, and **1.26 (fail)** if the S3971HS were category 2 (T up to 0.43). Lab bench CR = 1 + 686 / (250 x 0.708) = 4.88. | derived; FM-7 with a luminance meter on the ramp |
 | d | Registration | Budget in section 6: **0.504°, misses** 0.3. It passes only if motion-to-photon stays at about 28 ms (constant-rate prediction) or 34 ms (constant-acceleration prediction), and the 30 ms chain floor is already about that. | 3 of 4 inputs at grade 0.5 (derived or a derived record), 1 derived from UNVERIFIED values; not shown to pass until FM-5 |
 | e | IEC 62471 | No head-worn IR illuminator. Corneal IR irradiance from illuminators = 0 W/m² vs the 100 W/m² Exempt limit. | S: OAK-D SR docs (dot projector no, IR no); IMX519 650 nm IR-cut; PMC13196475 (section 8) |
-| f1 | Z87.1 protector | Uvex Stealth OTG S3970HS (PIP, formerly Honeywell): ANSI Z87.1 and CSA Z94.3 (search extracts); the "Z87+" mark and D3 are claimed by a Honeywell page extract but not confirmed for this SKU. T 0.92, mass 96 g (CONFLICT: 68 g in another listing). Availability CONFLICT (Zoro: discontinued; Motion: in stock). Clearance is not published. The goggle's rating does **not** cover the rigid and glass parts inside it (section 8). | S (extracts, UNVERIFIED); FM-1 measures clearance, seal and impact with the head unit installed |
-| f2 | IP54 (R-SAF-3) | Not rated. The head unit sits under the goggle with gasketed cable exits. The J4012 has a fan and needs a splash pouch. | ASSUMED: FM-14 (IEC 60529 IP5X + IPX4) |
-| f3 | Ethanol (R-SAF-2) | PA12 frame and carriers, PC and CR-39 lenses, waveguide AR, OAK housing, HydroShield goggle | ASSUMED: FM-13 (100 wipes of 70% ethanol) |
-| g1 | Compute | reComputer J4012 owned, priced at $1,668.18 (RobotShop US search extract, not re-found by a reviewer). CONFLICT: Seeed's own listing $1,451.99 ($1,408.43 sale) and RobotShop CA CA$1,364-1,404 (reviewer search extracts); $899 at launch. The highest figure is kept because R-BUD-1 is hard. Orin NX 16GB module $999 1KU+. | UNVERIFIED (BOM source); https://developer.nvidia.com/embedded/faq (read) |
+| f1 | Z87.1 protector | Uvex Stealth OTG S3970HS (PIP, formerly Honeywell): ANSI Z87.1 and CSA Z94.3 (search extracts); the "Z87+" mark and D3 are claimed by a Honeywell page extract but not confirmed for this SKU. T 0.92, mass 96 g (CONFLICT: 68 g in another listing). Rev 1.1 availability: Motion lists it **In Stock** at $30.38 (extract); Zoro's "discontinued" is Zoro's own listing; Uline S-20753 ($27, in stock) and the S3970HSF fabric-band version (Airgas $25.35) are like-for-like fallbacks. Clearance is not published. The goggle's rating does **not** cover the rigid and glass parts inside it (section 8). | S (extracts, UNVERIFIED); FM-1 measures clearance, seal and impact with the head unit installed |
+| f2 | IP54 (R-SAF-3) | Not rated, and not derivable: the OAK-D SR and the B0371 publish no IP rating, and a cable grommet's rating holds only in its own tested frame. The head unit sits under the goggle with gasketed cable exits. The J4012 has a fan; it rides in a Condor MA8-008 pouch as a splash cover with the fan side open, which is not part of the head-worn code. | ASSUMED: FM-14 (IEC 60529 IP5X + IPX4); no derivation exists, so the value stays ASSUMED |
+| f3 | Ethanol (R-SAF-2) | **Rev 1.1: false.** Lensabl's lens protection plan excludes damage from cleaning with anything but a non-alcohol spray and a microfiber cloth (search extract of lensabl.zendesk.com), so the AR-coated lenses are not shown to take 70% ethanol. No sourced ethanol rating exists for the PA12 frame, waveguide or OAK-D SR housing either. | `data/hifi-parts.yaml#lensabl-sv-pc-ar-pair.alcohol_cleaning_covered` (UNVERIFIED); FM-13 is the recovery test |
+| g1 | Compute | reComputer J4012 owned, priced at market **$1,451.99** (Seeed US warehouse, read with curl, B-37; corroborated by the B-55 lane). CONFLICT settled: RobotShop US $1,668.18 was never re-found and is carried only as the high-value sensitivity (+$216.19, section 1). Orin NX 16GB module $999 1KU+. | S: `data/sensing-compute-power.yaml#seeed-recomputer-j4012.price_usd` (grade 1.0); https://developer.nvidia.com/embedded/faq (read) |
 | g2 | On-device VLM | Qwen3-VL-4B INT4 AWQ on Orin NX 16GB: ViT 77.4 ms (265 image tokens), prefill 217.2 ms (292-token prompt), decode 31.7 tok/s, 6,023 MB. Needs JetPack 7.2. Power mode not stated; the J4012 runs at 25 W. R-AI-2 holds while the text prompt stays under about 600 tokens (or is a cached prefix): the 427 ms of headroom to 1,500 ms allows 644 ms of prefill in all, about 866 tokens at 1,344 tok/s (292 tokens / 217.2 ms), of which 265 are image tokens. | S: `data/hifi-parts.yaml#tensorrt-edge-llm-orin-nx-qwen3-vl-4b` (raw GitHub, read) |
 | g2b | **JetPack 7.2 on the J401 carrier with a CSI camera** | Seeed's wiki lists R39.2.0 (JetPack 7.2) for the J401 carrier, but Seeed staff said Orin 7.x adaptation was still planned, and a user reports the IMX477 CSI overlay that worked on R36.4.3 fails on R39.2.0 on a J4012 (reviewer search extracts, UNVERIFIED). The IMX519 driver is documented only to L4T 35.x (docs.arducam.com, read). Fallback consequence: on JetPack 6, Qwen3.5-4B decodes at 10.2 tok/s with llama.cpp and 21.6 tok/s with multi-token prediction on the Orin Nano (`data/procedural-error-detection-ai.yaml#qwen3-5-4b-jetson`; the Orin NX 16GB has similar memory bandwidth, recall), 1.96 s or 0.93 s for 20 tokens alone, so R-AI-2 would be marginal or fail. If NVIDIA's benchmark ran at a higher power mode than 25 W, ViT and prefill grow by about 1.28x (GPU clock ratio, recall) and the VLM path is about 1,155 ms (still a pass). | FM-20 |
 | g3 | Batteries | 2 x 99.75 Wh, each under 100 Wh per battery (`data/sensing-compute-power.yaml#faa-lithium-battery-carry-on`; FAA PackSafe page read on www.faa.gov) | S (record UNVERIFIED; FAA page read) |
-| g4 | Per-consumer draw and runtime | 25 + 3.5 + 2.0 + 1.5 + 2.0 = 34.0 W. **Per battery** (R-WER-2's metric): 99.75 x 0.85 / 34 = **2.49 h** (credit 0.75). The two ORed banks run about 4.99 h before the first swap. | section 9; 3 of 5 draws ASSUMED: FM-8 |
+| g4 | Per-consumer draw and runtime | 25 + 3.5 + **6.2** + 1.5 + 2.0 = **38.2 W** (rev 1.1: display chain sourced, 2.0 → 6.2 W). **Per battery** (R-WER-2's metric): 99.75 x 0.85 / 38.2 = **2.22 h** (credit 0.61). The two ORed banks run about 4.44 h before the first swap. | section 9; 2 of 5 draws and conversion_eff ASSUMED: FM-8 |
 | g5 | Alternatives | ML2 and HoloLens 2 are end of life (section 3) | S: research note |
 
 ## 6. Registration error budget (R-DSP-7)
@@ -302,10 +302,12 @@ Sensitivities:
 
 | # | Element | Distance from eye | T (world path) | Display path |
 |---|---|---|---|---|
-| 1 | -2.00 D **polycarbonate** (or Trivex) lens, CT ≥ 2.0 mm, 30 x 25 mm edged, carrier 1 | ~15 mm | 0.900 (uncoated bound) | 0.900; minifies x0.971 |
-| 2 | DMGTX array waveguide, 1.5 mm glass, eyebox 9 x 10 mm | 22 mm (exit pupil distance) | 0.80 | source: 700 nit, 50° D, image at 3 m (or infinity, b2) |
-| 3 | +2.00 D CR-39 lens, 54 x 45 mm edged, carrier 2 | ~27 mm | 0.9216 (uncoated bound) | — |
+| 1 | -2.00 D **polycarbonate** (or Trivex) lens, AR coated, CT ≥ 2.0 mm, 30 x 25 mm edged, carrier 1 | ~15 mm | 0.9805 (AR, worst published two-layer) | 0.9805; minifies x0.971 |
+| 2 | DMGTX array waveguide, 1.5 mm glass, eyebox 9 mm H x 10 mm V | 22 mm (exit pupil distance) | 0.80 | source: 700 nit, 50° D, image at 3 m (or infinity, b2) |
+| 3 | +2.00 D CR-39 lens, AR coated, 54 x 45 mm edged, carrier 2 | ~27 mm | 0.9805 (AR, worst published two-layer) | — |
 | 4 | Uvex Stealth OTG lens (clear 0.92 / gray ≤ 0.18) | ~35-45 mm (FM-1) | 0.92 / 0.18 | — |
+
+Product: 0.80 x 0.9805 x 0.9805 x 0.92 = **0.708** clear, 0.138 with the gray goggle at 0.18.
 
 The world lens is sized so that from 27 mm it covers the eye-side lens's field (eye side subtends about 90° x 80° at 15 mm; 30 x 25 mm x 27/15 = 54 x 45 mm). Otherwise a band of the world would be seen through the -2.00 D lens alone, needing 2 D of extra accommodation, with a prism jump at the world lens's edge.
 
@@ -319,8 +321,8 @@ The cameras (OAK-D SR at the brow, IMX519 at the brow centre) also look through 
 
 **Protector.** The certified protector is the Uvex Stealth OTG goggle (Uvex brand of PIP, formerly Honeywell):
 
-- On the bench and indoors: S3970HS, clear, $30.38.
-- On the ramp: S3971HS, gray. It carries the same certification claims.
+- On the bench and indoors: S3970HS, clear, $30.38 at Motion, In Stock (search extract, 2026-12-04).
+- On the ramp: S3971HS, gray. It carries the same certification claims. No listing shows its price; it is carried at the S3970HS list price ($32.88, derived proxy).
 - Ratings: ANSI Z87.1 and CSA Z94.3 (PIP spec sheet and Fisher, search extracts); "Z87+ high impact" (Honeywell CA page extract) and D3 splash (Honeywell US page extract) are not confirmed for this SKU. The hosts refuse curl; ca.pipglobal.com is the likely primary source (open question 2).
 
 It is worn over the whole head unit. Its effect on the numbers:
@@ -330,7 +332,7 @@ It is worn over the whole head unit. Its effect on the numbers:
 
 **What the goggle's rating does not cover.** Z87.1 tests the goggle on a headform. Inside this goggle sit a 1.5 mm glass waveguide 22 mm from the eye, two lens carriers and a 72 g aluminium OAK-D SR. A high-impact hit that deflects the goggle lens can drive them toward the eye or shatter the waveguide glass. Therefore:
 
-- The eye-side -2.00 D lens is polycarbonate or Trivex with CT ≥ 2.0 mm (the usual impact-resistant Rx practice, recall, UNVERIFIED), so it also shields the eye from waveguide fragments. Its uncoated T (0.900) is in `display.transmittance` and `luminance_eye_nits`.
+- The eye-side -2.00 D lens is polycarbonate or Trivex with CT ≥ 2.0 mm (the usual impact-resistant Rx practice, recall, UNVERIFIED), so it also shields the eye from waveguide fragments. Its AR-coated T (0.9805) is in `display.transmittance` and `luminance_eye_nits`.
 - FM-1's pass criterion is no contact between the goggle lens and the waveguide, engines or OAK-D SR in a Z87.1 high-velocity and high-mass impact test of the goggle with the head unit installed (test lab; cost is open question 10), and a static gap larger than the measured deflection. The worker's "≥ 2 mm gap" had no source.
 
 **Goggle swap.** Swapping clear for gray removes the only Z87.1 protection for the duration of the swap and re-routes cables under the seal. Swap only in a designated area away from the aircraft and ramp hazards, never on the ramp, and redo the 0.4 m reprojection check after the swap (FM-4).
@@ -344,7 +346,7 @@ It is worn over the whole head unit. Its effect on the numbers:
 
 The cables must leave under the elastomer seal without opening a splash gap; R-SAF-1 says "without gaps", so `safety.z87` carries a note that this is not shown until FM-1 finds a continuous seal.
 
-**Heat and fog inside the goggle (FM-21).** About 6 W of electronics sits inside an indirect-vent goggle against the brow: the OAK-D SR (3.5 W), the engines, the head-side driver board, the IMX519 and the head-side LAN board. Nothing yet covers skin-contact temperature, fogging of the waveguide, lenses or camera windows, or OAK-D SR thermal shutdown. Luxonis gives an RVC2 ambient operating range of -20 to 50 °C at full VPU load, and the depthai library shuts the device down at a 105 °C die temperature (https://docs.luxonis.com/hardware/products/OAK-D%20SR.md, read). On the belt, the DM-ADTTR-019 is rated only 0-40 °C (store page, read), which a sunlit ramp can exceed.
+**Heat and fog inside the goggle (FM-21).** About 7-9 W of electronics sits inside an indirect-vent goggle against the brow: the OAK-D SR (3.5 W), the two panels (2 x 0.85 W) and the head-side driver board (2 W proxy), the IMX519 and the head-side LAN board (part of a 1.5 W ASSUMED budget). Nothing yet covers skin-contact temperature, fogging of the waveguide, lenses or camera windows, or OAK-D SR thermal shutdown. Luxonis gives an RVC2 ambient operating range of -20 to 50 °C at full VPU load, and the depthai library shuts the device down at a 105 °C die temperature (https://docs.luxonis.com/hardware/products/OAK-D%20SR.md, read). On the belt, the DM-ADTTR-019 is rated only 0-40 °C (store page, read), which a sunlit ramp can exceed.
 
 **If the OAK-D SR does not fit or runs hot,** the fallback is one of:
 
@@ -378,10 +380,14 @@ The only published fiducial pipette-tip route (STTAR, `data/perception-channels.
 |---|---:|---|
 | Orin NX module, 25 W mode | 25.0 | `data/sensing-compute-power.yaml#seeed-recomputer-j4012.power_w` (UNVERIFIED) |
 | OAK-D SR: 2.5-3 W base + 0.5 W stereo, no on-device AI | 3.5 | derived from the docs (read) |
-| 2 micro-OLEDs + driver board + DM-ADTTR-019 | 2.0 | ASSUMED, FM-8 |
+| 2 micro-OLEDs: 2 x 0.85 W cathode power at 5,000 cd/m² panel luminance (datasheet, derived in `data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.panel_power_w`) | 1.7 | derived (logic and LVDS interface current not published) |
+| Binocular driver board: proxy = DisplayModule DM-ADTTR-028 dual-LVDS adapter, "2W typical" (store JSON read) | 2.0 | proxy until the B-53 quote |
+| DM-ADTTR-019: proxy = DisplayModule DM-ADTTR-016 HDMI-to-MIPI bridge, 500 mA typical at 5 V (store JSON read) | 2.5 | proxy; the 019's own draw is not published |
 | IMX519 + 2 LAN extension boards | 1.5 | ASSUMED, FM-8 |
-| AX210, USB-RS232, Norbar #43513 adapter, carrier overhead | 2.0 | ASSUMED, FM-8 |
-| **Total** | **34.0** | **Per battery** (R-WER-2): 99.75 Wh x 0.85 (ASSUMED) / 34 = **2.49 h**. The two ORed banks give about 4.99 h before the first swap. |
+| AX210 (Wi-Fi, Bluetooth to the headset, BLE to the wrench), Seeed USB-RS232, carrier overhead | 2.0 | ASSUMED, FM-8 |
+| **Total** | **38.2** | **Per battery** (R-WER-2): 99.75 Wh x 0.85 (ASSUMED) / 38.2 = **2.22 h**. The two ORed banks give about 4.44 h before the first swap. |
+
+Rev 1.1 sourced the display chain (`power.items.displays_and_driver` 2.0 ASSUMED → 6.2 derived), which raises the draw and lowers the runtime from 2.49 h to 2.22 h (R-WER-2 credit 0.75 → 0.61). The camera, radio and carrier draws and the 0.85 conversion efficiency stay ASSUMED (FM-8): no IMX519 module, LAN-kit or AX210 power figure was readable (the Arducam and Intel datasheet hosts are refused), and Anker publishes no rated output energy. R-WER-2's 3 h would need about 28.3 W at 0.85, which the 15 W Orin NX power mode (`data/sensing-compute-power.yaml#seeed-recomputer-j4012.power_modes_w`) would reach (28.2 W), at a VLM and detector latency cost that no source gives (not adopted).
 
 `power.battery_wh` is the per-bank 99.75 Wh, because R-WER-2 is "Runtime per battery". The worker had summed both banks (199.5 Wh, 4.99 h, credit 1.0); that redefined "battery" as the ORed pair without a logged rule change.
 
@@ -390,43 +396,46 @@ Power path: 2x Anker Prime 26K → HUSB238 (15 V) each → Pololu #5398 ideal-di
 **Hot-swap risks (FM-8):**
 
 - whether the J4012 rides through a 15 V input transient;
-- the HUSB238 current at 15 V (34 W needs 2.3 A);
+- the HUSB238 current at 15 V (38.2 W needs 2.5 A);
 - whether the banks share load at equal voltage;
 - **idle-bank auto-off:** at equal nominal voltage the PD tolerance decides which bank carries the load, so the standby bank sits at about 0 A, and many power banks switch their output off at low current. When the active bank is pulled, the standby bank must restart and renegotiate PD from 5 V, and the J4012 browns out. FM-8 therefore idles the standby bank for 30 min before each pull. If it fails, add a per-bank bleed load sized to the bank's keep-alive current (ASSUMED until measured) or a dual-input buffer/UPS board (needs pricing). `power.hot_swap` is contingent on FM-8.
 
 | Cable | Run | Part |
 |---|---|---|
 | Video + 5 V | belt → head driver board | StarTech USB315CCV2M, USB-C, 2 m |
-| Tracker | belt USB-A → OAK-D SR | USB 3 USB-C to A, 2 m (small-parts line; the boxed 1 m cable is too short to reach the belt) |
-| World camera | belt CSI → head IMX519 | Arducam LAN extension + Ethernet cable (inclusion unconfirmed; small-parts line) |
-| Power | banks → triggers → OR → J4012 | wires + 5.5 mm DC pigtail (small-parts line) |
-| Adapter supply | 15 V bus → DM-ADTTR-019 | 15 V → 5 V 3 A USB-C supply (small-parts line) |
-| Balance | J4012 USB → ME203E RS-232 | USB-RS232 adapter (small-parts line) |
-| Wrench | NorTronic 43536 BLE → J4012 USB | Norbar USB Bluetooth Smart adapter #43513 (small-parts line) |
+| Tracker | belt USB-A → OAK-D SR | second StarTech USB315CCV2M 2 m USB-C cable + StarTech USB31CAADP USB-C (f) to USB-A (m) adapter, USB 3.1 Gen 1 (the boxed 1 m cable is too short to reach the belt; the J4012 wiki text read names 4x USB 3.2 without the connector type, so the adapter is bought in case the ports are Type-A) |
+| World camera | belt CSI → head IMX519 | Arducam U6279 LAN extension kit; its 1 m LAN cable is included per a RobotShop extract (UNVERIFIED); whether 1 m reaches is a fit check |
+| Power | banks → triggers → OR → J4012 | Jameco 2.5 x 5.5 mm plug-to-screw-terminal 5-pack and an Adafruit #369 2.1 mm plug (the J4012 barrel size is not published, so both sizes are bought); hook-up wire not priced |
+| Adapter supply | 15 V bus → DM-ADTTR-019 | DFRobot DFR0884 5 V 3 A buck (12-24 V in) → Seeed USB-C to A cable → 019 USB-C power input; USB-A gives no PD contract, so the 019 drawing 3 A from it is a build check (step 5) |
+| Balance | J4012 USB → Entris II RS232 9-pin | Seeed isolated USB-RS232 converter (FT232RL, DB9 male); a gender changer or null-modem adapter, if the balance's pinout needs one, is not priced; USB-C SBI over the second Seeed C-to-A cable is the fallback |
+| Wrench | NorTronic 43536 BLE → J4012 | direct BLE from the AX210 (no cable); Norbar #43513 USB adapter is the quoted fallback |
+| Hardware | frame, mounts | 2x Seeed Grove M2 nylon screw-and-nut packs (no M3 is specified) |
 | Headset | radio | Shokz Bluetooth to the AX210 |
 
 ## 10. Build steps
 
-1. Request the binocular driver board quote. **Purchase conditions:** a side-by-side 3840x1200 (or two-input) mode with no frame buffering (a6, section 6); its lead time, mass and power. Then order the DMGTX0068WUNA pair. Ask whether the $149 DM-ADTTR-028 HDMI-to-dual-LVDS board supports the ECX343 (open question 9).
+1. Order from the order sheet (section 1a). Request the binocular driver board quote first, with its **purchase conditions** (section 1a): a side-by-side 3840x1200 (or two-input) mode with no frame buffering (a6, section 6); price, lead time, mass and power. Then order the DMGTX0068WUNA pair. Ask whether the $149 DM-ADTTR-028 HDMI-to-dual-LVDS board supports the ECX343 (open question 9). Ask Lensabl for a written yes on printed carriers and the polycarbonate/Trivex price; ask the Norbar distributor for the 43536 price and the BLE data profile; confirm the Sartorius price and lead time.
 2. Print frame v1 in MJF PA12:
    - engine pockets with ±6 mm IPD slots;
-   - **two separate lens carriers**, one with -2.00 D rims at about 15 mm and one with 54 x 45 mm +2.00 D rims at about 27 mm, because Lensabl edges one set of lenses per frame;
+   - **two separate lens carriers**, full-rim, one with -2.00 D rims at about 15 mm and one with 54 x 45 mm +2.00 D rims at about 27 mm, because Lensabl edges one set of lenses per frame and offers no CR-39 for rimless frames;
    - a brow bar for the OAK-D SR and the B0371;
    - temple arms;
-   - cable channels to one temple exit.
-3. Mail each carrier to the optical lab as its own frame: the eye-side pair in polycarbonate or Trivex, CT ≥ 2.0 mm, centred on the user's pupil distance; the world-side pair in CR-39. If the lab refuses a printed carrier, use a local lab or cut the Newport/Edmund fallbacks (glass is not acceptable on the eye side).
+   - cable channels to one temple exit;
+   - the SPAAM stylus and three tag plates (tags laser-printed in-house and bonded).
+3. Mail each carrier to the optical lab as its own frame: the eye-side pair in polycarbonate or Trivex, AR coated, CT ≥ 2.0 mm, centred on the user's pupil distance; the world-side pair in CR-39, AR coated. If the lab refuses a printed carrier, use a local lab or cut the Newport/Edmund fallbacks (glass is not acceptable on the eye side).
 4. Bring up the J4012:
-   - flash JetPack 7.2 and check the Seeed J401 BSP; run TensorRT-Edge-LLM Qwen3-VL-4B at 25 W with the real prompt length, then the IMX519 driver over the LAN kit. If the IMX519 has no JetPack 7 driver, use the USB3 IMX519 or stay on JetPack 6 with a different VLM runtime, and recheck R-AI-2 (g2b, FM-20);
-   - OAK-D SR with DepthAI v3 Basalt VIO and AprilTag, with a constant-acceleration predictor and a late pose sample before render;
+   - flash JetPack 7.2 and check the Seeed J401 BSP; run TensorRT-Edge-LLM Qwen3-VL-4B at 25 W with the real prompt length, then the IMX519 driver over the U6279 LAN kit (Arducam asks for NVIDIA carrier boards, so J401 support is a check here). If the IMX519 has no JetPack 7 driver, use the USB3 IMX519 or stay on JetPack 6 with a different VLM runtime, and recheck R-AI-2 (g2b, FM-20);
+   - fit the AX210 in the M.2 Key E slot and check its Linux driver;
+   - OAK-D SR with DepthAI v3 Basalt VIO and AprilTag over the 2 m cable and C-to-A adapter, with a constant-acceleration predictor and a late pose sample before render;
    - AX210 Bluetooth for the headset.
-5. Wire the power path: HUSB238s at 15 V → Pololu #5398 → J4012. Pull-test each bank 20 times under load after 30 min idle (FM-8).
+5. Wire the power path: HUSB238s at 15 V → Pololu #5398 → J4012 through the matching DC plug (2.5 or 2.1 mm, whichever fits); 15 V bus → DFR0884 → Seeed C-to-A cable → DM-ADTTR-019, and check that the 019 passes 5 V / 3 A to the head without a PD contract on its input. Pull-test each bank 20 times under load after 30 min idle (FM-8), with a USB-C meter on the head-unit draw.
 6. Display chain: J4012 HDMI (3840x1200 custom mode) → DM-ADTTR-019 → USB-C → driver board → engines. Check per-eye disparity, then measure MTP (FM-5).
 7. Calibrate the cameras through the goggle lens. Do a SPAAM stylus calibration per user (FM-4) and a tag-pose accuracy run at 0.40 m (FM-3).
 8. Tools:
-   - pair the NorTronic 43536 with the Norbar #43513 USB adapter and parse ASCII-mode readings from its USB serial stream; ask Norbar for the GATT profile only if direct BLE is wanted;
-   - query the ME203E with MT-SICS `I0`, `S` and `SI` at 9600 8N1 (FM-12);
+   - pair the NorTronic 43536 directly over BLE from the AX210 with Norbar's data profile; if Norbar does not supply it, buy the #43513 USB adapter (quoted fallback) and parse ASCII-mode readings from its USB serial stream;
+   - connect the Entris II over RS232 through the Seeed converter (9600 baud, menu DEVICE / RS232, DAT.REC. SBI) and send an SBI print command (FM-12); USB-C SBI is the fallback;
    - gate the torque and mass steps on the reading.
-9. Goggle fit, seal, splash and impact at the cable exits (FM-1); heat and fog (FM-21); IP and ethanol tests (FM-13, FM-14); retention (FM-15).
+9. Goggle fit, seal, splash and impact at the cable exits (FM-1); heat and fog (FM-21), including the J4012 temperature inside the Condor pouch; IP and ethanol tests (FM-13, FM-14); retention (FM-15).
 10. Pilot runs of the four AM and four WL procedures for the channel measurements (FM-16 to FM-18). Train the per-procedure step recogniser, tiled count detector and detail classifier on the pilot video.
 
 ## 11. First measurements (replace every ASSUMED value)
@@ -438,18 +447,18 @@ Power path: 2x Anker Prime 26K → HUSB238 (15 V) each → Pololu #5398 ideal-di
 | 3 | Tag pose error at 0.40 m | pose_err_deg | 5 cm 36h11 tag on a breadboard at known poses; OAK-D SR through the goggle lens; 200 poses; absolute error, not adjacent-pose error | mean ≤ 0.20° |
 | 4 | SPAAM calibration error, slip and goggle swap | calib_err_deg | Camera-in-eye rig; 5 users x 3 donnings; reprojection at 0.4 m; repeat after 30 min of work, after a goggle re-don and after a clear-to-gray swap, without recalibrating | median ≤ 0.16°; slip ≤ 3 mm; swap shift reported |
 | 5 | Motion to photon, prediction residual and binocular mode | motion_to_photon_ms, prediction_residual, a6 | Photodiode + rotary platform (Seo et al. 2017 method) with prediction off, constant-rate and constant-acceleration; per-eye disparity check with a stereo camera pair | MTP ≤ 30 ms with a residual giving R-DSP-7 ≤ 0.3°; per-eye images confirmed |
-| 6 | Lens T, eye luminance, image distance | transmittance, luminance, virtual_image_m | Lux meter through each lens and the full stack; luminance meter at the eye position; focus a camera on the overlay | T ≥ 0.70 with AR; image 0.40-0.50 m |
+| 6 | Lens T, eye luminance, image distance | transmittance, luminance, virtual_image_m | Lux meter through each lens and the full stack; luminance meter at the eye position; focus a camera on the overlay | each AR surface ≤ 1.246% reflectance (T ≥ 0.70 for the stack); goggle T ≥ 0.92; image 0.40-0.50 m |
 | 7 | Gray goggle T and swap time | dimming_min_transmittance | Lux meter through the S3971HS (category 3 needs T ≤ 0.18); time the swap with gloves in the designated area; ramp CR with a luminance meter | T ≤ 0.18; CR ≥ 1.4 |
-| 8 | Power draw, efficiency, hot swap | power.items (3), conversion_eff, hot_swap | USB-C power meters on both banks under VLM + YOLO load; Wh in vs out; 20 pulls of the active bank under full load, each after the standby bank has idled ≥ 30 min | no reboot; ≥ 2.5 h per bank |
-| 9 | Exposure for OCR | camera.exposure_ms | Sweep exposure at 500 lux (bench) and on the ramp; OCR 2 mm labels at 0.4 m | ≤ 5.7 ms at OCR ≥ 0.9 |
-| 10 | Pipeline sub-latencies | latency transfer, OCR, decide, vlm.transfer; GPU contention | Timestamps from sensor to detection, OCR on the label crop, decision and render, with the VLM running concurrently | fast ≤ 250 ms, VLM ≤ 1.5 s |
+| 8 | Power draw, efficiency, hot swap | power.items (2 ASSUMED, 2 proxies), conversion_eff, hot_swap | USB-C power meters on both banks under VLM + YOLO load; Wh in vs out; 20 pulls of the active bank under full load, each after the standby bank has idled ≥ 30 min | no reboot; ≥ 3 h per bank |
+| 9 | Exposure and gain for OCR | camera.exposure_ms (derived light check) | Sweep exposure and analogue gain at 300, 500 and 1,000 lux and on the ramp; OCR 2 mm labels at 0.4 m | ≤ 5.7 ms at OCR ≥ 0.9, including 10.8x gain at 500 lx |
+| 10 | Pipeline sub-latencies | latency transfer (derived, CONFLICT), OCR, decide, vlm.transfer; GPU contention | Timestamps from sensor end-of-frame to application buffer over the LAN kit, then to detection, OCR on the label crop, decision and render, with the VLM running concurrently | fast ≤ 250 ms, VLM ≤ 1.5 s |
 | 11 | ASR in noise | asr_noise_dba | Babble or hangar noise at 85/90/95 dBA; 100 task phrases through the OpenComm2 boom; Whisper fine-tuned; also measure mouth-to-mic distance | WER ≤ 15% at the claimed level |
-| 12 | Tool links | tool.p; ME203E MT-SICS; 43536 radio | 50 NorTronic tightenings through the #43513 adapter; 50 ME203E stable weights over RS-232 | ≥ 0.99 received and parsed |
-| 13 | Ethanol wipe | safety.cleanable | 100 wipes of 70% ethanol on each head-worn material | no haze, crazing or coating loss |
+| 12 | Tool links | tool.p; Entris II SBI; 43536 radio and BLE profile | 50 NorTronic tightenings over direct BLE (or the #43513 fallback); 50 Entris II stable weights over RS232 SBI | ≥ 0.99 received and parsed |
+| 13 | Ethanol wipe | safety.cleanable (now false on a sourced exclusion) | 100 wipes of 70% ethanol on each head-worn material, the AR-coated lenses included (spare pair) | no haze, crazing or coating loss; only then back to true |
 | 14 | Ingress | safety.ip_code | IEC 60529 IP5X dust + IPX4 splash on the head unit under the goggle | IP54 |
 | 15 | Retention | safety.retained | Bend-over and head-shake protocol, 20 cycles | no displacement |
-| 16 | OCR, count, detail | text.frames, count, detail | Our camera on 2 mm labels, fastener counts and safety wire at 0.4 m; tiled YOLO26s count; detail classifier false-reject rate on good parts | per-frame OCR ≥ 0.82; count min_px ≤ 14; detail fp ≤ 0.074 |
-| 17 | Step, zone, voice, severity thresholds | step, zone, voice, ask/cue severities | 10 recorded runs per procedure, labelled; log step-event delay after completion | recall ≥ 0.82, step delay reported; zone fp ≤ 0.32/min |
+| 16 | OCR, count, detail | text.frames, count, detail | Our camera on 2 mm labels, fastener counts and safety wire at 0.4 m; tiled YOLO26s count; detail classifier false-reject rate on good parts | per-frame OCR ≥ 0.82; count min_px ≤ 14 and wrong-count rate ≤ 0.137 at N = 24; detail fp ≤ 0.074 |
+| 17 | Step, zone, voice, severity thresholds | step, zone (recall now 0.57 from ENIGMA-51), voice, ask/cue severities | 10 recorded runs per procedure, labelled, gloved; log step-event delay after completion and per-breach zone hits | recall ≥ 0.82, step delay reported; zone recall ≥ 0.57 and fp ≤ 0.32/min |
 | 18 | Well localisation | well.sigma_mm, well_alerts | Plate tags + tip fiducial; 96 tip placements; per-event tip error | well_alerts back to true only if ≤ 1.6 mm per event |
 | 19 | IPD fit and centration | a4, a5 | 10 users' IPD vs the ±6 mm slot range and the eyebox (orientation); lens-centre-to-pupil decentration | full overlay visible for all users; decentration ≤ 1 mm |
 | 20 | JetPack stack | g2, g2b, camera driver | Seeed J401 BSP on JetPack 7.2; IMX519 at 4656x3496 and Qwen3-VL-4B TensorRT-Edge-LLM on one image, J4012 at 25 W, real prompt length | both run together; VLM path ≤ 1.5 s |
@@ -464,69 +473,73 @@ Power path: 2x Anker Prime 26K → HUSB238 (15 V) each → Pololu #5398 ideal-di
 2. **Registration misses (0.504°).** It passes only if MTP comes down to about 30 ms with a constant-acceleration predictor (section 6). The HDMI→USB-C converter and driver-board latencies are unpublished.
 3. **The binocular driver board is quote-only.** Its price ($701 proxy), side-by-side mode (a6), mass, power and lead time are unknown. A mirror-only board breaks world-locked overlays.
 4. **Goggle clearance, impact and cable exits (FM-1)** could force the tracker outside the goggle. Rigidity then becomes the problem.
-5. **Heat and fog under the goggle (FM-21).** About 6 W sits inside an indirect-vent goggle; the belt adapter is rated only to 40 °C.
+5. **Heat and fog under the goggle (FM-21).** About 7-9 W sits inside an indirect-vent goggle; the belt adapter is rated only to 40 °C.
 6. **JetPack split (g2b).** The VLM benchmark is on JetPack 7.2; the IMX519 driver is verified on L4T 35.x; CSI overlays are reported broken on R39.2.0. The JetPack 6 fallback may fail R-AI-2.
 7. **One Orin NX runs everything.** The VLM (6 GB), tiled counting and the vision/ASR workloads share the GPU. The AGX Orin upgrade breaks the budget.
-8. **Clear T is 0.610, which misses R-DSP-5's 0.7.** AR-coated lenses may reach about 0.71 (FM-6).
+8. **Clear T is 0.708 with AR lenses, 0.008 above R-DSP-5's 0.70.** It holds only if Lensabl's coating reflects ≤ 1.246% per surface and the goggle really passes 0.92; at the Z87.1 0.85 floor it would be 0.654 (FM-6).
 9. **Tool coverage.**
    - The NorTronic tops out at 147.5 lbf·ft, but AM-1 needs 150. The simulator credits every `torque_ftlb` value, so the sim overstates AM-1 by one step.
    - AM-2's 25 lbf·in and the WL pipette volumes have no live tool.
-   - The wrench's radio SKU and its #43513 adapter come from search extracts (FM-12).
+   - The wrench's radio SKU and BLE profile come from search extracts; the direct BLE link needs Norbar's profile (FM-12).
 10. **Voice.** The ramp procedures run at 95 dBA, above the derived 88 dBA usable-ASR level (FM-11). "Next" is a navigation command, never a sign-off.
-11. **Well alerts are off.** The only published fiducial tip error (2.84 mm simulator-equivalent) would give about 3 false alarms per hour. Wrong-well reads are advisory until FM-18 shows ≤ 1.6 mm per event.
+11. **Well alerts are off.** The only published fiducial tip error (2.45 mm per event, 2.89 mm simulator-equivalent) would give about 3 false alarms per hour or more. Wrong-well reads are advisory until FM-18 shows ≤ 1.6 mm per event.
 12. **Step timing is not modelled.** The cited step recogniser reports a step 20.4 s after completion; the simulator's `path: fast` credits it within the step. The simulator also rewards a higher step `fp_per_min` (research/perception-channels.md F1). Both are open issues for `assistant/`.
 13. **Belt mass.** Two banks weigh 1.2 kg, plus the J4012. The J4012 has a fan, so it is not IP54.
 14. **Lab edging.** Lensabl edges one set per frame, so two carriers are mailed; whether it edges into a printed carrier is unconfirmed.
 15. **The world camera is rolling shutter at 9 fps** in the full-resolution mode used for reading. A 1080p60 mode would cut capture and voting latency but drops label_px.
-16. **Budget margin is $83** with an ASSUMED $300 small-parts allowance and a proxy driver-board price.
+16. **Budget margin is $596.93 ($375.84 with conflicts high)**, with the driver board still a $701 proxy and the Lensabl material upcharge, the NorTronic 43536 premium and the Sartorius 2026 price unknown.
+17. **R-SAF-2 now fails (claimed).** The lens supplier excludes alcohol cleaning, so `safety.cleanable` is false; the claimed score falls by about 1.65 (weight 2 of 121). Recovery needs an alcohol-rated lens coating or a procedure that keeps ethanol off the lenses, then FM-13.
+18. **R-AI-1 got slower (383 → 479 ms).** The 5 ms ASSUMED frame transfer was replaced by a published Argus reading scaled to 9 fps (100.4 ms), and NVIDIA replies quoted in extracts say 3-6 frames (333-667 ms). A 1080p60 read mode or ROI capture would cut capture, transfer and vote, but no mode-switch latency is sourced, so it is not claimed.
+19. **Zone and count channels are worse than assumed.** Zone recall 0.85 → 0.57 and count error 0.05 → 0.137 now rest on published trained detectors (ENIGMA-51, rebar counting); both are stand-ins, not gloved zone breaches or head-camera fastener counts.
 
 ## 13. Per-requirement table
 
-Values are from the fixer's private run on 2026-12-04 (100 runs, seed 7, on the working tree including other items' concurrent simulator and `model.yaml` edits). The grade is the evidence grade of the inputs as the scorer computes it. Score 58.4, claimed 92.5, evidence 46.2%, no hard fail.
+Private run by the cycle-2 worker on 2026-12-04: 300 runs, seed 7, `--tier both`, in a scratch copy of the working tree (other items' concurrent simulator and `model.yaml` edits included). "Before" is the same copy with this item's four files restored from git HEAD; "after" is rev 1.1. HiFi: **before 58.6 score / 91.4 claimed / 46.8% evidence, $9,917; after 60.7 / 89.7 / 51.3%, $9,403**; no hard fail either way. The grade is the evidence grade of the inputs as the scorer computes it.
 
-| Req | Expected value | Target | Credit | Evidence grade |
-|---|---|---|---:|---:|
-| R-BUD-1 (hard) | $9,917 | ≤ 10,000 | 1.00 | 0.60 |
-| R-DSP-1 | 47.6° | ≥ 45 | 1.00 | 0.50 |
-| R-DSP-2 | 46.5 ppd | ≥ 35 | 1.00 | 0.62 |
-| R-DSP-3 | 5.13 | ≥ 2.0 | 1.00 | 0.50 |
-| R-DSP-4 | 1.66 | ≥ 1.4 | 1.00 | 0.50 |
-| R-DSP-5 | 0.610 | ≥ 0.7 | 0.78 | 0.50 |
-| R-DSP-6 | 0.05 D | ≤ 0.6 | 1.00 | 0.50 |
-| R-DSP-7 | 0.504° | ≤ 0.3 | 0.80 | 0.50 |
-| R-SNS-1 | 20.2 px | ≥ 16 | 1.00 | 1.00 |
-| R-SNS-2 | yes (AF, 100 mm) | yes | 1.00 | 0.75 |
-| R-SNS-3 | 0.14 | ≤ 0.2 | 1.00 | 0.67 |
-| R-SNS-4 | 88 dBA | ≥ 90 | 0.90 | 0.50 |
-| R-SNS-5 | 2 tools | ≥ 2 | 1.00 | 0.50 |
-| R-AI-1 | 383 ms | ≤ 250 | 0.82 | 0.43 |
-| R-AI-2 | 1,073 ms | ≤ 1,500 | 1.00 | 0.58 |
-| R-AI-3 | yes | yes | 1.00 | 1.00 |
-| R-AI-4 | 0.895 | ≥ 0.9 | 0.99 | 0.36 |
-| R-AI-5 | 0.814 | ≥ 0.85 | 0.92 | 0.36 |
-| R-AI-6 | 0.58 /h | ≤ 1 | 1.00 | 0.36 |
-| R-AI-7 | 4.23 /h | ≤ 5 | 1.00 | 0.36 |
-| R-AI-8 | 0.838 | ≥ 0.9 | 0.84 | 0.36 |
-| R-WER-1 | 380 g | ≤ 200 | 0.10 | 0.33 |
-| R-WER-2 | 2.49 h per battery | ≥ 3 | 0.75 | 0.25 |
-| R-WER-3 | yes | yes | 1.00 | 0.50 |
-| R-SAF-1 (hard) | yes (Uvex Z87.1) | yes | 1.00 | 0.50 |
-| R-SAF-2 | yes | yes | 1.00 | 0.00 (FM-13) |
-| R-SAF-3 | 54 | ≥ 54 | 1.00 | 0.00 (FM-14) |
-| R-SAF-4 | yes | yes | 1.00 | 0.50 |
+| Req | Target | Before | After | Credit before | Credit after | Evidence before | Evidence after |
+|---|---|---|---|---:|---:|---:|---:|
+| R-BUD-1 (hard) | ≤ 10,000 | $9,917 | $9,403 | 1.00 | 1.00 | 0.58 | 0.78 |
+| R-DSP-1 | ≥ 45 | 47.6° | 47.6° | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-DSP-2 | ≥ 35 | 46.5 ppd | 46.5 ppd | 1.00 | 1.00 | 0.62 | 0.62 |
+| R-DSP-3 | ≥ 2.0 | 5.13 | 4.88 | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-DSP-4 | ≥ 1.4 | 1.66 | 1.62 | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-DSP-5 | ≥ 0.7 | 0.610 | **0.708** | 0.78 | **1.00** | 0.50 | 0.50 |
+| R-DSP-6 | ≤ 0.6 | 0.05 D | 0.05 D | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-DSP-7 | ≤ 0.3 | 0.504° | 0.504° | 0.80 | 0.80 | 0.50 | 0.50 |
+| R-SNS-1 | ≥ 16 | 20.2 px | 20.2 px | 1.00 | 1.00 | 1.00 | 1.00 |
+| R-SNS-2 | yes | yes | yes | 1.00 | 1.00 | 0.75 | 0.75 |
+| R-SNS-3 | ≤ 0.2 | 0.14 | 0.14 | 1.00 | 1.00 | 0.67 | **0.83** |
+| R-SNS-4 | ≥ 90 | 88 dBA | 88 dBA | 0.90 | 0.90 | 0.50 | 0.50 |
+| R-SNS-5 | ≥ 2 | 2 tools | 2 tools | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-AI-1 | ≤ 250 | 383 ms | **479 ms** | 0.82 | **0.70** | 0.43 | 0.50 |
+| R-AI-2 | ≤ 1,500 | 1,073 ms | 1,184 ms | 1.00 | 1.00 | 0.58 | 0.67 |
+| R-AI-3 | yes | yes | yes | 1.00 | 1.00 | 1.00 | 1.00 |
+| R-AI-4 | ≥ 0.9 | 0.858 | 0.855 | 0.89 | 0.89 | 0.41 | 0.44 |
+| R-AI-5 | ≥ 0.85 | 0.794 | 0.789 | 0.88 | 0.86 | 0.41 | 0.44 |
+| R-AI-6 | ≤ 1 | 0.62 /h | 0.60 /h | 1.00 | 1.00 | 0.41 | 0.44 |
+| R-AI-7 | ≤ 5 | 3.42 /h | 3.47 /h | 1.00 | 1.00 | 0.41 | 0.44 |
+| R-AI-8 | ≥ 0.9 | 0.816 | 0.810 | 0.79 | 0.78 | 0.41 | 0.44 |
+| R-WER-1 | ≤ 200 | 380 g | 380 g | 0.10 | 0.10 | 0.33 | 0.33 |
+| R-WER-2 | ≥ 3 | 2.49 h | **2.22 h** | 0.75 | **0.61** | 0.31 | 0.38 |
+| R-WER-3 | yes | yes | yes | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-SAF-1 (hard) | yes | yes | yes | 1.00 | 1.00 | 0.50 | 0.50 |
+| R-SAF-2 | yes | yes (ASSUMED) | **no** (sourced) | 1.00 | **0.00** | 0.00 | 0.50 |
+| R-SAF-3 | ≥ 54 | 54 | 54 | 1.00 | 1.00 | 0.00 (FM-14) | 0.00 (FM-14) |
+| R-SAF-4 | yes | yes | yes | 1.00 | 1.00 | 0.50 | 0.50 |
 
 ## 14. Open questions
 
-1. What do the DMGTX binocular driver board quote and lead time come to? Does it take a side-by-side 3840x1200 (or two-input) stream, and does it buffer a frame? What are its mass and power?
-2. What are the internal clearance of the Uvex Stealth OTG, the VLT of the gray S3971HS, its USD price, and whether this SKU carries the Z87+ and D3 marks? ca.pipglobal.com (PIP spec sheets) and sps.honeywell.com would verify them; neither is an allowed host.
-3. Will Lensabl, or a local lab, edge into a printed PA12 carrier, and what do a polycarbonate/Trivex upgrade and AR cost? lensabl.com was refused.
-4. Is there an IMX519 Jetson driver for JetPack 7.2, and a Seeed J401 BSP for it? Does the Arducam LAN kit carry IMX519 at 4656x3496?
-5. What does the NorTronic 43536 cost in the US, and does Norbar's #43513 USB Bluetooth Smart adapter (price unknown) come with it? www.norbar.com answers 403 and its PDF URLs 404.
-6. What do the small parts cost (Norbar #43513, USB-RS232 adapter, 2 m USB 3 cable, 15 V→5 V 3 A USB-C supply, DC pigtail, Ethernet cable, splash pouch, tags, stylus, hardware)? They sit in a $300 ASSUMED allowance.
-7. What is the J4012 market price? Seeed's page is Cloudflare-blocked (403 to the fixer); RobotShop US $1,668.18 vs Seeed $1,451.99 (search extracts).
-8. What is the DMGTX0068WUNA's panel power, eyebox orientation and image distance? The vendor datasheet is on cdn.shopify.com, which is not an allowed host.
+1. What do the DMGTX binocular driver board quote and lead time come to? Does it take a side-by-side 3840x1200 (or two-input) stream, and does it buffer a frame? What are its mass and power? (The one blocking quote, B-53; purchase conditions in section 1a.)
+2. What are the internal clearance of the Uvex Stealth OTG, the measured VLT of the clear S3970HS (0.92 is Honeywell's generic clear figure; Z87.1's floor is 0.85) and the gray S3971HS, the S3971HS's USD price, and whether this SKU carries the Z87+ and D3 marks? ca.pipglobal.com, sps.honeywell.com and www.motion.com would verify them; none is an allowed host.
+3. Will Lensabl, or a local lab, edge into a printed PA12 carrier; what is the polycarbonate/Trivex upcharge; what reflectance does its standard AR coating have (R-DSP-5 needs ≤ 1.246% per surface); and is any of its coatings rated for 70% ethanol (R-SAF-2)? lensabl.com and lensabl.zendesk.com are refused.
+4. Is there an IMX519 Jetson driver for JetPack 7.2, and a Seeed J401 BSP for it? Does the Arducam U6279 LAN kit carry IMX519 at 4656x3496 on the Seeed J401 carrier (Arducam asks for NVIDIA carriers)?
+5. What does the NorTronic 43536 cost in the US, and will Norbar supply its BLE data profile for a direct link? www.norbar.com answers 403 and its PDF URLs 404; protorquetools.com is refused.
+6. What is the Sartorius Entris II BCE323I-1S price today (the list read is from June 2024), its lead time, and does its own manual confirm SBI on RS232 and USB-C? shop.sartorius.com is refused.
+7. What is the end-of-frame-to-application latency of Argus on the Orin NX at 4656x3496 / 9 fps over the LAN kit: about one frame (the 43 ms reading scaled) or 3-6 frames (NVIDIA replies)? forums.developer.nvidia.com and docs.nvidia.com would show the primary text; both are refused.
+8. What does the DM-ADTTR-019 draw itself, and what are the IMX519 module, LAN-kit and AX210 draws? The Arducam and Intel datasheet hosts (www.arducam.com 403, cdrdv2-public.intel.com) are refused.
 9. Does DisplayModule's $149 DM-ADTTR-028 HDMI-to-dual-LVDS board support the ECX343? It would replace about $800 of quoted board and converter and may cut one buffered frame.
 10. What does a test lab charge for the Z87.1 high-velocity and high-mass impacts on the goggle with the head unit installed (FM-1)?
+11. Which hosts would lift the BOM's grade-1.0 share from 56.4% to 80%? www.norbar.com (or a distributor page), anker.com and shop.luxonis.com would together cover $2,466.93 of grade-0.5 dollars (section 1).
 
 ## 15. Cycle-1 fix: what changed and why the claimed score fell
 
@@ -542,7 +555,7 @@ The three red-team lenses found optimistic inputs and grading. Every change belo
 | Shokz mass ASSUMED → vendor 35 g (UNVERIFIED) | the vendor publishes it | evidence only |
 | Search-extract prices UNVERIFIED; J4012 UNVERIFIED; $300 ASSUMED small-parts line | consistent grading; the BOM missed parts | BOM $9,617 → $9,917; R-BUD-1 evidence 0.94 → 0.60 |
 | Wrench 43506 → 43536 | 43506 is the 915 MHz version | none |
-| Channels cite data/perception-channels.yaml: voice 0.9 → 0.74; step 0.85 / 0.03 → 0.816 / 0.064; zone fp 0.01 → 0.32; count min_px 12 → 14 (tiled), fp 0.02 → 0.05 (ASSUMED); detail min_px 10 → 14, fp 0.02 → 0.074; well sigma 1.0 → 2.84 and well_alerts true → false | the ASSUMED values were optimistic against every published result | R-AI-4 0.923 → 0.895 (credit 0.99); R-AI-5 0.842 → 0.814 (0.98 → 0.92); R-AI-8 0.867 → 0.838 (0.92 → 0.84); R-AI-6 0.14 → 0.58/h and R-AI-7 3.67 → 4.23/h (both still pass) |
+| Channels cite data/perception-channels.yaml: voice 0.9 → 0.74; step 0.85 / 0.03 → 0.816 / 0.064; zone fp 0.01 → 0.32; count min_px 12 → 14 (tiled), fp 0.02 → 0.05 (ASSUMED); detail min_px 10 → 14, fp 0.02 → 0.074; well sigma 1.0 → 2.84 (2.89 since cycle 2: 2.45 mm per event, simulator-equivalent 2.89) and well_alerts true → false | the ASSUMED values were optimistic against every published result | R-AI-4 0.923 → 0.895 (credit 0.99); R-AI-5 0.842 → 0.814 (0.98 → 0.92); R-AI-8 0.867 → 0.838 (0.92 → 0.84); R-AI-6 0.14 → 0.58/h and R-AI-7 3.67 → 4.23/h (both still pass) |
 | ask/cue severity thresholds research note → ASSUMED | the note gives no threshold value | evidence only |
 
 Channel what-ifs on the fixed design (100 runs, seed 7; single runs, so differences under about 0.01 are noise):
@@ -551,7 +564,7 @@ Channel what-ifs on the fixed design (100 runs, seed 7; single runs, so differen
 |---|---:|---:|---:|---:|
 | Fixed design | 0.895 | 0.814 | 0.58 | 4.23 |
 | Worker's well (1.0 mm, alerts on) | 0.916 | 0.828 | 0.61 | 3.86 |
-| Well 2.84 mm with alerts on | 0.919 | 0.841 | 3.18 (fails R-AI-6) | 3.95 |
+| Well 2.84 mm with alerts on (cycle-1 value; 2.89 since cycle 2) | 0.919 | 0.841 | 3.18 (fails R-AI-6) | 3.95 |
 | Worker's step (0.85 / 0.03) | 0.891 | 0.796 | 0.56 | 4.08 |
 | Step fp 0.38/min (IndustReal's step rate) | 0.901 | 0.827 | 0.53 | 5.12 |
 | Worker's zone fp 0.01 | 0.893 | 0.809 | 0.20 | 4.11 |
@@ -560,3 +573,28 @@ Channel what-ifs on the fixed design (100 runs, seed 7; single runs, so differen
 | All worker channel and latency values | 0.923 | 0.842 | 0.14 | 3.67 |
 
 The step row shows the simulator flaw: a higher step `fp_per_min` raises the before-commit catch. The design uses the program-rate 0.064/min, not IndustReal's 0.38/min, which would raise the score further.
+
+## 16. Cycle 2 (rev 1.1): orderable BOM and evidence
+
+Item hifi-rev1-1-orderable-evidence (backlog B-22, B-2), 2026-12-04. Every change below is sourced or derived from sourced inputs; values that got worse were kept worse.
+
+| Change | Source | Effect |
+|---|---|---|
+| $300 ASSUMED small-parts line itemised into ten priced lines (DFR0884, Seeed C-to-A x2, second StarTech cable, USB31CAADP, Jameco and Adafruit DC plugs, Condor pouch, MJF stylus and plates, Grove M2 packs, Seeed USB-RS232); Norbar #43513 dropped (no price found; direct BLE, #43513 as quoted fallback) | `data/hifi-parts.yaml` (3 read, 6 extracts, 1 derived) | no ASSUMED price line left |
+| J4012 CONFLICT settled at Seeed's US $1,451.99 (read); RobotShop $1,668.18 kept as the high-value sensitivity | `data/sensing-compute-power.yaml#seeed-recomputer-j4012.price_usd` | -$216.19; grade 1.0 |
+| Mettler ME203E ($2,125.30 web promo, extract) → Sartorius Entris II BCE323I-1S ($1,920 US list, read) with SBI | `data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s` | -$205.30; grade 1.0; `connected_tools` still 2 kinds |
+| Shokz OpenComm2 ($199 record recall) → OpenComm2 2025 Upgrade, Bluetooth-only ($159.95, extract) | `data/hifi-parts.yaml#shokz-opencomm2-2025-upgrade` | -$39.05 |
+| Both near-focus lens pairs AR coated (standard, extract), $127 each (high of the $77/$97/$127 conflict) | `data/hifi-parts.yaml#lensabl-sv-pc-ar-pair`, `#lensabl-sv-cr39-ar-pair` | +$60 |
+| display.transmittance 0.610 → 0.708, luminance 630 → 686 nit, dimming 0.119 → 0.138, at the worst published two-layer AR reflectance 0.98% per surface | `data/hifi-parts.yaml#ar-coating-reflectance-spectacle-lens` (PMC9716534, Revak 1979; read) | R-DSP-5 0.78 → 1.00; R-DSP-4 1.66 → 1.62; R-DSP-3 5.13 → 4.88 |
+| Protector settled: S3970HS In Stock at Motion $30.38 (extract), VLT 0.92, 96 g (CONFLICT); gray S3971HS at a derived $32.88 | `data/hifi-parts.yaml#uvex-stealth-otg-s3970hs`, `#uvex-stealth-otg-s3971hs` | +$2.50 |
+| U6279 LAN kit at the $69.20 high (was $49.99) | `data/hifi-parts.yaml#arducam-lan-extension-orin` | +$19.21 |
+| camera.exposure_ms ASSUMED → derived light check (libcamera IMX519 tuning, 16x gain cap) | raw.githubusercontent.com (read) | R-SNS-3 evidence 0.67 → 0.83 |
+| latency.fast.transfer 5 ASSUMED → 100.4 derived (CONFLICT); latency.vlm.transfer 20 ASSUMED → 130.2 derived | Argus forum and VPI table extracts | R-AI-1 383 → 479 ms (credit 0.82 → 0.70); R-AI-2 1,073 → 1,184 ms (still a pass) |
+| power.items.displays_and_driver 2.0 ASSUMED → 6.2 derived | DMGTX datasheet panel power; DM-ADTTR-028 and -016 store pages (read) | R-WER-2 2.49 → 2.22 h (credit 0.75 → 0.61) |
+| safety.cleanable true ASSUMED → **false** | Lensabl lens-plan exclusion (extract) | R-SAF-2 credit 1.00 → 0.00 (claimed about -1.65) |
+| ai.channels.zone.recall 0.85 ASSUMED → 0.57; count.fp 0.05 ASSUMED → 0.137 | arXiv 2309.14809 Table 3; PMC12480898 Table 4 (via the perception-gaps side item) | R-AI-4/5/8 within simulator noise of before (0.855 / 0.789 / 0.810 against 0.858 / 0.794 / 0.816) |
+| well.sigma_mm 2.84 → 2.89 (2.45 mm per event) | `data/perception-channels.yaml#chan-well-marker-tool.sigma_mm` (side lane) | none: well alerts stay off |
+| HoloLens 2, ML2 and eyebox text corrected (side lane) | `data/enterprise-ar-headsets.yaml`, DMGTX datasheet | none |
+
+Left ASSUMED, each with its FM: tool.p (FM-12; the perception-gaps search found no published delivery rate), fast.decide (FM-10), conversion_eff and the camera and radio draws (FM-8), ip_code (FM-14; no derivation exists for the head unit), four head-mass parts (FM-2), the two severity thresholds (FM-17). No new ASSUMED leaf was added. Evidence 37.0 → 40.5 grade points of 79 leaves (46.8% → 51.3%). BOM grade 0.58 → 0.78; dollars at grade 1.0 19.1% → 56.4% (target 80% not met; blocking hosts in section 1). The ROI capture mode for R-AI-1 was not adopted: no mode-switch latency is sourced.
+

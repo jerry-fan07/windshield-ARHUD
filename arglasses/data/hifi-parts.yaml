@@ -100,7 +100,7 @@
   name: Lensabl single-vision lens pair (CR-39 or polycarbonate), edged into a customer-supplied frame
   vendor: Lensabl
   price_usd: 127
-  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): three starting prices CONFLICT, 'Starting at $97' (lensabl.com), 'From $127' with AR (a Lensabl-domain comparison page) and $77 (https://top10.com/online-glasses/reviews/lensabl); the high, $127, is used; lensabl.com is not an allowed host"
+  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): three starting prices seen, 'Starting at $97' (lensabl.com), 'From $127' with AR (a Lensabl-domain comparison page) and $77 (https://top10.com/online-glasses/reviews/lensabl); settled at the high $127, the figure that names AR; lensabl.com is not an allowed host"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -126,7 +126,7 @@
   name: Lensabl single-vision lens pair, polycarbonate (or Trivex), -2.00 D sphere, AR coated, edged into a customer-supplied frame (eye side)
   vendor: Lensabl
   price_usd: 127
-  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): starting prices $77, $97 and $127 (CONFLICT), the high $127 used; the polycarbonate or Trivex upcharge is not published in any extract; lensabl.com is not an allowed host"
+  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): starting prices $77, $97 and $127 seen, settled at the high $127, the figure that names AR; the polycarbonate or Trivex upcharge is not published in any extract; lensabl.com is not an allowed host"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -225,7 +225,7 @@
   name: Arducam LAN Cable Extension Kit for camera modules on Jetson Orin Nano / Orin NX
   vendor: Arducam
   price_usd: 69.20
-  price_src: "UNVERIFIED: search extract of https://robotshop.com/products/arducam-lan-cable-extension-kit-camera-module-on-nvidia-jetson-orin-nano-nx (2026-12-04, scout 1: RobotShop US $69.20; CONFLICT with $49.99 on https://www.arducam.com/blog/?p=95847, Robotstore US $60.45 and RobotShop CA $69.38 're-stocking soon'; the high US figure is used; robotshop.com and www.arducam.com are not readable)"
+  price_src: "UNVERIFIED: search extract of https://robotshop.com/products/arducam-lan-cable-extension-kit-camera-module-on-nvidia-jetson-orin-nano-nx (2026-12-04, scout 1: RobotShop US $69.20; also seen $49.99 on https://www.arducam.com/blog/?p=95847, Robotstore US $60.45 and RobotShop CA $69.38 're-stocking soon'; settled at the high US figure; robotshop.com and www.arducam.com are not readable)"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -315,7 +315,7 @@
   name: Pololu Power ORing Ideal Diode Pair, 4-60 V, 6 A (#5398)
   vendor: Pololu
   price_usd: 9.95
-  price_src: "UNVERIFIED: search extract of https://www.pololu.com/product/5398 (2026-12-04; another cached copy shows $7.95, CONFLICT; the higher is used)"
+  price_src: "UNVERIFIED: search extract of https://www.pololu.com/product/5398 (2026-12-04; another cached copy shows $7.95; settled at the higher figure)"
   seen: 2026-12-04
   availability: shipping
   specs:

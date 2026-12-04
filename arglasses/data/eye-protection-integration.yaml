@@ -46,12 +46,15 @@
     are named for 2020; the 2020 text is in eyepro-ansi-isea-z87-1-2020-text and gives the same values.
     THE 68.6 m/s QUESTION: 68.6 is not a speed anywhere in this text. The only '68.60' is S(lambda) at 2520 nm in
     Annex A Table A3 'Relative Spectral Emittance of CIE Illuminant A' (#page=57, printed p.54, pdftotext line 3047).
-    No '225 ft/s' appears. The goggle speed is 76.2 m/s (250 ft/s). Other provisions: §2.4.1 excludes bloodborne
+    No '225 ft/s' appears. The goggle speed is 76.2 m/s (250 ft/s). The old 68.6 m/s came from memory, not from a
+    table: data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests notes record it as '68.6 (225 ft/s,
+    recalled)', and 225 ft/s x 0.3048 = 68.58 m/s; the 68.60 at line 3047 is a coincidence. Other provisions: §2.4.1 excludes bloodborne
     pathogens (#page=13); §6.2.5 warns that 'spectacles with goggles' may not be compatible (#page=24-25); §6.2.6
     and §13.4 say a shared protector should be cleaned and disinfected before another person uses it (#page=25,
     #page=45); §13.3 says a protector that took an impact shall be discarded (#page=45); §8.9.2 indirect vents have
     'no direct, straight line passage' (#page=31); corrosion clauses exclude 'Lenses and electrical components'
-    (§7.7 #page=28). All impact tests use the bare Alderson headform: nothing tests a protector over other eyewear.
+    (§7.7 #page=28). All impact tests use the bare Alderson headform: in the 2003 edition nothing tests a protector
+    over other eyewear (the 2020 edition adds prescription-lens-carrier tests, see eyepro-ansi-isea-z87-1-2020-text).
     Ball energies (derived, 0.5 m v^2 with 1.06 g): 1.11 J at 45.7, 3.08 J at 76.2, 4.43 J at 91.4 m/s. High mass:
     0.5 kg x 9.81 x 1.27 m = 6.23 J.
 
@@ -84,6 +87,16 @@
     accessory_must_be_tested_as_worn: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18 (§5.6, Page 11: aftermarket components or accessories 'shall be tested assembled with the original complete device in the as-worn condition'; 'The entity claiming compliance of the component or accessory is responsible for testing'; read 2026-12-04)", tag: null}
     rx_over_eyewear_rule: {v: "K.6 (informative): Rx wearers 'should wear eye protection that incorporates the prescription in its design or that can be worn over prescription lenses without disrupting either the prescription eyewear or the protective eyewear'", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=63 (Annex K.6, Page 56); read 2026-12-04", tag: null}
     compatibility_rule: {v: "K.11 (informative): 'Some protectors may not be compatible with other personal protective equipment when worn together, such as ... spectacles with goggles'; goggles need 'a tight fit around the face'", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=64 (Annex K.11, Page 57); read 2026-12-04", tag: null}
+    as_worn_test_scope: {v: "all applicable requirements in Sections 5, 6, 7 and 8 as claimed for the original device, not only the impact tests", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18 (§5.6, Page 11: accessories 'shall be tested assembled with the original complete device in the as-worn condition to show compliance with all applicable requirements in Sections 5, 6, 7 and 8 as claimed for the original device'; re-read 2026-12-04)", tag: null}
+    ignition_each_exposed_material: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=15 (§5.2.2, Page 8: 'Each externally exposed material (exclusive of textiles or elastic bands) shall be tested'; §9.7.3 #page=28, Page 21: 6 mm steel rod at 650 +/- 20 C pressed 5 s on 'each additional externally exposed part of the protector as worn', excluding metals, elastic bands or textiles; must not ignite or keep glowing; one complete device; re-read 2026-12-04)", tag: null}
+    corrosion_metal_components_excl_electrical: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=15 (§5.2.3, Page 8: metal components corrosion resistant per §9.8; 'Lenses and electrical components are excluded from these requirements'; re-read 2026-12-04)", tag: null}
+    tests_required_all_protectors: {v: "minimum coverage 1; optical quality, transmittance, haze, refractive power, prism 1 each; drop ball 4; ignition 1; corrosion 1; light tightness 1 (welding)", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=39 (Annex A 'REQUIRED FOR ALL PROTECTORS', Page 32; re-read 2026-12-04)", tag: null}
+    drop_ball_exempt_after_impact_series: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=14 (§5.2.1, Page 7: 'Protectors first tested to and meeting the requirements of Section 7.1.4 are exempt from drop ball impact testing'; re-read 2026-12-04)", tag: null}
+    lateral_test_is_headform_method: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=29 (§9.10.2-9.10.3, Page 22: headform mounted vertically, 1.5 mm x 125 mm rod directed horizontally at six lateral positions on the complete device; §7.1.3 #page=19: 'The probe shall not contact the headform within the defined coverage area'; re-read 2026-12-04)", tag: null}
+    rx_lens_carrier_hm_devices: {v: 4, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=30 (§9.11.3.3, Page 23: four complete devices with prescription lenses mounted behind the plano lens(es), four -5.0 D and four +5.0 D lenses; definition 'prescription lens carrier. A lens housing for mounting prescription lenses behind a protective lens' #page=11, Page 4; re-read 2026-12-04)", tag: null}
+    rx_lens_carrier_hv_devices: {v: 12, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=31 (§9.12.3.3, Page 24: 'A total of twelve (12) devices shall be tested for prescription lens carrier frames, two devices impacted at each site'; Annex A #page=39 lists 12; re-read 2026-12-04)", tag: null}
+    rx_carrier_headform_contact_is_failure: {v: false, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=19 (§7.1.4.1, Page 12: 'In the case of plano protectors with a prescription lens carrier, contact of the prescription lens carrier with the headform does not constitute a failure'; re-read 2026-12-04)", tag: null}
+    marking_complete_device_one_set: {v: "a complete device with no replaceable components needs at least one set of markings, on the lens or the frame or both", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=16 (Table 3 note 2, Page 9; re-read 2026-12-04)", tag: null}
   notes: >-
     Full text read with pdftotext on 2026-12-04 (1,786,075 bytes; earlier records said law.resource.org was
     refused, it is reachable now). Title page: 'ANSI/ISEA Z87.1-2020 Revision of ANSI/ISEA Z87.1-2015' (#page=2).
@@ -92,7 +105,9 @@
     at 50.9 / 84.7 / 101.5 m/s ('designed to provide impacts of comparable kinetic energy', Table 6 note); HV ball
     1.04 g (2003: 1.06 g); high-mass tip radius 3.18 mm (2003: 1 mm), diameter 25 mm (2003: 25.4 mm); HV devices
     6 at six sites (2003: 20 at ten sites per eye); lateral coverage with a 1.5 mm probe; D3/D4/D5 marks and tests;
-    aftermarket accessory rule §5.6; marking sequence §5.3.2; Rx lens carriers §5.3.3. 68.60 again appears only in
+    aftermarket accessory rule §5.6; marking sequence §5.3.2; Rx lens carriers §5.3.3. These are differences from the
+    2003 text, not changes made in 2020: eyepro-z87-1-editions dates D3/D4/D5 to 2010 and the §5.6 language to 2015
+    (both UNVERIFIED). 68.60 again appears only in
     the CIE Illuminant A table (pdftotext line 2370, #page=44, Page 37). Other text: §2.1 scope excludes bloodborne
     pathogens (#page=8); §2.3.2 'Accessories installed by the manufacturer shall not cause the protector to fail';
     §2.3.3 compliance 'cannot always be assured when components are replaced or accessories are added'; §2.4
@@ -100,8 +115,11 @@
     device that may or may not affect the performance of that complete device' (#page=9); §10.2 employers pass on
     the maker's warnings and instructions, §10.3 discard after any impact, §10.4 maintain per the maker's
     instructions, shared protectors cleaned and disinfected 'following the manufacturer's instructions' (#page=38,
-    Page 31); Annex A samples (#page=39, Page 32): drop ball 4 and optical tests 1 each for all protectors; lateral 1,
-    high mass 4, high velocity 6, droplet/splash 1, anti-fog 4 when claimed; Annex J (#page=57, Page 50) lists for
+    Page 31); Annex A samples (#page=39, Page 32): for all protectors minimum coverage 1, optical tests 1 each, drop
+    ball 4 (exempt once §7.1.4 is met, §5.2.1), ignition 1, corrosion 1; when claimed lateral 1, high mass 4, high
+    velocity 6 (12 for Rx lens carriers), droplet/splash 1, anti-fog 4. The Rx-lens-carrier tests (§9.11.3.3,
+    §9.12.3.3) are the standard's own method for rigid lenses mounted behind a protector lens, the nearest method to
+    display glasses or a head unit worn inside a protector; Annex J (#page=57, Page 50) lists for
     chemical splash indirect-vent goggles, faceshield over goggles or respirators, not spectacles. Energies (derived,
     1.04 g): 1.09 / 3.02 / 4.34 J; 6.00 mm ball: 1.11 / 3.09 / 4.43 J. This is not the current edition: see
     eyepro-z87-1-editions.
@@ -127,7 +145,9 @@
     2026-01-08. Neither the 2025 nor the 2010 text is on an allowed host (law.resource.org lists only 2003 and 2020),
     so whether 2025 keeps 45.7 / 76.2 / 91.4 m/s and 500 g / 127 cm is not read; ISEA says it 'updated performance
     language' for impact testing. OSHA still incorporates 2010, 2003 and 1989 (R-1998); a product marked to 2020 or
-    2025 qualifies in the US through 1910.133(b)(2), or through its 2010-or-earlier conformity. ISEA and others
+    2025 can be accepted under 1910.133(b)(2) only if the employer demonstrates it is at least as effective as a
+    device built to an incorporated edition (for 2025 that needs the unread 2025 text), or through its own
+    2010-or-earlier conformity. ISEA and others
     petitioned OSHA in March 2026 to reference 2025, 2020 and 2015
     (https://safetyequipment.org/wp-content/uploads/2026/03/OSHA.Standards.Update.Petition_March2026-1.pdf, read by
     a scout). 2010 interpretations (ISEA PDFs read by a scout): markings in Table 4b must be consecutive; the
@@ -146,30 +166,41 @@
   specs:
     clamp_on_bracket_is_accessory: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=9 (§3: 'accessory. An item that is added to a complete device that may or may not affect the performance of that complete device'; read 2026-12-04)", tag: null}
     accessory_needs_as_worn_test: {v: true, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18 (§5.6, Page 11; read 2026-12-04)", tag: null}
-    osha_modification_must_meet_ansi: {v: true, src: "https://www.osha.gov/laws-regs/standardinterpretations/2007-01-29 (R. Fairfax, 'any modification made to the glasses would need to meet the specifications in the aforementioned ANSI standard to be in compliance with the OSHA standard'; read via WebFetch 2026-12-04, curl gets 403)", tag: null}
+    osha_modification_must_meet_ansi: {v: true, src: "https://www.osha.gov/laws-regs/standardinterpretations/2007-01-29 (R. Fairfax, answering whether the side shields of safety glasses may be painted with flat non-reflective paint: 'any modification made to the glasses would need to meet the specifications in the aforementioned ANSI standard to be in compliance with the OSHA standard'; applied here to a camera clip by analogy; read via WebFetch 2026-12-04, curl gets 403)", tag: null}
+    as_worn_test_scope: {v: "all applicable requirements of Z87.1-2020 Sections 5, 6, 7 and 8 as claimed for the original device: for a LoFi attachment at least 4 high-mass + 6 high-velocity + 1 lateral + 1 ignition device, corrosion on any non-electrical metal part, and any coverage or optical test the attachment can affect", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18 (§5.6, Page 11), #page=15 (§5.2.2-5.2.4, Page 8) and #page=39 (Annex A, Page 32); re-read 2026-12-04", tag: null}
+    tether_clips_on_protector_are_accessories: {v: true, src: "derived: the LoFi rev 1.1 G2 tether clips are closed loops captive on the protector temples (designs/lofi/design.md section 6 step 5), so they are 'added to a complete device' like the camera mount (§3 of https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=9)", tag: null}
     impact_claim_samples_min: {v: 11, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=39 (Annex A, Page 32: lateral protection 1, high mass 4, high velocity 6 when an impact claim is made; read 2026-12-04)", tag: null}
     destructive_samples_min: {v: 10, src: "derived: 4 high-mass + 6 high-velocity devices, each a new complete device (§9.11.3, §9.12.3 of https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=30); the lateral probe test is not destructive", tag: null}
-    head_unit_under_goggle_is_accessory: {v: false, src: "derived: the unit is not added to the goggle but worn inside it, like Rx spectacles under an OTG protector; the governing texts are 29 CFR 1910.133(a)(3) (https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-I/section-1910.133) and Z87.1-2020 K.6 / K.11", tag: null}
+    head_unit_under_goggle_is_accessory: {v: false, src: "derived: the unit is not added to the goggle but worn inside it, like Rx spectacles under an OTG protector; the governing texts are 29 CFR 1910.133(a)(3) (https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-I/section-1910.133) and Z87.1-2020 K.6 / K.11; this is the researcher's interpretation by analogy, no regulator has ruled on display glasses under PPE (osha_letter_on_electronics_on_ppe), to be replaced by an ISEA written interpretation under Z87.1-2020 §2.4 or the goggle maker's statement", tag: null}
     brow_plate_clamped_to_goggle_is_accessory: {v: true, src: "derived: a plate clamped to the goggle frame is 'added to a complete device' (§3 and §5.6 of https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18)", tag: null}
     osha_letter_on_electronics_on_ppe: {v: false, src: "https://www.osha.gov/laws-regs/interlinking/standards/1910.133/standard_interpretations (27 letters indexed; none on cameras, electronics or head-mounted displays; read by a scout via WebFetch 2026-12-04)", tag: null}
   notes: >-
     US rule chain: 1910.133(b)(1) requires a Z87.1-2010/2003/1989 device and (b)(2) accepts one the employer shows
-    is at least as effective; 1910.133(a)(2) names detachable side shields 'meeting the pertinent requirements' as the
-    only acceptable add-on; (a)(3) allows eye protection worn over Rx lenses 'without disturbing the proper position
+    is at least as effective; 1910.133(a)(2) names detachable side shields 'meeting the pertinent requirements' as an
+    acceptable add-on (the only one the rule text names); (a)(3) allows eye protection worn over Rx lenses 'without disturbing the proper position
     of the prescription lenses or the protective lenses'; (a)(4) maker's mark; 1910.132(c) safe design, (d)(1)(iii)
     fit, (d)(2) written hazard-assessment certification, (e) no defective PPE, (f) training on limitations
     (https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-29.xml?part=1910&subpart=I, read 2026-12-04);
     Subpart I Appendix B item 6 (non-mandatory): splash eye protection fitted so 'the devices are sealed to the face'.
-    OSHA 1976-12-09: clip-on side shields only if 'not easily detached' and meeting Z87.1-1968; OSHA 2006-04-17
-    (hard hats): an item worn inside PPE that detracts from its protection makes its use a violation (both read by a
-    scout via WebFetch). EU: Regulation 2016/425 Art. 12, whoever 'modifies PPE already placed on the market in such a
-    way that compliance ... may be affected' is considered a manufacturer; Annex II 1.4(c) instructions list the
-    accessories that may be used (eur-lex, read via WebFetch 2026-12-04); Directive 89/656/EEC Art. 4(2) items worn
-    together 'must be compatible and continue to be effective' (read by a scout). No MCR, 3M or Uvex/PIP
-    instruction on modification was found (hosts refused). Acceptance routes for the LoFi clip: (A) the
-    manufacturer's written approval listing the clip as a tested accessory (§5.6 documentation); (B) a lab report of
-    the as-worn assembly to the claimed tests (at least 10 destructive + 1 lateral samples); (C) keep the camera off
-    the protector so it stays unmodified. Checklists are in research/eye-protection-integration.md F4.
+    OSHA 1976-12-09: clip-on side shields only if 'not easily detached' and meeting Z87.1-1968 (read by a scout via
+    WebFetch). OSHA 2006-04-17 (hard hats, R. Swanson; re-read via WebFetch 2026-12-04): if a garment worn under the
+    hard hat 'were to detract from the hard hat's protective properties, it may no longer meet the specification
+    requirements in these ANSI standards', and 'we recommend that employers permit only liners that are specifically
+    designed to be compatible with the protective properties of the hard hat'. EU: Regulation 2016/425 Art. 12, an
+    importer or distributor who 'modifies PPE already placed on the market in such a way that compliance ... may be
+    affected' is considered a manufacturer; Annex II 1.4(c) instructions list the accessories that may be used
+    (eur-lex, read via WebFetch by the worker 2026-12-04; curl returned an empty body in the fixer pass, re-read
+    Art. 12 if the host answers); user-side duties are in Directive 89/656/EEC Art. 4, whose 4(2) says items worn
+    together 'must be compatible and continue to be effective' (read by a scout). No MCR, 3M or Uvex/PIP instruction
+    on modification was found (hosts refused). Acceptance routes for anything attached to the LoFi protector (camera
+    and Tx mount, cable clips, the two rev 1.1 G2 tether clips, the retainer): (A) §5.6 documentation from the
+    protector maker or the clip maker listing the OG110AF as a device the attachment has been tested with as worn,
+    with the test evidence available on request; MCR has not tested a custom clip, so (A) in practice needs the (B)
+    test; (B) a lab report of the full as-worn assembly to as_worn_test_scope (4 high-mass + 6 high-velocity + 1
+    lateral + 1 ignition device, corrosion on non-electrical metal parts, plus any coverage or optical test the
+    attachment can affect); (C) remove every attachment from the protector (camera and Tx mount, cable clips and
+    tether clips, not only the camera) so it stays unmodified; the G2 retention then needs another route. Checklists
+    are in research/eye-protection-integration.md F4.
 
 - id: eyepro-bsl-headworn-decon-finding
   category: standard
@@ -185,23 +216,32 @@
     bmbl_bsl2_bars_non_disinfectable_personal_items: {v: false, src: "https://www.cdc.gov/labs/pdf/SF__19_308133-A_BMBL6_00-BOOK-WEB-final-3.pdf (full-text search 2026-12-04: no BSL-1/2 clause on personal electronic devices; 'electronic' appears only for animal-facility equipment and records; personal eyeglasses only at BSL-4, decontaminated before removal)", tag: null}
     bmbl_bsc_wipe_agents: {v: "70% ethanol, 1:100 household bleach, 'or other disinfectant as determined by the investigator'", src: "https://www.cdc.gov/labs/pdf/SF__19_308133-A_BMBL6_00-BOOK-WEB-final-3.pdf#page=408 (Appendix A, printed p.380; read 2026-12-04)", tag: null}
     ethanol_70_disinfection_level: {v: intermediate, src: "https://www.cdc.gov/labs/pdf/SF__19_308133-A_BMBL6_00-BOOK-WEB-final-3.pdf#page=435 (Appendix B Table 1, printed p.407: alcohols 70% intermediate-level; hydrogen peroxide 3-6% intermediate to high; #page=436 p.408: quaternary ammonium low-level; read 2026-12-04)", tag: null}
-    osha_bbp_non_feasible_decon_label: {v: true, src: "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-29.xml?part=1910&section=1910.1030 (§1910.1030(d)(2)(xiv): equipment examined before servicing or shipping and decontaminated as necessary unless the employer shows it is not feasible; (A) a label then states which portions remain contaminated; (d)(4)(ii) all equipment cleaned and decontaminated after contact with blood or OPIM; read 2026-12-04)", tag: null}
+    osha_bbp_non_feasible_decon_label: {v: true, src: "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-29.xml?part=1910&section=1910.1030 (§1910.1030(d)(2)(xiv): equipment 'examined prior to servicing or shipping' and decontaminated as necessary unless the employer shows it is not feasible; (A) a label then states which portions remain contaminated; the label applies only before servicing or shipping, not to continued use; (d)(4)(ii) 'All equipment and environmental and working surfaces shall be cleaned and decontaminated after contact with blood or other potentially infectious materials', with no feasibility exception; re-read 2026-12-04)", tag: null}
+    osha_bbp_protective_covering_allowed: {v: true, src: "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-29.xml?part=1910&section=1910.1030 (§1910.1030(d)(4)(ii)(B): 'Protective coverings, such as plastic wrap, aluminum foil, or imperviously-backed absorbent paper used to cover equipment and environmental surfaces, shall be removed and replaced as soon as feasible when they become overtly contaminated or at the end of the workshift'; read 2026-12-04)", tag: null}
     even_g2_alcohol_permitted: {v: false, src: "data/cots-display-glasses.yaml#even-realities-g2.alcohol_wipe_permitted", tag: null}
-    even_g2_permitted_disinfectant: {v: null, src: "not published: the Even G2 FAQ names no permitted disinfectant (https://www.evenrealities.com/smart-glasses); ask Even (LoFi open question 5)", tag: null}
+    even_g2_permitted_disinfectant: {v: null, src: "ASSUMED: not published; the Even G2 FAQ (https://www.evenrealities.com/smart-glasses) names no permitted disinfectant; Even's written answer would replace this (open question 5)", tag: ASSUMED}
     disposable_cover_for_see_through_glasses: {v: false, src: "https://vrcover.com/?p=206281 (search extract: disposable covers exist only for VR face cushions; none found for see-through smart glasses, 2026-12-04)", tag: UNVERIFIED}
   notes: >-
     Verdict: BMBL 6 does not forbid a non-disinfectable personal device at a BSL-1/2 bench; the institution's risk
     assessment decides. But B.5 requires lab equipment to be decontaminated before it leaves the lab, and C.2 requires
     eye protection to be decontaminated or discarded after use, so a G2 that cannot take a disinfectant either stays
-    in the lab (dedicated device) or is kept from contamination by a protector over it. For human material
-    (1910.1030) a contaminated G2 that cannot be decontaminated must be labelled and its handling disclosed, or
-    discarded. Options and residual risk: (a) protector-only wipe protocol, G2 treated as personal eyewear never
-    touched with gloves: a splash on the G2 has no permitted agent, so it is labelled or discarded ($599);
-    (b) indirect-vent D3 goggle or a faceshield over goggles at splash steps: keeps droplets off the G2; residual
-    risk is aerosol settling and gloved-hand contact when donning or doffing, and the fit is unmeasured (M12);
-    (c) a lab-only G2 that never leaves the room: meets B.5 without disinfecting it; the paired phone needs a sealed
-    pouch; (d) an alcohol-free quaternary-ammonium wipe on a cloth: not forbidden by name, but low-level only, the
-    FAQ forbids 'corrosive solvents' and voids the warranty for prohibited cleaning, and Even has not said yes.
+    in the lab (dedicated device) or is kept from contamination by a protector over it. For human blood or OPIM
+    (1910.1030), (d)(4)(ii) requires decontamination after contact, so a contaminated G2 with no permitted agent is
+    discarded; the (d)(2)(xiv) label applies only when equipment is sent for servicing or shipped, not to continued
+    use. Options and residual risk: (a) protector-only wipe protocol, G2 treated as personal eyewear never touched
+    with gloves: a splash that reaches the G2 has no permitted agent, so the G2 stays in the lab (BMBL B.5) or is
+    discarded ($599); (b) indirect-vent D3 goggle or a faceshield over goggles at splash steps: keeps droplets off
+    the G2; residual risk is aerosol settling and gloved-hand contact when donning or doffing, and the fit is
+    unmeasured (M12); for LoFi the camera clip rides on the OG110AF, so at goggle steps either the camera has no
+    carrier (unless it moves to a non-PPE headband, route C) or the goggle goes over G2 + OG110AF + clip, an
+    unmeasured three-layer fit, and a mount on the goggle would itself be a §5.6 accessory; (c) a lab-only G2 that
+    never leaves the room: meets B.5 without disinfecting it; the paired phone needs a sealed pouch; (d) an
+    alcohol-free quaternary-ammonium wipe on a cloth: not forbidden by name, but low-level only, the FAQ forbids
+    'corrosive solvents' and voids the warranty for prohibited cleaning, and Even has not said yes; (e) an impervious
+    disposable wrap over the G2 temples and electronics (not the lenses), replaced per shift or on contamination, on
+    the model of 1910.1030(d)(4)(ii)(B) protective coverings: no product was found for see-through glasses
+    (disposable_cover_for_see_through_glasses), and the residual risks are fit under the OG110AF (M12), heat,
+    blocked temple touch controls and Even not asked; a wrap over the see-through lenses would cost optical clarity.
     Institutional practice (PHAC risk assessment; Windsor lab-only device or sealed bag; Edinburgh sealable pouch;
     UVM no use while working) is from search extracts only (hosts refused). None of these makes R-SAF-2 ('wipe-down
     with 70% ethanol does not damage the head-worn parts') pass for the G2: it fails as written whatever the
@@ -216,14 +256,15 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    petg_unpigmented_tensile_loss_4pct_48h_frac: {v: 0.20, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8432493&metadataPrefix=pmc (Grzelak et al. 2021, Materials 14:4823: immersion 48 h in Gigasept Instru AF 4%, 'tensile strength decreased from 53.98 MPa to 45.11 MPa, which is about 20%'; read 2026-12-04)", tag: null}
+    petg_unpigmented_tensile_loss_4pct_48h_frac: {v: 0.164, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8432493&metadataPrefix=pmc (Grzelak et al. 2021, Materials 14:4823: immersion 48 h in Gigasept Instru AF 4%, 'tensile strength decreased from 53.98 MPa to 45.11 MPa, which is about 20%'; the two read numbers give 1 - 45.11/53.98 = 0.164, the text rounds it to 'about 20%'; re-read 2026-12-04)", tag: null}
     petg_pigmented_tensile_loss_frac_max: {v: 0.05, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:8432493&metadataPrefix=pmc (same paper: pigmented PETG loss 'lower than 5% compared to non-disinfected samples'; read 2026-12-04)", tag: null}
     keyboard_wipe_cycles_no_damage: {v: 300, src: "https://www.cdc.gov/infection-control/media/pdfs/Guideline-Disinfection-H.pdf#page=53 (CDC Guideline for Disinfection and Sterilization: quats, 70% isopropyl alcohol, phenolic and chlorine on keyboards, no functional damage or cosmetic change after 300 applications; read by a scout 2026-12-04)", tag: null}
     pc_eyewear_ipa_allowed_by_3m: {v: true, src: "https://multimedia.3m.com/mws/media/1849780O/cleaning-and-disinfecting-3m-head-eye-and-face-protection-products-following-potential-exposure.pdf (search extract: 60-70% IPA allowed on 3M eyewear but may degrade anti-fog faster; host refused)", tag: UNVERIFIED}
     pc_quat_effect: {v: "little or no effect for most quaternary-ammonium wipes; stress cracking under strain is the risk", src: "https://solutions.covestro.com/-/media/covestro/solution-center/whitepapers/cov-chemical-compatibility-to-disinfectants-used-against-sars-cov-2.pdf (search extract; host refused)", tag: UNVERIFIED}
   notes: >-
-    The Grzelak test is immersion in a high-level disinfectant, not a 70% ethanol wipe, and its text does not state
-    the product's composition; the LoFi clip is grey (pigmented) Polymaker PETG
+    The Grzelak test is immersion in a high-level disinfectant, not a 70% ethanol wipe. Its title calls the treatment
+    'Chemical Disinfection by Alcohol', but the text names only Gigasept Instru AF (Schulke & Mayr) without its
+    composition; the 100% concentrate did more damage than the 4% solution. The LoFi clip is grey (pigmented) Polymaker PETG
     (data/lofi-parts.yaml#polymaker-petg-1kg). No published test covers PETG or polycarbonate clamped under strain and
     wiped with 70% ethanol or a quat: the measurement is 300 wipe cycles on a strained PETG clip on an OG110AF temple,
     inspecting for crazing and anti-fog haze. A distributor guide says excess alcohol damages polycarbonate and its
@@ -238,17 +279,29 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    labs_on_z87_committee: {v: "ICS Laboratories, Inc.; Safety Equipment Institute; UL LLC", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=4 (Z87 committee roster, front matter; read 2026-12-04)", tag: null}
+    labs_on_z87_committee: {v: "ICS Laboratories, Inc.; Safety Equipment Institute; UL LLC", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=4 (ICS Laboratories) and #page=5 (Safety Equipment Institute, UL LLC) (Z87 committee roster, front matter; re-read 2026-12-04)", tag: null}
+    sei_approved_z87_2020_test_labs: {v: "ICS Laboratories; Colts Laboratories; Intertek; INSPEC International", src: "https://www.seinet.org/sites/default/files/cpm/Forms/2023_11/Section%2006%20Standards.pdf (search extract 2026-12-04: SEI standards list, ANSI/ISEA Z87.1-2020 approved 2020-04-29; host not allowed)", tag: UNVERIFIED}
     apparatus_sources_2003: {v: "ICS Laboratories, Brunswick OH (all test apparatus); First Technology Safety Systems (Alderson headform); Skylark Machine and COLTS Laboratories (high-velocity apparatus)", src: "https://law.resource.org/pub/us/cfr/ibr/002/ansi.z87.1.2003.pdf#page=64 (Annex E, informative, printed p.61; contact details from 2003; read 2026-12-04)", tag: null}
-    sei_model_certification_fee_usd: {v: 618, src: "https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/blt4b6ccd44ab32841d/698d7a94e5bb21c9dd3cb0d5/Section_21_Eye_and_Face_Protection_Program.pdf (search extract of the SEI program manual Section 21: annual base model fee $618, variant model $257; a certification fee, not the test cost; host refused)", tag: UNVERIFIED}
+    sei_model_certification_fee_usd: {v: 618, src: "https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/blt4b6ccd44ab32841d/698d7a94e5bb21c9dd3cb0d5/Section_21_Eye_and_Face_Protection_Program.pdf (search extract of the SEI program manual Section 21, revised 11.5.25: annual base model fee $618, variant model $257; a certification fee, not the test cost; host refused)", tag: UNVERIFIED}
+    sei_accessory_model_fee_usd: {v: 139, src: "https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/blt4b6ccd44ab32841d/698d7a94e5bb21c9dd3cb0d5/Section_21_Eye_and_Face_Protection_Program.pdf (search extract 2026-12-04 of the Section 21 fee table, revised 11.5.25: EF/EFC accessory model $139 per year; a certification fee, not the test cost; host refused)", tag: UNVERIFIED}
   notes: >-
-    QIMA lists high-velocity testing among its ANSI/ISEA Z87.1 eyewear programmes without prices
-    (https://qima.com/testing/eye-protectors, search extract). Radians runs an in-house lab (search extract). The
-    per-test price of a high-mass and high-velocity series is not published by any lab found. What the quote must
-    cover (Z87.1-2020 Annex A): 4 high-mass + 6 high-velocity new complete devices (goggles at 76.2 m/s, spectacles
-    at 45.7 m/s) plus 1 lateral-coverage sample, i.e. 10 sacrificial assemblies of protector + accessory or head unit.
-    For HiFi that means 10 head units destroyed if the real unit is used; an engineering screen with mass- and
-    geometry-matched dummies is cheaper but would not support a §5.6 compliance claim (ASSUMED: lab to confirm).
+    SEI is a certification body, not a test lab: its standards list approves ICS Laboratories, Colts Laboratories,
+    Intertek and INSPEC International for Z87.1-2020 testing (search extract), and SEI announced an agreement with
+    ICS for eye and face certification testing in 2020-10
+    (https://www.seinet.org/sites/default/files/2020-10/ICS%20Testing%20Laboratory%20Announcement.pdf, search
+    extract). UL LLC is a committee member. QIMA lists high-velocity testing among its ANSI/ISEA Z87.1 eyewear
+    programmes without prices (https://qima.com/testing/eye-protectors, search extract). Radians runs an in-house lab
+    (search extract). The per-test price of a high-mass and high-velocity series is not published by any lab found.
+    What the quote must cover for a LoFi §5.6 accessory claim (Z87.1-2020 §5.6 and Annex A): 4 high-mass + 6
+    high-velocity new complete devices at 45.7 m/s, 1 lateral-coverage device, 1 ignition device (§9.7) and
+    corrosion on any non-electrical metal part, i.e. 10 sacrificial assemblies of protector + attachments. For the
+    HiFi FM-1 screen the nearest method is the prescription lens carrier (eyepro-ansi-isea-z87-1-2020-text
+    .rx_lens_carrier_hm_devices and .rx_lens_carrier_hv_devices): 4 high-mass + 12 high-velocity devices at 76.2
+    m/s, so 16 sets of head-worn parts if real units are used (about $3,224 per set at designs/hifi/bom.csv prices
+    read 2026-12-04, so about $51.6k, over the $10k cap). Dummies would have to carry the real eye-side polycarbonate
+    or Trivex lens and its carrier and a 1.5 mm glass blank at the waveguide position; the engines and OAK-D SR may be
+    mass dummies. ASSUMED: the lab and the site safety officer accept such a substitute; it is an engineering screen,
+    not a §5.6 claim.
 
 # ---------------------------------------------------------------- protectors
 
@@ -257,15 +310,16 @@
   name: MCR Safety Law OTG OG110AF over-the-glasses spectacles, clear anti-fog (LoFi protector)
   vendor: MCR Safety
   price_usd: 7.0
-  price_src: 'UNVERIFIED: search extract of https://shop.mcrsafety.com/products/og110af-law-otg-clear (Regular price $7.00 / Pair), as in data/lofi-parts.yaml#mcr-safety-og110af; not re-read 2026-12-04 (host not allowed)'
+  price_src: 'UNVERIFIED: search extract of https://shop.mcrsafety.com/products/og110af-law-otg-clear (Regular price $7.00 / Pair), as in data/lofi-parts.yaml#mcr-safety-og110af; not re-read 2026-12-04 (host not allowed). Kept as the conservative list price; market range in red-team search extracts 2026-12-04: Zoro $4.19-$6.55 each, Safety Glasses USA $4.69, EnviroSafety $4.79, PK Safety 12/box $56.40 ($4.70 a pair), all UNVERIFIED'
   seen: 2026-12-04
   availability: shipping
   specs:
-    z87_marking: {v: "Z87+", src: "https://my.arbill.com/product/mcr-safety-og110af (search extract: ANSI Z87+ and CSA Z94.3; the mark on the part is unread until M26)", tag: UNVERIFIED}
+    z87_marking: {v: "Z87+", src: "https://my.arbill.com/product/mcr-safety-og110af (search extract: ANSI Z87+ and CSA Z94.3; the mark on the part is unread until M26; a Hisco listing extract cites Z87.1-2025)", tag: UNVERIFIED}
+    z87: {v: true, src: "https://my.arbill.com/product/mcr-safety-og110af (search extract: ANSI Z87+; the mark on the part is unread until M26; this is the protector's own claim, the standard-text records are not evidence that it complies)", tag: UNVERIFIED}
     otg: {v: true, src: "https://www.globalindustrial.com/p/crews-og110af-law-over-the-glasses-safety-glasses-clear-anti-fog-lens (search extract: 'Oversized Frame and Lens to fit over prescription glasses', One Size)", tag: UNVERIFIED}
     d3_splash: {v: false, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=25 (a spectacle cannot be D3 tested: §7.3 tests only goggles and faceshields; read 2026-12-04)", tag: null}
     transmittance: {v: 0.90, src: "https://mcrsafety.com/safety-equipment/glasses/og110af/specsheet (search extract: VLT 90%; host refused)", tag: UNVERIFIED}
-    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min", tag: null}
+    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min (conditional: holds only if this product's z87_marking, UNVERIFIED, is genuine; M26 reads the mark, M13 measures T)", tag: UNVERIFIED}
     mass_g: {v: 57.3, src: "https://www.globalindustrial.com/p/crews-og110af-law-over-the-glasses-safety-glasses-clear-anti-fog-lens (search extract: case of 144 weighs 18.198 lb, i.e. 57.3 g each INCLUDING packaging, an upper bound on the bare part; listings' 0.13 lb = 59 g agrees)", tag: UNVERIFIED}
     inner_width_hinge_mm: {v: null, src: "not published: no MCR or retailer page gives an inside width; measure (M12)", tag: ASSUMED}
     inner_lens_height_mm: {v: null, src: "not published: measure (M12)", tag: ASSUMED}
@@ -288,18 +342,20 @@
   availability: unknown
   specs:
     z87_marking: {v: "Z87+ (Honeywell CA extract); ANSI Z87.1-2015 and CSA Z94.3 (PIP spec sheet and Fisher extracts)", src: "https://sps.honeywell.com/ca/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (search extract; host refused)", tag: UNVERIFIED}
+    z87: {v: true, src: "https://sps.honeywell.com/ca/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (search extract: ANSI Z87+; mark on the delivered part unread until FM-1)", tag: UNVERIFIED}
     otg: {v: true, src: "https://automation.honeywell.com/us/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (search extract: Stealth OTG line, fits over prescription eyewear)", tag: UNVERIFIED}
     d3_splash: {v: true, src: "https://sps.honeywell.com/us/en/products/safety/healthcare-and-government/eye-protection/honeywell-uvex-stealth-goggles (search extract: the line meets D3; not confirmed for this SKU)", tag: UNVERIFIED}
     transmittance: {v: 0.92, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.transmittance", tag: UNVERIFIED}
-    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min", tag: null}
+    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min (conditional: holds only if this product's z87_marking, UNVERIFIED, is genuine; M26 reads the mark, M13 measures T)", tag: UNVERIFIED}
     mass_g: {v: 96, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.mass_g", tag: CONFLICT}
     inner_width_hinge_mm: {v: null, src: "not published: no PIP, Honeywell or retailer page gives inside dimensions; measure (FM-1 / M12)", tag: ASSUMED}
     inner_lens_height_mm: {v: null, src: "not published: measure (FM-1 / M12)", tag: ASSUMED}
     inner_depth_mm: {v: null, src: "not published: measure (FM-1)", tag: ASSUMED}
   notes: >-
     CONFIRMS data/hifi-parts.yaml#uvex-stealth-otg-s3970hs (same price, T, mass and marking extracts) and records the
-    availability CONFLICT: Zoro marks S3970HS discontinued and a dkhardware listing is titled 'product discontinued',
-    while Motion lists it as a factory-order item (search extracts 2026-12-04). No source names a successor. The
+    availability CONFLICT: Zoro marks S3970HS discontinued; dkhardware's URL says 'product discontinued' but its page
+    extract shows it in stock at $47.14; Motion lists it as a factory-order item; Fisher CA lists it at $26.63
+    (search extracts 2026-12-04, the last two from a red-team reviewer). No source names a successor. The
     Honeywell US page still presents the Stealth OTG line with S3970HS, S3970HSF, S3971HS, S3972HS and S740HS
     (search extract). Closest buyable variant: eyepro-uvex-stealth-otg-s3970hsf (same name, clear HydroShield lens,
     fabric band). S3970D, S3970DF and S3971D are discontinued (extracts). Mass CONFLICT 96 g (3.38 oz spec PDF) vs
@@ -311,21 +367,26 @@
   name: Uvex Stealth OTG S3970HSF indirect-vent goggle, clear HydroShield anti-fog, fabric band (named substitute for S3970HS)
   vendor: PIP (Uvex brand, formerly Honeywell)
   price_usd: 27.59
-  price_src: 'UNVERIFIED: search extract of https://www.zoro.com/uvex-safety-goggles-otg-clear-lens-hydroshield-anti-fog-indirect-vent-elastomer-frame-uvex-stealth-s3970hsf/i/G8096606/ ($27.59 each; stock not shown in the extract; host refused)'
+  price_src: 'UNVERIFIED: search extract of https://www.zoro.com/uvex-safety-goggles-otg-clear-lens-hydroshield-anti-fog-indirect-vent-elastomer-frame-uvex-stealth-s3970hsf/i/G8096606/ ($27.59 each; stock not shown in the extract; host refused). CONFLICT: other Zoro extracts show $27.25 and $25.99, Fisher CA $28.96, Airgas $25.35 (data/hifi-parts.yaml notes) (search extracts 2026-12-04); the highest US figure is kept'
   seen: 2026-12-04
   availability: unknown
   specs:
     z87_marking: {v: "Z87+", src: "https://cobaltindustrial.ca/collections/safety-safety-goggles-accessories/products/uvex-hydroshield%C2%AE-stealth%C2%AE-otg-safety-goggles-s3970hsf (search extract: ANSI Z87+; out of stock at about CAD 31.56)", tag: UNVERIFIED}
+    z87: {v: true, src: "https://cobaltindustrial.ca/collections/safety-safety-goggles-accessories/products/uvex-hydroshield%C2%AE-stealth%C2%AE-otg-safety-goggles-s3970hsf (search extract: ANSI Z87+; mark on the delivered part unread)", tag: UNVERIFIED}
     otg: {v: true, src: "https://www.zoro.com/uvex-safety-goggles-otg-clear-lens-hydroshield-anti-fog-indirect-vent-elastomer-frame-uvex-stealth-s3970hsf/i/G8096606/ (search extract: listing title 'OTG', indirect vent)", tag: UNVERIFIED}
     d3_splash: {v: true, src: "https://www.zoro.com/uvex-safety-goggles-otg-clear-lens-hydroshield-anti-fog-indirect-vent-elastomer-frame-uvex-stealth-s3970hsf/i/G8096606/ (search extract: listing states D3)", tag: UNVERIFIED}
-    transmittance: {v: null, src: "not published for this SKU (the 0.92 Uvex clear figure in data/hifi-parts.yaml#uvex-stealth-otg-s3970hs is a brochure value); measure (M13 / FM-6)", tag: ASSUMED}
-    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min", tag: null}
-    mass_g: {v: null, src: "not published for this SKU; measure (M7 / mass check)", tag: ASSUMED}
+    transmittance: {v: 0.92, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.transmittance", tag: UNVERIFIED}
+    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min (conditional: holds only if this product's z87_marking, UNVERIFIED, is genuine; M26 reads the mark, M13 measures T)", tag: UNVERIFIED}
+    mass_g: {v: 96, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.mass_g", tag: CONFLICT}
     inner_width_hinge_mm: {v: null, src: "not published: measure (M12 / FM-1)", tag: ASSUMED}
     inner_lens_height_mm: {v: null, src: "not published: measure (M12 / FM-1)", tag: ASSUMED}
   notes: >-
     Not a declared successor: no source names one. It is the same Stealth OTG goggle with a fabric band per its
-    listing title (same body is UNVERIFIED). It is the cheapest Stealth OTG listing with D3 stated (Zoro extract) and
+    listing title, and a red-team search extract of the Honeywell Stealth OTG page (sps.honeywell.com, refused) lists
+    S3970HS = neoprene band and S3970HSF = fabric band with the same navy body and clear HydroShield lens (UNVERIFIED,
+    2026-12-04). transmittance and mass_g are carried over from the S3970HS record on that basis: T is a lens property
+    (same lens per the extract); the mass is the S3970HS figure with its own 96 g vs 68 g CONFLICT, and the fabric band
+    differs from the neoprene one, so weigh it (M7 / FM-2) and measure T (M13 / FM-6). It is the cheapest Stealth OTG listing with D3 stated (Zoro extract) and
     is already named in designs/lofi/design.md section 7 for D3 splash steps.
 
 - id: eyepro-3m-securefit-3700-otg
@@ -338,10 +399,11 @@
   availability: shipping
   specs:
     z87_marking: {v: "Z87+ (one variant marked 'Z87+ U6', ANSI Z87.1-2015)", src: "https://multimedia.3m.com/mws/media/1663422O/3m-securefit-3700-series.pdf (search extract; host refused)", tag: UNVERIFIED}
+    z87: {v: true, src: "https://multimedia.3m.com/mws/media/1663422O/3m-securefit-3700-series.pdf (search extract: Z87+; host refused; mark on the part unread)", tag: UNVERIFIED}
     otg: {v: true, src: "https://3m.com/3M/sl_SI/p/d/b5005093033 (search extract: 'Overspectacles 3700 Series')", tag: UNVERIFIED}
     d3_splash: {v: false, src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=25 (a spectacle cannot be D3 tested; read 2026-12-04)", tag: null}
     transmittance: {v: null, src: "not published in any extract seen; measure (M13)", tag: ASSUMED}
-    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min", tag: null}
+    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min (conditional: holds only if this product's z87_marking, UNVERIFIED, is genuine; M26 reads the mark, M13 measures T)", tag: UNVERIFIED}
     mass_g: {v: 43, src: "https://multimedia.3m.com/mws/media/1710352O/3m-securefit-3700otg-tds-eu-en-lr-pdf.pdf (search extract: about 43 g without brow guard, 3 g brow guard; family-level figure; host refused)", tag: UNVERIFIED}
     inner_width_hinge_mm: {v: null, src: "not published: measure (M12)", tag: ASSUMED}
     inner_lens_height_mm: {v: null, src: "not published: measure (M12)", tag: ASSUMED}
@@ -355,21 +417,23 @@
   name: 3M 334 Splash Safety Goggle anti-fog 40661-00000-10, indirect vent, over-the-glasses (cheapest candidate D3 OTG goggle)
   vendor: 3M
   price_usd: 5.84
-  price_src: 'UNVERIFIED: search extract of https://www.stauffersafety.com/Brands/3m/Catalog/All/3m-40661-00000-10-332-and-334-series-goggles-574461 ($5.84 each, 34 in stock, 2026-12-04; Walmart $7.95; host refused)'
+  price_src: 'UNVERIFIED: search extract of https://www.stauffersafety.com/Brands/3m/Catalog/All/3m-40661-00000-10-332-and-334-series-goggles-574461 ($5.84 each, 34 in stock, 2026-12-04; Walmart $7.95; host refused). CONFLICT: another cached Stauffer page shows $6.36 each; 3M lists the 40661 as 10 EA/Case (SafetyCulture $48.92 a case) (red-team search extracts 2026-12-04)'
   seen: 2026-12-04
   availability: shipping
   specs:
-    z87_marking: {v: "impact-rated (Z87+) to ANSI/ISEA Z87.1-2020", src: "https://rspsupply.com/p-469587-3m-7000002378-3m-334-splash-safety-goggles-anti-fog-40661-00000-10-clear-anti-fog-lens.aspx (search extract: 'meets the Impact-Rated Protector requirement of the ANSI-ISEA Z87.1-2020 Standard'; www.3m.com refused)", tag: UNVERIFIED}
+    z87_marking: {v: "impact-rated (Z87+) to ANSI/ISEA Z87.1-2020", src: "https://rspsupply.com/p-469587-3m-7000002378-3m-334-splash-safety-goggles-anti-fog-40661-00000-10-clear-anti-fog-lens.aspx (search extract: 'meets the Impact-Rated Protector requirement of the ANSI-ISEA Z87.1-2020 Standard'; www.3m.com refused); edition CONFLICT: the 3M family page https://3m.com/3M/en_US/p/d/b00040550 cites ANSI Z87.1-2015 and Stauffer and Stanion listings cite Z87.1-2003 (red-team search extracts)", tag: CONFLICT}
+    z87: {v: true, src: "https://rspsupply.com/p-469587-3m-7000002378-3m-334-splash-safety-goggles-anti-fog-40661-00000-10-clear-anti-fog-lens.aspx (search extract: impact-rated to Z87.1; the edition cited differs between listings; mark on the part unread)", tag: UNVERIFIED}
     otg: {v: true, src: "https://www.stauffersafety.com/Brands/3m/Catalog/All/3m-40661-00000-10-332-and-334-series-goggles-574461 (search extract: fits over most eyewear; Fisher: wide opening to fit over prescription eyewear)", tag: UNVERIFIED}
     d3_splash: {v: null, src: "not confirmed: no extract states D3 for the 40661; one retailer listed D3 for the uncoated 40660 (scout extract); read the frame mark on delivery (M26-style)", tag: ASSUMED}
     transmittance: {v: null, src: "not published in any extract seen; measure (M13)", tag: ASSUMED}
-    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min", tag: null}
+    transmittance_min: {v: 0.85, src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min (conditional: holds only if this product's z87_marking, UNVERIFIED, is genuine; M26 reads the mark, M13 measures T)", tag: UNVERIFIED}
     mass_g: {v: 86.6, src: "https://zoro.com/3m-safety-splash-goggle-334-clear-lens-40660-00000-10/i/G103522734 (search extract: 0.191 lb for the 40660, probably shipped weight, so an upper bound)", tag: UNVERIFIED}
     inner_width_hinge_mm: {v: null, src: "not published: measure (M12)", tag: ASSUMED}
     inner_lens_height_mm: {v: null, src: "not published: measure (M12)", tag: ASSUMED}
   notes: >-
-    The cheapest goggle found that is listed in stock, over-the-glasses and Z87.1-2020 impact-rated (all from
-    extracts). Its D3 mark is NOT confirmed, so it qualifies for D3 splash steps only after the frame is read on
+    The cheapest goggle found that is listed in stock, over-the-glasses and Z87.1 impact-rated (all from extracts;
+    listings cite the 2020, 2015 or 2003 edition, CONFLICT). Its D3 mark is NOT confirmed (a red-team search on
+    2026-12-04 again found no D3 statement; a 3M UAE extract gives the lens mark 'Z87+' only), so it qualifies for D3 splash steps only after the frame is read on
     delivery; if it lacks D3, use eyepro-uvex-stealth-otg-s3970hsf ($27.59, D3 stated in a listing). The uncoated
     40660 is $4.45 at Zoro (scout extract) but cites Z87.1-2015 in listings and has no anti-fog. Other D3 candidates
     seen in extracts: Fisher p-3203194 PVC goggle (Z87+ D3 D4, fits over Rx, no price); VWR indirect-vent goggle at
@@ -394,6 +458,8 @@
     temple_length_mm: {v: 138.9, src: "https://support.evenrealities.com/hc/en-us/articles/13499229138959-Specs (search extract; CONFLICT: a retailer lists 48-23-145)", tag: UNVERIFIED}
     temple_thickness_mm: {v: null, src: "not published: measure (M12)", tag: ASSUMED}
     mass_g: {v: 36, src: "data/cots-display-glasses.yaml#even-realities-g2.mass_g", tag: null}
+    rx_lens_material: {v: "MR Series (Mitsui Chemicals)", src: "https://www.evenrealities.com/smart-glasses (Detailed specifications: 'Prescription lens material MR(TM) Series from Mitsui Chemicals'; read 2026-12-04)", tag: null}
+    lens_impact_resistance: {v: null, src: "ASSUMED: not published; no impact rating, FDA drop-ball statement or Z87 claim on https://www.evenrealities.com/products/g2-a or https://www.evenrealities.com/smart-glasses (searched 2026-12-04), and the waveguide material is not stated; 21 CFR 801.410(c)(1),(d)(2) requires impact-resistant eyeglass lenses tested with a 5/8 in steel ball dropped 50 in (https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-21.xml?part=801&section=801.410, read 2026-12-04); whether it applies to a display product is not settled; Even's written answer or a drop-ball test would replace this", tag: ASSUMED}
   notes: The G2 B is 'Frame size 50 20' (https://www.evenrealities.com/products/g2-b, read) but its schema.org block repeats the G2 A 47.7-22.6 (template carry-over, CONFLICT); support extract gives G2 B hinge-to-hinge 132.8 mm. The G2 A page has no hinge or temple figure (searched 2026-12-04).
 
 - id: eyepro-dims-rokid-glasses
@@ -422,7 +488,7 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    front_width_mm: {v: 135.2, src: "derived: x-extent of the frontmost 10 mm of the vendor STL https://docs.brilliant.xyz/frame/frame.stl (temples open; STL carries no unit, values read as mm); 136.6 mm over the frontmost 15 mm (hinge region); computed 2026-12-04", tag: null}
+    front_width_mm: {v: 136.6, src: "derived: x-extent of the frontmost 15 mm (hinge region, the same window as eyepro-dims-brilliant-labs-halo.front_width_mm) of the vendor STL https://docs.brilliant.xyz/frame/frame.stl (temples open; STL carries no unit, values read as mm); 135.2 mm over the frontmost 10 mm; computed 2026-12-04, re-sectioned in the fixer pass", tag: null}
     front_height_mm: {v: 49.6, src: "derived: y-extent of the frontmost 10 mm of https://docs.brilliant.xyz/frame/frame.stl (computed 2026-12-04)", tag: null}
     temple_thickness_mm: {v: [3.1, 3.2], src: "derived: plane sections 40-120 mm behind the front of https://docs.brilliant.xyz/frame/frame.stl give 3.08-3.19 mm thick, 4.4-6.2 mm high (computed 2026-12-04)", tag: null}
     overall_width_open_mm: {v: 141.95, src: "derived: bounding box of https://docs.brilliant.xyz/frame/frame.stl (computed 2026-12-04)", tag: null}
@@ -438,9 +504,9 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    front_width_mm: {v: 134.0, src: "derived: x-extent of the frontmost 15 mm of the vendor STL https://docs.brilliant.xyz/halo/halo.stl (130.1 mm over the frontmost 10 mm; STL carries no unit, read as mm); computed 2026-12-04", tag: null}
+    front_width_mm: {v: 134.0, src: "derived: x-extent of the frontmost 15 mm (hinge region, the same window as eyepro-dims-brilliant-labs-frame.front_width_mm) of the vendor STL https://docs.brilliant.xyz/halo/halo.stl (130.1 mm over the frontmost 10 mm; STL carries no unit, read as mm); computed 2026-12-04", tag: null}
     front_height_mm: {v: 44.8, src: "derived: y-extent of the frontmost 10 mm of https://docs.brilliant.xyz/halo/halo.stl (computed 2026-12-04)", tag: null}
-    temple_thickness_mm: {v: [4.8, 9.1], src: "derived: plane sections 40-120 mm behind the front of https://docs.brilliant.xyz/halo/halo.stl give 4.8-5.7 mm, with a 9.0-9.1 mm section 95-100 mm behind the front; temple height about 9 mm (computed 2026-12-04)", tag: null}
+    temple_thickness_mm: {v: [4.8, 9.1], src: "derived: plane sections 40-120 mm behind the front of https://docs.brilliant.xyz/halo/halo.stl give 4.8-5.7 mm, with an 8.6-9.1 mm section from about 85 to 105 mm behind the front; temple height about 9 mm (computed 2026-12-04, re-sectioned in the fixer pass)", tag: null}
     overall_width_open_mm: {v: 139.67, src: "derived: bounding box of https://docs.brilliant.xyz/halo/halo.stl (computed 2026-12-04)", tag: null}
     mass_g: {v: 40, src: "data/cots-display-glasses.yaml#brilliant-labs-halo.mass_g", tag: UNVERIFIED}
   notes: The STL is linked from https://docs.brilliant.xyz/halo/hardware/. The 9 mm temple section sits about where an OTG protector's temple passes, so the temple gap matters more here than the front width.
@@ -505,10 +571,14 @@
     cells_fit_by_dimension: {v: 0, src: "derived: no protector publishes an inside width, lens height or temple clearance (eyepro-mcr-og110af and siblings), so no cell can be decided by dimension", tag: null}
     cells_unknown: {v: 28, src: "derived: every cell waits on a caliper and try-on measurement (M12 / FM-1)", tag: null}
   notes: >-
-    Try-on order, narrowest first by published or derived outer front width: G2 A (hinge-to-hinge 132, extract;
-    front at least 118 derived) ~ Halo (134.0, STL) < Frame (135.2, STL) < Rokid (146.3, read) < Meta Ray-Ban
-    Display (150, extract); XREAL One Pro and Vuzix Z100 unpublished. By front or lens height, smallest first: G2
-    41.3 (extract) < Rokid 44 (read) ~ Halo 44.8 (STL) < Meta 48 (extract) < Frame 49.6 (STL). Pass criteria for
-    each cell: no contact between the protector and the display lenses or waveguide; display glasses not pushed out
-    of position (1910.133(a)(3) by analogy); no lateral opening over 1.5 mm with the 1.5 mm rod (Z87.1-2020 §7.1.3,
-    §9.10); for goggles, a continuous face seal.
+    Try-on order, narrowest first by published or derived outer front width (mixed measures): G2 A (hinge-to-hinge
+    132, extract; front at least 118 derived) ~ Halo (134.0, frontmost 15 mm of the STL) < Frame (136.6, same
+    window) < Rokid (hinge-to-hinge 146.3, read) < Meta Ray-Ban Display (150, unlabelled 'frame width', extract);
+    XREAL One Pro and Vuzix Z100 unpublished. By overall width across the open temples, what an OTG temple must
+    clear: Halo 139.67 < Frame 141.95 (STL bounding boxes, eyepro-dims-brilliant-labs-*.overall_width_open_mm); G2,
+    Rokid and Meta unpublished, measure (M12). By front or lens height, smallest first: G2 41.3 (extract) < Rokid 44
+    (read) ~ Halo 44.8 (STL) < Meta 48 (extract) < Frame 49.6 (STL). Pass criteria for each cell, on people: no
+    contact between the protector and the display lenses or waveguide; display glasses not pushed out of position
+    (1910.133(a)(3) by analogy); no visible side gap; for goggles, a continuous face seal. The Z87.1-2020 §9.10
+    lateral check (1.5 mm rod, six positions, must not reach the headform) is a headform method and is run only on a
+    headform wearing the glasses and protector, never by directing a probe toward a wearer's eye.

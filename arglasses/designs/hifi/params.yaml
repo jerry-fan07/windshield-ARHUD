@@ -7,8 +7,8 @@
 # orderable BOM with an order sheet (design.md), Sartorius Entris II balance in place of the ME203E, direct BLE to the
 # NorTronic (no #43513), sourced display power, derived exposure and frame-transfer latency, zone and count values from
 # published detectors, safety.cleanable set false on a sourced lens-care exclusion.
-name: "HiFi rev1 Bench-Ramp: 2x DMGTX0068WUNA 50 deg array waveguide, -/+2 D push-pull near focus, OAK-D SR tag tracking, J4012 belt, Uvex Z87.1 OTG goggle"
-revision: 1
+name: "HiFi rev1.1 Bench-Ramp: 2x DMGTX0068WUNA 50 deg array waveguide, AR-coated -/+2 D push-pull near focus, OAK-D SR tag tracking, J4012 belt, Uvex Z87.1 OTG goggle"
+revision: 1.1
 display:
   model: 2x DisplayModule DMGTX0068WUNA (Sony ECX343ENA 0.68 in micro-OLED, 1920x1200, 60 Hz) + USB-C binocular driver board
   optics: {v: "array (reflective) optical waveguide, 1.5 mm", src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses"}
@@ -82,7 +82,7 @@ connected_tools:
     ref_id: norbar-nortronic
     kinds: {v: [torque_ftlb], src: "data/hifi-parts.yaml#norbar-nortronic-43536", tag: UNVERIFIED, note: "14.75-147.5 lbf ft: covers AM-1 40 and AM-3 18, NOT AM-1 150 (the sim credits all torque_ftlb values; see design.md). BLE SKU and live interface from search extracts of Norbar documents: FM-12"}
   - name: "Sartorius Entris II Essential BCE323I-1S 320 g x 1 mg balance (live: SBI over RS232 9-pin through the Seeed isolated USB-RS232 converter; USB-C SBI as fallback)"
-    ref_id: sartorius-entris-ii-sbi
+    ref_id: sartorius-entris-ii-bce323i-1s
     kinds: {v: [mass_g], src: "data/hifi-parts.yaml#sartorius-entris-ii-bce323i-1s", tag: UNVERIFIED, note: "capacity, readability and price read on sartorius.com; SBI is read from the Entris II brochure and the BCE precision-model manual, not this model's own manual: FM-12 sends an SBI print command on arrival. Replaces the Mettler ME203E (web promo price, MT-SICS unconfirmed)"}
 safety:
   z87: {v: true, src: "data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.z87", tag: UNVERIFIED, note: "the certified protector is the Uvex Stealth OTG goggle worn over the whole head unit; the custom frame claims nothing. The goggle's rating does not cover the rigid and glass parts inside it (eye-side polycarbonate shield lens; FM-1 impact test). R-SAF-1 says 'without gaps': not shown until FM-1 finds a continuous seal at the cable exits"}

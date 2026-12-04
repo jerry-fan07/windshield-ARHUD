@@ -248,14 +248,13 @@ class Perception:
     def _frames(self, name, default=5):
         return int(self.ch.get(name, {}).get("frames", default))
 
-    def tool_reads(self, kind: str, value: float) -> bool:
-        """A connected tool covers this kind and the true value lies inside one covering tool's range (none = any)."""
+    def tool_reads(self, kind: str, value: float, expected: float | None = None) -> bool:
+        """One connected tool covering this kind has a known range holding the true value and, if given, the step's
+        expected value (a tool that cannot reach the specified value is not the tool on the step). No range: False."""
         if kind not in self.tool_kinds or "tool" not in self.ch:
             return False
-        rs = self.tool_ranges.get(kind)
-        if not rs:
-            return True  # a tool set up without tool_ranges() (tests); no range known
-        return any(r is None or r[0] <= value <= r[1] for r in rs)
+        want = [value] if expected is None else [value, expected]
+        return any(r is not None and all(r[0] <= x <= r[1] for x in want) for r in self.tool_ranges.get(kind, []))
 
     # -------------------------------------------------------------- main
     def observe(self, tr: Trace) -> list[Obs]:
@@ -299,7 +298,9 @@ class Perception:
             # the set value
             if st.value:
                 v = st.value
-                if self.tool_reads(v["kind"], s.value):  # out of the tool's range: the camera text path below
+                # the tool is on the step only if it reaches the expected value, and reads only inside its range;
+                # otherwise the camera text path below (module docstring, connected-tool ranges)
+                if self.tool_reads(v["kind"], s.value, v["expected"]):
                     if rng.random() < self.ch["tool"].get("p", 0.98):
                         tc = self._t_in(s, 0.5, 0.95)
                         out.append(Obs(tc + self._lat("fast"), "value", s.id, {"kind": v["kind"], "value": s.value},

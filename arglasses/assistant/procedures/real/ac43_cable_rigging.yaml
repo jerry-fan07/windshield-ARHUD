@@ -10,15 +10,18 @@
 #   manufacturer's recommendations"; a full-text search finds no tension chart anywhere in the AC).
 #
 # Type values for the example cable run: Beech 1900D elevator, one ANU and one AND cable, each with a turnbuckle,
-# from Raytheon AMM 27-30-02 "Elevator Control System Rigging" as revised 2003-02-12 and reproduced in
-#   NTSB AAR-04/01 (Air Midwest 5481), section 1.6.3.3, https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf
-#   (read 2026-12-04, HTTP 200, 216 pages). Cited as "NTSB p.<printed> (PDF <n>)"; PDF = printed + 11.
+# from Raytheon AMM 27-30-02 "Elevator Control System Rigging" as revised 2003-02-12 and summarized in
+#   NTSB AAR-04/01 (Air Midwest 5481), section 1.6.3.3, pp.23-26 (PDF 35-38); the report gives the full text in its
+#   appendix D ("summarized below and presented in its entirety in appendix D", NTSB p.23, PDF 35).
+#   https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf (read 2026-12-04, HTTP 200, 216 pages).
+#   Cited as "NTSB p.<printed> (PDF <n>)"; PDF = printed + 12 (page headers: PDF 16 prints 4, PDF 37 prints 25,
+#   PDF 140 prints 128; test_real_procedures.py checks every pair).
 # These are an example, not current approved data: a mechanic uses the current AMM revision (14 CFR 43.13(a)).
 #
 # NOT a stand-alone tension procedure. The 1900D AMM has none ("did not contain a stand-alone procedure for checking
 # elevator cable tension ... or for adjusting elevator cable tension without rigging the entire elevator control
-# system", NTSB p.9, PDF 20), and doing tension alone, with rigging steps skipped, is the Air Midwest 5481 failure
-# (NTSB p.23, PDF 34). The AMM steps that are not AC 43.13-1B topics are kept as two compound steps (rig_mech,
+# system", NTSB p.8, PDF 20), and doing tension alone, with rigging steps skipped, is the Air Midwest 5481 failure
+# (NTSB pp.22-23, PDF 34-35). The AMM steps that are not AC 43.13-1B topics are kept as two compound steps (rig_mech,
 # rig_remaining) so that skipping them is an error mode, not an omission of this file.
 #
 # Conventions: as cdc_rtpcr_setup.yaml. src sources the expected value / label / count / feature; tol_src the
@@ -26,37 +29,45 @@
 # dur_s is ASSUMED everywhere. severity (ASSUMED scale): 3 = a flight-control defect that can stay in place after the
 # work (Air Midwest 5481, Emery 17 patterns); 2 = a defect a later check in this procedure or the RII is likely to find.
 # rate: per run in real work, every one a bare number, i.e. ASSUMED. Gates: each error's commit step lists the error's
-# step in `verify` (procedure.py convention), so the engine asks before the commit point.
+# step in `verify` (procedure.py convention), so the engine asks before the commit point when a confirming signal
+# (voice "next", or an object, value or well read) reaches the commit step before its deadline. Count and detail reads
+# do not confirm a step (assistant/engine.py docstring), and inspection and close_up have no check, so the late gates
+# here open only on a voice "next" (README gap G18).
+# AUTHORING (not AMM or AC text): every verify list is added for the engine; a B-10 extraction should be scored
+# without them.
 id: AC43-CABLE
 title: "Control-cable tension, turnbuckles, lock clips and cotter pins (AC 43.13-1B ch. 7; Beech 1900D elevator values)"
 setting: hangar
 source: >-
   FAA AC 43.13-1B chg 1 paras 7-38, 7-40, 7-102, 7-103, 7-122..7-127, 7-149j-k, 7-153, 7-165..7-167, 7-179..7-184,
   Tables 7-1, 7-8, 7-9 (https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf); example
-  type values from Beech 1900D AMM 27-30-02 (rev. 2003-02-12) as printed in NTSB AAR-04/01 section 1.6.3.3
+  type values from Beech 1900D AMM 27-30-02 (rev. 2003-02-12) as summarized in NTSB AAR-04/01 section 1.6.3.3 (full
+  text in its appendix D)
   (https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf). Hand-authored gold reference.
 steps:
-  # AMM a-b (NTSB p.25, PDF 36): remove the access panels; "Install a rig pin in the aft elevator bellcrank."
+  # AMM a-b (NTSB p.24, PDF 36): remove the access panels; "Install a rig pin in the aft elevator bellcrank."
   # AC 7-153 (p.7-39, PDF 348): "Use rigging pins and gust locks, as necessary". The AMM is stricter: "THE GUST LOCK PIN
-  # MUST NOT BE USED FOR RIGGING THE ELEVATOR CONTROL SYSTEM EXCEPT WHEN PERFORMING THE GUST LOCK PIN CHECK" (NTSB p.25).
+  # MUST NOT BE USED FOR RIGGING THE ELEVATOR CONTROL SYSTEM EXCEPT WHEN PERFORMING THE GUST LOCK PIN CHECK" (NTSB p.24, PDF 36).
   # The AMM governs (AC Purpose para 1).
   - {id: access_rig, name: "Remove the access panels; install the rig pin in the aft elevator bellcrank (not the gust lock pin)", dur_s: [600, 1200]}
-  # AMM c (NTSB p.25): "Remove lock clips from turnbuckles. Release cable tension." The Air Midwest mechanic bypassed
-  # releasing the tension (NTSB p.23, PDF 34); the operator's site manager judged it harmless, so no error mode here.
+  # AMM c (NTSB p.24, PDF 36): "Remove lock clips from turnbuckles. Release cable tension." The Air Midwest mechanic
+  # bypassed releasing the tension (old step n; NTSB p.23, PDF 35); the operator's site manager judged it harmless, so
+  # no error mode here.
   - {id: release, name: "Remove the lock clips from both turnbuckles and release cable tension", dur_s: [120, 300]}
   # AC 7-165 NOTE (p.7-41, PDF 349): "Turnbuckles showing signs of thread distortion/bending should be replaced."
   - {id: tb_condition, name: "Inspect the ANU and AND turnbuckles for thread distortion or bending; replace if found", dur_s: [60, 180]}
-  # AMM d-j (NTSB pp.25-26, PDF 36-37), compound: push-pull tube 15.17 +0.19/-0.06 in; forward bellcrank rig pin;
-  # disconnect the pushrods; surface stops up 20 deg +1/-0 and down 14 deg +1/-0 on the travel boards; pushrod ends for
-  # 0 deg ("INSURE THAT THREADS ARE VISIBLE THROUGH THE INSPECTION HOLE AT THE END OF THE PUSHROD"); reconnect. Each of
-  # these carries its own number, but a step holds one value check (README gap G7), and they are AMM topics, not AC
+  # AMM d-i (NTSB pp.24-25, PDF 36-37), compound: copilot seat and floorboards out; push-pull tube 15.17 +0.19/-0.06
+  # in; forward bellcrank rig pin; disconnect the pushrods; surface stops up 20 deg +1/-0 and down 14 deg +1/-0 on the
+  # travel boards; pushrod ends for 0 deg ("INSURE THAT THREADS ARE VISIBLE THROUGH THE INSPECTION HOLE AT THE END OF
+  # THE PUSHROD"). Step j (reconnect the pushrods) is pushrod_nut below. Each of these carries its own number, but a step holds one value check (README gap G7), and they are AMM topics, not AC
   # ones. No check dict: only the step recogniser and the gate at 'inspection' can see it.
-  - {id: rig_mech, name: "AMM d-j: push-pull tube length, forward rig pin, surface stops 20/14 deg, pushrods to 0 deg, reconnect", dur_s: [1800, 3600]}
-  # Pushrod-to-bellcrank joint (AMM j). AC 7-40c-d (p.7-6/7-7, PDF 318-319): check the friction drag torque and add it
-  # to the desired torque. 7-40f: "start alignment with the cotter pin hole at the minimum recommended torque plus
-  # friction drag torque"; NOTE "Do not exceed the maximum torque plus the friction drag. If the hole and nut
-  # castellation do not align, change washer or nut and try again." 7-124g(1) (p.7-21, PDF 330): "Never overtorque or
-  # loosen to obtain proper alignment". The hardware is not in the NTSB excerpt: a castellated shear nut on a 10-32
+  - {id: rig_mech, name: "AMM d-i: push-pull tube length, forward rig pin, surface stops 20/14 deg, pushrods to 0 deg", dur_s: [1800, 3600]}
+  # Pushrod-to-bellcrank joint (AMM j, NTSB p.25, PDF 37). AC 7-40c-d (p.7-6/7-7, PDF 318-319): check the friction
+  # drag torque and add it to the desired torque. 7-40f (p.7-7, PDF 319): "start alignment with the cotter pin hole at
+  # the minimum recommended torque plus friction drag torque"; NOTE "Do not exceed the maximum torque plus the friction
+  # drag. If the hole and nut castellation do not align, change washer or nut and try again." That NOTE is the
+  # castle-nut rule; 7-124g(1) (p.7-21, PDF 330) states the same for safety-wire holes ("Never overtorque or loosen to
+  # obtain proper alignment of the holes"). The hardware is not in the NTSB excerpt: a castellated shear nut on a 10-32
   # bolt is ASSUMED, so the Table 7-1 row is ASSUMED too; the IPC and the AMM torque, if any, replace it. The friction
   # drag is measured, and the format cannot add it to expected (README gap G6). The retry loop is gap G5.
   - id: pushrod_nut
@@ -71,7 +82,7 @@ steps:
       wrong: 30
       src: "AC Table 7-1 (p.7-9, PDF 321): 10-32 fine thread, shear-type nuts MS20364 and AN320, 12-15 in-lb, as expected 13.5 +/- 1.5; https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf#page=321. ASSUMED: the bolt size and nut type (the IPC for the pushrod attach bolt replaces them)"
       tol_src: "AC Table 7-1 (p.7-9, PDF 321): the 12-15 in-lb range as +/- 1.5; same ASSUMED bolt size"
-      wrong_src: "ASSUMED: over-torque to reach a castellation, the act AC 7-124g(1) and the 7-40f NOTE forbid; 30 in-lb is above the 25 in-lb maximum allowable tightening torque for 10-32 with MS20364/AN320 (Table 7-1)"
+      wrong_src: "ASSUMED: over-torque to reach a castellation, the act the AC 7-40f NOTE forbids (p.7-7, PDF 319; 7-124g(1) states the same for safety-wire holes); 30 in-lb is above the 25 in-lb maximum allowable tightening torque for 10-32 with MS20364/AN320 (Table 7-1)"
       sense_src: "ASSUMED: torque wrench scale 3 mm at 500 mm, as am1_wheel.yaml. The HiFi BLE wrench covers 14.75-147.5 lbf ft (data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range, UNVERIFIED), not 1.0-1.25 lbf ft, and the sim credits a tool only for its value kinds (torque_ftlb), so this value is read by camera"
   # AC 7-38 (p.7-6, PDF 318): "Do not reuse cotter pins or safety wire." 7-103 (p.7-17, PDF 327): AN380; "Use AN381 or
   # MS24665 cotter pins in locations where nonmagnetic material or resistance to corrosion is desired." 7-127a (p.7-26,
@@ -91,25 +102,36 @@ steps:
     verify: [pushrod_nut]
   # AC 7-153 (p.7-39, PDF 348): "On large aircraft, take the temperature of the immediate area into consideration when
   # using a tension meter. For long cable sections, use the average of two or three temperature readings". The 1900D
-  # work card's first step was a temperature reading (NTSB p.5, PDF 16); the Air Midwest reading came from a loose OAT
-  # gauge on a podium (NTSB p.5 footnote 13). The temperature is an input to the AMM graph, not a value with an expected
+  # work card's first step was a temperature reading (NTSB p.4, PDF 16); the Air Midwest reading came from a loose OAT
+  # gauge on a podium (NTSB p.4 footnote 13, PDF 16). The temperature is an input to the AMM graph, not a value with an expected
   # number, so the format has nothing to check it against (README gap G6). No check dict.
   - {id: temp, name: "Take the temperature of the immediate area (average 2-3 readings along a long cable)", dur_s: [60, 180]}
   # AC 7-166 (p.7-41, PDF 349): "screw both threaded terminals into the turnbuckle barrel an equal amount"; "On initial
   # installation, the turnbuckle terminals should not be screwed inside the turnbuckle barrel more than four threads."
+  # Air Midwest 5481's misrig was a length difference between the two turnbuckles (AND 7.30 in, 1.76 in longer than the
+  # ANU's 5.54 in, against a fleet average difference of 0.04 in; NTSB p.97, PDF 109), not unequal engagement inside one
+  # barrel: as found, the AND turnbuckle had one thread visible and the ANU none (NTSB p.37, PDF 49), inside 7-166.
+  # No single-turnbuckle AC check sees a length difference; the AMM's rig-pin fit (m), FDR calibration (z) and travel
+  # check (aa) do, so it is modelled downstream as travel_dn_short. No check dict.
   - {id: tb_install, name: "Screw both terminals into each barrel an equal amount (initial installation: at most four threads inside)", dur_s: [120, 300]}
-  # AMM k-n (NTSB p.26, PDF 37): "Use a cable tensiometer to measure control cable tension." "Tighten elevator control
+  # AMM k-n (NTSB p.25, PDF 37): "Use a cable tensiometer to measure control cable tension." "Tighten elevator control
   # cables uniformly to the center of the maximum and minimum tensions." "Slowly adjust the elevator cable(s) as
   # required until the rig pin in the forward bellcrank will fit with minimum insertion force." "Remove the rig pin from
   # the forward bellcrank." AC 7-165 (p.7-41): the turnbuckle is "adjusted to give the specified cable tension".
   # Adjust-measure-adjust is a loop (README gap G5); two cables are two instances (G7). No check dict.
   - {id: tension_set, name: "Measure with a tensiometer; tighten both cables uniformly to mid-band until the forward rig pin fits freely; remove it", dur_s: [600, 1500]}
-  # AMM o-p (NTSB p.26, PDF 37): "Read the cable tension of both cables. Record the values as T up and T down. The
+  # AMM o-p (NTSB p.25, PDF 37): "Read the cable tension of both cables. Record the values as T up and T down. The
   # allowable limit for combined cable tension is 66 +/- 8.0 lbs. Compute the combined tension load (Tc) by adding the
   # up and down values together and dividing by 2" "Compare the combined tension load to cable tension graph."
-  # The value here is Tc as the person reports it: the engine cannot average two readings or read the graph at the
-  # measured temperature (README gap G6). At 55 F the pre-2003 graph gave 61 lb +/- 8 (NTSB p.7 footnote 14, PDF 18),
-  # so 66 is right only near the graph's reference temperature. Out of band -> AMM q: "start the procedures over and set
+  # The value here is Tc as the person states it or writes it on the work card: the engine cannot average two readings
+  # or read the graph at the measured temperature (README gap G6). A camera read of the tensiometer gives T up or T
+  # down, not Tc, and step o's own example of acceptable work, "T up = 57 lbs., T down = 75 lbs. ... Tc = 66 lbs. =
+  # acceptable", has both single readings outside 66 +/- 8: checking single readings here would alert on compliant
+  # work (test_real_procedures.py documents it as the G6 target). The pre-2003 AMM also gave a fixed band ("66 +/-8
+  # pounds (with the elevators at neutral)", NTSB p.6 footnote 15, PDF 18) and a graph (Figure 203, NTSB p.21 footnote
+  # 32, PDF 33, not reproduced); at 55 F the mechanic stated that he read 61 lb (+/- 8) from the graph (NTSB p.6
+  # footnote 14, PDF 18). The excerpt does not say at which temperature the graph reads 66 or how step o's band and step
+  # p's graph combine (ASSUMED: the current AMM's Figure 203 replaces the fixed 66). Out of band -> AMM q: "start the procedures over and set
   # cable tension at the minimum, or shorten the pushrod ... and repeat Steps l through p" (gap G5).
   - id: tension_avg
     name: "Read T up and T down; Tc = (T up + T down) / 2 must sit in the AMM band at the measured temperature"
@@ -121,10 +143,10 @@ steps:
       char_mm: 3.0
       dist_mm: 450
       wrong: 50
-      src: "AC 7-153 (p.7-39, PDF 348) gives no value: 'adjust, control cable tension in accordance with the airframe manufacturer's recommendations'. The AMM's value: Beech 1900D AMM 27-30-02 (rev. 2003-02-12) step o, 'The allowable limit for combined cable tension is 66 +/- 8.0 lbs', NTSB AAR-04/01 p.26; https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=37. The AMM graph value at the measured temperature replaces 66 (step p)"
-      tol_src: "AMM's, not the AC's (AC 7-153): Beech 1900D AMM 27-30-02 step o, +/- 8.0 lb; NTSB AAR-04/01 p.26; https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=37"
-      wrong_src: "ASSUMED: 50 lb, below the 58 lb lower limit; no source gives an observed out-of-band value (the Air Midwest average, 59.5 lb, was in band: NTSB p.7 footnote 15)"
-      sense_src: "ASSUMED: tensiometer scale 3 mm at 450 mm, as am4_rigging.yaml"
+      src: "AC 7-153 (p.7-39, PDF 348) gives no value: 'adjust, control cable tension in accordance with the airframe manufacturer's recommendations'. The AMM's value: Beech 1900D AMM 27-30-02 (rev. 2003-02-12) step o, 'The allowable limit for combined cable tension is 66 +/- 8.0 lbs', NTSB AAR-04/01 p.25 (PDF 37); https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=37. The AMM graph value at the measured temperature replaces 66 (step p)"
+      tol_src: "AMM's, not the AC's (AC 7-153): Beech 1900D AMM 27-30-02 step o, +/- 8.0 lb; NTSB AAR-04/01 p.25 (PDF 37); https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=37"
+      wrong_src: "ASSUMED: 50 lb, below the 58 lb lower limit; no source gives an observed out-of-band value (the Air Midwest average, 59.5 lb, was in band: NTSB p.6 footnote 15, PDF 18)"
+      sense_src: "ASSUMED: Tc as the person states it or writes it on the work card, read as 3 mm characters at 450 mm (the am4_rigging.yaml tensiometer geometry, reused); a camera read of the tensiometer gives T up or T down, not Tc, so a camera-read check needs the mean of two readings (README gap G6)"
     verify: [temp]
   # AC 7-167 (p.7-41, PDF 349): "Some manufacturers of turnbuckles incorporate a 'witness hole,' in the turnbuckle
   # barrel to ensure that the threaded cable terminals are screwed in far enough into the barrel. The 'witness hole'
@@ -143,8 +165,8 @@ steps:
       sense_src: "ASSUMED: a 1.0 mm hole at 500 mm; the AC gives no hole size, only that a safety-wire probe fits it"
   # AC 7-166 (p.7-41, PDF 349): "not more than three threads on the terminal are exposed"; 7-179 (p.7-43, PDF 350):
   # "no more than three cable threads are exposed on either side of the turnbuckle barrel"; 7-149k (p.7-37, PDF 346):
-  # "Check turnbuckles for proper thread exposure". NTSB p.18 (PDF 29) quotes the same rule for the 1900D. A limit
-  # ("at most 3") is held here as a pass/fail detail because count only checks equality (README gap G15).
+  # "Check turnbuckles for proper thread exposure". NTSB p.17 (PDF 29) quotes the same rule for the 1900D. A limit
+  # ("at most 3") is held here as a pass/fail detail because count only checks equality (README gap G14).
   - id: threads
     name: "Check at most three terminal threads are exposed at either end of the ANU and AND turnbuckles"
     dur_s: [60, 180]
@@ -155,14 +177,14 @@ steps:
       dist_mm: 500
       src: "AC 7-166 (p.7-41, PDF 349) and 7-179 (p.7-43, PDF 350); https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf#page=349"
       sense_src: "derived: 1/28 in = 0.907 mm pitch of the 1/4-28 UNF-3 terminal thread that AC Table 7-9 (p.7-47, PDF 354) lists for 1/8 in cable. ASSUMED: the 1900D elevator cable size (not in the NTSB excerpt); dist_mm ASSUMED"
-  # AMM r (NTSB p.26, PDF 37): "Install lock clips on turnbuckles." AC 7-184 (p.7-45, PDF 352): a) turn the barrel to
+  # AMM r (NTSB p.25, PDF 37): "Install lock clips on turnbuckles." AC 7-184 (p.7-45, PDF 352): a) turn the barrel to
   # tension; b) "Align slot in barrel with slot in cable terminal"; c) "insert straight end of clip"; d) "seat hook loop
   # into hole" in the barrel centre; e) "Apply pressure to hook shoulder to engage hook lip"; NOTE "Repeat the above
   # steps to safety lock the opposite end ... do not reverse wire locking clips". Clip part numbers: Table 7-9 (p.7-47,
   # PDF 354), MS21256 by cable size. Where wire is used instead (7-179..7-182): double wrap preferred, single wrap
   # acceptable, at least four turns on each shank (7-180c, 7-181a), new wire only, diameter and material from Table 7-8
   # (p.7-45: 1/8 in cable, 0.040 in single-wrap stainless or double-wrap copper/brass). Choosing between methods is
-  # gap G14; each clip at each end is gap G7.
+  # gap G13; each clip at each end is gap G7.
   - id: lock_clips
     name: "Install lock clips at both ends of the ANU and AND turnbuckles: slots aligned, hook seated in the centre hole, not reversed"
     dur_s: [120, 360]
@@ -171,18 +193,21 @@ steps:
       expected: 2
       size_mm: 5
       dist_mm: 500
-      src: "AC 7-179 (p.7-43, PDF 350): 'Safety all turnbuckles'; the number is the aircraft's: NTSB AAR-04/01 p.18 (PDF 29), 'Control cable assemblies (one ANU and one AND)' each joined by a turnbuckle assembly, and AMM step r; https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=29"
-      sense_src: "ASSUMED: a 5 mm clip-and-barrel feature at 500 mm, as am4_rigging.yaml"
+      src: "AC 7-179 (p.7-43, PDF 350): 'Safety all turnbuckles'; the number is the aircraft's: NTSB AAR-04/01 p.17 (PDF 29), 'Control cable assemblies (one ANU and one AND)' each joined by a turnbuckle assembly, and AMM step r; https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=29"
+      sense_src: "ASSUMED: 5 mm at 500 mm, copied from am4_rigging.yaml and unsourced there; it is not the clip. Judging a seated clip means seeing the clip wire and its hook lip in the barrel's centre hole (AC 7-184 c-e, p.7-45, PDF 352), a smaller feature; the clip wire diameter from the MS21256 drawing replaces it. The simulated catch rate of 'unsafetied' rests on this number"
     verify: [tension_avg, witness, threads]
-  # AMM s-z (NTSB pp.26-27, PDF 37-38), compound: remove the aft rig pin; forward bellcrank stops 0.37 +/- 0.06 in; bob
+  # AMM s-z (NTSB pp.25-26, PDF 37-38), compound: remove the aft rig pin; forward bellcrank stops 0.37 +/- 0.06 in; bob
   # weight stop clearance 0.5 +/- 0.06 in; forward stop contacts first; gust lock pin check (elevator 7-15 deg down, at
   # most ten pounds push); autopilot servo cables; control column support roller inspection; FDR pitch calibration.
-  # Air Midwest skipped the equivalent steps h, i, j, s and u (NTSB p.23, PDF 34). No check dict (gap G7).
+  # Air Midwest skipped the equivalent old steps h, i, j, s and u (NTSB pp.22-23, PDF 34-35); old u is revised z, the
+  # step NTSB says "would have likely alerted" them (NTSB p.100, PDF 112). No check dict (gap G7).
   - {id: rig_remaining, name: "AMM s-z: aft rig pin out, bellcrank and bob-weight stop clearances, gust lock pin check, roller inspection, FDR calibration", dur_s: [1800, 3600]}
-  # AMM aa (NTSB p.27, PDF 38): "Move the control wheel aft and verify the elevator moves up 20 deg +1 deg/-0 deg and that
+  # AMM aa (NTSB p.26, PDF 38): "Move the control wheel aft and verify the elevator moves up 20 deg +1 deg/-0 deg and that
   # the surface stops make contact. Move the control wheel forward and verify the elevator moves down 14 deg +1 deg/-0 deg
   # and that the surface stops make contact. If these requirements are not met, repeat this rigging procedure in its
-  # entirety." The one-sided tolerance is held as the midpoint +/- half the band; the repeat is gap G5; two elevators
+  # entirety." The +1/-0 band is held as the midpoint +/- half the band, which the engine tests exactly (it alerts only
+  # when |value - expected| > tol), but its pre-cue shows the midpoint, a number the AMM does not state (gap G14); the
+  # repeat is gap G5; two elevators
   # are gap G7. AC 7-149j (p.7-37, PDF 346): "Inspect cable systems for binding, full travel"; NOTE: stiff controls
   # after maintenance mean "parallel cables twisted around each other, or cables connected in reverse" (gap G16).
   - id: travel_up
@@ -194,9 +219,9 @@ steps:
       tol: 0.5
       char_mm: 4
       dist_mm: 600
-      src: "AC 7-149j (p.7-37, PDF 346) asks for 'full travel' and gives no limit; the AMM's limit: Beech 1900D AMM 27-30-02 step aa, up 20 deg +1/-0, held as 20.5 +/- 0.5; NTSB AAR-04/01 p.27; https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=38"
-      tol_src: "derived: the AMM's +1/-0 band of step aa as +/- 0.5 about 20.5; NTSB AAR-04/01 p.27"
-      sense_src: "ASSUMED: travel-board marks 4 mm at 600 mm, as am4_rigging.yaml (the board has 1 deg markings, NTSB p.21 footnote 31)"
+      src: "AC 7-149j (p.7-37, PDF 346) asks for 'full travel' and gives no limit; the AMM's limit: Beech 1900D AMM 27-30-02 step aa, up 20 deg +1/-0, held as 20.5 +/- 0.5; NTSB AAR-04/01 p.26 (PDF 38); https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=38"
+      tol_src: "AC 7-149j (p.7-37, PDF 346) gives no tolerance; the AMM's, derived: the +1/-0 band of step aa as +/- 0.5 about 20.5 (the closed band [20, 21] exactly, since the engine alerts only beyond tol); NTSB AAR-04/01 p.26 (PDF 38)"
+      sense_src: "ASSUMED: travel-board marks 4 mm at 600 mm, as am4_rigging.yaml (the board has 1 deg markings, NTSB p.20 footnote 31, PDF 32)"
   - id: travel_dn
     name: "Control wheel forward: elevator down 14 deg +1/-0, stops contacting; if not met, repeat the whole rigging"
     dur_s: [120, 300]
@@ -207,34 +232,40 @@ steps:
       char_mm: 4
       dist_mm: 600
       wrong: 7
-      src: "AC 7-149j (p.7-37, PDF 346) asks for 'full travel' and gives no limit; the AMM's limit: Beech 1900D AMM 27-30-02 step aa, down 14 deg +1/-0, held as 14.5 +/- 0.5; NTSB AAR-04/01 p.27; https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=38"
-      tol_src: "derived: the AMM's +1/-0 band of step aa as +/- 0.5 about 14.5; NTSB AAR-04/01 p.27"
-      wrong_src: "data/aviation-mx-domain.yaml#accident-air-midwest-5481.elevator_nose_down_travel_deg (7 deg nose down, about half the specified travel, NTSB AAR-04/01 finding 5)"
+      src: "AC 7-149j (p.7-37, PDF 346) asks for 'full travel' and gives no limit; the AMM's limit: Beech 1900D AMM 27-30-02 step aa, down 14 deg +1/-0, held as 14.5 +/- 0.5; NTSB AAR-04/01 p.26 (PDF 38); https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=38"
+      tol_src: "AC 7-149j (p.7-37, PDF 346) gives no tolerance; the AMM's, derived: the +1/-0 band of step aa as +/- 0.5 about 14.5 (the closed band [14, 15] exactly, since the engine alerts only beyond tol); NTSB AAR-04/01 p.26 (PDF 38)"
+      wrong_src: "data/aviation-mx-domain.yaml#accident-air-midwest-5481.elevator_nose_down_travel_deg (7 deg nose down, about half the specified travel, NTSB AAR-04/01 finding 5, p.128, PDF 140)"
       sense_src: "ASSUMED: as travel_up"
-  # Not from the AC: it defines no required inspection item (full-text search: no 'required inspection', 'RII' or
-  # 'independent inspection'). Air Midwest's manual identified "The rigging of elevator cables" as an RII (NTSB p.7
+  # Not from the AC: it defines no required inspection item (full-text search: no 'required inspection item', 'RII' or
+  # 'independent inspection'; 'required inspection' occurs once, as ultrasonic 'required inspection sensitivity', par
+  # 5-93, p.5-43, PDF 260). Air Midwest's manual identified "The rigging of elevator cables" as an RII (NTSB p.6
   # footnote 16, PDF 18); 14 CFR 121.371(c): no person may perform a required inspection of their own work
   # (data/aviation-mx-domain.yaml#faa-14cfr-121-rii). The assistant hands over its evidence and never closes the RII
   # (CYCLE.md safety invariant). Roles and hold points are gap G17. Order ASSUMED: the RII comes before close-up because
   # the panels and floorboards removed in AMM a and d are what give access to the parts inspected; the NTSB summary
-  # does not place the RII in the step list.
+  # does not place the RII in the step list. This gate opens only on a voice "next" at inspection or close_up, since
+  # neither has a check (README gap G18).
   - {id: inspection, name: "Record the work and request the RII; hand the evidence to the inspector (the assistant never closes it)", dur_s: [120, 300], verify: [rig_mech, cotter, lock_clips, rig_remaining, travel_up, travel_dn]}
-  # AMM bb (NTSB p.27): remove the travel boards, reinstall floorboards, seat and access panels.
+  # AMM bb (NTSB p.26, PDF 38): remove the travel boards, reinstall floorboards, seat and access panels.
   - {id: close_up, name: "Remove the travel boards; reinstall floorboards, copilot seat and access panels", dur_s: [600, 1200]}
 errors:
-  # Air Midwest 5481: rigging steps skipped with the QA inspector's concurrence, among them step g (stop bolts), so
-  # down travel ended at 7 deg (NTSB p.23, PDF 34; finding 5, PDF 140): severity 3. Commit: the RII request; after it,
-  # only the inspector stands between the defect and return to service.
+  # Air Midwest 5481: the mechanic skipped nine applicable rigging steps, several with the QA inspector's concurrence;
+  # old steps c, f and g (floorboards, push-pull tube length, surface stop bolts) fall in this group (NTSB pp.22-23,
+  # PDF 34-35; p.100, PDF 112). The 7 deg AND restriction came from the turnbuckle (and possibly other) adjustments made
+  # during the check (NTSB p.97, PDF 109; finding 5, NTSB p.128, PDF 140), not from a skipped step; the skipped step
+  # NTSB says "would have likely alerted" them is old step u, the FDR pitch calibration (NTSB p.100, PDF 112), revised
+  # step z, in rig_remaining. Severity 3: the stops and lengths go unverified. Commit: the RII request; after it, only
+  # the inspector stands between the defect and return to service.
   - {id: rig_mech_skipped, type: omission, step: rig_mech, commit: inspection, severity: 3, rate: 0.01, note: "NTSB AAR-04/01 pp.22-23; rate ASSUMED"}
-  # Over-torque to reach a castellation (AC 7-124g(1), 7-40f NOTE): overstressed thread, severity 2. Commit: the new
+  # Over-torque to reach a castellation (AC 7-40f NOTE, p.7-7, PDF 319): overstressed thread, severity 2. Commit: the new
   # cotter pin goes in; re-torquing then costs the pin (7-38, 'Do not reuse cotter pins').
-  - {id: nut_torque_wrong, type: wrong_value, step: pushrod_nut, commit: cotter, severity: 2, rate: 0.01, note: "AC 7-40f, 7-124g(1), Table 7-1; rate ASSUMED"}
+  - {id: nut_torque_wrong, type: wrong_value, step: pushrod_nut, commit: cotter, severity: 2, rate: 0.01, note: "AC 7-40f NOTE, Table 7-1; rate ASSUMED"}
   # Cotter pin missing at a flight-control joint (Emery 17: attachment bolt not properly secured, NTSB AAR-03/02,
   # data/aviation-mx-domain.yaml#accident-emery-17): severity 3. Commit: the RII request.
   - {id: no_cotter, type: detail, step: cotter, commit: inspection, severity: 3, rate: 0.01, note: "AC 7-38, 7-127; rate ASSUMED"}
   # Tension read with no temperature: the graph value is unknown (AC 7-153). Severity 2: the band (66 +/- 8) still
   # catches gross errors. Commit: Tc is compared with the graph.
-  - {id: temp_skipped, type: omission, step: temp, commit: tension_avg, severity: 2, rate: 0.02, note: "AC 7-153; NTSB p.5; rate ASSUMED"}
+  - {id: temp_skipped, type: omission, step: temp, commit: tension_avg, severity: 2, rate: 0.02, note: "AC 7-153; NTSB p.4 (PDF 16); rate ASSUMED"}
   # Tension out of band or not read (use-cases.md AM-4: commit = safety wiring, here the lock clips): severity 3.
   - {id: tension_out, type: wrong_value, step: tension_avg, commit: lock_clips, severity: 3, rate: 0.02, note: "AMM step o-p; use-cases.md AM-4; rate ASSUMED"}
   - {id: tension_skipped, type: omission, step: tension_avg, commit: lock_clips, severity: 3, rate: 0.01, note: "AMM step o; rate ASSUMED"}
@@ -244,8 +275,9 @@ errors:
   - {id: threads_exposed, type: detail, step: threads, commit: lock_clips, severity: 3, rate: 0.01, note: "AC 7-166, 7-179; rate ASSUMED"}
   # A turnbuckle left without its clips (use-cases.md AM-4: commit = the RII request): severity 3.
   - {id: unsafetied, type: count, step: lock_clips, commit: inspection, severity: 3, rate: 0.02, note: "AC 7-179, 7-184; AMM r; use-cases.md AM-4; rate ASSUMED"}
-  # Air Midwest also skipped AMM steps of this group (h, i, j, s, u; NTSB p.23): severity 3.
-  - {id: rig_remaining_skipped, type: omission, step: rig_remaining, commit: inspection, severity: 3, rate: 0.01, note: "NTSB AAR-04/01 p.23; rate ASSUMED"}
+  # Air Midwest also skipped AMM steps of this group (old h, i, j, s, u; NTSB pp.22-23, PDF 34-35), among them the FDR
+  # calibration that "would have likely alerted" them (NTSB p.100, PDF 112): severity 3.
+  - {id: rig_remaining_skipped, type: omission, step: rig_remaining, commit: inspection, severity: 3, rate: 0.01, note: "NTSB AAR-04/01 pp.22-23, p.100; rate ASSUMED"}
   # Travel check not done (use-cases.md AM-4 'Travel not checked', commit = RII request), or done and short
   # (7 deg down, Air Midwest): severity 3.
   - {id: travel_skipped, type: omission, step: travel_up, commit: inspection, severity: 3, rate: 0.01, note: "AMM aa; use-cases.md AM-4; rate ASSUMED"}

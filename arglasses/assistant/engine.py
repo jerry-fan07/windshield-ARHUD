@@ -16,8 +16,9 @@ Policy (all knobs in Policy, set per design from the design's perception quality
 Confirmed position vs step recognitions (gate integrity, backlog B-23):
   The engine's position `cur` (the furthest step known to be under way) moves only on a confirming signal: an explicit
   step_start (the person said "next" or pressed the switch) or check evidence read from the work itself (an object,
-  value or well observation) for that step. Only a move of `cur` opens gates, shows pre-cues and starts timers; a move
-  to step j opens the gates of every step up to j, so a step skipped by the signal is still gated.
+  value, well, count or detail observation) for that step. Only a move of `cur` opens gates, shows pre-cues and
+  starts timers; a move to step j opens the gates of every step up to j, so a step skipped by the signal is still
+  gated.
   A step recognition (step_seen) is unconfirmed evidence. It marks the step seen (positive evidence for a step whose
   only check is 'step'), feeds sequence alerts when `trust_sequence` is on, and moves `rec`, the furthest recognised
   step, which is used only for the `max_jump` plausibility filter. It never moves `cur` by itself, so a gate whose
@@ -26,10 +27,14 @@ Confirmed position vs step recognitions (gate integrity, backlog B-23):
   one, so two spurious recognitions would confirm each other and a noisier recogniser would open more gates on time.
   Why: a spurious step_seen for a commit step used to open its gate before the verified steps were due. The gate
   asked about work not yet done, added the check to `asked`, and the true gate later stayed silent; and a recogniser
-  with more false detections opened more gates before their deadlines, so step noise raised the catch rates. Published
-  recognisers also report a step only after it is complete (sim/perception.py: 15-22 s), too late to gate on. Cost: a
-  run whose gate step has no voice "next" and no check evidence opens that gate at the next confirmed step instead,
-  or never if none follows (count and detail observations do not confirm a position, as before).
+  with more false detections opened more gates before their deadlines, so step noise raised the catch rates. The PSR
+  recognisers with a published delay report a step 15.5-22.4 s after it is complete
+  (data/perception-channels.yaml#chan-step-ondevice-stormpsr.psr_delay_s, #chan-step-ondevice-psr.psr_delay_s;
+  IndustReal Eq. 5 counts an earlier report as a false positive), too late to gate on; no delay is published for VLM
+  step recognisers, so the LoFi delay is the STORM-PSR stand-in (sim/perception.py). Cost: a run whose gate step has
+  no voice "next" and no check evidence opens that gate at the next confirmed step instead, or never if none follows.
+  Count and detail readings confirm a position like object, value and well readings: each is read from the work of
+  that step (the simulator emits them only for a performed step), unlike a recognition, which can be spurious anywhere.
   With `trust_sequence` on, an unconfirmed recognition still raises sequence ALERTs at once: trusting the sequence
   means trusting single recognitions, and each spurious one that matches no error is a false alarm.
 """
@@ -80,7 +85,7 @@ class Engine:
 
     def _start(self, i: int, t: float, out: list, explicit: bool):
         """Confirmed evidence that step i is under way: explicit = the person said so (voice/switch), else a check read
-        from the work (object, value, well). Never called for a step recognition (module docstring)."""
+        from the work (object, value, well, count, detail). Never called for a step recognition (module docstring)."""
         st = self.p.steps[i]
         ss = self.s[st.id]
         if ss.started_t is None:
@@ -88,7 +93,7 @@ class Engine:
         if i > self.cur:
             prev = self.cur
             self.cur = i
-            # gates of every step entered (an explicit start may skip none; a recognition may skip several)
+            # gates of every step entered (an explicit start may skip none; a check reading may skip several)
             for j in range(prev + 1, i + 1):
                 self._gate(j, t, out)
             for j in range(prev + 1, i + 1):
@@ -202,12 +207,14 @@ class Engine:
                            expected=exp, seen=o.data["n"])
             elif exp is not None:
                 ss.ok.add("count")
+            self._start(i, o.t, out, explicit=False)
         elif o.kind == "detail":
             if not o.data["ok"]:
                 ss.bad.add("detail")
                 self._emit(out, o.t, "ALERT", "detail", st.id, f"Check {st.detail.get('what')}")
             else:
                 ss.ok.add("detail")
+            self._start(i, o.t, out, explicit=False)
         return out
 
     def tick(self, t: float) -> list[Alert]:

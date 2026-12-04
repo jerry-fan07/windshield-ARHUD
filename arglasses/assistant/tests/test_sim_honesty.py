@@ -7,10 +7,10 @@ import pytest
 
 from assistant.engine import Engine, Policy
 from assistant.events import Alert, Obs
-from assistant.procedure import load_all
+from assistant.procedure import ErrorMode, load_all
 from assistant.sim import run as run_mod
 from assistant.sim.perception import FALLBACK_STEP_DELAY_REF, Perception, poisson_quantile, step_delay, tool_ranges
-from assistant.sim.run import policy_for, run_once, score_run, simulate
+from assistant.sim.run import error_time, policy_for, run_once, score_run, simulate
 from assistant.sim.trace import make_trace
 from calc.params import Params, _walk, load_params, load_requirements
 from calc.sources import DATA_SPEC, records
@@ -46,18 +46,27 @@ def test_step_noise_never_raises_catch_rates(tier):
     (Monte Carlo notice draws) nor its exact expectation (sensitivity.current_rule) may rise with the rate."""
     base = load_params(tier)
     keys = ("recall", "caught_before_commit", "protected")
-    head, exact, asks = [], [], []
+    head, exact = [], []
     for fp in FP_SWEEP:
         out = simulate(tier, runs=40, seed=7, write=False,
                        params=_with(base, "ai.channels.step.fp_per_min", {"v": fp, "src": "test"}))
         head.append([out["summary"][k] for k in keys])
         exact.append([out["sensitivity"]["current_rule"][k] for k in keys])
-        asks.append(out["asks"]["asks"])
     for series in (head, exact):
         for lo, hi in zip(series, series[1:]):
             assert all(b <= a for a, b in zip(lo, hi)), (tier, FP_SWEEP, series)
-    # non-vacuous: spurious recognitions mark steps seen, so step-only checks are asked about less often
-    assert asks == sorted(asks, reverse=True) and asks[-1] < asks[0], asks
+    # non-vacuous, and neutral about asks/h (whether a spurious recognition may silence a 'step'-only ASK is an open
+    # follow-up): the sweep really adds spurious recognitions, never fewer as the rate rises
+    n_fp = []
+    for fp in FP_SWEEP:
+        params = _with(base, "ai.channels.step.fp_per_min", {"v": fp, "src": "test"})
+        n = 0
+        for proc in PROCS.values():
+            tr = make_trace(proc, np.random.default_rng(7), [])
+            obs = Perception(params, REF, proc, np.random.default_rng(7)).observe(tr)
+            n += sum(o.channel == "step-fp" for o in obs)
+        n_fp.append(n)
+    assert n_fp == sorted(n_fp) and n_fp[-1] > n_fp[0] == 0, n_fp
 
 
 @pytest.mark.parametrize("tier", TIERS)
@@ -137,15 +146,14 @@ def test_step_delay_resolution_order():
         p = _with(hifi, "ai.channels.step", {**step, "recall": {"v": 0.8, "src": ref}})
         d, src = step_delay(p)
         assert d == _spec(f"data/perception-channels.yaml#{rec}.psr_delay_s") and rec in src
-    # (iii) else the smallest published delay (STORM-PSR), read from the data file
+    # (iii) else the best-F1 published recogniser's delay (STORM-PSR), read from the data file, marked ASSUMED
     p = _with(hifi, "ai.channels.step", {**step, "recall": {
         "v": 0.433, "src": "data/perception-channels.yaml#chan-step-vlm-zeroshot.recall"}})
     d, src = step_delay(p)
-    assert d == _spec(FALLBACK_STEP_DELAY_REF) and "fallback" in src
-    published = [r["specs"]["psr_delay_s"]["v"] for r in records().values()
-                 if isinstance((r.get("specs") or {}).get("psr_delay_s"), dict)
-                 and r["specs"]["psr_delay_s"].get("v") is not None]
-    assert d == min(published)
+    assert d == _spec(FALLBACK_STEP_DELAY_REF) and src.startswith("ASSUMED:") and "fallback" in src
+    # a design delay before completion is refused: PSR counts such a report as a false positive
+    with pytest.raises(ValueError):
+        step_delay(_with(hifi, "ai.channels.step", {**step, "delay_s": {"v": -5, "src": "x"}}))
     # no step channel: no delay
     raw = copy.deepcopy(hifi.raw)
     raw["ai"]["channels"].pop("step", None)
@@ -190,20 +198,61 @@ def test_out_of_range_tool_value_falls_back_to_text():
     assert [1 for st, ch, v in obs if st == "torque_final" and ch == "text" and v == final["wrong"]]
 
 
-def test_tool_range_on_the_entry_overrides_the_record():
+def test_tool_that_cannot_reach_the_expected_value_is_not_on_the_step():
+    """AM-1 seat torque is specified at 150 lbf ft, above the NorTronic's range, so another wrench seats the wheel: a
+    wrong seat torque of 75 (inside the range) must not be read by the NorTronic either. Otherwise the tool would appear
+    on the step only when the error is present."""
+    params = _with(load_params("hifi"), "connected_tools", [NORTRONIC])
+    am1 = PROCS["AM-1"]
+    lo, hi = _spec("data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range")
+    seat = am1.step("torque_seat").value
+    wrong = next(e for e in am1.errors if e.step == "torque_seat" and e.type == "wrong_value")
+    assert seat["expected"] > hi and lo <= seat["wrong"] <= hi
+    obs = _tool_obs(params, am1, [wrong])
+    assert not [1 for st, ch, _ in obs if st == "torque_seat" and ch == "tool"]
+    assert [1 for st, ch, v in obs if st == "torque_seat" and ch == "text" and v == seat["wrong"]]
+
+
+def test_tool_range_on_the_entry_narrows_but_never_widens_the_record():
+    am1 = PROCS["AM-1"]
+    # narrowing: an entry range of [20, 30] drops the torque_final reading (40) from the tool
+    entry = {**NORTRONIC, "range": {"torque_ftlb": {"v": [20, 30], "src": "test"}}}
+    params = _with(load_params("hifi"), "connected_tools", [entry])
+    r = tool_ranges(params)["torque_ftlb"][0]
+    assert r["range"] == [20.0, 30.0] and "within data/hifi-parts.yaml#norbar-nortronic-43536" in r["src"]
+    assert not [1 for st, ch, _ in _tool_obs(params, am1, [], n=40) if ch == "tool"]
+    # widening: an entry range of [10, 200] does not make the tool read the seat torque (150)
     entry = {**NORTRONIC, "range": {"torque_ftlb": {"v": [10, 200], "src": "test"}}}
     params = _with(load_params("hifi"), "connected_tools", [entry])
-    obs = _tool_obs(params, PROCS["AM-1"], [], n=40)
-    assert [1 for st, ch, _ in obs if st == "torque_seat" and ch == "tool"]
+    lo, hi = _spec("data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range")
+    assert tool_ranges(params)["torque_ftlb"][0]["range"] == [max(10.0, lo), min(200.0, hi)]
+    obs = _tool_obs(params, am1, [], n=40)
+    assert not [1 for st, ch, _ in obs if st == "torque_seat" and ch == "tool"]
+    assert [1 for st, ch, _ in obs if st == "torque_final" and ch == "tool"]
+    # an entry range is used alone when the cited record has none
+    entry = {"name": "no record", "kinds": {"v": ["torque_ftlb"], "src": "ASSUMED: test"},
+             "range": {"torque_ftlb": {"v": [10, 200], "src": "test"}}}
+    params = _with(load_params("hifi"), "connected_tools", [entry])
+    assert tool_ranges(params)["torque_ftlb"][0]["range"] == [10.0, 200.0]
+    assert [1 for st, ch, _ in _tool_obs(params, am1, [], n=40) if st == "torque_seat" and ch == "tool"]
 
 
-def test_tool_kind_without_a_range_is_reported():
+def test_tool_kind_without_a_range_is_reported_and_not_credited():
     entry = {"name": "a tool citing no record", "kinds": {"v": ["torque_ftlb"], "src": "ASSUMED: test"}}
     params = _with(load_params("hifi"), "connected_tools", [entry])
     r = tool_ranges(params)["torque_ftlb"][0]
-    assert r["range"] is None and "none found" in r["src"]
+    assert r["range"] is None and "none found" in r["src"] and "not credited" in r["src"]
+    assert not [1 for st, ch, _ in _tool_obs(params, PROCS["AM-1"], [], n=40) if ch == "tool"]
     out = simulate("hifi", runs=1, seed=1, write=False, params=params)
     assert out["tool_ranges"]["torque_ftlb"][0]["range"] is None
+
+
+def test_tool_range_src_keeps_the_record_tag():
+    params = _with(load_params("hifi"), "connected_tools", [NORTRONIC])
+    rec = records()["hifi-parts.yaml#norbar-nortronic-43536"]["specs"]["torque_ftlb_range"]
+    tag = rec.get("tag") if isinstance(rec, dict) else None
+    src = tool_ranges(params)["torque_ftlb"][0]["src"]
+    assert src == "data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range" + (f" ({tag})" if tag else "")
 
 
 # ---------------------------------------------------------------- (d) no early credit
@@ -240,6 +289,23 @@ def test_no_simulated_match_precedes_its_error(tier):
     assert n > 0
     out = simulate(tier, runs=2, seed=2, write=False)
     assert out["summary"]["early_alerts_refused"] == out["early_alerts"]["refused"] >= 0
+
+
+def test_wrong_order_error_time_is_the_earlier_start():
+    """trace.py sets inj.t of a wrong_order error to the start of the step done late; the error happens when the next
+    step is started first, so a sequence ALERT between the two starts is a catch, not an early alert."""
+    monkey_err = ErrorMode("swap_probe_vortex", "wrong_order", "mm_probe", "dispense_mm", severity=3)
+    proc = PROCS["WL-1"]
+    tr = make_trace(proc, np.random.default_rng(0), [monkey_err])
+    inj = tr.injected[0]
+    t_next = tr.by_id("mm_vortex").start
+    assert t_next < inj.t and error_time(tr, inj) == t_next
+    seq = Alert((t_next + inj.t) / 2, "ALERT", "sequence", "mm_probe", "swap", {})
+    res, fa, _ = score_run(tr, [seq], np.random.default_rng(0))
+    assert res[0]["caught"] and res[0]["early_refused"] == [] and fa == []
+    early = Alert(t_next - 1.0, "ALERT", "sequence", "mm_probe", "too early", {})
+    res, fa, _ = score_run(tr, [early], np.random.default_rng(0))
+    assert not res[0]["caught"] and res[0]["early_refused"] == [0] and fa == [early]
 
 
 # ---------------------------------------------------------------- (e) gate integrity
@@ -298,3 +364,32 @@ def test_recognition_alone_opens_no_gate_cue_or_timer():
     assert {a.level for a in out} == {"CUE"} and "trypsin" in {a.step for a in out}  # pre-cues now, no ASK
     out = eng.observe(Obs(30.0, "step_start", "neutralise"))  # and for the gate
     assert ("ASK", "wash") in [(a.level, a.step) for a in out]
+
+
+def test_count_reading_confirms_the_position_and_opens_the_gate():
+    """AM-4: a count reading on 'safety' (the commit step) with no voice 'next' confirms the position like an object or
+    value reading: the gate opens and asks about the unverified tension_dn. A recognition of 'safety' does not."""
+    proc = PROCS["AM-4"]
+    eng = Engine(proc, Policy())
+    eng.observe(Obs(0.0, "step_start", "neutral"))
+    eng.observe(Obs(10.0, "value", "temp", {"kind": "temp_c", "value": 21}))
+    eng.observe(Obs(20.0, "value", "tension_up", {"kind": "tension_lb", "value": 80}))
+    assert eng.observe(Obs(30.0, "step_seen", "safety")) == [] and eng.cur == proc.index("tension_up")
+    out = eng.observe(Obs(40.0, "count", "safety", {"n": 4}))
+    assert eng.cur == proc.index("safety")
+    assert ("ASK", "tension_dn", "value") in [(a.level, a.step, a.evidence.get("check")) for a in out]
+    assert "tension_up" not in {a.step for a in out if a.level == "ASK"}  # it has a value reading
+
+
+def test_detail_reading_confirms_the_position():
+    """AM-1: a detail reading on 'lock' (a gate verifying both torque steps) with no voice opens the gate."""
+    proc = PROCS["AM-1"]
+    i = proc.index("lock")
+    assert proc.step("lock").detail and proc.step("lock").verify
+    eng = Engine(proc, Policy())
+    eng.observe(Obs(0.0, "step_start", proc.steps[0].id))
+    assert eng.observe(Obs(40.0, "step_seen", "lock")) == []
+    out = eng.observe(Obs(50.0, "detail", "lock", {"ok": True}))
+    assert eng.cur == i and eng.s["lock"].started_t == 50.0
+    asked = {a.step for a in out if a.level == "ASK" and a.evidence.get("gate") == "lock"}
+    assert asked == set(proc.step("lock").verify)

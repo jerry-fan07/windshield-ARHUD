@@ -24,16 +24,7 @@
 
 ## Summary
 
-- **a6 is narrowed, not resolved.**
-  - The J401 has only HDMI, and no listed board is shown to drive two ECX343 panels with a per-eye image and no frame buffer.
-  - The $149 DM-ADTTR-028 is the only HDMI-to-LVDS board. It is listed for a 1080p panel.
-  - The boards that document a left/right split output MIPI.
-  - With the design's residual scaling, even a zero-buffer 60 Hz chain gives 0.312°. Reaching 0.3° needs a late warp on a zero-buffer chain (0.262°) or 120 Hz with at most one buffered frame (0.288°).
-- **g2b is narrowed.** On JetPack 7.2 (L4T 39.2.0, the J401 image), the IMX519 CSI driver is unconfirmed. A USB camera (UVC, or an OAK with an aarch64 DepthAI wheel) avoids the driver question.
-- **Head mass:** about 300 g needs three unproven swaps. 200 g is not reachable from sourced masses.
-- **Runtime:** 15 W mode, a 5-token VLM answer and depth off reach 3.6 h. VLM latency is then 1,189-1,435 ms (derived).
-- **R-AI-5** reaches 0.87 with a Picus 2 pipette pair, enforced voice confirmation and the balance dropped, within $10k.
-- **R-AI-8** stays at 0.889. Reaching 0.9 needs an unevidenced ≤1.6 mm wrong-well channel.
+**a6 narrowed:** the J401 has only HDMI. No listed board is shown to give two ECX343 panels per-eye images unbuffered: the $149 DM-ADTTR-028 HDMI-to-LVDS board is listed for a 1080p panel, and the split-capable boards output MIPI. Under the design's residual model even a zero-buffer 60 Hz chain gives 0.312°, so 0.3° needs a late warp (0.262°) or 120 Hz (0.288°). **g2b narrowed:** on JetPack 7.2 the IMX519 CSI driver is unconfirmed; a USB OAK camera avoids it. Head mass reaches about 300 g only with three unproven swaps, and 200 g is not reachable. 15 W mode with a 5-token VLM answer gives 3.6 h at 1,189-1,435 ms. A Picus 2 pair, enforced voice confirmation and dropping the balance lift R-AI-5 to 0.87 within $10k. R-AI-8 stays at 0.889 without an unevidenced wrong-well channel.
 
 ## Findings
 
@@ -90,7 +81,7 @@ Modifiers that apply to rank 1 or 2:
 | Late warp, 0 buffers | 16.3 | **0.262** | 0.257 | 0.264 |
 | Late warp, 1 buffer | 33.0 | 0.335 | 0.292 | 0.288 |
 | 120 Hz, 1 buffer | 25.8 | **0.288** | 0.265 | 0.276 |
-| Break-even MTP for 0.3° | | 28.0 | 34.2 | about 45 |
+| Break-even MTP for 0.3° | | 28.0 | 34.2 | 39.3 |
 
 - Gul et al. observe that "both position error and angular error increase linearly with increasing LAT" [12]. That supports a constant residual *ratio*, which is far more forgiving than the design's constant-rate scaling. This is a `CONFLICT` in the residual model that FM-5 settles.
 - Scorer deltas (R-DSP-7, weight 8, grade 0.5):
