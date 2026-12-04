@@ -12,7 +12,7 @@ Manual plate work is where errors concentrate and where aids have been measured.
 
 ## Findings
 
-All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `data/wetlab-domain.yaml`. Records already filed by other cycle-0 notes are cited by id, not duplicated: `labos-ai-xr-copilot`, `wurzburg-ar-pipetting-study`, `microsoft-dynamics-365-guides` and `vr-hmd-microbial-reservoir-study` (in `enterprise-ar-headsets.yaml`); `gilson-trackman-connected`, `gilson-pipetman-m-connected`, `sartorius-picus-2` and `mettler-toledo-mt-sics` (in `sensing-compute-power.yaml`).
+All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `data/wetlab-domain.yaml`. Records already filed by other cycle-0 notes are cited by id, not duplicated: `labos-ai-xr-copilot`, `wurzburg-ar-pipetting-study`, `microsoft-dynamics-365-guides` and `vr-hmd-microbial-reservoir-study` (in `enterprise-ar-headsets.yaml`); `gilson-trackman-connected`, `gilson-pipetman-m-connected`, `sartorius-picus-2`, `mettler-toledo-mt-sics` and `nsf-ansi-49-bsc-noise` (in `sensing-compute-power.yaml`); `benchling-api-v2` and `elabftw-elabftw` (in `software-platforms.yaml`); `ansi-slas-microplate-standards`, `stat-bg-luminance-lab-bench`, `stat-bg-luminance-biosafety-cabinet`, `stat-registration-budget-96-well-40cm` and `ansi-isea-z87-1-2020-lens-transmittance` (in `display-human-factors.yaml`); `ansi-isea-z87-1-2020-impact-tests` (in `aviation-mx-domain.yaml`). The plate-geometry values read here confirm the recalled ones in `ansi-slas-microplate-standards`, and the derived well-angle budgets match `stat-registration-budget-96-well-40cm`.
 
 ### F1. Bench workflows that matter (structure, opportunity count, commit points)
 
@@ -44,7 +44,7 @@ Derived hydrate example (standard molar masses): using MgCl2·6H2O (203.30 g/mol
 | Self-made aids in use | coloured permanent-marker marks on plates: 25 mentions; printed or digital plate layout: 10 | interviews, n = 48 | [1] Table 5.14 | — |
 | Omission of a procedure step (generic human-reliability data) | 0.001 per item (≤10-item list with check-off); 0.003 (long list with check-off); 0.003 / 0.01 (no check-off, short / long); 0.05 (procedure available but not used) | THERP handbook, nuclear operations | [41] | `UNVERIFIED` |
 | Reading a digital display wrongly | 0.001 per reading | THERP handbook | [41] | `UNVERIFIED` |
-| Pipette volume set wrong (decimal or 10× slip, not re-set between steps) | Incidence **not published** (none found). Size of error: a 10× slip is 900% off, against an ISO 8655 limit of ≤ 4% (2 µL) to 0.8% (≥ 100 µL) | — | [59] | MPE `UNVERIFIED` |
+| Pipette volume set wrong (decimal or 10× slip, not re-set between steps) | Incidence **not retrieved** (no web search this cycle; no study known to the researcher). Size of error: a 10× slip is 900% off, against an ISO 8655 limit of ≤ 4% (2 µL) to 0.8% (≥ 100 µL) | — | [59] | MPE `UNVERIFIED` |
 | Pipetting imprecision (technique) | Imprecision rises as volume falls, within and between operators (no numbers retrieved). Short training improves accuracy | clinical lab studies | [67] (via [1]) | `UNVERIFIED` |
 | Sample identity: wrong blood in tube (clinical proxy) | about 1 in 2,000 samples | multi-centre transfusion study | [39] | `UNVERIFIED` |
 | Sample identity: datasets with at least one sex-misannotated sample | 46% of human transcriptomics datasets checked | public expression data | [40] | `UNVERIFIED` |
@@ -54,9 +54,9 @@ Derived hydrate example (standard molar masses): using MgCl2·6H2O (203.30 g/mol
 | Mycoplasma contamination of cultures | 15–35% of continuous cell cultures | culture-collection testing | [36] | `UNVERIFIED` |
 | Mycoplasma in public RNA-seq | about 11% of 884 series (9,395 samples) | NCBI SRA screen | [35] | `UNVERIFIED` |
 | Spreadsheet calculation and conversion errors | 704 of 3,597 papers (19.6%) with Excel gene lists had gene names converted to dates or numbers | genomics supplements | [33] | `UNVERIFIED` |
-| Timing deviations (incubation, trypsin, ELISA substrate) | **not published** (no incidence study found) | — | — | — |
-| Missing lot, expiry or record entries | **not published** for research benches (regulators cite data-integrity gaps in warning letters; no rate retrieved) | — | [44] | — |
-| Aseptic breaks in a BSC | **not published** as a rate; outcome proxies are the contamination rows above | — | — | — |
+| Timing deviations (incubation, trypsin, ELISA substrate) | **not retrieved** (no web search this cycle; no incidence study known) | — | — | — |
+| Missing lot, expiry or record entries | **not retrieved** for research benches (regulators cite data-integrity gaps in warning letters; no rate known) | — | [44] | — |
+| Aseptic breaks in a BSC | **not retrieved** as a rate; outcome proxies are the contamination rows above | — | — | — |
 
 ### F3. Consequences: reproducibility and cost
 
@@ -108,8 +108,8 @@ Derived hydrate example (standard molar masses): using MgCl2·6H2O (203.30 g/mol
 
 | System | Deployment | Write surface relevant to the assistant | Src |
 |---|---|---|---|
-| Benchling | cloud SaaS | Python `benchling-sdk` **1.25.0** (Apache-2.0, Python ≥ 3.9): 56 service modules including `entry` (create/update entries, templates), `assay_result` (create in **transactions**), `container` (create, transfer, **print_labels**, check in/out), `plate`, `box`, `label_template`, `printer`, `event` (list), **`audit` (get_audit_log)**, `instrument_query`, `lab_automation`, `workflow_task`. Apps authenticate with client credentials, receive webhooks and draw UI in App Canvas | [19][20][21] |
-| eLabFTW | **self-hosted** (Docker on any GNU/Linux server; 512 MB RAM minimum, 1 GB recommended) | REST API v2 (v1 retired); trusted timestamping and blockchain timestamping; resources database (reagents, equipment, storage, cell lines); AGPL-3.0. Python client `elabapi-python` 6.0.1 | [22] |
+| Benchling (record `benchling-api-v2`) | cloud SaaS | Python `benchling-sdk` **1.25.0** (Apache-2.0, Python ≥ 3.9): 56 service modules including `entry` (create/update entries, templates), `assay_result` (create in **transactions**), `container` (create, transfer, **print_labels**, check in/out), `plate`, `box`, `label_template`, `printer`, `event` (list), **`audit` (get_audit_log)**, `instrument_query`, `lab_automation`, `workflow_task`. Apps authenticate with client credentials, receive webhooks and draw UI in App Canvas | [19][20][21] |
+| eLabFTW (record `elabftw-elabftw`) | **self-hosted** (Docker on any GNU/Linux server; 512 MB RAM minimum, 1 GB recommended) | REST API v2 (v1 retired); trusted timestamping and blockchain timestamping; resources database (reagents, equipment, storage, cell lines); AGPL-3.0. Python client `elabapi-python` 6.0.1 | [22] |
 | SciNote | self-hostable (Docker files in repo) | open-source ELN core, MPL-2.0. The README does not mention an API or Part 11 features | [23] |
 | WellLit records | local CSV | one timestamped row per transfer; discards and skips logged | [4] |
 
@@ -169,7 +169,7 @@ Derived angular sizes at the eye: a 9 mm pitch subtends 1.29° at 40 cm and 1.72
 | General lab illuminance (EN 12464-1) | 500 lx maintained | [58] | `UNVERIFIED` |
 | BSC work-surface illuminance (EN 12469) | ≥ 750 lx | [57] | `UNVERIFIED` |
 | BSC lighting (NSF/ANSI 49) | a lighting-intensity test exists; threshold not retrieved | [56] | — |
-| Bench background luminance | 127 cd/m² at 500 lx and 255 cd/m² at 1,000 lx (white surface, ρ = 0.8, L = Eρ/π) | derived | `ASSUMED` ρ |
+| Bench background luminance | 135–271 cd/m² for white surfaces at 500–1,000 lx (ρ = 0.85, L = Eρ/π); dark epoxy bench about 8–16 cd/m² | record `stat-bg-luminance-lab-bench` (display-human-factors) | `ASSUMED` ρ |
 | Working distance | 30–50 cm seated bench; 40–60 cm from eye to BSC work zone, through the sash | use-cases.md | `ASSUMED` |
 | BSC Class II A2 inflow (NSF/ANSI 49) | ≥ 100 fpm (0.51 m/s); A1 ≥ 75 fpm (0.38 m/s) | [56] | `UNVERIFIED` |
 | BSC Class II inflow (EN 12469) | ≥ 0.4 m/s | [57] | `UNVERIFIED` |
@@ -178,7 +178,7 @@ Derived angular sizes at the eye: a 9 mm pitch subtends 1.29° at 40 cm and 1.72
 | BSC practice | head stays outside the sash plane; rapid arm movements disrupt the air curtain; front grille kept clear. UV lamps are not recommended as the sole decontamination | [55] | `UNVERIFIED` |
 | Gloves | nitrile exam gloves; gloved hands must not touch face, eyewear or "clean" surfaces. A touch UI or adjusting the glasses mid-procedure is a contamination path | [55] | `UNVERIFIED` |
 | Eye protection, US | OSHA 1910.133 requires eye and face protection meeting ANSI Z87.1 (editions incorporated by reference). Lab Standard 1910.1450 adds a Chemical Hygiene Plan | [51][52] | `UNVERIFIED` |
-| ANSI/ISEA Z87.1-2020 | Basic impact: 25.4 mm steel ball dropped 127 cm. High impact (Z87+): 6.35 mm ball at 45.7 m/s (spectacles), 76.2 m/s (goggles), 91.4 m/s (face shields). Markings: D3 droplet/splash (goggles: droplet; face shields: splash), D4 dust, D5 fine dust, U/L/R filters, V photochromic, S special tint, H small head | [53] | `UNVERIFIED` |
+| ANSI/ISEA Z87.1-2020 | Basic impact: 25.4 mm steel ball dropped 127 cm. High impact (Z87+): 6.35 mm ball at 45.7 m/s (spectacles), 91.4 m/s (face shields). Goggles: `CONFLICT` 76.2 m/s (250 ft/s, this note) vs 68.6 m/s (225 ft/s, `ansi-isea-z87-1-2020-impact-tests`); both from recall. Markings: D3 droplet/splash (goggles: droplet; face shields: splash), D4 dust, D5 fine dust, U/L/R filters, V photochromic, S special tint, H small head | [53] | `UNVERIFIED` |
 | EN 166:2001 | mechanical: S (increased robustness), F 45 m/s, B 120 m/s, A 190 m/s. Spectacles max F. Field of use 3 = liquids (droplets: goggles; splashes: face shield), 4 coarse dust, 5 gas and fine dust. ISO 16321-1:2021 is the successor series | [54] | `UNVERIFIED` |
 | When goggles, not glasses | chemical splash hazards (corrosives, larger volumes) need splash goggles (Z87.1 D3) or a face shield over glasses. BSL-2 work outside a BSC with splash risk needs eye and face protection | [52][55] | `UNVERIFIED` |
 | Disinfectants used on surfaces and PPE | 70% ethanol or IPA; 10% household bleach (≈ 0.5% NaOCl) with 10 min contact; quaternary ammonium; hydrogen peroxide; UV-C 254 nm inside BSCs | lab SOP practice | `ASSUMED` |
@@ -239,7 +239,7 @@ Scores 1–5 (all `ASSUMED` judgments, anchored where data exist). **F** = frequ
 - Value must come from combined checks: identity + volume + step state + records, with the overlay on the actual tube or well. The measured AR result (0.188 errors per run, no faster than paper) does not beat a tablet on its own.
 - Plan two cameras: a wide one for hands and pipette (≥ 1,900 px at 70°) and a narrow one for labels (about 30° HFOV, ≥ 4,000 px for 20-px x-height at 40 cm), or a single 48–64 MP sensor cropped. Exposure ≤ 5 ms at ~500 lx needs a fast lens or sensor binning.
 - Eye tracking can confirm that the user looked at the volume window or label before committing (`ASSUMED` benefit; no lab study found).
-- On-prem AI: LabOS ran its VLM on a local GPU at 4 fps. Put every deterministic check (barcode match, arithmetic, instrument values, timers) on the device or on-prem, and keep the VLM advisory. That matches the EU draft Annex 22 line for GMP-critical use and supports the R-AI-3 offline requirement.
+- On-prem AI: the LabOS preprint ran its VLM on a local GPU at 4 fps (`UNVERIFIED`), but the released agent code calls Gemini 3 in the cloud. Put every deterministic check (barcode match, arithmetic, instrument values, timers) on the device or on-prem, and keep the VLM advisory. That matches the EU draft Annex 22 line for GMP-critical use and supports the R-AI-3 offline requirement.
 - Records stack for regulated sites: Part 11 controls (audit trail, sequencing checks, two-component e-signature) live in the ELN/LIMS. Benchling's SDK exposes entries, transactional results, label printing and audit-log export, but it is cloud-only. An on-prem option needs eLabFTW, SciNote or a validated LIMS.
 - Integrate a connected pipette through a vendor agreement (Gilson TRACKMAN-class data) so the protocol sets the volume; users asked for this.
 - Design for Z87+ impact and D3 compatibility (goggle-integrated or goggle-compatible). Make the display legible through BSC sash glass at 40–60 cm with the head kept outside the sash plane. Add an anti-fog coating and a cold-room mode.
@@ -253,7 +253,7 @@ Scores 1–5 (all `ASSUMED` judgments, anchored where data exist). **F** = frequ
 5. Verify every `UNVERIFIED` statistic in F2/F3 (Freedman, Baker, Begley, Prinz, Errington, Plebani, Dzik WBIT, Toker, Hughes, Drexler, Olarerin-George, Ziemann, THERP) against the DOI or PDF, and record the page and table.
 6. Connected pipettes in 2026: which of Gilson PIPETMAN M Connected / TRACKMAN, Sartorius Picus 2, Eppendorf (Research 3 neo, Xplorer, VisioNize), Integra VIAFLO/VOYAGER and Rainin (RFID, E4 XLS+) still ship? Which expose a BLE or USB API or a data export, at what price? Check vendor pages and developer docs.
 7. Status in 2026 of Andrew Alliance OneLab / Pipette+ (Waters), BioSistemika PlatR, LabTwin, LabVoice and the Opentrons OT-2 and Flex prices: vendor pages and press.
-8. ANSI/ISEA Z87.1: is the 2020 edition still current in Dec 2026 or has a 2025 revision been published, and which edition does OSHA 1910.133 now incorporate? Check ISEA and the eCFR.
+8. ANSI/ISEA Z87.1: is the 2020 edition still current in Dec 2026 or has a 2025 revision been published, and which edition does OSHA 1910.133 now incorporate? Is the goggle high-velocity test speed 250 ft/s or 225 ft/s (CONFLICT with `ansi-isea-z87-1-2020-impact-tests`)? Can safety spectacles carry D3? Check the ISEA standard text and the eCFR.
 9. NSF/ANSI 49 current edition: what are the lighting-intensity threshold (lux), noise limit and vibration limit? EN 12469: confirm ≥ 750 lx and ≤ 65 dB(A). Read the standards' summaries or the cabinet makers' NSF test reports.
 10. Measure, on our bench: lux at the bench and inside one BSC; the actual x-height of the smallest printed text on our tube labels, reagent-bottle lot fields and plate rim alphanumerics; and pipette-window digit height on the 3 most-used pipette models. Use calipers, a lux meter and photos at known distance.
 11. Measure OCR and VLM accuracy against character x-height (px) on real tube labels and handwritten lids, from 6 to 30 px, with motion blur at 5, 10 and 30°/s. This replaces `ocr_min_px` (requirements: 12, `ASSUMED`) and backlog item B-3.

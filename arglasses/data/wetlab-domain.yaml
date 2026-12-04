@@ -1,0 +1,971 @@
+# Wet lab domain: errors, aids, labware geometry, record rules, PPE and environment.
+# Research note: research/wetlab-domain.md (cycle 0, seen 2026-12-04).
+# Evidence: web search was unavailable this cycle (shared budget exhausted). journals.plos.org and www.biorxiv.org
+# were blocked. verified_online: true means the value was read this session from GitHub (WebFetch / git clone) or
+# PyPI (pip). Otherwise it is prior knowledge of the named primary source, tagged UNVERIFIED, with src set to the DOI or
+# regulator page where one is certain, or "UNVERIFIED: <citation>" when no URL could be confirmed.
+# Not duplicated here (already in other files): labos-ai-xr-copilot, wurzburg-ar-pipetting-study,
+# microsoft-dynamics-365-guides, vr-hmd-microbial-reservoir-study (enterprise-ar-headsets.yaml); gilson-trackman-connected,
+# gilson-pipetman-m-connected, sartorius-picus-2, mettler-toledo-mt-sics, nsf-ansi-49-bsc-noise (sensing-compute-power.yaml);
+# benchling-api-v2, elabftw-elabftw (software-platforms.yaml); ansi-slas-microplate-standards, stat-bg-luminance-lab-bench,
+# stat-bg-luminance-biosafety-cabinet, stat-registration-budget-96-well-40cm, ansi-isea-z87-1-2020-lens-transmittance
+# (display-human-factors.yaml); ansi-isea-z87-1-2020-impact-tests (aviation-mx-domain.yaml); labop-protocol-language
+# (procedural-error-detection-ai.yaml).
+# Extra spec keys: *_per_run, *_frac, *_s, *_mm, *_px, *_lx, *_mps, *_dba, score_* (F x C x D, ASSUMED judgments).
+
+# ---------------------------------------------------------------- measured effect of aids (primary)
+- id: lange-2023-arpas-v2-pipetting-study
+  category: statistic
+  name: AR (HoloLens 2) vs tablet light-guide vs paper for manual 96-well pipetting, 48 lab professionals (Univ. Wurzburg thesis)
+  vendor: Universitat Wurzburg HCI (S. Lange)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    participants: {v: 48, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    protocol_steps: {v: 208, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    errors_per_run_paper: {v: 1.0, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    errors_per_run_ar: {v: 0.188, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    errors_per_run_tablet: {v: 0.125, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    error_rate_per_step_paper: {v: 0.0048, src: "derived: 16 errors / (16 runs x 208 steps), thesis Table 5.4", tag: null}
+    runs_with_error_frac_paper: {v: 0.69, src: "derived: 11 of 16 runs from mean 1.0, SD 0.816, values 0-2 (Table 5.4)", tag: null}
+    runs_with_error_frac_ar: {v: 0.19, src: "derived: sum 3, max 1 -> 3 of 16 runs (Table 5.4)", tag: null}
+    runs_with_error_frac_tablet: {v: 0.125, src: "derived: sum 2, max 1 -> 2 of 16 runs (Table 5.4)", tag: null}
+    error_reduction_frac_ar: {v: 0.81, src: "derived: 1 - 3/16 (Table 5.4)", tag: null}
+    error_reduction_frac_tablet: {v: 0.88, src: "derived: 1 - 2/16 (Table 5.4)", tag: null}
+    time_s_paper: {v: 1633.2, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    time_s_ar: {v: 1619.5, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    time_s_tablet: {v: 1153.2, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    pilot_errors_paper_v1: {v: 5, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+    pilot_errors_ar_v1: {v: 0, src: "https://saschalange.github.io/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf", tag: null}
+  notes: >-
+    Read in full (116 pages) via git clone of github.com/saschalange/saschalange.github.io (commit 10bc20c). Master's
+    thesis dated 2023-12-20, supervised by Wurzburg and Magdeburg. Between-subjects design, 16 per group, life-science
+    professionals. 208 steps (substance and volume changes plus transfers), about 30 min, Sartorius Picus NxT 5-120 uL.
+    Errors were found by uranine fluorescence on a Tecan Safire 2 and counted as wrong-well misplacement, skipped step or
+    unnecessary repetition (no split by class reported in the main tables).
+    Kruskal-Wallis H = 15.375, p < .001. Paper vs AR p = .004; paper vs tablet p < .001.
+    Time: Welch ANOVA F = 16.109, p < .001. Tablet faster than paper (p < .001) and than AR (p = .001); AR = paper (p = .995).
+    AR complaints (n = 16): HMD strain 11, jittery tracking 8, limited FoV 8, no haptics 6, hand tracking 4.
+    Interviews (n = 48): 17 asked for smart pipettes that set the volume automatically; 25 use permanent-marker plate marks.
+    Tablet = Pipette Show (wells lit from below on an iPad Pro). AR plate tracking used a Vuforia image target on a magnetic
+    3D-printed frame. The 30-transfer figure in wurzburg-ar-pipetting-study is the earlier ARPAS v1 pilot
+    (9 PhD students: paper 5 errors, AR 0).
+
+- id: pipette-show-tablet-guide
+  category: software
+  name: Pipette Show (open-source web app that lights the wells of a plate placed on a tablet)
+  vendor: Falk, Mendler, Kabisch (open source)
+  price_usd: 0
+  price_src: https://pipette-show.de/build
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    errors_per_run: {v: 0.125, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_tablet", tag: null}
+    time_reduction_frac_vs_paper: {v: 0.294, src: "derived: 1 - 1153.2/1633.2 s (thesis Table 5.1)", tag: null}
+  notes: >-
+    Published as Falk J. et al., ACS Synth. Biol. 11(2):996-999 (2022). Vue.js; the planner exports JSON plans. The thesis
+    ran it on an 11-inch iPad Pro (the plate sits on the screen). The thesis notes that the viewing angle changes how well
+    the backlit wells read. The cheapest measured-effective aid: a LoFi design can drive it (or WellLit) from the
+    assistant's plate map. URL from the thesis bibliography, not opened this cycle. Price 0 = software only (the tablet is extra).
+
+- id: czbiohub-welllit
+  category: connected_tool
+  name: CZ Biohub WellLit light-guided tube-to-well / well-to-well transfer station
+  vendor: Chan Zuckerberg Biohub (open source)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    plate_formats_wells: {v: [96, 384], src: "https://github.com/czbiohub/WellLit", tag: null}
+    manual_baseline_h_per_plate: {v: 2, src: "https://www.biorxiv.org/content/10.1101/2021.12.17.473010v2.full", tag: UNVERIFIED}
+  notes: >-
+    Screen under the plate + barcode scanner (sends a return after each scan) + Windows mini PC, Python 3.7 / Kivy.
+    Error controls (https://github.com/czbiohub-sf/WellLit-TubeToWell): a plate holder that fits one way only; an optional
+    allow-list CSV of tube barcodes; re-scans highlighted; undo, cancel, skip and discard; the GUI always shows the next
+    step. Record: a timestamped CSV row per completed transfer, with discarded and skipped wells logged. BSD-3-Clause;
+    build files on OSF (osf.io/f9nh5). Preprint DOI 10.1101/2021.12.17.473010 (bioRxiv blocked here). The "at least
+    2 h per plate with a two-operator cross-check" baseline was read by the enterprise-ar-headsets researcher.
+    BOM cost and measured error rates are not on GitHub (open question).
+
+- id: ipipet-tablet-guide
+  category: software
+  name: iPipet (tablet under the plate lights the target wells)
+  vendor: Zielinski, Gordon, Zaks, Erlich (academic)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs: {}
+  notes: >-
+    Nature Methods 11:784-785 (2014), https://doi.org/10.1038/nmeth.3028 (not opened). Prior art for the light-guide
+    pattern. The measured effect was not retrieved.
+
+- id: biosistemika-platr
+  category: software
+  name: PlatR pipetting aid (tablet plate guide)
+  vendor: BioSistemika
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs: {}
+  notes: >-
+    Commercial screen-based pipetting aid cited in the Lange thesis bibliography (https://biosistemika.com/platr/, retrieved
+    there 2022). BioSistemika also maintains SciNote. 2026 status and price not verified.
+
+- id: andrew-alliance-onelab
+  category: software
+  name: Andrew Alliance OneLab protocol software with Pipette+ and the Andrew+ robot
+  vendor: Andrew Alliance (reported part of Waters)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs: {}
+  notes: >-
+    From prior knowledge only: OneLab designs protocols that run on Pipette+ (a guided manual-pipetting station) or the
+    Andrew+ robot. Ownership by Waters, 2026 availability and price are all UNVERIFIED (open question 7). Cited as a
+    commercial benchmark for "the protocol sets the volume" guidance.
+
+- id: opentrons-ot2-flex
+  category: other
+  name: Opentrons OT-2 and Flex liquid-handling robots (open-source Python Protocol API)
+  vendor: Opentrons
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    api_version_pypi: {v: "10.1.0", src: "https://pypi.org/project/opentrons/", tag: null}
+  notes: >-
+    Software is Apache-2.0 (https://github.com/Opentrons/opentrons). Price not retrieved this cycle. Its labware
+    definitions (shared-data/labware) are the most convenient machine-readable source of plate and tube geometry; see the
+    labware records below. Automation removes manual error for programmed steps; the glasses address the manual remainder.
+
+- id: labtwin-voice-assistant
+  category: software
+  name: LabTwin voice-powered digital lab assistant
+  vendor: LabTwin (Berlin)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs: {}
+  notes: >-
+    From prior knowledge: a phone- or headset-based speech assistant that captured notes and values into ELNs. 2026 status
+    (operating, acquired or closed) not verified. LabVoice (US) is a similar product, also unverified. Voice capture is
+    the input channel the bench assistant needs with gloved hands.
+
+# ---------------------------------------------------------------- ELN / records software
+# Benchling SDK/API and eLabFTW are recorded in software-platforms.yaml (ids benchling-api-v2, elabftw-elabftw); the
+# Benchling service list and eLabFTW features read this session agree with those records and are not duplicated.
+- id: scinote-eln
+  category: software
+  name: SciNote open-source ELN
+  vendor: BioSistemika
+  price_usd: 0
+  price_src: https://github.com/scinote-eln/scinote-web
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs: {}
+  notes: >-
+    MPL-2.0 open-source core with Docker and production compose files. The README does not mention an API, audit trail or
+    21 CFR 11 features; check the commercial editions for Part 11 (open question).
+
+# ---------------------------------------------------------------- datasets / models for lab perception
+- id: labos-labsupervision-benchmark
+  category: dataset
+  name: LabSuperVision (LSV) VLM benchmark and the LabOS code release
+  vendor: Stanford / Princeton (Cong, Zhang, ..., Wang)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs:
+    wetlab_error_detection_frac: {v: 0.9, src: "https://github.com/zaixizhang/LabOS", tag: UNVERIFIED}
+    commercial_baseline_error_detection_frac: {v: 0.4, src: "https://github.com/zaixizhang/LabOS", tag: UNVERIFIED}
+  notes: >-
+    README: "> 90%" wet-lab error detection vs "~40% commercial" (self-reported, not peer-reviewed, hence UNVERIFIED).
+    LSV is described as "the first VLM benchmark spanning biomedical and materials science laboratories"; size not
+    stated on GitHub. The released agents run Gemini 3 via OpenRouter on the STELLA framework, with 98 biomedical tools.
+    arXiv 2510.14861. Hardware and loop details are in labos-ai-xr-copilot (enterprise-ar-headsets.yaml).
+    Use as the benchmark to beat for VLM error detection; the cloud model conflicts with on-prem HiFi.
+
+- id: finebio-dataset
+  category: dataset
+  name: FineBio fine-grained video dataset of biological experiments
+  vendor: AIST / Univ. Tokyo (Yagi et al.)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    participants: {v: 32, src: "https://github.com/aistairc/FineBio", tag: null}
+    protocols: {v: 7, src: "https://github.com/aistairc/FineBio", tag: null}
+    third_person_views_max: {v: 5, src: "https://github.com/aistairc/FineBio", tag: null}
+  notes: >-
+    One egocentric view plus up to 5 third-person cameras per take. Annotations: steps, atomic operations,
+    manipulated and affected objects (COCO), hands. No error/mistake labels stated. IJCV 133:7352-7367 (2025);
+    arXiv 2402.00293. Licence: non-commercial research only, with a signed agreement; paid commercial licences "in preparation".
+    Code MIT. The closest public egocentric bench data for pretraining step and object detectors.
+
+- id: probio-dataset
+  category: dataset
+  name: ProBio protocol-guided multimodal dataset for a molecular biology lab
+  vendor: academic (Cui et al.)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: true
+  specs: {}
+  notes: >-
+    NeurIPS 2023 Datasets and Benchmarks. Video linked to protocol text with dense hierarchical annotations; an
+    ambiguity.json for ambiguous actions. Hours, camera set-up, error labels and licence are not stated on the GitHub page
+    (https://github.com/jiemingcui/probio).
+
+- id: tesseract-ocr-text-size
+  category: software
+  name: Tesseract OCR guidance on minimum character size
+  vendor: tesseract-ocr project
+  price_usd: 0
+  price_src: https://github.com/tesseract-ocr/tessdoc
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    x_height_px_typical_good: {v: 20, src: "https://github.com/tesseract-ocr/tessdoc/blob/main/tess3/FAQ-Old.md", tag: null}
+    x_height_px_min: {v: 10, src: "https://github.com/tesseract-ocr/tessdoc/blob/main/tess3/FAQ-Old.md", tag: null}
+    x_height_px_noise_floor: {v: 8, src: "https://github.com/tesseract-ocr/tessdoc/blob/main/tess3/FAQ-Old.md", tag: null}
+    x_height_px_max_lstm: {v: 30, src: "https://github.com/tesseract-ocr/tessdoc/blob/main/tess3/FAQ-Old.md", tag: null}
+    dpi_min: {v: 300, src: "https://github.com/tesseract-ocr/tessdoc/blob/main/ImproveQuality.md", tag: null}
+  notes: >-
+    Quoted: "Accuracy drops off below 10pt x 300dpi, rapidly below 8pt x 300dpi ... At 10pt x 300dpi x-heights are
+    typically about 20 pixels ... Below an x-height of 10 pixels, you have very little chance of accurate results, and
+    below about 8 pixels, most of the text will be 'noise removed'." LSTM maximum about 30 px. Old (tess3) FAQ: valid for
+    classic OCR; VLM readers may differ (measure, open question 11). Note: R-SNS-1 counts character height; x-height is
+    about 0.7 of cap height.
+
+# ---------------------------------------------------------------- labware geometry (Opentrons definitions, mm)
+- id: corning-96-wellplate-360ul-flat
+  category: other
+  name: Corning 96-well 360 uL flat-bottom plate (geometry)
+  vendor: Corning
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    footprint_x_mm: {v: 127.76, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    footprint_y_mm: {v: 85.47, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    height_mm: {v: 14.22, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    well_pitch_mm: {v: 9.0, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    well_diam_mm: {v: 6.86, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    well_depth_mm: {v: 10.67, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    a1_offset_x_mm: {v: 14.38, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+  notes: >-
+    A1 centre at x 14.38, y 74.24 from the front-left corner (so 11.23 mm from the back edge). Units are mm by Opentrons
+    convention (the file states none). Angular pitch at 40 cm: 1.29 deg (derived).
+
+- id: biorad-hsp9601-pcr-plate
+  category: other
+  name: Bio-Rad HSP9601 96-well PCR plate (geometry)
+  vendor: Bio-Rad
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    footprint_x_mm: {v: 127.76, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    footprint_y_mm: {v: 85.48, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    height_mm: {v: 16.06, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    well_pitch_mm: {v: 9.0, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    well_diam_mm: {v: 5.46, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    well_depth_mm: {v: 14.81, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+  notes: The typical qPCR plate. A 5.46 mm well opening is the target a tip must hit; the well pitch is the SBS 9 mm.
+
+- id: corning-384-wellplate-112ul-flat
+  category: other
+  name: Corning 384-well 112 uL flat-bottom plate (geometry)
+  vendor: Corning
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    footprint_x_mm: {v: 127.76, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json", tag: null}
+    footprint_y_mm: {v: 85.47, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json", tag: null}
+    well_pitch_mm: {v: 4.5, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json", tag: null}
+    well_side_mm: {v: 3.63, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json", tag: null}
+    well_depth_mm: {v: 11.43, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json", tag: null}
+  notes: >-
+    Square wells. Half-pitch at 40 cm = 0.32 deg (derived): the registration budget for a world-locked well marker on
+    384-well plates.
+
+- id: eppendorf-safelock-1p5ml-tube-rack
+  category: other
+  name: Eppendorf Safe-Lock 1.5 mL tube in a 24-position SBS-footprint rack (geometry)
+  vendor: Eppendorf / Opentrons
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    tube_diam_mm: {v: 8.7, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_24_tuberack_eppendorf_1.5ml_safelock_snapcap/1.json", tag: null}
+    tube_depth_mm: {v: 37.8, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_24_tuberack_eppendorf_1.5ml_safelock_snapcap/1.json", tag: null}
+    rack_pitch_x_mm: {v: 19.89, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_24_tuberack_eppendorf_1.5ml_safelock_snapcap/1.json", tag: null}
+    rack_pitch_y_mm: {v: 19.28, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_24_tuberack_eppendorf_1.5ml_safelock_snapcap/1.json", tag: null}
+  notes: >-
+    The diameter is the modelled liquid-well diameter used for tip positioning, not the measured outer diameter or the
+    lid diameter (measure, open question 10). Lid writing area is therefore about 9-11 mm across, and handwritten
+    characters are about 2-3 mm (ASSUMED).
+
+- id: generic-pcr-strip-0p2ml
+  category: other
+  name: 0.2 mL PCR strip tube in a 96-well aluminium block (geometry)
+  vendor: generic / Opentrons
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: true
+  specs:
+    tube_diam_mm: {v: 5.46, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_96_aluminumblock_generic_pcr_strip_200ul/1.json", tag: null}
+    tube_depth_mm: {v: 20.3, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_96_aluminumblock_generic_pcr_strip_200ul/1.json", tag: null}
+    pitch_mm: {v: 9.0, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/opentrons_96_aluminumblock_generic_pcr_strip_200ul/1.json", tag: null}
+  notes: >-
+    A lid about 5.5 mm across fits 2-3 handwritten characters of at most 2 mm (ASSUMED). This is the hardest identity
+    target on the bench; prefer strip position plus a plate map over reading the lids.
+
+# ---------------------------------------------------------------- standards: labware, pipettes, codes, labels
+- id: ansi-slas-microplate-geometry-checked
+  category: standard
+  name: ANSI/SLAS microplate footprint and well pitch, checked against manufacturer labware definitions
+  vendor: SLAS / ANSI
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    footprint_x_mm: {v: 127.76, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    footprint_y_mm: {v: 85.48, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json", tag: null}
+    pitch_96_mm: {v: 9.0, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json", tag: null}
+    pitch_384_mm: {v: 4.5, src: "https://github.com/Opentrons/opentrons/blob/edge/shared-data/labware/definitions/2/corning_384_wellplate_112ul_flat/1.json", tag: null}
+    pitch_1536_mm: {v: 2.25, src: "UNVERIFIED: ANSI/SLAS 4-2004 (R2012) well positions", tag: UNVERIFIED}
+  notes: >-
+    ANSI/SLAS 1-2004 footprint, 4-2004 well positions (https://www.slas.org/education/ansi-slas-microplate-standards/,
+    URL from the Lange thesis bibliography; not opened). Same standard as ansi-slas-microplate-standards in
+    display-human-factors.yaml (recall only). This record confirms its footprint and 96/384 pitch values on manufacturer
+    labware definitions read this session.
+
+- id: iso-8655-2-pipette-mpe
+  category: standard
+  name: ISO 8655-2 maximum permissible errors for air-displacement pipettes
+  vendor: ISO
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    mpe_systematic_pct_2ul: {v: 4.0, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 2 uL)", tag: UNVERIFIED}
+    mpe_random_cv_pct_2ul: {v: 2.0, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 2 uL)", tag: UNVERIFIED}
+    mpe_systematic_pct_10ul: {v: 1.2, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 10 uL)", tag: UNVERIFIED}
+    mpe_random_cv_pct_10ul: {v: 0.8, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 10 uL)", tag: UNVERIFIED}
+    mpe_systematic_pct_100ul: {v: 0.8, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 100 uL)", tag: UNVERIFIED}
+    mpe_random_cv_pct_100ul: {v: 0.3, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 100 uL)", tag: UNVERIFIED}
+    mpe_systematic_pct_1000ul: {v: 0.8, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 1000 uL)", tag: UNVERIFIED}
+    mpe_random_cv_pct_1000ul: {v: 0.3, src: "UNVERIFIED: ISO 8655-2 Table 1 (nominal 1000 uL)", tag: UNVERIFIED}
+  notes: >-
+    Values recalled from the 2002 table, which the 2022 revision is believed to keep. Verify the edition. Use: a
+    volume-setting slip (10x = +900%, or 2.0 vs 20 uL) is orders of magnitude above instrument error, so a display read or
+    a connected pipette detects it deterministically. Technique errors sit near the MPE and are not visible to a camera.
+
+- id: iso-iec-16022-data-matrix
+  category: standard
+  name: ISO/IEC 16022 Data Matrix (ECC 200) symbology
+  vendor: ISO/IEC
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    smallest_square_modules: {v: 10, src: "UNVERIFIED: ISO/IEC 16022 symbol size table", tag: UNVERIFIED}
+    numeric_capacity_10x10: {v: 6, src: "UNVERIFIED: ISO/IEC 16022 symbol size table", tag: UNVERIFIED}
+    code_side_mm_on_tubes: {v: 3.5, src: "ASSUMED: typical 2D-coded tube base code, measure", tag: ASSUMED}
+    px_per_module_needed: {v: 2, src: "ASSUMED: machine-vision rule of thumb, measure with zxing-cpp", tag: ASSUMED}
+  notes: >-
+    The 2D codes on SBS-rack tubes are usually on the tube bottom and read from below by a rack scanner. Glasses cannot
+    see them in a rack; they need side or cap codes, or the tube lifted. At a 0.25 mm module and 2 px/module the camera
+    needs 8 px/mm, which is 3,695 px across a 70 deg HFOV at 400 mm (derived).
+
+- id: eu-clp-label-legibility
+  category: standard
+  name: EU CLP hazard-label dimensions and minimum font size (Regulation 1272/2008 as amended by 2024/2865)
+  vendor: European Union
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    x_height_min_mm_small_pack: {v: 1.2, src: "UNVERIFIED: Regulation (EU) 2024/2865 amending CLP Annex I 1.2.1 (packaging <= 0.5 L)", tag: UNVERIFIED}
+    label_min_mm_upto_3l: {v: [52, 74], src: "UNVERIFIED: CLP Annex I table 1.3 (capacity <= 3 L)", tag: UNVERIFIED}
+    pictogram_min_mm: {v: 10, src: "UNVERIFIED: CLP Annex I 1.2.1 (min 1 cm2 pictogram)", tag: UNVERIFIED}
+  notes: >-
+    The smallest regulated text on a small reagent bottle is about 1.2 mm x-height, roughly 6-7 pt. The application date
+    of the new formatting rules is not verified. US HazCom 2024 allows reduced content on containers <= 100 mL and the
+    product identifier only on <= 3 mL (UNVERIFIED). Lot and expiry fields have no regulated minimum size.
+
+# ---------------------------------------------------------------- standards: PPE, BSC, lighting, biosafety
+- id: ansi-isea-z87-1-2020-lab-splash
+  category: standard
+  name: ANSI/ISEA Z87.1-2020 markings that decide glasses vs goggles at the bench (D3 splash/droplet, D4, D5)
+  vendor: ISEA / ANSI
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    d3_on_spectacles: {v: false, src: "UNVERIFIED: ANSI/ISEA Z87.1-2020 D3 droplet test applies to goggles, splash test to face shields", tag: UNVERIFIED}
+    high_impact_goggle_mps: {v: 76.2, src: "UNVERIFIED: ANSI/ISEA Z87.1-2020 high velocity, goggles 250 ft/s (recall)", tag: CONFLICT}
+  notes: >-
+    Impact tests are recorded in aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests and clear-lens transmittance
+    in display-human-factors.yaml#ansi-isea-z87-1-2020-lens-transmittance. CONFLICT (both from recall): goggle
+    high-velocity speed is 76.2 m/s (250 ft/s) here vs 68.6 m/s (225 ft/s) in the aviation record; verify in the standard.
+    Lab-relevant markings: Z87 basic, Z87+ high impact, D3 droplet (goggles) / splash (face shield), D4 dust, D5 fine
+    dust, H small head, V photochromic, S special purpose, Z87-2 prescription. Safety spectacles cannot carry D3, so
+    chemical-splash steps need goggles or a face shield over glasses. A bench display must either be goggle-integrated or
+    fit under goggles. Whether a 2025 revision exists is not verified (open question 8).
+- id: en-166-2001
+  category: standard
+  name: EN 166:2001 personal eye protection (EU), successor ISO 16321-1:2021
+  vendor: CEN
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    impact_f_mps: {v: 45, src: "UNVERIFIED: EN 166:2001 mechanical strength F (low energy)", tag: UNVERIFIED}
+    impact_b_mps: {v: 120, src: "UNVERIFIED: EN 166:2001 mechanical strength B (medium energy)", tag: UNVERIFIED}
+    impact_a_mps: {v: 190, src: "UNVERIFIED: EN 166:2001 mechanical strength A (high energy)", tag: UNVERIFIED}
+  notes: >-
+    S = increased robustness (a 22 mm ball at about 5.1 m/s). Spectacles are rated at most F, goggles up to B, face
+    shields up to A. Field-of-use symbols: 3 liquids (droplets: goggles; splashes: face shields), 4 large dust, 5 gas and
+    fine dust, 8 electric arc, 9 molten metal. Optical class 1-3. EU harmonisation of ISO 16321 not verified.
+
+- id: osha-1910-133-eye-face
+  category: standard
+  name: OSHA 29 CFR 1910.133 eye and face protection
+  vendor: US OSHA
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    requires_z87: {v: true, src: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.133", tag: UNVERIFIED}
+  notes: >-
+    The employer must ensure eye and face protection against liquid chemicals, acids or caustic liquids, and other
+    hazards. Devices must meet ANSI Z87.1 editions incorporated by reference (recalled as 2010, 2003 and 1989 R1998).
+    The Lab Standard 1910.1450 (https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1450) requires a
+    Chemical Hygiene Plan that names PPE per task.
+
+- id: nsf-ansi-49-bsc
+  category: standard
+  name: NSF/ANSI 49 biosafety cabinetry (Class II cabinets, US)
+  vendor: NSF / ANSI
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    inflow_a2_mps: {v: 0.51, src: "UNVERIFIED: NSF/ANSI 49 Class II Type A2 inflow >= 100 fpm", tag: UNVERIFIED}
+    inflow_a1_mps: {v: 0.38, src: "UNVERIFIED: NSF/ANSI 49 Class II Type A1 inflow >= 75 fpm", tag: UNVERIFIED}
+    sash_opening_mm: {v: [203, 254], src: "UNVERIFIED: common 8 in / 10 in sash openings, model-specific", tag: UNVERIFIED}
+  notes: >-
+    Noise limit (67 dBA, recall) is in sensing-compute-power.yaml#nsf-ansi-49-bsc-noise. The standard includes a
+    lighting-intensity test; the lux threshold was not retrieved (open question 9). The user's
+    head stays outside the sash plane, so a head-worn display views the work through the sash glass at about 40-60 cm
+    (ASSUMED). Rapid arm movements disrupt the inflow curtain; nothing may block the front grille.
+
+- id: en-12469-bsc
+  category: standard
+  name: EN 12469:2000 microbiological safety cabinets (EU)
+  vendor: CEN
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    illuminance_min_lx: {v: 750, src: "UNVERIFIED: EN 12469 lighting requirement", tag: UNVERIFIED}
+    noise_max_dba: {v: 65, src: "UNVERIFIED: EN 12469 noise requirement", tag: UNVERIFIED}
+    inflow_min_mps: {v: 0.4, src: "UNVERIFIED: EN 12469 Class II inflow", tag: UNVERIFIED}
+  notes: The BSC interior is brighter than the open bench, so overlay contrast inside the cabinet needs a separate check.
+
+- id: en-12464-1-lab-lighting
+  category: standard
+  name: EN 12464-1:2021 lighting of indoor work places (laboratories)
+  vendor: CEN
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    illuminance_lab_lx: {v: 500, src: "UNVERIFIED: EN 12464-1 table entry for laboratories", tag: UNVERIFIED}
+  notes: >-
+    Maintained illuminance. Background luminance derived from it is in display-human-factors.yaml#stat-bg-luminance-lab-bench
+    (135-271 cd/m2 for white surfaces at 500-1,000 lx).
+
+- id: bmbl-6-biosafety
+  category: standard
+  name: CDC/NIH Biosafety in Microbiological and Biomedical Laboratories (BMBL), 6th edition (2020)
+  vendor: CDC / NIH
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    Recalled content: at BSL-2, eye and face protection is required when splashes or sprays are anticipated and the work
+    is done outside a BSC. Gloves are changed when contaminated and must not touch clean surfaces. UV lamps are not
+    recommended as the sole means of BSC decontamination. Consequence for the glasses: no touch input; no adjusting the
+    glasses with gloved hands; surfaces wipeable with lab disinfectants; nothing left in the cabinet during UV cycles.
+    URL not retrieved.
+
+# ---------------------------------------------------------------- standards: records and data integrity
+- id: cfr-21-part-11
+  category: standard
+  name: 21 CFR Part 11 electronic records and electronic signatures (US FDA)
+  vendor: US FDA
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    audit_trail_required: {v: true, src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11", tag: UNVERIFIED}
+    sequencing_checks_required: {v: true, src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11", tag: UNVERIFIED}
+    esig_id_components_min: {v: 2, src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11", tag: UNVERIFIED}
+  notes: >-
+    11.10(e) secure, computer-generated, time-stamped audit trails that do not obscure earlier entries. 11.10(f)
+    operational system checks enforcing the permitted sequencing of steps and events, which makes the assistant's step
+    tracker a Part 11 control that must be validated (11.10(a)). 11.50 signature manifestation (name, date/time,
+    meaning); 11.70 linking. 11.200(a) two distinct identification components for non-biometric signatures. FDA's 2003
+    scope guidance applies enforcement discretion to some controls; predicate rules still apply.
+
+- id: cfr-21-part-58-glp
+  category: standard
+  name: 21 CFR Part 58 Good Laboratory Practice for nonclinical laboratory studies
+  vendor: US FDA
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    operator_id_at_input_required: {v: true, src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-58", tag: UNVERIFIED}
+  notes: >-
+    58.130(e): record data directly, promptly and legibly; date and sign entries; changes must not obscure the original,
+    must give a reason, and must be dated and signed. In automated data collection the individual responsible for direct
+    data input is identified at the time of input. 58.3(k) raw data = original observations needed to reconstruct the
+    study, so video supporting a value may become raw data (decide per site).
+
+- id: fda-data-integrity-alcoa-2018
+  category: standard
+  name: FDA Data Integrity and Compliance with Drug CGMP Q&A (2018) / ALCOA+ principles
+  vendor: US FDA (also MHRA 2018, PIC/S PI 041-1 2021)
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: >-
+    ALCOA: Attributable, Legible, Contemporaneous, Original, Accurate. "+": Complete, Consistent, Enduring, Available.
+    Guidance URL https://www.fda.gov/regulatory-information/search-fda-guidance-documents/data-integrity-and-compliance-drug-cgmp-questions-and-answers
+    (not opened). For the assistant: each captured value carries the wearer's ID, a timestamp, the source channel and the
+    original image or instrument string. No shared logins.
+
+- id: eu-gmp-annex-22-ai-draft
+  category: standard
+  name: EU GMP (EudraLex Vol. 4) draft Annex 22 "Artificial Intelligence" with revised Annex 11 (consultation July 2025)
+  vendor: European Commission / PIC/S
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: announced
+  verified_online: false
+  specs: {}
+  notes: >-
+    Recalled content of the consultation draft: covers AI models in critical GMP applications. Only static,
+    deterministic models are acceptable there. Dynamic (continuously learning) and generative/LLM models are not for
+    critical use; in non-critical use a qualified human stays in the loop. Status as of 2026-12 not verified (open
+    question 14). Consequence: deterministic checks are the critical layer, and the VLM stays advisory in GMP labs.
+
+- id: oecd-glp-17-computerised-systems
+  category: standard
+  name: OECD GLP Series No. 17 Application of GLP principles to computerised systems (2016); No. 22 GLP data integrity (2021)
+  vendor: OECD
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: Risk-based validation, audit trail and data integrity for computerised systems at OECD-GLP sites. URL not retrieved.
+
+- id: iso-iec-17025-2017-records
+  category: standard
+  name: ISO/IEC 17025:2017 testing and calibration laboratories (technical records, clause 7.5)
+  vendor: ISO/IEC
+  price_usd: null
+  price_src: standard
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs: {}
+  notes: Technical records must identify who performed each activity and when; amendments must be traceable to the original. URL not retrieved.
+
+# ---------------------------------------------------------------- human-reliability and outcome statistics
+- id: nureg-cr-1278-therp
+  category: statistic
+  name: THERP human error probabilities for procedure use (NUREG/CR-1278, Swain and Guttmann 1983)
+  vendor: US NRC
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    hep_omission_short_list_checkoff: {v: 0.001, src: "UNVERIFIED: NUREG/CR-1278 Table 20-7", tag: UNVERIFIED}
+    hep_omission_long_list_checkoff: {v: 0.003, src: "UNVERIFIED: NUREG/CR-1278 Table 20-7", tag: UNVERIFIED}
+    hep_omission_short_list_no_checkoff: {v: 0.003, src: "UNVERIFIED: NUREG/CR-1278 Table 20-7", tag: UNVERIFIED}
+    hep_omission_long_list_no_checkoff: {v: 0.01, src: "UNVERIFIED: NUREG/CR-1278 Table 20-7", tag: UNVERIFIED}
+    hep_procedure_not_used: {v: 0.05, src: "UNVERIFIED: NUREG/CR-1278 Table 20-7", tag: UNVERIFIED}
+    hep_read_digital_display: {v: 0.001, src: "UNVERIFIED: NUREG/CR-1278 Table 20-10/20-12 (reading)", tag: UNVERIFIED}
+  notes: >-
+    Generic nuclear-operations values (error factor about 3), used only as priors per step. The measured bench rate for
+    plate work (0.48% per step on paper, lange-2023-arpas-v2-pipetting-study) sits between the long-list no-checkoff value
+    (0.01) and the checkoff values (0.001-0.003). Per-plate probability of at least one error: 1-(1-p)^n. At p = 0.001
+    that is 17.5% for 192 acts; at p = 0.003 it is 44% (derived).
+
+- id: freedman-2015-irreproducibility-cost
+  category: statistic
+  name: Economics of irreproducible preclinical research (Freedman, Cockburn, Simcoe 2015)
+  vendor: PLOS Biology
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    cost_usd_per_year: {v: 28000000000, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+    preclinical_spend_usd_per_year: {v: 56400000000, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+    irreproducibility_frac: {v: 0.5, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+    share_reagents_reference_materials: {v: 0.361, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+    share_study_design: {v: 0.276, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+    share_data_analysis_reporting: {v: 0.255, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+    share_lab_protocols: {v: 0.108, src: "https://doi.org/10.1371/journal.pbio.1002165", tag: UNVERIFIED}
+  notes: US only; the irreproducibility rate is "> 50%" (0.5 recorded as the lower bound). journals.plos.org was blocked this session.
+
+- id: baker-2016-reproducibility-survey
+  category: statistic
+  name: Nature reproducibility survey of 1,576 researchers (Baker 2016)
+  vendor: Nature
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    respondents: {v: 1576, src: "https://doi.org/10.1038/533452a", tag: UNVERIFIED}
+    failed_to_reproduce_others_frac: {v: 0.7, src: "https://doi.org/10.1038/533452a", tag: UNVERIFIED}
+    failed_to_reproduce_own_frac: {v: 0.5, src: "https://doi.org/10.1038/533452a", tag: UNVERIFIED}
+  notes: Both fractions are reported as "more than" (lower bounds recorded).
+
+- id: begley-ellis-2012-replication
+  category: statistic
+  name: Amgen confirmation of landmark preclinical oncology findings (Begley and Ellis 2012)
+  vendor: Nature
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    confirmed: {v: 6, src: "https://doi.org/10.1038/483531a", tag: UNVERIFIED}
+    attempted: {v: 53, src: "https://doi.org/10.1038/483531a", tag: UNVERIFIED}
+  notes: 11% confirmed (derived).
+
+- id: prinz-2011-bayer-replication
+  category: statistic
+  name: Bayer in-house validation of published targets (Prinz, Schlange, Asadullah 2011)
+  vendor: Nature Reviews Drug Discovery
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    projects: {v: 67, src: "https://doi.org/10.1038/nrd3439-c1", tag: UNVERIFIED}
+    consistent_frac: {v: 0.22, src: "https://doi.org/10.1038/nrd3439-c1", tag: UNVERIFIED}
+  notes: Reported as about 20-25% fully consistent with the literature (midpoint recorded).
+
+- id: errington-2021-rpcb-replication
+  category: statistic
+  name: Reproducibility Project Cancer Biology outcomes (Errington et al. 2021)
+  vendor: eLife
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    experiments_repeated: {v: 50, src: "https://doi.org/10.7554/eLife.71601", tag: UNVERIFIED}
+    papers: {v: 23, src: "https://doi.org/10.7554/eLife.71601", tag: UNVERIFIED}
+    experiments_planned: {v: 193, src: "https://doi.org/10.7554/eLife.71601", tag: UNVERIFIED}
+    effect_size_reduction_frac_median: {v: 0.85, src: "https://doi.org/10.7554/eLife.71601", tag: UNVERIFIED}
+  notes: The protocol detail missing from papers was a main barrier (companion paper); this supports an assistant that records what was actually done.
+
+- id: plebani-2006-lab-error-phases
+  category: statistic
+  name: Distribution of clinical laboratory errors by phase (Plebani 2006 review)
+  vendor: Clin Chem Lab Med
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    preanalytical_share_frac: {v: [0.46, 0.68], src: "UNVERIFIED: Plebani M., Clin Chem Lab Med 44(6), 2006 (range also quoted in the Lange thesis)", tag: UNVERIFIED}
+  notes: >-
+    The pre-analytical phase (identification, labelling, handling, pipetting) dominates. Clinical-lab proxy for research
+    benches; no equivalent research-lab study was found.
+
+- id: dzik-2003-wrong-blood-in-tube
+  category: statistic
+  name: Wrong-blood-in-tube (sample identity) rate, international study (Dzik et al. 2003)
+  vendor: Vox Sanguinis
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    wbit_rate_per_sample: {v: 0.0005, src: "UNVERIFIED: Dzik W.H. et al., Vox Sang 85:40-47, 2003 (about 1 in 2,000)", tag: UNVERIFIED}
+  notes: A clinical identity-error proxy at the collection step; humans mislabel about 1 in 2,000 samples even under strict identification rules.
+
+- id: toker-2016-sample-sex-misannotation
+  category: statistic
+  name: Sample misannotation (sex mismatch) in public transcriptomics datasets (Toker et al. 2016)
+  vendor: F1000Research
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    datasets_with_mismatch_frac: {v: 0.46, src: "UNVERIFIED: Toker L. et al., F1000Research 5:2103, 2016", tag: UNVERIFIED}
+  notes: Share of datasets with at least one sample whose annotated sex disagrees with its expression. A lower bound on sample swaps and labelling errors in research labs.
+
+- id: hughes-2007-cell-line-misidentification
+  category: statistic
+  name: Cell line misidentification rate (Hughes et al. 2007)
+  vendor: BioTechniques
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    misidentified_frac: {v: [0.18, 0.36], src: "UNVERIFIED: Hughes P. et al., BioTechniques 43:575-586, 2007", tag: UNVERIFIED}
+  notes: Identity error at the reagent level; caught by authentication (STR), not by glasses. The glasses can enforce the label and record steps.
+
+- id: horbach-2017-misidentified-cell-line-papers
+  category: statistic
+  name: Papers reporting research on misidentified cell lines (Horbach and Halffman 2017)
+  vendor: PLOS ONE
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    articles: {v: 32755, src: "https://doi.org/10.1371/journal.pone.0186281", tag: UNVERIFIED}
+    citations: {v: 500000, src: "https://doi.org/10.1371/journal.pone.0186281", tag: UNVERIFIED}
+  notes: Citations reported as "about 500,000".
+
+- id: drexler-2002-mycoplasma-prevalence
+  category: statistic
+  name: Mycoplasma contamination prevalence in continuous cell cultures (Drexler and Uphoff 2002)
+  vendor: Cytotechnology
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    contaminated_frac: {v: [0.15, 0.35], src: "UNVERIFIED: Drexler H.G., Uphoff C.C., Cytotechnology 39:75-90, 2002", tag: UNVERIFIED}
+  notes: An outcome of aseptic breaks; delayed and not attributable to one event. The case for limited real-time aseptic cues, not full surveillance.
+
+- id: olarerin-george-2015-mycoplasma-rnaseq
+  category: statistic
+  name: Mycoplasma reads in public RNA-seq series (Olarerin-George and Hogenesch 2015)
+  vendor: Nucleic Acids Research
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    contaminated_series_frac: {v: 0.11, src: "https://doi.org/10.1093/nar/gkv136", tag: UNVERIFIED}
+    series_screened: {v: 884, src: "https://doi.org/10.1093/nar/gkv136", tag: UNVERIFIED}
+    samples_screened: {v: 9395, src: "https://doi.org/10.1093/nar/gkv136", tag: UNVERIFIED}
+  notes: Rodent and primate samples in NCBI SRA.
+
+- id: ziemann-2016-excel-gene-name-errors
+  category: statistic
+  name: Gene-name conversion errors in supplementary Excel files (Ziemann, Eren, El-Osta 2016)
+  vendor: Genome Biology
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: shipping
+  verified_online: false
+  specs:
+    papers_affected: {v: 704, src: "https://doi.org/10.1186/s13059-016-1044-7", tag: UNVERIFIED}
+    papers_screened: {v: 3597, src: "https://doi.org/10.1186/s13059-016-1044-7", tag: UNVERIFIED}
+    affected_frac: {v: 0.196, src: "https://doi.org/10.1186/s13059-016-1044-7", tag: UNVERIFIED}
+  notes: >-
+    Spreadsheet-tool errors survive into publication. The bench analogue is hand-calculation and transcription in
+    buffer, dilution and master-mix plans: the assistant should compute and transcribe, not the user. A 2021 follow-up
+    reported a higher share (not verified).
+
+# ---------------------------------------------------------------- derived design numbers (this note)
+- id: derived-wetlab-label-reading
+  category: statistic
+  name: Camera pixels needed to read wet-lab labels, codes, digits and wells (derived)
+  vendor: this program
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    label_xheight_mm_6pt: {v: 1.06, src: "derived: 6 pt x 0.3528 mm x 0.5 (x-height/em, ASSUMED font)", tag: ASSUMED}
+    label_cap_height_mm_6pt: {v: 1.48, src: "derived: 6 pt x 0.3528 mm x 0.7", tag: ASSUMED}
+    px_w_needed_xheight10_70deg_300mm: {v: 3149, src: "derived: (10/1.06) px/mm x 2 x 300 x tan(35 deg)", tag: ASSUMED}
+    px_w_needed_xheight10_70deg_400mm: {v: 4199, src: "derived: (10/1.06) px/mm x 2 x 400 x tan(35 deg)", tag: ASSUMED}
+    px_w_needed_xheight20_30deg_400mm: {v: 4045, src: "derived: (20/1.06) px/mm x 2 x 400 x tan(15 deg)", tag: ASSUMED}
+    px_w_needed_dm025_70deg_400mm: {v: 3695, src: "derived: 8 px/mm (0.25 mm module, 2 px/module) at 70 deg, 400 mm", tag: ASSUMED}
+    px_w_needed_digits35_70deg_400mm: {v: 1584, src: "derived: 12 px / 3.5 mm digit at 70 deg, 400 mm", tag: ASSUMED}
+    px_w_needed_well96_70deg_400mm: {v: 924, src: "derived: 2 px/mm at 70 deg, 400 mm", tag: ASSUMED}
+    px_w_needed_well384_70deg_400mm: {v: 1848, src: "derived: 4 px/mm at 70 deg, 400 mm", tag: ASSUMED}
+    xheight_px_12mp_70deg_400mm: {v: 7.6, src: "derived: 4032 px / (2 x 400 x tan 35) x 1.06 mm", tag: ASSUMED}
+    xheight_px_12mp_70deg_300mm: {v: 10.2, src: "derived: 4032 px / (2 x 300 x tan 35) x 1.06 mm", tag: ASSUMED}
+    px_per_mm_12mp_70deg_150mm: {v: 19.2, src: "derived: 4032 / (2 x 150 x tan 35)", tag: ASSUMED}
+    exposure_ms_max_10dps_400mm: {v: 4.7, src: "derived: blur 0.33 mm / (10 deg/s x 400 mm in rad)", tag: ASSUMED}
+    exposure_ms_max_30dps_400mm: {v: 1.6, src: "derived: blur 0.33 mm / (30 deg/s x 400 mm in rad)", tag: ASSUMED}
+  notes: >-
+    px/mm = W_px / (2 d tan(HFOV/2)). The OCR thresholds come from tesseract-ocr-text-size (10 px minimum, 20 px good
+    x-height). The 6-pt label size, 0.25 mm module, 2 px/module and 3.5 mm digits are ASSUMED until measured (open
+    questions 10-12). Conclusion: a 12 MP / 70 deg camera reads 6-pt text only at <= 30 cm, or with a "show me" at
+    15-20 cm. A narrow (about 30 deg) 12 MP second camera reads it at 40 cm. Angular well-marker budgets (0.64 deg for 96,
+    0.32 deg for 384, at 40 cm) are in display-human-factors.yaml#stat-registration-budget-96-well-40cm.
+
+- id: derived-wetlab-environment
+  category: statistic
+  name: Wet-lab environment design numbers (derived and assumed)
+  vendor: this program
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    bench_lx: {v: 500, src: "data/wetlab-domain.yaml#en-12464-1-lab-lighting.illuminance_lab_lx", tag: UNVERIFIED}
+    bsc_lx_min: {v: 750, src: "data/wetlab-domain.yaml#en-12469-bsc.illuminance_min_lx", tag: UNVERIFIED}
+    working_distance_mm_bench: {v: [300, 500], src: "ASSUMED: requirements/use-cases.md", tag: ASSUMED}
+    working_distance_mm_bsc: {v: [400, 600], src: "ASSUMED: head outside sash, work 15-30 cm inside", tag: ASSUMED}
+    dew_point_c_22c_40rh: {v: 7.8, src: "derived: Magnus formula", tag: ASSUMED}
+    dew_point_c_22c_50rh: {v: 11.1, src: "derived: Magnus formula", tag: ASSUMED}
+    dew_point_c_22c_60rh: {v: 13.9, src: "derived: Magnus formula", tag: ASSUMED}
+    cold_room_c: {v: 4, src: "ASSUMED: typical cold room set point", tag: ASSUMED}
+    liion_charge_min_c: {v: 0, src: "ASSUMED: typical Li-ion cell datasheet charge range 0-45 C", tag: ASSUMED}
+  notes: >-
+    Background luminance at the bench and in the BSC is in display-human-factors.yaml (stat-bg-luminance-lab-bench,
+    stat-bg-luminance-biosafety-cabinet). A device carried from a 4 C cold room into a 22 C / 50% RH lab fogs until its
+    optics warm above 11 C. Do not
+    charge in the cold room. Disinfectants (70% ethanol or IPA, 10% bleach, quats, H2O2) and UV-C in BSCs are the
+    compatibility set for R-SAF-2; no device-specific compatibility data were found (open question 13).
+
+- id: derived-wetlab-error-ranking
+  category: statistic
+  name: Wet-lab errors worth catching, frequency x consequence x detectability scores (derived)
+  vendor: this program
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    score_wrong_well: {v: 75, src: "ASSUMED: F5 (anchored on 1.0 errors per run on paper, lange-2023) x C5 x D3", tag: ASSUMED}
+    score_wrong_reagent_or_sample: {v: 60, src: "ASSUMED: F3 x C5 x D4", tag: ASSUMED}
+    score_volume_setting: {v: 60, src: "ASSUMED: F3 x C4 x D5 (connected pipette)", tag: ASSUMED}
+    score_calculation: {v: 60, src: "ASSUMED: F3 x C4 x D5", tag: ASSUMED}
+    score_missing_lot_record: {v: 50, src: "ASSUMED: F5 x C2 x D5", tag: ASSUMED}
+    score_labelling: {v: 48, src: "ASSUMED: F3 x C4 x D4", tag: ASSUMED}
+    score_omitted_or_repeated_step: {v: 45, src: "ASSUMED: F3 x C5 x D3", tag: ASSUMED}
+    score_timing: {v: 45, src: "ASSUMED: F3 x C3 x D5", tag: ASSUMED}
+    score_tip_not_changed: {v: 36, src: "ASSUMED: F3 x C4 x D3", tag: ASSUMED}
+    score_aseptic_break: {v: 24, src: "ASSUMED: F3 x C4 x D2", tag: ASSUMED}
+    score_expired_reagent: {v: 24, src: "ASSUMED: F2 x C3 x D4", tag: ASSUMED}
+    score_pipetting_technique: {v: 8, src: "ASSUMED: F4 x C2 x D1", tag: ASSUMED}
+  notes: >-
+    Scales and per-error sensing and detection approach are in research/wetlab-domain.md F10. Use the scores to weight
+    the simulator's error mix until site measurements replace them.
+
+- id: derived-hydrate-mass-error
+  category: statistic
+  name: Mass error from confusing hydrate forms in buffer preparation (derived from molar masses)
+  vendor: this program
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  verified_online: false
+  specs:
+    ratio_mgcl2_6h2o_vs_anhydrous: {v: 2.135, src: "derived: 203.30 / 95.21 g/mol", tag: null}
+    ratio_na2hpo4_7h2o_vs_anhydrous: {v: 1.888, src: "derived: 268.07 / 141.96 g/mol", tag: null}
+    ratio_na2hpo4_12h2o_vs_anhydrous: {v: 2.523, src: "derived: 358.14 / 141.96 g/mol", tag: null}
+    ratio_cacl2_2h2o_vs_anhydrous: {v: 1.325, src: "derived: 147.01 / 110.98 g/mol", tag: null}
+  notes: >-
+    Standard molar masses. A look-alike or hydrate slip gives a 1.3-2.5x concentration error that no downstream check
+    flags. Detect it by OCR of the formula or catalogue number on the bottle against the recipe, before weighing.
