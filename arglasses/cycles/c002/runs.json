@@ -1,0 +1,16 @@
+{"base_ref": "84e4053",
+ "items": {
+  "lofi-rev1-1-order-safe": {"task": "wcef5klhm", "run": "wf_c6bc68ec-dc7", "spec": "plan.json"},
+  "hifi-rev1-1-orderable-evidence": {"task": "wb9rqcj5q", "run": "wf_3ca933bb-51f", "spec": "plan.json"},
+  "bench-to-model": {"task": "wd3oil1n5", "run": "wf_7b2fa02e-13e", "spec": "plan.json"},
+  "sim-honesty-2": {"task": "w35ou1gtw", "run": "wf_675bb718-c2d", "spec": "plan.json"},
+  "eye-protection-integration": {"task": "whlexlp2u", "run": "wf_78b54acb-235", "spec": "plan.json"},
+  "hifi-rev2-research": {"task": "wbz36egv8", "run": "wf_29768ca4-590", "spec": "plan.json"},
+  "g2-display-path": {"task": "wep1kw91f", "run": "wf_a6cba889-fd5", "spec": "plan.json"},
+  "assistant-safety-guard": {"task": "wqpkindh8", "run": "wf_aa57fb9f-c3d", "spec": "plan.json"},
+  "perception-gap-records": {"task": "w4s0bv7ne", "run": "wf_ca6443a5-e18", "spec": "side_items.json"},
+  "error-base-rates-mix": {"task": "wxgq3al5s", "run": "wf_ed041b5b-673", "spec": "side_items.json"},
+  "seeded-error-pilot-protocol": {"task": "ww43f5lio", "run": "wf_367c089c-b31", "spec": "side_items.json"},
+  "silent-confirm-bench": {"task": "wamf6anm0", "run": "wf_b9ecaa8b-85c", "spec": "side_items.json"},
+  "real-sop-task-graphs": {"task": "w1dfzsx95", "run": "wf_f5fd4247-ee4", "spec": "side_items.json"}
+ }}
