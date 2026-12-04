@@ -55,10 +55,16 @@ stable; never reuse one. Format: `B-<n>` | role | item | acceptance. Reports nam
 
 ## In progress (side lane, outside the cycle workflow; planners must not assign these files)
 
-None. B-54 landed after the cycle-1 integration (commit 549d39f). A private re-score with its edits gives LoFi 65.1 and
-HiFi 58.4 (evidence 46.8%), so nothing moved. Its four verification logs list values that designs cite and that changed:
-see the "Verification log (2026-12-04)" section at the end of each note. B-37 and B-38 can now be planned; drop what
-B-54 already fixed.
+Cycle 2 verification lanes (B-55), started 2026-12-04. Each lane owns one note and its data file; planners must not
+assign them:
+
+- `research/sensing-compute-power.md`, `data/sensing-compute-power.yaml` (carries B-37)
+- `research/cots-display-glasses.md`, `data/cots-display-glasses.yaml` (carries the G2 / Rokid half of B-38)
+- `research/optics-components-diy.md`, `data/optics-components-diy.yaml` (carries the DisplayModule half of B-38)
+- `research/enterprise-ar-headsets.md`, `data/enterprise-ar-headsets.yaml`
+- `research/perception-channels.md`, `data/perception-channels.yaml` (records the designs and model.yaml cite)
+
+An item that needs a new record in one of these areas adds it to a NEW data file it owns.
 
 ## Done
 
