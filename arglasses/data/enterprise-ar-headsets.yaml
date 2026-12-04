@@ -62,7 +62,8 @@
     (https://developer-docs.magicleap.cloud/docs/guides/openxr/experimental-extensions/XR_ML_pixel_sensor/).
     Depth and eye cameras need a 'dangerous' permission.
     Z87.1 testing is listed as 'ongoing' in a regulatory doc, so it is not certified; lenses pass the 21 CFR 801.4
-    impact test. First device certified to UL 8400; IEC 60601 for the OR. Indoor use only.
+    impact test. First device certified to UL 8400 (UNVERIFIED: www.ul.com refused by the proxy; OSHA's NRTL listing
+    of UL 8400 is confirmed in ul-8400); IEC 60601 for the OR. Indoor use only.
     Operating temp CONFLICT: 10-30 C vs 10-25 C (FCC-filed guide).
 
 - id: microsoft-hololens-2
@@ -831,7 +832,10 @@
     experience; task B777 main landing gear and actuating mechanism lubrication, 160+ fittings per side (about 4 h);
     a 3D holographic "MR Lube Application"; measures were usability, ergonomics/comfort and workplace safety only;
     key insight "more research is needed"; a Phase 2 comparison of traditional vs AR instructions was planned with
-    Boeing (12/2022). The headset model is not named in the slides ("HoloLens" stays UNVERIFIED). Springer
+    Boeing (12/2022). The slides tie this project to the HCII chapter: their "Research Accomplishments in FY22" list
+    "Preliminary Findings: Application of Maintenance Instructions Displayed in Augmented Reality" as the published
+    Phase 1 evaluation (6/2022), and the contacts are Kylie Key and Katrina Avers, two of its authors (auditor,
+    2026-12-04). The headset model is not named in the slides ("HoloLens" stays UNVERIFIED). Springer
     (link.springer.com) serves a JavaScript challenge, so the chapter abstract was not read. IIUM: a Crossref title
     and author query (2026-12-04) found no record, and irep.iium.edu.my is still refused.
 

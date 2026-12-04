@@ -1,0 +1,54 @@
+{
+ "slug": "enterprise-ar-headsets",
+ "counts": {
+  "confirmed": 21,
+  "corrected": 6,
+  "not_found": 7,
+  "unreachable": 24
+ },
+ "searches": 15,
+ "hosts_wanted": [
+  "www.magicleap.care / www.magicleap.com: ML2 terms of sale (reseller deadline 2026-12-31), availability page (support end 2027-12-31), launch prices $4,099/$4,999, regulatory doc and spec sheet v6.2 (Z87.1 'ongoing')",
+  "channelxr.com / www.knoxlabs.com / www.cdw.com: current ML2 reseller price and stock ($3,999 vs $4,282-4,293)",
+  "www.tdsynnex.com: ML2 spec sheet v5.9 (dimming 0.3-20%, luminance, RAM, FOV)",
+  "manuals.plus: ML2 safety guide mirror ('does not provide eye protection')",
+  "fcc.report: ML2 operating temperature 10-25 vs 10-30 C",
+  "shop.realwear.com / support.realwear.com: Navigator 520 IP66, -20 to 50 C, US price, FOV 24 vs 20 deg; Arc 3 and Navigator Z1 specs and prices",
+  "cot.de / www.alloys.com.au / www.santec.com: RealWear Navigator 520 datasheet PDFs",
+  "www.digilens.com: ARGO tech FAQ PDF (IP65, Z87.1, MIL-STD-810G, 30 deg FOV, mass)",
+  "trimble.com / fieldtech.trimble.com: XR10 availability, price, mass, Z87.1 datasheet",
+  "ir.vuzix.com: LX1 10 h runtime, Blade 2 launch price",
+  "www.shi.com: Vuzix M4000 price",
+  "www.windowscentral.com: HoloLens 2 Industrial $4,950",
+  "www.ul.com: confirm Magic Leap 2 was the first device certified to UL 8400 (2023)",
+  "www.meta.com or facebookresearch.github.io: Aria Gen 2 mass (75 g, or 74-76 g) and rollout status",
+  "www.cdw.com / psref.lenovo.com: Lenovo ThinkReality A3 discontinued dates",
+  "www.thirdeyegen.com / vrarwiki.com / thearea.org: ThirdEye X2 FOV, mass and Z87.1 claim",
+  "developers.meta.com: Passthrough Camera API latency (20-40 vs 40-60 ms) and the 1280x1280 resolution",
+  "developers.snap.com: Camera Module frame rate (30 fps) and 3200x2400 stills",
+  "irep.iium.edu.my: IIUM pilot task-time (-54% to -71%) and error counts",
+  "telepresenz.com: MRO Holdings -90% turnaround and 100% auditability; HAECO -80%/-70%",
+  "www.ge.com / aviationweek.com / atlascopco.com: GE/Upskill 8-12% vs 8-11% efficiency and 85% of 15 mechanics",
+  "www.biorxiv.org (Cloudflare challenge): Well-Lit >= 2 h per plate baseline and LabOS methods",
+  "www.scientificamerican.com: LabOS 'novices matched experts after 1 week'",
+  "floridajobs.org / vr.org / roadtovr.com: Magic Leap 193-person WARN notice and exit from headsets",
+  "link.springer.com (JavaScript challenge): HCII 2022 chapter abstract, to see whether it names HoloLens",
+  "www.researchgate.net: the 2025 aviation-maintenance AR/VR review figures",
+  "news.microsoft.com: Novo Nordisk HoloLens 2 pilot",
+  "github.com / api.github.com (gh token invalid, github.com 403): directory listings for Aria docs and Snap samples; raw files only work at known paths",
+  "www.magicleap.care / www.magicleap.com / channelxr.com / www.knoxlabs.com: Magic Leap 2 reseller deadline 2026-12-31, support end 2027-12-31 and current enterprise price (in verifier A's half; still refused today)"
+ ],
+ "audit": {
+  "sampled": 27,
+  "upheld": 27,
+  "reverted_or_fixed": [
+   "research/enterprise-ar-headsets.md Summary: the Magic Leap 2 reseller (2026-12-31) and support-end (2027-12-31) dates now say they rest on Magic Leap pages this sandbox cannot read; search extracts agree (see F1). No value changed.",
+   "F5 Magic Leap 2 row and the magicleap-ml2 notes in data/enterprise-ar-headsets.yaml: 'first device certified to UL 8400' is now marked UNVERIFIED because www.ul.com is refused. The OSHA NRTL listing of UL 8400 is confirmed under [B1].",
+   "F4 Aria Gen 2 row: the 75 g mass is now marked UNVERIFIED, to match the record's downgrade.",
+   "F7 HCII row and the iium-aircraft-maintenance-ar-pilot notes: added the evidence that the FAA REDAC slides [B2] describe the same study as the HCII chapter. The slides list the chapter title as the published Phase 1 evaluation (6/2022), and their contacts, Kylie Key and Katrina Avers, are among its authors.",
+   "Appended '## Verification log (2026-12-04)' (auditor pass 2) at the end of the note. It gives the counts, a 27-row audit table, cautions, the hosts the verifiers wanted, what is still UNVERIFIED, and values cited elsewhere."
+  ],
+  "lint_ok": true,
+  "summary": "I re-opened all 27 confirmed or corrected checks from pass 2 with curl and found every value correct. No edit was reverted and no web searches were used. The pass reported 58 checks: 21 confirmed, 6 corrected, 24 unreachable, 7 not found. One of the unreachable checks was really a downgrade: the Aria Gen 2 mass (75 g) went to UNVERIFIED.\n\nSources read:\n- PMC full texts via the OAI API: PMC9611914, PMC10088349, PMC12934502, PMC13766375, PMC13202509, PMC12451013, PMC12701215, PMC13262107.\n- learn.microsoft.com: HoloLens release notes, purchase, hardware and options pages, and the Lifecycle announcement.\n- www.vuzix.com: M400 product JSON and page, compare page, Blade 2 blog, products.json.\n- www.federalregister.gov API and term search, api.crossref.org, the arXiv 2601.02805v2 PDF, raw.githubusercontent.com (VST summary.csv, where I recomputed the medians and they match), the www.faa.gov REDAC PDF, and developer.apple.com (WWDC25 session 223).\n\nCorrections I upheld:\n- Magic Leap 2 FOV: 44 x 53 deg H x V, from two tables.\n- Magic Leap 2 ppd: 33, from 1440 / 44 = 32.7.\n- M400 mass: 180 g, still CONFLICT.\n- Navigator 520 runtime: 8 h.\n- VST median logMAR: Quest 3 is 0.34 in normal light and 0.61 in low light. The light coding is backed by the paper's own statement on p.7.\n\nConfirmations I upheld:\n- HoloLens 2: no longer manufactured as of December 2024, servicing through December 2027, $3,500 launch price (three PMC tables), 566 g, Z87.1.\n- IP50 and UL C1D2 for the Industrial Edition and Trimble XR10.\n- Quest 3: 2064 x 2208 and 515 g.\n- Vuzix: M400 at $1,499.99 with support to 2028-12-31; Blade 2 Z87.1 (2022 vendor blog); Blade 2 missing from the Vuzix catalogue.\n- Others: UL 8400 in OSHA's NRTL listing (89 FR 2647); the ISMAR 2026 venue; Boeing and United Airlines as study partners; Dynamics 365 end of support 2026-12-31; WWDC25 UVC access without a licence.\n\nCautions written into the log:\n- PMC10088349 Table 1 has an internally inconsistent HoloLens 2 value (43/39/52), so the Magic Leap 2 FOV rests on two tables agreeing.\n- The M400 12 h runtime is a best case with an external battery pack. It cannot be compared with the per-battery runtimes of other records.\n- The HoloLens 2 $3,500 is the 2019 launch list price. No current market price exists.\n\nI made four wording-only fixes, listed separately. The Magic Leap 2 dates and prices cited in designs/hifi/design.md line 110 still rest on pages nobody here could read. design.md line 111 still says \"Production ended Oct 2024\" instead of December 2024. research/display-human-factors.md line 151 still gives about 32 ppd for Magic Leap 2 instead of 33. Neither file is mine to edit. The YAML parses. python3 -m calc.sources reports 0 source errors across 454 records, and pytest -q eval passes 6 of 6.\n\nFiles: /home/user/windshield-ARHUD/arglasses/research/enterprise-ar-headsets.md, /home/user/windshield-ARHUD/arglasses/data/enterprise-ar-headsets.yaml"
+ }
+}

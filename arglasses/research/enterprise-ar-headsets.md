@@ -8,7 +8,7 @@
 
 ## Summary
 
-Both benchmark optical see-through (OST) headsets are at end of life. Magic Leap 2 resellers may deliver only until 2026-12-31, and support ends 2027-12-31. HoloLens 2 updates stop 2027-12-31, and its Guides and Remote Assist apps stop on 2026-12-31. No current OST product matches ML2 on all of: 70° FOV, 2,000 nits with 0.3% segmented dimming, 60 Hz eye tracking, and raw access to every sensor. In-production options each drop something. XREAL AURA ($1,099–1,499) publishes no eye tracking or camera-frame API. Snap Specs ($2,195) has no eye tracking and lasts about 1 h measured. DigiLens ARGO has no published price. Monocular devices win on ruggedness: RealWear Navigator 520 (IP66, hot-swap) and Vuzix M400 (IP67, hot-swap, >2,000 nits, $1,499.99, supported to 2028-12-31); the see-through Vuzix M4000 is >1,000 nits per its 2025 sheet (not 5,000, corrected at verification) and is no longer listed by Vuzix. Passthrough headsets fail at the bench and aircraft: opaque on failure, no Z87.1 rating, 515–800 g, and measured loss of acuity and head movement. A $10k custom build is justified.
+Both benchmark optical see-through (OST) headsets are at end of life. Magic Leap 2 resellers may deliver only until 2026-12-31, and support ends 2027-12-31 (both dates rest on Magic Leap pages this sandbox cannot read; search extracts agree, see F1). HoloLens 2 updates stop 2027-12-31, and its Guides and Remote Assist apps stop on 2026-12-31. No current OST product matches ML2 on all of: 70° FOV, 2,000 nits with 0.3% segmented dimming, 60 Hz eye tracking, and raw access to every sensor. In-production options each drop something. XREAL AURA ($1,099–1,499) publishes no eye tracking or camera-frame API. Snap Specs ($2,195) has no eye tracking and lasts about 1 h measured. DigiLens ARGO has no published price. Monocular devices win on ruggedness: RealWear Navigator 520 (IP66, hot-swap) and Vuzix M400 (IP67, hot-swap, >2,000 nits, $1,499.99, supported to 2028-12-31); the see-through Vuzix M4000 is >1,000 nits per its 2025 sheet (not 5,000, corrected at verification) and is no longer listed by Vuzix. Passthrough headsets fail at the bench and aircraft: opaque on failure, no Z87.1 rating, 515–800 g, and measured loss of acuity and head movement. A $10k custom build is justified.
 
 ## Findings
 
@@ -105,13 +105,13 @@ All rows seen 2026-12-04. `[n]` = numbered source below. Structured records: `da
 | Quest 3 (VST) | Snapdragon XR2 Gen 2 | not retrieved | 515 g | 0 | not retrieved | No | [79] |
 | Pico 4 Ultra Ent. (VST) | Snapdragon XR2 Gen 2 | 12 GB | `CONFLICT`: 580 g vs 560 g | 0 | not retrieved | No | [33][34] |
 | Varjo XR-4 (VST) | Tethered PC | PC | `CONFLICT`: 665 g headset plus 356 g headband vs 1,021 g | PC | Mains | n/a | [35][96][137] |
-| Meta Aria Gen 2 | Meta custom co-processor | not published | About 75 g (not re-read: meta.com refused) | 0 | 6–8 h continuous recording (verified in Meta's Aria docs source on GitHub) | No | [59] |
+| Meta Aria Gen 2 | Meta custom co-processor | not published | About 75 g `UNVERIFIED` (meta.com refused; not in Meta's Aria hardware docs on GitHub) | 0 | 6–8 h continuous recording (verified in Meta's Aria docs source on GitHub) | No | [59] |
 
 ### F5. Ruggedness, eye protection, hazardous-location variants
 
 | Device | IP | ANSI Z87.1 / eye PPE | Hazardous location | Operating temperature | Other certifications | Src |
 |---|---|---|---|---|---|---|
-| Magic Leap 2 | not published. Indoor use only; keep from liquids | Not certified. A Magic Leap regulatory document says Z87.1 testing is "ongoing"; lenses pass the 21 CFR 801.4 impact test. Pass 2 search extract (hosts refused, not read): spec sheet v6.2 (2025) still says "ongoing", and the safety guide warns "Magic Leap 2 does not provide eye protection" | No | `CONFLICT`: 10–30 °C vs 10–25 °C | First device certified to UL 8400 (AR/VR/MR equipment safety). IEC 60601 for operating-room use | [102][103][104][105] |
+| Magic Leap 2 | not published. Indoor use only; keep from liquids | Not certified. A Magic Leap regulatory document says Z87.1 testing is "ongoing"; lenses pass the 21 CFR 801.4 impact test. Pass 2 search extract (hosts refused, not read): spec sheet v6.2 (2025) still says "ongoing", and the safety guide warns "Magic Leap 2 does not provide eye protection" | No | `CONFLICT`: 10–30 °C vs 10–25 °C | First device certified to UL 8400 (AR/VR/MR equipment safety) `UNVERIFIED` (www.ul.com refused; OSHA's listing of UL 8400 itself is verified [B1]). IEC 60601 for operating-room use | [102][103][104][105] |
 | HoloLens 2 | IP50, dust protected (Microsoft comparison table, verified; was "not published") | Visor meets basic impact requirements of ANSI Z87.1, CSA Z94.3 and EN 166 (verified) | Industrial Edition and Trimble XR10 only | not retrieved | — | [9][A3] |
 | HoloLens 2 Industrial Ed. | IP50 (verified) | As HoloLens 2 | UL Class I Div 2, Groups A–D (verified) | not retrieved | Cleanroom `CONFLICT` inside Microsoft's own pages: ISO 14644-1 Class 5 (comparison table, store FAQ) vs "ISO Class 6 through ISO Class 8" (Learn intro). 2-year warranty and Rapid Replacement (verified) | [10][11][A3][A4] |
 | Trimble XR10 | IP50 (Microsoft comparison table, verified; was "not published") | Visor: ANSI Z87.1-2015, CSA Z94.3-07, EN 166, AS/NZS 1337.1 (basic impact). Not full peripheral coverage (Trimble sources refused at verification, not re-read) | UL Class I Div 2, Groups A–D (Microsoft comparison table, verified; was "No") | 10–27 °C (not re-read) | Hardhat ANSI/ISEA Z89.1-2014 Type 1 Class E; CSA Z94.1; EN 397. Microsoft: "PPE compliant in 40+ countries/regions"; 1-year warranty via Trimble | [12][13][99][A3] |
@@ -149,7 +149,7 @@ Verdict: VST headsets are acceptable for off-bench training, procedure authoring
 | MRO Holdings inspections | Vuzix M400 plus Telepresenz | Inspection turnaround −90%; 100% digital audit trail `UNVERIFIED` (telepresenz.com refused; no other copy found) | Vendor case study | [118] |
 | HAECO MRO remote collaboration | Smart glasses plus other devices (Telepresenz) | Expert response time −80%; redundant inspections and revisits −70% `UNVERIFIED` (telepresenz.com refused) | Vendor case study | [119] |
 | Aircraft-maintenance students, AR vs paper manual (IIUM) | not named | Completion time −54% to −71% across 3 tasks; AR group made 1 error in total `UNVERIFIED` (irep.iium.edu.my refused; a search extract names the paper: Johaidi, Abdullah, Mohd Ali 2026, J. Aeronautics, Astronautics and Aviation, but no numbers) | Small pilot | [120] |
-| FAA CAMI-linked maintenance study (HCII 2022) with The Boeing Company and United Airlines (verified in the FAA REDAC slides [B2]; was "Part 121 operator plus manufacturer", recalled, which is consistent) | Head-worn MR "3D holographic model" app; headset model not named in [B2] (HoloLens `UNVERIFIED`) | "Preliminary Findings: Application of Maintenance Instructions Displayed in Augmented Reality" (Key, Ma, Towne, Choi, Hu, Franzman, Aguilar, Schroeder, Avers; LNCS VAMR 2022, pp. 221–232; title and authors verified on Crossref). Phase 1 per [B2]: AMTs with task experience, B777 main landing gear and actuating-mechanism lubrication (160+ fittings per side, about 4 h); measures were usability, ergonomics/comfort and workplace safety only; "more research is needed"; a Phase 2 traditional-vs-AR comparison with Boeing was planned for 12/2022. No error or time effect sizes. [122] is not this study: it is the FAA CAMI review DOT/FAA/AM-25/07 (Jan 2025), "Operational Human Factors Considerations for Head-Worn Display (HWD) Usage in Civil Aviation", a cockpit-display literature review (verified) | Preliminary | [121][122] |
+| FAA CAMI-linked maintenance study (HCII 2022) with The Boeing Company and United Airlines (verified in the FAA REDAC slides [B2]; was "Part 121 operator plus manufacturer", recalled, which is consistent) | Head-worn MR "3D holographic model" app; headset model not named in [B2] (HoloLens `UNVERIFIED`) | "Preliminary Findings: Application of Maintenance Instructions Displayed in Augmented Reality" (Key, Ma, Towne, Choi, Hu, Franzman, Aguilar, Schroeder, Avers; LNCS VAMR 2022, pp. 221–232; title and authors verified on Crossref). Phase 1 per [B2]: AMTs with task experience, B777 main landing gear and actuating-mechanism lubrication (160+ fittings per side, about 4 h); measures were usability, ergonomics/comfort and workplace safety only; "more research is needed"; a Phase 2 traditional-vs-AR comparison with Boeing was planned for 12/2022. [B2] lists this chapter as the project's published Phase 1 evaluation (6/2022), and its contacts (Key, Avers) are authors of it (auditor). No error or time effect sizes. [122] is not this study: it is the FAA CAMI review DOT/FAA/AM-25/07 (Jan 2025), "Operational Human Factors Considerations for Head-Worn Display (HWD) Usage in Civil Aviation", a cockpit-display literature review (verified) | Preliminary | [121][122] |
 | Review of aviation-maintenance AR/VR (2025) | various | Time −30% to −40%; errors −20% to −25% (pooled from other studies) | Secondary review `UNVERIFIED` (www.researchgate.net refused; a Crossref title query and a web search found no other copy or DOI) | [123] |
 | Manual pipetting, Univ. Würzburg master's thesis (Lange, 2023) | HoloLens 2 vs tablet vs paper | Verified in [125]. Pilot (ARPAS v1): 30 transfers on a 96-well plate, 9 PhD students, within-subject Paper vs AR: errors 5 vs 0 in total, mean 391 s vs 345 s, no inferential statistics (Table 2.1, p.16). Main study (ARPAS v2): 48 lab professionals, 16 per group, about 30-min inter-container protocol scored by uranine fluorescence: errors AR 3, Paper 16, Tablet 2 in total (Kruskal–Wallis p < .001; Paper vs AR p = .004); mean time AR 1,620 s, Paper 1,633 s, Tablet 1,153 s (Tablet faster than both, AR vs Paper n.s., p = 0.995) (Tables 5.1–5.5, pp.63–66). AR cut errors like the tablet but saved no time | Master's thesis plus pilot | [124][125] (read via https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf) |
 | LabOS AI-XR co-scientist (Stanford / Princeton, bioRxiv 2025) | Viture glasses (<85 g, 2+ h) streaming to a local GPU server or the cloud | Verified in arXiv 2510.14861v2: 5–10 s video segments at 4 frames/s to the VLM (7B–235B), structured JSON back to the glasses (p.10; p.8). End-to-end loop latency is not stated (was "feedback loop about 5–10 s", a misreading of the segment length). Novices with 1 week of training matched experts on a protein-expression procedure (`UNVERIFIED`: not in the arXiv text; scientificamerican.com refused). Deviations such as broken sterile technique flagged in a stem-cell workflow | Preprint | [126][127][128][129]; https://arxiv.org/pdf/2510.14861v2 |
@@ -525,3 +525,90 @@ Auditor pass over the two verifiers' reports (verifier A: `magicleap-ml2` to `di
 - `designs/hifi/design.md` line 111: "Production ended Oct 2024" should read "no longer manufactured as of December 2024" (owner: HiFi designer).
 - `research/display-human-factors.md` line 70 and `research/INDEX.md` line 19 still give the M4000 5,000-nit figure.
 - No data-record citation (`src: data/enterprise-ar-headsets.yaml#...`) uses a key changed in this pass.
+
+## Verification log (2026-12-04)
+
+Auditor pass 2, over verifier A pass 2 (`magicleap-ml2` to `digilens-argo`, F1–F6, F8, F9) and verifier B pass 2 (`lenovo-thinkreality-a3` to `ul-8400`, F1, F6, F7). The auditor re-opened every sampled source with curl and checked the value, unit and product variant. Hosts read: pmc.ncbi.nlm.nih.gov (OAI API: PMC9611914, PMC10088349, PMC12934502, PMC13766375, PMC13202509, PMC12451013, PMC12701215, PMC13262107), learn.microsoft.com (HoloLens release notes, purchase, hardware and options pages; Lifecycle announcement), www.vuzix.com (M400 product JSON and page, compare page, Blade 2 blog, `products.json?limit=250`), www.federalregister.gov (API JSON and term search; the full-text page redirects to unblock.federalregister.gov, which the proxy refuses), api.crossref.org, arxiv.org (abs page and v2 PDF), raw.githubusercontent.com (VST benchmark `summary.csv` and README), www.faa.gov (REDAC A11G.HF.10 PDF) and developer.apple.com (WWDC25 session 223 transcript). No web searches were used.
+
+**Counts by outcome (58 checks reported in pass 2):** confirmed 21, corrected 6, unreachable 24, not found 7. One "unreachable" check is a downgrade: `meta-aria-gen-2.mass_g` (75 g) moved from no tag to `UNVERIFIED`.
+
+**Sample audited: all 27 confirmed or corrected checks.** Priority went to the values `designs/hifi/design.md` lines 110–111 cite (HoloLens 2 status, servicing end, $3,500, 566 g). No `designs/*/params.yaml`, `designs/*/bom.csv`, `requirements/` file or `assistant/sim/model.yaml` cites this data file (grep). Result: all 27 upheld, none reverted. Four wording fixes and two cautions follow the table.
+
+| Check (verifier outcome) | Auditor result |
+|---|---|
+| ML2 launch price $3,299 Base (confirmed) | Upheld: PMC9611914 Table 2 "Price … $3299" (ML2 column, status "Upcoming"); PMC13766375 Table 1 "Price (Launch) $3299" |
+| ML2 `fov_h_deg` 44.6 → 44 and `fov_v_deg` 53.6 → 53 (corrected) | Upheld: PMC10088349 Table 1 "Magic Leap 2 … 44 / 53 / 70" (horizontal / vertical / diagonal); PMC9611914 Table 2 "44 × 53°". Caution: the same PMC10088349 table gives HoloLens 2 as 43 / 39 / 52, where 39 is inconsistent with 52° diagonal and with 43 × 29 in [A5][A15]. The ML2 value rests on two tables agreeing, not on this table alone |
+| ML2 `ppd` 32 → 33 (corrected, derived) | Upheld: 1440 px (PMC12934502 Table 1, 1440 × 1760 per eye) / 44° = 32.7 |
+| ML2 mass 260 g, second source (confirmed; `CONFLICT` kept) | Upheld: PMC9611914 Table 2 "260 g"; PMC12934502 still gives "∼248 g (headset only)" |
+| ML2 runtime 3.5 h (confirmed) | Upheld: PMC9611914 Table 2 "3.5-h continuous use 7-h sleep mode"; PMC13766375 Table 1 "3.5 h typical use (7 h in sleep mode)" |
+| HoloLens 2 discontinued, servicing through December 2027, PSTI 2028-02-28 (confirmed) | Upheld: release notes (ms.date 2026-11-10): "As of December 2024, HoloLens devices are no longer manufactured", "monthly security servicing updates continue through December 2027", PSTI "February 28, 2028"; purchase page: "no longer being manufactured and is currently out of stock in all geographies" |
+| HoloLens 2 $3,500, price_src moved to PMC9611914 (confirmed) | Upheld: PMC9611914 Table 2 "$3500"; PMC13766375 Table 1 "Price (Launch) … $3500"; PMC13202509 Table 2 "V2 (2019); US $3500". It is the 2019 launch list price; the device is not sold new, so no current market price exists |
+| HoloLens 2 566 g, 2.5 h, Z87.1 / CSA Z94.3 / EN 166 (confirmed) | Upheld: hardware page "566 grams", "2-3 hours of active use", "conforms to the basic impact protection requirements of ANSI Z87.1, CSA Z94.3 and EN 166" |
+| Industrial Edition and Trimble XR10 IP50, UL C1D2 Groups A–D (confirmed) | Upheld: options comparison table, HAZLOC row ticked for Industrial, Industrial with Remote Assist and XR10; IP50 row ticked for all six editions |
+| HoloLens 2 transparency about 30% added to the transmittance `CONFLICT` (confirmed) | Upheld: PMC12451013 Table 3 "Microsoft Hololens 2 … ~30 … 566" |
+| Quest 3 2064 × 2208, 515 g (confirmed) | Upheld: PMC12451013 Table 3 "Meta Quest 3 … 2064 × 2208 … 515". The table does not say "per eye"; the record's meta.com src does |
+| Vuzix M400 $1,499.99 and support to 2028-12-31 (confirmed) | Upheld: product JSON, both variants (Xtreme, Extended Wear) 1499.99 and available; product page "support is planned to continue through December 31, 2028", OS stays on Android 13 |
+| M400 mass 85 → 180 g, `CONFLICT` kept (corrected) | Upheld: PMC12701215 Table 1 "≈180-182 g"; PMC13262107 Table 1 "~ 180 g". Neither says what is included |
+| M400 runtime 12 h, tag dropped (confirmed) | Upheld: PMC12701215 Table 1 "≈2-3 h internal; 12+ h with external pack"; PMC13262107 "2–3 h (with video), extendable with external power pack". Caution: 12 h is the external-pack best case and is not comparable with the per-battery runtimes of other records |
+| M400 no Z87.1, IP67, 16.8° (confirmed) | Upheld: compare page "Field of View16.8°", "IP67 Waterproof with 3,200mAh Battery", "CertificationsIEC60601-1-2:2014 Medical Device, ISO Class 2 Cleanroom" |
+| Blade 2 Z87.1 (confirmed) | Upheld: Vuzix blog dated September 28, 2022 (`dateModified` 2022-09-28; the JSON-LD `datePublished` reads 2026-07-01, a re-publish stamp): "full UV protection lenses, plus ANSI Z87.1 safety certifications". Vendor claim for a discontinued product; no certificate seen |
+| Blade 2 discontinued, catalogue evidence (confirmed) | Upheld: `products.json?limit=250` lists 33 products; the only "Smart Glasses" are LX1 ($2,199.99) and M400 ($1,499.99, two variants); Blade 2 appears only as the collar power bank |
+| Navigator 520 48 MP; 270 g (`CONFLICT` resolved); runtime 7 → 8 h (confirmed, confirmed, corrected) | Upheld: PMC13262107 Table 1 "48 MP; up to 1080p video; 6 × zoom", "~ 270 g", "~ 8 h (mixed use)", "~ €3,500" |
+| UL 8400 added to UL's NRTL scope (confirmed) | Upheld: Federal Register API: 89 FR 2647, 2024-01-16, effective 2024-01-16, document 2024-00623; term-search excerpt "UL 8400 * Virtual Reality, Augmented Reality and Mixed Reality Technology Equipment", with the asterisk marking standards added to the NRTL list; proposal 88 FR 73874 (2023-10-27, document 2023-23734) |
+| VST perceptual cost: median logMAR by light level (corrected, derived) | Upheld: recomputed from `summary.csv` (24 participants, 12 per light level): Quest 3 0.341 / 0.614, Vision Pro 0.301 / 0.444, Quest Pro 0.839 / 1.184, eyes −0.149 / −0.154 (normal / low); logCS Quest 3 1.334 / 0.148, Vision Pro 1.333 / 1.605. The light coding (1 = normal) agrees with the v2 PDF: "Vision Pro instead shows higher contrast sensitivity in the low-light group", and Quest 3 reaches logCS ≤ 1.0 only in low light |
+| VST venue IEEE ISMAR 2026 (confirmed) | Upheld: Crossref 10.1109/ISMAR70079.2026.00088, same title as arXiv 2601.02805, pp. 777–787, Wang, Ping, Xu, Li, Liang, published 2026-10 |
+| HCII 2022 study partners Boeing and United Airlines (confirmed) | Upheld: REDAC slide "Closer Look: AR Instructions Phase 1": "Collaborative study with colleagues at The Boeing Company and United Airlines", B777 MLG lubrication, 160+ fittings per side (~4 h), usability, comfort and safety measures. Added: the same slides list the HCII chapter title as the published Phase 1 evaluation (6/2022), and the contacts (Kylie Key, Katrina Avers) are its authors, so the link between [B2] and [121] is now shown, not assumed |
+| Dynamics 365 Guides / Remote Assist end 2026-12-31 (confirmed) | Upheld: Lifecycle page (`updated_at` 2026-07-15): end of support December 31, 2026; purchase or renew until November 1, 2025; "The apps will no longer be functional" |
+| WWDC25: UVC video and Neural Engine without an enterprise licence (confirmed) | Upheld: session 223 transcript: "access UVC video and Neural Engine without an enterprise license or an entitlement" |
+
+**Wording fixes made in this audit (no value changed):**
+- Summary: the Magic Leap 2 reseller and support dates now say they rest on Magic Leap pages this sandbox cannot read.
+- F5 Magic Leap 2 row and the `magicleap-ml2` notes: "first device certified to UL 8400" is now marked `UNVERIFIED` (www.ul.com refused). The record `ul-8400` already said so.
+- F4 Aria Gen 2 row: the 75 g mass is now `UNVERIFIED`, matching the record.
+- F7 HCII row and `iium-aircraft-maintenance-ar-pilot` notes: the evidence that the REDAC slides [B2] describe the same project as [121] has been added.
+
+**Hosts the verifiers wanted (all refused by the proxy in pass 2):**
+- www.magicleap.care / www.magicleap.com: ML2 terms of sale (reseller deadline 2026-12-31), availability page (support end 2027-12-31), launch prices $4,099/$4,999, regulatory doc and spec sheet v6.2 (Z87.1 "ongoing")
+- channelxr.com / www.knoxlabs.com / www.cdw.com: current ML2 reseller price and stock ($3,999 vs $4,282–4,293)
+- www.tdsynnex.com: ML2 spec sheet v5.9 (dimming 0.3–20%, luminance, RAM, FOV)
+- manuals.plus: ML2 safety guide mirror ("does not provide eye protection")
+- fcc.report: ML2 operating temperature 10–25 vs 10–30 °C
+- shop.realwear.com / support.realwear.com: Navigator 520 IP66, −20 to 50 °C, US price, FOV 24 vs 20°; Arc 3 and Navigator Z1 specs and prices
+- cot.de / www.alloys.com.au / www.santec.com: RealWear Navigator 520 datasheet PDFs
+- www.digilens.com: ARGO tech FAQ PDF (IP65, Z87.1, MIL-STD-810G, 30° FOV, mass)
+- trimble.com / fieldtech.trimble.com: XR10 availability, price, mass, Z87.1 datasheet
+- ir.vuzix.com: LX1 10 h runtime, Blade 2 launch price
+- www.shi.com: Vuzix M4000 price
+- www.windowscentral.com: HoloLens 2 Industrial $4,950
+- www.ul.com: confirm Magic Leap 2 was the first device certified to UL 8400 (2023)
+- www.meta.com or facebookresearch.github.io: Aria Gen 2 mass (75 g, or 74–76 g) and rollout status
+- www.cdw.com / psref.lenovo.com: Lenovo ThinkReality A3 discontinued dates
+- www.thirdeyegen.com / vrarwiki.com / thearea.org: ThirdEye X2 FOV, mass and Z87.1 claim
+- developers.meta.com: Passthrough Camera API latency (20–40 vs 40–60 ms) and the 1280×1280 resolution
+- developers.snap.com: Camera Module frame rate (30 fps) and 3200×2400 stills
+- irep.iium.edu.my: IIUM pilot task time (−54% to −71%) and error counts
+- telepresenz.com: MRO Holdings −90% turnaround and 100% auditability; HAECO −80% / −70%
+- www.ge.com / aviationweek.com / atlascopco.com: GE/Upskill 8–12% vs 8–11% efficiency and 85% of 15 mechanics
+- www.biorxiv.org (Cloudflare challenge): Well-Lit ≥ 2 h per plate baseline and LabOS methods
+- www.scientificamerican.com: LabOS "novices matched experts after 1 week"
+- floridajobs.org / vr.org / roadtovr.com: Magic Leap 193-person WARN notice and exit from headsets
+- link.springer.com (JavaScript challenge): HCII 2022 chapter abstract, to see whether it names HoloLens
+- www.researchgate.net: the 2025 aviation-maintenance AR/VR review figures
+- news.microsoft.com: Novo Nordisk HoloLens 2 pilot
+- github.com / api.github.com (gh token invalid, github.com 403): directory listings for Aria docs and Snap samples; raw files only work at known paths
+- unblock.federalregister.gov (seen by this audit): the Federal Register full-text pages; the API JSON was enough
+
+**Still `UNVERIFIED`, or still resting on a source nobody here could read:**
+- **Magic Leap 2:** direct-sales end 2026-03-31, reseller deadline 2026-12-31, support end 2027-12-31 (tag null, but the src was never read in this sandbox; search extracts agree); $3,999 reseller price; $4,099 / $4,999 launch prices; luminance 2,000 nits; transmittance and dimming (`CONFLICT`); eye tracking 60 Hz; camera; compute-pack mass; operating temperature (`CONFLICT`); the exact Z87.1 "ongoing" wording; first UL 8400 certification.
+- **HoloLens 2 family:** luminance and transmittance (`CONFLICT`); Industrial Edition $4,950.
+- **Trimble XR10:** availability (unknown), price, mass, temperature, Z87.1 datasheet.
+- **Vuzix:** M4000 price and availability (unknown); LX1 10 h; Blade 2 price; M400 mass (`CONFLICT`: about 180 g vs <85 g vs about 99 g).
+- **RealWear:** Navigator 520 IP66, −20 to 50 °C, US price (`CONFLICT`) and FOV (`CONFLICT`); every Arc 3 and Navigator Z1 value.
+- **Other headsets:** DigiLens ARGO (IP65, Z87.1, MIL-STD, FOV, mass, price); Spectacles 5, Galaxy XR, Vision Pro, Pico 4 Ultra Enterprise and Varjo XR-4 values tagged `UNVERIFIED` or `CONFLICT`; ThirdEye X2 FOV, mass and Z87.1; Lenovo A3 discontinued status; Lynx R2 status; Aria Gen 2 mass and rollout.
+- **APIs:** Meta Passthrough Camera API latency (`CONFLICT`) and resolution; Snap Camera Module 30 fps and still size.
+- **Studies and claims:** IIUM figures; the headset model in the HCII study; GE/Upskill, Telepresenz/HAECO and Novo Nordisk figures; the 2025 aviation review; LabOS "1 week"; Well-Lit ≥ 2 h per plate; Magic Leap's 193 layoffs and exit from headsets.
+
+**Values cited elsewhere:**
+- `designs/hifi/design.md` line 110 (ML2 $3,999, 2026-12-31, 2027-12-31, z87 false) matches the records, but its dates and price still rest on unread Magic Leap and reseller pages. Line 111: $3,500, 2027-12-31 and 566 g are confirmed; $4,950 is not re-read; "Production ended Oct 2024" should read "no longer manufactured as of December 2024" (owner: HiFi designer).
+- `research/display-human-factors.md` line 151 gives "Magic Leap 2 ~32" ppd; with the corrected 44° horizontal FOV it is about 33 (owner of that note).
+- No `src: data/enterprise-ar-headsets.yaml#…` citation in a design, BOM, requirement or simulator constant uses a value changed in pass 2.
