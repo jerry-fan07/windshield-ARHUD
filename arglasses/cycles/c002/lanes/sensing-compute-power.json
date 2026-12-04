@@ -1,0 +1,52 @@
+{
+ "slug": "sensing-compute-power",
+ "counts": {
+  "confirmed": 23,
+  "corrected": 14,
+  "not_found": 4,
+  "unreachable": 14
+ },
+ "searches": 11,
+ "hosts_wanted": [
+  "pip.raspberrypi.com (where datasheets.raspberrypi.com redirects; refused): official product briefs, the per-variant Pi 5 8GB list price and the AI HAT+ 2 price history",
+  "shop.luxonis.com / new-store.luxonis.com / cdn.shopify.com: OAK-D SR / Lite / Pro prices and the OAK-D SR spec-sheet mass (72 g)",
+  "shokz.com (and regional shokz hosts): OpenComm2 / OpenComm2 UC price ($159.95 vs $199.95) and mass (33 vs 35 g)",
+  "www.norbar.com without the Cloudflare challenge (the new /uk_en/ store): NorTronic 43536 / 43506 / #43513 part numbers, prices and the ASCII/GATT protocol",
+  "www.arducam.com product pages (Cloudflare challenge): IMX519 B0371 and OAK reseller prices",
+  "zenodo.org and pupil-labs.com: Neon accuracy report (1.8 deg), Pupil Core precision (0.02 vs 0.08) and Core mass/price",
+  "hailo.ai (www.hailo.ai fetches gave no figures): Hailo-8 / Hailo-10H module power",
+  "heise.de: AI HAT+ 2 INT8 TOPS",
+  "www.realsenseai.com: D405 vendor spec sheet (range, FOV, mass, size)",
+  "www.adafruit.com: BNO085 (product 4754) price",
+  "webstore.ansi.org: ANSI S3.5-1997 Table 3 raised-voice level",
+  "www.ovt.com: OV9281 frame rates",
+  "www.sony-semicon.com: IMX586 specs",
+  "www.canakit.com: Camera Module 3 $26.95 cited in designs/lofi/bom.csv",
+  "www.norbar.com (Cloudflare blocks both curl and WebFetch): NorTronic 43506/43536/#43513 part numbers and the Bluetooth plaintext live-stream protocol for R-SNS-5 HiFi",
+  "www.nsf.org (curl 403, WebFetch unresolvable): NSF/ANSI 49 BSC noise limit 67 dBA",
+  "eur-lex.europa.eu (allowed, but HTTP 202 with empty body to curl and WebFetch): EU common-charger texts stating USB PD up to 240 W / 48 V",
+  "www.usb.org or www.ti.com: USB PD 3.1 SPR 100 W / EPR 240 W, 28/36/48 V",
+  "store.google.com and www.apple.com: current Pixel 10 and iPhone 17 prices",
+  "www.anker.com: Anker 737 capacity, output, mass and price",
+  "www.3m.com / multimedia.3m.com: US NRR of the PELTOR WS ALERT XPI",
+  "www.st.com: LIS25BA bandwidth and noise floor",
+  "www.jeffgeerling.com: AI HAT+ 2 (Hailo-10H) LLM vs Pi 5 CPU figures",
+  "www.ecfr.gov /current/... HTML path (the proxy refused it this pass; the /api/renderer path works)"
+ ],
+ "audit": {
+  "sampled": 27,
+  "upheld": 26,
+  "reverted_or_fixed": [
+   "rpi-camera-module-2-imx219.price_src: Seeed now shows the listing as 'Discontinued' (the verifier wrote 'out of stock'), so $15 is a last listed price for old IMX219 stock. Value kept, caveat added; F1 row synced",
+   "rpi-ai-hat-plus-26.price_src: Seeed now shows the listing as 'Discontinued' (the verifier wrote 'out of stock'). Value $110 kept, caveat added; F4 row and the stack-scp-lofi-pi5-belt notes synced (stack line 4 cannot be bought at Seeed today)",
+   "rockchip-rk3588.price_src: the page's SKU table ties the priced SKU 100071234 to the 8 GB version (100086238 is 16 GB), so $279 is the 8 GB box; verifier B had 'RAM option not stated'. F4 row synced",
+   "intel-realsense-d405.price_src: only $419.99 could be re-read (WebFetch, plus a search extract of Seeed's datasheet PDF). The $467.99 US-warehouse figure was not reproduced; the value is kept and the gap is recorded",
+   "seeed-recomputer-j4012.price_src: WebFetch shows $1,399 (CN/DE); the $1,451.99 US figure is corroborated by the HiFi reviewers' independent search extract in designs/hifi/bom.csv. Note added",
+   "osha-1910-95-noise.price_src: the eCFR renderer URL now answers 302; its target (HTTP 200, (c)(2) 85 dB action-level text read) is recorded",
+   "rpi-5-8gb notes: Seeed page re-read ($192.50, SKU 102110919, 1 unit per account); its FAQ still gives the 2026-02 list of USD 125.00, which is stale",
+   "Appended '## Verification log (2026-12-04)' (auditor of the B-37/B-55 verifiers) to research/sensing-compute-power.md"
+  ],
+  "lint_ok": true,
+  "summary": "I audited 27 of the 37 confirmed or corrected checks, starting with every value a design or the sim cites. The verifiers reported 55 checks: 23 confirmed, 14 corrected, 14 unreachable, 4 not found. Every sampled value either matched its source or could not be re-read in full. Nothing was reverted, and no value cited by a design changed.\n\n**Upheld (26 of 27):**\n- Design-cited values, re-read by me:\n  - Camera Module 3: 4608 px, 66 deg, PDAF/CDAF autofocus, focus from about 10 cm, F1.8, 4 g (Raspberry Pi docs via raw.githubusercontent.com).\n  - Pi 5: 800 mA typical bare board, so 4.0 W.\n  - J4012 (Orin NX 16GB): 25 W mode, in NVIDIA's JetPack 6.2 post, Table 1.\n  - FAA carry-on limit: 100 Wh per battery.\n  - AI HAT+ 13 TOPS: $70 on Seeed.\n  - Arducam IMX519 autofocus model B0371: 66 x 49.5 deg.\n- Other checks:\n  - Camera Module 3 runs 14.35 fps at full resolution.\n  - The four non-global-shutter Pi cameras are rolling shutter.\n  - Camera Module 3 power: 250 mA, giving 1.25 W (derived).\n  - OAK-D SR: 2.5-3 W.\n  - Pupil Core: 0.6 deg accuracy (and 0.08 deg precision, so the 0.02 conflict stays).\n  - NVIDIA list prices: AGX Orin $3,499, AGX Thor $5,499.\n  - Parakeet speech model figures.\n  - Seeed prices: Pi 5 8GB $192.50, ReSpeaker $54.90, RK3588 box $279, J4012 $1,451.99.\n  - OSHA and NIOSH documents are free to read ($0).\n  - The three stack totals ($506.69, $1,606.94, $6,739.96) match the records they cite.\n\n**Partly upheld (1):** for the RealSense D405 I could only re-read $419.99, which is the China/Germany warehouse price. The $467.99 US-warehouse price rests on one curl read by verifier A that I could not repeat. I kept it and recorded the gap.\n\n**Notes added to records, values unchanged:**\n- Seeed's listings for Camera Module 2 and AI HAT+ 26 TOPS now say \"Discontinued\", not \"out of stock\". The recommended LoFi stack's HAT line therefore cannot be bought at Seeed today.\n- The $279 RK3588 box is the 8 GB version.\n- The OSHA source URL now redirects; the new target is recorded.\n- Seeed's Pi 5 FAQ still shows the older $125 list price, so it is out of date.\n\n**What changed for checking:** www.seeedstudio.com now blocks plain curl with a Cloudflare challenge. I used WebFetch, which shows only one warehouse's price. I used 1 of my 6 web searches.\n\nI appended \"## Verification log (2026-12-04)\" to the note with:\n- outcome counts;\n- the 27 sampled checks and their results;\n- the hosts the verifiers wanted, plus www.seeedstudio.com (now blocks curl) and files.seeedstudio.com (Seeed datasheets with prices);\n- the 27 records that still have UNVERIFIED or CONFLICT fields.\n\nA section with the same heading already exists from the first audit earlier today, so the new one says it is the second.\n\n**Checks:** the YAML parses, `python3 -m calc.sources` reports 0 source errors across 454 records, and `python3 -m pytest -q eval` passes (6 tests).\n\n**Files:**\n- /home/user/windshield-ARHUD/arglasses/research/sensing-compute-power.md\n- /home/user/windshield-ARHUD/arglasses/data/sensing-compute-power.yaml"
+ }
+}

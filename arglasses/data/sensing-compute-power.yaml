@@ -179,7 +179,7 @@
   name: Raspberry Pi Camera Module 2 (Sony IMX219; IMX355 in modules made from November 2026)
   vendor: Raspberry Pi
   price_usd: 15
-  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Camera-Module-V2.html (Seeed Studio, 'Raspberry Pi Camera Module V2', 8 MP Sony IMX219; schema.org offers read with curl by verifier A 2026-12-04: $15 China and Germany warehouses, $16.99 US warehouse, SKU 113990214, out of stock; the earlier value is kept in the notes; the vendor page https://www.raspberrypi.com/products/camera-module-v2/ re-read via WebFetch the same day shows no price)"
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Camera-Module-V2.html (Seeed Studio, 'Raspberry Pi Camera Module V2', 8 MP Sony IMX219; schema.org offers read with curl by verifier A 2026-12-04: $15 China and Germany warehouses, $16.99 US warehouse, SKU 113990214, out of stock; the earlier value is kept in the notes; the vendor page https://www.raspberrypi.com/products/camera-module-v2/ re-read via WebFetch the same day shows no price). Auditor 2026-12-04 (page re-read via WebFetch; curl now gets a Cloudflare challenge): title 'Raspberry Pi Camera Module V2', Sony IMX219, SKU 113990214, 'USD$15.00', and the status shown is 'Discontinued', not just out of stock; so $15 is Seeed's last listed price for old IMX219 stock, not a price anyone can pay today, and no current price was read for the IMX355 modules made from November 2026"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -464,7 +464,7 @@
   name: Intel RealSense D405 (short-range stereo depth)
   vendor: RealSense (spun out of Intel in 2025)
   price_usd: 467.99
-  price_src: "https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html (Seeed Studio, 'RealSense Depth Camera D405 - Sub-millimeter Stereo Depth', SKU 100000540; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $467.99 US warehouse, $419.99 China and Germany warehouses, all in stock; US-warehouse figure used because no RealSense list price could be read; was null)"
+  price_src: "https://www.seeedstudio.com/RealSense-D405-3D-Camera-p-6758.html (Seeed Studio, 'RealSense Depth Camera D405 - Sub-millimeter Stereo Depth', SKU 100000540; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $467.99 US warehouse, $419.99 China and Germany warehouses, all in stock; US-warehouse figure used because no RealSense list price could be read; was null). Auditor 2026-12-04: only $419.99 could be re-read (WebFetch of the same page, curl now gets a Cloudflare challenge; a search extract of Seeed's datasheet https://files.seeedstudio.com/Bazaar/product_pdf/100000540.pdf, updated 2026-11-11, also gives $419.99 excl. VAT); the $467.99 US-warehouse figure rests on verifier A's single curl read of the schema.org offers and was not reproduced"
   seen: 2026-12-04
   availability: shipping
   evidence: recall
@@ -733,7 +733,7 @@
     PRICE CORRECTED (verifier A, B-37 pass 2026-12-04) from $175 (official list, derived from the price-rise posts) to
     $192.50, the in-stock price on Seeed Studio, a Raspberry Pi approved reseller, read on the page; no Raspberry Pi
     page states the 8GB price (product page and its ?variant=raspberry-pi-5-8gb view re-read via WebFetch: only
-    the 16GB "$305"; the 2026-04-01 post gives increases only). Use $175 if an approved reseller at list is found.
+    the 16GB "$305"; the 2026-04-01 post gives increases only). Use $175 if an approved reseller at list is found. Auditor 2026-12-04 (Seeed page re-read via WebFetch; curl now gets a Cloudflare challenge): 'USD$192.50', SKU 102110919, 'limited to the purchase of 1 unit per account', no stock wording visible to WebFetch; the page's FAQ still says the 8GB Pi 5 'costs USD 125.00', the list price after the 2026-02-02 rise, so the FAQ is stale.
     B-37 history: $80 launch, $95 (2025-12), $125 (2026-02), $175 (2026-04) list; $192.50 at Seeed today.
     Power rows re-read in the docs table this pass (5.0A, 1.6A / 600mA, 800mA): confirmed.
 
@@ -810,7 +810,7 @@
   name: Raspberry Pi AI HAT+ 26 TOPS (Hailo-8)
   vendor: Raspberry Pi
   price_usd: 110
-  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Al-HAT-26-TOPS-p-6243.html (Seeed Studio, 'Raspberry Pi Al HAT+ | Hailo-8 AI Accelerator 26 TOPS', SKU 103990703; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $110 China and Germany warehouses, $119.99 US warehouse, all out of stock that day; the vendor page https://www.raspberrypi.com/products/ai-hat/ states only 'from $70' for the family)"
+  price_src: "https://www.seeedstudio.com/Raspberry-Pi-Al-HAT-26-TOPS-p-6243.html (Seeed Studio, 'Raspberry Pi Al HAT+ | Hailo-8 AI Accelerator 26 TOPS', SKU 103990703; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $110 China and Germany warehouses, $119.99 US warehouse, all out of stock that day; the vendor page https://www.raspberrypi.com/products/ai-hat/ states only 'from $70' for the family). Auditor 2026-12-04 (page re-read via WebFetch; curl now gets a Cloudflare challenge): title 'Raspberry Pi Al HAT+ | Hailo-8 AI Accelerator 26 TOPS', SKU 103990703, 'USD$110.00', and the status shown is 'Discontinued', not just out of stock; the price is upheld as Seeed's listed price, but this listing cannot be bought, so re-check another approved reseller before costing a build on it"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -913,7 +913,7 @@
   name: Seeed reComputer J4012 Classic (Jetson Orin NX 16 GB) - OWNED
   vendor: Seeed Studio / NVIDIA
   price_usd: 1451.99
-  price_src: "https://www.seeedstudio.com/reComputer-J4012-p-5586.html (vendor's own store page, 'reComputer J4012 - Edge AI Computer with NVIDIA Jetson Orin NX 16GB (Super Mode NOT Supported)', SKU 110110145, 128GB SSD, power adapter included; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $1,451.99 United States warehouse, $1,399 China and Germany warehouses, all in stock). Market price of the owned unit (the program prices owned parts at market); was null ('owned, cost to project $0')"
+  price_src: "https://www.seeedstudio.com/reComputer-J4012-p-5586.html (vendor's own store page, 'reComputer J4012 - Edge AI Computer with NVIDIA Jetson Orin NX 16GB (Super Mode NOT Supported)', SKU 110110145, 128GB SSD, power adapter included; schema.org offers read with curl by verifier A, B-37 pass 2026-12-04: $1,451.99 United States warehouse, $1,399 China and Germany warehouses, all in stock). Market price of the owned unit (the program prices owned parts at market); was null ('owned, cost to project $0'). Auditor 2026-12-04: WebFetch of the same page shows 'USD$1399.00' (the China/Germany figure; curl now gets a Cloudflare challenge); the $1,451.99 US figure is corroborated independently by the HiFi reviewers' search extract quoted in designs/hifi/bom.csv ('seeedstudio.com lists $1,451.99')"
   seen: 2026-12-04
   availability: shipping
   evidence: repo-doc
@@ -1048,7 +1048,7 @@
   name: Rockchip RK3588 SoC (in Orange Pi 5 / Radxa ROCK 5 boards)
   vendor: Rockchip
   price_usd: 279
-  price_src: "https://www.seeedstudio.com/reComputer-RK3588-30-p-6817.html (seen 2026-12-04, verifier B, read via WebFetch because curl gets a Cloudflare 403: 'reComputer RK3588-30 | Open Rockchip AI Box', SKU 100071234, 'USD$279.00', the only price on the page, '6 TOPS NPU', 9-19 V DC input; the page offers 4/8/16 GB RAM and eMMC options without separate prices, and a search extract of Seeed's launch post (not read, WebFetch 403) gives $279 for 8 GB LPDDR5 and $349 for the RK3588-40 with 16 GB. A complete box, not the cheapest RK3588 device: bare boards such as Orange Pi 5 or ROCK 5 are sold on hosts this sandbox cannot reach; was 'board prices not recorded')"
+  price_src: "https://www.seeedstudio.com/reComputer-RK3588-30-p-6817.html (seen 2026-12-04, verifier B, read via WebFetch because curl gets a Cloudflare 403: 'reComputer RK3588-30 | Open Rockchip AI Box', SKU 100071234, 'USD$279.00', the only price on the page, '6 TOPS NPU', 9-19 V DC input; the page offers 4/8/16 GB RAM and eMMC options without separate prices (auditor 2026-12-04, WebFetch: the page's spec table assigns SKU 100071234, the SKU priced at $279, to the 8 GB RAM version and 100086238 to 16 GB, so $279 is the 8 GB box), and a search extract of Seeed's launch post (not read, WebFetch 403) gives $279 for 8 GB LPDDR5 and $349 for the RK3588-40 with 16 GB. A complete box, not the cheapest RK3588 device: bare boards such as Orange Pi 5 or ROCK 5 are sold on hosts this sandbox cannot reach; was 'board prices not recorded')"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -1297,7 +1297,7 @@
   name: OSHA 29 CFR 1910.95 occupational noise exposure
   vendor: OSHA
   price_usd: 0
-  price_src: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-29?part=1910&section=1910.95 (seen 2026-12-04, verifier B: the regulation is free to read on eCFR, HTTP 200 through the eCFR renderer API, (c)(2) action level read; the HTML page www.ecfr.gov/current/title-29/.../section-1910.95 was refused by the proxy on this pass; was 'standard', no price)"
+  price_src: "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-29?part=1910&section=1910.95 (seen 2026-12-04, verifier B: the regulation is free to read on eCFR, HTTP 200 through the eCFR renderer API, (c)(2) action level read; auditor 2026-12-04: this URL now answers HTTP 302 to https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-29?subtitle=B&chapter=XVII&part=1910&subpart=G&section=1910.95, which answers 200 and gives the (c)(2) '85 decibels ... action level' text; the HTML page www.ecfr.gov/current/title-29/.../section-1910.95 was refused by the proxy on this pass; was 'standard', no price)"
   seen: 2026-12-04
   availability: shipping
   evidence: web-2026-12-04
@@ -1609,7 +1609,7 @@
     step checks), and uses the owned J4012 or a mini PC over Wi-Fi for VLM reasoning when available (that server is
     not in the total; at market the J4012 would add $1,451.99, seeed-recomputer-j4012). ITEMISED 2026-12-04 (verifier
     B, B-37): price_src lists 9 lines; the Pi 5 8 GB is $192.50 (Seeed, verifier A), the cooler, bank and pouch now
-    cite their data/lofi-parts.yaml records, and the missing microSD card is added; the temple link stays the ASSUMED
+    cite their data/lofi-parts.yaml records, and the missing microSD card is added; auditor 2026-12-04: Seeed now shows the AI HAT+ 26 TOPS listing as 'Discontinued' (rpi-ai-hat-plus-26), so line 4 is a listed price that cannot be paid there today; the temple link stays the ASSUMED
     $15 clip and flex (the U6248 extender of designs/lofi would add $46.44). Total $506.69 (was $435, and $355 before
     that). Display limit: $486.31 ($1,000 - $506.69 - $7 Z87 OTG spectacles, data/lofi-parts.yaml#mcr-safety-og110af;
     derived). A $599 display gives $1,112.69 and the 13 TOPS HAT $1,072.69, both over, so LoFi-A needs a cheaper

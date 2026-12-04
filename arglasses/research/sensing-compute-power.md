@@ -28,7 +28,7 @@ Derived pixels per 2 mm character at 400 mm: the character subtends 0.286 deg; p
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Pi Camera Module 3 (`rpi-camera-module-3`) | IMX708, 1.4 um, F1.8, 4.74 mm | 4608x2592 | 66 x 41 | motorised AF: PDAF (visible) + CDAF (visible+IR) | about 100 | 2304x1296p56, 2304x1296p30 HDR, 1536x864p120 | 4 (25x24x11.5 mm) | from 25 (V, product page [60]; Seeed 25, US warehouse 27.99, out of stock [69]) | 20 full res; 10 in p56 mode | V | [1][60][69] |
 | Pi Camera Module 3 Wide (`rpi-camera-module-3-wide`) | IMX708, F2.2, 2.75 mm | 4608x2592 | 102 x 67 | motorised AF | about 50 | as above | 4 (12.4 mm deep) | 35 (V, Seeed; US warehouse 38.99; out of stock [69]) | 12.9 full res; 6.5 in p56 | V | [1][69] |
-| Pi Camera Module 2 (`rpi-camera-module-2-imx219`) | IMX219, 1.12 um, F2.0; **IMX355 in modules made from Nov 2026** | 3280x2464 | 62.2 x 48.8 | adjustable (manual) | about 100 | 1080p47 (crop), 1640x1232p41, 640x480p206 (V, docs list-cameras example [61]) | 3 | 15 (V, Seeed, IMX219 V2, out of stock; US warehouse 16.99 [69]; was 25, recalled; no price on the vendor page) | 15 full res and 1080p crop; 7.6 binned | V | [1][69] |
+| Pi Camera Module 2 (`rpi-camera-module-2-imx219`) | IMX219, 1.12 um, F2.0; **IMX355 in modules made from Nov 2026** | 3280x2464 | 62.2 x 48.8 | adjustable (manual) | about 100 | 1080p47 (crop), 1640x1232p41, 640x480p206 (V, docs list-cameras example [61]) | 3 | 15 (V, Seeed, IMX219 V2; US warehouse 16.99 [69]; the listing now shows "Discontinued" (auditor), so this is a last listed price, not a buyable one; was 25, recalled; no price on the vendor page) | 15 full res and 1080p crop; 7.6 binned | V | [1][69] |
 | Pi AI Camera (`rpi-ai-camera-imx500`) | IMX500 with on-sensor inference, F1.79 | 4056x3040 | 66 x 52.3 (+/- 3) | adjustable (manual) | about 200 | 2028x1520p30, 4056x3040p10 | 6 | 70 (V, product page [60]) | 17.6 full res; 8.8 at 2028 | V | [1] |
 | Pi HQ Camera (`rpi-hq-camera-imx477`) | IMX477, C/CS or M12 | 4056x3040 | lens-dependent | lens | lens | 2028x1080p50, 2028x1520p40, 1332x990p120 | 30.4 without lens | 50 (V, Seeed; US warehouse 55.99 [69]) | lens-dependent | V | [1][69] |
 | Pi Global Shutter (`rpi-global-shutter-camera-imx296`) | IMX296, 3.45 um, global shutter | 1456x1088 | lens-dependent | lens | lens | 1456x1088p60 | 34 (41 with adaptor) | 50 (V, Seeed; US warehouse 55.99 [69]) | lens-dependent | V | [1][69] |
@@ -78,7 +78,7 @@ Derived: 1.3-1.8 deg is 10-14 mm at 0.45 m. That identifies the tube, rack or pa
 | Pi Zero 2 W (`rpi-zero-2-w`) | CPU; H.264 1080p30 encode (V) | 0.5 GB | 2 A PSU; 350 mA typical (1.75 W) | 15 | V | [3][36] |
 | Compute Module 5 (`rpi-cm5`) | as Pi 5 | 2-16 GB; 55 x 40 x 4.7 mm | not recorded | from 67.50 (2 GB; was 45, recalled) | V (product page) | [35] |
 | AI HAT+ 13 TOPS (`rpi-ai-hat-plus-13`) | Hailo-8L 13 TOPS INT8; YOLO11s 91.9 FPS bs1 / 190 bs8; YOLOv8s 110 FPS | none (uses Pi RAM); no LLM/VLM | not published | 70 (V, product page "from $70"; Seeed 13 TOPS listing 70, US 75.99 [69]) | V | [2][4][35][69] |
-| AI HAT+ 26 TOPS (`rpi-ai-hat-plus-26`) | Hailo-8 26 TOPS INT8; YOLO11s 111 FPS bs1 / 303 bs8; YOLOv8s 491 FPS | none; no LLM/VLM | Hailo-8 chip 2.5 W typical `UNVERIFIED` (www.hailo.ai redirects to a refused host) | 110 (V, Seeed; US warehouse 119.99; out of stock [69]) | V (throughput, price) | [2][5][69] |
+| AI HAT+ 26 TOPS (`rpi-ai-hat-plus-26`) | Hailo-8 26 TOPS INT8; YOLO11s 111 FPS bs1 / 303 bs8; YOLOv8s 491 FPS | none; no LLM/VLM | Hailo-8 chip 2.5 W typical `UNVERIFIED` (www.hailo.ai redirects to a refused host) | 110 (V, Seeed; US warehouse 119.99 [69]; the listing now shows "Discontinued" (auditor), so find another approved reseller before buying) | V (throughput, price) | [2][5][69] |
 | AI HAT+ 2 (`rpi-ai-hat-plus-2`) / Hailo-10H M.2 (`hailo-10h-m2`) | Hailo-10H 40 TOPS INT4; LLM/VLM "up to ~6 billion parameters" | 8 GB on the AI HAT+ 2 (V); M.2 module RAM `UNVERIFIED` | ~2.5 W `UNVERIFIED` | 200 for the AI HAT+ 2 (product page; Seeed 200, US 216.99, in stock [69]; launch press price 130; `CONFLICT` resolved, though 130 + the 2026-04-01 rise of 50 gives 180) | V (specs, price) | [2][19][20][69] |
 | Jetson Orin Nano Super dev kit (`nvidia-jetson-orin-nano-super-devkit`) | 67 TOPS; YOLO26s FP16 7.17 ms | 8 GB, 102 GB/s | 7 / 15 / 25 W | 399 MSRP today (NVIDIA Jetson FAQ); 249 at the Dec 2024 launch | V (specs, price) | [6][37] |
 | **Orin NX 16 GB, reComputer J4012 (owned)** (`seeed-recomputer-j4012`) | 100 TOPS; YOLO26s FP16 6.41 ms on this exact model | 16 GB, 102.4 GB/s | nvpmodel 10 / 15 / 25 W + MAXN; 9-19 V input; Seeed warns not to enable MAXN SUPER on this carrier | owned; market 1,451.99 on Seeed's own page (US warehouse, in stock; 1,399 from CN/DE), which settles the HiFi design's 1,451.99 vs 1,668.18 `CONFLICT` | V (Ultralytics, Seeed wiki, NVIDIA JetPack 6.2 post, Seeed store [69]) | [6][37][58][69] |
@@ -86,7 +86,7 @@ Derived: 1.3-1.8 deg is 10-14 mm at 0.45 m. That identifies the tube, rack or pa
 | Jetson AGX Thor dev kit (`nvidia-jetson-agx-thor-devkit`) | 2,070 TFLOPS (FP4 sparse) | 128 GB, 273 GB/s | 40-130 W | 5,499 MSRP today (NVIDIA Jetson FAQ); 3,499 at launch (Aug 2025) | V (NVIDIA Jetson modules page, FAQ, launch blog) | [38] |
 | Snapdragon AR1+ Gen 1 (`qualcomm-snapdragon-ar1-plus-gen1`) | not published | n/a | n/a | in Rokid Glasses 2: CNY 3,699, China only; international launch planned at CES 2027 | S (`data/cots-display-glasses.yaml#rokid-glasses-2`) | [23][24] |
 | Snapdragon XR2+ Gen 2 (`qualcomm-snapdragon-xr2-plus-gen2`) | not published | n/a | n/a | via Galaxy XR, $1,799 (S, `data/enterprise-ar-headsets.yaml#samsung-galaxy-xr`) | S / R (4.3K per eye at 90 fps, 12+ cameras: search extract only, www.qualcomm.com refused) | [39] |
-| Rockchip RK3588 (`rockchip-rk3588`) | 6 TOPS INT8 NPU; RKLLM w8a8 decode: Gemma 4 E2B 11.1 tok/s; Qwen2.5-VL-3B image encoder 2.93 s + prefill 1.12 s + 8.66 tok/s (RKLLM benchmark) | board-dependent | 9-19 V DC input (reComputer RK3588-30); typical draw not recorded | 279 for the Seeed reComputer RK3588-30 box (V, store page via WebFetch; RAM option for that price not stated on the page, 8 GB per a search extract); bare boards (Orange Pi 5, ROCK 5) are on hosts this sandbox cannot reach | V | [40][81] |
+| Rockchip RK3588 (`rockchip-rk3588`) | 6 TOPS INT8 NPU; RKLLM w8a8 decode: Gemma 4 E2B 11.1 tok/s; Qwen2.5-VL-3B image encoder 2.93 s + prefill 1.12 s + 8.66 tok/s (RKLLM benchmark) | board-dependent | 9-19 V DC input (reComputer RK3588-30); typical draw not recorded | 279 for the Seeed reComputer RK3588-30 box (V, store page via WebFetch; the page's SKU table ties the priced SKU 100071234 to 8 GB RAM, auditor); bare boards (Orange Pi 5, ROCK 5) are on hosts this sandbox cannot reach | V | [40][81] |
 | Pixel 10 / iPhone 17 (`google-pixel-10`, `apple-iphone-17`) | NPU TOPS not published; MiniCPM-V 4.7 (35B-A3B) 13 tok/s on iPhone 17 Pro Max (vendor claim; S, `data/procedural-error-detection-ai.yaml#minicpm-v-4-7`) | not recorded | not recorded | 799 each `UNVERIFIED` (launch prices: Pixel 10 128 GB, iPhone 17 256 GB; search extracts only, vendor stores refused by the proxy and by WebFetch) | R / S | [41] |
 
 ### F5. Measured throughput that sizes the pipeline
@@ -491,3 +491,105 @@ Scope: every value of this note and `data/sensing-compute-power.yaml` that `desi
   - `designs/hifi/bom.csv`, J4012 row: it could cite `data/sensing-compute-power.yaml#seeed-recomputer-j4012.price_usd` at $1,451.99 (grade 1.0) instead of the $1,668.18 RobotShop extract. That would lower the BOM by $216.19 and raise the $83 margin to $299.19.
   - `designs/lofi/bom.csv`, Camera Module 3 row: the note calls the record's $25 "a recall"; it is the vendor's "from $25", and Seeed lists the same price.
   - `designs/hifi/bom.csv`, OAK-D SR row: "docs read: 72 g" is still wrong. The Luxonis docs give no mass.
+
+## Verification log (2026-12-04)
+
+Auditor pass over the B-37 / B-55 verifiers' 55 checks of this note and `data/sensing-compute-power.yaml` (verifier A and verifier B logs above). This is the second audit of the day; the earlier "Verification log (2026-12-04)" section covers the first verify pass.
+
+**Outcomes reported by the verifiers:** 23 confirmed, 14 corrected, 14 unreachable, 4 not found.
+
+**Sample audited: 27 confirmed or corrected checks, all values that a design or the sim cites first.** I re-opened each source myself and checked the value, the unit and the product variant. Tools: curl on raw.githubusercontent.com (Raspberry Pi docs source), developer.nvidia.com, www.faa.gov, arxiv.org, docs.arducam.com, docs.luxonis.com, www.ecfr.gov, www.cdc.gov and huggingface.co. www.seeedstudio.com now answers plain curl with a Cloudflare "Just a moment..." challenge (HTTP 403), so I read the Seeed pages with WebFetch, which shows one warehouse's price only. 1 web search (D405 price).
+
+- **Cited by designs or the sim, all upheld:**
+  - `rpi-camera-module-3` (LoFi params): 4608 px, 66 deg HFOV, motorised PDAF/CDAF autofocus, about 10 cm to infinity, F1.8, 4 g (docs table, `hardware-specification.adoc`).
+  - `rpi-5-8gb.power_typical_bare_w` 4.0 (LoFi params): the Pi 5 row gives 800 mA typical bare-board current (`power-supplies.adoc`).
+  - `seeed-recomputer-j4012.power_w` 25 (HiFi params): JetPack 6.2 post, Table 1, Orin NX 16GB existing modes "10W, 15W, 25W,MAXN".
+  - `faa-lithium-battery-carry-on.battery_wh` 100 (HiFi g3): "Lithium ion (rechargeable) batteries are limited to a rating of 100 watt hours (Wh) per battery".
+  - `rpi-ai-hat-plus-13.price_usd` 70 (LoFi design.md): Seeed "Raspberry Pi AI HAT+ | Hailo-8L AI Accelerator 13TOPS", SKU 100064063, "USD$70.00".
+  - `arducam-imx519-16mp-af` FOV (LoFi design.md): the "Guide for Autofocus Cameras" table lists B0371, 15/Bottom, Stock Lens, "66°(H) x 49.5°(V)", AutoFocus.
+- **Other camera and compute checks, all upheld:**
+  - Camera Module 3 at full resolution: "4608x2592 [14.35 fps - (0, 0)/4608x2592 crop]" for imx708 (`cmio-camera.adoc`).
+  - Rolling shutter for the four non-GS cameras: "Most digital cameras, including our other Camera Modules, use a **rolling shutter**" (`global-shutter-camera.adoc`).
+  - Camera Module 3 power_w 1.25 W, derived: the docs' table of onboard interfaces and accessories lists "Camera Module | 250 mA". It is a generic figure, as the src says.
+  - OAK-D SR power_w 3.0: "Base consumption + camera streaming: 2.5W - 3W".
+  - Pupil Core 0.6 deg: the arXiv:1405.0006 abstract says "average gaze estimation accuracy of 0.6 degree of visual angle (0.08 degree precision)". The 0.08 deg figure confirms the `CONFLICT` kept on `gaze_precision_deg` (0.02).
+  - NVIDIA Jetson FAQ: "price of the Jetson AGX Orin developer kit with 64GB of memory is $3499". The MSRP table lists AGX Orin Developer Kit $3499 and AGX Thor Developer Kit $5499.
+  - Parakeet TDT 0.6B v2 model card: RTFx 3380 at batch 128, 6.05 average WER, 11.88 / 20.26 at SNR 0 / -5.
+- **Prices on Seeed, values upheld (WebFetch):**
+  - `rpi-5-8gb` $192.50, SKU 102110919. The page's FAQ still says the 8 GB "costs USD 125.00". That is the list price after the 2026-02-02 rise, so the FAQ is stale and it supports the list-price chain. The "in stock" claim could not be re-seen; the page shows "limited to the purchase of 1 unit per account".
+  - `seeed-recomputer-j4012` $1,451.99. WebFetch shows "USD$1399.00", the China/Germany figure that verifier A also recorded. The $1,451.99 US figure matches the HiFi reviewers' independent search extract in `designs/hifi/bom.csv` ("seeedstudio.com lists $1,451.99").
+  - `seeed-respeaker-xvf3800` $54.90, SKU 101991441, 16 kHz, 108 x 108 x 18 mm.
+  - `rockchip-rk3588` $279, SKU 100071234. The page's SKU table ties that SKU to the 8 GB version (100086238 is the 16 GB), so the record now says $279 is the 8 GB box. Verifier B had "RAM option not stated".
+- **Status mismatches, values kept:**
+  - `rpi-camera-module-2-imx219` $15 and `rpi-ai-hat-plus-26` $110: the prices are on the pages, but both Seeed listings show "Discontinued", where the verifier wrote "out of stock". Both `price_src` fields, the F1 and F4 rows and the LoFi-A stack's notes now say this.
+  - For the Camera Module 2, $15 is a last listed price for old IMX219 stock. No buyable price was read for the IMX355 modules.
+  - For LoFi-A, line 4 (the 26 TOPS HAT at $110) cannot be bought at Seeed today.
+- **Upheld in part: `intel-realsense-d405` $467.99.** WebFetch of the page and a search extract of Seeed's datasheet (100000540.pdf, updated 2026-11-11) both give $419.99, the China/Germany figure. The $467.99 US-warehouse figure rests on verifier A's single curl read of the schema.org offers, and I could not reproduce it. Verifier A's per-warehouse reads were right wherever they could be cross-checked (the J4012 above), so the value stays. `price_src` now records the gap. The four reseller specs (7-50 cm, 87 x 58 deg, global shutter, 42 x 42 x 23 mm, 60 g) match the page and stay `UNVERIFIED`.
+- **Regulations and stacks, upheld:**
+  - `osha-1910-95-noise` $0: the cited eCFR renderer URL now answers 302, and its target answers 200 with "(2) For purposes of paragraphs (c) through (n) ... an 8-hour time-weighted average of 85 decibels or a dose of fifty percent shall also be referred to as the action level". The redirect target is now in `price_src`.
+  - `niosh-rel-noise` $0: the CDC PDF answers 200 as application/pdf, 7,184,633 bytes.
+  - The three itemised stacks were recomputed from the records they cite: 25 + 15 + 192.50 + 110 + 15 + 9.95 + 79.99 + 40 + 19.25 = 506.69, and the display limit is 1,000 - 506.69 - 7 = 486.31. The LoFi-B worn parts are 154.95, or 1,606.94 with the J4012. HiFi is 25 + 150 + 25 + 400 + 1,451.99 + 3,499 + 3 x 229.99 + 50 + 250 + 199 = 6,739.96. The cited lofi-parts and hifi-parts prices match their records (FC41 73 Wh, 430 g). README.md lines 18-19 do say owned items are "costed at market price".
+
+**Result:** no value was wrong, so nothing was reverted. 26 of 27 sampled checks were upheld in full. One (D405 $467.99) was upheld in part: its source could not be re-read for the US figure. Six records gained auditor notes: CM2 and AI HAT+ 26 are discontinued at Seeed; RK3588 is the 8 GB SKU; the D405 US figure was not reproduced; the J4012 US figure is corroborated; the eCFR redirect is recorded; and the Pi 5 FAQ is stale. The LoFi-A stack notes were updated too. No value cited by a design changed.
+
+**Hosts the verifiers wanted (not allowed, or refusing curl):**
+- pip.raspberrypi.com (datasheets.raspberrypi.com redirects there, and it is refused): official product briefs, the per-variant Pi 5 8GB list price and the AI HAT+ 2 price history.
+- shop.luxonis.com, new-store.luxonis.com and cdn.shopify.com: OAK-D SR / Lite / Pro prices and the 72 g mass on the OAK-D SR spec sheet.
+- shokz.com and the regional shokz hosts: OpenComm2 / OpenComm2 UC price ($159.95 vs $199.95) and mass (33 vs 35 g).
+- www.norbar.com (allowed, but Cloudflare blocks both curl and WebFetch, new /uk_en/ store): NorTronic 43506 / 43536 / #43513 part numbers and prices, and the ASCII/GATT Bluetooth plaintext live-stream protocol for R-SNS-5 HiFi.
+- www.arducam.com product pages (Cloudflare challenge): IMX519 B0371 and OAK reseller prices.
+- zenodo.org and pupil-labs.com: the Neon accuracy report (1.8 deg), Pupil Core precision (0.02 vs 0.08) and the Core's mass and price.
+- hailo.ai (www.hailo.ai fetches gave no figures): Hailo-8 / Hailo-10H module power.
+- heise.de: AI HAT+ 2 INT8 TOPS.
+- www.realsenseai.com: the D405 vendor spec sheet (range, FOV, mass, size).
+- www.adafruit.com: BNO085 (product 4754) price.
+- webstore.ansi.org: the ANSI S3.5-1997 Table 3 raised-voice level.
+- www.ovt.com: OV9281 frame rates.
+- www.sony-semicon.com: IMX586 specs.
+- www.canakit.com: the Camera Module 3 $26.95 cited in `designs/lofi/bom.csv`.
+- www.nsf.org (curl 403, WebFetch cannot resolve it): the NSF/ANSI 49 BSC noise limit of 67 dBA.
+- eur-lex.europa.eu (allowed, but HTTP 202 with an empty body to curl and WebFetch): the EU common-charger texts stating USB PD up to 240 W / 48 V.
+- www.usb.org or www.ti.com: USB PD 3.1 SPR 100 W / EPR 240 W at 28 / 36 / 48 V.
+- store.google.com and www.apple.com: current Pixel 10 and iPhone 17 prices.
+- www.anker.com: Anker 737 capacity, output, mass and price.
+- www.3m.com and multimedia.3m.com: the US NRR of the PELTOR WS ALERT XPI.
+- www.st.com: LIS25BA bandwidth and noise floor.
+- www.jeffgeerling.com: AI HAT+ 2 (Hailo-10H) LLM vs Pi 5 CPU figures.
+- The www.ecfr.gov /current/... HTML path (refused by the proxy this pass; the /api/renderer path works).
+- Auditor additions:
+  - www.seeedstudio.com is on the allowed list but now answers plain curl with a Cloudflare challenge. Per-warehouse schema.org prices (the US figures for the D405 and J4012) can no longer be re-read.
+  - files.seeedstudio.com: Seeed product PDFs that carry prices (D405 100000540.pdf).
+
+**Still `UNVERIFIED` or `CONFLICT` after this pass (record: field):**
+- **Cameras and depth**
+  - `arducam-ov9281-global-shutter`: camera_fps.
+  - `sony-imx586`: camera_mp, pixel_um.
+  - `luxonis-oak-d-sr`: price_usd (cited by `designs/hifi/bom.csv`), camera_fps, mass_g, size_mm.
+  - `luxonis-oak-d-lite`: price_usd, mass_g.
+  - `luxonis-oak-d-pro`: price_usd, power_w.
+  - `luxonis-oak4-d`: camera_mp, ram_gb.
+  - `intel-realsense-d405`: depth_min_mm, depth_max_mm, camera_hfov_deg, camera_vfov_deg, shutter, mass_g, size_mm.
+- **IMU and eye tracking**
+  - `ceva-bno085`: price_usd.
+  - `pupil-labs-neon`: gaze_accuracy_deg (cited by `designs/hifi/design.md`).
+  - `pupil-labs-core`: gaze_precision_deg (`CONFLICT` 0.02 vs 0.08), mass_g.
+- **Compute and phones**
+  - `rpi-ai-hat-plus-26`: power_w.
+  - `rpi-ai-hat-plus-2`: tops_int8.
+  - `hailo-10h-m2`: power_w, ram_gb.
+  - `qualcomm-snapdragon-ar1-plus-gen1`: in_product.
+  - `google-pixel-10`: price_usd.
+  - `apple-iphone-17`: price_usd.
+- **Power**
+  - `usb-pd-3-1`: max_w, spr_max_w.
+  - `anker-737-power-bank-24k`: battery_wh, max_w, mass_g.
+- **Audio and noise**
+  - `ansi-s3-5-speech-levels`: all four levels (raised is cited by both designs' `asr_noise_dba`).
+  - `shokz-opencomm2`: price_usd (cited by `designs/hifi/bom.csv`; `CONFLICT` $159.95 vs $199.95), runtime_h, mass_g.
+  - `3m-peltor-ws-alert-xpi`: nrr_db.
+  - `nsf-ansi-49-bsc-noise`: limit_dba.
+- **Connected tools**
+  - `gilson-pipetman-m-connected`, `snap-on-connectorq`, `norbar-nortronic`: ble. The NorTronic part numbers are unconfirmed search extracts.
+  - `atlas-copco-saltus-mwr-ta`: wireless, controller_protocol.
+  - `mettler-toledo-mt-sics`: public_api.
+- **No price recorded:** `arducam-imx519-16mp-af`, `pupil-labs-neon` and `pupil-labs-core`.
