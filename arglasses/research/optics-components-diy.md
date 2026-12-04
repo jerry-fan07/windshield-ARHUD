@@ -26,7 +26,7 @@ Formulas used for derived columns: horizontal FOV from a panel of width w behind
 | Sony ECX350F | 0.44 | 1920x1080 | 5.1 (Sony) | 10,000 at 100% duty; ≥100,000:1; 120 fps | MIPI DSI | sample price 40,000 JPY before tax (Sony press release, samples planned Oct 2024) | Sony / distributors | sampling since 2024 (current retail listings not found) | [16] |
 | Sony ECX339A | 0.5 | 1600x1200 | n/a | 1,000 | not in extract | not published. Alternative: DisplayModule sells a SeeYA SY050WGM01 0.5" 1600x1200 1,000 cd/m² panel (6.3 µm, MIPI + I2C; maker named in its linked datasheet) at 299 screen only / 499 with adapter [137]. It is not the Sony part | FRAMOS | listed | [17][137] |
 | BOE 0.39" FHD (BO039M1920M at Panox; B039FH8A0; DisplayModule does not name the maker) | 0.39 | 1920x1080 | 4.5 (5,644 PPI, vendor) | 1,500 typical (DisplayModule page [21]; aeri); 3,500 at 90 Hz was a SID 2018 demo, not this part | MIPI DSI + I2C | 139 bare panel (DisplayModule store JSON, available) | Panox, DisplayModule, Alibaba, Tindie | listed | [18][19][20][21] |
-| SeeYA 0.49" FHD (SY049 / SEY049; DisplayModule does not name the maker) | 0.49 | 1920x1080 (2/3 SPR) | 5.616 (vendor) | 1,800 (DM-OLED049-686) or 3,000 (DM-OLED049-1003, $299) grades [23][96]; "20,000 nits" listings `UNVERIFIED` | MIPI DSI + I2C | 149 bare panel (DisplayModule store JSON); the $299 variant on that page is the DM-ADTTR-036 HDMI-to-MIPI adapter alone, so panel + adapter is about 448 (derived; was "299 with adapter"); 109 bare (Tindie, host refused) `UNVERIFIED`; 273.58 with HDMI board (Youritech) `UNVERIFIED` | Tindie, DisplayModule, Youritech, Alibaba (MOQ 1,000 at 97-114) | listed | [22][23][25][26][96] |
+| SeeYA 0.49" FHD (SY049WDM02; the DM-OLED049-686 product page does not name the maker, but its linked datasheet is SeeYA's "0.49 inch Micro-OLED Specification", model SY049WDM02, 1,350 / 1,800 / 2,250 cd/m² [143]; the SEY049 alias is from a search extract) | 0.49 | 1920x1080 (2/3 SPR) | 5.616 (vendor) | 1,800 (DM-OLED049-686) or 3,000 (DM-OLED049-1003, $299) grades [23][96]; "20,000 nits" listings `UNVERIFIED` | MIPI DSI + I2C | 149 bare panel (DisplayModule store JSON); the $299 variant on that page is the DM-ADTTR-036 HDMI-to-MIPI adapter alone, so panel + adapter is about 448 (derived; was "299 with adapter"); 109 bare (Tindie, host refused) `UNVERIFIED`; 273.58 with HDMI board (Youritech) `UNVERIFIED` | Tindie, DisplayModule, Youritech, Alibaba (MOQ 1,000 at 97-114) | listed | [22][23][25][26][96][143] |
 
 Derived eyepiece trade-off (horizontal FOV ° / ppd) for a simple magnifier, panel width from diagonal and aspect:
 
@@ -151,8 +151,8 @@ DisplayModule does not name the waveguide OEM. The ARM sheets are the same PDFs 
 
 | Stat | Value | Tag | src |
 |---|---|---|---|
-| Diffractive waveguide light efficiency | 1-10%; peer-reviewed example: 2024 SRG full-colour demos at 4,500 nits/lm (~10%) for 20° FoV and 1,300 nits/lm (~3%) for 30° FoV. Review: "a typical value for the diffractive waveguide combiner is around 50-200 nit/lm" (about 50° FoV, about 15 mm eyebox), against a lossless bound of about 17,000 nit/lm at 60° and a 10 mm pupil, i.e. roughly 0.3-1.2% (derived) [138] | 10% upper value confirmed [126]; 50-200 nit/lm confirmed [138]; 1% floor UNVERIFIED (inside the derived 0.3-1.2%, not its floor) | [68][126][138] |
-| Geometric (reflective) waveguide efficiency | 30-50% (secondary source). Review: Lumus partial-mirror combiner about 650 nit/lm with 2D EPE (about 4% of the 17,000 nit/lm bound, derived) and "a typical AR combiner whose optical efficiency is lower than 10%" [138]; a 2026 simulation reaches 33.5% only after coating optimisation (4.1% before) [139] | 30% `CONFLICT` (optimised simulation, not a shipping value); 50% UNVERIFIED | [68][138][139] |
+| Diffractive waveguide light efficiency | 1-10%; peer-reviewed example: 2024 SRG full-colour demos at 4,500 nits/lm (~10%) for 20° FoV and 1,300 nits/lm (~3%) for 30° FoV. Review: "a typical value for the diffractive waveguide combiner is around 50-200 nit/lm" (about 50° FoV, about 15 mm eyebox), against a lossless bound of about 17,000 nit/lm at 60° and a 10 mm pupil, i.e. roughly 0.3-1.2% (derived at the bound's 60°, 10 mm square geometry; the table row is for about 50° and a 15 mm eyebox, so order-of-magnitude only) [138] | 10% upper value confirmed [126]; 50-200 nit/lm confirmed [138]; 1% floor UNVERIFIED (inside the derived 0.3-1.2%, not its floor) | [68][126][138] |
+| Geometric (reflective) waveguide efficiency | 30-50% (secondary source). Review: Lumus partial-mirror combiner about 650 nit/lm with 2D EPE (about 4% of the 17,000 nit/lm bound, derived); its Table 2 gives achromatic (partial- and skew-mirror) waveguides 650-1,000 nit/lm with 2D EPE and 1,500-3,000 nit/lm with 1D EPE, about 4-6% and 9-18% of the bound (derived, same geometry caveat); and "a typical AR combiner whose optical efficiency is lower than 10%" [138]. A 2026 simulation reaches 33.5% only after coating optimisation, from 4.1% at a random initialisation (a genetic-algorithm baseline reaches 7.9%) [139] | 30% `CONFLICT` (optimised simulation, not a shipping value); 50% UNVERIFIED | [68][138][139] |
 | Early WaveOptics 40° module | about 200 nit/lm averaged over the FOV (2018); equals the top of the review's 50-200 nit/lm diffractive range, which does not name WaveOptics [138] | UNVERIFIED (tomshardware.com refused) | [69][138] |
 | Birdbath panel-to-eye efficiency / see-through | 10-15% / about 25% | UNVERIFIED (existing record `stat-birdbath-transmittance`) | [70] |
 | Lumus Z-30 | >5,500 `CONFLICT` >8,000 nits/W | CONFLICT | [56] |
@@ -333,10 +333,11 @@ Reading: everything passes at the bench. On the ramp, only microLED passes witho
 136. https://www.displaymodule.com/blogs/knowledge/why-do-ar-waveguides-cost-so-much (DisplayModule blog, Nov 9, 2026; table of listed module prices checked Oct 28, 2026; read 2026-12-04)
 137. https://www.displaymodule.com/products/0-5-micro-oledos-display-1600x1200-120hz-1000nits-mipi-1005 (DisplayModule DM-OLED050-1005 0.5-inch 1600x1200 OLEDoS panel; store catalog products.json read 2026-12-04; its linked datasheet https://www.displaymodule.com/cdn/shop/files/DM-OLED050-1005.pdf names SeeYA, model SY050WGM01)
 138. https://pmc.ncbi.nlm.nih.gov/articles/PMC8546092/ (Xiong J., Hsiang E.-L., He Z., Zhan T., Wu S.-T., "Augmented reality and virtual reality displays: emerging technologies and future perspectives", Light: Science & Applications 10, 216, 2021, doi 10.1038/s41377-021-00658-8, confirmed on api.crossref.org; read via the PMC OAI API 2026-12-04; Table 2 and the combiner-efficiency section)
-139. https://arxiv.org/abs/2601.04370 (Yang X. et al. (KAUST, Meta), "End-to-end differentiable design of geometric waveguide displays", arXiv preprint, 7 Jan 2026; read 2026-12-04: simulated eyebox throughput 4.1% before and 33.5% after coating optimisation)
+139. https://arxiv.org/abs/2601.04370 (Yang X. et al. (KAUST, Meta), "End-to-end differentiable design of geometric waveguide displays", arXiv preprint, 7 Jan 2026; read 2026-12-04: simulated eyebox throughput 4.1% at a random initialisation and 33.5% after coating optimisation; genetic-algorithm baseline 7.9%)
 140. https://www.displaymodule.com/cdn/shop/files/DMHYX0060FHNA_Datasheet.pdf (DMHYX0060FHNA datasheet, 9 pages, read 2026-12-04; same file as the cdn.shopify.com link on [129])
 141. https://www.displaymodule.com/cdn/shop/files/DM-OLED071-682datasheet.pdf (Sony ECX335SN-6 datasheet Ver0.5 LV, 45 pages, linked from DisplayModule's $399 DM-OLEDC070-661 listing https://www.displaymodule.com/products/0-7-inch-micro-oled-high-brightness-display-1920x1080-3000nits-with-lvds; read 2026-12-04, verifier A round 2)
 142. https://www.displaymodule.com/cdn/shop/files/DM-OLED023-683datasheet.pdf (Sony ECX336BF datasheet Ver.0.3E, 36 pages, linked from the $139 0.23-inch panel listing https://www.displaymodule.com/products/0-23-inch-micro-oled-display-640x400); https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-024datasheet.pdf (rebadged "OL23 BF" copy, 15 pages, linked from DM-ADTTR-024); both read 2026-12-04, verifier A round 2
+143. https://www.displaymodule.com/cdn/shop/files/DM-OLED049-686datasheet.pdf (SeeYA Technology, "SeeYA 0.49” Micro-OLED Specification", model SY049WDM02, 54 pages, linked from the DM-OLED049-686 listing [23]; read by verifier A round 2 and re-read by the auditor 2026-12-04)
 
 ## Verification log (2026-12-04)
 
@@ -410,3 +411,71 @@ Two verifiers (A: micro-OLED panels, drivers, microLED, LCoS/DLP, birdbaths, DMG
 - **Other parts:** Avegant in Ultralite Pro; JBD Hummingbird polychrome 3 lm and Hummingbird I 6,000 nits; Lumus Z-30 efficiency (CONFLICT); Dispelix 200 nit/lm and 0.82; DigiLens 30° (ASSUMED).
 - **Statistics:** the diffractive-efficiency 1% floor (the peer-reviewed example gives 3% at 30°), geometric 30-50%, WaveOptics 200 nit/lm, LetinAR 33%, all four `stat-ar-dimmer-ec-vs-lc` values (cited by a design), the Adafruit 3627 clear T 0.25, and the LC-Tec ND212-AR 0.125 / 0.00098 (cited by a design).
 - **Values only read from search extracts:** the Optotune EL-10-30 values, and every value whose src host is listed above as refused.
+
+## Verification log (2026-12-04)
+
+Second verify lane (verifiers A and B, round 2), audited the same day. It covers the checks reported after the first log above.
+
+**Outcomes.** 55 checks: **32 confirmed, 6 corrected, 7 not found, 10 unreachable** (host refused by the proxy). The corrections: ECX335S pitch 8.2 → 8.23 µm plus `interface: LVDS`; ECX335S price 235 (reach.dog extract) → 399 (DisplayModule bare panel, readable); DMGTX0068WUNA `operating_temp_c` tag null → `CONFLICT`; the F12 HiFi-A "IPD fit not published" → 64 mm recommended; `stat-waveguide-efficiency.geometric_efficiency_min` `UNVERIFIED` → `CONFLICT`; and the F10 rows. The verifiers also added the `iec-62471-exempt-ir-eye-limit` record, new DMGTX0068WUNA specs and three nit/lm keys on `stat-waveguide-efficiency`.
+
+**Audit.** The auditor re-opened the source of **all 38 confirmed or corrected checks**, with curl on allowed hosts only and no web searches. That includes every value a design cites: `displaymodule-dmgtx0068wuna.price_usd` (bom.csv), `.transmittance` (params.yaml), `displaymodule-arm-101.fov_diag_deg` (design.md) and `stack-hifi-a-2x-arm-105` not in the store (design.md). **Result: all 38 upheld on value, unit and product/variant. None was reverted.** Four wording or context fixes were made; none changes a value.
+
+| Check | Re-read value | Verdict |
+|---|---|---|
+| DMGTX0068WUNA price (cited by `designs/hifi/bom.csv`) | `.js`: one variant, SKU DMGTX0068WUNA, 89900 cents, available, published 2025-12-02; the vendor blog [136] also lists $899 (checked Oct 28, 2026) | upheld |
+| DMGTX0068WUNA transmittance (cited by `designs/hifi/params.yaml`) | page "Waveguide Transmittance > 80%"; datasheet PDF p.3 ">80%" and p.4 table [132] | upheld |
+| DMGTX0068WUNA FOV, resolution, 60 Hz, LVDS, 7.65 µm, 5,000 / 0-700 nits, 100,000:1, 9 x 10 mm, 22 mm, 105" @ 3 m, ppd 45.3 | page spec table; datasheet p.3-4 ("M3050"); panel Sony ECX343ENA | upheld |
+| DMGTX0068WUNA mass `CONFLICT` | page and p.4 table "~25 g"; p.3 text "about 19.5g" | upheld |
+| DMGTX0068WUNA operating temperature (corrected to `CONFLICT`) | page and p.4 table -40 to +70 °C; p.7 sec. 3.4 panel Tpnl -20 / 40 / 70 °C; sec. 3.3 storage -30 to 80 °C | upheld |
+| DMGTX0068WUNA new specs | p.4 sec. 2: distortion ≤ 2%, MTF > 0.2 full field / > 0.3 centre; page: 1.5 mm (1.2-1.8 custom), engine 47 x 22 x 19 mm, "fits glasses arms ≤8mm thick"; p.4: 14.688 x 9.18 mm; p.7: 1.62-1.98 / 3.0-3.6 / -6.9 to -6.3 V; p.9 sec. 3.6: IVCATH 86 mA typ (same at 60 and 120 Hz), 100 mA max at 5,000 cd/m²; p.10 sec. 4.1: "about 64mm (recommended)"; page FAQ: USB-C binocular board, no USB-PD; 86 mA x 9.9 V = 0.85 W | upheld. The record's notes said verifier B's srcs used printed page numbers; every src now uses PDF pages, so that remark was corrected |
+| ARM-105 and `stack-hifi-a` not in store (cited by `designs/hifi/design.md`) | both product URLs answer 301 to the home page; both `.js` answer 404; `products.json` pages 1-3 hold 278 products with no ARM-105, ARM-102 or birdbath | upheld |
+| ARM-105 sheet, and the F12 IPD correction | p.3: 40° = 35.2 x 20.2, 21.5 mm, F/0.51, 0.55" LCoS 1920 x 1080, 1000 nits, 200:1, 22 mm, 12 mm height x 10 mm width, > 85%; p.10 note 3: 64 mm "corresponding to the interpupillary distance of the human eye" | upheld |
+| ARM-102 sheet | p.3: 60° = 52.3 x 29.4, 1920 x 1080, 500 nits, 500:1, 12 x 8 mm, 85%, "Optically Infinite", 4.4 cc | upheld |
+| ARM-101 FOV and prices (FOV cited by `designs/hifi/design.md`) | `.js`: DM-ARM-101 99900, DM-ADTTR-101 149900, DM-ARM-101-K 269900, all available; 30° = 26.16 (H) x 14.71 (V), 800 nits, 85%, 10 x 10 mm | upheld |
+| ECX335S: price 399 and pitch 8.23 µm (both corrected), luminance 3,000, Type 0.71, 1920 x 1080, LVDS | `.js` DM-OLEDC070-661 39900 cents, available; page 8.23 µm, 15.8 x 8.99 mm, LVDS; Sony ECX335SN-6 sheet p.1, p.3 sec. 5.2 and p.33 (Mode 4: 2,400 / 3,000 / 3,600 cd/m²) [141] | upheld. The page FAQ itself now says the listing "use[s] the Sony ECX335SN-6 display"; added to the record notes |
+| ECX336C luminance 3,000 (tag dropped) | DMGTX0023WGNA datasheet p.3 "Screen Brightness 3000 Nit, Sony ECX336CN"; ECX336BF sheet p.30 Mode 4 1,600 / 2,000 / 2,400 [142] | upheld |
+| SeeYA 0.49" maker and 1,800 nits | DM-OLED049-686 datasheet p.1 "SeeYA 0.49" Micro-OLED Specification, Model Name: SY049WDM02"; brightness 1,350 / 1,800 / 2,250 cd/m² | upheld. F1 still said "DisplayModule does not name the maker"; fixed, with source [143] |
+| DM-OLED050-1005 (ECX339A alternative) | `products.json` $299, available; linked sheet "SeeYA 0.5inch Micro-OLED (1600x1200)", model SY050WGM01 | upheld |
+| DMRXHMB $199 | `products.json` DMRXHMB 199.00, available | upheld |
+| DMHYX0060FHNA paragraph; DMLXX0070WUNA and the birdbaths not listed | `.js` $1,099, available, published 2025-12-02; datasheet sec. 2: MTF > 0.4 @ 4 ppl, TV distortion < 2%, 45° ± 0.5°, 2.4 ± 0.2 m, > 14 x 7 mm, horizontal superimposed image distance 3.5-4.9 m; IPX2 / IP5X [140]; `dmlxx0070wuna.js` 404 | upheld |
+| IEC 62471 exempt IR limit 100 W/m² (new record) | PMC13196475 via the OAI API: "exceeds the Exempt Group limit of 100 W·m⁻²"; Crossref: HardwareX 26, e00787, Labuda, Kuchta, Wohlmuthova, Seleng | upheld (secondary source; the IEC table is still unread) |
+| ICNIRP 2013 E_IR 100 W/m² (t ≥ 1000 s), 18,000·t^-0.75 below, 780-3000 nm; L_WVS 6300/α; ICNIRP 2020 statement | 2013 PDF p.88 eqns 19-21; p.86 printed eqn 9 "0.63 α^-1"; errata sheet 6300 α^-1 for t ≥ 100 s [134]; 2020 p.550 "based on established exposure limits", "pre-2013 ICNIRP (ICNIRP 1997) exposure limits for retinal thermal hazards" [135] | upheld. One src had quoted the eqn-19 band as the section header, which reads "Cornea and lens (780 nm–1 mm)"; src corrected |
+| `stat-waveguide-efficiency`: `geometric_efficiency_min` `CONFLICT`, the three new nit/lm keys, F10 rows | Xiong et al. via the PMC OAI API: "around 50–200 nit/lm", "around 650 nit/lm (2D EPE)", "around 17,000 nit/lm (Eq. S2)", "lower than 10%" [138]; arXiv 2601.04370 abstract and PDF: 4.1% → 33.5%, genetic-algorithm baseline 7.9% [139] | upheld. Context added to F10 and the record notes: Table 2 gives achromatic waveguides 650-1,000 nit/lm (2D EPE) and 1,500-3,000 nit/lm (1D EPE), about 4-6% and 9-18% of the bound (derived); the % conversions assume the bound's 60° / 10 mm geometry; the 4.1% is a random initialisation, not a baseline design |
+| `stack-hifi-b` price, FOV, ppd, T, eye nits | same `.js` and spec table as the DMGTX0068WUNA rows | upheld |
+
+**Hosts the verifiers wanted.** A wider allowlist would let a later cycle check these:
+- webstore.iec.ch: IEC 62471:2006 Table 6.1 exempt-group limits (the IR cornea/lens 100 W/m² at 1000 s, and the retinal-thermal weak-stimulus 6000/α).
+- eur-lex.europa.eu (answers HTTP 202 with an AWS WAF challenge): Directive 2006/25/EC Annex I, the IR exposure limit values.
+- framos.com: Sony ECX336C, ECX343E, ECX348E and ECX339A datasheets.
+- reach.dog: the ECX336C $315, ECX335S $235 / $395 and $104 HDMI-board prices.
+- www.jb-display.com: JBD Hummingbird I 30° FOV and 6,000 nits, Mini II and Phoenix figures.
+- www.ti.com, www.digikey.com and www.mouser.com: DLP EVM prices, lumens and lead times.
+- www.ovt.com: OP02220 and OP03021.
+- sony.mediaroom.com or www.sony-semicon.com: ECX350F values and its 40,000 JPY sample price.
+- www.tindie.com: the $558 birdbath and the ECX335 driver-board prices.
+- web.archive.org: the delisted DM-AR07-47 birdbath and ARM-105 product pages (price and specs).
+- www.edmundoptics.com (still a Cloudflare 403 to curl) and archive.optotune.com: EL-10-30 datasheet, price and stock, and push-pull lens prices.
+- www.smart-prototyping.com: North Star v3.1SPC combiner price, stock, 50% reflectance and 30.7 g; Deck X kit prices.
+- gamesbeat.com, www.auganix.org or www.lumusvision.com: Lumus Z-30 FOV, 11 g, and 5,500 vs 8,000 nits/W.
+- www.digilens.com: Insight30 spec sheet (FOV).
+- news.cision.com, es.slideshare.net or www.dispelix.com: Dispelix DPX-30 200 nit/lm and 82% T.
+- www.businesswire.com, en.prnasia.com or www.cellid.com: Cellid 60° sample module and J9 reference design.
+- www.insightmedia.info: Coretronic 640x480 green 32° module.
+- omdia.tech.informa.com or www.letinar.com: LetinAR 33% light efficiency.
+- ir.vuzix.com: Avegant in Ultralite Pro, and OEM order dates.
+- www.arcompare.com: Ultralite Pro price status.
+- littlebirdelectronics.com.au, www.adafruit.com and aggregate.org: LC light valve price, dark state and clear-state loss.
+- metavert.io and www.tomshardware.com: waveguide efficiency rules of thumb (30-50% geometric, 1% floor, WaveOptics 200 nit/lm).
+- www.uploadvr.com, heise.de and www.bhphotovideo.com: the `stack-lofi-b` donor-glasses values.
+
+**Resolved since the first log.** The ECX336C and ECX335S luminance `CONFLICT`s (the lower figures are the ECX336BF grade and the ECX335SN Mode-4 minimum); the ECX335S price (now a readable $399 bare panel); the SeeYA maker (SY049WDM02); the ARM-105 IPD (64 mm recommended).
+
+**Still UNVERIFIED, `CONFLICT` or search-extract only after this lane:**
+- **Prices:** ECX336C $315; the ECX335S $235 / $395 reseller prices (notes only); the reach.dog $104 board; Tindie prices ($558 birdbath, $528-579, driver boards); DLPDLCR230NPEVM $358.80 and DLPDLCR2000EVM $99; the North Star combiner $15 and kit prices; Adafruit $7.50; the DMGTX0068WUNA USB-C binocular driver board (not published).
+- **Delisted DisplayModule items:** ARM-105 $1,299 / $1,699, so `stack-hifi-a` $3,398; ARM-102 $3,999 / $4,599; DM-AR07-47 $999 (`CONFLICT` $1,099) and all its specs; the birdbath dev kit $1,499; the 42° birdbath $1,499; DMLXX0070WUNA $2,999.
+- **DMGTX0068WUNA (core of HiFi-B):** mass `CONFLICT` (25 vs 19.5 g); operating temperature `CONFLICT` (module -40 °C vs panel -20 °C); the measured virtual-image distance; logic, LVDS and driver-board power; driver latency.
+- **Safety limits:** the IEC 62471:2006 table itself (the 100 W/m² rests on a peer-reviewed secondary source plus the ICNIRP limit); the IEC retinal-thermal weak-stimulus value 6000/α (ICNIRP 2013 gives 6300/α); Directive 2006/25/EC Annex I.
+- **Panels and engines:** ECX339A price; ECX348E, ECX350F, JBD (Hummingbird I 6,000 nits and 30°, polychrome 3 lm, Mini II resolution `ASSUMED`), Himax, OmniVision and TI values (search extracts); the BOE maker of the 0.39" panel (DisplayModule's sheet names none); the ARM-101 OEM (Lingxi?).
+- **OEM waveguides:** Lumus Z-30 (efficiency `CONFLICT`, FOV and mass from a refused host); DigiLens 30° (`ASSUMED`); Dispelix 200 nit/lm and 0.82; Cellid, Lochn and Coretronic values; LetinAR 33%; Avegant in Ultralite Pro.
+- **Statistics:** diffractive 1% floor, geometric 30% (`CONFLICT`) and 50%, WaveOptics 200 nit/lm. All four `stat-ar-dimmer-ec-vs-lc` values and the LC-Tec ND212-AR 0.125 / 0.00098 are still unread. A design cites both records (`designs/hifi/design.md`), and www.lc-tec.se and the US 12092830 patent hosts are refused.
+- **Other parts:** the Optotune EL-10-30 values (no page on optotune.com; Edmund 403); the Adafruit 3627 clear T 0.25 and the light valves' 0.05 dark state; the North Star 50% reflectance and 30.7 g; the `stack-lofi-b` donor values.

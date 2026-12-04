@@ -1,0 +1,50 @@
+{
+ "slug": "optics-components-diy",
+ "counts": {
+  "confirmed": 32,
+  "corrected": 6,
+  "not_found": 7,
+  "unreachable": 10
+ },
+ "searches": 7,
+ "hosts_wanted": [
+  "webstore.iec.ch: IEC 62471:2006 Table 6.1 Exempt-group limits (the IR cornea/lens 100 W/m2 at 1000 s and the retinal-thermal weak-stimulus 6000/alpha)",
+  "eur-lex.europa.eu (answers HTTP 202 with an AWS WAF challenge): Directive 2006/25/EC Annex I, the IR exposure limit values",
+  "framos.com: Sony ECX336C, ECX343E, ECX348E and ECX339A datasheets",
+  "reach.dog: the ECX336C $315, ECX335S $235/$395 and $104 HDMI-board prices",
+  "www.jb-display.com: JBD Hummingbird I 6,000 nits, Mini II and Phoenix figures",
+  "www.ti.com / www.digikey.com / www.mouser.com: DLP EVM prices, lumens and lead times",
+  "www.ovt.com: OP02220 and OP03021",
+  "sony.mediaroom.com or www.sony-semicon.com: ECX350F values and its 40,000 JPY sample price",
+  "www.tindie.com: the $558 birdbath and the ECX335 driver-board prices",
+  "web.archive.org: the delisted DM-AR07-47 birdbath and ARM-105 product pages (price and specs)",
+  "www.edmundoptics.com (still a Cloudflare 403 to curl): EL-10-30 and push-pull lens prices",
+  "www.smart-prototyping.com: North Star v3.1SPC combiner price, stock, 50% reflectance, 30.7 g; Deck X kit prices",
+  "gamesbeat.com, www.auganix.org or www.lumusvision.com: Lumus Z-30 FOV, 11 g, 5,500 vs 8,000 nits/W",
+  "www.digilens.com: Insight30 spec sheet (FOV)",
+  "news.cision.com, es.slideshare.net or www.dispelix.com: Dispelix DPX-30 200 nit/lm and 82% T",
+  "www.businesswire.com, en.prnasia.com or www.cellid.com: Cellid 60 deg sample module and J9 reference design",
+  "www.insightmedia.info: Coretronic 640x480 green 32 deg module",
+  "omdia.tech.informa.com or www.letinar.com: LetinAR 33% light efficiency",
+  "www.jb-display.com: JBD Hummingbird I 30 deg FOV and 6,000 nits",
+  "ir.vuzix.com: Avegant in Ultralite Pro and OEM order dates",
+  "www.arcompare.com: Ultralite Pro price status",
+  "littlebirdelectronics.com.au, www.adafruit.com, aggregate.org: LC light valve price, dark state and clear-state loss",
+  "archive.optotune.com or www.edmundoptics.com (Cloudflare 403): EL-10-30 datasheet, price and stock",
+  "metavert.io and www.tomshardware.com: waveguide efficiency rules of thumb (30-50% geometric, 1% floor, WaveOptics 200 nit/lm)",
+  "www.uploadvr.com, heise.de, www.bhphotovideo.com: stack-lofi-b donor glasses values"
+ ],
+ "audit": {
+  "sampled": 38,
+  "upheld": 38,
+  "reverted_or_fixed": [
+   "data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna notes: removed the outdated remark that verifier B's sources use printed page numbers. Every datasheet source now gives PDF pages (p.3, 4, 7, 9 and 10 re-read); no value changed",
+   "data/optics-components-diy.yaml#iec-62471-exempt-ir-eye-limit.e_ir_long_exposure_w_m2 src: the ICNIRP 2013 p.88 section header was misquoted as 'Cornea and lens (780 nm-3 um)'. It reads 'Cornea and lens (780 nm-1 mm)'; the 780 nm-3 um band comes from the text of eqn 19. The quote is corrected and the value of 100 W/m2 is unchanged",
+   "research/optics-components-diy.md F1 SeeYA row: said 'DisplayModule does not name the maker', which was out of date. Now cites the linked SeeYA SY049WDM02 datasheet (1350/1800/2250 cd/m2) as new source [143]",
+   "stat-waveguide-efficiency (YAML notes and src, F10 rows, source [139]): added context, no value changed. Xiong Table 2 gives achromatic waveguides 650-1000 nit/lm (2D EPE) and 1500-3000 nit/lm (1D EPE), about 4-6% and 9-18% of the bound (derived). The percentage conversions assume the bound's 60 deg / 10 mm geometry. The arXiv 2601.04370 4.1% is a random initialisation, not a baseline design (genetic-algorithm baseline 7.9%)",
+   "data/optics-components-diy.yaml#sony-ecx335s notes: added that the DM-OLEDC070-661 page FAQ itself names the Sony ECX335SN-6. This strengthens a verifier correction and changes no value"
+  ],
+  "lint_ok": true,
+  "summary": "Audit of the second verify lane on research/optics-components-diy.md and data/optics-components-diy.yaml. The two verifiers reported 55 checks: 32 confirmed, 6 corrected, 7 not found and 10 unreachable.\n\nI re-opened the source for all 38 confirmed or corrected checks, using curl on allowed hosts only and no web searches. Hosts and files read:\n- www.displaymodule.com: product .js and pages, products.json pages 1-3 (278 products), and the DMGTX0068WUNA, ARM-105, ARM-102, Sony ECX335SN-6, ECX336BF, DMGTX0023WGNA, SeeYA SY049WDM02 / SY050WGM01 and DMHYX0060FHNA datasheets, plus the vendor blog.\n- PMC OAI API: PMC13196475 and Xiong PMC8546092.\n- api.crossref.org.\n- icnirp.org: the 2013 guideline with errata and the 2020 LED statement.\n- arxiv.org: 2601.04370, abstract and PDF.\n\nThe sample includes every value a design cites, and all of them hold:\n- DMGTX0068WUNA price_usd 899 (89900 cents, available)\n- DMGTX0068WUNA transmittance 0.8 ('> 80%')\n- ARM-101 fov_diag_deg 30\n- ARM-105 / stack-hifi-a not in the store (301 to home, .js 404, absent from 278 products)\n\nAll 38 were upheld on value, unit and product/variant, and none was reverted. I made five fixes, none of which changes a value:\n- removed a stale page-numbering remark in the DMGTX notes\n- corrected a misquoted ICNIRP section header in one source\n- updated the F1 SeeYA row, which still said the maker was unnamed, and added source [143]\n- added context to stat-waveguide-efficiency and F10: Table 2 ranges, a geometry caveat on the percentage conversions, and that 4.1% is a random initialisation\n- added the ECX335S page FAQ naming the Sony part\n\nI appended a second '## Verification log (2026-12-04)' section to the research note. It holds the outcome counts, the audited-sample table, the 23 hosts the verifiers wanted (duplicates merged), what was resolved since the first log, and what remains UNVERIFIED or CONFLICT. Still unresolved:\n- the delisted ARM-105/102 and DM-AR07-47 prices\n- the DMGTX mass and temperature CONFLICTs and its driver-board price\n- the IEC 62471 table itself and the 6000/alpha value\n- the stat-ar-dimmer-ec-vs-lc and LC-Tec values, which designs/hifi/design.md cites but which remain unread\n- the JBD, OEM waveguide, North Star, Optotune and Adafruit values\n\nChecks: the YAML loads (48 records), python3 -m calc.sources reports 0 source errors (454 records), and python3 -m pytest -q eval passes 6 of 6."
+ }
+}

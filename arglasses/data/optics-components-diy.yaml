@@ -70,6 +70,9 @@
     Do not confuse it with DisplayModule's cheaper $209 0.71-inch LVDS panel (DM-OLED071-681). Its linked sheet
     (https://www.displaymodule.com/cdn/shop/files/DM-OLED071-681datasheet.pdf, read) is the older Sony ECX335AF, whose
     brightest mode is 200 cd/m2, too dim for a see-through combiner.
+    Audit 2026-12-04 (verify lane): re-read the .js (DM-OLEDC070-661, 39900 cents, available), the page and the Sony
+    sheet (PDF p.1, p.3 sec. 5.2, p.33 sec. 12.1); all values match. The page's own FAQ now also says "DM-OLEDC070-661
+    and DM-OLED071-682 use the Sony ECX335SN-6 display", so the maker no longer rests on the linked sheet alone.
 
 - id: sony-ecx343e
   category: microdisplay
@@ -665,7 +668,12 @@
     SKU DMGTX0068WUNA, 89900 cents, available true) and the 11-page datasheet; price, transmittance > 80%, FOV 50 (H 42.4 /
     V 26.5), 1920 x 1200, 0-700 nits, 9 x 10 mm eye box, 22 mm eye relief, ~25 g vs 19.5 g, Tpnl -20 to 70 C, the 86 /
     100 mA IVCATH at 5000 cd/m2 and the 64 mm IPD all match. Page numbers: "p.3 text" / "p.4 table" in the older srcs
-    are PDF pages; verifier B's round-2 srcs use the printed folio, which is one lower (printed p.8 power table = PDF p.9).
+    are PDF pages; the printed folio is one lower (printed p.8 power table = PDF p.9).
+    Audit 2026-12-04 (verify lane): every datasheet src in this record now gives PDF pages (p.3 text, p.4 table and
+    sec. 2, p.7 sec. 3.3-3.4, p.9 sec. 3.6, p.10 sec. 4.1), so the earlier remark that verifier B used printed folios no
+    longer applies. Re-read the .js (89900 cents, available), the page spec table, Compatibility text and FAQ, and the
+    11-page datasheet: every value above matches. The power table's 86 mA typ is the same at 60 Hz and 120 Hz drive;
+    the 100 mA is its maximum column.
 
 # ---------------------------------------------------------------- eye-safety limit for head-worn IR (B-38; CYCLE.md invariant)
 - id: iec-62471-exempt-ir-eye-limit
@@ -678,7 +686,7 @@
   availability: shipping
   specs:
     e_ir_exempt_w_m2: {v: 100, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13196475/ (Labuda, Kuchta, Wohlmuthova, Seleng, 'A low-cost three-wavelength illumination system for camera-based photoplethysmography imaging', HardwareX 26, e00787, 2026, doi 10.1016/j.ohx.2026.e00787, confirmed on api.crossref.org; section 'Photobiological Safety Assessment of LED Ring Configurations According to IEC 62471': 'the IEC 62471 infrared hazard is defined directly in terms of irradiance rather than radiance. The calculated irradiance of 349 W·m-2 at 0.1 m exceeds the Exempt Group limit of 100 W·m-2'; read via the PMC OAI API. Secondary source: the IEC 62471 table itself was not read, webstore.iec.ch is refused by the proxy)", tag: null}
-    e_ir_long_exposure_w_m2: {v: 100, src: "https://www.icnirp.org/cms/upload/publications/ICNIRPVisible_Infrared2013.pdf (ICNIRP 2013 guidelines, Health Phys 105(1):74-96, p.88 'Cornea and lens (780 nm-3 um)', eqn 21: E_IR = 100 W m-2 for t >= 1000 s; read 2026-12-04)", tag: null}
+    e_ir_long_exposure_w_m2: {v: 100, src: "https://www.icnirp.org/cms/upload/publications/ICNIRPVisible_Infrared2013.pdf (ICNIRP 2013 guidelines, Health Phys 105(1):74-96, p.88 section 'Cornea and lens (780 nm-1 mm)': 'infrared irradiance E_IR in the wavelength range of 780 nm-3 um (eqn 19) should be limited by the exposure limits ... given in eqns (20) and (21)'; eqn 21: E_IR = 100 W m-2 for t >= 1000 s; read 2026-12-04)", tag: null}
     e_ir_band_nm: {v: [780, 3000], src: "https://www.icnirp.org/cms/upload/publications/ICNIRPVisible_Infrared2013.pdf (p.88 eqn 19: E_IR summed over 780-3000 nm; glossary: 'Irradiance in the infrared for wavelengths from 780 nm to 3000 nm')", tag: null}
     e_ir_t_min_s: {v: 1000, src: "https://www.icnirp.org/cms/upload/publications/ICNIRPVisible_Infrared2013.pdf (p.88 eqns 20-21: 18,000 t^-0.75 W m-2 for t < 1000 s; 100 W m-2 for t >= 1000 s)", tag: null}
     e_ir_short_exposure: {v: "18000 x t^-0.75 W/m2 for t < 1000 s", src: "https://www.icnirp.org/cms/upload/publications/ICNIRPVisible_Infrared2013.pdf (p.88 eqn 20)", tag: null}
@@ -699,6 +707,11 @@
     The PMC paper's example: IR LED ring 349 W/m2 at 0.1 m (over the exempt limit), about 8.27 W/m2 at 0.65 m. A
     cold-environment relaxation (400 W/m2 at 0 C) exists in ICNIRP 2013 p.88 and is not used here. eur-lex.europa.eu
     (Directive 2006/25/EC Annex I) answered with an AWS WAF challenge (HTTP 202, empty body), so it was not read.
+    Audit 2026-12-04 (verify lane): re-read PMC13196475 (OAI API; Table 3 IR ring 349 / 8.27 W/m2 at 0.1 / 0.65 m),
+    Crossref (HardwareX 26, e00787), the ICNIRP 2013 PDF (p.88 eqns 19-21; p.86 printed eqn 9 '0.63 alpha^-1'; errata
+    sheet 6300 alpha^-1 for t >= 100 s) and the ICNIRP 2020 statement p.550; all values match. One src wording was
+    fixed: the p.88 section header reads "Cornea and lens (780 nm-1 mm)"; the 780 nm-3 um band is the text of eqn 19
+    (was quoted as the header).
 
 # ---------------------------------------------------------------- OEM waveguides (no individual purchase found)
 - id: lumus-z-30
@@ -1006,7 +1019,7 @@
   specs:
     diffractive_efficiency_min: {v: 0.01, src: "https://metavert.io/compare/microled-vs-waveguide-displays (not re-read 2026-12-04: host refused: metavert.io; the peer-reviewed source below gives about 3% for a 30-deg full-colour SRG waveguide, not 1%)", tag: UNVERIFIED}
     diffractive_efficiency_max: {v: 0.10, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11317523/ (Ding et al. 2024, Light Sci Appl, doi 10.1038/s41377-024-01537-8, Introduction: Applied Materials' 20-deg FoV SRG full-colour waveguide display 'has an efficiency of 4500 nits/lm (~10%)', the 30-deg one '1300 nits/lm (~3%)')", tag: null}
-    geometric_efficiency_min: {v: 0.30, src: "https://metavert.io/compare/microled-vs-waveguide-displays (not re-read 2026-12-04: host refused: metavert.io). Conflicts with https://pmc.ncbi.nlm.nih.gov/articles/PMC8546092/ (Xiong et al. 2021, Table 2: partial-mirror combiner about 650 nit/lm with 2D EPE, about 4% of its 17,000 nit/lm lossless bound, derived) and https://arxiv.org/abs/2601.04370 (simulated geometric waveguide: 4.1% eyebox throughput before and 33.5% after coating optimisation)", tag: CONFLICT}
+    geometric_efficiency_min: {v: 0.30, src: "https://metavert.io/compare/microled-vs-waveguide-displays (not re-read 2026-12-04: host refused: metavert.io). Conflicts with https://pmc.ncbi.nlm.nih.gov/articles/PMC8546092/ (Xiong et al. 2021, Table 2: partial-mirror combiner about 650 nit/lm with 2D EPE, about 4% of its 17,000 nit/lm lossless bound, derived) and https://arxiv.org/abs/2601.04370 (simulated geometric waveguide: 4.1% eyebox throughput at a random initialisation and 33.5% after coating optimisation)", tag: CONFLICT}
     geometric_efficiency_max: {v: 0.50, src: "https://metavert.io/compare/microled-vs-waveguide-displays (not re-read 2026-12-04: host refused: metavert.io). The highest readable figure is 33.5%, a simulated optimum (https://arxiv.org/abs/2601.04370, Abstract and the results text with Fig. 2a: eyebox throughput 4.1% to 33.5%; a genetic-algorithm baseline reaches 7.9%)", tag: UNVERIFIED}
     efficiency_nits_per_lm: {v: 200, src: "https://www.tomshardware.com/news/waveoptics-waveguides-augmented-reality-glasses,36409.html (not re-read 2026-12-04: host refused: www.tomshardware.com). Matches the top of the 50-200 nit/lm typical diffractive range in https://pmc.ncbi.nlm.nih.gov/articles/PMC8546092/ (Table 2), which does not name WaveOptics", tag: UNVERIFIED}
     diffractive_combiner_nits_per_lm: {v: [50, 200], src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8546092/ (Xiong et al. 2021, Light Sci Appl, doi 10.1038/s41377-021-00658-8, read via the PMC OAI API: 'a typical value for the diffractive waveguide combiner is around 50-200 nit/lm'; Table 2: about 50 deg FoV, about 15 mm eyebox)", tag: null}
@@ -1025,6 +1038,15 @@
     simulates a geometric waveguide at 4.1% before and 33.5% after coating optimisation. So geometric 0.30 is CONFLICT
     (optimised-simulation territory, not a shipping value) and 0.50 stays UNVERIFIED; the 1% diffractive floor sits
     inside Xiong's derived 0.3-1.2% range but is not its floor.
+    Audit 2026-12-04 (verify lane): re-read Xiong et al. through the PMC OAI API and arXiv 2601.04370 (abstract and
+    PDF). Quotes and numbers match. Context the record did not carry: Xiong's Table 2 row "Achromatic waveguide"
+    (partial-mirror and skew-mirror) gives 650-1000 nit/lm with 2D EPE and 1500-3000 nit/lm with 1D EPE (skew mirror,
+    ref 199); against the 17,000 nit/lm bound that is about 4-6% and 9-18% (derived), still below 30%. The percentage
+    conversions assume the bound's 60 deg / 10 mm square geometry; the table rows are for about 50-60 deg and about
+    15 mm eyeboxes, so they are order-of-magnitude only. Xiong's "geometric optics" row (about 4,000 nit/lm, a tilted
+    half-mirror combiner, not a waveguide) is not a geometric-waveguide value. In arXiv 2601.04370 (KAUST, Meta) the
+    4.1% is a random initialisation within the thickness bounds, not a shipping or baseline design; its
+    genetic-algorithm baseline reaches 7.9% (PDF results text).
 
 # ---------------------------------------------------------------- stacks (derived builds; cite with the component ids)
 - id: stack-lofi-a-microoled-plate-bs
