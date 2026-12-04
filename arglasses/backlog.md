@@ -55,16 +55,16 @@ stable; never reuse one. Format: `B-<n>` | role | item | acceptance. Reports nam
 
 ## In progress (side lane, outside the cycle workflow; planners must not assign these files)
 
-Cycle 2 verification lanes (B-55), started 2026-12-04. Each lane owns one note and its data file; planners must not
-assign them:
+Cycle 2 side lanes, started 2026-12-04 next to the eight plan items (spec: `cycles/c002/side_items.json`); planners
+must not assign these files:
 
-- `research/sensing-compute-power.md`, `data/sensing-compute-power.yaml` (carries B-37)
-- `research/cots-display-glasses.md`, `data/cots-display-glasses.yaml` (carries the G2 / Rokid half of B-38)
-- `research/optics-components-diy.md`, `data/optics-components-diy.yaml` (carries the DisplayModule half of B-38)
-- `research/enterprise-ar-headsets.md`, `data/enterprise-ar-headsets.yaml`
-- `research/perception-channels.md`, `data/perception-channels.yaml` (records the designs and model.yaml cite)
+- perception-gap-records: `research/perception-gaps.md`, `data/perception-gaps.yaml`
+- error-base-rates-mix: `research/error-base-rates.md`, `data/error-base-rates.yaml`
+- seeded-error-pilot-protocol: `research/pilot-protocol.md`, `data/pilot-protocol.yaml`
+- silent-confirm-bench: `bench/lookalike.py`, `bench/tests/test_lookalike.py`, `bench/results/lookalike.*`, `bench/LOOKALIKE.md`
+- real-sop-task-graphs: `assistant/procedures/real/`, `assistant/tests/test_real_procedures.py`
 
-An item that needs a new record in one of these areas adds it to a NEW data file it owns.
+B-55 (five verification lanes, B-37 carried) landed before the items started: see `cycles/c002/lanes/`.
 
 ## Done
 

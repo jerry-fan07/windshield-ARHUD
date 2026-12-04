@@ -1,0 +1,205 @@
+{
+ "rationale": "Cycle-2 side lanes: deferred planner candidates whose owned files are new and disjoint from the eight plan items.",
+ "items": [
+  {
+   "id": "perception-gap-records",
+   "role": "researcher",
+   "title": "Perception-gap records: published numbers for the ASSUMED channel leaves (zone recall, VLM step false detections, trained count error, connected-tool delivery rate)",
+   "backlog_ids": [
+    "B-33",
+    "B-52"
+   ],
+   "targets": [
+    "LoFi ai.channels.zone.recall (ASSUMED)",
+    "LoFi ai.channels.step.fp_per_min (ASSUMED)",
+    "HiFi ai.channels.zone.recall (ASSUMED)",
+    "HiFi ai.channels.count.fp (ASSUMED)",
+    "HiFi ai.channels.tool.p (ASSUMED)",
+    "R-AI-4..8 design-input grade (0.485 LoFi / 0.515 HiFi)"
+   ],
+   "owned_files": [
+    "research/perception-gaps.md",
+    "data/perception-gaps.yaml"
+   ],
+   "read_first": [
+    "cycle/BRIEF.md",
+    "CYCLE.md",
+    "research/README.md",
+    "data/README.md",
+    "research/perception-channels.md",
+    "data/perception-channels.yaml",
+    "assistant/sim/perception.py",
+    "designs/lofi/params.yaml",
+    "designs/hifi/params.yaml",
+    "research/procedural-error-detection-ai.md",
+    "calc/sources.py"
+   ],
+   "scouts": [
+    "EGOCENTRIC HAND-IN-ZONE RECALL. Find published recall or sensitivity and false-trigger rates for detecting a hand entering or touching a defined region or object (aseptic zone, hood sash, contaminated surface, part zone) from a head-mounted camera, ideally with gloves. Candidates: hand-object contact detection on 100DOH, EgoHOS, VISOR or Ego4D hands; hand-hygiene and contamination detection studies; glove segmentation. Give numbers with URL, table or page and the exact setting.",
+    "VLM AND ONLINE STEP-DETECTION FALSE POSITIVES. Find published precision, false-detection rates or false alarms per minute for online or streaming procedure-step detection and mistake detection, especially zero-shot VLM methods: Ego4D GoalStep, HT-Step, EgoPER, CaptainCook4D, IndustReal, Assembly101, HoloAssist, and online step detection with GPT-4V, Gemini or InternVL. Give numbers per method with URL and table, the step rate of each dataset, and whether the method is zero-shot.",
+    "TRAINED SMALL-OBJECT COUNTING ERROR. Find published exact-count accuracy, or the rate of a wrong count, for trained detectors counting small parts (screws, fasteners, bolts, rivets, tubes, wells) in close-range images, as a function of object count N where available. Candidates: fastener-detection papers, counting benchmarks on arxiv, the Sensors / MDPI aerospace inspection literature via pmc.ncbi.nlm.nih.gov. Give numbers with URL and table.",
+    "CONNECTED-INSTRUMENT DELIVERY RATE. Find published delivery or packet-loss rates for BLE notifications and indications in a workshop or lab environment, and documented reliability or acknowledgement behaviour of instrument data links: Mettler Toledo MT-SICS over RS-232, Norbar NorTronic data output (www.norbar.com may refuse curl), Sartorius SBI. Also find whether the instruments buffer and resend readings. Give numbers with URL and quote."
+   ],
+   "instructions": "Create research/perception-gaps.md and data/perception-gaps.yaml. They give the designers citable records, next cycle, for the five ASSUMED channel leaves that cap the design-input half of the simulated rows' evidence:\n- LoFi zone.recall (0.5) and step.fp_per_min (0.1);\n- HiFi zone.recall (0.85), count.fp (0.05) and tool.p (0.99).\n\nRead assistant/sim/perception.py first, so that each record's value means exactly what the simulator uses: per-event recall, false events per minute, per-gate wrong-count probability, per-reading delivery probability.\n\nFor each leaf:\n- Find published numbers with the scouts and the web; at most 15 searches; read primary pages with curl or the NCBI APIs as the brief describes.\n- Write records under the data/README.md schema, with ids unique across data/ (prefix `gap-`), category model or statistic, price_usd null, and seen 2026-12-04.\n- Each spec is {v, src, tag}. Use a URL with page or table when the paper states the number for the same quantity. Use `derived: <arithmetic> from <URL>#page` with tag UNVERIFIED when you map a study's setting onto the simulator's. Never pick a value inside a range without a written mapping.\n- In notes, state which design leaf the record would back, the grade it would earn, and how its value compares with the current design value. The value may be worse: report it honestly.\n- If nothing usable exists, write a null-result entry in the note with the queries and sources checked. Do not create a record with v null.\n\nRules:\n- Do not edit research/perception-channels.md or data/perception-channels.yaml: a side lane is verifying them. Do not edit designs/ or model.yaml.\n- Do not edit research/INDEX.md; report that it needs a rebuild.\n- Research note format: F-numbered findings with confidence tags (research/README.md), and a final table 'leaf -> record -> grade -> value vs current'.\n\nCHECKS:\n- the YAML parse check\n- `python3 -m calc.sources` (0 errors; ids unique, references resolve)\n- `python3 -m pytest -q`\n\nSIDE LANE NOTE (orchestrator, 2026-12-04): this item runs as a side lane next to the eight cycle-2 items in cycles/c002/plan.json, which own designs/*, assistant/engine.py, assistant/sim/perception.py, assistant/sim/run.py, assistant/sim/model.yaml, assistant/events.py, assistant/guard.py and four research notes. Touch only your owned files. The five verification lanes (sensing-compute-power, cots-display-glasses, optics-components-diy, enterprise-ar-headsets, perception-channels) have landed, so their records are verified and free to cite.",
+   "acceptance": "Each of these must hold:\n1. research/perception-gaps.md and data/perception-gaps.yaml exist.\n2. At least 4 of the 5 target leaves have a candidate record, or a documented null result listing the queries and sources checked.\n3. Every spec value is a number with a URL src (page or table) or a written derived mapping tagged UNVERIFIED. No record has v null.\n4. Each record's notes name the design leaf it backs and its value against the current design value.\n5. `python3 -m calc.sources` reports 0 errors and pytest passes.\n6. No side-lane file, design file or model.yaml is changed.",
+   "expected_effect": "No score change this cycle.\n\nNext cycle, each leaf the designers re-cite moves from 0 to 0.5: +0.17 LoFi or +0.12 HiFi per leaf. That is about +0.35 LoFi and +0.37 HiFi if all five land.\n\nThe values may also correct optimism. For example, HiFi zone.recall 0.85 and count.fp 0.05 are ASSUMED low-end picks, so honest regressions in R-AI credits are possible."
+  },
+  {
+   "id": "error-base-rates-mix",
+   "role": "researcher",
+   "title": "Sourced error base rates for the 48 failure modes and the real error-class mix (makes precision-at-base-rates and the coverage claim evidence-backed)",
+   "owned_files": [
+    "research/error-base-rates.md",
+    "data/error-base-rates.yaml"
+   ],
+   "read_first": [
+    "cycle/BRIEF.md",
+    "data/README.md",
+    "research/README.md",
+    "assistant/procedures/*.yaml (errors[]: 48 modes)",
+    "assistant/sim/run.py (BASE_RATE_SRC)",
+    "research/wetlab-domain.md",
+    "research/aviation-mx-domain.md",
+    "research/procedural-error-detection-ai.md",
+    "data/wetlab-domain.yaml",
+    "data/aviation-mx-domain.yaml"
+   ],
+   "scouts": [
+    "THERP nominal human error probabilities, NUREG/CR-1278 (Swain & Guttmann 1983), on www.nrc.gov. Give the reachable PDF or ADAMS URL and the Chapter 20 table numbers and values for:\n- omitting an item from a written procedure (with and without a check-off);\n- selecting the wrong control or item from a group of similar ones;\n- errors reading digital vs analog displays;\n- errors setting a value.\nAlso give any HEART generic task values with a reachable source (www.osti.gov, ntrs.nasa.gov, apps.dtic.mil).",
+    "Aviation maintenance error mix and rates:\n- Graeber & Marx 1993 (Boeing; omissions 56%) and the Boeing MEDA results;\n- Hobbs & Williamson 2003 or the ATSB maintenance error study;\n- UK CAA CAP 716 / CAP 1367;\n- FAA or NTSB maintenance-error statistics.\nGive the percentages per class (omission, incorrect installation, wrong part, etc.) and any per-task rate, with page and URL (www.faa.gov, www.caa.co.uk, assets.publishing.service.gov.uk, www.ntsb.gov, ntrs.nasa.gov).",
+    "Wet-lab per-step error rates:\n- Lange 2023 (wrong-well, skip and repeat counts per run; the thesis is in data/wetlab-domain.yaml);\n- clinical-laboratory error rates (pre-analytical and labelling errors, e.g. Plebani's reviews via PMC);\n- pipetting volume-error frequencies;\n- cell-culture contamination or aseptic-breach frequencies.\nGive the numbers with denominators, page and URL (pmc / eutils / pubmed).",
+    "Real procedural error-class distributions in public error-annotated datasets: CaptainCook4D (the counts from annotation_json/error_annotations.json at https://raw.githubusercontent.com/CaptainCook4D/annotations/main/annotation_json/error_annotations.json, MIT licence), EgoPER, Assembly101 mistakes and HoloAssist. Give category counts per dataset with source paths. For CaptainCook4D, recompute the counts from the file and state its sha256."
+   ],
+   "instructions": "Goal: every errors[].rate in assistant/procedures/*.yaml is a bare ASSUMED number. So every precision_at_base_rates in eval/sim_*.json is ASSUMED too (run.py BASE_RATE_SRC), and those precisions decide the speech tier and the alert policy (B-27). Nothing says how much of a real error mix the simulator's classes cover either. Write a new note and a new data file; do not edit any other data or research file (the side-lane files are reserved).\n\n1. data/error-base-rates.yaml: one record per failure mode in the 8 procedures (48 modes; record id `rate-<proc>-<error_id>`, e.g. rate-wl1-wrong_primer_f), following data/README.md.\n   - Spec `per_run_rate: {v, src}`: the per-opportunity HEP (THERP, HEART or a domain study) times the opportunities per run, with the mapping written out (derived), or ASSUMED with the measurement that would replace it.\n   - Spec `per_opportunity_hep: {v, src}` where one exists.\n   - Records for the error-class mix of each domain and dataset (aviation, wet lab, CaptainCook4D and others), with counts and denominators.\n\n2. research/error-base-rates.md, with:\n   - (a) the method and each mapping;\n   - (b) a table of the 48 modes: current ASSUMED rate vs the sourced rate;\n   - (c) a coverage table mapping each real error class (omission, order, wrong item, wrong value, technique, preparation, timing, temperature, contamination / aseptic, tip reuse, plan arithmetic, handover) to the engine's error types (assistant/procedure.py ERROR_TYPES) and the channels that could see it, with the share of each real mix inside the simulator's scope;\n   - (d) open questions.\n   Every number needs {v, src}. Search extracts are UNVERIFIED. Do not edit research/INDEX.md; the integrator regenerates it.\n\n3. Checks: `python3 -c \"import yaml,sys; yaml.safe_load(open(sys.argv[1]))\" data/error-base-rates.yaml`, `python3 -m calc.sources` with 0 errors, and `python3 -m pytest -q`.\n\nSIDE LANE NOTE (orchestrator, 2026-12-04): this item runs as a side lane next to the eight cycle-2 items in cycles/c002/plan.json, which own designs/*, assistant/engine.py, assistant/sim/perception.py, assistant/sim/run.py, assistant/sim/model.yaml, assistant/events.py, assistant/guard.py and four research notes. Touch only your owned files. The five verification lanes (sensing-compute-power, cots-display-glasses, optics-components-diy, enterprise-ar-headsets, perception-channels) have landed, so their records are verified and free to cite.",
+   "acceptance": "1. data/error-base-rates.yaml has a record for each of the 48 (proc, error_id) modes, with per_run_rate {v, src}. At least 24 are derived or better with the mapping written out; the rest are ASSUMED with the replacing measurement named.\n2. Class-mix records exist for aviation maintenance, wet lab and at least one public procedural dataset (CaptainCook4D counts recomputed from the file, with its sha256).\n3. research/error-base-rates.md has the method, the 48-mode table and the coverage table with in-scope shares.\n4. `python3 -m calc.sources` reports 0 errors, the YAML loads and `python3 -m pytest -q` is green.",
+   "expected_effect": "No score change this cycle. It replaces 48 ASSUMED base rates with derived ones, so per_channel precision_at_base_rates (and with it the speech-tier and ASK policy decisions) becomes evidence-backed. It also quantifies the share of real errors the simulator models. An engineer follow-up wires the procedures' rate fields to these records and can add an unscored real-mix-weighted recall.",
+   "backlog_ids": [],
+   "targets": [
+    "precision_at_base_rates (per_channel, asks)",
+    "R-AI-6 basis",
+    "CYCLE.md coverage gaps"
+   ]
+  },
+  {
+   "id": "seeded-error-pilot-protocol",
+   "role": "researcher",
+   "title": "Seeded-error pilot protocol that turns R-AI-4..8 into MEASURED rows: seeding methods, truth capture, sample sizes and analysis",
+   "owned_files": [
+    "research/pilot-protocol.md",
+    "data/pilot-protocol.yaml"
+   ],
+   "read_first": [
+    "cycle/BRIEF.md",
+    "README.md (Safety)",
+    "CYCLE.md (safety invariants)",
+    "requirements/requirements.yaml (R-AI-4..8)",
+    "requirements/use-cases.md",
+    "assistant/procedures/*.yaml",
+    "assistant/perception/jsonl.py (truth lines)",
+    "assistant/sim/model.yaml (p_notice, cue_prevention, in_view, assoc_err replacement plans)",
+    "backlog.md (B-7, B-47, B-48, B-50, B-51, B-52)",
+    "designs/lofi/design.md (first measurements M1-M27)",
+    "research/wetlab-domain.md (Lange 2023 study design)"
+   ],
+   "scouts": [
+    "Seeded-error study designs in human-error and checking research:\n- White et al. 2010 (PMC3002832);\n- Westbrook et al. 2026 (doi 10.1136/bmjqs-2025-019743);\n- Lange 2023 (the AR liquid-handling thesis in data/wetlab-domain.yaml).\nFor each: how errors were seeded, participants per arm, errors per participant, the truth source, blinding, and the analysis. Give numbers with page and URL.",
+    "Can seeded faults be run on training hardware in aviation maintenance training? 14 CFR Part 147 (www.ecfr.gov) requirements for training equipment and projects, and FAA or EASA guidance on using training aircraft or components (www.faa.gov, www.easa.europa.eu). Is seeded-fault or 'bugged' aircraft training documented (FAA AMT handbooks, AC 147-3)? Give citations.",
+    "Statistics for the pilot: Wilson and Clopper-Pearson intervals for proportions and the exact Poisson (Garwood) interval for rates, with sourced formulas (e.g. Brown, Cai & DasGupta 2001, Statistical Science). Sample-size formulas to show a proportion's lower 95% bound exceeds a target, and to bound a Poisson rate below a target, with sources reachable via api.crossref.org or the allowed journal hosts."
+   ],
+   "instructions": "Goal: the next large evidence gain needs real sessions (STATE.md: 'The next large evidence gains need hardware and people'). Write the end-to-end protocol that measures the AI rows (recall, caught-before-commit, false alarms per hour, ASKs per hour, protected) with the LoFi kit (later HiFi) on real people in safe, seeded conditions. Complement B-7 (per-constant measurement protocols, research/measurement-plan.md); do not duplicate it, and cross-reference it where a constant is measured on the way.\n\n1. Settings, each with a safety review gate per CYCLE.md and README.md (the assistant never signs off; Z87.1 kept; the site safety officer accepts the modified PPE):\n   - a teaching wet lab, WL-1 and WL-2 with water and dye surrogates, no biohazard;\n   - a cell-culture-free BSC mock-up for WL-3 zone events, or a statement why WL-3 waits;\n   - an A&P school or training-component bench for AM-1 (a training wheel/brake assembly), AM-2 (a training panel) and AM-3 (an oil-filter mock-up); no airworthy aircraft.\n\n2. Seeding table: for every error mode in the 8 procedures (48 modes), the seeding method or the reason it cannot be seeded safely. Examples: a lookalike tube placed adjacent; a pipette preset to the wrong volume; a mislabelled bottle; a mixed-length fastener bin; a cotter pin pre-removed; an omitted-step instruction given to a confederate. Also give the blinding and what the participant is told.\n\n3. Truth capture: an overhead reference camera plus an experimenter log; dye readout for wells; timestamps for error onset and commit. Use the exact JSONL truth-line schema of assistant/perception/jsonl.py (error, error_type, step, t, deadline) so the B-47 scorer reads it. Give the rules for annotating false alarms and dismissals.\n\n4. Sample sizes, using the scouts' formulas:\n   - seeded errors per class needed to show recall's lower 95% bound >= the R-AI-4 target (0.75 LoFi) if the true value is 0.85;\n   - error-free hours needed to show FA/h <= 2 with 95% confidence if the true value is 1;\n   - participants and runs per arm, including a paper-protocol comparison arm in the style of Lange 2023.\n   Put the derived numbers in data/pilot-protocol.yaml as records with {v, src}.\n\n5. Analysis plan:\n   - which requirement rows become MEASURED;\n   - which model.yaml constants each arm retires on the way (p_notice, cue_prevention, in_view, in_view_display, assoc_err, voice compliance);\n   - stopping rules;\n   - a preregistration outline.\n\n6. Equipment and consumables list: price each item from a readable page or mark it ASSUMED; the LoFi kit itself is already costed in designs/lofi/bom.csv.\n\n7. Checks: every number has {v, src}; search extracts are UNVERIFIED. `python3 -m calc.sources` reports 0 errors and the YAML loads. Do not edit research/INDEX.md.\n\nSIDE LANE NOTE (orchestrator, 2026-12-04): this item runs as a side lane next to the eight cycle-2 items in cycles/c002/plan.json, which own designs/*, assistant/engine.py, assistant/sim/perception.py, assistant/sim/run.py, assistant/sim/model.yaml, assistant/events.py, assistant/guard.py and four research notes. Touch only your owned files. The five verification lanes (sensing-compute-power, cots-display-glasses, optics-components-diy, enterprise-ar-headsets, perception-channels) have landed, so their records are verified and free to cite.",
+   "acceptance": "1. research/pilot-protocol.md has:\n   - a seeding table covering all 48 procedure error modes (method, or why it cannot be seeded safely);\n   - a truth schema identical to the jsonl.py truth lines;\n   - a sample-size table with formulas, sources and the resulting n per class and hours per tier;\n   - settings with safety gates;\n   - the analysis plan naming each R-AI row and model.yaml constant it retires;\n   - an equipment list priced or marked ASSUMED.\n2. data/pilot-protocol.yaml holds the derived sample-size records with {v, src}.\n3. `python3 -m calc.sources` reports 0 errors and `python3 -m pytest -q` is green.",
+   "expected_effect": "No score change this cycle. It makes the first MEASURED R-AI evidence orderable as soon as the user buys the LoFi kit; today R-AI evidence is capped at 0.34-0.36 because every constant behind it is derived or ASSUMED. Together with B-47 (the session scorer) and B-7, it is the plan that lifts the evidence of the largest weighted rows (R-AI-4 and R-AI-5, gaps of 3.9 each on LoFi) toward 1.0.",
+   "backlog_ids": [
+    "B-7",
+    "B-47",
+    "B-50"
+   ],
+   "targets": [
+    "R-AI-4",
+    "R-AI-5",
+    "R-AI-6",
+    "R-AI-7",
+    "R-AI-8 (evidence path)",
+    "sim_model_grade"
+   ]
+  },
+  {
+   "id": "silent-confirm-bench",
+   "role": "builder",
+   "title": "Silent-confirm bench: how often OCR accepts a procedure's lookalike label or a wrong instrument value as the expected one",
+   "owned_files": [
+    "bench/lookalike.py",
+    "bench/tests/test_lookalike.py",
+    "bench/results/lookalike.json",
+    "bench/results/raw/lookalike.csv.gz",
+    "bench/results/lookalike.png",
+    "bench/LOOKALIKE.md"
+   ],
+   "read_first": [
+    "cycle/BRIEF.md",
+    "bench/README.md (findings 1, 4, 5 and the mapping section)",
+    "bench/render.py",
+    "bench/decode.py",
+    "bench/run_bench.py",
+    "bench/stats.py",
+    "assistant/procedures/*.yaml (object.lookalike and value.wrong fields)",
+    "assistant/sim/perception.py (how misreads and neighbour reads are emitted)",
+    "calc/metrics.py (camera_ppd)",
+    "cycles/c001/sim-coverage-alert-precision.md (Follow-ups: lookalike OCR confusion)"
+   ],
+   "scouts": [
+    "Which seven-segment-digit OCR can run offline in this sandbox?\n- a Tesseract traineddata for seven-segment displays (e.g. tessdata_ssd or letsgodigital) on raw.githubusercontent.com: exact URL, licence, size;\n- ssocr: apt or pip availability and licence.\nTest that the download URL answers 200 and report it.",
+    "How do the value displays the procedures read look on real instruments? Mechanical pipette volume counters (Eppendorf Research plus, Sartorius Tacta/mLINE): digit height in mm, the decimal marker, digit colours. Balance and pH-meter displays (seven-segment LCD) and electronic torque wrench displays (Norbar NorTronic): digit heights. Use the allowed hosts www.eppendorf.com, www.sartorius.com and www.norbar.com, or GitHub; mark anything seen only in a search extract UNVERIFIED."
+   ],
+   "instructions": "Goal: the simulator never produces a false confirm (assistant/sim/perception.py emits NEIGHBOUR ITEM, MISREAD or a x0.1/x10 bogus value, all of which mismatch), and the engine compares labels by exact string. A real OCR pipeline needs a tolerant matcher. Measure how often that matcher accepts the procedures' lookalikes, the silent misses that suppress the gate ASK. Reuse bench/render.py and bench/decode.py without modifying any existing bench file; add only the owned files.\n\nPart A, labels.\n- Pairs: every step with object.lookalike in assistant/procedures/*.yaml (17 steps, e.g. GAPDH-F 10uM vs GAPDH-R 10uM, AN3-5A vs AN3-4A, CH48110-1 filter vs CH48108-1 filter, 2x qPCR vs 2x PCR Master Mix, Trypsin-EDTA 0.25% vs 0.05%). Render both the expected label and the lookalike.\n- Sizes: the cap heights each design's camera gives at the step's char_mm and dist_mm (camera_ppd from calc.metrics for lofi and hifi), the 1920 px stream case from bench/README.md's mapping section, and 8, 12, 16 and 20 px.\n- Fonts: DejaVu Sans and DejaVu Sans Mono.\n- Degradations: clean, Gaussian defocus sigma 1.0 px, horizontal smear 0.3 x h, JPEG q 30.\n- n >= 200 renders per cell, seeded. Read with the bench's adapt-format configuration.\n- Matchers, each applied to the read against the expected label:\n  - (1) exact;\n  - (2) normalised (case, whitespace, punctuation; O=0, I=l=1 folding);\n  - (3) Levenshtein <= 1 after normalisation;\n  - (4) lookalike-aware: accept only if the read is strictly closer to the expected label than to the known lookalike.\n- Report per pair and matcher, each with a Wilson 95% CI and n:\n  - P(confirm | lookalike shown), the silent false confirm;\n  - P(reject | expected shown);\n  - P(no read).\n- Also report each pair's edit distance, and P(the same wrong outcome repeats) across 3 renders of the same string.\n\nPart B, instrument values.\n- Values: every step `value` in the 8 procedures (expected vs `wrong`, e.g. 84.5 vs 8.45 uL, 2.62 vs 26.2 g, 150 vs 75 lbf ft).\n- Renders: (i) DejaVu digits as on mechanical pipette counters, with the adaptbin pipeline (bench finding 5); (ii) seven-segment via render.sevenseg_master with a decimal-point dot, as on balances, pH meters and electronic tools. Use the display type the scouts find for each value kind; mark choices ASSUMED where unknown.\n- Size: the step's char_mm and dist_mm for both designs.\n- Decoders: Tesseract, plus a seven-segment recogniser if scout 1 finds one that installs offline (download into a scratch dir, never into the repo).\n- Parse a number, compare against expected +/- tol, and report with CIs:\n  - P(wrong value read within tol of expected), the silent confirm;\n  - P(expected read outside tol), a false alarm;\n  - P(no number);\n  - the decimal-point loss rate.\n\nPart C, write-up: bench/LOOKALIKE.md.\n- Tables, and the pairs and values whose silent-confirm rate exceeds 1% under matchers 2-3.\n- What this implies for the simulator: a p_false_confirm per edit distance and matcher; a per-display-type value curve; the correlated-frame effect. Write it as suggested structure and constants for the engineer and analyst items (B-29, B-15). Do not edit model.yaml or perception.py.\n- Caveats: synthetic render, ideal optics, Tesseract tessdata_fast.\n- Record decoder versions (decode.decoder_versions()) and the seed in lookalike.json.\n\nTests: bench/tests/test_lookalike.py runs in seconds with small n and skips cleanly without tesseract. It checks the matchers on fixed strings: 'GAPDH-R 10uM' vs 'GAPDH-F 10uM' has distance 1 and is accepted by matcher 3 but rejected by matcher 4; O/0 folding behaves as specified.\n\nRun `python3 -m pytest -q` and `python3 -m pytest -q bench/tests`. Keep the full run under about 30 min using the bench's worker pool.\n\nSIDE LANE NOTE (orchestrator, 2026-12-04): this item runs as a side lane next to the eight cycle-2 items in cycles/c002/plan.json, which own designs/*, assistant/engine.py, assistant/sim/perception.py, assistant/sim/run.py, assistant/sim/model.yaml, assistant/events.py, assistant/guard.py and four research notes. Touch only your owned files. The five verification lanes (sensing-compute-power, cots-display-glasses, optics-components-diy, enterprise-ar-headsets, perception-channels) have landed, so their records are verified and free to cite.",
+   "acceptance": "1. bench/results/lookalike.json covers all 17 object-lookalike steps and every value step in the 8 procedures, at both designs' pixel sizes. Each rate has n >= 200 per cell and a Wilson 95% CI, under the four matchers (labels) and per display type (values). Decoder versions and the seed are recorded.\n2. bench/LOOKALIKE.md tabulates the results and names every pair or value with a silent-confirm rate above 1% under the normalised or <= 1-edit matcher, with the proposed simulator structure.\n3. bench/tests/test_lookalike.py passes and skips without tesseract; `python3 -m pytest -q` stays green.\n4. No existing bench file is modified.",
+   "expected_effect": "No score change this cycle. It produces derived (synthetic-bench) rates for the silent false confirm, the largest unmodelled source of missed wrong_object and wrong_value errors (wrong_object recall today is 0.953 / 0.957). A follow-up perception change can then lower recall honestly with a cited number instead of an ASSUMED one. It also shows whether value reads need a seven-segment path or the tool channel.",
+   "backlog_ids": [
+    "B-29",
+    "B-52"
+   ],
+   "targets": [
+    "R-AI-4",
+    "R-AI-5 (future honest correction)",
+    "model.yaml misread_base / assoc_err structure",
+    "STATE top risk technical 1"
+   ]
+  },
+  {
+   "id": "real-sop-task-graphs",
+   "role": "engineer",
+   "title": "Author two real public SOPs into task graphs (CDC rRT-PCR plate setup; AC 43.13-1B cable tension, turnbuckle safetying and cotter pins) and list what the format cannot express",
+   "owned_files": [
+    "assistant/procedures/real/",
+    "assistant/tests/test_real_procedures.py"
+   ],
+   "read_first": [
+    "cycle/BRIEF.md",
+    "assistant/procedure.py",
+    "assistant/procedures/wl1_qpcr.yaml",
+    "assistant/procedures/am4_rigging.yaml",
+    "assistant/procedures/am1_wheel.yaml",
+    "requirements/use-cases.md",
+    "research/wetlab-domain.md",
+    "research/aviation-mx-domain.md",
+    "backlog.md (B-10, B-34)"
+   ],
+   "scouts": [
+    "From the CDC 2019-nCoV Real-Time RT-PCR Diagnostic Panel Instructions for Use (https://www.fda.gov/media/134922/download, answered 200 on 2026-12-04), extract:\n- the ordered steps of 'Reaction Master Mix and Plate Set Up' and NTC preparation;\n- per-reaction volumes of each component (N1, N2, RP primer/probe; master mix; water);\n- how many reactions to prepare;\n- the plate layout in Figure 1 (which wells get NTC, nCoVPC, HSC and samples);\n- every caution about order, contamination, glove changes or timing.\nGive page numbers.",
+    "From FAA AC 43.13-1B with change 1 (https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf, answered 200), extract the steps, numbers and cautions for:\n- paragraph 7-103 (cotter pins) and 7-122..7-127 (safety wire, safety-wiring procedures, oil caps, cotter pins);\n- 7-149 (cable system inspection) and 7-153 (cable tension adjustment, including any tension-vs-temperature rule or reference to the manufacturer's rigging chart);\n- 7-165..7-167 (turnbuckle installation, witness hole) and Table 7-8 (turnbuckle safetying guide).\nGive page numbers."
+   ],
+   "instructions": "Goal: today's procedures say themselves that their values are illustrative ('torque values illustrative', 'volumes illustrative'), and they are strictly linear. Show whether the task-graph format and the engine can hold real SOPs, and give B-10 (LLM authoring) a hand-authored gold reference to evaluate against.\n\n1. Write assistant/procedures/real/cdc_rtpcr_setup.yaml from the CDC IFU (scout 1), and assistant/procedures/real/ac43_cable_rigging.yaml from AC 43.13-1B (scout 2). The second covers cable tension measurement and adjustment, turnbuckle installation with the witness-hole check, turnbuckle safetying and cotter pins, with AMM-specific values marked as the AMM's.\n   - Use the existing schema (assistant/procedure.py) so that `assistant.procedure.load(path)` validates them. Put a `src` key inside each object / value / count / detail dict that cites the document, paragraph or page and URL; the engine ignores extra keys inside these dicts. Use YAML comments where a step has no check dict.\n   - Every expected value and tolerance must come from the SOP or be marked `ASSUMED: <what replaces it>` in its src.\n   - Error modes come from the SOP's own cautions and from requirements/use-cases.md, with commit points justified in a comment. Rates are bare (ASSUMED) and say so.\n   - Keep them in the real/ subdirectory: assistant.procedure.load_all() globs only procedures/*.yaml, so the simulator's set (8 procedures) and every score stay unchanged this cycle.\n\n2. Write assistant/procedures/real/README.md with a gap list of at least 8 features the SOPs need that the format or engine cannot express. Quote the SOP paragraph for each, and name the change it needs (procedure.py field, engine logic or new Obs kind). Candidates:\n   - per-sample loops with sample identity;\n   - control-well placement (NTC, positive, HSC);\n   - quantities computed from N reactions;\n   - partial order (components in any order);\n   - conditional re-measure loops (tension out of range -> adjust -> re-measure);\n   - table- or temperature-derived expected values;\n   - multi-instance checks (each turnbuckle);\n   - glove-change or contamination rules;\n   - hold points and independent-inspection roles;\n   - timers between steps.\n\n3. Run a private simulation of the two real procedures for both designs: 100 runs, seed 7, using run_once / score_run from assistant.sim.run read-only, in a scratch script or the test. Report recall, before-commit, FA/h and asks/h beside the illustrative wl1 and am4. Do not write eval/.\n\n4. Tests in assistant/tests/test_real_procedures.py:\n   - both files load and validate;\n   - every value and object check carries a src;\n   - load_all() still returns 8 procedures.\n\n5. Run `python3 -m pytest -q`.\n\nSIDE LANE NOTE (orchestrator, 2026-12-04): this item runs as a side lane next to the eight cycle-2 items in cycles/c002/plan.json, which own designs/*, assistant/engine.py, assistant/sim/perception.py, assistant/sim/run.py, assistant/sim/model.yaml, assistant/events.py, assistant/guard.py and four research notes. Touch only your owned files. The five verification lanes (sensing-compute-power, cots-display-glasses, optics-components-diy, enterprise-ar-headsets, perception-channels) have landed, so their records are verified and free to cite.",
+   "acceptance": "1. assistant/procedures/real/cdc_rtpcr_setup.yaml and ac43_cable_rigging.yaml load and validate with assistant.procedure.load. Every numeric expected or tol has a src citing the CDC IFU or AC 43.13-1B paragraph or page, or an explicit ASSUMED.\n2. assistant/procedures/real/README.md lists >= 8 format or engine gaps, each with an SOP quote or paragraph and the needed change.\n3. The report gives private-sim recall, before-commit, FA/h and asks/h for both designs on both real procedures beside wl1 and am4.\n4. assistant/tests/test_real_procedures.py passes; load_all() still returns 8 procedures; `python3 -m pytest -q` is green.",
+   "expected_effect": "No score change this cycle. It retires 'illustrative procedures' as a pilot-credibility gap, with two SOPs traceable line by line to public documents. It gives B-10 a gold reference set and B-34 the AC 43.13-1B basis for cable-tension checks, and it produces a concrete gap list that sets the next engine and format work.",
+   "backlog_ids": [
+    "B-10",
+    "B-34"
+   ],
+   "targets": [
+    "procedure coverage (CYCLE.md coverage gaps)",
+    "pilot credibility"
+   ]
+  }
+ ],
+ "deferred": []
+}
