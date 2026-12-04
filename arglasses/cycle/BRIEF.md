@@ -21,9 +21,9 @@ holds the rules you must follow:
   availability fact. Load `WebSearch` with ToolSearch `select:WebSearch` if it is not loaded; load `WebFetch` the same
   way to read primary pages. Some vendor hosts cannot be fetched from this sandbox; when a fetch fails, use the
   search result extracts and say so.
-- **Web searches are rationed.** About 200 searches are shared by every agent in the session until the user next
-  writes, and a cycle runs dozens of agents at once. Per agent: planner 0–2, scout ≤ 8, worker ≤ 8, red-team
-  reviewer ≤ 5, fixer ≤ 2, integrator 0.
+- **Web searches are rationed.** About 1,500 searches are shared by every agent in the session (the budget refills by
+  about 600 an hour), and a cycle runs dozens of agents at once. Per agent: planner ≤ 4, scout ≤ 15, worker ≤ 15,
+  red-team reviewer ≤ 8, fixer ≤ 4, verifier ≤ 10, integrator 0.
   - Spend searches only to find where a fact lives. Then read the primary page with curl (below).
   - Look first in `data/*.yaml`, `research/*.md` and GitHub (`raw.githubusercontent.com`, `api.github.com`).
   - Package registries (PyPI, npm) are open.

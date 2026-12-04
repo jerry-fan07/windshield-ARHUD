@@ -56,7 +56,7 @@ const ver = await parallel(HALVES.map(([k, part]) => () => agent(`${HEAD}
 ROLE: VERIFIER ${k} for research note ${NOTE} and data file ${DATA}. You may edit ONLY these two files, and only the values, src/tag fields and source lists you verify; verifier ${k === 'A' ? 'B' : 'A'} edits the same files at the same time, so make small, targeted edits (Edit tool, exact old/new strings), never rewrite either file wholesale, and re-read a passage right before you edit it.
 The note and records were written in a session whose web search was exhausted: many values are recalled from memory and tagged UNVERIFIED (or marked "rec", "recalled", "M"). Your job is to check them against primary sources.
 ${part}${focus}
-For each value: find the primary source (paper, standard, regulation, datasheet, vendor page). Use at most 5 web searches in total, only to locate where a fact lives; then read it with curl on an allowed host (pdftotext for PDFs; api.crossref.org/works/<doi> to confirm a citation's title, authors, year and venue). Then:
+For each value: find the primary source (paper, standard, regulation, datasheet, vendor page). Use at most 10 web searches in total, only to locate where a fact lives; then read it with curl on an allowed host (pdftotext for PDFs; api.crossref.org/works/<doi> to confirm a citation's title, authors, year and venue). Then:
 - confirmed: put the exact URL (deep link, page or table if possible) in src, and drop UNVERIFIED;
 - corrected: change the value to what the source says, cite it, and keep a short "was X (recalled)" note in the record's notes;
 - not_found / unreachable: keep UNVERIFIED and append to the src why (for example "host refused: www.example.org").
@@ -71,7 +71,7 @@ const audit = await agent(`${HEAD}
 ROLE: VERIFICATION AUDITOR for ${NOTE} and ${DATA}. You may edit only those two files. Be skeptical.
 Two verifiers report these checks:
 ${JSON.stringify(checked, null, 1)}
-1. Pick a sample of at least 10 "confirmed" or "corrected" checks (all of them if fewer), favouring values that designs or requirements cite (grep for "${SLUG}" in designs/, requirements/, assistant/sim/model.yaml). Re-open each source yourself (curl on an allowed host; at most 3 web searches) and check the value, unit and product/variant match exactly.
+1. Pick a sample of at least 10 "confirmed" or "corrected" checks (all of them if fewer), favouring values that designs or requirements cite (grep for "${SLUG}" in designs/, requirements/, assistant/sim/model.yaml). Re-open each source yourself (curl on an allowed host; at most 6 web searches) and check the value, unit and product/variant match exactly.
 2. Revert or fix any wrong edit (restore UNVERIFIED with the reason if the source does not say it).
 3. Append a section "## Verification log (${TODAY})" at the end of ${NOTE}: counts by outcome, the sample you audited and its result, the hosts the verifiers wanted (${JSON.stringify(ver.filter(Boolean).flatMap(v => v.hosts_wanted || []))}), and what remains UNVERIFIED.
 4. Validate the YAML and run cd ${ROOT} && python3 -m calc.sources and python3 -m pytest -q eval (report lint_ok).
