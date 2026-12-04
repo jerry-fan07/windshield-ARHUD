@@ -429,3 +429,107 @@ Proposed mapping (`ASSUMED`, from the hierarchy above): a **warning** (irreversi
 85. docs/ARHUD-PLAN-TFT-SPEC.md, windshield HUD plan (repository file; CR ≥ 1.15 vs 10,000 cd/m²; parallax formula)
 86. arglasses/research/optics-components-diy.md (sibling note: panel-shift and push-pull focus, Optotune settling time, dimmer speeds, waveguide transmittance)
 87. https://vrarwiki.com/wiki/Rokid_Max_2 (sib; diopter adjustment, `UNVERIFIED`)
+
+## Verification log (2026-12-04)
+
+Two verifiers (A and B) checked the recalled and `UNVERIFIED` values of this note and `data/display-human-factors.yaml` against primary sources; an auditor then re-opened a sample of their changes. Hosts are the sandbox allowlist in `cycle/BRIEF.md`; the auditor used no web search.
+
+**Outcomes reported by the verifiers (49 checks):** 19 confirmed, 7 corrected, 8 not found, 15 unreachable.
+
+- **Corrected (7):** Shibata 2011 coefficients and the form of the relation (near/far were swapped and the relation inverted; now the paper's Eq. 2, D_f = m·D_v + T, with m_near 1.035, T_near −0.626, m_far 1.129, T_far 0.442); the derived comfort coverages (0.45 m → 36-63 cm, 0.5 m → 39-72 cm, 2 m → 92 cm-19 m); the F5 rows, Summary, F16 #1 and HiFi implications that use them; the src text of `lofi_virtual_image_m` / `hifi_virtual_image_m` (values 0.5 / 0.45 m unchanged); `fov_diag_deg_plate_30cm` 28.6 → 28.7°; the design-target FOV src; the Holloway 1997 row (abstract wording, the 1 mm/ms rule left `UNVERIFIED`).
+- **Confirmed (19):** Campbell 1957 depth of focus 0.3 D (through Shibata 2011) and `hifi_focus_mismatch_d_max`; Hofstetter formulas (6 values); ISO 12312-1 categories 0-4 and the 75 % twilight/night limit (through Mello et al. 2021) and `hifi_transmittance_min` 0.80; SAE AS8055 ambient 10,000 fL (through FAA AC 25-11B) and the derived 34,263 cd/m²; WCAG 4.5 / 3 / 7; SLAS footprint and 96/384-well pitch (Opentrons labware files); `err_deg_per_ms_at_50dps` (now plain arithmetic); Azuma/Holloway citations; 14 CFR 25.1322 (3 levels); Sendelbach 72-99 %; OSHA 1910.95 85/90 dBA; Hoffman 2008, Laramee & Ware 2002 and Koulieris 2017 abstracts.
+- **Not found (8):** Z87.1-2020 clear-lens 85 %; AS8055 CR 1.2; ANSI/HFES 100 character heights; EN 12464-1 500 lx; IEC 62471 / ISO 7731 (verifier A); SLAS 1536-well pitch (PyLabRobot gives 2.3 mm rounded); Verrillo 250 Hz peak; Wickens 2008 modality claim.
+- **Unreachable (15):** Campbell & Westheimer 1960; HoloLens comfort page; Tang 2003 (A and B); Westbrook 2010 (A and B); Directive 2006/126/EC; Holden 2016; Fricke 2018; IEC 62471; ICNIRP 2013; ISO 7731 (B); NHTSA 2013; Gabbard, Peli, Sheedy, Ren, Trepkowski, Henderson & Feiner, Funk, Dixon, Wickens & Alexander (citations confirmed on Crossref, findings unread); Fischer et al. 1980.
+
+**Auditor sample (25 of the 26 confirmed or corrected checks, favouring values the requirements and design targets use; only `requirements/requirements.yaml` R-DSP-3 cites this note, and no design or `assistant/sim/model.yaml` cites it):** every source re-opened by curl on 2026-12-04.
+
+| # | Check (verifier outcome) | Re-opened at | Result |
+|---|---|---|---|
+| 1 | Shibata coefficients and Eq. 2 form (corrected) | PMC OAI full text of PMC3369815: Eq. 2 "D_f = m_far·D_v + T_far, D_f = m_near·D_v + T_near"; Fig. 17 caption m_near 1.035, T_near −0.626, m_far 1.129, T_far 0.442 (Fig. 23: 1.0352 / −0.6257 / 1.1286 / 0.4420) | upheld |
+| 2 | Derived coverages 36-63, 39-72, ≥ 92 cm (corrected) | recomputed: 36.3-63.4, 39.4-72.5, 91.9 cm-19.5 m; 0.40 m → 33.1-54.9; 0.60 m → 45.1-92.2; 1 m → 63.7-202 cm; the paper's own mobile example (0.33 m → 0.28-0.44 m) reproduces | upheld |
+| 3 | F5 rows, Summary, F16 #1, HiFi implications (corrected) | recomputed: content at 40 cm needs a focal plane at 0.306-0.510 m, at 60 cm 0.430-0.910 m | upheld |
+| 4 | `lofi/hifi_virtual_image_m` src (corrected) | same arithmetic | upheld |
+| 5 | Campbell 1957 depth of focus 0.3 D (confirmed) | PMC3369815: "We chose 0.3 D for the minimum because it corresponds to the eye's depth of focus (Campbell, 1957)"; reference list gives J Mod Opt 1957;4:157-164 (secondary only; pupil size not stated) | upheld |
+| 6 | `hifi_focus_mismatch_d_max` 0.3 (confirmed) | as #5 | upheld |
+| 7 | Hofstetter 15 − 0.25·age, 18.5 − 0.30·age, 25 − 0.40·age (confirmed) | PMC OAI full text of PMC13102466, Table 1 (Cureus 2026;18(3):e105684, doi 10.7759/cureus.105684) | upheld |
+| 8 | ISO 12312-1 categories > 80 / 43 / 18 / 8 / 3 % (confirmed) | PMC OAI full text of PMC8086354, Table 1 "adapted from ISO 12312-1:2013" (lower bounds exclusive; ≤ 2 % overlap between categories 0-3) | upheld |
+| 9 | 75 % twilight/night-driving limit; traffic-signal Q factors (confirmed) | PMC8086354 Background and abstract | upheld |
+| 10 | `hifi_transmittance_min` 0.80 (confirmed) | as #8 (category 0 is τv > 80 %) | upheld |
+| 11 | AS8055 ambient 10,000 fL (confirmed) | AC 25-11B PDF p. 120, F.4.7.1.1 "5 to 10,000 foot Lamberts (fL) as specified in SAE AS8055"; AC 90-106 also checked: the 0-10,000 fL clause is in the 2010 edition only, not 90-106A/B | upheld; edition and URL added to the record and to [38] |
+| 12 | 34,263 cd/m² (confirmed, derived) | 10,000 × 3.426259 = 34,262.6 | upheld |
+| 13 | WCAG 4.5 / 3 / 7 and the ratio definition (confirmed) | raw.githubusercontent.com w3c/wcag main: contrast-minimum.html, contrast-enhanced.html, terms/20/contrast-ratio.html | upheld |
+| 14 | SLAS footprint 127.76 × 85.48 mm (confirmed) | Opentrons biorad_96_wellplate_200ul_pcr/1.json (Corning files 85.47) | upheld |
+| 15 | 96 / 384-well pitch 9.0 / 4.5 mm; well tops 6.86 / 5.46 mm (confirmed) | Opentrons corning_96_wellplate_360ul_flat, corning_384_wellplate_112ul_flat, biorad_96 files | upheld |
+| 16 | `fov_diag_deg_plate_30cm` 28.7° (corrected) | 2·atan(76.86/300) = 28.74°; 24.0° × 16.2° also reproduce | upheld |
+| 17 | Design-target FOV src 28.7° (corrected) | as #16 | upheld |
+| 18 | `err_deg_per_ms_at_50dps` 0.05 as arithmetic (confirmed) | 50°/s × 1 ms | upheld |
+| 19 | Holloway 1997 row (corrected) | Crossref abstract, 10.1162/pres.1997.6.4.413: "Even for moderate head velocities, system delay causes more registration error than all other sources combined"; "eye tracking is probably not necessary" | upheld |
+| 20 | 14 CFR 25.1322, 3 levels, (c)(2), (d), (e)(1)-(2) (confirmed) | eCFR versioner API, title 14 part 25 section 25.1322 (Amdt. 25-131) | upheld |
+| 21 | Sendelbach & Funk 72-99 % (confirmed) | Crossref abstract, 10.4037/nci.0b013e3182a903f9 | upheld |
+| 22 | OSHA 1910.95 action level 85 dBA, PEL 90 dBA for 8 h (confirmed) | eCFR versioner API, 1910.95 (c)(1)-(2) and Table G-16 | upheld |
+| 23 | Hoffman et al. 2008 (confirmed) | PMC OAI (oai_dc) abstract of PMC2879326 | upheld |
+| 24 | Laramee & Ware 2002 (confirmed) | Crossref abstract, 10.1145/568513.568516 | upheld |
+| 25 | Koulieris et al. 2017 (confirmed) | Crossref abstract, 10.1145/3072959.3073622 | upheld |
+
+Not sampled: the Azuma/Holloway citation-only check. Also re-opened (outcome "not found"): FAA DOT/FAA/AM-25/07 contrast table. The verifier's values are right, but the table starts on p. 25, and the report date is January 2025 (page footers say November 2024). The auditor added two rows from that table: HUD contrast "required (monochromatic)" 1.5:1 (Weintraub & Ensing 1992) and HWD 1.4:1 (Rash et al. 1998). With them, both ends of R-DSP-3's "1.15-1.5" HUD floor have a (secondary) source. Spot-checked secondaries for unreachable items: PMC6668604 (Tang 82 %), PMC12329158 (NHTSA 2 s / 12 s) and PMC3437811 (Westbrook 12.1 % / 12.7 %) say what the records quote. Those tags rightly stay `UNVERIFIED` until the primaries are read.
+
+**Fixes by the auditor:** no verifier edit was wrong, so nothing was reverted. The auditor made three edits. (1) Record `sae-as8055-hud` and source [38] now give the AC 90-106 edition and URL, the AM-25/07 report date and pages, and the two added table rows. (2) The F2 row was changed to match. (3) The stale Summary sentence ("recalled, not re-read") and the YAML header now point to this log.
+
+**Hosts the verifiers wanted (open questions for the session's network settings):**
+
+- `www.sae.org`: SAE AS8055 HUD contrast ratio (is it 1.2 against 10,000 fL?), behind R-DSP-3.
+- `www.isea.org` or `webstore.ansi.org`: ANSI/ISEA Z87.1-2020 clear-lens luminous transmittance (85 %?), behind R-DSP-5.
+- `www.osha.gov`: on the allowlist, but CloudFront returns 403 to curl. Wanted for the 1976-01-07 Z87.1 clear-lens interpretation (≥ 89 % for Z87.1-1968, search extract only) and the computer-workstation monitor eTool (character height).
+- `learn.microsoft.com`: HoloLens comfort page (2.0 m focal distance, 1.25-5 m hologram zone).
+- `www.iso.org`: on the allowlist, but serves a JavaScript/Cloudflare challenge. Wanted for the ISO 7731 15 dB criterion and the ISO 12312-1 and ISO 9241-303 abstracts.
+- `jov.arvojournals.org`: on the allowlist, but CloudFront returns 403. Worked around through the PMC OAI API.
+- `pubmed.ncbi.nlm.nih.gov` and `pmc.ncbi.nlm.nih.gov` article and PDF pages: on the allowlist, but curl gets a browser check or JavaScript proof-of-work page. Wanted for the Westbrook 2010, Holden 2016, Fricke 2018 and Dixon 2013 abstracts and the Campbell & Westheimer 1960 scanned PDF (PMC1363238).
+- `dl.acm.org`: Tang et al. 2003 (82 %), Konrad 2016 and Funk 2016 findings.
+- `www.tandfonline.com`: Campbell 1957 depth of field (primary).
+- `hfes.org`: ANSI/HFES 100-2007 character height.
+- `webstore.iec.ch`, `www.icnirp.org`, `journals.lww.com`: IEC 62471 Exempt-group IR limits (100 W/m², 6,000/α, 200 mm) and the ICNIRP 2013 corneal IR limit.
+- `eur-lex.europa.eu`: Directive 2006/126/EC Annex III visual-field text.
+- `jamanetwork.com`: Westbrook 2010 abstract (12.1 % / 12.7 %).
+- `www.sciencedirect.com`: Holden 2016 and Fricke 2018 abstracts.
+- `www.federalregister.gov` or `www.nhtsa.gov`: NHTSA 2013 glance limits (2 s / 12 s).
+- `www.cs.unc.edu` or `direct.mit.edu`: the Azuma 1997 lag example and the Holloway 1997 full text (1 mm per ms rule).
+- `www.slas.org`: ANSI/SLAS 4-2004 1536-well pitch.
+- `ntrs.nasa.gov`: Fischer, Haines & Price 1980, NASA TP-1711.
+
+**Still `UNVERIFIED` after this pass (49 spec values in the YAML):**
+
+- `stat-bg-luminance-lab-bench.illuminance_lx_min`: EN 12464-1, 500 lx.
+- `sae-as8055-hud.contrast_ratio_min`: 1.2.
+- `ansi-isea-z87-1-2020-lens-transmittance.transmittance_clear_min`: 0.85.
+- `accommodation-dynamics-campbell-westheimer-1960`: 4 values.
+- `hofstetter-accommodation-amplitude`: the two age limits from the half-amplitude rule.
+- `microsoft-hololens-2-focal-guidance`: 3 values.
+- `stat-focus-mismatch-cots-vs-near.mismatch_d_vid_6m`: its 6 m VID input is unverified.
+- `ansi-hfes-100-2007-character-height`: 5 values, and the 4 `stat-ppd-for-legible-text` values derived from them.
+- `ansi-slas-microplate-standards.well_pitch_1536_mm`.
+- `eu-directive-2006-126-visual-field`: 4 values.
+- `holden-2016-myopia-prevalence`: 4 values.
+- `fricke-2018-presbyopia-prevalence`: 2 values.
+- `iec-62471-photobiological-safety`: 3 values.
+- `icnirp-2013-incoherent-optical-radiation`: 1 value.
+- `tang-2003-ar-assembly-errors`: 1 value.
+- `iso-7731-auditory-danger-signals`: 1 value.
+- `westbrook-2010-interruption-errors`: 2 values.
+- `nhtsa-2013-visual-manual-glance`: 2 values.
+- `stat-vibrotactile-peak-sensitivity`: 1 value.
+- In `stat-display-hf-design-targets`: `lofi_focus_mismatch_d_max` (0.5 D rule), `lofi_ppd_min`, `hifi_ppd_min`, `hifi_text_height_min_arcmin` and `peripheral_field_h_min_deg`.
+
+Of these, Directive 2006/126/EC, Holden, Fricke, Tang, Westbrook and NHTSA match a peer-reviewed secondary source. Rows that exist only in the note and are still `UNVERIFIED`:
+
+- the "0.5 D rule"
+- the Campbell 1957 primary and its pupil condition
+- the Konrad 2016, Gabbard 2019, Peli 1990, Sheedy 2002, Ren 2016, Trepkowski 2019, Henderson & Feiner 2011, Funk 2016, Dixon 2013, Wickens & Alexander 2009 and Fischer 1980 findings
+- the Wickens 2008 modality claim
+- the Azuma 50°/s example and Holloway's 1 mm/ms rule
+- the "1.3 minimum / 1.5 desirable" HMD contrast values
+- the textbook monocular field
+- Z87.1 side coverage and the Z87-2 marking
+- IEC 60825-1 Class 1 for VCSELs
+- the 2020 myopia figure (~34 %)
+
+Requirement owners should note two things. R-DSP-5's "clear Z87.1 lenses are ≥ 0.85" is still unsourced; ISO 12312-1 category 0 (> 80 %) is the sourced alternative. R-DSP-3's 1.15-1.5 HUD floor can now cite the FAA AM-25/07 table, a secondary source.
