@@ -466,64 +466,85 @@
   availability: unknown
   verified_online: false
   specs:
-    fatalities: {v: 189, src: "https://en.wikipedia.org/wiki/Lion_Air_Flight_610", tag: UNVERIFIED}
-    aoa_sensor_bias_deg: {v: 21, src: "https://en.wikipedia.org/wiki/Lion_Air_Flight_610", tag: UNVERIFIED}
+    fatalities: {v: 189, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/ASR1901.pdf#page=2"}
+    aoa_sensor_bias_deg: {v: 21, src: "https://en.wikipedia.org/wiki/Lion_Air_Flight_610 (not read: host refused en.wikipedia.org; KNKT final report on knkt.go.id also refused. NTSB ASR-19-01 p.2 gives the DFDR left-right AOA difference as 'about 20 deg', consistent but not the bias figure)", tag: UNVERIFIED}
   notes: >-
     The replacement AOA sensor, repaired off-site, carried a 21 deg bias that the post-installation test did not
     reveal. Design factors (MCAS) dominate. Maintenance angle: log test values and compare them with the other side.
+    Verified 2026-12-04 in NTSB Safety Recommendation Report ASR-19-01 (2019), p.2: 'All 189 passengers and crew on
+    board died'; the DFDR recorded the left AOA sensor 'about 20 deg higher than the right' for the entire flight.
+    The 21 deg bias, the off-site repair and the post-installation test are KNKT findings not re-read here.
 
 - id: accident-alaska-1282
   category: other
   name: Alaska Airlines 1282, B737-9 N704AL, door plug departure, 2024-01-05
-  vendor: NTSB DCA24MA063
+  vendor: NTSB DCA24MA063 (final report AIR-25-04, adopted 2025-06-24)
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
+  verified_online: true
   specs:
-    fatalities: {v: 0, src: "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx", tag: UNVERIFIED}
-    retaining_bolts_missing: {v: 4, src: "https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx", tag: UNVERIFIED}
+    fatalities: {v: 0, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2504.pdf#page=10"}
+    retaining_bolts_missing: {v: 4, src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AIR2504.pdf#page=10"}
   notes: >-
     The 4 bolts that keep the plug from moving vertically were not reinstalled after the plug was opened for rivet
-    rework at the factory, and the opening was not recorded. Also https://en.wikipedia.org/wiki/Alaska_Airlines_Flight_1282.
+    rework at the factory, and the opening was not recorded. Verified 2026-12-04 in NTSB AIR-25-04 executive summary
+    (p. x, PDF p.10) and https://www.ntsb.gov/investigations/Pages/DCA24MA063.aspx: 1 flight attendant and 7
+    passengers had minor injuries, no deaths; the four bolts were missing before delivery; Boeing personnel opened the
+    plug for rivet rework, no removal record was generated, and the plug was closed without its bolts and with no
+    quality-assurance inspection. Probable cause: Boeing's failure to provide adequate training, guidance and oversight
+    for its parts-removal process; FAA oversight contributing.
     A production case, but the same pattern as MRO: an undocumented removal, then an omission at reinstallation.
     Catchable: an 'opened, so must be closed' ledger, bolt and cotter pin count, and an auto-drafted removal record.
 
 - id: accident-ups-2976
   category: other
-  name: UPS Airlines 2976, MD-11F, Louisville KY, 2025-11-04 (investigation open)
-  vendor: NTSB
+  name: UPS Airlines 2976, MD-11F N259UP, Louisville KY, 2025-11-04 (investigation open)
+  vendor: NTSB DCA26MA024
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
-  verified_online: false
-  specs: {}
+  verified_online: true
+  specs:
+    fatalities: {v: 14, src: "https://www.ntsb.gov/investigations/Pages/DCA26MA024.aspx"}
   notes: >-
-    The left engine and pylon separated on take-off. Preliminary findings reported fatigue cracking in the pylon aft
-    mount (UNVERIFIED). Fatality count and the role of maintenance or inspection were not verified this cycle. Source:
-    https://en.wikipedia.org/wiki/UPS_Airlines_Flight_2976. Re-check the NTSB docket in cycle 1.
+    The left engine and pylon separated on take-off. Verified 2026-12-04: NTSB page DCA26MA024 (updated 2026-01-14)
+    gives 3 crew and 11 people on the ground killed, 23 others on the ground injured; status ongoing. NTSB preliminary
+    report (https://www.ntsb.gov/investigations/Documents/Preliminary%20Report%20DCA26MA024.pdf, PDF pp. 9-10): fatigue
+    cracks plus overstress in the left pylon aft mount lugs; the GVI and detailed visual inspection of the left pylon
+    aft mount (72-month interval) were last done 2021-10-28; special detailed inspections of the aft mount lugs
+    (due 29,200 cycles) and wing clevis (28,000 cycles) were not yet due at 21,043 cycles. The January 2026 update
+    (https://www.ntsb.gov/investigations/Documents/DCA26MA024%20Investigative%20Update.pdf) (p.2) adds fatigue cracking
+    of the aft mount spherical bearing race and a Boeing service letter on earlier race failures. Inspection
+    finding, not catchable by glasses beyond inspection-coverage tracking. Was: fatality count not verified.
 
 # ---------------------------------------------------------------- regulations: roles and records (US)
 - id: faa-14cfr-43-maintenance-records
   category: standard
-  name: 14 CFR Part 43 - maintenance, rebuilding and alteration (43.3, 43.7, 43.9, 43.11, 43.12, 43.13)
+  name: 14 CFR Part 43 - maintenance, rebuilding and alteration (43.3, 43.7, 43.9, 43.11, 43.13; 43.12 now 14 CFR 3.403)
   vendor: FAA
   price_usd: 0
   price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs:
-    record_elements_43_9: {v: 4, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43", tag: UNVERIFIED}
+    record_elements_43_9: {v: 4, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43/section-43.9#p-43.9(a)"}
   notes: >-
-    43.9(a) record content: (1) description of the work or reference to acceptable data; (2) completion date; (3) name
-    of the performer; (4) for return to service, signature, certificate number and kind of certificate. 43.3/43.7: who
-    may perform maintenance / approve return to service. 43.11: inspection records. 43.12: no fraudulent or
-    intentionally false entries or alterations. 43.13(a): use the methods in the current manufacturer's manual/ICA (or
-    other acceptable methods) and the necessary tools. Assistant consequence: it may pre-fill (1)-(3) for human
-    review; it never signs; every value it shows comes from current approved data with a revision ID.
+    Verified in eCFR (title 14 up to date as of 2026-12-02). 43.9(a) record content: (1) description of the work or
+    reference to data acceptable to the Administrator; (2) completion date; (3) name of the person performing the work
+    if other than the person in (a)(4); (4) if performed satisfactorily, signature, certificate number and kind of
+    certificate of the person approving the work (the signature is the return-to-service approval for that work only).
+    43.3/43.7: who may perform maintenance / approve return to service. 43.11: inspection records. 43.13(a): use the
+    methods in the current manufacturer's maintenance manual/ICA (or other methods acceptable to the Administrator)
+    and the tools needed. CORRECTED: 43.12 (falsification) is [Reserved] since 2025-11-03; the rule now sits in
+    14 CFR 3.403 (https://www.ecfr.gov/current/title-14/chapter-I/subchapter-A/part-3/subpart-D/section-3.403), which
+    covers fraudulent or intentionally false statements, fraudulent reproduction or alteration, and knowingly
+    omitting a material fact, in any document 'in any format' kept to show compliance (was '43.12', recalled).
+    Assistant consequence: it may pre-fill (1)-(3) for human review; it never signs; every value it shows comes from
+    current approved data with a revision ID; a removal it saw must not be left out of a draft record (3.403(c)).
 
 - id: faa-14cfr-65-mechanic-privileges
   category: standard
@@ -533,12 +554,15 @@
   price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-65
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    65.81: a mechanic may not exercise privileges unless they understand the manufacturer's current instructions and
-    maintenance manuals for the task, plus rules on prior experience and supervision. 65.85/65.87: airframe and
-    powerplant privileges; 65.95: IA. Responsibility stays with the certificated person.
+    Verified in eCFR 2026-12-04 (https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-65/subpart-D/section-65.81,
+    amended by Amdt. 65-66, 90 FR 35218, 2025-07-24). 65.81(b): a mechanic may not exercise privileges unless they
+    understand the manufacturer's current instructions and the maintenance manuals for the specific operation; 65.81(a)
+    adds the prior-experience rule (work performed earlier, or under direct supervision). 65.85/65.87: airframe and
+    powerplant return-to-service privileges (excluding major repairs and alterations); 65.95: IA. Responsibility stays
+    with the certificated person.
 
 - id: faa-14cfr-121-rii
   category: standard
@@ -548,12 +572,15 @@
   price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    121.369(b): the manual designates RIIs, including at least items whose improper performance, or use of improper
-    parts or materials, could endanger safe operation. 121.371(c): no person may perform a required inspection of work
-    they performed. 135.427/135.429 are the Part 135 equivalents. Consequence: the assistant is never the inspector or
+    Verified in eCFR 2026-12-04 (https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121/subpart-L/section-121.371).
+    121.369(b)(2): the manual designates the items that must be inspected (required inspections), including at least
+    those that could result in a failure, malfunction or defect endangering safe operation if not performed properly
+    or if improper parts or materials are used. 121.371(c): no person may perform a required inspection if he
+    performed the item of work required to be inspected; 121.371(a)/(b): the inspector must be certificated, trained,
+    authorized and under an inspection unit. 135.427/135.429 are the Part 135 equivalents (135.429(c) same wording). Consequence: the assistant is never the inspector or
     the second person. RII steps trigger 'evidence package' mode, handing frames and values to the human inspector.
 
 - id: faa-14cfr-121-380-records
@@ -564,13 +591,16 @@
   price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs:
-    retention_years: {v: 1, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121", tag: UNVERIFIED}
+    retention_years: {v: 1, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-G/part-121/subpart-L/section-121.380#p-121.380(c)(1)"}
   notes: >-
-    Records of the work are kept until the work is repeated or superseded, or for 1 year after it was done.
-    Status-type records (total time, life-limited parts, AD status) transfer with the aircraft. 91.417 is similar for
-    Part 91 (https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91).
+    Verified in eCFR 2026-12-04. 121.380(c)(1): records showing the airworthiness-release requirements were met are
+    kept until the work is repeated or superseded by other work, or for one year after the work is performed (last
+    complete overhaul records: until superseded by work of equivalent scope). 121.380(c)(3): status records (total
+    time, life-limited parts, overhaul times, inspection status, AD status, major alterations) transfer with the
+    aircraft. 91.417(b)(1)-(2) has the same 1-year / transfer rule for Part 91
+    (https://www.ecfr.gov/current/title-14/chapter-I/subchapter-F/part-91/subpart-E/section-91.417).
 
 - id: faa-14cfr-145-repair-station
   category: standard
@@ -580,73 +610,91 @@
   price_src: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs:
-    record_retention_years: {v: 2, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145", tag: UNVERIFIED}
+    record_retention_years: {v: 2, src: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-H/part-145/subpart-E/section-145.219#p-145.219(c)"}
   notes: >-
-    145.109: test and inspection equipment calibrated to standards traceable to NIST (or acceptable to the FAA), so a
-    connected wrench's calibration status matters. 145.157: persons authorised to approve return to service.
-    145.213: inspection of maintenance. 145.219: records in English, kept at least 2 years from return to service.
+    Verified in eCFR 2026-12-04. CORRECTED: 145.109(b) requires test and inspection equipment and tools used for
+    airworthiness determinations to be 'calibrated to a standard acceptable to the FAA'; it does not name NIST (was
+    'traceable to NIST', recalled). A connected wrench's calibration status still matters. 145.109(d): current
+    maintenance documents and data must be accessible when the work is done (section amended 2026-11-10,
+    91 FR 72407). 145.157(a): persons approving return to service must hold a Part 65 mechanic or repairman
+    certificate (US stations). 145.213: inspection of maintenance. 145.219(a)/(c): records in English, kept at least
+    2 years from return to service. 145.12 (repair-station falsification) is [Reserved]; the rule is now 14 CFR 3.403.
 
 - id: faa-ac-120-78a
   category: standard
   name: FAA AC 120-78A - electronic signatures, electronic recordkeeping systems and electronic manuals (2016)
   vendor: FAA
   price_usd: 0
-  price_src: https://drs.faa.gov
+  price_src: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-78A.pdf
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    Acceptable means for e-signatures and e-records. A signature must be unique to, and under the sole control of,
-    the signer; capture intent; and be linked to the record so later changes are evident. The system needs an audit
-    trail, access control and backup. If the glasses' evidence log becomes part of the record system it must meet
+    Verified 2026-12-04: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-78A.pdf (dated 6/22/16),
+    ch. 2 para 2-2, pp. 8-9 (PDF pp. 10-11). Acceptable means for e-signatures and e-records. A signature must be
+    unique to the signatory and under their sole control; the signer is notified and prompted with a statement of
+    intent; signing is a deliberate act; the signature is permanently linked to the record, traceable and
+    undeniable; the process is secure against unauthorized access and modification. Policies need an auditing
+    process, data backup and retention. If the glasses' evidence log becomes part of the record system it must meet
     this; otherwise keep it as supporting evidence exported to the customer's accepted system.
 
 - id: faa-ac-120-72-mrm
   category: standard
-  name: FAA AC 120-72 - Maintenance Resource Management Training (2000); 120-72A revision status not verified
+  name: FAA AC 120-72A - Maintenance Human Factors Training (2017-04-11), which cancelled AC 120-72 MRM Training (2000)
   vendor: FAA
   price_usd: 0
-  price_src: https://drs.faa.gov
+  price_src: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-72A.pdf
   seen: 2026-12-04
-  availability: unknown
-  verified_online: false
+  availability: shipping
+  verified_online: true
   specs: {}
   notes: >-
-    MRM training (communication, teamwork, shift handover, assertiveness). The brief cites AC 120-72A; whether and
-    when the 'A' revision was issued was not verified this cycle (open question 4).
+    CORRECTED (was: '120-72A revision status not verified', AC 120-72 treated as current). Verified 2026-12-04:
+    https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-72A.pdf is AC 120-72A 'Maintenance Human
+    Factors Training', dated 4/11/17, para 2 'This AC cancels AC 120-72, Maintenance Resource Management Training,
+    dated September 28, 2000' (old AC: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-72.pdf).
+    Not mandatory; describes references and materials for a maintenance human factors (MxHF) training program for
+    Part 121/135 carriers, Part 91/91K/125/133/137 operators and others. Record id kept for stability.
 
 - id: faa-ac-43-13-1b
   category: standard
   name: FAA AC 43.13-1B - Acceptable Methods, Techniques and Practices - Aircraft Inspection and Repair
   vendor: FAA
   price_usd: 0
-  price_src: https://drs.faa.gov
+  price_src: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    Chapter 7 covers hardware, safetying (safety wire, cotter pins), turnbuckles and torque. Use it as the generic
-    rule source for detectors (wire direction, cotter-leg spread, thread engagement) where the AMM is silent. The rule
-    'no more than 3 threads exposed' at turnbuckles is recalled, UNVERIFIED.
+    Chapter 7 (Aircraft Hardware, Control Cables, and Turnbuckles) covers hardware, safetying (safety wire, cotter
+    pins), turnbuckles and torque. Use it as the generic rule source for detectors (wire direction, cotter-leg spread,
+    thread engagement) where the AMM is silent. Verified 2026-12-04 in
+    https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43.13-1B_w-chg1.pdf (AC dated 9/8/98, with change
+    1): para 7-166, page 7-41 (PDF p.349): terminals screwed in so that not more than three threads are exposed, and
+    on initial installation not screwed in more than four threads; para 7-181b, page 7-44 (PDF p.351): after
+    safetying, no more than three threads of the threaded terminal exposed.
 
 - id: faa-ai-safety-assurance-roadmap-2024
   category: standard
   name: FAA Roadmap for Artificial Intelligence Safety Assurance (2024)
   vendor: FAA
   price_usd: 0
-  price_src: https://www.faa.gov
+  price_src: https://www.faa.gov/aircraft/air_cert/step/roadmap_for_AI_safety_assurance
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    FAA's approach to assuring AI in aviation. No FAA document was found (offline cycle) that specifically approves or
-    prohibits an AR or AI aid in maintenance used under a certificated person's control. Verify the current version
-    and any maintenance-specific content.
+    FAA's approach to assuring AI in aviation. Verified 2026-12-04:
+    https://www.faa.gov/aircraft/air_cert/step/roadmap_for_AI_safety_assurance serves the PDF 'Roadmap for Artificial
+    Intelligence Safety Assurance, Version I', dated 2024.07.23. Its only maintenance content is a use-case bullet
+    (digital-twin comparison, predictive maintenance); the text has no mention of augmented reality or smart glasses.
+    No FAA document was found that specifically approves or prohibits an AR or AI aid in maintenance used under a
+    certificated person's control (FAA DRS not searched: host drs.faa.gov refused).
 
 # ---------------------------------------------------------------- regulations (EU) and AI
 - id: easa-part145-145a48-independent-inspection
@@ -657,29 +705,44 @@
   price_src: https://www.easa.europa.eu/en/document-library/easy-access-rules
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs:
-    record_retention_years: {v: 3, src: "https://www.easa.europa.eu/en/document-library/easy-access-rules", tag: UNVERIFIED}
+    record_retention_years: {v: 3, src: "https://www.easa.europa.eu/en/downloads/95788/en#page=413"}
   notes: >-
-    145.A.45: use current maintenance data and transcribe it accurately onto work cards. 145.A.48: after critical
-    maintenance tasks, apply error-capturing methods, including independent inspection by a second qualified person.
-    145.A.55: records kept 3 years. The assistant can supply evidence to the independent inspector but cannot be one.
+    Verified 2026-12-04 in EASA Easy Access Rules for Continuing Airworthiness (Sep 2025 PDF,
+    https://www.easa.europa.eu/en/downloads/95788/en; page index
+    https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-continuing-airworthiness).
+    145.A.45(a),(e) (p.394): hold and use current maintenance data; either accurately transcribe it onto work cards or
+    worksheets or make precise reference to the task; electronic work cards need protection against unauthorised
+    alteration and a backup database updated within 24 hours. 145.A.48(c) (p.400): (1) after maintenance, a general
+    verification that the aircraft or component is clear of all tools, equipment and extraneous parts and that all
+    removed access panels are refitted; (2) an error-capturing method after any critical maintenance task.
+    CORRECTED: the rule itself does not require independent inspection; AMC4 145.A.48(c)(2) calls independent
+    inspection 'one possible error-capturing method' (p.402; AMC3 lists others: visual inspection, operational check,
+    functional test, rigging check) (was: 'including independent
+    inspection by a second qualified person', recalled). 145.A.55(a)(3) (p.413): detailed maintenance records and
+    certificates of release to service kept 3 years from release. The assistant can supply evidence to the
+    independent inspector but cannot be one.
 
 - id: easa-ai-concept-paper-issue2
   category: standard
   name: EASA AI Concept Paper Issue 02 (2024) and AI Roadmap 2.0 (2023) - AI levels 1A to 3B
   vendor: EASA
   price_usd: 0
-  price_src: https://www.easa.europa.eu/en/document-library
+  price_src: https://www.easa.europa.eu/en/document-library/general-publications/easa-artificial-intelligence-concept-paper-issue-2
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    Levels: 1A human augmentation; 1B human cognitive assistance; 2A human-AI cooperation; 2B human-AI collaboration;
-    3A safeguarded advanced automation; 3B non-supervised advanced automation. Keep the assistant at Level 1B: it
-    advises and the human decides and signs. Whether EASA has since issued AI rulemaking (an NPA on AI
-    trustworthiness) that touches maintenance tools was not verified.
+    Verified 2026-12-04: Concept Paper Issue 02 PDF https://www.easa.europa.eu/en/downloads/139504/en (created
+    2024-03-06), figure on PDF p.13; Roadmap 2.0 PDF https://www.easa.europa.eu/en/downloads/137919/en ('May 2023 |
+    Version 2.0'). Levels: 1A human augmentation; 1B human cognitive assistance in decision and action selection;
+    2A human and AI-based system cooperation; 2B human and AI-based system collaboration; 3A AI decides and acts,
+    safeguarded by the human; 3B non-supervised decisions and actions. The paper has an 'aircraft production and
+    maintenance' use-case chapter and plans Part-AI under rulemaking task RMT.0742 (EPAS 2024-2026). Keep the
+    assistant at Level 1B: it advises and the human decides and signs. Whether an NPA under RMT.0742 has since been
+    published was not checked.
 
 - id: eu-ai-act-2024-1689
   category: standard
@@ -691,7 +754,7 @@
   availability: shipping
   verified_online: false
   specs:
-    prohibitions_apply_from: {v: "2025-02-02", src: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj", tag: UNVERIFIED}
+    prohibitions_apply_from: {v: "2025-02-02", src: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj (not read 2026-12-04: host refused eur-lex.europa.eu)", tag: UNVERIFIED}
   notes: >-
     Art. 5(1)(f) prohibits AI that infers emotions of people in the workplace, except for medical or safety reasons.
     Inferring fatigue or stress from eye tracking needs legal review before EU deployment. Civil-aviation legislation
@@ -706,13 +769,18 @@
   price_src: https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-734/section-734.18
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    Conditions: unclassified technology or software; end-to-end encrypted; FIPS 140-2 (or successor) validated or
-    equivalent crypto; not intentionally stored in a Country Group D:5 country or Russia. In force since 2016. A
-    cloud AI must decrypt frames to process them, so the carve-out covers storage and transit, not processing
-    (derived). Processor location and staff nationality then decide whether an export occurs.
+    Verified in eCFR 2026-12-04 (title 15 current to 2026-12-02), 734.18(a)(5), (b), (c). Conditions for sending,
+    taking or storing 'technology' or 'software': (i) unclassified; (ii) secured with end-to-end encryption (no
+    unencrypted form between originator and intended recipient, or their in-country security boundaries, and the
+    means of decryption not given to any third party); (iii) FIPS 140-2 (or successor) compliant cryptographic
+    modules per current NIST guidance, or other equally or more effective means; (iv) not intentionally stored in a
+    Country Group D:5 country (data in transit over the internet is not deemed stored). CORRECTED: current text names
+    D:5 only; the 'or in the Russian Federation' clause was in the text until the 2024-05-10 amendment (89 FR
+    40371) (was 'D:5 country or Russia', recalled). Added by 81 FR 35604 (2016-06-03). A cloud AI must decrypt
+    frames to process them, so the carve-out covers storage and transit, not processing (derived from (b)(ii)). Processor location and staff nationality then decide whether an export occurs.
 
 - id: ear-eccn-9e991-civil-aircraft-use-technology
   category: standard
@@ -722,11 +790,16 @@
   price_src: https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-774
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    'Use' = operation, installation, maintenance (checking), repair, overhaul and refurbishing. 9E991 is controlled
-    for anti-terrorism reasons only, so a licence is needed for embargoed destinations and end users. Some data is
+    Verified in eCFR 2026-12-04: 15 CFR 772.1 defines 'Use' (all categories and General Technology Note) as
+    'Operation, installation (including on-site installation), maintenance (checking), repair, overhaul and
+    refurbishing' (https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-772/section-772.1).
+    Supp. No. 1 to Part 774: 9E991 = 'Technology' for the 'development', 'production' or 'use' of equipment
+    controlled by 9A991 or 9B991; Reason for Control: AT (AT Column 1) applies to the entire entry; License
+    Exception TSR: N/A. So a licence is needed only where AT controls bite (embargoed destinations and end users).
+    Not re-checked here: which data is EAR99, and which engine hot-section repair technology falls in 9E0xx. Some data is
     EAR99. Engine hot-section repair technology can fall in more tightly controlled 9E0xx entries. Classify per data
     type before any cloud use.
 
@@ -738,11 +811,16 @@
   price_src: https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120/section-120.54
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    In force since 2020, similar to the EAR rule. Military aircraft (USML Cat. VIII) and engines (XIX): plaintext
-    processing of technical data by foreign persons is an export. Defence MRO work needs on-prem AI or a US-person-only
+    Verified in eCFR 2026-12-04 (title 22 current to 2026-12-02): 120.54(a)(5) sending, taking or storing technical
+    data that is (i) unclassified, (ii) end-to-end encrypted, (iii) secured with FIPS 140-2 (or successor) modules or
+    other means of at least AES-128-comparable strength, (iv) not intentionally sent to a person in, or stored in, a
+    126.1-proscribed country and (v) not sent from one, is not an export; per (b)(2) the intended recipient must be
+    the originator, a U.S. person in the U.S., or otherwise authorized. First in force 2020-03-25 (84 FR 70892,
+    2019-12-26). USML 22 CFR 121.1: Category VIII 'Aircraft and Related Articles', Category XIX 'Gas Turbine Engines
+    and Associated Equipment'. Plaintext processing of technical data by foreign persons is an export (derived). Defence MRO work needs on-prem AI or a US-person-only
     environment. Supports R-AI-3 (HiFi offline-capable).
 
 - id: dfars-252-204-7012
@@ -750,14 +828,18 @@
   name: DFARS 252.204-7012 - safeguarding covered defense information (cloud must meet FedRAMP Moderate equivalent)
   vendor: US DoD
   price_usd: 0
-  price_src: https://www.acquisition.gov
+  price_src: https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.204-7012
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs: {}
   notes: >-
-    DoD contractors (incl. defence MROs) holding covered defense information may use only cloud services meeting
-    FedRAMP Moderate-equivalent security, and must report cyber incidents. Rules out consumer cloud AI for those
+    Verified in eCFR 2026-12-04 (48 CFR 252.204-7012, clause dated MAY 2024; acquisition.gov not reachable, host
+    refused). (b)(2)(ii)(D): a contractor using an external cloud service provider to store, process or transmit
+    covered defense information must ensure the provider meets security requirements equivalent to the FedRAMP
+    Moderate baseline (and the clause's incident-reporting terms); (b)(2)(ii)(A): implement NIST SP 800-171;
+    'rapidly report' = within 72 hours of discovery of a cyber incident. Applies to DoD contractors (incl. defence
+    MROs) holding covered defense information. Rules out consumer cloud AI for those
     customers.
 
 # ---------------------------------------------------------------- PPE, noise, hazardous locations, FOD, tools
@@ -769,11 +851,15 @@
   price_src: https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95
   seen: 2026-12-04
   availability: shipping
-  verified_online: false
+  verified_online: true
   specs:
-    nrr_dba_correction_db: {v: 7, src: "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95", tag: UNVERIFIED}
+    nrr_dba_correction_db: {v: 7, src: "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-G/section-1910.95"}
   notes: >-
-    Estimated A-weighted exposure under a protector = TWA(dBA) - (NRR - 7). The PEL, action level and NIOSH REL are
+    Estimated A-weighted exposure under a protector = TWA(dBA) - (NRR - 7). Verified 2026-12-04 in the eCFR text of
+    1910.95 Appendix B ('Subtract 7 dB from the NRR, and subtract the remainder from the A-weighted TWA');
+    www.osha.gov refuses curl (CloudFront 403), so the eCFR copy was read. Same text confirms Table G-16 (90 dBA for
+    8 h) and the 85 dBA action level (1910.95(c)(2)); NIOSH REL 85 dBA 8-h TWA with 3 dB exchange rate confirmed in
+    https://www.cdc.gov/niosh/docs/98-126/pdfs/CriteriaDoc_98-126.pdf (summary). The PEL, action level and NIOSH REL are
     already recorded as osha-1910-95-noise and niosh-rel-noise in sensing-compute-power.yaml (90 / 85 dBA, 5 / 3 dB
     exchange); they are not duplicated here. Mechanics in hangars and on ramps routinely wear plugs or muffs, so
     alert audio must work through or under hearing protection (in-ear comms or bone conduction). Measured hangar and
@@ -790,21 +876,28 @@
   availability: shipping
   verified_online: false
   specs:
-    basic_impact_ball_mm: {v: 25.4, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    basic_impact_drop_cm: {v: 127, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    hv_ball_mm: {v: 6.35, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    hv_spectacle_mps: {v: 45.7, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    hv_goggle_mps: {v: 68.6, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    hv_faceshield_mps: {v: 91.4, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    high_mass_g: {v: 500, src: "https://safetyequipment.org", tag: UNVERIFIED}
-    high_mass_drop_cm: {v: 127, src: "https://safetyequipment.org", tag: UNVERIFIED}
+    basic_impact_ball_mm: {v: 25.4, src: "https://safetyequipment.org (not read: host refused safetyequipment.org; no allowed-host copy found)", tag: UNVERIFIED}
+    basic_impact_drop_cm: {v: 127, src: "https://safetyequipment.org (not read: host refused safetyequipment.org; no allowed-host copy found)", tag: UNVERIFIED}
+    hv_ball_mm: {v: 6.35, src: "https://safetyequipment.org (not read: host refused). Search extract 2026-12-04 of US patents 7967435 and 8342679 (image-ppubs.uspto.gov, host refused) quoting ANSI Z87.1: 6.35 mm (1/4 in) steel ball", tag: UNVERIFIED}
+    hv_spectacle_mps: {v: 45.7, src: "https://safetyequipment.org (not read: host refused). Search extract 2026-12-04 of US patents 7967435 and 8342679 (image-ppubs.uspto.gov, host refused) quoting ANSI Z87.1: spectacles 45.7 m/s (150 ft/s)", tag: UNVERIFIED}
+    hv_goggle_mps: {v: 76.2, src: "https://safetyequipment.org (not read: host refused). Search extract 2026-12-04 of US patents 7967435 and 8342679 (image-ppubs.uspto.gov, host refused) quoting ANSI Z87.1: goggles 76.2 m/s (250 ft/s)", tag: UNVERIFIED}
+    hv_faceshield_mps: {v: 91.4, src: "https://safetyequipment.org (not read: host refused). Search extract 2026-12-04 of US patents 7967435 and 8342679 (image-ppubs.uspto.gov, host refused) quoting ANSI Z87.1: shields 91.4 m/s (300 ft/s)", tag: UNVERIFIED}
+    high_mass_g: {v: 500, src: "https://safetyequipment.org (not read: host refused safetyequipment.org; no allowed-host copy found)", tag: UNVERIFIED}
+    high_mass_drop_cm: {v: 127, src: "https://safetyequipment.org (not read: host refused safetyequipment.org; no allowed-host copy found)", tag: UNVERIFIED}
   notes: >-
     The general record for this standard, with clear-lens transmittance, is ansi-isea-z87-1-2020 in
     display-human-factors.yaml; this record adds only the impact tests. Markings: Z87 = basic impact, Z87+ = high
-    impact, Z87-2 = prescription. OSHA 1910.133 incorporates Z87.1-2010 /
-    2003 / 1989(R1998), with later editions accepted as equivalent
-    (https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.133). Whether a newer edition (2025) exists was
-    not verified. Safety-wire clippings and drilling or rivet debris are real projectiles in MRO. Display glasses must
+    impact, Z87-2 = prescription. Verified in eCFR 2026-12-04
+    (https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-I/section-1910.133):
+    1910.133(b)(1) requires compliance with ANSI/ISEA Z87.1-2010, ANSI Z87.1-2003 or ANSI Z87.1-1989 (R-1998);
+    (b)(2) deems devices the employer shows to be at least as effective as one built to those standards compliant
+    (so a later edition can qualify through (b)(2), not automatically; was 'later editions accepted as
+    equivalent', recalled);
+    (a)(2) requires side protection where there are flying objects. www.osha.gov refuses curl (CloudFront 403).
+    CONFLICT RESOLVED 2026-12-04 against wetlab-domain.yaml#ansi-isea-z87-1-2020-lab-splash: hv_goggle_mps was 68.6
+    (225 ft/s, recalled); search extracts of two US patents quoting Z87.1 give 76.2 m/s (250 ft/s) for goggles, so
+    the value is now 76.2 but stays UNVERIFIED until the standard text is read. Whether a newer edition (2025)
+    exists was not verified. Safety-wire clippings and drilling or rivet debris are real projectiles in MRO. Display glasses must
     be rated, or worn under rated protection without gaps (R-SAF-1). Standard price not retrieved.
 
 - id: osha-1910-146-confined-space
@@ -818,6 +911,12 @@
   verified_online: false
   specs: {}
   notes: >-
+    Checked in eCFR 2026-12-04
+    (https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-J/section-1910.146; www.osha.gov
+    refuses curl): 1910.146(b) defines a confined space (bodily entry possible, limited entry or exit, e.g. tanks; not
+    for continuous occupancy) and a permit space (one that contains or may contain a hazardous atmosphere, among
+    other hazards). The standard does not name aircraft fuel tanks; classing them as permit spaces is an application
+    of these definitions (derived, not stated in the rule).
     Fuel tanks are permit-required confined spaces with flammable atmospheres. Recommendation: exclude fuel-tank entry
     from both LoFi and HiFi scope. If ever needed, the only rated head-worn device in the repo is
     realwear-navigator-z1 (ATEX Zone 1), in enterprise-ar-headsets.yaml.
@@ -832,12 +931,15 @@
   availability: shipping
   verified_online: false
   specs:
-    div2_horizontal_from_engines_tanks_m: {v: 1.5, src: "https://www.nfpa.org", tag: UNVERIFIED}
-    div2_above_wings_engines_m: {v: 1.5, src: "https://www.nfpa.org", tag: UNVERIFIED}
-    div2_above_floor_m: {v: 0.45, src: "https://www.nfpa.org", tag: UNVERIFIED}
+    div2_horizontal_from_engines_tanks_m: {v: 1.5, src: "https://www.nfpa.org (not read: host refused www.nfpa.org; a 2026-12-04 search found no copy of Art. 513 on an allowed host)", tag: UNVERIFIED}
+    div2_above_wings_engines_m: {v: 1.5, src: "https://www.nfpa.org (not read: host refused www.nfpa.org; a 2026-12-04 search found no copy of Art. 513 on an allowed host)", tag: UNVERIFIED}
+    div2_above_floor_m: {v: 0.45, src: "https://www.nfpa.org (not read: host refused www.nfpa.org; a 2026-12-04 search found no copy of Art. 513 on an allowed host)", tag: UNVERIFIED}
   notes: >-
     Class I Div 2 within 1.5 m horizontally of engines or fuel tanks, from the floor to 1.5 m above wings and engine
-    enclosures, and from the floor to 0.45 m across the hangar; pits below the floor are Div 1. Unrated wearables at
+    enclosures, and from the floor to 0.45 m across the hangar; pits below the floor are Div 1 (all recalled). Checked
+    2026-12-04: OSHA 29 CFR 1910.307(a)(1) lists aircraft hangars among occupancies where hazardous (classified)
+    locations may be found (https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-S/subject-group-ECFR63ab49e215d9639/section-1910.307),
+    but gives no hangar distances. Unrated wearables at
     the engine or tank zone are an MRO policy question. Related: NFPA 409 (aircraft hangars) and NFPA 410 (aircraft
     maintenance, incl. fuel-system work).
 
@@ -854,8 +956,10 @@
   notes: >-
     Requires FOD prevention including tool and hardware accountability and control of personal items in FOD-critical
     areas. A head-worn device should be tethered, have captive parts (nose pads, clips, battery doors, screws) and be
-    serialised and counted like a tool (R-SAF-4). https://www.sae.org ; https://www.aia-aerospace.org.
-    FAA AC 150/5210-24 covers airport FOD management (https://drs.faa.gov).
+    serialised and counted like a tool (R-SAF-4). https://www.sae.org ; https://www.aia-aerospace.org. AS9146 and
+    NAS 412 content not read 2026-12-04 (hosts www.sae.org and www.aia-aerospace.org refused); UNVERIFIED.
+    FAA AC 150/5210-24 'Airport Foreign Object Debris (FOD) Management', dated 9/30/2010, verified at
+    https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5210-24.pdf.
 
 - id: boeing-fod-industry-cost
   category: statistic
@@ -867,7 +971,7 @@
   availability: unknown
   verified_online: false
   specs:
-    cost_busd_per_year: {v: 4, src: "https://www.boeing.com/commercial/aeromagazine", tag: UNVERIFIED}
+    cost_busd_per_year: {v: 4, src: "https://www.boeing.com/commercial/aeromagazine (not read: host refused www.boeing.com; FAA AC 150/5210-24 read 2026-12-04 gives no industry cost figure)", tag: UNVERIFIED}
   notes: >-
     'Foreign Object Debris and Damage Prevention', Boeing Aero no. 1 (1998). A 1998 figure, not inflation-adjusted.
 
@@ -881,12 +985,14 @@
   availability: shipping
   verified_online: false
   specs:
-    permissible_deviation_pct_over_10nm: {v: 4, src: "https://www.iso.org", tag: UNVERIFIED}
-    permissible_deviation_pct_le_10nm: {v: 6, src: "https://www.iso.org", tag: UNVERIFIED}
+    permissible_deviation_pct_over_10nm: {v: 4, src: "https://www.iso.org/standard/62549.html (not read 2026-12-04: www.iso.org and www.norbar.com return a Cloudflare challenge to curl; a search found no allowed-host copy of the deviation table)", tag: UNVERIFIED}
+    permissible_deviation_pct_le_10nm: {v: 6, src: "https://www.iso.org/standard/62549.html (not read 2026-12-04: www.iso.org and www.norbar.com return a Cloudflare challenge to curl; a search found no allowed-host copy of the deviation table)", tag: UNVERIFIED}
   notes: >-
     Typical permissible deviation for most wrench types and classes; class-by-class values not re-checked. Use it as
     the floor for checker tolerance: do not flag a torque reading within the tool's own tolerance of the AMM value.
-    Calibration interval and traceability per 14 CFR 145.109.
+    Calibration per 14 CFR 145.109(b): 'calibrated to a standard acceptable to the FAA' (verified in eCFR 2026-12-04).
+    Search extracts 2026-12-04 (not opened) show Norbar listing some wrenches as '+/-3%, meets ISO 6789-1:2017' and
+    ISO's catalogue page 62549 covering Type I (indicating) and Type II (setting) hand torque tools.
 
 - id: en-812-bump-cap
   category: standard
@@ -901,4 +1007,4 @@
   notes: >-
     Bump caps protect against striking fixed objects, not falling objects (hard hats are ANSI/ISEA Z89.1 / EN 397).
     They are common in wheel wells and under wings. Head-top hardware such as a battery or compute pod must fit under
-    or around the cap brim. https://www.cencenelec.eu
+    or around the cap brim. https://www.cencenelec.eu (not read 2026-12-04: host refused; UNVERIFIED).

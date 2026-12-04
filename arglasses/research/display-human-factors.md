@@ -8,7 +8,7 @@
 
 ## Summary
 
-Focus, not brightness, limits bench overlays. Work at 30-60 cm needs 1.7-3.3 D. COTS glasses image at 2-6 m (0.2-0.5 D), so each glance needs about 2 D of refocus, four times the ~0.5 D comfort rule. From about age 45, users cannot comfortably hold both in focus. A fixed image plane at 0.45-0.5 m stays inside the stereo comfort zone for about 34-69 cm (derived from Shibata 2011, recalled). Bench backgrounds are 10-300 cd/m², so 400-600 nits gives contrast ≥ 3 even at 80% see-through. On a sunlit ramp, contrast 1.5 against 10,000 cd/m² needs about 4,000 nits or dimming to ≤ 15%. Birdbath (~25%) and Magic Leap 2 (≤ 22%) see-through equal category-2 sunglasses. Well-level registration at 40 cm needs ≤ 0.3° total error, so about ≤ 10 ms uncompensated motion-to-photon at 30°/s. Literature values were recalled, not re-read: the search budget was exhausted.
+Focus, not brightness, limits bench overlays. Work at 30-60 cm needs 1.7-3.3 D. COTS glasses image at 2-6 m (0.2-0.5 D), so each glance needs about 2 D of refocus, four times the ~0.5 D comfort rule. From about age 45, users cannot comfortably hold both in focus. A fixed image plane at 0.45-0.5 m stays inside the stereo comfort zone for about 36-72 cm (derived from Shibata 2011; coefficients read 2026-12-04, recalled range was 34-69 cm). Bench backgrounds are 10-300 cd/m², so 400-600 nits gives contrast ≥ 3 even at 80% see-through. On a sunlit ramp, contrast 1.5 against 10,000 cd/m² needs about 4,000 nits or dimming to ≤ 15%. Birdbath (~25%) and Magic Leap 2 (≤ 22%) see-through equal category-2 sunglasses. Well-level registration at 40 cm needs ≤ 0.3° total error, so about ≤ 10 ms uncompensated motion-to-photon at 30°/s. Literature values were recalled, not re-read: the search budget was exhausted.
 
 ## Findings
 
@@ -28,7 +28,7 @@ Focus, not brightness, limits bench overlays. Work at 30-60 cm needs 1.7-3.3 D. 
 | Ramp, sunlit concrete | 100,000 | 0.25-0.35 `ASSUMED` | 7,960-11,140 (requirements.yaml uses 8,000) | derived | [84] | der |
 | Ramp, sunlit white fuselage (Lambertian approx.) | 100,000 | 0.8 `ASSUMED` | 25,500 | derived | — | der |
 | Clear sky away from the sun | — | — | 5,000-10,000 `ASSUMED` | `ASSUMED` | [84] | — |
-| HUD design ambient (sunlit cloud), 10,000 fL | — | — | 34,263 (10,000 × 3.4263) | `UNVERIFIED` | SAE AS8055 [38] | rec |
+| HUD design ambient (sunlit cloud), 10,000 fL | — | — | 34,263 (10,000 × 3.4263) | null (FAA AC 25-11B App. F, F.4.7.1.1: 5 to 10,000 fL "as specified in SAE AS8055") | SAE AS8055 [38] | 2026-12-04 |
 
 Indoor backgrounds span about 8-300 cd/m² (35×). Outdoor backgrounds span 3,000-34,000 cd/m² (10×). The ramp-to-bench ratio is about 30-250×, so one fixed display luminance cannot serve both. Auto-brightness from an ambient sensor is required.
 
@@ -39,9 +39,10 @@ Indoor backgrounds span about 8-300 cd/m² (35×). Outdoor backgrounds span 3,00
 | AR/HUD contrast ratio (used in `calc/metrics.py` and the windshield HUD plan) | CR = (L_d + T·L_bg) / (T·L_bg) = 1 + L_d/(T·L_bg); L_d = virtual-image luminance at the eye, T = see-through transmittance | definition | [85] | der |
 | Weber contrast of the overlay | C_W = L_d/(T·L_bg) = CR − 1 (CR 1.15 ⇔ C_W 0.15) | definition | — | der |
 | Windshield HUD plan in this repo | CR ≥ 1.15 vs 10,000 cd/m² sky (≥ 1,500 cd/m² at the eye) | `ASSUMED` there | [85] | der |
-| Airborne HUD minimum (symbology) | CR 1.2 against 10,000 fL | `UNVERIFIED` | SAE AS8055 [38] | rec |
+| Airborne HUD minimum (symbology) | CR 1.2 against 10,000 fL | `UNVERIFIED` (not found 2026-12-04: AS8055 text not reachable; FAA AC 25-11B and AC 90-106 cite AS8055 but give no CR value) | SAE AS8055 [38] | rec |
+| HUD / HWD contrast values tabulated by the FAA (DOT/FAA/AM-25/07, Nov 2024, table p. 26 of the PDF) | HUD minimum 1.15:1 over 0-8,000 fL (Weintraub & Ensing 1992); HWD 1.2:1 (Patterson et al. 2006); HWD day symbology > 1.5:1 against 3,000 fL and ≤ 7:1 at 1 fL (Rash et al. 1996) | null (secondary review; the cited primaries not opened) | [38] (FAA report URL there) | 2026-12-04 |
 | Common design values for HMD symbology in daylight | 1.3 minimum, 1.5 desirable | `UNVERIFIED` | source not identified (recall) | rec |
-| Emissive-display text, WCAG 2.1 AA | 4.5:1 normal text, 3:1 large text (AAA 7:1); ratio = (L1+0.05)/(L2+0.05) of relative luminance | `UNVERIFIED` | [35] | rec |
+| Emissive-display text, WCAG 2.1 AA | 4.5:1 normal text, 3:1 large text (AAA 7:1); ratio = (L1+0.05)/(L2+0.05) of relative luminance | null (SC 1.4.3, 1.4.6 and the contrast-ratio definition read in the W3C source repository) | [35] | 2026-12-04 |
 | Requirements now in force | R-DSP-3 bench CR ≥ 1.5 (LoFi) / 2.0 (HiFi); R-DSP-4 ramp CR ≥ 1.15 / 1.4 | `ASSUMED` | requirements.yaml | der |
 
 Caveats for the CR formula: it ignores veiling glare and haze inside the combiner, the display's own black level (an LCoS/DLP "black" adds to L_bg), and colour. Additive optics cannot draw dark text or dark fills. Every cue is light added on top of the work, so fills hide the well or fastener underneath. Detection (an arrow or ring) works at CR 1.15-1.5. Reading text needs more. This note uses ≥ 3 for text indoors (`ASSUMED`, between the HUD floor and WCAG large text).
@@ -78,9 +79,9 @@ Reading: indoors every device passes, and most are far too bright at full output
 
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
-| ANSI/ISEA Z87.1 clear lens luminous transmittance | ≥ 85% | `UNVERIFIED` | [18] | rec |
-| ISO 12312-1 filter categories (luminous transmittance) | cat 0: 80-100%; cat 1: 43-80%; cat 2: 18-43%; cat 3: 8-18%; cat 4: 3-8% (not for driving) | `UNVERIFIED` | [17] | rec |
-| ISO 12312-1 twilight/night driving | lenses < 75% not suitable | `UNVERIFIED` | [17] | rec |
+| ANSI/ISEA Z87.1 clear lens luminous transmittance | ≥ 85% | `UNVERIFIED` (not found 2026-12-04; only a search extract of a 1976 OSHA interpretation giving ≥ 89% for the superseded Z87.1-1968) | [18] | rec |
+| ISO 12312-1 filter categories (luminous transmittance) | cat 0: > 80%; cat 1: 43-80%; cat 2: 18-43%; cat 3: 8-18%; cat 4: 3-8% (not for driving at any time) | null (Table 1 of [17]'s reproduction, read 2026-12-04) | [17] | 2026-12-04 |
+| ISO 12312-1 twilight/night driving | lenses < 75% not suitable | null (same source) | [17] | 2026-12-04 |
 | Birdbath glasses (XREAL, VITURE, RayNeo Air class) | ~25% → ISO cat 2 sunglasses (derived) | `UNVERIFIED` | [42] sib | sib |
 | HoloLens 2 | ~40% (blocks ~60%) `CONFLICT` 28.6% | `CONFLICT` | [45][46] sib | sib |
 | Magic Leap 2 dimmer range | 0.3-20% `CONFLICT` 0.3-22% (clear state is about cat 2) | `CONFLICT` | [47][48] sib | sib |
@@ -90,7 +91,7 @@ Reading: indoors every device passes, and most are far too bright at full output
 | Effective task illuminance behind the combiner, 500 lx bench | T 0.85 → 425 lx; 0.40 → 200; 0.25 → 125; 0.20 → 100; 0.15 → 75 | derived | — | der |
 | T needed to keep ≥ 500 lx effective (EN 12464-1 lab level) | 0.63 at an 800 lx bench; 0.50 at 1,000 lx; impossible at 300-500 lx | derived | [40] | der |
 
-Effects (reasoning from the numbers above, not measured): a 25% combiner turns a 500 lx bench into a 125 lx scene. Pupils dilate, which shrinks depth of field at 30-40 cm. Dark, low-contrast details (meniscus, bubbles in a tip, safety-wire twist, FOD on a dark floor) lose visibility first. A dimmer that fails dark blinds the wearer mid-task. The design rule is fail-clear: the unpowered state must be the clearest state. ML2's unpowered dimmer state is not published (sibling open question). Tinted combiners also shift colour, which matters for phenol-red medium, cap colours, torque stripe and wire colours. ISO 12312-1 has signal-light recognition requirements for tinted lenses `UNVERIFIED` [17].
+Effects (reasoning from the numbers above, not measured): a 25% combiner turns a 500 lx bench into a 125 lx scene. Pupils dilate, which shrinks depth of field at 30-40 cm. Dark, low-contrast details (meniscus, bubbles in a tip, safety-wire twist, FOD on a dark floor) lose visibility first. A dimmer that fails dark blinds the wearer mid-task. The design rule is fail-clear: the unpowered state must be the clearest state. ML2's unpowered dimmer state is not published (sibling open question). Tinted combiners also shift colour, which matters for phenol-red medium, cap colours, torque stripe and wire colours. ISO 12312-1:2013 sets requirements for the transmittance of red, yellow, green and blue traffic signals (Q factors) as well as luminous transmittance [17] (confirmed 2026-12-04 in the reproduction cited there; Q limits not copied here).
 
 ### F5. Virtual image distance (VID), vergence-accommodation conflict (VAC), refocus cost
 
@@ -108,18 +109,18 @@ Dioptric mismatch |1/VID − 1/d_work| (D), derived:
 
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
-| Stereo "zone of comfort" (Shibata et al. 2011), vergence v vs focal distance A, both in D | near limit v = 1.129·A + 0.442; far limit v = 1.035·A − 0.626 (about ±0.5 D at far distances, wider in D at near) | `UNVERIFIED` (coefficients recalled) | [1] | rec |
-| Comfort-zone coverage of a fixed focal plane (derived from the line above) | 0.40 m → 31-51 cm; 0.45 m → 34-60 cm; 0.50 m → 37-69 cm; 0.60 m → 43-91 cm; 1 m → 64-244 cm; 2 m → 99 cm-∞ | derived from `UNVERIFIED` | [1] | der |
-| Focal plane needed for content at 40 cm | 0.33-0.55 m (at 60 cm: 0.45-0.92 m) | derived from `UNVERIFIED` | [1] | der |
+| Stereo "zone of comfort" (Shibata et al. 2011, Eq. 2), focal distance D_f vs vergence distance D_v, both in D | far boundary D_f = 1.129·D_v + 0.442; near boundary D_f = 1.035·D_v − 0.626. For a focal plane D_f, comfortable vergence runs from (D_f − 0.442)/1.129 (far) to (D_f + 0.626)/1.035 (near); about ±0.5 D at far distances, wider in D at near | null (read 2026-12-04; was recalled as v = 1.129·A + 0.442 near / 1.035·A − 0.626 far, i.e. near and far swapped and the relation inverted) | [1] | 2026-12-04 |
+| Comfort-zone coverage of a fixed focal plane (derived from the line above) | 0.40 m → 33-55 cm; 0.45 m → 36-63 cm; 0.50 m → 39-72 cm; 0.60 m → 45-92 cm; 1 m → 64-202 cm; 2 m → 92 cm-19 m (was 31-51, 34-60, 37-69, 43-91, 64-244 cm, 99 cm-∞ from the recalled form) | derived | [1] | der |
+| Focal plane needed for content at 40 cm | 0.31-0.51 m (at 60 cm: 0.43-0.91 m); was 0.33-0.55 m (0.45-0.92 m) | derived | [1] | der |
 | "0.5 D rule" (VAC tolerated without discomfort) | ~0.5 D, consistent with [1] at far distances | `UNVERIFIED` | [1][2] | rec |
-| VAC effects (Hoffman et al. 2008) | conflicts slow binocular fusion, reduce stereo performance and cause visual fatigue | `UNVERIFIED` | [2] | rec |
-| Depth of focus of the eye (~3 mm pupil) | about ±0.3 D | `UNVERIFIED` | [6] | rec |
-| Accommodation dynamics | latency ~0.3-0.4 s, then ~0.5-1 s to settle | `UNVERIFIED` | [7] | rec |
-| AR-to-world focal switching (Gabbard, Mehra, Swan 2019) | switching context and focal distance between AR text and real text lowered task performance and raised eye fatigue | `UNVERIFIED` (no effect sizes recalled) | [5] | rec |
-| Varifocal vs monovision (Koulieris 2017; Konrad 2016) | focus-tunable optics drove accommodation and improved comfort; monovision gave little or no benefit | `UNVERIFIED` | [3][4] | rec |
-| Microsoft HoloLens guidance | display focal distance ~2.0 m; place holograms ~1.25-5 m | `UNVERIFIED` (URL recalled) | [9] | rec |
-| Amplitude of accommodation (Hofstetter) | min 15 − 0.25·age; mean 18.5 − 0.30·age; max 25 − 0.40·age (D) | `UNVERIFIED` | [8] | rec |
-| Mean amplitude by age (derived) | 30 y: 9.5 D; 40 y: 6.5; 45 y: 5.0; 50 y: 3.5; 55 y: 2.0; 60 y: 0.5 | derived from `UNVERIFIED` | [8] | der |
+| VAC effects (Hoffman et al. 2008) | conflicts slow binocular fusion, reduce stereo performance and cause visual fatigue | null: abstract (https://pmc.ncbi.nlm.nih.gov/articles/PMC2879326/) reports that with correct or nearly correct focus cues the time to identify a stereo stimulus fell, time-limited stereoacuity rose, depth distortions fell, and fatigue and discomfort fell | [2] | abstract, read 2026-12-04 |
+| Depth of focus of the eye | about ±0.3 D (pupil size not stated in the secondary source) | null (secondary: Shibata 2011 [1] uses 0.3 D as the eye's depth of focus, citing [6]; [6] itself not reachable) | [1][6] | 2026-12-04 |
+| Accommodation dynamics | latency ~0.3-0.4 s, then ~0.5-1 s to settle | `UNVERIFIED` (citation confirmed via Crossref; scanned text on PMC not readable by curl) | [7] | rec |
+| AR-to-world focal switching (Gabbard, Mehra, Swan 2019) | switching context and focal distance between AR text and real text lowered task performance and raised eye fatigue | `UNVERIFIED` (finding not read; citation confirmed: IEEE TVCG 25(6):2228-2241, https://api.crossref.org/works/10.1109/tvcg.2018.2832633) | [5] | rec |
+| Varifocal vs monovision (Koulieris 2017; Konrad 2016) | focus-tunable optics drove accommodation and improved comfort; monovision gave little or no benefit | Koulieris confirmed: abstract (https://api.crossref.org/works/10.1145/3072959.3073622) says only the focus-adjustable-lens design drove accommodation (DoF rendering and monovision did not) and it improved comfort significantly more than the others. Konrad: citation confirmed (CHI 2016:1211-1220, https://api.crossref.org/works/10.1145/2858036.2858140), finding `UNVERIFIED` | [3][4] | abstract, read 2026-12-04 |
+| Microsoft HoloLens guidance | display focal distance ~2.0 m; place holograms ~1.25-5 m | `UNVERIFIED` (URL recalled; unreachable 2026-12-04: learn.microsoft.com refused) | [9] | rec |
+| Amplitude of accommodation (Hofstetter) | min 15 − 0.25·age; mean 18.5 − 0.30·age; max 25 − 0.40·age (D) | null (secondary: clinical review Table 1, see [8]) | [8] | 2026-12-04 |
+| Mean amplitude by age (derived) | 30 y: 9.5 D; 40 y: 6.5; 45 y: 5.0; 50 y: 3.5; 55 y: 2.0; 60 y: 0.5 | derived | [8] | der |
 | Sustainable fraction (rule of thumb: use ≤ half the amplitude) | 40 cm (2.5 D) is comfortable only to about age 45 (mean); minimum-amplitude users fail from about 40 | `UNVERIFIED` rule; derived ages | [8] | der |
 | Product VIDs | XREAL One Pro 4 m `CONFLICT` 6 m; RayNeo Air 4 Pro 4-6 m `UNVERIFIED`; Even G2, Rokid, Meta Ray-Ban Display, Vuzix Z100: not published | sib | [55][56][57] | sib |
 | Ways to bring a VID in to 0.45-0.75 m | panel shift ~0.5-1 mm toward an f = 20 mm eyepiece; push-pull lens pair (−D eye side / +D world side) on a waveguide; tunable lens (Optotune, 6-15 ms settling) | sibling note | [86] | sib |
@@ -130,8 +131,8 @@ Consequences: (1) COTS glasses at 2-6 m force ~2 D refocus per glance at 40 cm. 
 
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
-| Binocular rivalry with monocular see-through HMDs (Laramee & Ware 2002) | rivalry and interference between the display eye and the world; worse with busy or moving backgrounds | `UNVERIFIED` | [10] | rec |
-| Visual issues of head-mounted monocular displays (Peli 1990) | rivalry, eye-dominance effects and discomfort; alignment and focus matter | `UNVERIFIED` | [11] | rec |
+| Binocular rivalry with monocular see-through HMDs (Laramee & Ware 2002) | rivalry and interference between the display eye and the world; worse with busy or moving backgrounds | null: abstract (https://api.crossref.org/works/10.1145/568513.568516) reports large rivalry and visual-interference effects (roughly additive) over a moving TV background, smaller over a static bookshelf, and concludes monocular transparent HMDs may be unsuitable for visually dynamic environments | [10] | abstract, read 2026-12-04 |
+| Visual issues of head-mounted monocular displays (Peli 1990) | rivalry, eye-dominance effects and discomfort; alignment and focus matter | `UNVERIFIED` (finding not read; citation confirmed: Opt Eng 29(8):883-892, https://api.crossref.org/works/10.1117/12.55674) | [11] | rec |
 | Near-eye vs desktop display (Sheedy & Bergstrom 2002) | near-eye (monocular) display: lower reading performance and more discomfort than a desktop monitor | `UNVERIFIED` | [12] | rec |
 | Devices in the survey | monocular: Meta Ray-Ban Display (right), Vuzix Z100 (right), Vuzix M400/M4000, RealWear (occluding boom), Brilliant Frame. Binocular: Even G2, Rokid Glasses, RayNeo X3 Pro, XREAL, Magic Leap 2, HoloLens 2, Snap Spectacles/Specs | sib | [44][49][51][54][50] | sib |
 | Binocular alignment tolerances (vertical, convergence, divergence) | not retrieved this cycle | — | open question 8 | — |
@@ -143,12 +144,12 @@ Design reading: a monocular display has no vergence cue, so it has no vergence c
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
 | 20/20 (Snellen) letter | 5 arcmin tall, 1 arcmin stroke → 1 px/arcmin = 60 ppd | definition | — | — |
-| Minimum character height, office displays (ANSI/HFES 100-2007; ISO 9241-303) | ≥ 16 arcmin; preferred 20-22 arcmin | `UNVERIFIED` | [13] | rec |
-| Minimum dot-matrix glyph | 5×7 (numerals, short labels); 7×9 for continuous text | `UNVERIFIED` | [13] | rec |
+| Minimum character height, office displays (ANSI/HFES 100-2007; ISO 9241-303) | ≥ 16 arcmin; preferred 20-22 arcmin | `UNVERIFIED` (not found 2026-12-04: neither standard is on an allowed host) | [13] | rec |
+| Minimum dot-matrix glyph | 5×7 (numerals, short labels); 7×9 for continuous text | `UNVERIFIED` (not found 2026-12-04) | [13] | rec |
 | ppd needed (derived = glyph px / height in degrees) | 7-px glyph: 26 ppd at 16′, 21 at 20′, 18 at 24′. 9-px glyph: 34 ppd at 16′, 27 at 20′, 23 at 24′ | derived | — | der |
 | Physical size at 0.45 m | 16′ = 2.1 mm; 20′ = 2.6 mm; 24′ = 3.1 mm; 30′ = 3.9 mm | derived | — | der |
 | Device ppd | Meta Ray-Ban Display 42 (published); XREAL 1S ~43; XREAL One Pro ~38; Vuzix M4000 ~35; Magic Leap 2 ~32; Rokid ~27; RayNeo X3 Pro ~26; Even G2 ~23 (576-px canvas) to ~26 (640 px) | sib / derived (calc/metrics.py split) | [44][47][49][50][51][53][54] | der |
-| Glance budget (NHTSA in-vehicle guideline) | single glance ≤ 2 s; total ≤ 12 s per task | `UNVERIFIED` | [34] | rec |
+| Glance budget (NHTSA in-vehicle guideline) | single glance ≤ 2 s; total ≤ 12 s per task | `UNVERIFIED` (federalregister.gov refused; values match the secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC12329158/) | [34] | sec, read 2026-12-04 |
 
 Reading: at ~26 ppd (Rokid, RayNeo X3, Even G2) the smallest legible text is about 20-24 arcmin with a 7-9 px glyph. That allows about 3-5 short lines in a 15-20° window. 35 ppd allows 16-arcmin text with a 9-px glyph. 4-bit green (Even G2) limits anti-aliasing and rules out red/green coding.
 
@@ -156,13 +157,13 @@ Reading: at ~26 ppd (Rokid, RayNeo X3, Even G2) the smallest legible text is abo
 
 | Target | Size | Distance | Angle (H × V) | Src |
 |---|---|---|---|---|
-| SBS 96-well plate footprint | 127.76 × 85.48 mm | 40 cm | 18.1° × 12.2° (21.8° diag) | [14] rec; der |
-| Same plate | — | 30 cm | 24.0° × 16.2° | der |
+| SBS 96-well plate footprint | 127.76 × 85.48 mm | 40 cm | 18.1° × 12.2° (21.8° diag) | footprint read 2026-12-04 in https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json (record `ansi-slas-microplate-standards`); [14] not opened; der |
+| Same plate | — | 30 cm | 24.0° × 16.2° (28.7° diag) | der |
 | Bench work zone (plate + reservoir + tip box) | 300 mm `ASSUMED` | 40 cm | 41° | der |
 | Biosafety-cabinet work zone | 600 mm `ASSUMED` | 40 cm | 74° | der |
 | Aircraft access panel | 500 mm `ASSUMED` | 60 cm | 45° | der |
 | Glance text block: 3 lines × 24′ at 1.5 line pitch, 25 characters at 0.7 aspect | — | — | ~7° × 2° | der |
-| Narrow-FOV AR effects (Ren 2016; Trepkowski 2019) | narrower FOV slows visual search and increases head movement; information density interacts | `UNVERIFIED` | [39] rec |
+| Narrow-FOV AR effects (Ren 2016; Trepkowski 2019) | narrower FOV slows visual search and increases head movement; information density interacts | `UNVERIFIED` (findings not read; citations confirmed: IEEE VR 2016:93-102, https://api.crossref.org/works/10.1109/vr.2016.7504692; IEEE VR 2019:575-584, https://api.crossref.org/works/10.1109/vr.2019.8798312) | [39] rec |
 | Magic Leap 2 eye-tracking accuracy | best within ~15° of neutral gaze | sib | [74] |
 | Natural gaze shifts (N = 110) | used ~30.8° of head rotation; head rotation ~4× slower in video passthrough | sib | [67] |
 
@@ -174,14 +175,14 @@ Reading: glanceable cues need about 10-15° diagonal. Registering one 96-well pl
 |---|---|---|
 | 96-well pitch at 40 cm (9.0 mm, ANSI/SLAS 4-2004) | 1.29° full pitch; 0.64° half (wrong-well boundary); 0.32° quarter | atan(pitch/d) [14] |
 | 384-well (4.5 mm) / 1536-well (2.25 mm) at 40 cm | half pitch 0.32° / 0.16° | der |
-| Well diameter ~6.4 mm `ASSUMED` at 40 cm | 0.92° | der |
+| Well diameter ~6.4 mm `ASSUMED` at 40 cm (top diameter is vendor-specific: Corning 96 flat 6.86 mm, Bio-Rad 96 PCR 5.46 mm, read in https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json and biorad_96_wellplate_200ul_pcr/1.json) | 0.92° | der |
 | Error 1 / 2 / 3 mm at 40 cm | 0.14° / 0.29° / 0.43° | der |
 | Fastener pitch 25 mm `ASSUMED` at 60 cm | full 2.39°, half 1.19°; 12.5 mm pitch: half 0.60° | der |
-| Rotational lag error = head rate × latency (Azuma 1997: 50°/s × 1 ms = 0.05°) | 0.30° allows 30 / 10 / 6 / 3 ms at 10 / 30 / 50 / 100 °/s; 0.64° allows 64 / 21 / 13 / 6 ms | [15] rec; der |
+| Rotational lag error = head rate × latency (Azuma 1997: 50°/s × 1 ms = 0.05°) | 0.30° allows 30 / 10 / 6 / 3 ms at 10 / 30 / 50 / 100 °/s; 0.64° allows 64 / 21 / 13 / 6 ms | der (arithmetic exact; [15] citation confirmed at https://api.crossref.org/works/10.1162/pres.1997.6.4.355, its 50°/s example not re-read: www.cs.unc.edu refused) |
 | Translational lag error at 40 cm, head translating 0.1 m/s `ASSUMED` | 10 ms → 1 mm → 0.14°; 20 ms → 0.29°; 50 ms → 0.72° | der |
 | Total budget 0.3° with static pose + calibration 0.2° (rss) | lag share 0.22° → motion-to-photon × prediction residual ≤ 7.5 ms at 30°/s, i.e. ≤ 25 ms MTP if prediction removes 70% of lag | der (same model as calc/metrics.py) |
 | Eye-position error Δ in an OST display: angular error = Δ·\|1/d_obj − 1/VID\| rad | Δ = 3 mm, object at 40 cm: VID ∞ → 0.43°; 2 m → 0.34°; 1 m → 0.26°; 0.5 m → 0.09°; 0.45 m → 0.05° | der (same formula as the windshield HUD plan [85]) |
-| Delay as the dominant registration-error source (Holloway 1997) | delay is the largest single error source; roughly 1 mm of error per ms of delay at arm's length for typical head motion | `UNVERIFIED` [16] rec |
+| Delay as the dominant registration-error source (Holloway 1997) | abstract: "even for moderate head velocities, system delay causes more registration error than all other sources combined"; it also concludes "eye tracking is probably not necessary" (optical STHMD, surgery planning). The ~1 mm of error per ms of delay rule of thumb is not in the abstract (`UNVERIFIED`) | [16] abstract read 2026-12-04 at https://api.crossref.org/works/10.1162/pres.1997.6.4.413 |
 | Measured or claimed motion-to-photon | Snap Spectacles 5: 13 ms (OST, claim); Vision Pro: 12 ms photon-to-photon (VST) | sib [58][59] |
 
 Reading: well-level pointing at 40 cm needs ≤ 0.3° total error and ≤ 0.64° in the worst case. That is ≤ 2 mm at the plate. It needs low-latency pose with prediction and late-stage reprojection (≤ ~10 ms uncompensated). It also needs either eye-position knowledge to ≤ ~1 mm (eye tracking or per-user calibration) or a VID near the work. At 40 cm, a VID of 0.45 m cuts eye-position error 7-9× compared with 2 m or infinity. Fastener-level pointing at 60 cm (≥ 12.5 mm pitch) tolerates about 0.6°, which is 2× easier.
@@ -191,7 +192,7 @@ Reading: well-level pointing at 40 cm needs ≤ 0.3° total error and ≤ 0.64°
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
 | Normal monocular field (textbook) | temporal ~90-100°, nasal ~60°, superior ~50-60°, inferior ~70-75° | `UNVERIFIED` | textbook | rec |
-| EU driving licence, group 1 (Directive 2006/126/EC Annex III) | horizontal field ≥ 120°, ≥ 50° left and right, ≥ 20° up and down; no defect within 20° of centre | `UNVERIFIED` | [19] | rec |
+| EU driving licence, group 1 (Directive 2006/126/EC Annex III) | horizontal field ≥ 120°, ≥ 50° left and right, ≥ 20° up and down; no defect within 20° of centre | `UNVERIFIED` (eur-lex.europa.eu refused; all four values match the secondary review https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/) | [19] | sec, read 2026-12-04 |
 | HMD-specific numeric limit on peripheral occlusion | none retrieved this cycle | — | open question 15 | — |
 | ANSI/ISEA Z87.1 | impact-rated spectacles need lateral (side) coverage; Rx safety lenses marked Z87-2 | `UNVERIFIED` | [18] | rec |
 | HoloLens 2 visor | meets basic impact of ANSI Z87.1, CSA Z94.3, EN 166 | sib | [60] | sib |
@@ -216,8 +217,8 @@ No peer-reviewed nose-pad or ear load limit was retrieved this cycle (open quest
 
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
-| Global myopia prevalence (Holden 2016) | 22.9% in 2000; ~34% in 2020; 49.8% (4.76 billion) projected for 2050; high myopia 9.8% in 2050 | `UNVERIFIED` | [36] | rec |
-| Global presbyopia (Fricke 2018) | ~1.8 billion presbyopes in 2015; ~826 million with near-vision impairment from uncorrected presbyopia | `UNVERIFIED` | [37] | rec |
+| Global myopia prevalence (Holden 2016) | 22.9% in 2000; ~34% in 2020; 49.8% (4.76 billion) projected for 2050; high myopia 9.8% in 2050 | `UNVERIFIED` (primary abstract not readable; 2000 and 2050 figures match the secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/; ~34% in 2020 still recalled) | [36] | sec, read 2026-12-04 |
+| Global presbyopia (Fricke 2018) | ~1.8 billion presbyopes in 2015; ~826 million with near-vision impairment from uncorrected presbyopia | `UNVERIFIED` (primary abstract not readable; both match the secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC7536603/) | [37] | sec, read 2026-12-04 |
 | Rx insert options on display glasses | Even G2 Rx lenses +$159 (record `even-realities-g2`); Vuzix M-series Rx-ready safety frame kit; Brilliant Halo diopter adjust +2 to −6 D; Rokid Max 2 diopter adjust | sib / `UNVERIFIED` | [64][65][87] | sib |
 | Over-glasses fit | HoloLens 2-style visor fits over glasses (recall); needs eye relief ≥ ~20 mm `ASSUMED` | `UNVERIFIED` | [60] | rec |
 | Rx safety marking | Z87-2 for prescription safety lenses | `UNVERIFIED` | [18] | rec |
@@ -229,9 +230,9 @@ Design reading: plan for both myopes (distance Rx, which they may remove for nea
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
 | Standard | IEC 62471:2006 (= CIE S 009) photobiological safety of lamps and lamp systems; risk groups Exempt, RG1, RG2, RG3 | `UNVERIFIED` | [20] | rec |
-| Exempt limit, IR eye hazard (cornea/lens, 780-3,000 nm) | E_IR ≤ 100 W/m² for exposure > 1,000 s | `UNVERIFIED` | [20][21] | rec |
-| Exempt limit, retinal thermal, weak visual stimulus (780-1,400 nm) | L_IR ≤ 6,000/α W·m⁻²·sr⁻¹ (α = source angle, rad) | `UNVERIFIED` | [20] | rec |
-| ICNIRP 2013 incoherent visible/IR guideline | corneal IR ≤ 100 W/m² for long exposures | `UNVERIFIED` | [21] | rec |
+| Exempt limit, IR eye hazard (cornea/lens, 780-3,000 nm) | E_IR ≤ 100 W/m² for exposure > 1,000 s | `UNVERIFIED` (not readable: webstore.iec.ch and icnirp.org refused, no copy on an allowed host) | [20][21] | rec |
+| Exempt limit, retinal thermal, weak visual stimulus (780-1,400 nm) | L_IR ≤ 6,000/α W·m⁻²·sr⁻¹ (α = source angle, rad) | `UNVERIFIED` (webstore.iec.ch refused) | [20] | rec |
+| ICNIRP 2013 incoherent visible/IR guideline | corneal IR ≤ 100 W/m² for long exposures | `UNVERIFIED` (citation confirmed on Crossref; text not readable, journals.lww.com and icnirp.org refused) | [21] | rec |
 | Measurement distance | IEC 62471 rates non-general-lighting sources at 200 mm. A near-eye illuminator at 15-30 mm must be assessed at the real eye position | `UNVERIFIED` (rule recalled) / `ASSUMED` (consequence) | [20] | rec |
 | VCSEL or laser illuminators | fall under IEC 60825-1 (Class 1 needed) | `UNVERIFIED` | — | rec |
 | Device IR irradiance | ML2 (4 IR eye cameras), HoloLens 2 (2 IR cameras): not published | sib | [74][60] | sib |
@@ -241,11 +242,11 @@ Design reading: plan for both myopes (distance Rx, which they may remove for nea
 | Study / source | Setting | Finding | Tag | Src |
 |---|---|---|---|---|
 | Tang et al. 2003 | assembly, spatially registered AR in HMD vs paper / monitor / HMD text | AR cut assembly errors by ~82% vs paper and lowered workload; authors flag attention tunnelling | `UNVERIFIED` | [22] rec |
-| Henderson & Feiner 2011 | USMC mechanics, armoured-vehicle turret, HMD AR vs LCD manual | faster to locate tasks, less head movement | `UNVERIFIED` (effect sizes not recalled) | [23] rec |
-| Funk, Kosch, Schmidt 2016 | assembly; HMD vs tablet vs paper vs in-situ projection | head-mounted instructions did not beat paper and were slower than projection | `UNVERIFIED` | [27] rec |
-| Dixon et al. 2013 | surgical navigation with AR | AR improved accuracy but lowered detection of unexpected findings in the field (inattentional blindness) | `UNVERIFIED` | [24] rec |
-| Fischer, Haines & Price 1980 (NASA TP-1711) | pilots landing with a HUD | some pilots missed an aircraft on the runway (cognitive capture) | `UNVERIFIED` (counts not recalled) | [26] rec |
-| Wickens & Alexander 2009 | synthetic vision displays | attentional tunnelling slowed detection of unexpected off-display events | `UNVERIFIED` | [25] rec |
+| Henderson & Feiner 2011 | USMC mechanics, armoured-vehicle turret, HMD AR vs LCD manual | faster to locate tasks, less head movement | `UNVERIFIED` (finding not read; citation confirmed: IEEE TVCG 17(10):1355-1368, https://api.crossref.org/works/10.1109/TVCG.2010.245) | [23] rec |
+| Funk, Kosch, Schmidt 2016 | assembly; HMD vs tablet vs paper vs in-situ projection | head-mounted instructions did not beat paper and were slower than projection | `UNVERIFIED` (finding not read; citation confirmed: UbiComp 2016:934-939, https://api.crossref.org/works/10.1145/2971648.2971706) | [27] rec |
+| Dixon et al. 2013 | surgical navigation with AR | AR improved accuracy but lowered detection of unexpected findings in the field (inattentional blindness) | `UNVERIFIED` (finding not read: PubMed serves curl a proof-of-work page; citation confirmed: Surg Endosc 27(2):454-461, https://api.crossref.org/works/10.1007/s00464-012-2457-3) | [24] rec |
+| Fischer, Haines & Price 1980 (NASA TP-1711) | pilots landing with a HUD | some pilots missed an aircraft on the runway (cognitive capture) | `UNVERIFIED` (counts not recalled; ntrs.nasa.gov refused) | [26] rec |
+| Wickens & Alexander 2009 | synthetic vision displays | attentional tunnelling slowed detection of unexpected off-display events | `UNVERIFIED` (finding not read; citation confirmed: Int J Aviat Psychol 19(2):182-199, https://api.crossref.org/works/10.1080/10508410902766549) | [25] rec |
 | Würzburg AR pipetting (HoloLens 2 vs tablet vs paper, 96-well) | wet lab | AR and tablet both cut errors vs paper; tablet fastest | sib | [68] |
 | GE Aviation / Upskill (Glass + Wi-Fi torque wrench) | engine assembly | efficiency +8-12%; 85% believed it reduces errors; no measured error rate | sib | [69] |
 | IIUM AR vs paper (students) | aircraft maintenance | completion time −54% to −71%; 1 error total in AR group | sib | [70] |
@@ -257,15 +258,15 @@ Reading: AR cuts procedural errors (wrong step, wrong location). It can also pul
 
 | Item | Value | Tag | Src | Seen |
 |---|---|---|---|---|
-| Multiple-resource theory (Wickens 2008) | visual-manual work competes with visual cues; auditory and tactile alerts draw on separate resources | `UNVERIFIED` | [28] | rec |
+| Multiple-resource theory (Wickens 2008) | visual-manual work competes with visual cues; auditory and tactile alerts draw on separate resources | `UNVERIFIED` for the modality claim; the abstract (https://api.crossref.org/works/10.1518/001872008X288394, read 2026-12-04) confirms a 4-D multiple-resource model that predicts dual-task overload but does not name the modalities | [28] | abstract |
 | Ambient noise by setting | lab 50-67 dBA; hangar 75-95 dBA; ramp 85-110 dBA near APU/engines | `ASSUMED` (use-cases) | [84] | der |
-| OSHA 29 CFR 1910.95 | 85 dBA 8-h TWA action level; 90 dBA PEL | `UNVERIFIED` | [31] | rec |
-| ISO 7731 auditory danger signal | A-weighted signal > 15 dB above ambient (or masked-threshold criteria in octave bands) | `UNVERIFIED` | [32] | rec |
+| OSHA 29 CFR 1910.95 | 85 dBA 8-h TWA action level; 90 dBA PEL (8 h, Table G-16) | null | https://www.ecfr.gov/current/title-29/section-1910.95#p-1910.95(c)(2) and Table G-16 [31] | read 2026-12-04 (eCFR API) |
+| ISO 7731 auditory danger signal | A-weighted signal > 15 dB above ambient (or masked-threshold criteria in octave bands) | `UNVERIFIED` (ISO 7731:2003 is the current edition, https://www.iso.org/standard/33590.html, which answers curl with a Cloudflare challenge; the criteria are not in the public abstract) | [32] | rec |
 | Consequence (derived) | a hangar at 95 dBA needs > 110 dBA for an open-air audible alert, which is not acceptable at the ear. Use in-ear or hearing-protector audio, or haptic | derived | — | der |
 | Vibrotactile sensitivity peak | ~200-300 Hz (Pacinian) | `UNVERIFIED` | [41] | rec |
-| Alert hierarchy (14 CFR 25.1322) | warning = immediate awareness and response (red); caution = immediate awareness, later response (amber/yellow); advisory = awareness; minimise false and nuisance alerts | `UNVERIFIED` | [33] | rec |
-| Interruptions (Westbrook 2010, nurses) | each interruption +12.1% procedural failures and +12.7% clinical errors | `UNVERIFIED` | [29] | rec |
-| Alarm fatigue (Sendelbach & Funk 2013) | 72-99% of clinical alarms are false | `UNVERIFIED` | [30] | rec |
+| Alert hierarchy (14 CFR 25.1322) | warning = immediate awareness and response (red); caution = immediate awareness, later response (amber/yellow); advisory = awareness, may need later response (any colour except red or green); warnings and cautions must use at least two senses (aural, visual, tactile); monochrome displays must code the levels by other visual means; minimise false and nuisance alerts | null | https://www.ecfr.gov/current/title-14/section-25.1322 (b), (c)(2), (d), (e) [33] | read 2026-12-04 (eCFR API) |
+| Interruptions (Westbrook 2010, nurses) | each interruption +12.1% procedural failures and +12.7% clinical errors | `UNVERIFIED` (primary abstract not readable: PubMed proof-of-work page, jamanetwork.com refused; citation confirmed on Crossref; figures match the secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC3437811/) | [29] | sec, read 2026-12-04 |
+| Alarm fatigue (Sendelbach & Funk 2013) | 72-99% of clinical alarms are false (review range) | null | [30] abstract at https://api.crossref.org/works/10.4037/nci.0b013e3182a903f9 | abstract, read 2026-12-04 |
 | Requirements now in force | false alarms ≤ 2/h (LoFi), ≤ 1/h (HiFi); fast check ≤ 600 / 250 ms | `ASSUMED` | requirements.yaml | der |
 
 Proposed mapping (`ASSUMED`, from the hierarchy above): a **warning** (irreversible step imminent: wrong well, wrong reagent, torque out of range before the next fastener) uses visual + haptic, plus audio where noise allows, and must arrive before the commit point. A **caution** (step out of order, a check is missing) uses visual + a single haptic tick. An **advisory** (next step, count) is visual only and the user pulls it. Never interrupt during a commit motion (dispense, torque pull) unless the alert is a warning.
@@ -274,7 +275,7 @@ Proposed mapping (`ASSUMED`, from the hierarchy above): a **warning** (irreversi
 
 | # | Parameter | LoFi target | HiFi target | Source / basis |
 |---|---|---|---|---|
-| 1 | Virtual image distance | 0.5 m fixed (bench); 0.6-0.75 m for aircraft | 0.45-0.5 m fixed, or varifocal 0.3-2 m tracking fixation | F5: Shibata zone [1] (`UNVERIFIED`), derived coverage |
+| 1 | Virtual image distance | 0.5 m fixed (bench); 0.6-0.75 m for aircraft | 0.45-0.5 m fixed, or varifocal 0.3-2 m tracking fixation | F5: Shibata zone [1] (coefficients read 2026-12-04), derived coverage 0.45 m → 36-63 cm, 0.5 m → 39-72 cm |
 | 2 | Focus mismatch at the 0.45 m reference (R-DSP-6) | ≤ 0.5 D (now 1.5) | ≤ 0.3 D (now 0.6) | F5: 0.5 D rule [1][2]; depth of focus ±0.3 D [6] |
 | 3 | Luminance at the eye, indoors | ≥ 400 nits, auto-dimmed to CR 3-5 | ≥ 400 nits, auto-dimmed | F3: CR 3 at 250 cd/m², T 0.8 |
 | 4 | Luminance and dimming for the ramp | ≥ 1,500 nits (symbol-only use; CR ≥ 1.2 on concrete) | ≥ 3,000 nits with dimming to T ≤ 0.15 (CR 3.0 at 10,000 cd/m², 1.58 at 34,263), or ≥ 4,000 nits undimmed (CR 1.5 at 10,000 only) | F3 derived; [38] `UNVERIFIED` |
@@ -312,7 +313,7 @@ Proposed mapping (`ASSUMED`, from the hierarchy above): a **warning** (irreversi
 
 ### HiFi (≤ $10,000)
 
-- **Near or varifocal focal plane is a requirement, not a nicety.** A fixed 0.45-0.5 m plane covers ~34-69 cm in the comfort zone. At 40 cm it cuts eye-position-induced misregistration 7-9× compared with a 2 m or infinite VID. Add varifocal (tunable lens, 6-15 ms settling) or a second plane for far placards and walk-arounds.
+- **Near or varifocal focal plane is a requirement, not a nicety.** A fixed 0.45-0.5 m plane covers ~36-72 cm in the comfort zone (Shibata coefficients read 2026-12-04). At 40 cm it cuts eye-position-induced misregistration 7-9× compared with a 2 m or infinite VID. Add varifocal (tunable lens, 6-15 ms settling) or a second plane for far placards and walk-arounds.
 - **Registration budget:** ≤ 0.3° total at 40 cm means ≤ 2 mm at the plate. Plan 6DoF tracking with ≤ 0.2° static error, ≤ 10 ms uncompensated motion-to-photon (or ≤ 25 ms with good prediction and late reprojection), and eye tracking or per-user eye-position calibration (≤ 1 mm with a far VID, ≤ 5 mm with a 0.45 m VID). 384-well plates (0.16°) are out of reach for cycle-1 targets and should be declared out of scope.
 - **Daylight:** to reach CR 1.5 at 10,000 cd/m², use ≥ 4,000 nits undimmed or ≥ 750 nits with a fail-clear LC dimmer at T ≤ 0.15. Do not use an electrochromic dimmer (~5 s) for hangar-to-ramp transitions.
 - **Clear state ≥ 0.80:** ML2-class 20% clear state is unacceptable for bench and hangar even though ML2 is the benchmark for dimming.
@@ -341,46 +342,46 @@ Proposed mapping (`ASSUMED`, from the hierarchy above): a **warning** (irreversi
 
 `rec` sources were not opened on 2026-12-04; their DOIs are from recall and were not resolved. `sib` sources were seen 2026-12-04 by a sibling cycle-0 note through search-engine extracts.
 
-1. Shibata T, Kim J, Hoffman DM, Banks MS. The zone of comfort: predicting visual discomfort with stereo displays. J Vis 2011;11(8):11. https://doi.org/10.1167/11.8.11 (rec)
-2. Hoffman DM, Girshick AR, Akeley K, Banks MS. Vergence-accommodation conflicts hinder visual performance and cause visual fatigue. J Vis 2008;8(3):33. https://doi.org/10.1167/8.3.33 (rec)
-3. Koulieris GA, Bui B, Banks MS, Drettakis G. Accommodation and comfort in head-mounted displays. ACM TOG 2017;36(4):87. https://doi.org/10.1145/3072959.3073622 (rec)
-4. Konrad R, Cooper EA, Wetzstein G. Novel optical configurations for virtual reality: evaluating user preference and performance with focus-tunable and monovision near-eye displays. CHI 2016. https://doi.org/10.1145/2858036.2858140 (rec)
-5. Gabbard JL, Mehra DG, Swan JE II. Effects of AR display context switching and focal distance switching on human performance. IEEE TVCG 2019;25(6). No URL retrieved (rec)
-6. Campbell FW. The depth of field of the human eye. Optica Acta 1957;4:157-164. No URL retrieved (rec)
-7. Campbell FW, Westheimer G. Dynamics of accommodation responses of the human eye. J Physiol 1960;151:285-295. No URL retrieved (rec)
-8. Hofstetter HW. Useful age-amplitude formula. Optom World 1950 (as cited in optometry texts). No URL retrieved (rec)
-9. Microsoft Learn, Mixed reality design: Comfort. https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort (rec; URL recalled, not opened)
-10. Laramee RS, Ware C. Rivalry and interference with a head-mounted display. ACM TOCHI 2002;9(3):238-251. https://doi.org/10.1145/568513.568516 (rec)
-11. Peli E. Visual issues in the use of a head-mounted monocular display. Opt Eng 1990;29(8):883-892. No URL retrieved (rec)
-12. Sheedy J, Bergstrom N. Performance and comfort on near-eye computer displays. Optom Vis Sci 2002;79(5):306-312. No URL retrieved (rec)
-13. ANSI/HFES 100-2007 Human Factors Engineering of Computer Workstations; ISO 9241-303:2011 Requirements for electronic visual displays. No URL retrieved (rec)
-14. ANSI/SLAS 1-2004 (footprint) and ANSI/SLAS 4-2004 (well positions) microplate standards. No URL retrieved (rec; 9 mm pitch also in requirements.yaml)
-15. Azuma RT. A survey of augmented reality. Presence 1997;6(4):355-385. https://doi.org/10.1162/pres.1997.6.4.355 (rec)
-16. Holloway RL. Registration error analysis for augmented reality. Presence 1997;6(4):413-432. https://doi.org/10.1162/pres.1997.6.4.413 (rec)
-17. ISO 12312-1:2013 (+A1:2015) Eye and face protection, sunglasses for general use. No URL retrieved (rec)
-18. ANSI/ISEA Z87.1-2020 Occupational and educational personal eye and face protection devices. No URL retrieved (rec)
-19. Directive 2006/126/EC on driving licences, Annex III (minimum standards of physical and mental fitness). https://eur-lex.europa.eu/eli/dir/2006/126/oj (rec)
-20. IEC 62471:2006 / CIE S 009:2002 Photobiological safety of lamps and lamp systems. No URL retrieved (rec)
-21. ICNIRP. Guidelines on limits of exposure to incoherent visible and infrared radiation. Health Phys 2013;105(1):74-96. https://doi.org/10.1097/HP.0b013e318289a611 (rec)
+1. Shibata T, Kim J, Hoffman DM, Banks MS. The zone of comfort: predicting visual discomfort with stereo displays. J Vis 2011;11(8):11. https://doi.org/10.1167/11.8.11 — full text read 2026-12-04 at https://pmc.ncbi.nlm.nih.gov/articles/PMC3369815/ (via the PMC OAI API; Eq. 2, Fig. 17 and Fig. 23 captions); citation confirmed at https://api.crossref.org/works/10.1167/11.8.11; jov.arvojournals.org returned HTTP 403
+2. Hoffman DM, Girshick AR, Akeley K, Banks MS. Vergence-accommodation conflicts hinder visual performance and cause visual fatigue. J Vis 2008;8(3):33. https://doi.org/10.1167/8.3.33 — verifier B 2026-12-04: abstract read at https://pmc.ncbi.nlm.nih.gov/articles/PMC2879326/
+3. Koulieris GA, Bui B, Banks MS, Drettakis G. Accommodation and comfort in head-mounted displays. ACM TOG 2017;36(4):87. https://doi.org/10.1145/3072959.3073622 — verifier B 2026-12-04: abstract read at https://api.crossref.org/works/10.1145/3072959.3073622
+4. Konrad R, Cooper EA, Wetzstein G. Novel optical configurations for virtual reality: evaluating user preference and performance with focus-tunable and monovision near-eye displays. CHI 2016:1211-1220. https://doi.org/10.1145/2858036.2858140 — verifier B 2026-12-04: citation confirmed at https://api.crossref.org/works/10.1145/2858036.2858140; findings not read (dl.acm.org refused)
+5. Gabbard JL, Mehra DG, Swan JE II. Effects of AR display context switching and focal distance switching on human performance. IEEE TVCG 2019;25(6):2228-2241. https://doi.org/10.1109/TVCG.2018.2832633 — verifier B 2026-12-04: citation confirmed at https://api.crossref.org/works/10.1109/tvcg.2018.2832633; findings not read
+6. Campbell FW. The depth of field of the human eye. Optica Acta 1957;4:157-164. No URL retrieved (rec; primary not reachable 2026-12-04; the 0.3 D value is confirmed only as cited by [1])
+7. Campbell FW, Westheimer G. Dynamics of accommodation responses of the human eye. J Physiol 1960;151:285-295. https://doi.org/10.1113/jphysiol.1960.sp006438 (citation confirmed at https://api.crossref.org/works/10.1113/jphysiol.1960.sp006438; PMC1363238 is a scanned PDF that pmc.ncbi.nlm.nih.gov serves to curl as a browser check, so the values stay rec)
+8. Hofstetter HW. Useful age-amplitude formula. Optom World 1950 (as cited in optometry texts). Primary not online. Formulas confirmed 2026-12-04 in a peer-reviewed clinical review, Cureus 2026;18(3):e105684, Table 1, https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ (secondary)
+9. Microsoft Learn, Mixed reality design: Comfort. https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort (rec; URL recalled, not opened; host refused 2026-12-04)
+10. Laramee RS, Ware C. Rivalry and interference with a head-mounted display. ACM TOCHI 2002;9(3):238-251. https://doi.org/10.1145/568513.568516 — verifier B 2026-12-04: abstract read at https://api.crossref.org/works/10.1145/568513.568516
+11. Peli E. Visual issues in the use of a head-mounted monocular display. Opt Eng 1990;29(8):883-892. https://doi.org/10.1117/12.55674 — verifier B 2026-12-04: citation confirmed by a Crossref bibliographic query; findings not read
+12. Sheedy J, Bergstrom N. Performance and comfort on near-eye computer displays. Optom Vis Sci 2002;79(5):306-312. https://doi.org/10.1097/00006324-200205000-00010 — verifier B 2026-12-04: citation confirmed by a Crossref bibliographic query; findings not read
+13. ANSI/HFES 100-2007 Human Factors Engineering of Computer Workstations; ISO 9241-303:2011 Requirements for electronic visual displays. No URL retrieved (rec; not found on an allowed host 2026-12-04)
+14. ANSI/SLAS 1-2004 (footprint) and ANSI/SLAS 4-2004 (well positions) microplate standards. No URL retrieved (rec; 9 mm pitch also in requirements.yaml). Standards not opened (www.slas.org refused); footprint and 96/384-well pitch read 2026-12-04 in Opentrons labware definitions, e.g. https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/corning_96_wellplate_360ul_flat/1.json
+15. Azuma RT. A survey of augmented reality. Presence 1997;6(4):355-385. https://doi.org/10.1162/pres.1997.6.4.355 — verifier B 2026-12-04: citation confirmed at https://api.crossref.org/works/10.1162/pres.1997.6.4.355; full text not read (www.cs.unc.edu, direct.mit.edu refused)
+16. Holloway RL. Registration error analysis for augmented reality. Presence 1997;6(4):413-432. https://doi.org/10.1162/pres.1997.6.4.413 — verifier B 2026-12-04: abstract read at https://api.crossref.org/works/10.1162/pres.1997.6.4.413
+17. ISO 12312-1:2013 (+A1:2015) Eye and face protection, sunglasses for general use. Standard not opened (www.iso.org serves a JavaScript challenge). Category limits, the 75% twilight/night-driving limit and the traffic-signal (Q factor) requirement read 2026-12-04 in Mello et al., Biomed Eng Online 2021, doi 10.1186/s12938-021-00881-9, Table 1 and Background, https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ (secondary reproduction of the standard's table)
+18. ANSI/ISEA Z87.1-2020 Occupational and educational personal eye and face protection devices. No URL retrieved (rec; not found 2026-12-04: no allowed host carries the clear-lens clause)
+19. Directive 2006/126/EC on driving licences, Annex III (minimum standards of physical and mental fitness). https://eur-lex.europa.eu/eli/dir/2006/126/oj (rec; eur-lex.europa.eu refused 2026-12-04; visual-field values match the secondary review https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/)
+20. IEC 62471:2006 / CIE S 009:2002 Photobiological safety of lamps and lamp systems. https://webstore.iec.ch/en/publication/7076 (rec; webstore.iec.ch refused 2026-12-04, no readable copy of the limits on an allowed host)
+21. ICNIRP. Guidelines on limits of exposure to incoherent visible and infrared radiation. Health Phys 2013;105(1):74-96. https://doi.org/10.1097/HP.0b013e318289a611 — verifier B 2026-12-04: citation confirmed at https://api.crossref.org/works/10.1097/HP.0b013e318289a611; limits not read (journals.lww.com, www.icnirp.org refused)
 22. Tang A, Owen C, Biocca F, Mou W. Comparative effectiveness of augmented reality in object assembly. CHI 2003:73-80. https://doi.org/10.1145/642611.642626 (rec)
-23. Henderson SJ, Feiner S. Exploring the benefits of augmented reality documentation for maintenance and repair. IEEE TVCG 2011;17(10):1355-1368. https://doi.org/10.1109/TVCG.2010.245 (rec)
-24. Dixon BJ et al. Surgeons blinded by enhanced navigation: the effect of augmented reality on attention. Surg Endosc 2013;27(2):454-461. https://doi.org/10.1007/s00464-012-2457-3 (rec)
-25. Wickens CD, Alexander AL. Attentional tunneling and task management in synthetic vision displays. Int J Aviat Psychol 2009;19(2):182-199. No URL retrieved (rec)
-26. Fischer E, Haines RF, Price TA. Cognitive issues in head-up displays. NASA TP-1711, 1980. No URL retrieved (rec)
-27. Funk M, Kosch T, Schmidt A. Interactive worker assistance: comparing the effects of in-situ projection, head-mounted displays, tablet, and paper instructions. UbiComp 2016. No URL retrieved (rec)
-28. Wickens CD. Multiple resources and mental workload. Hum Factors 2008;50(3):449-455. https://doi.org/10.1518/001872008X288394 (rec)
-29. Westbrook JI et al. Association of interruptions with an increased risk and severity of medication administration errors. Arch Intern Med 2010;170(8):683-690. https://doi.org/10.1001/archinternmed.2010.65 (rec)
-30. Sendelbach S, Funk M. Alarm fatigue: a patient safety concern. AACN Adv Crit Care 2013;24(4):378-386. No URL retrieved (rec)
-31. OSHA 29 CFR 1910.95 Occupational noise exposure. https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95 (rec)
-32. ISO 7731:2003 Ergonomics, danger signals for public and work areas, auditory danger signals. No URL retrieved (rec)
-33. 14 CFR 25.1322 Flightcrew alerting. https://www.ecfr.gov/current/title-14/section-25.1322 (rec)
-34. NHTSA Visual-Manual Driver Distraction Guidelines for In-Vehicle Electronic Devices, 78 FR 24818 (2013-04-26). No URL retrieved (rec)
-35. W3C Web Content Accessibility Guidelines 2.1. https://www.w3.org/TR/WCAG21/ (rec)
-36. Holden BA et al. Global prevalence of myopia and high myopia and temporal trends from 2000 through 2050. Ophthalmology 2016;123(5):1036-1042. https://doi.org/10.1016/j.ophtha.2016.01.006 (rec)
-37. Fricke TR et al. Global prevalence of presbyopia and vision impairment from uncorrected presbyopia. Ophthalmology 2018;125(10):1492-1499. https://doi.org/10.1016/j.ophtha.2018.04.013 (rec)
-38. SAE AS8055 Minimum performance standard for airborne head up display (HUD). No URL retrieved (rec)
-39. Ren D et al. Evaluating wide-field-of-view augmented reality with mixed reality simulation, IEEE VR 2016; Trepkowski C et al. The effect of narrow field of view and information density on visual search performance in augmented reality, IEEE VR 2019. No URL retrieved (rec)
-40. EN 12464-1 Light and lighting, lighting of work places, indoor work places (laboratories 500 lx). No URL retrieved (rec)
+23. Henderson SJ, Feiner S. Exploring the benefits of augmented reality documentation for maintenance and repair. IEEE TVCG 2011;17(10):1355-1368. https://doi.org/10.1109/TVCG.2010.245 — verifier B 2026-12-04: citation confirmed at https://api.crossref.org/works/10.1109/TVCG.2010.245; findings not read
+24. Dixon BJ et al. Surgeons blinded by enhanced navigation: the effect of augmented reality on attention. Surg Endosc 2013;27(2):454-461. https://doi.org/10.1007/s00464-012-2457-3 — verifier B 2026-12-04: citation confirmed at https://api.crossref.org/works/10.1007/s00464-012-2457-3; findings not read
+25. Wickens CD, Alexander AL. Attentional tunneling and task management in synthetic vision displays. Int J Aviat Psychol 2009;19(2):182-199. https://doi.org/10.1080/10508410902766549 — verifier B 2026-12-04: citation confirmed by a Crossref bibliographic query; findings not read
+26. Fischer E, Haines RF, Price TA. Cognitive issues in head-up displays. NASA TP-1711, 1980. No URL retrieved (rec; ntrs.nasa.gov refused 2026-12-04)
+27. Funk M, Kosch T, Schmidt A. Interactive worker assistance: comparing the effects of in-situ projection, head-mounted displays, tablet, and paper instructions. UbiComp 2016:934-939. https://doi.org/10.1145/2971648.2971706 — verifier B 2026-12-04: citation confirmed by a Crossref bibliographic query; findings not read
+28. Wickens CD. Multiple resources and mental workload. Hum Factors 2008;50(3):449-455. https://doi.org/10.1518/001872008X288394 — verifier B 2026-12-04: abstract read at https://api.crossref.org/works/10.1518/001872008X288394
+29. Westbrook JI et al. Association of interruptions with an increased risk and severity of medication administration errors. Arch Intern Med 2010;170(8):683-690. https://doi.org/10.1001/archinternmed.2010.65 (rec; citation confirmed at https://api.crossref.org/works/10.1001/archinternmed.2010.65; abstract not readable 2026-12-04: PubMed serves curl a proof-of-work page and jamanetwork.com is refused; the 12.1% / 12.7% figures match the secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC3437811/)
+30. Sendelbach S, Funk M. Alarm fatigue: a patient safety concern. AACN Adv Crit Care 2013;24(4):378-386. https://doi.org/10.4037/NCI.0b013e3182a903f9 — verifier B 2026-12-04: abstract read at https://api.crossref.org/works/10.4037/nci.0b013e3182a903f9
+31. OSHA 29 CFR 1910.95 Occupational noise exposure. https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95 — read 2026-12-04 as https://www.ecfr.gov/current/title-29/section-1910.95 via the eCFR API ((c)(2) action level 85 dB TWA; Table G-16 90 dBA for 8 h)
+32. ISO 7731:2003 Ergonomics, danger signals for public and work areas, auditory danger signals. https://www.iso.org/standard/33590.html (rec; current edition per search results; the page answers curl with a Cloudflare challenge and the criteria are not in the public abstract)
+33. 14 CFR 25.1322 Flightcrew alerting. https://www.ecfr.gov/current/title-14/section-25.1322 — read 2026-12-04 via the eCFR API (Amdt. 25-131)
+34. NHTSA Visual-Manual Driver Distraction Guidelines for In-Vehicle Electronic Devices, 78 FR 24818 (2013-04-26). No URL retrieved (rec; www.federalregister.gov and www.nhtsa.gov refused 2026-12-04; 2 s / 12 s match the secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC12329158/)
+35. W3C Web Content Accessibility Guidelines 2.1. https://www.w3.org/TR/WCAG21/ (w3.org not an allowed host). SC 1.4.3, SC 1.4.6 and the contrast-ratio definition read 2026-12-04 in the W3C source repository: https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/contrast-minimum.html, .../contrast-enhanced.html and https://raw.githubusercontent.com/w3c/wcag/main/guidelines/terms/20/contrast-ratio.html (main = WCAG 2.2; these criteria are unchanged from 2.1)
+36. Holden BA et al. Global prevalence of myopia and high myopia and temporal trends from 2000 through 2050. Ophthalmology 2016;123(5):1036-1042. https://doi.org/10.1016/j.ophtha.2016.01.006 (rec; citation confirmed on Crossref 2026-12-04; abstract not readable: PubMed proof-of-work page, sciencedirect.com refused; figures match https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/)
+37. Fricke TR et al. Global prevalence of presbyopia and vision impairment from uncorrected presbyopia. Ophthalmology 2018;125(10):1492-1499. https://doi.org/10.1016/j.ophtha.2018.04.013 (rec; citation confirmed on Crossref 2026-12-04; abstract not readable; figures match https://pmc.ncbi.nlm.nih.gov/articles/PMC7536603/)
+38. SAE AS8055 Minimum performance standard for airborne head up display (HUD). Standard not opened (sae.org not allowed). Its 5-10,000 fL ambient range is quoted in FAA AC 25-11B, App. F, F.4.7.1.1, https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25-11B.pdf#page=120 (read 2026-12-04); App. C.19 defines HUD contrast ratio per AS8055 without a value. FAA DOT/FAA/AM-25/07 (Nov 2024), Operational human factors considerations for head-worn display usage in civil aviation, contrast table at https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (read 2026-12-04). The CR 1.2 value stays rec
+39. Ren D et al. Evaluating wide-field-of-view augmented reality with mixed reality simulation, IEEE VR 2016; Trepkowski C et al. The effect of narrow field of view and information density on visual search performance in augmented reality, IEEE VR 2019. https://doi.org/10.1109/VR.2016.7504692 (pp. 93-102) and https://doi.org/10.1109/VR.2019.8798312 (pp. 575-584) — verifier B 2026-12-04: citations confirmed on Crossref; findings not read
+40. EN 12464-1 Light and lighting, lighting of work places, indoor work places (laboratories 500 lx). No URL retrieved (rec; not found 2026-12-04: paywalled, on no allowed host)
 41. Verrillo RT. Vibrotactile sensitivity and the frequency response of the Pacinian corpuscle. Psychon Sci 1966. No URL retrieved (rec)
 42. https://vrarwiki.com/wiki/Birdbath_optics (sib)
 43. https://www.ifixit.com/News/113543 (sib)

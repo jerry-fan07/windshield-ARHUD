@@ -9,6 +9,10 @@
 # fps_* (frames/s), tok_per_s_* (decode tokens/s, batch 1), ttft_s, ap_* (detection AP, %), map50_95 (0-1),
 # acc_* (%), hmean_* (%), s_per_image_*, params_m, mem_gb_*, success_rate_pct_*, ppv (0-1), decision_hz,
 # video_in_fps_max, gain_f1_pts, override_pct_*, error_reduction_pct, reliability_crossover.
+# Verification pass 2026-12-04 (arxiv.org, openaccess.thecvf.com, api.crossref.org reachable): paper results were
+# re-read and added as specs with table/page deep links: eda_pct_* and auc_pct_* (%, EgoPER-style EDA and micro
+# AUC), f1_pct_* / f1b_pct_* (mistake-class F1 / class-balanced F1, %), precision_pct_*, recall_pct_*, fscore_*,
+# psr_* (IndustReal POS and F1 0-1, delay s), gain_f1_pts_* (F1 points), sessions_n, error_types_n.
 
 # ---------------------------------------------------------------- datasets and benchmarks
 - id: egoper-dataset
@@ -23,13 +27,13 @@
     tasks_n: {v: 5, src: "https://github.com/robert80203/EgoPER_official (README: annotation file of 5 tasks)", tag: null}
     hours_h: {v: 28, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1, p. 18657)", tag: null}
     participants_n: {v: 11, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=3 (Sec. 3.1, p. 18657)", tag: null}
-    eda_pct_egoped_all: {v: 57.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, EgoPED with AF, All)", tag: null}
-    auc_pct_egoped_all: {v: 62.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, EgoPED with AF, All)", tag: null}
-    auc_pct_egoped_task_min: {v: 55.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, Pinwheel)", tag: null}
-    auc_pct_egoped_task_max: {v: 66.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=5 (Table 3, p. 18659, Tea)", tag: null}
+    eda_pct_egoped_all: {v: 57.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=6 (Table 3, p. 18660, EgoPED with AF, All)", tag: null}
+    auc_pct_egoped_all: {v: 62.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=6 (Table 3, p. 18660, EgoPED with AF, All)", tag: null}
+    auc_pct_egoped_task_min: {v: 55.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=6 (Table 3, p. 18660, Pinwheel)", tag: null}
+    auc_pct_egoped_task_max: {v: 66.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Lee_Error_Detection_in_Egocentric_Procedural_Task_Videos_CVPR_2024_paper.pdf#page=6 (Table 3, p. 18660, Tea)", tag: null}
   notes: >-
     CVPR 2024 (pp. 18655-18666, confirmed from the PDF page footers). Five kitchen tasks: coffee, pinwheels, tea,
-    quesadilla, oatmeal (paper Table 1, p. 18656; quesadilla was M, now confirmed). Modalities: RGB, depth, audio, gaze,
+    quesadilla, oatmeal (paper Table 1, p. 18657; quesadilla was M, now confirmed). Modalities: RGB, depth, audio, gaze,
     hand tracking; frame-level active-object boxes. 2025-09-16 update adds task_graph.txt per task, GPT-4o-mini error
     descriptions, VideoCLIP text features of errors and omission-error detection. Metrics: EDA (segment-wise error
     detection accuracy) and micro AUC (frame-wise). Access by e-mail request (2-week OneDrive link). EgoPED (with AF)
@@ -47,19 +51,30 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    hours_h: {v: 169, src: "https://holoassist.github.io/", tag: null}
-    pairs_n: {v: 350, src: "https://holoassist.github.io/", tag: null}
-    streams_n: {v: 7, src: "https://holoassist.github.io/", tag: null}
-    size_gb_video: {v: 184.20, src: "https://holoassist.github.io/", tag: null}
-    size_gb_hand_pose: {v: 219.24, src: "https://holoassist.github.io/", tag: null}
-    size_gb_ahat_depth: {v: 560.46, src: "https://holoassist.github.io/", tag: null}
+    hours_h: {v: 169, src: "https://raw.githubusercontent.com/holoassist/holoassist.github.io/main/index.html (project-page abstract: 169 hours); the ICCV paper says 166 h, see notes", tag: CONFLICT}
+    pairs_n: {v: 350, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=1 (abstract, p. 20270; project page agrees)", tag: null}
+    streams_n: {v: 7, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=1 (abstract: seven synchronized data streams)", tag: null}
+    sessions_n: {v: 2221, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=3 (Sec. 3.1, p. 20272)", tag: null}
+    participants_n: {v: 222, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=3 (Sec. 3.1, p. 20272)", tag: null}
+    tasks_n: {v: 20, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=3 (Sec. 3.1, p. 20272)", tag: null}
+    mistake_pct_fine_actions: {v: 6, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=7 (Sec. 4.1, p. 20276: around 6% mistakes among fine-grained actions)", tag: null}
+    fscore_mistake_det_best: {v: 40.19, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=8 (Table 7, p. 20277, hands-only model)", tag: null}
+    fscore_mistake_det_rgb: {v: 35.11, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=8 (Table 7, p. 20277)", tag: null}
+    fscore_mistake_det_random: {v: 27.71, src: "https://openaccess.thecvf.com/content/ICCV2023/papers/Wang_HoloAssist_an_Egocentric_Human_Interaction_Dataset_for_Interactive_AI_Assistants_ICCV_2023_paper.pdf#page=8 (Table 7, p. 20277)", tag: null}
+    size_gb_video: {v: 184.20, src: "https://raw.githubusercontent.com/holoassist/holoassist.github.io/main/index.html (download list)", tag: null}
+    size_gb_hand_pose: {v: 219.24, src: "https://raw.githubusercontent.com/holoassist/holoassist.github.io/main/index.html (download list)", tag: null}
+    size_gb_ahat_depth: {v: 560.46, src: "https://raw.githubusercontent.com/holoassist/holoassist.github.io/main/index.html (download list)", tag: null}
   notes: >-
-    ICCV 2023. HoloLens 2: RGB, depth, eye gaze, hands, head, IMU, audio. Benchmarks: mistake detection,
-    intervention-type prediction, hand forecasting; mistake detection is a CVPR'26 EgoVis challenge track.
+    ICCV 2023 (pp. 20270-20281). HoloLens 2: RGB, depth, eye gaze, hands, head, IMU, audio. Benchmarks: mistake
+    detection, intervention-type prediction, hand forecasting; the project page lists CVPR'26 EgoVis challenges.
     Per-action correctness labels (https://github.com/Ember-HoloAssist/holoassist-release): correct; wrong, corrected
     by instructor verbally; wrong, corrected by performer; wrong, not corrected. That makes it the best public source
-    for "should the assistant wait for self-correction". Licence CDLA-Permissive-2.0 (commercial use allowed).
-    Baseline mistake-detection F-score not retrieved this session (paper PDF on openaccess.thecvf.com unreachable).
+    for "should the assistant wait for self-correction". Licence CDLA-Permissive-2.0 (project page; commercial use
+    allowed). Hours CONFLICT: project page 169 h vs paper abstract and Fig. 5 166 h. Mistake detection (Table 7,
+    evaluated on 10% of the data; about 6% of fine-grained actions are mistakes): F-score random 27.71, RGB 35.11,
+    hands 40.19, RGB+hands 36.18, RGB+hands+gaze 32.08; mistake-class precision 9.7-15.0% and recall 11.5-50.0%.
+    Was "F-score not retrieved; known to be low" (recalled). EgoPED on HoloAssist: AUC 47.3/50.8 (EgoPER paper Table 4);
+    AMNAR: EDA 69.9, AUC 56.5 (AMNAR Table 2).
 
 - id: assembly101-mistake-detection
   category: dataset
@@ -70,11 +85,12 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    sequences_n: {v: 328, src: "https://github.com/assembly-101/assembly101-mistake-detection", tag: null}
+    sequences_n: {v: 328, src: "https://raw.githubusercontent.com/assembly-101/assembly101-mistake-detection/main/README.md (There are 328 sequences in total)", tag: null}
   notes: >-
     Toy-vehicle assembly/disassembly. Each coarse action labelled correct / mistake / correction; mistake remarks:
-    wrong order, previous one is mistake, shouldn't have happened, wrong position. Paper arXiv 2307.16453 (not
-    fetched). Licence CC BY-NC 4.0 (non-commercial).
+    wrong order, previous one is mistake, shouldn't have happened, wrong position (README). Paper arXiv 2307.16453
+    ("Every Mistake Counts in Assembly"; title confirmed on the arXiv abstract page, results not read). Licence
+    CC BY-NC 4.0 (non-commercial, README).
 
 - id: prego-online-benchmarks
   category: dataset
@@ -84,11 +100,22 @@
   price_src: https://github.com/aleflabo/PREGO
   seen: 2026-12-04
   availability: shipping
-  specs: {}
+  specs:
+    f1_pct_a101o_prego: {v: 41.8, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Flaborea_PREGO_Online_Mistake_Detection_in_PRocedural_EGOcentric_Videos_CVPR_2024_paper.pdf#page=7 (Table 2, p. 18489, MiniRoad + LLAMA)", tag: null}
+    precision_pct_a101o_prego: {v: 27.8, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Flaborea_PREGO_Online_Mistake_Detection_in_PRocedural_EGOcentric_Videos_CVPR_2024_paper.pdf#page=7 (Table 2, p. 18489, MiniRoad + LLAMA)", tag: null}
+    recall_pct_a101o_prego: {v: 84.1, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Flaborea_PREGO_Online_Mistake_Detection_in_PRocedural_EGOcentric_Videos_CVPR_2024_paper.pdf#page=7 (Table 2, p. 18489, MiniRoad + LLAMA)", tag: null}
+    f1_pct_epictento_prego: {v: 12.0, src: "https://openaccess.thecvf.com/content/CVPR2024/papers/Flaborea_PREGO_Online_Mistake_Detection_in_PRocedural_EGOcentric_Videos_CVPR_2024_paper.pdf#page=7 (Table 2, p. 18489, MiniRoad + LLAMA)", tag: null}
+    f1b_pct_a101o_tiprego: {v: 67.4, src: "https://arxiv.org/pdf/2411.02570v3#page=18 (Table 2, MiniRoad + Llama 3.1, balanced F1)", tag: null}
+    f1b_pct_epictento_tiprego: {v: 34.6, src: "https://arxiv.org/pdf/2411.02570v3#page=18 (Table 2, MiniRoad + Llama 3.1, balanced F1)", tag: null}
   notes: >-
-    CVPR 2024. First online one-class mistake detector: an online step recogniser (MiniROAD) plus an LLM that
-    predicts the next step symbolically; a mismatch is a mistake. TI-PREGO adds chain-of-thought and in-context
-    learning. TSN features released 2024-11-12. Precision/recall/F1 values not retrieved this session.
+    CVPR 2024 (pp. 18483-18492). First online one-class mistake detector: an online step recogniser (MiniROAD) plus an
+    LLM that predicts the next step symbolically; a mismatch is a mistake. TI-PREGO (arXiv 2411.02570) adds
+    chain-of-thought and in-context learning. TSN features released 2024-11-12 (README). PREGO Table 2, mistake class,
+    with recognised steps (MiniRoad + LLAMA): Assembly101-O P 27.8 / R 84.1 / F1 41.8; EPIC-Tent-O P 8.6 / R 20.0 /
+    F1 12.0; with oracle steps F1 46.3 and 19.1. TI-PREGO reports a balanced F1 (harmonic mean of class-balanced
+    precision and recall), not comparable with PREGO's F1: 67.4 (A101-O) and 34.6 (EPIC-Tent-O) with MiniRoad, 74.7
+    and 57.8 with oracle steps. Was "values not retrieved" this session. Precision of the mistake class is low (high
+    recall, many false alarms): the pattern raises alarms an assistant cannot speak aloud.
 
 - id: captaincook4d-dataset
   category: dataset
@@ -99,20 +126,28 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    recordings_n: {v: 384, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
-    hours_h: {v: 94.5, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
-    step_annotations_n: {v: 5300, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
-    action_annotations_n: {v: 10000, src: "https://captaincook4d.github.io/captain-cook/", tag: null}
-    task_graphs_n: {v: 24, src: "derived: project page task-graph selector range 0-23", tag: ASSUMED}
-    threshold_step_split: {v: 0.6, src: "https://github.com/CaptainCook4D/error_recognition", tag: null}
-    threshold_recordings_split: {v: 0.4, src: "https://github.com/CaptainCook4D/error_recognition", tag: null}
+    recordings_n: {v: 384, src: "https://arxiv.org/abs/2312.14556 (abstract, v4)", tag: null}
+    hours_h: {v: 94.5, src: "https://arxiv.org/abs/2312.14556 (abstract, v4)", tag: null}
+    step_annotations_n: {v: 5300, src: "https://arxiv.org/abs/2312.14556 (abstract, v4: 5.3K step annotations)", tag: null}
+    action_annotations_n: {v: 10000, src: "https://arxiv.org/abs/2312.14556 (abstract, v4: 10K fine-grained action annotations)", tag: null}
+    task_graphs_n: {v: 24, src: "https://arxiv.org/pdf/2312.14556v4#page=3 (Sec. 3: 24 WikiHow recipes; Fig. 1, p. 2: a task graph was constructed for each selected recipe)", tag: null}
+    error_types_n: {v: 7, src: "https://arxiv.org/pdf/2312.14556v4#page=4 (preparation, measurement, technique, timing, temperature, missing steps, ordering)", tag: null}
+    auc_pct_supervised_er_step_best: {v: 75.7, src: "https://arxiv.org/pdf/2312.14556v4#page=7 (Table 2, step split, Omnivore V1/V2)", tag: null}
+    auc_pct_supervised_er_rec_best: {v: 65.25, src: "https://arxiv.org/pdf/2312.14556v4#page=7 (Table 2, recordings split, ImageBind V3 with V+A+D+T)", tag: null}
+    f1_pct_zeroshot_er_best: {v: 46.1, src: "https://arxiv.org/pdf/2312.14556v4#page=7 (Table 3, TimeChat V2)", tag: null}
+    threshold_step_split: {v: 0.6, src: "https://raw.githubusercontent.com/CaptainCook4D/error_recognition/main/README.md", tag: null}
+    threshold_recordings_split: {v: 0.4, src: "https://raw.githubusercontent.com/CaptainCook4D/error_recognition/main/README.md", tag: null}
   notes: >-
-    NeurIPS 2024 Datasets and Benchmarks. Normal and error-induced recordings; error types shown on the page:
-    technique, measurement, order, preparation (missing step, timing, temperature are M). Tasks: supervised and
-    zero-shot error recognition, early error recognition, multi-step localisation, procedure learning. HoloLens 2
-    (RGB, depth, head/hand pose, IMU, audio) plus GoPro 4K (https://github.com/CaptainCook4D/downloader). Ground-truth
-    task graphs are the best public test set for LLM SOP-to-graph extraction. Error-recognition AUC/F1 not
-    retrieved; M: zero-shot video-LLMs near chance.
+    NeurIPS 2024 Datasets and Benchmarks (arXiv 2312.14556v4). Normal and error-induced recordings of 24 recipes.
+    Seven error categories (paper p. 4): preparation, measurement, technique, timing, temperature, missing steps,
+    ordering (missing step, timing, temperature were M; now confirmed). Tasks: supervised and zero-shot error
+    recognition, early error recognition (appendix B.4), multi-step localisation, procedure learning. HoloLens 2
+    (RGB, depth, head/hand pose, IMU, audio) plus GoPro (https://github.com/CaptainCook4D/downloader). Ground-truth
+    task graphs are the best public test set for LLM SOP-to-graph extraction. Supervised step-level error
+    recognition (Table 2): step split AUC 52.2-75.7, F1 15.7-55.4; recordings split AUC 54.1-65.3, F1 30.9-56.0.
+    Zero-shot (Table 3, Video-LLaVa and TimeChat): accuracy 43.5-65.0%, F1 2.3-46.1 (V1 recall 1-4%). Was "AUC/F1
+    not retrieved; zero-shot video-LLMs near chance" (recalled). AMNAR on CaptainCook4D: precision 66.8, EDA 72.3,
+    AUC 60.2 (AMNAR Table 3). task_graphs_n was ASSUMED (derived from the page's 0-23 selector).
 
 - id: industreal-dataset
   category: dataset
@@ -123,18 +158,28 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    videos_n: {v: 84, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
-    participants_n: {v: 27, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
-    camera_fps: {v: 10, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
-    res_h_px: {v: 1080, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
-    res_v_px: {v: 720, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
-    fps_depth: {v: 5, src: "https://github.com/TimSchoonbeek/IndustReal", tag: null}
+    videos_n: {v: 84, src: "https://raw.githubusercontent.com/TimSchoonbeek/IndustReal/main/readme.md", tag: null}
+    participants_n: {v: 27, src: "https://raw.githubusercontent.com/TimSchoonbeek/IndustReal/main/readme.md (also arXiv 2310.17323v1 Sec. 4.3)", tag: null}
+    camera_fps: {v: 10, src: "https://raw.githubusercontent.com/TimSchoonbeek/IndustReal/main/readme.md (Data information: rgb)", tag: null}
+    res_h_px: {v: 1080, src: "https://raw.githubusercontent.com/TimSchoonbeek/IndustReal/main/readme.md (Data information: rgb 1080x720)", tag: null}
+    res_v_px: {v: 720, src: "https://raw.githubusercontent.com/TimSchoonbeek/IndustReal/main/readme.md (Data information: rgb 1080x720)", tag: null}
+    fps_depth: {v: 5, src: "https://raw.githubusercontent.com/TimSchoonbeek/IndustReal/main/readme.md (Data information: depth)", tag: null}
+    psr_f1_b3_all: {v: 0.883, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, all recordings)", tag: null}
+    psr_pos_b3_all: {v: 0.797, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, all recordings)", tag: null}
+    psr_delay_s_b3_all: {v: 22.4, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, all recordings)", tag: null}
+    psr_f1_b3_errors: {v: 0.816, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, recordings with errors)", tag: null}
+    psr_pos_b3_errors: {v: 0.731, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, recordings with errors)", tag: null}
+    psr_delay_s_b3_errors: {v: 20.4, src: "https://arxiv.org/pdf/2310.17323v1#page=8 (Table 4, B3, recordings with errors)", tag: null}
   notes: >-
-    WACV 2024 (arXiv 2310.17323, not fetched). Assembly and maintenance of a 3D-printed STEMFIE toy, recorded with
-    HoloLens 2 via hl2ss: RGB, stereo 640x480, depth 320x288 (clipped at 75 cm), gaze, 26-joint hands, head pose.
-    PSR labels mark each component -1 incorrect / 0 not done / 1 correct. README failure cases of the B3 baseline:
-    misses an error in the front chassis and "fails to recognize anything after a missing wheel"; marks the final
-    state correct "whilst a wrong pin is used". Closest public analogue to maintenance; still a toy.
+    WACV 2024 (README BibTeX; arXiv 2310.17323v1 read). Assembly and maintenance of a 3D-printed STEMFIE toy car,
+    recorded with HoloLens 2 via hl2ss: RGB 1080x720 at 10 fps, stereo 640x480 at 10 fps, depth 320x288 at 5 fps
+    (clipped at 75 cm), gaze, hands (52 coordinates per hand) and head pose at 10 fps. PSR raw labels mark each
+    component -1 incorrectly completed / 0 not (yet) completed / 1 correctly completed. README failure cases of the B3
+    baseline: does not see an error in the front chassis and "fails to recognize anything after a missing wheel";
+    classifies the final state as correct "whilst a wrong pin is used". Paper (Sec. 5): the best assembly-state
+    detector has a 65% false-positive rate and AP 0.23 on assembly states that contain an error; PSR scores stay high
+    (B3 F1 0.883) because execution errors are rare relative to correct steps. Closest public analogue to
+    maintenance; still a toy.
 
 - id: proassist-dataset
   category: dataset
@@ -145,9 +190,9 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    size_gb: {v: 152, src: "https://github.com/pro-assist/ProAssist", tag: null}
+    size_gb: {v: 152, src: "https://raw.githubusercontent.com/pro-assist/ProAssist/main/README.md (preprocessed data is 152 GB)", tag: null}
   notes: >-
-    arXiv 2506.05904 (2025). LLM-synthesised assistant-user dialogues over Ego4D, HoloAssist, EPIC-KITCHENS,
+    arXiv 2506.05904 (2025-06-06; authors from Meta and University of Michigan per the PDF first page). LLM-synthesised assistant-user dialogues over Ego4D, HoloAssist, EPIC-KITCHENS,
     EgoExoLearn, WTaG and Assembly101; automatic metrics validated with human studies; end-to-end streaming model
     (I=1: one token per frame) trained to decide when to speak. Training data for the "when to talk" policy.
 
@@ -160,17 +205,25 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    tasks_n: {v: 2000, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
-    domains_n: {v: 12, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
-    success_rate_pct_function_calling: {v: 64, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
-    success_rate_pct_react: {v: 55, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
-    success_rate_pct_domain_min: {v: 26.7, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
-    success_rate_pct_domain_max: {v: 94.3, src: "https://github.com/amazon-science/SOP-Bench", tag: null}
+    tasks_n: {v: 2000, src: "https://raw.githubusercontent.com/amazon-science/SOP-Bench/main/README.md (2,000+ tasks; paper v2 p. 5 counts 2,411)", tag: null}
+    domains_n: {v: 12, src: "https://raw.githubusercontent.com/amazon-science/SOP-Bench/main/README.md (12 industrial domains; arXiv 2506.08119v2 abstract agrees)", tag: null}
+    success_rate_pct_function_calling: {v: 64, src: "https://raw.githubusercontent.com/amazon-science/SOP-Bench/main/README.md (~64% average); paper v2 p. 7 says 65.9%, see notes", tag: CONFLICT}
+    success_rate_pct_react: {v: 55, src: "https://raw.githubusercontent.com/amazon-science/SOP-Bench/main/README.md (~55% average); paper v2 p. 7 says 61.1%, see notes", tag: CONFLICT}
+    success_rate_pct_fc_paper: {v: 65.9, src: "https://arxiv.org/pdf/2506.08119v2#page=7 (Sec. 5.1.1: across SOPs, FC 65.9% vs ReAct 61.1% TSR)", tag: null}
+    success_rate_pct_react_paper: {v: 61.1, src: "https://arxiv.org/pdf/2506.08119v2#page=7 (Sec. 5.1.1)", tag: null}
+    success_rate_pct_domain_min: {v: 26.7, src: "https://raw.githubusercontent.com/amazon-science/SOP-Bench/main/README.md (26.7%-94.3%); paper v2 p. 8 gives 27.8% (Video Annotation)", tag: CONFLICT}
+    success_rate_pct_domain_max: {v: 94.3, src: "https://arxiv.org/pdf/2506.08119v2#page=8 (Referral Abuse Detection Easy, 94.3% average TSR; README agrees)", tag: null}
   notes: >-
-    Text-only. 2,000+ tasks, 12 domains (healthcare, logistics, dangerous goods, ...), human-expert SOPs, mock tools.
-    Execution completes in 95%+ of runs, so failures come from reasoning. Submitted to KDD 2026 D&B (2026-02).
-    Licence CC BY-NC 4.0. Source install only (the README warns that PyPI look-alikes are malicious). Evidence that
-    an LLM must not run an SOP unsupervised.
+    Text-only. 2,000+ tasks (2,411 in paper v2), 12 domains (README table: content moderation, customer service,
+    supply chain, aviation incl. aircraft inspection, retail, finance, healthcare, autonomous driving, media,
+    logistics, ...; dangerous goods is a README example), human-expert SOPs, mock tools. Execution completes in 95%+
+    of runs, so failures come from reasoning (README). Submitted to KDD 2026 D&B (2026-02, README). Licence
+    CC BY-NC 4.0. Source install only (the README warns that PyPI look-alikes are malicious). CONFLICT: the README
+    gives ~64% (function calling) and ~55% (ReAct) average task success and a 26.7-94.3% per-domain range; arXiv
+    2506.08119v2 (2026-02-23) gives 65.9% vs 61.1% across SOPs, per-model averages 48.4-72.4% (ReAct) and 62.3-68.2%
+    (FC) (Table 6), per-SOP averages 27.8% (Video Annotation) to 94.3%, Aircraft Inspection 33.4%; v1 (2025-06,
+    1,800 tasks, 10 domains) gave 27% (FC) and 48% (ReAct). Every version: agents fail on a large share of
+    expert-written SOPs. Evidence that an LLM must not run an SOP unsupervised.
 
 - id: paged-benchmark
   category: dataset
@@ -182,9 +235,13 @@
   availability: shipping
   specs: {}
   notes: >-
-    ACL 2024 (arXiv 2408.03630). Finding (README): LLMs are good at identifying textual elements but have gaps in
-    building logical structures among non-sequential elements (branches, parallel steps). Use its evaluation
-    to score our SOP-to-task-graph extractor. Numbers not retrieved this session.
+    ACL 2024 (arXiv 2408.03630v2; Sichuan University per the PDF first page). Finding (README): LLMs are good at
+    identifying textual elements but have gaps in building logical structures among non-sequential elements
+    (branches, parallel steps). Use its evaluation to score our SOP-to-task-graph extractor. Paper Table 2 (p. 7;
+    actor/action/constraint scored by BLEU, gateways by F1, flows by soft F1): best LLM (Llama2 fine-tuned) actor
+    0.674, action 0.744, exclusive gateway 0.554, inclusive gateway 0.090, parallel gateway 0.398, sequence flow
+    0.478, condition flow 0.319; ChatGPT few-shot actor 0.625, action 0.681, parallel gateway 0.388. Was "numbers not
+    retrieved".
 
 # ---------------------------------------------------------------- methods / models
 - id: dtgl-task-graph-learning
@@ -195,13 +252,24 @@
   price_src: https://github.com/fpv-iplab/Differentiable-Task-Graph-Learning
   seen: 2026-12-04
   availability: shipping
-  specs: {}
+  specs:
+    gain_f1_pts_a101o_gt: {v: 19.8, src: "https://arxiv.org/pdf/2406.01486v3#page=9 (Table 3, DO vs best prior, ground-truth action sequences, average F1)", tag: null}
+    gain_f1_pts_epictento_gt: {v: 7.5, src: "https://arxiv.org/pdf/2406.01486v3#page=9 (Table 3, ground-truth action sequences, average F1)", tag: null}
+    gain_f1_pts_a101o_pred: {v: 7.3, src: "https://arxiv.org/pdf/2406.01486v3#page=9 (Table 3, action sequences predicted by MiniRoad, average F1)", tag: null}
+    gain_f1_pts_epictento_pred: {v: 1.3, src: "https://arxiv.org/pdf/2406.01486v3#page=9 (Table 3, predicted action sequences, average F1)", tag: null}
+    f1_avg_pct_a101o_pred_do: {v: 53.5, src: "https://arxiv.org/pdf/2406.01486v3#page=9 (Table 3, DO, predicted action sequences)", tag: null}
+    f1_mistake_pct_a101o_pred_do: {v: 28.1, src: "https://arxiv.org/pdf/2406.01486v3#page=9 (Table 3, DO, predicted action sequences, mistake class)", tag: null}
+    f1_graph_pct_cc4d_do: {v: 87.8, src: "https://arxiv.org/pdf/2406.01486v3#page=7 (Table 1, task graph generation on CaptainCook4D, DO)", tag: null}
+    f1_graph_pct_cc4d_llm: {v: 55.0, src: "https://arxiv.org/pdf/2406.01486v3#page=7 (Table 1, LLM precondition baseline)", tag: null}
   notes: >-
-    NeurIPS 2024 spotlight (arXiv 2406.01486). Learns a task graph (step preconditions) from key-step sequences and
-    flags a step whose preconditions were not observed. Baselines include MSGI, MSG2, count-based, and an LLM
-    prompted for preconditions (not reproducible exactly: no fixed seed). Repo failure example: a spurious learned
-    precondition ("Spread Tent" before "Pickup/Open Supportbag") makes a correct step a false mistake.
-    M (UNVERIFIED, recalled): +19.8 and +7.5 F1 points over prior work on Assembly101-O and EPIC-Tent-O.
+    NeurIPS 2024 spotlight (arXiv 2406.01486v3; University of Catania per the PDF first page). Learns a task graph
+    (step preconditions) from key-step sequences and flags a step whose preconditions were not observed. Baselines
+    include MSGI, MSG2, count-based, and an LLM prompted for preconditions (not reproducible exactly: no fixed seed).
+    Repo failure example: a spurious learned precondition ("Spread Tent" before "Pickup/Open Supportbag") makes a
+    correct step a false mistake. The +19.8 / +7.5 average-F1 gains on Assembly101-O / EPIC-Tent-O (was M, now
+    confirmed) hold only with ground-truth action sequences; with steps recognised from video (MiniRoad) the gains
+    shrink to +7.3 / +1.3, DO reaches average F1 53.5 / 46.5 and its mistake-class F1 on Assembly101-O drops to 28.1
+    (precision 22.5, recall 37.3). Task-graph generation on CaptainCook4D: DO F1 87.8 vs LLM baseline 55.0 (Table 1).
 
 - id: amnar-error-detection
   category: model
@@ -211,10 +279,22 @@
   price_src: https://github.com/iSEE-Laboratory/AMNAR
   seen: 2026-12-04
   availability: shipping
-  specs: {}
+  specs:
+    eda_pct_egoper_all: {v: 64.4, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 1, AMNAR, All)", tag: null}
+    auc_pct_egoper_all: {v: 68.5, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 1, AMNAR, All)", tag: null}
+    eda_pct_holoassist_all: {v: 69.9, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 2, AMNAR, All)", tag: null}
+    auc_pct_holoassist_all: {v: 56.5, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 2, AMNAR, All)", tag: null}
+    precision_pct_cc4d: {v: 66.8, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 3, AMNAR)", tag: null}
+    eda_pct_cc4d: {v: 72.3, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 3, AMNAR)", tag: null}
+    auc_pct_cc4d: {v: 60.2, src: "https://arxiv.org/pdf/2503.22405v2#page=6 (Table 3, AMNAR)", tag: null}
   notes: >-
-    CVPR 2025 (arXiv 2503.22405). Evaluated on EgoPER, HoloAssist, CaptainCook4D; ActionFormer segmentation on
-    DINOv2 features at 10 fps, then error detection; weights released. Values not retrieved this session.
+    CVPR 2025 (arXiv 2503.22405v2; Sun Yat-sen University per the PDF first page). Evaluated on EgoPER, HoloAssist,
+    CaptainCook4D. Main results use I3D features and ActionFormer segmentation (paper Sec. 4.1), then error detection;
+    the repo also ships 10 fps DINOv2 features, an ablation that scores EDA 71.0 / AUC 69.2 on EgoPER (Table 5c);
+    weights released (README). Was "DINOv2 features" as the main pipeline and "values not retrieved". Results
+    (EDA / AUC %): EgoPER 64.4 / 68.5 (EgoPED 57.0 / 62.0); HoloAssist 69.9 / 56.5 (EgoPED 66.2 / 55.2);
+    CaptainCook4D precision 66.8, EDA 72.3, AUC 60.2 (EgoPED 56.5 / 69.8 / 54.9). AUC stays 0.56-0.69: no operating
+    point gives both high recall and few false alarms.
 
 - id: videollm-online-8b
   category: model
@@ -225,14 +305,15 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    fps_rtx3090_min: {v: 5, src: "https://github.com/showlab/videollm-online", tag: null}
-    fps_rtx3090_max: {v: 10, src: "https://github.com/showlab/videollm-online", tag: null}
-    fps_a100_min: {v: 10, src: "https://github.com/showlab/videollm-online", tag: null}
-    fps_a100_max: {v: 15, src: "https://github.com/showlab/videollm-online", tag: null}
-    video_in_fps_max: {v: 2, src: "https://github.com/showlab/videollm-online", tag: null}
+    fps_rtx3090_min: {v: 5, src: "https://raw.githubusercontent.com/showlab/videollm-online/main/README.md (5 ~ 10 FPS on NVIDIA 3090)", tag: null}
+    fps_rtx3090_max: {v: 10, src: "https://raw.githubusercontent.com/showlab/videollm-online/main/README.md (5 ~ 10 FPS on NVIDIA 3090)", tag: null}
+    fps_a100_min: {v: 10, src: "https://raw.githubusercontent.com/showlab/videollm-online/main/README.md (10 ~ 15 FPS on A100)", tag: null}
+    fps_a100_max: {v: 15, src: "https://raw.githubusercontent.com/showlab/videollm-online/main/README.md (10 ~ 15 FPS on A100)", tag: null}
+    video_in_fps_max: {v: 10, src: "https://raw.githubusercontent.com/showlab/videollm-online/main/README.md (Frame FPS: 2 for training, 2~10 for inference)", tag: null}
   notes: >-
-    CVPR 2024 (arXiv 2406.11816). Frames at 2 fps, 384 px, SigLIP-L CLS + 3x3 pooled tokens; streaming EOS
-    loss lets the model decide when to respond. The author (2025-09-03) recommends fine-tuning Qwen2.5-VL with the
+    CVPR 2024 (arXiv 2406.11816, abstract page: "CVPR 2024. This arxiv version is upgraded with Llama-3"). Frames at
+    2 fps for training and 2-10 fps at inference, max 384 px, SigLIP-L CLS + 3x3 pooled tokens; streaming EOS loss
+    lets the model decide when to respond. video_in_fps_max was 2 (the training rate, recalled as the input cap). The author (2025-09-03) recommends fine-tuning Qwen2.5-VL with the
     streaming EOS loss instead of Llama 3. Desktop-GPU speeds; no Jetson figure.
 
 - id: minicpm-o-4-5
@@ -244,17 +325,17 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    params_m: {v: 9000, src: "https://github.com/OpenBMB/MiniCPM-o", tag: null}
-    decision_hz: {v: 1, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
-    video_in_fps_max: {v: 10, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
-    tok_per_s_int4: {v: 212.3, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
-    ttft_s: {v: 0.6, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
-    mem_gb_int4: {v: 11.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
-    mem_gb_bf16: {v: 19.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: null}
+    params_m: {v: 9000, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/README.md (9B end-to-end omnimodal model)", tag: null}
+    decision_hz: {v: 1, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Proactive Interaction Mechanism)", tag: null}
+    video_in_fps_max: {v: 10, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (high-FPS videos up to 10fps)", tag: null}
+    tok_per_s_int4: {v: 212.3, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Inference Efficiency table)", tag: null}
+    ttft_s: {v: 0.6, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Inference Efficiency table)", tag: null}
+    mem_gb_int4: {v: 11.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Inference Efficiency table)", tag: null}
+    mem_gb_bf16: {v: 19.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Inference Efficiency table)", tag: null}
   notes: >-
-    Sees, hears and speaks at once; "decides at a frequency of 1 Hz to speak or not" and can start reminders on its
-    own (proactive). Images up to 1.8 MP. llama.cpp/Ollama/vLLM/SGLang, int4 and GGUF. The GPU used for the
-    efficiency table is not named in the excerpt read. Vendor-listed limitations: unstable speech in omni mode,
+    Sees, hears and speaks at once; "decides at a frequency of 1Hz to speak or not" and can start reminders on its
+    own (proactive). Images up to 1.8 million pixels. llama.cpp/Ollama/vLLM/SGLang, int4 and GGUF. The doc's
+    Inference Efficiency table does not name the GPU (whole doc read 2026-12-04); bf16 154.3 tok/s, 0.6 s TTFT. Vendor-listed limitations: unstable speech in omni mode,
     language mixing. HiFi on-prem candidate for the conversational layer; not for exact-string verification.
 
 - id: qwen3-omni-30b-a3b
@@ -266,14 +347,15 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    mem_gb_bf16_15s_video: {v: 78.85, src: "https://github.com/QwenLM/Qwen3-Omni", tag: null}
-    mem_gb_bf16_120s_video: {v: 144.81, src: "https://github.com/QwenLM/Qwen3-Omni", tag: null}
-    tok_per_s_int4: {v: 147.8, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: UNVERIFIED}
-    ttft_s: {v: 1.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md", tag: UNVERIFIED}
+    mem_gb_bf16_15s_video: {v: 78.85, src: "https://github.com/QwenLM/Qwen3-Omni/blob/main/README.md (Minimum GPU memory requirements, Instruct, BF16)", tag: null}
+    mem_gb_bf16_120s_video: {v: 144.81, src: "https://github.com/QwenLM/Qwen3-Omni/blob/main/README.md (Minimum GPU memory requirements, Instruct, BF16)", tag: null}
+    tok_per_s_int4: {v: 147.8, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Inference Efficiency table, third-party measurement, GPU not named)", tag: null}
+    ttft_s: {v: 1.0, src: "https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o4dot5_en.md (Inference Efficiency table, third-party measurement, GPU not named)", tag: null}
   notes: >-
-    Released 2025-09-22. MoE Thinker-Talker; streaming text and speech; disabling the talker saves about 10 GB.
-    Too large for Orin NX; data-centre or 80 GB+ GPU only. Throughput values come from a competitor's table
-    (OpenBMB), hence UNVERIFIED.
+    Released 2025-09-22 (README news). MoE Thinker-Talker; streaming text and speech; model.disable_talker() saves
+    about 10 GB. Too large for Orin NX; data-centre or 80 GB+ GPU only. Throughput values come from a competitor's
+    table (OpenBMB): the values match that table (read 2026-12-04), which also lists int4 GPU memory 20.3 GB and
+    bf16 OOM on its GPU; Qwen publishes no throughput figure in its README. Was tagged UNVERIFIED pending a read.
 
 - id: gemini-4-live
   category: software
@@ -284,10 +366,10 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    video_in_fps_max: {v: 1, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
-    audio_in_khz: {v: 16, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
-    audio_out_khz: {v: 24, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
-    session_resume_h: {v: 24, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.ipynb", tag: null}
+    video_in_fps_max: {v: 1, src: "https://github.com/google-gemini/gemini-live-api-examples/blob/main/README.md (Input modalities: images/video JPEG <= 1FPS)", tag: null}
+    audio_in_khz: {v: 16, src: "https://github.com/google-gemini/gemini-live-api-examples/blob/main/README.md (Input modalities: 16-bit PCM, 16kHz)", tag: null}
+    audio_out_khz: {v: 24, src: "https://github.com/google-gemini/gemini-live-api-examples/blob/main/README.md (Output modalities: 16-bit PCM, 24kHz)", tag: null}
+    session_resume_h: {v: 24, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.ipynb (Working with resumable sessions: up to 24 hours)", tag: null}
     latency_ms: {v: null, src: "https://github.com/google-gemini/gemini-live-api-examples", tag: null}
   notes: >-
     Stateful WSS. Video input is JPEG frames at <= 1 FPS, so sub-second slips are invisible to it. Proactive audio
@@ -308,9 +390,10 @@
   specs:
     latency_ms: {v: null, src: "https://pypi.org/project/openai/", tag: null}
   notes: >-
-    Model id used in the official Python SDK README (openai 3.63.0, 2026-12-03). README describes text and audio in
-    and out over WebSocket with function calling. Image/video input is not stated there (open question). Price and
-    latency not read this session.
+    Model id used in the official Python SDK README (openai 3.63.0, uploaded 2026-12-03; re-read 2026-12-04 from
+    https://pypi.org/pypi/openai/json). The Realtime API section says it "currently supports text and audio as both
+    input and output, as well as function calling through a WebSocket connection". Image/video input is not stated
+    there (open question). Price and latency not read this session.
 
 - id: qwen3-vl-small
   category: model
@@ -575,8 +658,12 @@
     Citation confirmed via Crossref (2026-12-04): Wickens, C.D. & Dixon, S.R., "The benefits of imperfect diagnostic
     automation: a synthesis of the literature", Theoretical Issues in Ergonomics Science 8(3):201-212, 2007. The
     0.70 crossover and the "about 20 studies" count are still recalled: the publisher page could not be read; a web
-    search extract (not a primary read) says the abstract states the 0.70 crossover. Use as the floor for the
-    precision of any alert the user is expected to act on.
+    search extract (not a primary read) says the abstract states the 0.70 crossover. Secondary corroboration read
+    2026-12-04: McBride, Rogers & Fisk (2013, TIES, https://pmc.ncbi.nlm.nih.gov/articles/PMC4221095/) report that in
+    Wickens & Dixon "a linear regression revealed the predicted crossover point in reliability to be 70%", below
+    which performance with the aid was worse than manual, and users kept depending on the aid without correcting its
+    errors. Tag stays UNVERIFIED until the paper itself is read. Use as the floor for the precision of any alert the
+    user is expected to act on.
 
 - id: stat-cds-alert-override-rate
   category: statistic

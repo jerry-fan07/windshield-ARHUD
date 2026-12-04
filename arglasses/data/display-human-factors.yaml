@@ -19,7 +19,7 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    illuminance_lx_min: {v: 500, src: "UNVERIFIED: recall, EN 12464-1 laboratories 500 lx; range from requirements/use-cases.md", tag: UNVERIFIED}
+    illuminance_lx_min: {v: 500, src: "UNVERIFIED: recall, EN 12464-1 laboratories 500 lx; range from requirements/use-cases.md; not found 2026-12-04: EN 12464-1 is paywalled and on no allowed host (same status in data/wetlab-domain.yaml#en-12464-1-lab-lighting)", tag: UNVERIFIED}
     illuminance_lx_max: {v: 1000, src: "ASSUMED: requirements/use-cases.md environment table", tag: ASSUMED}
     reflectance_white: {v: 0.85, src: "ASSUMED: white paper / white bench", tag: ASSUMED}
     luminance_bg_cdm2_min: {v: 135, src: "derived: 500 lx x 0.85 / pi", tag: ASSUMED}
@@ -97,13 +97,18 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    ambient_fl: {v: 10000, src: "UNVERIFIED: recall, SAE AS8055 design ambient 10,000 fL", tag: UNVERIFIED}
-    luminance_bg_cdm2: {v: 34263, src: "derived: 10000 fL x 3.4263 cd/m2 per fL", tag: UNVERIFIED}
-    contrast_ratio_min: {v: 1.2, src: "UNVERIFIED: recall, SAE AS8055 HUD contrast ratio against 10,000 fL", tag: UNVERIFIED}
+    ambient_fl: {v: 10000, src: "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25-11B.pdf#page=120 (AC 25-11B App. F, F.4.7.1.1: background 5 to 10,000 fL as specified in SAE AS8055)", tag: null}
+    luminance_bg_cdm2: {v: 34263, src: "derived: 10000 fL x 3.4263 cd/m2 per fL", tag: null}
+    contrast_ratio_min: {v: 1.2, src: "UNVERIFIED: recall, SAE AS8055 HUD contrast ratio against 10,000 fL; not found 2026-12-04: AS8055 text not on an allowed host (sae.org), FAA AC 25-11B and AC 90-106 cite AS8055 but give no CR value", tag: UNVERIFIED}
   notes: >-
-    Not opened this cycle. Commonly quoted HMD design values of 1.3 (minimum) and 1.5 (desirable) could not be
-    attributed to a document. The windshield HUD plan in this repository uses 1.15 against 10,000 cd/m2
-    (docs/ARHUD-PLAN-TFT-SPEC.md, ASSUMED there). Price of the standard not researched.
+    AS8055 itself not opened (sae.org not reachable). FAA AC 25-11B (App. C.19) defines HUD contrast ratio as the ratio
+    of the luminance over the background scene, per AS8055; AC 90-106 (EFVS) requires HUD readability from 0 to
+    10,000 fL. The CR 1.2 value is not confirmed as an AS8055 figure. Nearby sourced values (FAA DOT/FAA/AM-25/07,
+    Nov 2024, table at https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26):
+    HUD minimum 1.15:1 over 0-8,000 fL (Weintraub & Ensing 1992); HWD 1.2:1 (Patterson et al. 2006); HWD day
+    symbology > 1.5:1 against a 3,000 fL background and <= 7:1 at 1 fL (Rash et al. 1996). The "1.3 minimum / 1.5
+    desirable" HMD values are still unattributed. The windshield HUD plan in this repository uses 1.15 against 10,000
+    cd/m2 (docs/ARHUD-PLAN-TFT-SPEC.md, ASSUMED there). Price of the standard not researched.
 
 # ---------------------------------------------------------------- contrast (F2, F3)
 
@@ -141,12 +146,15 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    contrast_ratio_text_aa: {v: 4.5, src: "https://www.w3.org/TR/WCAG21/", tag: UNVERIFIED}
-    contrast_ratio_large_text_aa: {v: 3.0, src: "https://www.w3.org/TR/WCAG21/", tag: UNVERIFIED}
-    contrast_ratio_text_aaa: {v: 7.0, src: "https://www.w3.org/TR/WCAG21/", tag: UNVERIFIED}
+    contrast_ratio_text_aa: {v: 4.5, src: "https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/contrast-minimum.html (SC 1.4.3 Contrast (Minimum), AA)", tag: null}
+    contrast_ratio_large_text_aa: {v: 3.0, src: "https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/contrast-minimum.html (SC 1.4.3, large-scale text)", tag: null}
+    contrast_ratio_text_aaa: {v: 7.0, src: "https://raw.githubusercontent.com/w3c/wcag/main/guidelines/sc/20/contrast-enhanced.html (SC 1.4.6 Contrast (Enhanced), AAA)", tag: null}
   notes: >-
-    Recalled, page not opened 2026-12-04. WCAG's ratio is (L1 + 0.05) / (L2 + 0.05) on relative luminance of an
-    emissive screen; it is not the same quantity as the see-through CR but bounds what "comfortable text" means.
+    Read 2026-12-04 in the W3C's own WCAG source repository (w3c/wcag, main branch = WCAG 2.2 text; SC 1.4.3 and 1.4.6
+    are unchanged from 2.1; www.w3.org is not an allowed host). The contrast ratio is (L1 + 0.05) / (L2 + 0.05) on
+    relative luminance (https://raw.githubusercontent.com/w3c/wcag/main/guidelines/terms/20/contrast-ratio.html) of
+    an emissive screen; it is not the same quantity as the see-through CR but bounds what "comfortable text" means.
+    AAA large text is 4.5:1.
 
 # ---------------------------------------------------------------- transmittance (F4)
 
@@ -159,9 +167,12 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    transmittance_clear_min: {v: 0.85, src: "UNVERIFIED: recall, Z87.1 clear-lens luminous transmittance >= 85%", tag: UNVERIFIED}
+    transmittance_clear_min: {v: 0.85, src: "UNVERIFIED: recall, Z87.1 clear-lens luminous transmittance >= 85%; not found 2026-12-04: the ANSI/ISEA text is not online on an allowed host, and a search of osha.gov/cdc.gov/PMC found no statement of the 2020 clear-lens limit", tag: UNVERIFIED}
   notes: >-
-    Recalled, not opened. Impact test values are in data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests; this record
+    Recalled, not opened. A 2026-12-04 search extract (not read: www.osha.gov refuses curl with HTTP 403) shows an
+    OSHA interpretation of 1976-01-07 (https://www.osha.gov/laws-regs/standardinterpretations/1976-01-07) treating a
+    lens as clear under Z87.1-1968 only if it transmits >= 89% of luminous radiation; that edition is superseded, so
+    the 85% value for Z87.1-2020 stays UNVERIFIED. Impact test values are in data/aviation-mx-domain.yaml#ansi-isea-z87-1-2020-impact-tests; this record
     holds only the optical and coverage points. Impact-rated spectacles need lateral (side) coverage; prescription safety lenses are marked
     Z87-2. HoloLens 2 and Trimble XR10 visors claim basic-impact Z87.1 (data/enterprise-ar-headsets.yaml); the XR10
     visor does not give full peripheral coverage. Price of the standard not researched.
@@ -175,14 +186,17 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    transmittance_cat0_min: {v: 0.80, src: "UNVERIFIED: recall, ISO 12312-1:2013 filter category 0 (80-100%)", tag: UNVERIFIED}
-    transmittance_cat1_min: {v: 0.43, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 1 (43-80%)", tag: UNVERIFIED}
-    transmittance_cat2_min: {v: 0.18, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 2 (18-43%)", tag: UNVERIFIED}
-    transmittance_cat3_min: {v: 0.08, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 3 (8-18%)", tag: UNVERIFIED}
-    transmittance_cat4_min: {v: 0.03, src: "UNVERIFIED: recall, ISO 12312-1:2013 category 4 (3-8%, not for driving)", tag: UNVERIFIED}
-    transmittance_night_driving_min: {v: 0.75, src: "UNVERIFIED: recall, ISO 12312-1 twilight/night driving suitability", tag: UNVERIFIED}
+    transmittance_cat0_min: {v: 0.80, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ Table 1 (category 0: tau_v > 80%, adapted from ISO 12312-1:2013)", tag: null}
+    transmittance_cat1_min: {v: 0.43, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ Table 1 (category 1: 43% < tau_v <= 80%)", tag: null}
+    transmittance_cat2_min: {v: 0.18, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ Table 1 (category 2: 18% < tau_v <= 43%)", tag: null}
+    transmittance_cat3_min: {v: 0.08, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ Table 1 (category 3: 8% < tau_v <= 18%)", tag: null}
+    transmittance_cat4_min: {v: 0.03, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ Table 1 (category 4: 3% < tau_v <= 8%; not for driving at any time)", tag: null}
+    transmittance_night_driving_min: {v: 0.75, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8086354/ Background (tau_v < 75%: not for road use or driving in twilight or at night, per ISO 12312-1:2013)", tag: null}
   notes: >-
-    Recalled, not opened. Birdbath glasses (~25%, stat-birdbath-transmittance) and the Magic Leap 2 clear state
+    Confirmed 2026-12-04 from Mello et al., Biomed Eng Online 2021 (doi 10.1186/s12938-021-00881-9, open access, read
+    via the PMC OAI full text), whose Table 1 reproduces the ISO 12312-1:2013 category limits; the ISO text itself was
+    not opened (www.iso.org serves a JavaScript challenge). Lower bounds are exclusive (tau_v > limit); overlap between
+    categories 0-3 may be up to 2% absolute. Birdbath glasses (~25%, stat-birdbath-transmittance) and the Magic Leap 2 clear state
     (~20-22%) fall in category 2, i.e. ordinary sunglasses, which is why they are poor for indoor bench and hangar
     work. The standard also has signal-light colour-recognition requirements for tinted lenses (not detailed here).
 
@@ -216,20 +230,27 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    near_slope: {v: 1.129, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
-    near_intercept_d: {v: 0.442, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
-    far_slope: {v: 1.035, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
-    far_intercept_d: {v: -0.626, src: "https://doi.org/10.1167/11.8.11", tag: UNVERIFIED}
-    comfort_near_cm_vid_0_45m: {v: 34, src: "derived: 1 / (1.129 x 2.222 + 0.442) m", tag: UNVERIFIED}
-    comfort_far_cm_vid_0_45m: {v: 60, src: "derived: 1 / (1.035 x 2.222 - 0.626) m", tag: UNVERIFIED}
-    comfort_near_cm_vid_0_5m: {v: 37, src: "derived: 1 / (1.129 x 2 + 0.442) m", tag: UNVERIFIED}
-    comfort_far_cm_vid_0_5m: {v: 69, src: "derived: 1 / (1.035 x 2 - 0.626) m", tag: UNVERIFIED}
-    comfort_near_cm_vid_2m: {v: 99, src: "derived: 1 / (1.129 x 0.5 + 0.442) m", tag: UNVERIFIED}
+    near_slope: {v: 1.035, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3369815/ (Eq. 2 and Fig. 17 caption: m_near = 1.035)", tag: null}
+    near_intercept_d: {v: -0.626, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3369815/ (Eq. 2 and Fig. 17 caption: T_near = -0.626)", tag: null}
+    far_slope: {v: 1.129, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3369815/ (Eq. 2 and Fig. 17 caption: m_far = 1.129)", tag: null}
+    far_intercept_d: {v: 0.442, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3369815/ (Eq. 2 and Fig. 17 caption: T_far = 0.442)", tag: null}
+    comfort_near_cm_vid_0_45m: {v: 36, src: "derived: 1 / ((2.222 + 0.626) / 1.035) m = 36.3 cm", tag: null}
+    comfort_far_cm_vid_0_45m: {v: 63, src: "derived: 1 / ((2.222 - 0.442) / 1.129) m = 63.4 cm", tag: null}
+    comfort_near_cm_vid_0_5m: {v: 39, src: "derived: 1 / ((2 + 0.626) / 1.035) m = 39.4 cm", tag: null}
+    comfort_far_cm_vid_0_5m: {v: 72, src: "derived: 1 / ((2 - 0.442) / 1.129) m = 72.5 cm", tag: null}
+    comfort_near_cm_vid_2m: {v: 92, src: "derived: 1 / ((0.5 + 0.626) / 1.035) m = 91.9 cm", tag: null}
   notes: >-
-    Coefficients recalled (J Vis 2011;11(8):11), not re-read; DOI not resolved. Model: comfortable vergence v (D) lies
-    between far limit 1.035*A - 0.626 and near limit 1.129*A + 0.442 for focal distance A (D). About +-0.5 D at far
-    distances ("0.5 D rule"), wider in dioptres at near. A 2 m focal plane (HoloLens 2 class) cannot place comfortable
-    stereo content nearer than about 1 m; a 0.45 m plane covers about 34-60 cm.
+    Verified 2026-12-04 in the full text (PMC3369815, read via the PMC OAI API; jov.arvojournals.org returned HTTP 403;
+    citation confirmed at https://api.crossref.org/works/10.1167/11.8.11). Paper's model (Eq. 2): focal distance
+    D_f = m * D_v + T with vergence distance D_v, both in dioptres; far boundary m_far = 1.129, T_far = 0.442; near
+    boundary m_near = 1.035, T_near = -0.626. So for a focal plane D_f the comfortable vergence range is
+    (D_f - 0.442) / 1.129 (far) to (D_f + 0.626) / 1.035 (near). Check: the paper's own examples (mobile at 0.33 m ->
+    0.28-0.44 m; cinema -> 1.6 m to infinity) follow from this form. CORRECTED: was near_slope 1.129, near_intercept
+    0.442, far_slope 1.035, far_intercept -0.626 with vergence written as a function of focal distance (recalled; near
+    and far swapped and the relation inverted); derived coverage was 34-60 cm (0.45 m), 37-69 cm (0.5 m) and >= 99 cm
+    (2 m). Corrected coverage: 0.45 m plane -> 36-63 cm; 0.5 m -> 39-72 cm; 2 m -> 92 cm to ~19 m. Content at 40 cm
+    needs a focal plane at 0.31-0.51 m. The paper sets the zone's minimum half-width at 0.3 D, citing the eye's depth
+    of focus (Campbell 1957).
 
 - id: eye-depth-of-focus-campbell-1957
   category: statistic
@@ -240,10 +261,13 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    depth_of_focus_half_d: {v: 0.3, src: "UNVERIFIED: recall, Campbell FW, Optica Acta 1957;4:157-164 (about +-0.3 D, ~3 mm pupil)", tag: UNVERIFIED}
+    depth_of_focus_half_d: {v: 0.3, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3369815/ (Shibata et al. 2011, Results, Eq. 1: 0.3 D minimum one-sided width 'corresponds to the eye's depth of focus (Campbell, 1957)')", tag: null}
   notes: >-
-    Recalled, not opened. Depends on pupil size: shrinks when pupils dilate behind a dark combiner. A virtual image
-    within about 0.3 D of the work is in focus without re-accommodating.
+    Confirmed 2026-12-04 through a peer-reviewed secondary source only: Shibata et al. 2011 (J Vis) use 0.3 D, citing
+    Campbell FW, The depth of field of the human eye, Optica Acta (J Mod Opt) 1957;4:157-164, as the minimum offset
+    from the natural-viewing line. The primary paper (tandfonline.com) was not reachable, and the ~3 mm pupil
+    condition of the recalled entry is not stated by Shibata. Depends on pupil size: shrinks when pupils dilate behind
+    a dark combiner. A virtual image within about 0.3 D of the work is in focus without re-accommodating.
 
 - id: accommodation-dynamics-campbell-westheimer-1960
   category: statistic
@@ -254,12 +278,16 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    latency_s_min: {v: 0.3, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
-    latency_s_max: {v: 0.4, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
-    settle_s_min: {v: 0.5, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
-    settle_s_max: {v: 1.0, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295", tag: UNVERIFIED}
+    latency_s_min: {v: 0.3, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295; unreachable 2026-12-04: scanned PDF behind a PMC browser check (see notes)", tag: UNVERIFIED}
+    latency_s_max: {v: 0.4, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295; unreachable 2026-12-04: scanned PDF behind a PMC browser check (see notes)", tag: UNVERIFIED}
+    settle_s_min: {v: 0.5, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295; unreachable 2026-12-04: scanned PDF behind a PMC browser check (see notes)", tag: UNVERIFIED}
+    settle_s_max: {v: 1.0, src: "UNVERIFIED: recall, Campbell & Westheimer, J Physiol 1960;151:285-295; unreachable 2026-12-04: scanned PDF behind a PMC browser check (see notes)", tag: UNVERIFIED}
   notes: >-
-    Recalled ranges, not re-read. Implies roughly 1 s or more per glance round trip when the virtual image and the work
+    Recalled ranges, not re-read. Citation confirmed 2026-12-04 at
+    https://api.crossref.org/works/10.1113/jphysiol.1960.sp006438 (Campbell & Westheimer, Dynamics of accommodation
+    responses of the human eye, J Physiol 1960;151:285-295; PMC1363238). The text was not readable: it is a scanned PDF
+    only, and pmc.ncbi.nlm.nih.gov serves its article and PDF pages to curl as a browser check; the PMC OAI API returns
+    front matter only. Implies roughly 1 s or more per glance round trip when the virtual image and the work
     differ by ~2 D, and none at all for presbyopes who cannot span the range.
 
 - id: hofstetter-accommodation-amplitude
@@ -271,15 +299,21 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    mean_intercept_d: {v: 18.5, src: "UNVERIFIED: recall, Hofstetter 1950 (mean = 18.5 - 0.30 x age)", tag: UNVERIFIED}
-    mean_slope_d_per_year: {v: 0.30, src: "UNVERIFIED: recall, Hofstetter 1950", tag: UNVERIFIED}
-    min_intercept_d: {v: 15.0, src: "UNVERIFIED: recall, Hofstetter 1950 (min = 15 - 0.25 x age)", tag: UNVERIFIED}
-    min_slope_d_per_year: {v: 0.25, src: "UNVERIFIED: recall, Hofstetter 1950", tag: UNVERIFIED}
-    max_intercept_d: {v: 25.0, src: "UNVERIFIED: recall, Hofstetter 1950 (max = 25 - 0.40 x age)", tag: UNVERIFIED}
-    max_slope_d_per_year: {v: 0.40, src: "UNVERIFIED: recall, Hofstetter 1950", tag: UNVERIFIED}
+    mean_intercept_d: {v: 18.5, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ Table 1 (Hofstetter's formulas: average = 18.5 - 0.30 x age)", tag: null}
+    mean_slope_d_per_year: {v: 0.30, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ Table 1", tag: null}
+    min_intercept_d: {v: 15.0, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ Table 1 (minimum = 15 - 0.25 x age)", tag: null}
+    min_slope_d_per_year: {v: 0.25, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ Table 1", tag: null}
+    max_intercept_d: {v: 25.0, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ Table 1 (maximum = 25 - 0.40 x age)", tag: null}
+    max_slope_d_per_year: {v: 0.40, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13102466/ Table 1", tag: null}
     age_limit_40cm_sustained_mean_y: {v: 45, src: "derived: half of mean amplitude = 2.5 D at age 45", tag: UNVERIFIED}
     age_limit_40cm_sustained_min_y: {v: 40, src: "derived: half of minimum amplitude = 2.5 D at age 40", tag: UNVERIFIED}
   notes: >-
+    Formulas confirmed 2026-12-04 in a peer-reviewed clinical review that tabulates them (Cureus 2026;18(3):e105684,
+    doi 10.7759/cureus.105684, Table 1, read via the PMC OAI full text); the same minimum formula (15 - 0.25 x age) is
+    used as the accommodative-insufficiency criterion in https://pmc.ncbi.nlm.nih.gov/articles/PMC7494425/ and the
+    mean formula in https://pmc.ncbi.nlm.nih.gov/articles/PMC6879161/. Hofstetter's 1950 paper itself (Optom World)
+    is not online; the review notes the formulas may misfit some modern populations. The half-amplitude rule and the
+    derived age limits stay UNVERIFIED (rule not sourced).
     Rule of thumb (recalled): sustained near work uses no more than half the amplitude. Older technicians use reading
     adds; with readers, a far (2-6 m) virtual image is blurred by ~2 D, so a near virtual image serves them best.
 
@@ -292,11 +326,13 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    virtual_image_m: {v: 2.0, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort", tag: UNVERIFIED}
-    hologram_zone_min_m: {v: 1.25, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort", tag: UNVERIFIED}
-    hologram_zone_max_m: {v: 5.0, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort", tag: UNVERIFIED}
+    virtual_image_m: {v: 2.0, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort (unreachable 2026-12-04: host refused learn.microsoft.com; MicrosoftDocs source path on raw.githubusercontent.com not found)", tag: UNVERIFIED}
+    hologram_zone_min_m: {v: 1.25, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort (unreachable 2026-12-04: host refused learn.microsoft.com)", tag: UNVERIFIED}
+    hologram_zone_max_m: {v: 5.0, src: "https://learn.microsoft.com/en-us/windows/mixed-reality/design/comfort (unreachable 2026-12-04: host refused learn.microsoft.com)", tag: UNVERIFIED}
   notes: >-
-    URL and values recalled, page not opened 2026-12-04. If right, the reference OST headset is designed for content at
+    URL and values recalled, page not opened 2026-12-04 (learn.microsoft.com is not an allowed host; WebFetch could not
+    resolve it either; raw.githubusercontent.com/MicrosoftDocs/mixed-reality/{main,docs,master,live,public}/
+    mixed-reality-docs/design/comfort.md all return 404). If right, the reference OST headset is designed for content at
     1.25-5 m, not for a 40 cm bench (2.0 D mismatch at 40 cm).
 
 - id: stat-focus-mismatch-cots-vs-near
@@ -329,9 +365,9 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    char_height_min_arcmin: {v: 16, src: "UNVERIFIED: recall, ANSI/HFES 100-2007; ISO 9241-303:2011", tag: UNVERIFIED}
-    char_height_pref_min_arcmin: {v: 20, src: "UNVERIFIED: recall, ANSI/HFES 100-2007", tag: UNVERIFIED}
-    char_height_pref_max_arcmin: {v: 22, src: "UNVERIFIED: recall, ANSI/HFES 100-2007", tag: UNVERIFIED}
+    char_height_min_arcmin: {v: 16, src: "UNVERIFIED: recall, ANSI/HFES 100-2007; ISO 9241-303:2011; not found 2026-12-04: neither standard is online on an allowed host (hfes.org not allowed; www.iso.org serves a JavaScript challenge, www.osha.gov eTool refuses curl with 403)", tag: UNVERIFIED}
+    char_height_pref_min_arcmin: {v: 20, src: "UNVERIFIED: recall, ANSI/HFES 100-2007; not found 2026-12-04 (see char_height_min_arcmin)", tag: UNVERIFIED}
+    char_height_pref_max_arcmin: {v: 22, src: "UNVERIFIED: recall, ANSI/HFES 100-2007; not found 2026-12-04 (see char_height_min_arcmin)", tag: UNVERIFIED}
     glyph_height_text_px: {v: 9, src: "UNVERIFIED: recall, 7x9 matrix for continuous text", tag: UNVERIFIED}
     glyph_height_numeric_px: {v: 7, src: "UNVERIFIED: recall, 5x7 matrix minimum", tag: UNVERIFIED}
   notes: >-
@@ -396,10 +432,13 @@
     fov_h_deg_plate: {v: 18.1, src: "derived: 2 atan(63.88 / 400)", tag: null}
     fov_v_deg_plate: {v: 12.2, src: "derived: 2 atan(42.74 / 400)", tag: null}
     fov_diag_deg_plate: {v: 21.8, src: "derived: 2 atan(76.86 / 400)", tag: null}
-    fov_diag_deg_plate_30cm: {v: 28.6, src: "derived: 2 atan(76.86 / 300)", tag: null}
+    fov_diag_deg_plate_30cm: {v: 28.7, src: "derived: 2 atan(76.86 / 300) = 28.74", tag: null}
   notes: >-
     Matches requirement R-DSP-7 (HiFi 0.3 deg). 1 / 2 / 3 mm at 40 cm = 0.14 / 0.29 / 0.43 deg. 384- and
     1536-well plates (half pitch 0.32 and 0.16 deg; same-margin targets 0.16 and 0.08 deg) are beyond any cycle-1 target.
+    Arithmetic rechecked 2026-12-04 (verifier B): fov_diag_deg_plate_30cm was 28.6, 2 atan(76.86/300) = 28.74;
+    registration_err_target_deg 0.30 is atan(2/400) = 0.29 rounded up. Pitch and footprint inputs are verified in
+    ansi-slas-microplate-standards.
 
 - id: stat-registration-budget-fastener-60cm
   category: statistic
@@ -425,7 +464,7 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    err_deg_per_ms_at_50dps: {v: 0.05, src: "https://doi.org/10.1162/pres.1997.6.4.355", tag: UNVERIFIED}
+    err_deg_per_ms_at_50dps: {v: 0.05, src: "derived: 50 deg/s x 0.001 s (exact; the Azuma 1997 worked example is not re-read, see notes)", tag: null}
     latency_ms_0_3deg_at_10dps: {v: 30, src: "derived: 0.3 deg / 10 deg/s", tag: null}
     latency_ms_0_3deg_at_30dps: {v: 10, src: "derived: 0.3 deg / 30 deg/s", tag: null}
     latency_ms_0_3deg_at_50dps: {v: 6, src: "derived: 0.3 deg / 50 deg/s", tag: null}
@@ -433,8 +472,13 @@
     mtp_ms_max_with_70pct_prediction: {v: 25, src: "derived: sqrt(0.3^2 - 0.2^2) / 30 deg/s / 0.3 residual", tag: ASSUMED}
     translation_err_deg_0_1mps_10ms_40cm: {v: 0.14, src: "derived: atan(1 mm / 400 mm); head translation 0.1 m/s ASSUMED", tag: ASSUMED}
   notes: >-
-    Azuma 1997 (recalled): 50 deg/s x 1 ms = 0.05 deg. Holloway 1997 (recalled, DOI 10.1162/pres.1997.6.4.413): delay
-    is the dominant registration error source. The 25 ms figure assumes 0.2 deg static pose+calibration error and
+    Azuma 1997 (https://doi.org/10.1162/pres.1997.6.4.355, Presence 6(4):355-385; citation confirmed at
+    https://api.crossref.org/works/10.1162/pres.1997.6.4.355) uses a 50 deg/s head rate in its lag example; the full
+    text was not read (www.cs.unc.edu refused by the proxy), so only the arithmetic 50 deg/s x 1 ms = 0.05 deg is kept.
+    Holloway 1997 (https://doi.org/10.1162/pres.1997.6.4.413, Presence 6(4):413-432; abstract read at
+    https://api.crossref.org/works/10.1162/pres.1997.6.4.413): "Even for moderate head velocities, system delay causes
+    more registration error than all other sources combined" and "eye tracking is probably not necessary" (optical
+    STHMD for surgery planning). The ~1 mm per ms rule of thumb is not in the abstract (UNVERIFIED). The 25 ms figure assumes 0.2 deg static pose+calibration error and
     prediction that removes 70% of lag error (same model as calc/metrics.py registration_err). Benchmarks: Snap
     Spectacles 5 claims 13 ms (data/enterprise-ar-headsets.yaml#snap-spectacles-5). Head rates are ASSUMED until
     measured (open question 6).
@@ -469,13 +513,18 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    field_h_min_deg: {v: 120, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
-    field_lateral_min_deg: {v: 50, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
-    field_vertical_min_deg: {v: 20, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
-    central_defect_free_radius_deg: {v: 20, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj", tag: UNVERIFIED}
+    field_h_min_deg: {v: 120, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj (host refused: eur-lex.europa.eu; matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/ )", tag: UNVERIFIED}
+    field_lateral_min_deg: {v: 50, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj (host refused: eur-lex.europa.eu; matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/ )", tag: UNVERIFIED}
+    field_vertical_min_deg: {v: 20, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj (host refused: eur-lex.europa.eu; matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/ )", tag: UNVERIFIED}
+    central_defect_free_radius_deg: {v: 20, src: "https://eur-lex.europa.eu/eli/dir/2006/126/oj (host refused: eur-lex.europa.eu; matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/ )", tag: UNVERIFIED}
   notes: >-
-    Recalled, not opened. Used only by analogy as a floor for peripheral field kept clear by a head-worn display; no
-    HMD-specific peripheral-occlusion limit was retrieved (open question 15).
+    Directive text not opened (eur-lex.europa.eu refused by the proxy, 2026-12-04). All four values match a
+    peer-reviewed secondary source read 2026-12-04: Frontiers in Human Neuroscience 2022 review of European driving
+    vision rules (https://pmc.ncbi.nlm.nih.gov/articles/PMC9561926/), which states that for group 1 the binocular
+    field should be at least 120 deg horizontally, extend at least 50 deg left and right and 20 deg up and down, with
+    no defects within a radius of the central 20 deg (paraphrased). Kept UNVERIFIED until the Annex III text itself is read. Used only by analogy as a floor
+    for peripheral field kept clear by a head-worn display; no HMD-specific peripheral-occlusion limit was retrieved
+    (open question 15).
 
 # ---------------------------------------------------------------- prescription and age (F12)
 
@@ -488,11 +537,17 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    myopia_prevalence_2000: {v: 0.229, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
-    myopia_prevalence_2050: {v: 0.498, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
-    high_myopia_prevalence_2050: {v: 0.098, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
-    myopes_2050_billion: {v: 4.758, src: "https://doi.org/10.1016/j.ophtha.2016.01.006", tag: UNVERIFIED}
-  notes: Recalled; about 34% in 2020 (also recalled). Plan Rx inserts for a large minority of users.
+    myopia_prevalence_2000: {v: 0.229, src: "https://doi.org/10.1016/j.ophtha.2016.01.006 (abstract not readable: PubMed serves curl a proof-of-work page, sciencedirect.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/ )", tag: UNVERIFIED}
+    myopia_prevalence_2050: {v: 0.498, src: "https://doi.org/10.1016/j.ophtha.2016.01.006 (abstract not readable: PubMed serves curl a proof-of-work page, sciencedirect.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/ )", tag: UNVERIFIED}
+    high_myopia_prevalence_2050: {v: 0.098, src: "https://doi.org/10.1016/j.ophtha.2016.01.006 (abstract not readable: PubMed serves curl a proof-of-work page, sciencedirect.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/ )", tag: UNVERIFIED}
+    myopes_2050_billion: {v: 4.758, src: "https://doi.org/10.1016/j.ophtha.2016.01.006 (abstract not readable: PubMed serves curl a proof-of-work page, sciencedirect.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/ )", tag: UNVERIFIED}
+  notes: >-
+    Citation confirmed at https://api.crossref.org/works/10.1016/j.ophtha.2016.01.006 (Ophthalmology 123(5):1036-1042,
+    May 2016). Primary abstract not readable 2026-12-04; all four values match J Ophthalmol 2018
+    (https://pmc.ncbi.nlm.nih.gov/articles/PMC5859838/), which cites Holden et al.: 1,406 million myopes (22.9%) and
+    163 million high myopes (2.7%) in 2000; 4,758 million (49.8%) and 938 million (9.8%) expected in 2050. Tag kept
+    UNVERIFIED until the primary is read. The ~34% for 2020 is still recalled. Plan Rx inserts for a large minority
+    of users.
 
 - id: fricke-2018-presbyopia-prevalence
   category: statistic
@@ -503,9 +558,15 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    presbyopes_2015_billion: {v: 1.8, src: "https://doi.org/10.1016/j.ophtha.2018.04.013", tag: UNVERIFIED}
-    near_vision_impaired_uncorrected_2015_million: {v: 826, src: "https://doi.org/10.1016/j.ophtha.2018.04.013", tag: UNVERIFIED}
-  notes: Recalled. The age mix of target users (aircraft mechanics, lab technicians) is open question 11.
+    presbyopes_2015_billion: {v: 1.8, src: "https://doi.org/10.1016/j.ophtha.2018.04.013 (abstract not readable: PubMed proof-of-work page, sciencedirect.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC7536603/ )", tag: UNVERIFIED}
+    near_vision_impaired_uncorrected_2015_million: {v: 826, src: "https://doi.org/10.1016/j.ophtha.2018.04.013 (abstract not readable: PubMed proof-of-work page, sciencedirect.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC7536603/ )", tag: UNVERIFIED}
+  notes: >-
+    Citation confirmed at https://api.crossref.org/works/10.1016/j.ophtha.2018.04.013 (Ophthalmology 125(10):1492-1499,
+    Oct 2018). Primary abstract not readable 2026-12-04; both values match J Med Internet Res 2020
+    (https://pmc.ncbi.nlm.nih.gov/articles/PMC7536603/, citing Fricke et al.): about 1.8 billion people with
+    presbyopia in 2015 (25% of the world population), 826 million with near-vision impairment for lack of (adequate)
+    correction. Tag kept UNVERIFIED until the primary is read. The age mix of target users (aircraft mechanics, lab
+    technicians) is open question 11.
 
 # ---------------------------------------------------------------- IR eye safety (F13)
 
@@ -518,12 +579,14 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    e_ir_exempt_w_m2: {v: 100, src: "UNVERIFIED: recall, IEC 62471 Exempt group IR eye hazard (cornea/lens, 780-3000 nm, t > 1000 s)", tag: UNVERIFIED}
-    l_ir_weak_stimulus_coeff_w_m2_sr_rad: {v: 6000, src: "UNVERIFIED: recall, IEC 62471 retinal thermal weak visual stimulus L_IR <= 6000/alpha", tag: UNVERIFIED}
-    measurement_distance_mm: {v: 200, src: "UNVERIFIED: recall, IEC 62471 evaluation distance for non-GLS sources", tag: UNVERIFIED}
+    e_ir_exempt_w_m2: {v: 100, src: "UNVERIFIED: recall, IEC 62471 Exempt group IR eye hazard (cornea/lens, 780-3000 nm, t > 1000 s); not opened 2026-12-04: webstore.iec.ch and www.icnirp.org refused by the proxy, no PMC/arXiv copy of the limit table found", tag: UNVERIFIED}
+    l_ir_weak_stimulus_coeff_w_m2_sr_rad: {v: 6000, src: "UNVERIFIED: recall, IEC 62471 retinal thermal weak visual stimulus L_IR <= 6000/alpha; not opened 2026-12-04: webstore.iec.ch and www.icnirp.org refused by the proxy, no PMC/arXiv copy of the limit table found", tag: UNVERIFIED}
+    measurement_distance_mm: {v: 200, src: "UNVERIFIED: recall, IEC 62471 evaluation distance for non-GLS sources; not opened 2026-12-04: webstore.iec.ch and www.icnirp.org refused by the proxy, no PMC/arXiv copy of the limit table found", tag: UNVERIFIED}
     design_corneal_ir_w_m2_max: {v: 10, src: "ASSUMED: 10x margin below the Exempt limit (design choice)", tag: ASSUMED}
   notes: >-
-    Recalled, not opened. A near-eye eye-tracking illuminator 15-30 mm from the cornea must be assessed at the real eye
+    Recalled, not opened (verifier B, 2026-12-04: the IEC webstore page https://webstore.iec.ch/en/publication/7076 and
+    icnirp.org are refused by the proxy; one restricted web search found no readable copy of the Exempt-group IR
+    limits on an allowed host). A near-eye eye-tracking illuminator 15-30 mm from the cornea must be assessed at the real eye
     position, not at 200 mm. VCSEL/laser illuminators fall under IEC 60825-1 (Class 1). Candidate module irradiance
     not published (open question 9).
 
@@ -536,8 +599,11 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    e_ir_cornea_long_exposure_w_m2: {v: 100, src: "https://doi.org/10.1097/HP.0b013e318289a611", tag: UNVERIFIED}
-  notes: Recalled (Health Phys 2013;105(1):74-96); DOI not resolved.
+    e_ir_cornea_long_exposure_w_m2: {v: 100, src: "https://doi.org/10.1097/HP.0b013e318289a611 (value recalled; guideline text not read: journals.lww.com and www.icnirp.org refused by the proxy)", tag: UNVERIFIED}
+  notes: >-
+    Citation confirmed at https://api.crossref.org/works/10.1097/HP.0b013e318289a611 (ICNIRP Guidelines on Limits of
+    Exposure to Incoherent Visible and Infrared Radiation, Health Physics 105(1):74-96, July 2013). The 100 W/m2 value
+    itself is recalled, not read.
 
 # ---------------------------------------------------------------- attention and AR errors (F14)
 
@@ -550,10 +616,14 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    error_reduction_vs_paper: {v: 0.82, src: "https://doi.org/10.1145/642611.642626", tag: UNVERIFIED}
+    error_reduction_vs_paper: {v: 0.82, src: "https://doi.org/10.1145/642611.642626 (value not read 2026-12-04: dl.acm.org not an allowed host; Crossref has no abstract)", tag: UNVERIFIED}
   notes: >-
-    Recalled (CHI 2003). Spatially registered AR instructions in an HMD cut assembly errors by ~82% vs a paper manual
+    Citation confirmed 2026-12-04 at https://api.crossref.org/works/10.1145/642611.642626 (Tang, Owen, Biocca, Mou,
+    Comparative effectiveness of augmented reality in object assembly, Proc. CHI 2003, pp. 73-80). Value recalled (CHI 2003). Spatially registered AR instructions in an HMD cut assembly errors by ~82% vs a paper manual
     and lowered workload; the authors also flag attention tunnelling. Lab assembly task, not aviation or wet lab.
+    Secondary check (verifier B, 2026-12-04): Frontiers in Psychology 2019 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6668604/)
+    reports that in Tang et al.'s Duplo-block assembly the error with HMD AR "decreased by 82% compared with" guidance on
+    a computer screen or printed on paper; primary still unread, so the tag stays UNVERIFIED.
 
 # ---------------------------------------------------------------- alerts and interruptions (F15)
 
@@ -566,9 +636,11 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    margin_over_ambient_dba: {v: 15, src: "UNVERIFIED: recall, ISO 7731 signal A-weighted level more than 15 dB above ambient", tag: UNVERIFIED}
+    margin_over_ambient_dba: {v: 15, src: "UNVERIFIED: recall, ISO 7731 signal A-weighted level more than 15 dB above ambient; standard page https://www.iso.org/standard/33590.html returns a Cloudflare challenge to curl and the criteria are not in the public abstract; a restricted web search found the 15 dB rule only in patent text (image-ppubs.uspto.gov, refused), not in a readable copy", tag: UNVERIFIED}
   notes: >-
-    Recalled; the standard also has masked-threshold criteria per octave / one-third-octave band. At 95 dBA an open-air
+    Recalled; the standard also has masked-threshold criteria per octave / one-third-octave band (13 dB above the
+    masked threshold in a one-third-octave band per the same patent extracts; UNVERIFIED). Verifier B 2026-12-04: search
+    results list ISO 7731:2003 as the current edition (https://www.iso.org/standard/33590.html); not opened. At 95 dBA an open-air
     alert would need more than 110 dBA, which is not acceptable at the ear. OSHA limits (85 dBA action level, 90 dBA
     PEL) are in data/sensing-compute-power.yaml#osha-1910-95-noise.
 
@@ -581,11 +653,16 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    alert_levels: {v: 3, src: "https://www.ecfr.gov/current/title-14/section-25.1322", tag: UNVERIFIED}
+    alert_levels: {v: 3, src: "https://www.ecfr.gov/current/title-14/section-25.1322#p-25.1322(b)", tag: null}
   notes: >-
-    Recalled: warning = immediate awareness and immediate response (red); caution = immediate awareness, subsequent
-    response (amber/yellow); advisory = awareness, may need subsequent response; minimise false and nuisance alerts.
-    Used as the template for the assistant's alert hierarchy.
+    Read 2026-12-04 (verifier B) via the eCFR API
+    (https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-14.xml?part=25&section=25.1322, Amdt. 25-131, 75 FR
+    67209). (b) warning = immediate flightcrew awareness and immediate response; caution = immediate awareness and
+    subsequent response; advisory = awareness, may require subsequent response. (c)(2) warning and caution alerts must
+    give attention-getting cues through at least two different senses (aural, visual or tactile). (d) the alert
+    function must minimise false and nuisance alerts. (e)(1) red for warning, amber or yellow for caution, any colour
+    except red or green for advisory; (e)(2) monochromatic displays must use other visual coding to distinguish the
+    three levels (relevant to green-only waveguides). Used as the template for the assistant's alert hierarchy.
 
 - id: westbrook-2010-interruption-errors
   category: statistic
@@ -596,10 +673,13 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    procedural_failure_increase_per_interruption: {v: 0.121, src: "https://doi.org/10.1001/archinternmed.2010.65", tag: UNVERIFIED}
-    clinical_error_increase_per_interruption: {v: 0.127, src: "https://doi.org/10.1001/archinternmed.2010.65", tag: UNVERIFIED}
+    procedural_failure_increase_per_interruption: {v: 0.121, src: "https://doi.org/10.1001/archinternmed.2010.65 (abstract not readable: pubmed.ncbi.nlm.nih.gov/20421552 serves curl a proof-of-work page, jamanetwork.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC3437811/ )", tag: UNVERIFIED}
+    clinical_error_increase_per_interruption: {v: 0.127, src: "https://doi.org/10.1001/archinternmed.2010.65 (abstract not readable: pubmed.ncbi.nlm.nih.gov/20421552 serves curl a proof-of-work page, jamanetwork.com refused; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC3437811/ )", tag: UNVERIFIED}
   notes: >-
-    Recalled (Arch Intern Med 2010;170(8):683-690). Nurses' medication rounds, not AR; supports "silence is the
+    Citation confirmed at https://api.crossref.org/works/10.1001/archinternmed.2010.65 (Archives of Internal Medicine
+    170(8), first page 683, April 2010). The 12.1% / 12.7% per-interruption increases were not read in the primary; they
+    match Risk Manag Healthc Policy 2012 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3437811/): "each interruption ... was
+    associated with a 12.1% increase in procedural failures and a 12.7% increase in clinical errors". Nurses' medication rounds, not AR; supports "silence is the
     default" and never interrupting a commit motion except for a warning.
 
 - id: sendelbach-2013-alarm-fatigue
@@ -611,9 +691,13 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    false_alarm_share_min: {v: 0.72, src: "UNVERIFIED: recall, Sendelbach & Funk, AACN Adv Crit Care 2013;24(4):378-386", tag: UNVERIFIED}
-    false_alarm_share_max: {v: 0.99, src: "UNVERIFIED: recall, Sendelbach & Funk, AACN Adv Crit Care 2013;24(4):378-386", tag: UNVERIFIED}
-  notes: Recalled review figure; supports the false-alarm-per-hour requirement (R-AI-6).
+    false_alarm_share_min: {v: 0.72, src: "https://api.crossref.org/works/10.4037/nci.0b013e3182a903f9 (abstract: 72% to 99% of clinical alarms are false)", tag: null}
+    false_alarm_share_max: {v: 0.99, src: "https://api.crossref.org/works/10.4037/nci.0b013e3182a903f9 (abstract: 72% to 99% of clinical alarms are false)", tag: null}
+  notes: >-
+    Abstract read 2026-12-04 (verifier B) in the Crossref record of Sendelbach S, Funk M, Alarm fatigue: a patient
+    safety concern, AACN Adv Crit Care 2013;24(4):378-386, https://doi.org/10.4037/NCI.0b013e3182a903f9: "Research has
+    demonstrated that 72% to 99% of clinical alarms are false." A review figure (range across the studies it cites),
+    not a measurement; supports the false-alarm-per-hour requirement (R-AI-6).
 
 - id: nhtsa-2013-visual-manual-glance
   category: standard
@@ -624,9 +708,13 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    single_glance_max_s: {v: 2.0, src: "UNVERIFIED: recall, NHTSA guidelines 78 FR 24818 (2013-04-26)", tag: UNVERIFIED}
-    total_eyes_off_max_s: {v: 12.0, src: "UNVERIFIED: recall, NHTSA guidelines 78 FR 24818 (2013-04-26)", tag: UNVERIFIED}
-  notes: In-vehicle guideline, used by analogy as a ceiling for reading a glanceable cue (design target 1 s).
+    single_glance_max_s: {v: 2.0, src: "UNVERIFIED: recall, NHTSA guidelines 78 FR 24818 (2013-04-26); primary not read: www.federalregister.gov and www.nhtsa.gov refused 2026-12-04; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC12329158/ (Human Factors 2025 meta-analysis)", tag: UNVERIFIED}
+    total_eyes_off_max_s: {v: 12.0, src: "UNVERIFIED: recall, NHTSA guidelines 78 FR 24818 (2013-04-26); primary not read: www.federalregister.gov and www.nhtsa.gov refused 2026-12-04; value matches secondary https://pmc.ncbi.nlm.nih.gov/articles/PMC12329158/ (Human Factors 2025 meta-analysis)", tag: UNVERIFIED}
+  notes: >-
+    In-vehicle guideline, used by analogy as a ceiling for reading a glanceable cue (design target 1 s). Verifier B
+    2026-12-04: the Federal Register text was not reachable; a Human Factors 2025 meta-analysis
+    (https://pmc.ncbi.nlm.nih.gov/articles/PMC12329158/) states the NHTSA 2013 criteria as single off-road glances
+    longer than 2 s and total eyes-off-road time over 12 s. Tag kept UNVERIFIED until the guideline itself is read.
 
 - id: stat-vibrotactile-peak-sensitivity
   category: statistic
@@ -651,22 +739,22 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    lofi_virtual_image_m: {v: 0.5, src: "derived: shibata-2011-zone-of-comfort coverage 37-69 cm", tag: UNVERIFIED}
-    hifi_virtual_image_m: {v: 0.45, src: "derived: shibata-2011-zone-of-comfort coverage 34-60 cm", tag: UNVERIFIED}
+    lofi_virtual_image_m: {v: 0.5, src: "derived: shibata-2011-zone-of-comfort coverage 39-72 cm (was 37-69 cm from recalled coefficients, corrected 2026-12-04)", tag: null}
+    hifi_virtual_image_m: {v: 0.45, src: "derived: shibata-2011-zone-of-comfort coverage 36-63 cm (was 34-60 cm from recalled coefficients, corrected 2026-12-04)", tag: null}
     lofi_focus_mismatch_d_max: {v: 0.5, src: "derived: 0.5 D rule (shibata-2011-zone-of-comfort)", tag: UNVERIFIED}
-    hifi_focus_mismatch_d_max: {v: 0.3, src: "derived: depth of focus (eye-depth-of-focus-campbell-1957)", tag: UNVERIFIED}
+    hifi_focus_mismatch_d_max: {v: 0.3, src: "data/display-human-factors.yaml#eye-depth-of-focus-campbell-1957.depth_of_focus_half_d", tag: null}
     lofi_luminance_eye_nits_min: {v: 400, src: "derived: CR 3 at 250 cd/m2, T 0.8", tag: null}
     lofi_ramp_luminance_eye_nits_min: {v: 1500, src: "derived: CR 1.23 at 8000 cd/m2, T 0.8", tag: null}
     hifi_ramp_luminance_eye_nits_min: {v: 3000, src: "derived: with dimming to T 0.15, CR 3.0 at 10000 and 1.58 at 34263 cd/m2", tag: null}
     hifi_dimming_min_transmittance: {v: 0.15, src: "derived: formula-see-through-contrast-ratio", tag: null}
     lofi_transmittance_min: {v: 0.6, src: "derived: stat-effective-illuminance-through-combiner (0.63 keeps 500 lx at 800 lx)", tag: null}
-    hifi_transmittance_min: {v: 0.80, src: "UNVERIFIED: ISO 12312-1 category 0 lower bound (recall)", tag: UNVERIFIED}
+    hifi_transmittance_min: {v: 0.80, src: "data/display-human-factors.yaml#iso-12312-1-sunglass-categories.transmittance_cat0_min", tag: null}
     lofi_ppd_min: {v: 26, src: "derived: stat-ppd-for-legible-text 7 px at 16 arcmin", tag: UNVERIFIED}
     hifi_ppd_min: {v: 34, src: "derived: stat-ppd-for-legible-text 9 px at 16 arcmin", tag: UNVERIFIED}
     lofi_text_height_min_arcmin: {v: 24, src: "ASSUMED: glance reading margin over 16-22 arcmin norms", tag: ASSUMED}
     hifi_text_height_min_arcmin: {v: 20, src: "UNVERIFIED: ANSI/HFES 100-2007 preferred (recall)", tag: UNVERIFIED}
     lofi_fov_diag_deg_min: {v: 15, src: "derived: 3-line glance block ~7 x 2 deg plus margin", tag: ASSUMED}
-    hifi_fov_diag_deg_min: {v: 30, src: "derived: 96-well plate 21.8 deg at 40 cm, 28.6 deg at 30 cm", tag: null}
+    hifi_fov_diag_deg_min: {v: 30, src: "derived: 96-well plate 21.8 deg at 40 cm, 28.7 deg at 30 cm (stat-registration-budget-96-well-40cm; footprint verified in ansi-slas-microplate-standards)", tag: null}
     hifi_registration_err_deg_max: {v: 0.3, src: "derived: stat-registration-budget-96-well-40cm", tag: null}
     hifi_motion_to_photon_ms_max_uncompensated: {v: 10, src: "derived: stat-latency-budget-registration (0.3 deg at 30 deg/s)", tag: ASSUMED}
     hifi_motion_to_photon_ms_max_predicted: {v: 25, src: "derived: stat-latency-budget-registration", tag: ASSUMED}
@@ -674,7 +762,7 @@
     hifi_eye_position_err_mm_max_near_vid: {v: 5, src: "derived: stat-eye-position-parallax-error", tag: null}
     lofi_mass_g_max_nose_borne: {v: 50, src: "ASSUMED: all-day display glasses cluster at 35-50 g (data/cots-display-glasses.yaml)", tag: ASSUMED}
     hifi_mass_g_max_with_band: {v: 200, src: "ASSUMED: requirements.yaml R-WER-1", tag: ASSUMED}
-    peripheral_field_h_min_deg: {v: 120, src: "UNVERIFIED: by analogy to eu-directive-2006-126-visual-field", tag: UNVERIFIED}
+    peripheral_field_h_min_deg: {v: 120, src: "UNVERIFIED: by analogy to eu-directive-2006-126-visual-field (directive text unreachable; value matches a peer-reviewed secondary, see that record)", tag: UNVERIFIED}
     hifi_corneal_ir_w_m2_max: {v: 10, src: "ASSUMED: 10x margin below IEC 62471 Exempt 100 W/m2", tag: ASSUMED}
     false_alarms_per_hour_lofi_max: {v: 2, src: "ASSUMED: requirements.yaml R-AI-6", tag: ASSUMED}
     false_alarms_per_hour_hifi_max: {v: 1, src: "ASSUMED: requirements.yaml R-AI-6", tag: ASSUMED}
