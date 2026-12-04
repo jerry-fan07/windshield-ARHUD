@@ -1,0 +1,722 @@
+# Software platforms: glasses SDKs, XR runtimes, cloud multimodal APIs, on-prem VLM serving on Jetson,
+# message buses, ELN/LIMS and MRO tech-data integration, recommended stacks.
+# Research note: research/software-platforms.md (cycle 0, seen 2026-12-04).
+# Method: the shared WebSearch budget was exhausted and many vendor doc hosts were blocked by the session proxy, so
+# values were read from vendor GitHub repos (raw files), package registries (PyPI, npm, NuGet, crates.io, including
+# package contents) and platform.claude.com. Gemini and OpenAI prices come from the community LiteLLM price table
+# (which cites the vendor pricing pages) and are tagged UNVERIFIED. Related records in other files, not repeated
+# here: mentraos, mentra-live, meta-wearables-dat, even-hub-sdk, even-realities-g2-enterprise-sdk,
+# brilliant-labs-frame, gemini-4-live, openai-gpt-realtime-2, gemma-4-e2b-jetson, qwen3-5-4b-jetson,
+# cosmos3-edge-reasoner, seeed-recomputer-j4012, ultralytics-yolo11s, magicleap-pixel-sensor-api.
+
+# ---------------------------------------------------------------- glasses SDKs
+- id: mentra-miniapp-sdk
+  category: software
+  name: MentraOS miniapp SDK (@mentra/miniapp) 3.4.1
+  vendor: Mentra Labs
+  price_usd: 0
+  price_src: https://www.npmjs.com/package/@mentra/miniapp
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "3.4.1", src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    release_date: {v: "2026-12-02", src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    licence: {v: "Apache-2.0", src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    managed_stream_latency_s_srt: {v: "10-20", src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    managed_stream_latency_s_whip: {v: "sub-second", src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    photo_timeout_default_s: {v: 60, src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    camera_fov_base_deg: {v: 118, src: "https://www.npmjs.com/package/@mentra/miniapp", tag: CONFLICT}
+    display_render_example_px: {v: "576x288", src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+    photo_transfer_ms: {v: null, src: "https://www.npmjs.com/package/@mentra/miniapp", tag: null}
+  notes: >-
+    Miniapps are local JavaScript running in the Mentra phone app (Mentra Runtime); a physical phone is needed for BLE.
+    Modules: camera, mic, display, imu, led, stream, transcription, storage, location. camera.takePhoto takes size
+    low/medium/high/max, mode "photo" or "text" (max quality, BLE delivery tuned for readable text) and
+    transferMethod auto (direct Wi-Fi upload, falls back to BLE) / direct / ble. It resolves only after the photo is
+    delivered "through the phone/cloud upload path". stream.startUnmanaged publishes straight to your own
+    rtmp/rtmps/srt/whip URL, so video can stay on site. Managed ingest: srt (default, LL-HLS, ~10-20 s), whip
+    (sub-second WebRTC playback), rtmp (RTMPS to HLS). Transcription is cloud auto-detect. FOV CONFLICT: SDK base
+    118 deg full sensor vs 119 / 112 deg in sibling note cots-display-glasses. Photo transfer time not published.
+    The SDK source mentions racing a capture against "a ~1s latency cap" (design intent, not a measurement).
+    Cloud SDK @mentra/sdk is at 2.1.29 (2026-01-06); 3.0.0-alpha.4 dated 2026-04-30.
+
+- id: brilliant-labs-frame-sdk
+  category: software
+  name: Brilliant Labs Frame SDKs (frame-sdk, frame-ble, frame-msg; Lua on device)
+  vendor: Brilliant Labs
+  price_usd: 0
+  price_src: https://pypi.org/project/frame-sdk/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version_frame_sdk: {v: "1.2.4", src: "https://pypi.org/project/frame-sdk/", tag: null}
+    version_frame_ble: {v: "1.1.1", src: "https://pypi.org/project/frame-ble/", tag: null}
+    version_frame_msg: {v: "5.2.1", src: "https://pypi.org/project/frame-msg/", tag: null}
+    licence: {v: "frame-sdk MIT; frame-ble and frame-msg BSD", src: "https://pypi.org/project/frame-sdk/", tag: null}
+    photo_max_px: {v: "720x720", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
+    photo_min_px: {v: "100x100", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
+    camera_sensor_px: {v: "1280x720", src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
+    camera_pan_range: {v: "-140..140", src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
+    ble_mtu_bytes: {v: "27-251", src: "https://docs.brilliant.xyz/frame/frame-sdk-bluetooth-specs/", tag: null}
+    ble_raw_payload_bytes: {v: "MTU-4", src: "https://docs.brilliant.xyz/frame/frame-sdk-bluetooth-specs/", tag: null}
+    mic_sample_rate_khz: {v: "4-20", src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
+    display_res_px: {v: "640x400", src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
+    fov_diag_deg: {v: 20, src: "https://docs.brilliant.xyz/frame/hardware", tag: null}
+    photo_transfer_ms: {v: null, src: "https://docs.brilliant.xyz/frame/frame-sdk-lua/", tag: null}
+  notes: >-
+    Only glasses SDK found whose host library runs on Linux, so a Jetson can pair over BLE with no phone. Camera
+    is JPEG stills only (square, even sizes 100-720, five quality levels, manual exposure/gain); no video stream.
+    Mic ICS-41351 streamed in MTU-size chunks, 4-16 bit. Device runs Lua on nRF52840 (Cortex-M4F 64 MHz) plus a
+    Lattice CrossLink-NX FPGA; BLE 5.3; 210 mAh. Photo transfer time over BLE not published (open question).
+    Docs read from https://github.com/brilliantlabsAR/docs (source of docs.brilliant.xyz). frame_sdk on pub.dev is
+    0.0.7 (2024-08-22). Noa is a Flutter example app (https://github.com/brilliantlabsAR/noa-flutter).
+
+- id: even-realities-g1-ble-protocol
+  category: software
+  name: Even Realities G1 BLE protocol (EvenDemoApp)
+  vendor: Even Realities
+  price_usd: 0
+  price_src: https://github.com/even-realities/EvenDemoApp
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "BSD-2-Clause", src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    image_res_px: {v: "576x136 1-bit BMP", src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    image_packet_bytes: {v: 194, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    image_packets_per_arm: {v: 51, src: "https://github.com/even-realities/EvenDemoApp", tag: ASSUMED}
+    text_width_px: {v: 488, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    text_lines_per_screen: {v: 5, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    mic_max_recording_s: {v: 30, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+    image_transfer_ms: {v: null, src: "https://github.com/even-realities/EvenDemoApp", tag: null}
+  notes: >-
+    Demo-app protocol, not a supported SDK. Two BLE links, one per arm; send to left, then right after its ACK.
+    Right-arm mic streams LC3 audio. image_packets_per_arm is derived: 576*136/8 = 9,792 bytes / 194 = 51 packets.
+    For G2 the supported routes are Even Hub SDK 0.0.16 (npm @evenrealities/even_hub_sdk, MIT, 2026-09-24; runs in
+    the Even App WebView; audioControl gives processed PCM with an int16 direction label; captureImageFromCamera
+    uses the phone camera) and the Enterprise SDK (record even-realities-g2-enterprise-sdk).
+
+- id: meta-wearables-dat-1-1
+  category: software
+  name: Meta Wearables Device Access Toolkit 1.1.0 (Android and iOS)
+  vendor: Meta
+  price_usd: 0
+  price_src: https://github.com/facebook/meta-wearables-dat-android
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    version: {v: "1.1.0", src: "https://github.com/facebook/meta-wearables-dat-android/blob/main/CHANGELOG.md", tag: null}
+    release_date: {v: "2026-11-20", src: "https://github.com/facebook/meta-wearables-dat-android/blob/main/CHANGELOG.md", tag: null}
+    licence: {v: "Meta Wearables Developer Terms (proprietary)", src: "https://github.com/facebook/meta-wearables-dat-android", tag: null}
+    stream_res_max_px: {v: "720x1280", src: "https://wearables.developer.meta.com/docs/build-integration-android/", tag: UNVERIFIED}
+    camera_fps: {v: 30, src: "https://wearables.developer.meta.com/docs/build-integration-android/", tag: UNVERIFIED}
+    latency_ms: {v: null, src: "https://github.com/facebook/meta-wearables-dat-android", tag: null}
+  notes: >-
+    Maven Central group com.meta.wearable; modules mwdat-core, camera, display, inputs, motion, mockdevice, speech.
+    README still says developer preview. Photo capture (with transfer progress), camera audio streaming, speech,
+    motion and inputs are Experimental; "apps using them cannot be published yet". Analytics on by default; opt out
+    with the ANALYTICS_OPT_OUT manifest flag. 1.1.0 adds stream-pause errors HINGE_CLOSED, THERMAL_HOT, BATTERY_LOW,
+    PEAK_POWER_LIMIT. Earlier: 1.0.0 2026-09-24, 1.0.1 2026-10-09. Stream sizes and fps taken from the sibling note
+    (search extract), hence UNVERIFIED. Phone app required. See record meta-wearables-dat.
+
+- id: google-androidx-xr-projected
+  category: software
+  name: Jetpack XR Projected (androidx.xr.projected) for Android XR display glasses
+  vendor: Google
+  price_usd: 0
+  price_src: https://github.com/androidx/androidx/blob/androidx-main/xr/projected/projected/api/current.txt
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    licence: {v: "Apache-2.0", src: "https://github.com/android/xr-samples", tag: null}
+    experimental_api_elements: {v: 27, src: "https://github.com/androidx/androidx/blob/androidx-main/xr/projected/projected/api/current.txt", tag: null}
+    camera_frame_res_px: {v: null, src: "https://github.com/androidx/androidx/blob/androidx-main/xr/projected/projected/api/current.txt", tag: null}
+  notes: >-
+    App runs on the phone and projects to glasses. API: ProjectedContext.createProjectedDeviceContext,
+    isProjectedDeviceConnected; ProjectedDisplayController with PresentationMode AUDIO_ON / VISUALS_ON;
+    ProjectedDeviceController capability CAPABILITY_VISUAL_UI and audio devices; input action TOGGLE_APP_CAMERA.
+    Most of the API is @ExperimentalProjectedApi. Whether glasses camera frames come through CameraX on the projected
+    context, and at what size, was not checked. Display glasses are dev-only via the Developer Catalyst program
+    (sibling note).
+
+- id: snap-lens-studio-remote-service-gateway
+  category: software
+  name: Snap Lens Studio + Remote Service Gateway (Spectacles AI Playground)
+  vendor: Snap
+  price_usd: 0
+  price_src: https://github.com/Snapchat/Spectacles-Sample
+  seen: 2026-12-04
+  availability: dev-kit
+  specs:
+    lens_studio_min_version: {v: "5.15.0", src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
+    gemini_audio_in_khz: {v: 16, src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
+    gemini_audio_out_khz: {v: 24, src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
+    openai_audio_khz: {v: 24, src: "https://github.com/Snapchat/Spectacles-Sample/blob/main/AI%20Playground/README.md", tag: null}
+    licence: {v: "proprietary", src: "https://github.com/Snapchat/Spectacles-Sample", tag: null}
+  notes: >-
+    Lenses (TypeScript) run on Snap OS on the glasses. The RSG relays OpenAI Realtime and Gemini Live over WebSocket
+    with mic audio and camera frames; needs an RSG token from Snap. Also Snap Cloud (Supabase), SnapML on-device
+    models, Spectacles Mobile Kit (BLE to a phone app). Camera Module up to 30 fps, stills 3200x2400 (sibling record
+    snap-spectacles-camera-module).
+
+- id: vuzix-ultralite-sdk-android
+  category: software
+  name: Vuzix Ultralite SDK for Android (Z100, Ultralite OEM)
+  vendor: Vuzix
+  price_usd: 0
+  price_src: https://github.com/Vuzix/ultralite-sdk-android
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    android_min: {v: "12", src: "https://github.com/Vuzix/ultralite-sdk-android", tag: null}
+    licence: {v: "not retrieved", src: "https://github.com/Vuzix/ultralite-sdk-android", tag: null}
+  notes: >-
+    Display-only glasses (no camera, no mic). Requires the Vuzix Connect app on the phone; distributed via JitPack.
+    MentraOS also supports the Z100.
+
+# ---------------------------------------------------------------- XR runtimes and engines
+- id: khronos-openxr-sdk
+  category: software
+  name: Khronos OpenXR SDK (loader and headers) 1.1.65
+  vendor: Khronos Group
+  price_usd: 0
+  price_src: https://github.com/KhronosGroup/OpenXR-SDK
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "1.1.65", src: "https://github.com/KhronosGroup/OpenXR-SDK", tag: null}
+    release_date: {v: "2026-10-16", src: "https://github.com/KhronosGroup/OpenXR-SDK", tag: null}
+    licence: {v: "multiple, declared per file", src: "https://github.com/KhronosGroup/OpenXR-SDK", tag: null}
+  notes: Standard API between app and runtime; Windows, Linux, Android.
+
+- id: monado-openxr-runtime
+  category: software
+  name: Monado open-source OpenXR runtime
+  vendor: Collabora / freedesktop.org
+  price_usd: 0
+  price_src: https://monado.freedesktop.org/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "BSL-1.0", src: "https://monado.freedesktop.org/", tag: ASSUMED}
+  notes: >-
+    Linux/Android OpenXR runtime with a driver framework, the usual route for custom HiFi headsets. Host was not
+    reachable this cycle: version, licence and driver support for custom see-through optics and eye tracking were
+    not checked. StereoKit lists Monado as a supported runtime.
+
+- id: stereokit-stereokit
+  category: software
+  name: StereoKit (C# mixed-reality library on OpenXR)
+  vendor: StereoKit project
+  price_usd: 0
+  price_src: https://www.nuget.org/packages/StereoKit
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "0.4.0-preview.3902", src: "https://www.nuget.org/packages/StereoKit", tag: null}
+    licence: {v: "MIT", src: "https://github.com/StereoKit/StereoKit", tag: null}
+  notes: >-
+    Runs on Quest, Android XR, WMR, SteamVR, Varjo and Monado; binaries for Linux x64/ARM64 and Android. Runtime
+    asset loading. Good fit for a small team building a HiFi app on Linux + Monado.
+
+- id: godot-openxr-vendors
+  category: software
+  name: Godot Engine + godot_openxr_vendors plugin
+  vendor: Godot Foundation / GodotVR
+  price_usd: 0
+  price_src: https://github.com/GodotVR/godot_openxr_vendors
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "MIT", src: "https://github.com/godotengine/godot", tag: null}
+    licence_vendors_plugin: {v: "MIT (some vendor parts separately licensed)", src: "https://github.com/GodotVR/godot_openxr_vendors", tag: null}
+  notes: Vendor OpenXR extensions for Android XR, Meta and Pico; core OpenXR works with any conformant runtime.
+
+# ---------------------------------------------------------------- cloud multimodal APIs
+- id: google-gemini-3-8-live
+  category: software
+  name: Gemini 3.8 Live (Live API) pricing and limits
+  vendor: Google
+  price_usd: null
+  price_src: https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_text_in_usd_per_mtok: {v: 0.75, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_audio_in_usd_per_mtok: {v: 3.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_image_in_usd_per_mtok: {v: 1.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_video_in_usd_per_h: {v: 0.12, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_text_out_usd_per_mtok: {v: 4.50, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_audio_out_usd_per_mtok: {v: 12.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    max_input_tokens: {v: 131072, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    sample_frame_rate_fps: {v: 1, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
+    sample_frame_max_px: {v: 1024, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
+    context_compression_trigger_tokens: {v: 25600, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
+    latency_ms: {v: null, src: "https://github.com/google-gemini/cookbook/blob/main/quickstarts/Get_started_LiveAPI.py", tag: null}
+  notes: >-
+    Model ids in the Google cookbook: gemini-3.8-live, gemini-3.8-live-extended-thinking,
+    gemini-3.1-flash-live-preview. LiteLLM names gemini-4-live (record gemini-4-live) as the successor and lists the
+    same per-token prices for it (UNVERIFIED; LiteLLM cites https://ai.google.dev/gemini-api/docs/pricing, which was
+    unreachable). Video price per hour is derived from LiteLLM's 3.33e-5 USD per second. Retention, free-tier data
+    use and on-prem options not verified this cycle. Cloud only.
+
+- id: openai-gpt-realtime-2-1
+  category: software
+  name: OpenAI Realtime API, gpt-realtime-2.1
+  vendor: OpenAI
+  price_usd: null
+  price_src: https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_text_in_usd_per_mtok: {v: 4.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_audio_in_usd_per_mtok: {v: 32.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_image_in_usd_per_mtok: {v: 5.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_text_out_usd_per_mtok: {v: 24.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_audio_out_usd_per_mtok: {v: 64.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    max_input_tokens: {v: 128000, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    client_secret_ttl_s_default: {v: 600, src: "https://github.com/openai/openai-openapi", tag: null}
+    latency_ms: {v: null, src: "https://github.com/openai/openai-openapi", tag: null}
+  notes: >-
+    Model ids in the OpenAPI spec: gpt-realtime-2.1, gpt-realtime-2.1-mini, gpt-realtime-2, gpt-realtime-1.5,
+    gpt-realtime-mini. Takes input_image (base64 PNG/JPEG data URL, detail low/high/auto) alongside audio; WebRTC,
+    WebSocket and SIP. LiteLLM lists Azure gpt-realtime-2.1 deprecation 2027-07-31 with successor gpt-live-1, and
+    gpt-realtime deprecation 2027-01-20 (UNVERIFIED). Retention/ZDR not verified. No on-prem option.
+
+- id: openai-gpt-realtime-2-1-mini
+  category: software
+  name: OpenAI Realtime API, gpt-realtime-2.1-mini
+  vendor: OpenAI
+  price_usd: null
+  price_src: https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_text_in_usd_per_mtok: {v: 0.60, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_audio_in_usd_per_mtok: {v: 10.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_image_in_usd_per_mtok: {v: 0.80, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_text_out_usd_per_mtok: {v: 2.40, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_audio_out_usd_per_mtok: {v: 20.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+  notes: Cheaper realtime tier; same transports and image input as gpt-realtime-2.1.
+
+- id: openai-gpt-live-1-1
+  category: software
+  name: OpenAI Live API (/v1/live/sessions), gpt-live-1.1
+  vendor: OpenAI
+  price_usd: null
+  price_src: https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_usd_per_s: {v: 0.000833, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    price_usd_per_h: {v: 3.00, src: "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json", tag: UNVERIFIED}
+    call_max_h: {v: 2, src: "https://github.com/openai/openai-openapi", tag: null}
+    image_input: {v: "not confirmed", src: "https://github.com/openai/openai-openapi", tag: null}
+  notes: >-
+    New Live API in the OpenAPI spec (master): models gpt-live-1 and gpt-live-1.1, WebRTC or SIP, connected calls up
+    to 2 h, ringing up to 3 min. Billed per second of session (LiteLLM). gpt-live-1 deprecation 2027-06-01 with
+    successor gpt-live-1.1 (LiteLLM, UNVERIFIED). Whether it accepts images/video was not confirmed.
+
+- id: anthropic-claude-haiku-5-5
+  category: model
+  name: Claude Haiku 5.5 (Claude API, vision)
+  vendor: Anthropic
+  price_usd: null
+  price_src: https://platform.claude.com/docs/en/about-claude/pricing
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_in_usd_per_mtok_le_100k: {v: 0.10, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_out_usd_per_mtok_le_100k: {v: 0.50, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_in_usd_per_mtok_gt_100k: {v: 0.50, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_out_usd_per_mtok_gt_100k: {v: 2.50, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    image_tokens_1000x1000: {v: 1296, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: null}
+    audio_input: {v: "no", src: "https://platform.claude.com/llms.txt", tag: null}
+    latency_ms: {v: null, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
+  notes: >-
+    Model id claude-haiku-5-5; comparative latency "Fastest" (TTFT in ms not published). Above 100k prompt tokens the
+    whole request is billed at the higher rate. Image tokens = ceil(w/28) x ceil(h/28), capped at 4,784 tokens /
+    2,576 px long edge on the high-resolution tier (Claude 4.7+), 1,568 on the standard tier. Max 8000x8000 px,
+    10 MB per image, 600 images and 128 MB per request; JPEG/PNG/GIF/WebP. No audio input page in the docs index.
+    Retention: conversation content not retained by default except Covered Models (Fable/Mythos, 30 days); ZDR by
+    arrangement; HIPAA-ready with BAA. Batch -50 %; US-only inference x1.1. No on-prem model.
+
+- id: anthropic-claude-sonnet-5-5
+  category: model
+  name: Claude Sonnet 5.5 (Claude API, vision)
+  vendor: Anthropic
+  price_usd: null
+  price_src: https://platform.claude.com/docs/en/about-claude/pricing
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_in_usd_per_mtok: {v: 2.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_out_usd_per_mtok: {v: 10.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    context_tokens: {v: 1000000, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
+    latency_ms: {v: null, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
+  notes: Model id claude-sonnet-5-5; comparative latency "Fast". Same vision rules as Haiku 5.5. No on-prem model.
+
+- id: anthropic-claude-opus-5-5
+  category: model
+  name: Claude Opus 5.5 (Claude API, vision)
+  vendor: Anthropic
+  price_usd: null
+  price_src: https://platform.claude.com/docs/en/about-claude/pricing
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    price_in_usd_per_mtok: {v: 4.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    price_out_usd_per_mtok: {v: 20.00, src: "https://platform.claude.com/docs/en/about-claude/pricing", tag: null}
+    context_tokens: {v: 1000000, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
+    max_output_tokens: {v: 128000, src: "https://platform.claude.com/docs/en/models/overview", tag: null}
+  notes: >-
+    Model id claude-opus-5-5; comparative latency "Moderate". Fast mode $8/$40 per MTok. The self-hosted Managed
+    Agents server still calls the Claude API with a key (https://platform.claude.com/docs/en/managed-agents/self-hosted/quickstart),
+    so it is not an on-prem model option.
+
+# ---------------------------------------------------------------- on-prem models and serving on Jetson
+- id: alibaba-qwen3-5-0-8b-jetson
+  category: model
+  name: Qwen3.5-0.8B (vision-language) on Jetson
+  vendor: Alibaba Qwen (benchmarks by NVIDIA Jetson AI Lab)
+  price_usd: 0
+  price_src: https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/qwen3-5-0-8b.md
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tok_per_s_agx_orin_vllm: {v: 83.5, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_vllm_c8: {v: 327, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_thor_vllm: {v: 110, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    licence: {v: "Apache-2.0", src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/qwen3-5-0-8b.md", tag: UNVERIFIED}
+  notes: >-
+    Released 2026-02-28. Text, image, video in. Supported devices on the model page include orin_nx_16; no Orin NX
+    or Orin Nano row in the benchmark file. Benchmark key "orin" read as AGX Orin from the site device labels
+    (ASSUMED). Decode tokens/s, concurrency 1 unless _c8; image prefill not included.
+
+- id: google-gemma-4-e4b-jetson
+  category: model
+  name: Gemma 4 E4B on Jetson
+  vendor: Google (benchmarks by NVIDIA Jetson AI Lab)
+  price_usd: 0
+  price_src: https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tok_per_s_orin_nano_llamacpp: {v: 9.5, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_orin_nano_mtp: {v: 25.7, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_vllm: {v: 28.6, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_vllm_mtp: {v: 81.3, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_agx_orin_llamacpp: {v: 21.9, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    tok_per_s_thor_vllm: {v: 42.7, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+    model_size_gb: {v: 5.3, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md", tag: null}
+    ram_gb: {v: 8, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md", tag: null}
+    licence: {v: "Apache-2.0", src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/content/models/gemma4-e4b.md", tag: UNVERIFIED}
+    image_ttft_ms: {v: null, src: "https://github.com/NVIDIA-AI-IOT/jetson-ai-lab/blob/main/src/data/benchmarks.json", tag: null}
+  notes: >-
+    Released 2026-04-02. Text, image, video and audio in; W4A16 QAT (vLLM) and Q4_0 GGUF (llama.cpp); both engines
+    listed for orin_nx_16. Licence stated on the NVIDIA page, not read from Google (UNVERIFIED). Image
+    time-to-first-token not published. Smaller sibling: record gemma-4-e2b-jetson.
+
+- id: jetson-ai-lab-vlm-archive-orin-nano
+  category: statistic
+  name: Jetson AI Lab legacy VLM table, Orin Nano original vs Super
+  vendor: NVIDIA Jetson AI Lab
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    smolvlm_2b_super: {v: 12.9, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
+    paligemma2_3b_super: {v: 21.6, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
+    qwen2_vl_2b_super: {v: 4.4, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
+    internvl2_5_4b_super: {v: 5.1, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
+    vila1_5_3b_super: {v: 1.06, src: "https://www.jetson-ai-lab.com/archive/benchmarks.html", tag: null}
+  notes: >-
+    Older MLC/NanoLLM-era table ("end-to-end pipeline ... continuous streaming"). The page text gives no unit
+    (frames/s vs tokens/s unknown): treat as relative only. Original Orin Nano values: VILA1.5-3B 0.7, Qwen2-VL-2B
+    2.8, SmolVLM-2B 8.1, PaliGemma2-3B 13.7, InternVL2.5-4B 2.5. Read from the jetson-ai-lab repo file
+    public/archive/benchmarks.html.
+
+- id: vllm-vllm
+  category: software
+  name: vLLM inference server
+  vendor: vLLM project
+  price_usd: 0
+  price_src: https://pypi.org/project/vllm/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "0.34.0", src: "https://pypi.org/project/vllm/", tag: null}
+    release_date: {v: "2026-11-16", src: "https://pypi.org/project/vllm/", tag: null}
+    licence: {v: "Apache-2.0", src: "https://pypi.org/project/vllm/", tag: null}
+  notes: >-
+    OpenAI-compatible server. Jetson AI Lab model pages serve Orin AGX, Orin NX 16 and Orin Nano with the stock
+    vllm/vllm-openai:latest container and W4A16 checkpoints (e.g. RedHatAI/Qwen3.5-4B-quantized.w4a16).
+
+- id: ggml-llama-cpp
+  category: software
+  name: llama.cpp (llama-server with libmtmd multimodal)
+  vendor: ggml-org
+  price_usd: 0
+  price_src: https://github.com/ggml-org/llama.cpp
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "MIT", src: "https://github.com/ggml-org/llama.cpp", tag: null}
+    llama_cpp_python_version: {v: "0.3.38", src: "https://pypi.org/project/llama-cpp-python/", tag: null}
+  notes: >-
+    OpenAI-compatible /chat/completions with images via libmtmd. Multimodal GGUF list includes Gemma 4 E2B/E4B,
+    Qwen2.5-VL 3B-72B, SmolVLM/SmolVLM2 256M-2.2B, InternVL3, Qwen3-Omni, Qwen3-ASR. Jetson AI Lab ships llama.cpp
+    containers for Orin NX 16, AGX and Nano.
+
+- id: nvidia-tensorrt-edge-llm
+  category: software
+  name: NVIDIA TensorRT Edge-LLM
+  vendor: NVIDIA
+  price_usd: 0
+  price_src: https://pypi.org/project/tensorrt-edgellm/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "0.12.0", src: "https://pypi.org/project/tensorrt-edgellm/", tag: null}
+    release_date: {v: "2026-11-14", src: "https://pypi.org/project/tensorrt-edgellm/", tag: null}
+    licence: {v: "Apache-2.0", src: "https://github.com/NVIDIA/TensorRT-Edge-LLM", tag: null}
+    orin_jetpack_required: {v: "7.2 (CUDA 13.2)", src: "https://github.com/NVIDIA/TensorRT-Edge-LLM", tag: null}
+  notes: >-
+    C++ runtime for text, vision, audio, speech and action models; Gemma 4 family support added 2026-07; Qwen3-Omni,
+    Cosmos3-Edge. Orin runs FP16/INT8/INT4 (no FP8/FP4 compute); FP8 KV cache. OpenAI-compatible server is
+    experimental. Risk: needs a JetPack 7.2 BSP for the Seeed J4012 (not confirmed).
+
+- id: nvidia-jetson-containers
+  category: software
+  name: jetson-containers (dusty-nv)
+  vendor: NVIDIA (community-maintained)
+  price_usd: 0
+  price_src: https://github.com/dusty-nv/jetson-containers
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    jetpack_tested: {v: "6.2 (CUDA 12.6) and 7 (CUDA 13.x)", src: "https://github.com/dusty-nv/jetson-containers", tag: null}
+    licence: {v: "MIT-style (NVIDIA)", src: "https://github.com/dusty-nv/jetson-containers", tag: null}
+  notes: Orin gets the Arm SBSA CUDA toolkit from CUDA 13.2. Legacy NanoLLM, VILA, LLaVA images.
+
+# ---------------------------------------------------------------- buses and realtime frameworks
+- id: ros2-jazzy-jalisco
+  category: software
+  name: ROS 2 Jazzy Jalisco (LTS)
+  vendor: Open Robotics / OSRF
+  price_usd: 0
+  price_src: https://github.com/ros2/ros2_documentation/blob/rolling/source/Releases.rst
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    release_date: {v: "2024-05-23", src: "https://github.com/ros2/ros2_documentation/blob/rolling/source/Releases.rst", tag: null}
+    eol: {v: "2029-05", src: "https://github.com/ros2/ros2_documentation/blob/rolling/source/Releases.rst", tag: null}
+    ubuntu: {v: "24.04 Noble", src: "https://github.com/ros-infrastructure/rep/blob/master/rep-2000.rst", tag: null}
+  notes: >-
+    Safe LTS for HiFi. Humble (Ubuntu 22.04, JetPack 6) ends 2027-05. Kilted Kaiju (2025-05-23) ends 2026-11
+    (the docs print "November 31, 2026"); in Kilted, rmw_zenoh_cpp is Tier 1.
+
+- id: ros2-lyrical-luth
+  category: software
+  name: ROS 2 Lyrical Luth (LTS)
+  vendor: Open Robotics / OSRF
+  price_usd: 0
+  price_src: https://github.com/ros2/ros2_documentation/blob/rolling/source/Releases.rst
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    release_date: {v: "2026-05-22", src: "https://github.com/ros2/ros2_documentation/blob/rolling/source/Releases.rst", tag: null}
+    eol: {v: "2031-05", src: "https://github.com/ros2/ros2_documentation/blob/rolling/source/Releases.rst", tag: null}
+  notes: Newest LTS. Platform tiers (and Jetson/JetPack fit) not verified; not yet in REP-2000 as read.
+
+- id: ros2-rmw-zenoh
+  category: software
+  name: rmw_zenoh (ROS 2 middleware on Zenoh)
+  vendor: ROS 2 / ZettaScale
+  price_usd: 0
+  price_src: https://github.com/ros2/rmw_zenoh
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    tier_kilted: {v: "Tier 1", src: "https://github.com/ros-infrastructure/rep/blob/master/rep-2000.rst", tag: null}
+  notes: >-
+    Needs a Zenoh router for discovery by default (multicast off); ZENOH_ROUTER_CHECK_ATTEMPTS controls how a node
+    waits for it. Per-distro branches incl. jazzy.
+
+- id: eclipse-zenoh
+  category: software
+  name: Eclipse Zenoh
+  vendor: Eclipse Foundation / ZettaScale
+  price_usd: 0
+  price_src: https://crates.io/crates/zenoh
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "1.10.2", src: "https://crates.io/crates/zenoh", tag: null}
+    release_date: {v: "2026-10-28", src: "https://crates.io/crates/zenoh", tag: null}
+    licence: {v: "EPL-2.0 OR Apache-2.0", src: "https://crates.io/crates/zenoh", tag: null}
+  notes: Pub/sub + query, optional shared memory, zenoh-pico for MCUs. Recommended LoFi bus.
+
+- id: pipecat-ai-pipecat
+  category: software
+  name: Pipecat realtime voice/video agent framework
+  vendor: Daily / Pipecat project
+  price_usd: 0
+  price_src: https://pypi.org/project/pipecat-ai/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version: {v: "1.17.0", src: "https://pypi.org/project/pipecat-ai/", tag: null}
+    release_date: {v: "2026-11-22", src: "https://pypi.org/project/pipecat-ai/", tag: null}
+    licence: {v: "BSD-2-Clause", src: "https://pypi.org/project/pipecat-ai/", tag: null}
+  notes: >-
+    Services include Gemini Live and OpenAI Realtime (speech-to-speech), Anthropic, Ollama and NVIDIA NIM LLMs;
+    WebSocket and WebRTC transports. Lets the voice pipeline switch between local and cloud models.
+
+- id: livekit-agents
+  category: software
+  name: LiveKit (server SDK) and LiveKit Agents
+  vendor: LiveKit
+  price_usd: 0
+  price_src: https://pypi.org/project/livekit-agents/
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    version_agents: {v: "1.9.1", src: "https://pypi.org/project/livekit-agents/", tag: null}
+    version_livekit: {v: "1.3.0", src: "https://pypi.org/project/livekit/", tag: null}
+    licence: {v: "Apache-2.0", src: "https://pypi.org/project/livekit-agents/", tag: null}
+  notes: WebRTC media plus realtime multimodal agent framework; candidate local WHIP/WebRTC ingest for glasses video.
+
+# ---------------------------------------------------------------- ELN / LIMS / MRO
+- id: benchling-api-v2
+  category: software
+  name: Benchling REST API v2 and benchling-sdk
+  vendor: Benchling
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: enterprise-only
+  specs:
+    sdk_version: {v: "1.25.0", src: "https://pypi.org/project/benchling-sdk/", tag: null}
+    sdk_licence: {v: "Apache-2.0", src: "https://pypi.org/project/benchling-sdk/", tag: null}
+    base_path: {v: "/api/v2", src: "https://pypi.org/project/benchling-sdk/", tag: null}
+    rate_limit_per_s: {v: null, src: "https://pypi.org/project/benchling-sdk/", tag: null}
+  notes: >-
+    Auth: API key, bearer token, OAuth2 client credentials (Benchling Apps). Rate-limit headers X-Rate-Limit-Limit,
+    -Remaining, -Reset (legacy X-RateLimit-*); numeric limits not published in the sources read. Services: notebook
+    entries, plates, containers, locations, assay runs/results, workflow tasks, lab automation, instrument query,
+    events, audit. Webhooks v0 include EntryCreated, EntryUpdatedFields, EntryUpdatedReviewRecord,
+    WorkflowTaskCreated/UpdatedStatus/UpdatedFields/UpdatedAssignee, AssayRunCreated, EntityRegistered, Request*,
+    AutomationFileTransform*, Canvas*, App*. Read from the 1.25.0 wheel; 1.26.0a3 dated 2026-11-04. SaaS only.
+
+- id: elabftw-elabftw
+  category: software
+  name: eLabFTW open-source ELN
+  vendor: Deltablot / eLabFTW project
+  price_usd: 0
+  price_src: https://github.com/elabftw/elabftw
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "AGPL-3.0", src: "https://github.com/elabftw/elabftw", tag: null}
+    ram_min_mb: {v: 512, src: "https://github.com/elabftw/elabftw", tag: null}
+    ram_recommended_mb: {v: 1024, src: "https://github.com/elabftw/elabftw", tag: null}
+  notes: Self-hosted via Docker; REST API v2 with elabapi-python client; trusted and blockchain timestamping.
+
+- id: senaite-lims
+  category: software
+  name: SENAITE LIMS
+  vendor: SENAITE project
+  price_usd: 0
+  price_src: https://github.com/senaite/senaite.core
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "GPL-2.0", src: "https://github.com/senaite/senaite.core", tag: null}
+  notes: Plone-based open-source LIMS; API not checked this cycle.
+
+- id: s1000d-issue-7
+  category: standard
+  name: S1000D Issue 7 (technical publications, data modules)
+  vendor: ASD / AIA
+  price_usd: 0
+  price_src: https://github.com/kibook/s1kd-tools
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    info_code_remove_procedure: {v: "520", src: "https://github.com/kibook/s1kd-tools", tag: null}
+    info_code_install_procedure: {v: "720", src: "https://github.com/kibook/s1kd-tools", tag: null}
+    current_issue: {v: "7", src: "https://github.com/kibook/s1kd-tools", tag: UNVERIFIED}
+  notes: >-
+    Read from the s1kd-tools README and tutorial, not the S1000D specification itself: the tools are "developed around
+    Issue 7" and support 6, 5.0 and 4.x. Info codes seen: 400 fault isolation, 500 disconnect/remove, 520 remove
+    procedure, 600 repair, 700 assemble/install, 720 install procedure. Procedural data modules list steps, a natural
+    source for the step engine. ATA iSpec 2200 and Spec 2000 not verified this cycle.
+
+- id: kibook-s1kd-tools
+  category: software
+  name: s1kd-tools (S1000D command-line toolkit)
+  vendor: kibook (open source)
+  price_usd: 0
+  price_src: https://github.com/kibook/s1kd-tools
+  seen: 2026-12-04
+  availability: shipping
+  specs:
+    licence: {v: "not retrieved", src: "https://github.com/kibook/s1kd-tools", tag: null}
+  notes: Creates, validates and transforms S1000D data modules; usable to turn task data into machine-readable steps.
+
+# ---------------------------------------------------------------- derived statistics and stacks
+- id: stat-claude-vision-cost-per-hour
+  category: statistic
+  name: Claude vision input cost per hour at 1 frame/s (derived)
+  vendor: derived from Anthropic pricing and vision docs
+  price_usd: null
+  price_src: https://platform.claude.com/docs/en/about-claude/pricing
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    haiku_5_5_1mp_usd_per_h: {v: 0.47, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
+    haiku_5_5_512px_usd_per_h: {v: 0.13, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
+    haiku_5_5_1080p_usd_per_h: {v: 0.97, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
+    sonnet_5_5_1mp_usd_per_h: {v: 9.33, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
+    opus_5_5_1mp_usd_per_h: {v: 18.66, src: "https://platform.claude.com/docs/en/build-with-claude/vision", tag: ASSUMED}
+  notes: >-
+    Arithmetic on vendor numbers; tagged ASSUMED because it assumes one fresh frame per second, no caching, input
+    only, prompts under 100k tokens. Tokens per frame: 1000x1000 = 1,296; 512x512 = 361; 1920x1080 = 2,691
+    (high-resolution tier). 3,600 frames/h x 1,296 = 4.67 M tokens/h. At 0.25 fps divide by 4.
+
+- id: stack-sw-lofi-recommended
+  category: other
+  name: Recommended LoFi software stack (cycle 0)
+  vendor: this program
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    cloud_dependency: {v: "optional", src: "https://github.com/Mentra-Community/MentraOS/blob/main/README.md", tag: ASSUMED}
+  notes: >-
+    Glasses I/O option A: Brilliant Frame with frame-ble/frame-msg on the Jetson (no phone; stills only). Option B:
+    MentraOS miniapp on a bought Android phone, Mentra Live camera plus Even G2 or Vuzix Z100 display, unmanaged
+    WHIP/RTMP to a local ingest. Bus: Zenoh. Deterministic procedure state machine; local VLM (Gemma 4 E2B/E4B or
+    Qwen3.5-4B W4A16) on the Orin NX via vLLM or llama.cpp for bounded checks; Pipecat for voice; optional Gemini 4
+    Live or Claude Haiku 5.5. Record to Benchling API or eLabFTW. Risky dependencies: Mentra cloud photo path and
+    transcription; unmeasured BLE photo latency; J4012 has no Super mode; cloud model churn and retention terms.
+
+- id: stack-sw-hifi-recommended
+  category: other
+  name: Recommended HiFi software stack (cycle 0)
+  vendor: this program
+  price_usd: null
+  price_src: null
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    cloud_dependency: {v: "none required", src: "https://github.com/NVIDIA/TensorRT-Edge-LLM", tag: ASSUMED}
+  notes: >-
+    OpenXR 1.1 + Monado runtime on Linux, app in StereoKit or Godot; ROS 2 Jazzy + rmw_zenoh sensor graph with
+    recorded bags for validation; TensorRT perception on the Orin NX; vLLM (or TensorRT Edge-LLM on JetPack 7.2) on a
+    larger on-prem GPU box for 9B-35B models; Pipecat or LiveKit Agents with local ASR/TTS; Benchling webhooks and
+    S1000D procedural data modules for step context and sign-off. Risky dependencies: Monado drivers for custom
+    optics and eye tracking (licence ASSUMED); JetPack 7.2 BSP for J4012; Ultralytics AGPL-3.0 if used; MRO system
+    APIs (CAMP, Trax, AMOS) unverified; Magic Leap 2 support ends 2027-12-31.

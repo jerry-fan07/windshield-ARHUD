@@ -1222,3 +1222,74 @@
     Documented ASCII command set (e.g. stable/immediate weight) over RS-232/USB/Ethernet (recall). A lab balance is the
     easiest connected instrument for buffer prep and gravimetric checks; Sartorius balances have their own documented
     SBI protocol (recall). Lets LoFi meet R-SNS-5 without a BLE reverse-engineering effort.
+
+# ---------------------------------------------------------------- recommended stacks (second pass, derived)
+# Totals cover sensing + compute + power + audio only (not display optics or frame). Every total is derived from the
+# records named in its src; component values tagged UNVERIFIED or ASSUMED keep the stack tagged ASSUMED.
+- id: stack-scp-lofi-pi5-belt
+  category: other
+  name: "LoFi-A (recommended): Camera Module 3 on the temple, Pi 5 8 GB + AI HAT+ 26 TOPS on the belt, 74-99 Wh PD bank"
+  vendor: n/a
+  price_usd: 355
+  price_src: "derived: rpi-camera-module-3 $25 + temple clip/CSI cable $15 (ASSUMED, designs/lofi/bom.csv) + rpi-5-8gb $95 + rpi-ai-hat-plus-26 $110 + active cooler $5 (ASSUMED) + 74 Wh PD bank $45 (ASSUMED) + wired boom headset $40 (ASSUMED) + belt pouch $20 (ASSUMED)"
+  seen: 2026-12-04
+  availability: shipping
+  evidence: derived
+  specs:
+    mass_head_g: {v: 15, src: "derived: camera 4 g (rpi-camera-module-3.mass_g) + printed clip and cable on the head ~11 g (ASSUMED)", tag: ASSUMED}
+    mass_belt_g: {v: 650, src: "derived: 74 Wh bank ~470 g (stat-power-bank-energy, ASSUMED 160 Wh/kg) + Pi 5, HAT, cooler, pouch ~180 g (ASSUMED)", tag: ASSUMED}
+    power_w: {v: 10, src: "derived: stat-belt-pack-runtime.load_lofi_w", tag: ASSUMED}
+    battery_wh: {v: 74, src: "derived: stat-power-bank-energy.battery_wh", tag: null}
+    runtime_h: {v: 6.3, src: "derived: stat-belt-pack-runtime.runtime_lofi_74wh_h (8.4 h with a 99 Wh bank)", tag: ASSUMED}
+    tops_int8: {v: 26, src: "data/sensing-compute-power.yaml#rpi-ai-hat-plus-26.tops_int8", tag: UNVERIFIED}
+  notes: >-
+    Self-contained: works with no network (detector on the HAT, Moonshine or whisper.cpp ASR on the CPU, rule-based
+    step checks), and uses the owned J4012 or a mini PC over Wi-Fi for VLM reasoning when available. Fits the LoFi cap
+    with a $599 display ($599 + $15 Z87 glasses + $355 = $969; derived). Swap to the 13 TOPS HAT (-$40) if the display
+    costs more. Risks: CSI ribbon from temple to belt (~1 m) is fragile and may need an extender or a UVC camera
+    (open question); Pi 5 on a 5 V 3 A bank limits USB current; the BOM's 10,000 mAh bank (~37 Wh) gives only ~3 h at
+    10 W (derived), so buy 74-99 Wh. Hangar audio needs a hearing-protection headset that this budget does not cover.
+
+- id: stack-scp-lofi-thin-node
+  category: other
+  name: "LoFi-B: Camera Module 3 + Pi Zero 2 W thin node streaming Wi-Fi video to the owned J4012 / mini PC"
+  vendor: n/a
+  price_usd: 145
+  price_src: "derived: rpi-camera-module-3 $25 + rpi-zero-2-w $15 + clip/cable $15 (ASSUMED) + 37 Wh PD bank $25 (ASSUMED) + travel Wi-Fi router $40 (ASSUMED) + wired/USB headset $25 (ASSUMED); compute owned ($0)"
+  seen: 2026-12-04
+  availability: shipping
+  evidence: derived
+  specs:
+    mass_head_g: {v: 25, src: "derived: camera 4 g + Zero 2 W ~10 g (ASSUMED) + clip/cable ~11 g (ASSUMED) if worn on the head strap; ~15 g on the head if the Zero sits in a pocket", tag: ASSUMED}
+    mass_belt_g: {v: 250, src: "derived: 37 Wh bank ~230 g at 160 Wh/kg (ASSUMED) + pouch ~20 g (ASSUMED)", tag: ASSUMED}
+    power_w: {v: 2.5, src: "data/sensing-compute-power.yaml#rpi-zero-2-w.power_w", tag: ASSUMED}
+    battery_wh: {v: 37, src: "derived: 10,000 mAh x 3.7 V", tag: null}
+    runtime_h: {v: 12.6, src: "derived: 37 Wh x 0.85 / 2.5 W", tag: ASSUMED}
+  notes: >-
+    Lightest and cheapest; all AI runs on owned hardware (the J4012's YOLO11s FP16 at 7.9 ms per frame leaves room for
+    ASR and a small VLM). Costs: needs a working local network (a private AP on a cart for the ramp), adds Wi-Fi +
+    encode/decode latency (not measured: MEASURE glass-to-cue), and fails silent when the link drops, so the glasses
+    must show a link-lost state. Good for the first bench experiments even if LoFi-A is the deliverable.
+
+- id: stack-scp-hifi-orin-belt
+  category: other
+  name: "HiFi: world AF camera + stereo global-shutter pair + ICM-42688-P + DIY IR eye cameras on the frame; owned Orin NX on the belt; AGX Orin 64 GB on-prem; hot-swap 99 Wh packs"
+  vendor: n/a
+  price_usd: 3428
+  price_src: "derived: world camera $25 (rpi-camera-module-3 class) + 2x OV9281 global-shutter boards $150 (ASSUMED) + IMU breakout $25 (ASSUMED) + DIY eye tracking $400 (ASSUMED, designs/hifi/bom.csv) + J4012 owned $0 + nvidia-jetson-agx-orin-64gb-devkit $1,999 + 3x 99 Wh PD packs $330 (ASSUMED) + hot-swap OR/buffer board $50 (ASSUMED) + hearing-protection BT headset $250 (ASSUMED) + shokz-opencomm2 $199; connected tools excluded"
+  seen: 2026-12-04
+  availability: shipping
+  evidence: derived
+  specs:
+    mass_head_g: {v: 45, src: "derived: world camera 4 g + 2x OV9281 M12 boards ~16 g + IMU ~2 g + 2 eye cameras and IR LEDs ~8 g + head-side hub/cabling ~15 g (all ASSUMED except the camera)", tag: ASSUMED}
+    mass_belt_g: {v: null, src: "not published: J4012 mass unknown (weigh the owned unit) + 99 Wh pack ~630-730 g (anker-737-power-bank-24k, derived)", tag: null}
+    power_w: {v: 25, src: "derived: stat-belt-pack-runtime.load_hifi_w", tag: ASSUMED}
+    battery_wh: {v: 99, src: "derived: one airline-legal pack (faa-lithium-battery-carry-on)", tag: null}
+    runtime_h: {v: 3.4, src: "derived: stat-belt-pack-runtime.runtime_hifi_99wh_h per pack; 3 packs or hot-swap for 8 h", tag: ASSUMED}
+  notes: >-
+    Fast path on the belt (detector, VIO with Basalt (BSD) or ORB-SLAM3 (GPL), eye-tracking pipeline, ASR) at the J4012's
+    15 W mode; slow path (procedure VLM, 7-13B class) on an AGX Orin 64 GB on a cart or bench over local Wi-Fi.
+    AGX Thor ($3,499, 128 GB) is the stronger on-prem server but would push the $10k HiFi total over budget with
+    ~$3.4k of optics (derived from the optics note's HiFi-A); revisit when prices are re-read. VIO ATE of ~1 cm
+    (orb-slam3.ate_room_m) is ~1.1 deg at 0.45 m, so world-locked well overlays also need object-anchored registration.
+    Eye tracking DIY accuracy is unmeasured; Pupil Neon (1.3-1.8 deg) is the bought fallback at several thousand EUR.
