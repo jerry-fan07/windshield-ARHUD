@@ -71,7 +71,7 @@ ${FILES_TXT}
 Check, and fix what is wrong:
 1. Every number in cycles/cycle-${PAD}.md and STATE.md (scores, claimed, evidence, gaps) matches eval/scorecard.md and the last line of eval/history.jsonl, and "before" matches the previous history line.
 2. Every item report in cycles/c${PAD}/ is summarised in the cycle log with the right verdict counts, and every "Issues left" and "Follow-ups" entry of every report appears in backlog.md (merged duplicates are fine) with a unique, never-reused id.
-3. Rule changes listed in the reports appear under "Rule changes" in the cycle log with their sources; and git diff ${A.base_ref || 'HEAD'} -- requirements/requirements.yaml assistant/sim/model.yaml calc/ eval/score.py shows no rule change that is not listed there${A.base_ref ? ` (${A.base_ref} is the commit before this cycle's items; the item work is already committed)` : ''}.
+3. Rule changes listed in the reports appear under "Rule changes" in the cycle log with their sources; and git diff ${A.base_ref || 'HEAD'} -- requirements/requirements.yaml assistant/sim/ assistant/procedures/ assistant/procedure.py calc/ eval/score.py shows no rule change that is not listed there (CYCLE.md Rule 3: a procedure-set change, or a changed numeric constant or default in assistant/sim/*.py, is a rule change and needs its entry with the private-sim before/after run)${A.base_ref ? ` (${A.base_ref} is the commit before this cycle's items; the item work is already committed)` : ''}.
 4. STATE.md is under 120 lines and says what could be ordered today for each track.
 5. cd ${ROOT} && unset ARGLASSES_OUT && python3 -m pytest -q passes.
 Return via StructuredOutput.`,

@@ -45,6 +45,29 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    `assistant/sim/model.yaml`, you need a source, and the change must be listed in the cycle log under "Rule
    changes". The red team checks every such change first. Editing the simulator or scorer so that it favours one
    design is a refuted claim.
+   **Procedures are rule inputs** (adopted cycle 3, `cycles/c003/rule-review/P3.md`). The scored procedure set is
+   every file a scored simulator block loads, plus `SETTINGS` in `assistant/procedure.py`. Today that is
+   `assistant.procedure.load_all()`, i.e. `assistant/procedures/*.yaml`; it covers `assistant/procedures/real/*.yaml`
+   from the cycle a scored block loads them.
+   (1) *Log every change.* Each change to the set goes under "Rule changes" in the cycle log: a file added, removed,
+   renamed or replaced; any key of a step or an error; `setting`; or `SETTINGS`. The entry gives private-sim
+   before/after (100 runs, seed 7) for both tiers: score, claimed, R-AI-4..8,
+   `sensitivity.ask_probability_matching.recall`, and the asks/h of each procedure touched
+   (`per_procedure.<id>.asks_per_hour`). A change to comments, `src` or `note` text only is logged as "text only",
+   with no run.
+   (2) *Source world values.* A changed value other than a `verify` list cites a source or says `ASSUMED: <what would
+   replace it>`. A source is a `requirements/use-cases.md` row, an SOP page, or a `data/` record. `verify` lists are
+   engine configuration: they need the run in (1) but no source.
+   (3) *No overrides.* A procedure may not override an `assistant/sim/model.yaml` constant: `procedure.validate`
+   rejects any step check-dict key that is a top-level key of model.yaml (today `value.in_view`, which
+   `sim/perception.py` reads in place of the ASSUMED `in_view_display`).
+   (4) *Enforcement.* The integration audit's `git diff <base> --` path list includes `assistant/procedures/`,
+   `assistant/procedure.py` and `assistant/sim/`. A non-empty diff on those paths needs a matching Rule-changes
+   entry. A changed numeric constant or default in `assistant/sim/*.py` counts as a model constant.
+   (5) *Derived `verify` is separate*: deriving `verify` from `errors[].commit` is a separate engine rule change,
+   proposed only after B-28 makes ASK compliance follow ASK precision, with the run in (1).
+   (6) *Baseline.* The cycle-3 log records the set at the cycle-3 base commit as the baseline, not as reviewed values:
+   every severity, rate, `dur_s` and sensing geometry in it is ASSUMED; the `verify` lists are cycle-0 authoring.
 4. **Honest regressions are progress.** A score that falls because an optimistic number was corrected is a good cycle.
    The cycle log says so.
 5. **Safety invariants.** No design drops ANSI Z87.1 eye protection. The assistant never signs off, never closes an
