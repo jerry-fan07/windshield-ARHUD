@@ -1,0 +1,394 @@
+[
+ {
+  "lane": "verification (B-55)",
+  "slug": "sensing-compute-power",
+  "files": [
+   "research/sensing-compute-power.md",
+   "data/sensing-compute-power.yaml"
+  ],
+  "counts": {
+   "confirmed": 23,
+   "corrected": 14,
+   "not_found": 4,
+   "unreachable": 14
+  },
+  "hosts_wanted": [
+   "pip.raspberrypi.com (where datasheets.raspberrypi.com redirects; refused): official product briefs, the per-variant Pi 5 8GB list price and the AI HAT+ 2 price history",
+   "shop.luxonis.com / new-store.luxonis.com / cdn.shopify.com: OAK-D SR / Lite / Pro prices and the OAK-D SR spec-sheet mass (72 g)",
+   "shokz.com (and regional shokz hosts): OpenComm2 / OpenComm2 UC price ($159.95 vs $199.95) and mass (33 vs 35 g)",
+   "www.norbar.com without the Cloudflare challenge (the new /uk_en/ store): NorTronic 43536 / 43506 / #43513 part numbers, prices and the ASCII/GATT protocol",
+   "www.arducam.com product pages (Cloudflare challenge): IMX519 B0371 and OAK reseller prices",
+   "zenodo.org and pupil-labs.com: Neon accuracy report (1.8 deg), Pupil Core precision (0.02 vs 0.08) and Core mass/price",
+   "hailo.ai (www.hailo.ai fetches gave no figures): Hailo-8 / Hailo-10H module power",
+   "heise.de: AI HAT+ 2 INT8 TOPS",
+   "www.realsenseai.com: D405 vendor spec sheet (range, FOV, mass, size)",
+   "www.adafruit.com: BNO085 (product 4754) price",
+   "webstore.ansi.org: ANSI S3.5-1997 Table 3 raised-voice level",
+   "www.ovt.com: OV9281 frame rates",
+   "www.sony-semicon.com: IMX586 specs",
+   "www.canakit.com: Camera Module 3 $26.95 cited in designs/lofi/bom.csv",
+   "www.norbar.com (Cloudflare blocks both curl and WebFetch): NorTronic 43506/43536/#43513 part numbers and the Bluetooth plaintext live-stream protocol for R-SNS-5 HiFi",
+   "www.nsf.org (curl 403, WebFetch unresolvable): NSF/ANSI 49 BSC noise limit 67 dBA",
+   "eur-lex.europa.eu (allowed, but HTTP 202 with empty body to curl and WebFetch): EU common-charger texts stating USB PD up to 240 W / 48 V",
+   "www.usb.org or www.ti.com: USB PD 3.1 SPR 100 W / EPR 240 W, 28/36/48 V",
+   "store.google.com and www.apple.com: current Pixel 10 and iPhone 17 prices",
+   "www.anker.com: Anker 737 capacity, output, mass and price",
+   "www.3m.com / multimedia.3m.com: US NRR of the PELTOR WS ALERT XPI",
+   "www.st.com: LIS25BA bandwidth and noise floor",
+   "www.jeffgeerling.com: AI HAT+ 2 (Hailo-10H) LLM vs Pi 5 CPU figures",
+   "www.ecfr.gov /current/... HTML path (the proxy refused it this pass; the /api/renderer path works)"
+  ],
+  "audit_summary": "I audited 27 of the 37 confirmed or corrected checks, starting with every value a design or the sim cites. The verifiers reported 55 checks: 23 confirmed, 14 corrected, 14 unreachable, 4 not found. Every sampled value either matched its source or could not be re-read in full. Nothing was reverted, and no value cited by a design changed.\n\n**Upheld (26 of 27):**\n- Design-cited values, re-read by me:\n  - Camera Module 3: 4608 px, 66 deg, PDAF/CDAF autofocus, focus from about 10 cm, F1.8, 4 g (Raspberry Pi docs via raw.githubusercontent.com).\n  - Pi 5: 800 mA typical bare board, so 4.0 W.\n  - J4012 (Orin NX 16GB): 25 W mode, in NVIDIA's JetPack 6.2 post, Table 1.\n  - FAA carry-on limit: 100 Wh per battery.\n  - AI HAT+ 13 TOPS: $70 on Seeed.\n  - Arducam IMX519 autofocus model B0371: 66 x 49.5 deg.\n- Other checks:\n  - Camera Module 3 runs 14.35 fps at full resolution.\n  - The four non-global-shutter Pi cameras are rolling shutter.\n  - Camera Module 3 power: 250 mA, giving 1.25 W (derived).\n  - OAK-D SR: 2.5-3 W.\n  - Pupil Core: 0.6 deg accuracy (and 0.08 deg precision, so the 0.02 conflict stays).\n  - NVIDIA list prices: AGX Orin $3,499, AGX Thor $5,499.\n  - Parakeet speech model figures.\n  - Seeed prices: Pi 5 8GB $192.50, ReSpeaker $54.90, RK3588 box $279, J4012 $1,451.99.\n  - OSHA and NIOSH documents are free to read ($0).\n  - The three stack totals ($506.69, $1,606.94, $6,739.96) match the records they cite.\n\n**Partly upheld (1):** for the RealSense D405 I could only re-read $419.99, which is the China/Germany warehouse price. The $467.99 US-warehouse price rests on one curl read by verifier A that I could not repeat. I kept it and recorded the gap.\n\n**Notes added to records, values unchanged:**\n- Seeed's listings for Camera Module 2 and AI HAT+ 26 TOPS now say \"Discontinued\", not \"out of stock\". The recommended LoFi stack's HAT line therefore cannot be bought at Seeed today.\n- The $279 RK3588 box is the 8 GB version.\n- The OSHA source URL now redirects; the new target is recorded.\n- Seeed's Pi 5 FAQ still shows the older $125 list price, so it is out of date.\n\n**What changed for checking:** www.seeedstudio.com now blocks plain curl with a Cloudflare challenge. I used WebFetch, which shows only one warehouse's price. I used 1 of my 6 web searches.\n\nI appended \"## Verification log (2026-12-04)\" to the note with:\n- outcome counts;\n- the 27 sampled checks and their results;\n- the hosts the verifiers wanted, plus www.seeedstudio.com (now blocks curl) and files.seeedstudio.com (Seeed datasheets with prices);\n- the 27 records that still have UNVERIFIED or CONFLICT fields.\n\nA section with the same heading already exists from the first audit earlier today, so the new one says it is the second.\n\n**Checks:** the YAML parses, `python3 -m calc.sources` reports 0 source errors across 454 records, and `python3 -m pytest -q eval` passes (6 tests).\n\n**Files:**\n- /home/user/windshield-ARHUD/arglasses/research/sensing-compute-power.md\n- /home/user/windshield-ARHUD/arglasses/data/sensing-compute-power.yaml",
+  "audit_fixes": [
+   "rpi-camera-module-2-imx219.price_src: Seeed now shows the listing as 'Discontinued' (the verifier wrote 'out of stock'), so $15 is a last listed price for old IMX219 stock. Value kept, caveat added; F1 row synced",
+   "rpi-ai-hat-plus-26.price_src: Seeed now shows the listing as 'Discontinued' (the verifier wrote 'out of stock'). Value $110 kept, caveat added; F4 row and the stack-scp-lofi-pi5-belt notes synced (stack line 4 cannot be bought at Seeed today)",
+   "rockchip-rk3588.price_src: the page's SKU table ties the priced SKU 100071234 to the 8 GB version (100086238 is 16 GB), so $279 is the 8 GB box; verifier B had 'RAM option not stated'. F4 row synced",
+   "intel-realsense-d405.price_src: only $419.99 could be re-read (WebFetch, plus a search extract of Seeed's datasheet PDF). The $467.99 US-warehouse figure was not reproduced; the value is kept and the gap is recorded",
+   "seeed-recomputer-j4012.price_src: WebFetch shows $1,399 (CN/DE); the $1,451.99 US figure is corroborated by the HiFi reviewers' independent search extract in designs/hifi/bom.csv. Note added",
+   "osha-1910-95-noise.price_src: the eCFR renderer URL now answers 302; its target (HTTP 200, (c)(2) 85 dB action-level text read) is recorded",
+   "rpi-5-8gb notes: Seeed page re-read ($192.50, SKU 102110919, 1 unit per account); its FAQ still gives the 2026-02 list of USD 125.00, which is stale",
+   "Appended '## Verification log (2026-12-04)' (auditor of the B-37/B-55 verifiers) to research/sensing-compute-power.md"
+  ],
+  "result_file": "cycles/c002/lanes/sensing-compute-power.json"
+ },
+ {
+  "lane": "verification (B-55)",
+  "slug": "cots-display-glasses",
+  "files": [
+   "research/cots-display-glasses.md",
+   "data/cots-display-glasses.yaml"
+  ],
+  "counts": {
+   "confirmed": 40,
+   "corrected": 9,
+   "not_found": 7,
+   "unreachable": 18
+  },
+  "hosts_wanted": [
+   "support.evenrealities.com / even-support-com.zendesk.com: Even Help Center care or warranty article, to see whether any disinfectant (e.g. quaternary ammonium or hydrogen peroxide wipes) is permitted on G2 (decides LoFi R-SAF-2)",
+   "hub.evenrealities.com: Even Hub display guide (16 grey levels / 4-bit for G2)",
+   "developer.aliyun.com (and Rokid developer docs): whether CXR-M exposes a continuous camera stream",
+   "vrarwiki.com or www.rokid.com: Rokid Max 2 brightness (600 nits) and Rokid Glasses 2 specs",
+   "www.viture.com: VITURE Luma family brightness, resolution, mass, prices",
+   "www.rayneo.com / uk.rayneo.com: RayNeo Air 4 Pro FOV and virtual image, X3 Pro price",
+   "www.inmoxr.com: INMO Air 3 FOV, mass, runtime, price",
+   "us.shop.xreal.com, docs.xreal.com, tutorials.xreal.com: XREAL 1 Pro+ and Eye prices, Eye aperture and video mode",
+   "www.notebookcheck.net: Even G2 0.744 Wh battery",
+   "support.evenrealities.com / even-support-com.zendesk.com: Even Help Center care article 'How to Clean Your Lens and Frame' (13755130259599) and G2 battery mAh; would confirm or extend the disinfection terms behind LoFi R-SAF-2",
+   "hub.evenrealities.com: Even Hub display guide (grey levels / bit depth of the 576x288 canvas)",
+   "www.meta.com: Meta Ray-Ban Display and Ray-Ban Meta Gen 2 / Gen 3 price, mass, brightness, battery, camera FOV",
+   "uploadvr.com: Meta Ray-Ban Display optics, ppd and 20 deg (14 x 14) FOV, which still rest on an unread review",
+   "mentraglass.com: Mentra Live price (299 vs 449), camera MP, mass, mic count",
+   "brilliant.xyz: Frame and Halo price and stock; Halo 299/349/399 conflict",
+   "ir.vuzix.com: Z100 end-of-life status and 35 g mass",
+   "www.snap.com / developers.snap.com: Snap Specs FOV, mass, runtime",
+   "vrarwiki.com and www.ifixit.com: birdbath transmittance and the Meta waveguide 5% mirror figure",
+   "dl.acm.org (403 bot check): Itoh et al. 2021 OST-HMD survey, for a birdbath transmittance figure"
+  ],
+  "audit_summary": "I audited the two cycle-2 verifier logs: 74 checks in all (40 confirmed, 9 corrected, 18 unreachable, 7 not_found). I took 42 of the 49 confirmed or corrected checks, starting with every value a design or other file cites, and re-opened each source with curl. I used 0 of my 6 web searches. All 42 held up. The seven I did not re-open were already re-read by the earlier audit, and neither verifier changed them.\n\nValues cited by designs and requirements, all re-read and correct:\n- Even G2 A price: 599 USD, InStock, shipping 15 USD (schema.org on /products/g2-a and /products/g2-b). Cited by bom.csv.\n- G2 FoV 27.5\u00b0, 1200 nits, 36 g; also 60 Hz and 98% passthrough. The spec block matches in EN, EN-GB, DE and JA. FoV, brightness and mass are cited by params.yaml.\n- G2 resolution 576x288 with the CONFLICT tag removed: correct. Even's own Insider post says 'The display is 576 by 288 pixels', and the enterprise SDK docs and protocol contract give the same canvas. The two marketing figures (640x350 and 640x400) still disagree with each other and stay in the notes.\n- G2 `alcohol_wipe_permitted` false: the vendor FAQ forbids alcohol, bleach, acetone and ultrasonic cleaners, says forbidden cleaning voids the warranty, and names no permitted disinfectant. So R-SAF-2 (70% ethanol wipe-down) stays a fail for the bare G2.\n- Enterprise SDK: no Even server at runtime and three free development licences (vendor blog, 2026-11-10); Apache 2.0 with iOS beta.15 and Android beta.14 (GitHub).\n- XREAL One Pro footnote: the 4 m figure is a screen-size convention, not a stated image distance; the record keeps 4 m tagged CONFLICT. This value is cited by data/display-human-factors.yaml.\n\nCorrections the verifiers made, all upheld:\n- Rokid Max 2: 1920x1200 per eye, 50\u00b0, 120 Hz (90 Hz with Station 2), now from Rokid's own FAQ pages.\n- Rokid Glasses runtime: 8 h, the low end of the vendor FAQ's 'about 8-10 hours of daily use'.\n- Even G1: discontinued ('no longer available for purchase').\n- Accessories: R1 ring 249 USD, G2 Clip & Pouch 99-149 USD.\n- Meta Ray-Ban Display: apps can now also draw on the display through DAT display integrations (600x600), not only through Web Apps; scrolling is allowed; Web Apps get motion and orientation sensor data.\n\nI also checked text the verifiers added outside that set: the Vuzix OEM note, the Qiao et al. 2026 paper (Crossref and PMC) and the Mentra Live camera_mp source. One fix: the camera_mp source credited the photo-size tiers to the wrong Mentra page (hardware.md instead of camera-streaming.md). The value stays 12 UNVERIFIED.\n\nI appended '## Verification log (2026-12-04)' to /home/user/windshield-ARHUD/arglasses/research/cots-display-glasses.md. It has the counts, the audited sample, the 17 hosts the verifiers asked for, and what is still open: 43 UNVERIFIED specs in 22 records, 11 CONFLICT, 4 ASSUMED, the prices nobody could re-read, and whether any disinfectant is allowed on the G2. The heading repeats the earlier audit's heading word for word, as the task asked.\n\nChecks: the YAML parses; `python3 -m calc.sources` gives 0 source errors in 454 records (it first showed one error in data/sensing-compute-power.yaml, another item's file, which was fixed while I worked); `python3 -m pytest -q eval` passes 6 tests.\n\nNeeds another owner: the comment above `display.res_h_px` in designs/lofi/params.yaml still says this record tags the resolution CONFLICT. It no longer does. The values there are unaffected.\n\nFiles changed: /home/user/windshield-ARHUD/arglasses/data/cots-display-glasses.yaml and /home/user/windshield-ARHUD/arglasses/research/cots-display-glasses.md.",
+  "audit_fixes": [
+   "data/cots-display-glasses.yaml mentra-live.camera_mp (adjacent not_found check, value unchanged at 12 UNVERIFIED): the src said the photo size tiers low/medium/high/max came from bluetooth-sdk/hardware.md. That page says only 'Camera: 1080p with streaming support'. The tiers are on https://docs.mentraglass.com/bluetooth-sdk/camera-streaming.md, and the src now names that page."
+  ],
+  "result_file": "cycles/c002/lanes/cots-display-glasses.json"
+ },
+ {
+  "lane": "verification (B-55)",
+  "slug": "optics-components-diy",
+  "files": [
+   "research/optics-components-diy.md",
+   "data/optics-components-diy.yaml"
+  ],
+  "counts": {
+   "confirmed": 32,
+   "corrected": 6,
+   "not_found": 7,
+   "unreachable": 10
+  },
+  "hosts_wanted": [
+   "webstore.iec.ch: IEC 62471:2006 Table 6.1 Exempt-group limits (the IR cornea/lens 100 W/m2 at 1000 s and the retinal-thermal weak-stimulus 6000/alpha)",
+   "eur-lex.europa.eu (answers HTTP 202 with an AWS WAF challenge): Directive 2006/25/EC Annex I, the IR exposure limit values",
+   "framos.com: Sony ECX336C, ECX343E, ECX348E and ECX339A datasheets",
+   "reach.dog: the ECX336C $315, ECX335S $235/$395 and $104 HDMI-board prices",
+   "www.jb-display.com: JBD Hummingbird I 6,000 nits, Mini II and Phoenix figures",
+   "www.ti.com / www.digikey.com / www.mouser.com: DLP EVM prices, lumens and lead times",
+   "www.ovt.com: OP02220 and OP03021",
+   "sony.mediaroom.com or www.sony-semicon.com: ECX350F values and its 40,000 JPY sample price",
+   "www.tindie.com: the $558 birdbath and the ECX335 driver-board prices",
+   "web.archive.org: the delisted DM-AR07-47 birdbath and ARM-105 product pages (price and specs)",
+   "www.edmundoptics.com (still a Cloudflare 403 to curl): EL-10-30 and push-pull lens prices",
+   "www.smart-prototyping.com: North Star v3.1SPC combiner price, stock, 50% reflectance, 30.7 g; Deck X kit prices",
+   "gamesbeat.com, www.auganix.org or www.lumusvision.com: Lumus Z-30 FOV, 11 g, 5,500 vs 8,000 nits/W",
+   "www.digilens.com: Insight30 spec sheet (FOV)",
+   "news.cision.com, es.slideshare.net or www.dispelix.com: Dispelix DPX-30 200 nit/lm and 82% T",
+   "www.businesswire.com, en.prnasia.com or www.cellid.com: Cellid 60 deg sample module and J9 reference design",
+   "www.insightmedia.info: Coretronic 640x480 green 32 deg module",
+   "omdia.tech.informa.com or www.letinar.com: LetinAR 33% light efficiency",
+   "www.jb-display.com: JBD Hummingbird I 30 deg FOV and 6,000 nits",
+   "ir.vuzix.com: Avegant in Ultralite Pro and OEM order dates",
+   "www.arcompare.com: Ultralite Pro price status",
+   "littlebirdelectronics.com.au, www.adafruit.com, aggregate.org: LC light valve price, dark state and clear-state loss",
+   "archive.optotune.com or www.edmundoptics.com (Cloudflare 403): EL-10-30 datasheet, price and stock",
+   "metavert.io and www.tomshardware.com: waveguide efficiency rules of thumb (30-50% geometric, 1% floor, WaveOptics 200 nit/lm)",
+   "www.uploadvr.com, heise.de, www.bhphotovideo.com: stack-lofi-b donor glasses values"
+  ],
+  "audit_summary": "Audit of the second verify lane on research/optics-components-diy.md and data/optics-components-diy.yaml. The two verifiers reported 55 checks: 32 confirmed, 6 corrected, 7 not found and 10 unreachable.\n\nI re-opened the source for all 38 confirmed or corrected checks, using curl on allowed hosts only and no web searches. Hosts and files read:\n- www.displaymodule.com: product .js and pages, products.json pages 1-3 (278 products), and the DMGTX0068WUNA, ARM-105, ARM-102, Sony ECX335SN-6, ECX336BF, DMGTX0023WGNA, SeeYA SY049WDM02 / SY050WGM01 and DMHYX0060FHNA datasheets, plus the vendor blog.\n- PMC OAI API: PMC13196475 and Xiong PMC8546092.\n- api.crossref.org.\n- icnirp.org: the 2013 guideline with errata and the 2020 LED statement.\n- arxiv.org: 2601.04370, abstract and PDF.\n\nThe sample includes every value a design cites, and all of them hold:\n- DMGTX0068WUNA price_usd 899 (89900 cents, available)\n- DMGTX0068WUNA transmittance 0.8 ('> 80%')\n- ARM-101 fov_diag_deg 30\n- ARM-105 / stack-hifi-a not in the store (301 to home, .js 404, absent from 278 products)\n\nAll 38 were upheld on value, unit and product/variant, and none was reverted. I made five fixes, none of which changes a value:\n- removed a stale page-numbering remark in the DMGTX notes\n- corrected a misquoted ICNIRP section header in one source\n- updated the F1 SeeYA row, which still said the maker was unnamed, and added source [143]\n- added context to stat-waveguide-efficiency and F10: Table 2 ranges, a geometry caveat on the percentage conversions, and that 4.1% is a random initialisation\n- added the ECX335S page FAQ naming the Sony part\n\nI appended a second '## Verification log (2026-12-04)' section to the research note. It holds the outcome counts, the audited-sample table, the 23 hosts the verifiers wanted (duplicates merged), what was resolved since the first log, and what remains UNVERIFIED or CONFLICT. Still unresolved:\n- the delisted ARM-105/102 and DM-AR07-47 prices\n- the DMGTX mass and temperature CONFLICTs and its driver-board price\n- the IEC 62471 table itself and the 6000/alpha value\n- the stat-ar-dimmer-ec-vs-lc and LC-Tec values, which designs/hifi/design.md cites but which remain unread\n- the JBD, OEM waveguide, North Star, Optotune and Adafruit values\n\nChecks: the YAML loads (48 records), python3 -m calc.sources reports 0 source errors (454 records), and python3 -m pytest -q eval passes 6 of 6.",
+  "audit_fixes": [
+   "data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna notes: removed the outdated remark that verifier B's sources use printed page numbers. Every datasheet source now gives PDF pages (p.3, 4, 7, 9 and 10 re-read); no value changed",
+   "data/optics-components-diy.yaml#iec-62471-exempt-ir-eye-limit.e_ir_long_exposure_w_m2 src: the ICNIRP 2013 p.88 section header was misquoted as 'Cornea and lens (780 nm-3 um)'. It reads 'Cornea and lens (780 nm-1 mm)'; the 780 nm-3 um band comes from the text of eqn 19. The quote is corrected and the value of 100 W/m2 is unchanged",
+   "research/optics-components-diy.md F1 SeeYA row: said 'DisplayModule does not name the maker', which was out of date. Now cites the linked SeeYA SY049WDM02 datasheet (1350/1800/2250 cd/m2) as new source [143]",
+   "stat-waveguide-efficiency (YAML notes and src, F10 rows, source [139]): added context, no value changed. Xiong Table 2 gives achromatic waveguides 650-1000 nit/lm (2D EPE) and 1500-3000 nit/lm (1D EPE), about 4-6% and 9-18% of the bound (derived). The percentage conversions assume the bound's 60 deg / 10 mm geometry. The arXiv 2601.04370 4.1% is a random initialisation, not a baseline design (genetic-algorithm baseline 7.9%)",
+   "data/optics-components-diy.yaml#sony-ecx335s notes: added that the DM-OLEDC070-661 page FAQ itself names the Sony ECX335SN-6. This strengthens a verifier correction and changes no value"
+  ],
+  "result_file": "cycles/c002/lanes/optics-components-diy.json"
+ },
+ {
+  "lane": "verification (B-55)",
+  "slug": "enterprise-ar-headsets",
+  "files": [
+   "research/enterprise-ar-headsets.md",
+   "data/enterprise-ar-headsets.yaml"
+  ],
+  "counts": {
+   "confirmed": 21,
+   "corrected": 6,
+   "not_found": 7,
+   "unreachable": 24
+  },
+  "hosts_wanted": [
+   "www.magicleap.care / www.magicleap.com: ML2 terms of sale (reseller deadline 2026-12-31), availability page (support end 2027-12-31), launch prices $4,099/$4,999, regulatory doc and spec sheet v6.2 (Z87.1 'ongoing')",
+   "channelxr.com / www.knoxlabs.com / www.cdw.com: current ML2 reseller price and stock ($3,999 vs $4,282-4,293)",
+   "www.tdsynnex.com: ML2 spec sheet v5.9 (dimming 0.3-20%, luminance, RAM, FOV)",
+   "manuals.plus: ML2 safety guide mirror ('does not provide eye protection')",
+   "fcc.report: ML2 operating temperature 10-25 vs 10-30 C",
+   "shop.realwear.com / support.realwear.com: Navigator 520 IP66, -20 to 50 C, US price, FOV 24 vs 20 deg; Arc 3 and Navigator Z1 specs and prices",
+   "cot.de / www.alloys.com.au / www.santec.com: RealWear Navigator 520 datasheet PDFs",
+   "www.digilens.com: ARGO tech FAQ PDF (IP65, Z87.1, MIL-STD-810G, 30 deg FOV, mass)",
+   "trimble.com / fieldtech.trimble.com: XR10 availability, price, mass, Z87.1 datasheet",
+   "ir.vuzix.com: LX1 10 h runtime, Blade 2 launch price",
+   "www.shi.com: Vuzix M4000 price",
+   "www.windowscentral.com: HoloLens 2 Industrial $4,950",
+   "www.ul.com: confirm Magic Leap 2 was the first device certified to UL 8400 (2023)",
+   "www.meta.com or facebookresearch.github.io: Aria Gen 2 mass (75 g, or 74-76 g) and rollout status",
+   "www.cdw.com / psref.lenovo.com: Lenovo ThinkReality A3 discontinued dates",
+   "www.thirdeyegen.com / vrarwiki.com / thearea.org: ThirdEye X2 FOV, mass and Z87.1 claim",
+   "developers.meta.com: Passthrough Camera API latency (20-40 vs 40-60 ms) and the 1280x1280 resolution",
+   "developers.snap.com: Camera Module frame rate (30 fps) and 3200x2400 stills",
+   "irep.iium.edu.my: IIUM pilot task-time (-54% to -71%) and error counts",
+   "telepresenz.com: MRO Holdings -90% turnaround and 100% auditability; HAECO -80%/-70%",
+   "www.ge.com / aviationweek.com / atlascopco.com: GE/Upskill 8-12% vs 8-11% efficiency and 85% of 15 mechanics",
+   "www.biorxiv.org (Cloudflare challenge): Well-Lit >= 2 h per plate baseline and LabOS methods",
+   "www.scientificamerican.com: LabOS 'novices matched experts after 1 week'",
+   "floridajobs.org / vr.org / roadtovr.com: Magic Leap 193-person WARN notice and exit from headsets",
+   "link.springer.com (JavaScript challenge): HCII 2022 chapter abstract, to see whether it names HoloLens",
+   "www.researchgate.net: the 2025 aviation-maintenance AR/VR review figures",
+   "news.microsoft.com: Novo Nordisk HoloLens 2 pilot",
+   "github.com / api.github.com (gh token invalid, github.com 403): directory listings for Aria docs and Snap samples; raw files only work at known paths",
+   "www.magicleap.care / www.magicleap.com / channelxr.com / www.knoxlabs.com: Magic Leap 2 reseller deadline 2026-12-31, support end 2027-12-31 and current enterprise price (in verifier A's half; still refused today)"
+  ],
+  "audit_summary": "I re-opened all 27 confirmed or corrected checks from pass 2 with curl and found every value correct. No edit was reverted and no web searches were used. The pass reported 58 checks: 21 confirmed, 6 corrected, 24 unreachable, 7 not found. One of the unreachable checks was really a downgrade: the Aria Gen 2 mass (75 g) went to UNVERIFIED.\n\nSources read:\n- PMC full texts via the OAI API: PMC9611914, PMC10088349, PMC12934502, PMC13766375, PMC13202509, PMC12451013, PMC12701215, PMC13262107.\n- learn.microsoft.com: HoloLens release notes, purchase, hardware and options pages, and the Lifecycle announcement.\n- www.vuzix.com: M400 product JSON and page, compare page, Blade 2 blog, products.json.\n- www.federalregister.gov API and term search, api.crossref.org, the arXiv 2601.02805v2 PDF, raw.githubusercontent.com (VST summary.csv, where I recomputed the medians and they match), the www.faa.gov REDAC PDF, and developer.apple.com (WWDC25 session 223).\n\nCorrections I upheld:\n- Magic Leap 2 FOV: 44 x 53 deg H x V, from two tables.\n- Magic Leap 2 ppd: 33, from 1440 / 44 = 32.7.\n- M400 mass: 180 g, still CONFLICT.\n- Navigator 520 runtime: 8 h.\n- VST median logMAR: Quest 3 is 0.34 in normal light and 0.61 in low light. The light coding is backed by the paper's own statement on p.7.\n\nConfirmations I upheld:\n- HoloLens 2: no longer manufactured as of December 2024, servicing through December 2027, $3,500 launch price (three PMC tables), 566 g, Z87.1.\n- IP50 and UL C1D2 for the Industrial Edition and Trimble XR10.\n- Quest 3: 2064 x 2208 and 515 g.\n- Vuzix: M400 at $1,499.99 with support to 2028-12-31; Blade 2 Z87.1 (2022 vendor blog); Blade 2 missing from the Vuzix catalogue.\n- Others: UL 8400 in OSHA's NRTL listing (89 FR 2647); the ISMAR 2026 venue; Boeing and United Airlines as study partners; Dynamics 365 end of support 2026-12-31; WWDC25 UVC access without a licence.\n\nCautions written into the log:\n- PMC10088349 Table 1 has an internally inconsistent HoloLens 2 value (43/39/52), so the Magic Leap 2 FOV rests on two tables agreeing.\n- The M400 12 h runtime is a best case with an external battery pack. It cannot be compared with the per-battery runtimes of other records.\n- The HoloLens 2 $3,500 is the 2019 launch list price. No current market price exists.\n\nI made four wording-only fixes, listed separately. The Magic Leap 2 dates and prices cited in designs/hifi/design.md line 110 still rest on pages nobody here could read. design.md line 111 still says \"Production ended Oct 2024\" instead of December 2024. research/display-human-factors.md line 151 still gives about 32 ppd for Magic Leap 2 instead of 33. Neither file is mine to edit. The YAML parses. python3 -m calc.sources reports 0 source errors across 454 records, and pytest -q eval passes 6 of 6.\n\nFiles: /home/user/windshield-ARHUD/arglasses/research/enterprise-ar-headsets.md, /home/user/windshield-ARHUD/arglasses/data/enterprise-ar-headsets.yaml",
+  "audit_fixes": [
+   "research/enterprise-ar-headsets.md Summary: the Magic Leap 2 reseller (2026-12-31) and support-end (2027-12-31) dates now say they rest on Magic Leap pages this sandbox cannot read; search extracts agree (see F1). No value changed.",
+   "F5 Magic Leap 2 row and the magicleap-ml2 notes in data/enterprise-ar-headsets.yaml: 'first device certified to UL 8400' is now marked UNVERIFIED because www.ul.com is refused. The OSHA NRTL listing of UL 8400 is confirmed under [B1].",
+   "F4 Aria Gen 2 row: the 75 g mass is now marked UNVERIFIED, to match the record's downgrade.",
+   "F7 HCII row and the iium-aircraft-maintenance-ar-pilot notes: added the evidence that the FAA REDAC slides [B2] describe the same study as the HCII chapter. The slides list the chapter title as the published Phase 1 evaluation (6/2022), and their contacts, Kylie Key and Katrina Avers, are among its authors.",
+   "Appended '## Verification log (2026-12-04)' (auditor pass 2) at the end of the note. It gives the counts, a 27-row audit table, cautions, the hosts the verifiers wanted, what is still UNVERIFIED, and values cited elsewhere."
+  ],
+  "result_file": "cycles/c002/lanes/enterprise-ar-headsets.json"
+ },
+ {
+  "lane": "verification (B-55)",
+  "slug": "perception-channels",
+  "files": [
+   "research/perception-channels.md",
+   "data/perception-channels.yaml"
+  ],
+  "counts": {
+   "confirmed": 57,
+   "corrected": 14,
+   "not_found": 1,
+   "unreachable": 2
+  },
+  "hosts_wanted": [
+   "media.norbar.com: current NorTronic operator's handbook (part 34399 per a search extract), to verify 2,400 stored time-stamped readings and BLE streaming/resend behaviour (proxy refuses the host; www.norbar.com paths return 404)",
+   "norbar.com (bare domain, also refused): same handbook at the legacy Portals path",
+   "link.springer.com (reachable but serves a JavaScript challenge to curl): CCF-YOLOv7 lock-wire chapter doi 10.1007/978-981-96-5006-4_78, to verify the 83.33% twist-direction accuracy and its dataset"
+  ],
+  "audit_summary": "Audited the B-55 verification of research/perception-channels.md and data/perception-channels.yaml. The verifiers reported 74 checks: 57 confirmed, 14 corrected, 2 unreachable (Norbar NorTronic handbook, CCF-YOLOv7 lock-wire chapter) and 1 not found (the missing-screw paper).\n\nI re-opened 39 confirmed or corrected checks myself. I took the values the designs cite first. I used curl on arxiv.org, openaccess.thecvf.com, the PMC OAI API and api.crossref.org, plus WebFetch for sartorius.com. I used no web searches. 38 were upheld and 1 was partly wrong and is now fixed.\n\nUpheld, with arithmetic recomputed where it applies:\n- IndustReal Table 4 p. 8 (0.816 / 20.4 s / 0.883 / 22.4 s). The program step rate recomputed from assistant/procedures/*.yaml is 66 steps / 190.54 min = 0.346 per min, giving 0.064 and 0.041.\n- STTAR p. 11: the metric is the translation error between the planned and real k-wire trajectory; the paper never says tip-to-target. The correction 2.4 to 2.45 mm per event and 2.84 to 2.89 simulator-equivalent reproduces with the perception.py well formula (2.887).\n- SODA-D: 800-px patches are resized to 1200 px (PDF p. 13), so the scale caveat on the tiled 14 px is right. The Table 6 and AI-TOD-v2 Table 4 values also match.\n- Other values:\n  - WHO audio audit 74% and sections 89 / 81 / 39.\n  - Chen 2016: 368 touches, 5 false positives in 945 s (0.32 per min); the scenario-3 false positive is an extra touch, not a merge.\n  - BaGLM R@1 43.3 / 57.4 and 2.1 s per segment.\n  - HOT3D 15.4 / 10.9 mm.\n  - MMAD Table 8; its accuracy equals the Table 2 discrimination accuracy, so the per-model fp values reproduce and the median is 0.30.\n  - HANNDI clean-hole recall 0.926, 8.0 cm standoff, 16-frame focal stack, single-bounding-box mode, first author Madison (Crossref).\n  - HoloCount Table 3 column order (by header position) and A.3 19.3 px.\n  - BLE advertising loss 16.24%.\n  - HoloLens 2 speech paper: 'quiet' and 'noise' appear nowhere, so removing 'quiet room' was right.\n  - HoloAssist Table 7, AVSCNet Table VI on PDF p. 10, BCMA 243 of 255, Picus 2 page.\n\nThe one partly wrong edit: verifier B's claim that the Cubis MCA manual does not name xBPI. It does, on PDF pp. 63-65. I fixed this in both files.\n\nI appended '## Verification log (2026-12-04)' to research/perception-channels.md. It has the outcome counts, the sample table, the hosts the verifiers wanted (media.norbar.com, norbar.com, link.springer.com), a note that sartorius.com is intermittent (curl got 403, WebFetch worked), and what stays UNVERIFIED:\n- Five search-extract claims: Norbar 2,400 readings and BLE protocol, KTC resend, Gilson, the lock-wire 83.33%, and the missing-screw 0.627 / 0.879.\n- 43 mapped or derived specs tagged UNVERIFIED, plus 1 CONFLICT (self_reported_pct, 96.8% in the body vs 97.6% in the abstract).\n\nChecks: the YAML parses; `python3 -m calc.sources` reports 0 source errors (454 records); `python3 -m pytest -q eval` gives 6 passed.\n\nNeeds another owner: designs/hifi/params.yaml well.sigma_mm still says 2.84, and its note and the well_alerts src say '2.4 mm per event'; designs/hifi/design.md line 455 says the same. The record now stores 2.89 (2.45 per event). Lint accepts it within its 2% tolerance, but the HiFi designer should update the value and the text.",
+  "audit_fixes": [
+   "chan-tool-ble notes and research F8 row (Sartorius Cubis MCA manual): verifier B wrote that the manual does not name xBPI. That is wrong. The manual (fetched with WebFetch because curl got HTTP 403 at audit time) lists xBPI as a protocol setting in the Ethernet, COM-RS232 and USB-B interface menus, PDF pp. 63-65; p. 52 lists downloadable descriptions for SBI, SICS and miniSICS only. Fixed in data/perception-channels.yaml and research/perception-channels.md. The p. 35 'with or without stability' wording was confirmed and kept.",
+   "research/perception-channels.md open question 14 (Sartorius host): changed 'this host is no longer needed' to say access is intermittent. Curl got Access Denied again at audit time; WebFetch worked."
+  ],
+  "result_file": "cycles/c002/lanes/perception-channels.json"
+ },
+ {
+  "lane": "side item (spec in cycles/c002/side_items.json; ran through the full item workflow with scouts, worker, three red-team lenses and fixer)",
+  "id": "perception-gap-records",
+  "role": "researcher",
+  "title": "Perception-gap records: published numbers for the ASSUMED channel leaves (zone recall, VLM step false detections, trained count error, connected-tool delivery rate)",
+  "status": "done",
+  "report": "cycles/c002/perception-gap-records.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 49,
+   "refuted": 7,
+   "unverifiable": 1
+  },
+  "summary": "The fixer confirmed the red team's two refutations and withdrew both candidates. LoFi zone.recall 0.477 was a boundary F-measure that a never-firing predictor scores 0.394 on. HiFi count.fp 0.137 is a resolved-but-wrong share with no simulator slot, and its source's accuracies are not attainable on 146 images (CONFLICT). The item now offers two citable candidates, HiFi zone.recall 0.57 and LoFi step.fp_per_min 1.96 (corrected from 1.20 to the LoFi's own 5-s cadence; a lower bound), plus three documented null results with verbatim queries. A blocker gaming path, context values in 0-1 units grading 1.0 at nearby design values, was closed by storing all context in percent, count or per-hour units, verified by a collision loop. calc.sources reports 0 errors and pytest 314 passed; a 5-seed re-run shows both candidates are honest regressions (HiFi R-AI-4 -0.010, LoFi -0.007), and the concurrent HiFi params' count.fp 0.137 is flagged as unsupported.",
+  "rule_changes": [],
+  "issues_left": [
+   "designer-hifi: designs/hifi/params.yaml ai.channels.count.fp is 0.137, set by the concurrent HiFi item with a derived src citing Wang 2025 (PMC12480898). That value has no meaning in the simulator, where count.fp = P(wrong | unresolved). The source is CONFLICT, and raising count.fp raises count-type recall (0.944 -> 0.950). Revert to ASSUMED (FM-16), or use the always-answer 1.0 with the abstention rule stated. Acceptance: the count.fp src no longer derives from PMC12480898; calc.sources reports 0 errors; design.md says what the counter emits when the gate is not found.",
+   "engineer (assistant/sim/perception.py): add a resolved-but-wrong count branch that grows with N (Ishikura power rule; Wang anchor, CONFLICT). Draw the unresolved wrong count independently of the true count. Acceptance: a fixed-seed test shows raising count.fp never raises count-type recall or R-AI-4, and count.fp 1.0 does not score above 0.",
+   "designer-lofi: re-cite ai.channels.step.fp_per_min as data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min with v 1.96. Acceptance: calc.sources reports 0 errors; the leaf grades 0.5; trust_sequence stays false; design.md states the 5-s cadence and that 1.96 is a lower bound.",
+   "designer-hifi: re-cite ai.channels.zone.recall as data/perception-gaps.yaml#gap-zone-interaction-headworn-enigma51.recall (v 0.57), so the src carries the 1-s rationale and the two-class caveat. Acceptance: the leaf grades 0.5; calc.sources reports 0 errors.",
+   "integrator: rebuild research/INDEX.md to list research/perception-gaps.md. Acceptance: INDEX lists the note."
+  ],
+  "followups": [
+   "B-new (designer-lofi): re-cite ai.channels.zone.recall as data/perception-gaps.yaml#gap-zone-contact-offtheshelf-epic.recall with v 0.477, and step.fp_per_min as #gap-step-vlm-zeroshot-proactive-glasses.fp_per_min with v 1.2 (or state the 5-s cadence and use fp_per_min_lofi_poll_5s 2.02). Acceptance: calc.sources 0 errors, both leaves grade 0.5, trust_sequence stays false.",
+   "B-new (designer-hifi): re-cite ai.channels.zone.recall as #gap-zone-interaction-headworn-enigma51.recall (0.57) and count.fp as #gap-count-rebar-uav-trained.fp (0.137); state whether the counter abstains when the gate region is not found. Acceptance: calc.sources 0 errors, both leaves grade 0.5, design.md lists the regression.",
+   "B-new (engineer, assistant/sim/perception.py): add a resolved-but-wrong count branch with N dependence (anchors: Wang per-image share, Ishikura power rule), and draw the unresolved wrong count independently of the true count. Acceptance: a test shows raising count.fp never raises R-AI-4 or R-AI-5 at fixed seed.",
+   "B-new (researcher): obtain the ICMI 2026 NextStep paper once erichorvitz.com or dl.acm.org is reachable, and add a direct VLM step false-detection record. Acceptance: a record whose fp_per_min src cites a table in that paper.",
+   "B-new (integrator): rebuild research/INDEX.md to include research/perception-gaps.md. Acceptance: INDEX lists the note.",
+   "researcher: obtain ICMI 2026 'Great! The Next Step Is...' (DOI 10.1145/3776574.3831228) when erichorvitz.com or dl.acm.org without the browser challenge is reachable. Acceptance: a record whose fp_per_min src cites a table in that paper.",
+   "researcher: get from the Wang 2025 authors or their code how rebar-count accuracy was computed and where the validation set came from. Acceptance: the CONFLICT tags are resolved, or kept with the authors' answer quoted.",
+   "M25/FM-17: stage gloved hand-in-zone breaches in a biosafety cabinet, run the LoFi VLM at 0.2 fps and the HiFi trained detector, and report recall within the step and false triggers per minute. This replaces the LoFi null result and the HiFi candidate.",
+   "M25: run Claude Haiku 5.5 on one crop every 5 s, with and without a 2-of-3 debounce, and report false 'step complete' answers per silent poll, including polls just after a boundary.",
+   "FM-16: for the tiled YOLO26s, report the per-gate exact-count share at N=4/14/24, the nonzero-count share on empty bays, and what it emits when the gate is not found.",
+   "FM-12: count delivered vs applied readings for the NorTronic wrench and the balance."
+  ]
+ },
+ {
+  "lane": "side item (spec in cycles/c002/side_items.json; ran through the full item workflow with scouts, worker, three red-team lenses and fixer)",
+  "id": "error-base-rates-mix",
+  "role": "researcher",
+  "title": "Sourced error base rates for the 48 failure modes and the real error-class mix (makes precision-at-base-rates and the coverage claim evidence-backed)",
+  "status": "done",
+  "report": "cycles/c002/error-base-rates-mix.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 17,
+   "refuted": 5,
+   "unverifiable": 2
+  },
+  "summary": "The fixer re-checked all three lenses' refuted claims and problems against the cached primary files; nearly all held. It corrected the CAP 1367 servicing and CAA 'not set correctly' readings and recomputed every coverage share on a consistent class-level rule (Assembly101 0%, FAA 68%, CAA 24-47%, CAP 1367 13-55%, Graeber & Marx 64-94%). It also fixed two mappings: final_torque_wrong 0.0181 and the label modes 0.00535. The value-setting, omission and wrong-well rates now carry their conditions and sensitivity variants. A re-run what-if shows LoFi text precision 0.25 (0.27 at the proxy) and detail 0.03, and that the ASK precision rise depends entirely on the wrong-well rate. Checks are green (calc.sources 0 errors, pytest 314 passed), acceptance is still met, and the score does not change.",
+  "rule_changes": [],
+  "issues_left": [
+   "Wire the rates into the simulator (engineer). Point errors[].rate in assistant/procedures/*.yaml at data/error-base-rates.yaml#rate-<proc>-<id>.per_run_rate, or load the file in run.py, and update BASE_RATE_SRC. Acceptance: BASE_RATE_SRC no longer says every rate is ASSUMED, and eval/sim_*.json is re-run on the integrated tree with both rate sets, with the per-channel precision delta reported.",
+   "Rate records for the 28 modes of the two real SOPs (12 in assistant/procedures/real/ac43_cable_rigging.yaml, 16 in cdc_rtpcr_setup.yaml). Acceptance: rate-ac43cable-* and rate-cdcrtpcr-* records with per_run_rate {v, src} for all 28, at least 14 derived using the F1 mappings, and calc.sources at 0 errors.",
+   "Add at least 3 wrong_order modes with an engine check (for example the WL-1 master-mix order, or an AM-1/AM-3 reassembly step). Acceptance: recall is reported for them, and CaptainCook4D sim-modes strict coverage rises from 0.308 to at least 0.617.",
+   "Add at least 1 orientation or connection mode (for example a reversed part in AM-3, or swapped cables in AM-4). Acceptance: FAA sim-modes coverage goes from 0.677 to 1.0, and Assembly101 from 0 to 0.153.",
+   "Test-plan measurements for the 8 ASSUMED modes: trypsin timing (at least 50 passages), video-coded BSC breaches (at least 50 sessions), pH logs (at least 100 preparations), and hangar tool, FOD, close-up and filter audits (at least 200 jobs). Acceptance: each of the 8 rate-* records names a test-plan item ID in its src.",
+   "Value-setting measurement: a connected-pipette set-volume log over at least 1,000 transfers, and a torque-wrench log over at least 200 jobs. Acceptance: the 8 value-setting per_run_rate srcs cite MEASURED: logs, and the CONFLICT with Terkola is resolved.",
+   "B-27 alert policy at sourced rates. No text, barcode or detail channel reaches 0.75 (LoFi text 0.25-0.29, detail 0.03). Acceptance: spoken-alert precision at sourced base rates is at least 0.75 in both tiers, via a lookalike check or a deterministic confirmation, with the recall cost reported.",
+   "Fixes for other owners. In data/wetlab-domain.yaml#nureg-cr-1278-therp, mark the values verified via https://www.osti.gov/servlets/purl/5752058 and fix the 'Table 20-10/20-12' citation to Table 20-10 item 2. Make data/aviation-mx-domain.yaml#ukcaa-cap1367 cite mix-aviation-ukcaa-cap1367-large-aircraft. Acceptance: both edits made and calc.sources at 0 errors."
+  ],
+  "followups": [
+   "Engineer: point each errors[].rate in assistant/procedures/*.yaml at data/error-base-rates.yaml#rate-<proc>-<id>.per_run_rate (or load it in run.py), then re-run the sim. Acceptance: eval/sim_*.json shows per-channel precision_at_base_rates within 0.02 of research/error-base-rates.md F5 at the same seed and runs, and BASE_RATE_SRC no longer says all rates are ASSUMED.",
+   "Engineer: add at least 3 wrong_order failure modes (for example the WL-1 master-mix order, and a reassembly order step in AM-1 or AM-3) with an engine check. Acceptance: at least 3 modes have type wrong_order, the sim reports recall for them, and the CaptainCook4D sim-modes strict coverage in coverage-sim-error-types-in-real-mixes rises from 0.308 to 0.617.",
+   "Engineer: add an unscored real-mix-weighted recall to the sim output, weighting per-type recall by the F7 shares (CaptainCook4D, CAA 2009/05). Acceptance: eval/sim_*.json carries recall_real_mix_weighted with its src pointing at the coverage record.",
+   "Researcher/test plan: specify measurements for the 8 ASSUMED modes. Trypsin exposure timing (at least 50 passages); video-coded BSC zone breaches (at least 50 sessions); pH-meter logs with an independent meter (at least 100 preparations); hangar tool-crib, FOD and close-up audit logs (at least 200 jobs). Acceptance: each of the 8 rate-* records names a test-plan item ID in its src.",
+   "Engineer (B-27 policy): with sourced rates, LoFi detail precision is 0.03 and text is 0.23, so keep detail cues silent and require a deterministic confirmation (connected tool or 2D code) before speaking text alerts. Acceptance: spoken-alert precision at sourced base rates is at least 0.75 in both tiers, with the recall cost reported.",
+   "Engineer: add an unscored recall_real_mix_weighted to eval/sim_*.json, weighting per-type recall by the F7 shares, with its src pointing at coverage-sim-error-types-in-real-mixes.",
+   "Integrator: re-run the what-if (pattern: /tmp/claude-0/s/889169790501/scratchpad/fix_ebr/whatif_fix.py) on the integrated tree and refresh whatif-precision-at-sourced-rates-2026-12-04, or supersede it once the rates are wired in.",
+   "Researcher: read Hobbs & Williamson 2002 (www.tandfonline.com, behind a Cloudflare challenge) to replace the THERP transfer for the AM-* modes.",
+   "Researcher or test plan: settle the second-nature question (survey at least 10 technicians per domain), which moves the omission total between 0.044 and 0.098, and the label-content question (0.00535 vs 0.0143/0.0172)."
+  ]
+ },
+ {
+  "lane": "side item (spec in cycles/c002/side_items.json; ran through the full item workflow with scouts, worker, three red-team lenses and fixer)",
+  "id": "seeded-error-pilot-protocol",
+  "role": "researcher",
+  "title": "Seeded-error pilot protocol that turns R-AI-4..8 into MEASURED rows: seeding methods, truth capture, sample sizes and analysis",
+  "status": "done",
+  "report": "cycles/c002/seeded-error-pilot-protocol.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 67,
+   "refuted": 11,
+   "unverifiable": 5
+  },
+  "summary": "The fixer checked every refuted claim and problem from the three lenses and fixed five real design flaws in the pilot protocol. These were: arm-A conversion counted twice (now 414 presented at c_A 0.35, 46 participants, n_eff 171); Wizard-of-Oz ASKs contaminating arm B (now a separate block run by a remote wizard); the wrong cue_prevention estimand (now cue-conditional); truth leaks and unreadable codes; and the scoring rules for self-corrections and alerts on averted seeds. FAA Order 8900.2C and AC 21-38 are now marked cancelled; HazCom (f)(9) and AC 147-3B records were added; the cost, hours and power figures were corrected. Cycle-2 simulator values show that, if the simulator is right, R-AI-8 LoFi (0.725) cannot be shown >= 0.70 at any feasible n. calc.sources reports 0 errors, the YAML loads, and pytest passes (314).",
+  "rule_changes": [],
+  "issues_left": [
+   "B-47 session scorer implementing 7.1/5.3/5.4: severity-weighted estimators with cluster x Kish design effect, Garwood bounds, rule 5.4(d), the self-correction primary rule, card-text and tag-ID leak checks, cue-conditional cue_prevention and the coverage rule. Acceptance: on a simulated export with known injections it reproduces assistant.sim.run recall, before-commit, FA/h and ASK/h within 0.01, and unit tests cover (d), self-correction and coverage.",
+   "B-11 pilot runtime: started_unix in ms in the session header; a head-camera frame log (1152x648); a WoZ text endpoint routed through guard.py and logged only to the sidecar. Acceptance: a dry-run session has started_unix and a frame log, and a test shows an injected ASK passes guard.py and is absent from the session JSONL.",
+   "Analyst rule change: measured-row credit and coverage rule, and a per-tier sim_model_grade. Acceptance: logged rule change, red-team review, and a test in eval/test_score.py showing HiFi evidence unchanged when only a LoFi-measured camera constant becomes MEASURED.",
+   "Integrator: recompute the simulated-value columns in research/pilot-protocol.md 6.2/6.4 and the *_cycle2 specs and cued_opportunities_per_arm in data/pilot-protocol.yaml from the final cycle-2 eval/sim_*.json. Acceptance: they match eval/scorecard.md within rounding, and calc.sources reports 0 errors.",
+   "Price the ASSUMED pilot equipment (USB microphone, clamp arm, 2 TB SSD, camera case, Pi case, sound level meter, AprilTag labels) from vendor pages. Acceptance: at least 6 new pilot-eq-* records with URLs, cited in section 8, and calc.sources reports 0 errors.",
+   "B-48 owner: add M23 (retention and tether) to the B-48 row. Acceptance: backlog B-48 lists M23.",
+   "FAA currency: find whether Order 8900.1 or 8000.95 carries the 8900.2C Fig 6-17 fault-mock-up list (drs.faa.gov). Acceptance: the record notes give the current location or 'eliminated', with a URL."
+  ],
+  "followups": [
+   "B-47 (session scorer): read the session JSONL truth lines plus the seeds.csv, fa.csv and sync.json sidecars from research/pilot-protocol.md 5.5. Compute the 7.1 estimators: severity-weighted recall and before-commit, effective-n CP bounds, Garwood bounds, a negative-binomial check, cluster bootstrap and the R-AI-8 composition. Write measurements/pilot/<tier>/summary.json. Acceptance: on a simulated export with known injections it reproduces assistant.sim.run's recall, before-commit, FA/h and ASK/h within 0.01.",
+   "Analyst rule change: let R-AI-4..8 grade as MEASURED from measurements/pilot/<tier>/summary.json when the preregistered n is reached (grade = measured severity share x 1.0 + rest x the simulated grade), and retitle the 'Simulated' requirement titles. Acceptance: logged rule change, red-team reviewed, test in eval/test_score.py.",
+   "model.yaml owner: correct p_notice's note from White '51/60, 85%' to 54/60 (90%) per the 2011 correction (PMC3252590), with pooled specific checks 118/140 = 0.843. Acceptance: calc.sources 0 errors and the note cites PMC3252590.",
+   "jsonl.py owner: update the docstring truth example (line 7) to include step and error_type, matching what write_session writes. Acceptance: the docstring line equals one exported truth line's keys.",
+   "B-7 measurement-plan: point to research/pilot-protocol.md 7.3 for p_notice, cue_prevention, in_view, in_view_display, assoc_err, cue_lead_frac/commit_grace and voice compliance rather than repeating them. Acceptance: each of those constants in measurement-plan.md links to section 7.3.",
+   "B-50 fallback: if the pilot gives fewer than 50 asked blind seeds or a p_notice Wilson half-width above 0.10, run the self-check bench (20 operators x 10 seeds). Acceptance: p_notice src becomes MEASURED with n >= 96.",
+   "Ask the user (CYCLE) to allow qualitysafety.bmj.com and drs.faa.gov to verify the Westbrook 2026 design details and FAA document currency. Acceptance: pilot-src-westbrook-2026-embedded-errors fields read from the full text.",
+   "model.yaml owner: correct the p_notice note from White 51/60 to 54/60 per PMC3252590 (pooled 118/140 = 0.843).",
+   "jsonl.py owner: add step and error_type to the docstring truth example on line 7.",
+   "B-7 measurement plan: link the p_notice, cue_prevention, in_view, in_view_display, assoc_err, cue_lead_frac and voice-compliance rows to research/pilot-protocol.md 7.3.",
+   "B-50 fallback: run the self-check bench if the WoZ block yields fewer than 50 asked seeds or a Wilson half-width above 0.10.",
+   "User (B-53 and hosts): decide on cloud images; find a teaching wet lab with a plate reader and a <= 1 mg balance, a Part 147 school agreeing in writing, and a WL-3 cabinet mock-up.",
+   "Allowlist request: qualitysafety.bmj.com (Westbrook 2026 full text) and drs.faa.gov (FAA document currency)."
+  ]
+ },
+ {
+  "lane": "side item (spec in cycles/c002/side_items.json; ran through the full item workflow with scouts, worker, three red-team lenses and fixer)",
+  "id": "real-sop-task-graphs",
+  "role": "engineer",
+  "title": "Author two real public SOPs into task graphs (CDC rRT-PCR plate setup; AC 43.13-1B cable tension, turnbuckle safetying and cotter pins) and list what the format cannot express",
+  "status": "done",
+  "report": "cycles/c002/real-sop-task-graphs.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 21,
+   "refuted": 6,
+   "unverifiable": 2
+  },
+  "summary": "The fixer checked every red-team finding against the IFU, AC and NTSB PDFs. All three lenses' major findings held: the NTSB page offset (+12, not +11), the misstated Air Midwest mechanism, the wrong CDC-vs-WL-1 recall explanation, and the tension check alerting on the AMM's own acceptable example. These and about a dozen minor points were fixed in the two task graphs, the README and the tests, which now include a page-pair check and a G6 test. The private sim code now lives in the test module and was rerun on a fixed code state. CDC LoFi is 0.914/0.710 and AC43 LoFi 0.710/0.457; the README now states where these miss R-AI-4/5/7. Four review points were rejected with reasons, including the tb_unequal error mode, which conflates the ANU/AND length difference with per-barrel engagement. Tests: 314 passed; calc.sources reports 0 errors; no score change.",
+  "rule_changes": [],
+  "issues_left": [
+   "Engine gap G18: count and detail reads do not confirm a step, so the AC late gates (lock_clips, inspection) open only on voice 'next'. Let count/detail Obs confirm a step start, or let a hold step's gate fire on a time or session-end trigger. Acceptance: in private_sim on AC43 LoFi, before-commit is at least 0.5 for rig_mech_skipped, rig_remaining_skipped and travel_skipped and at least 0.6 for tension_skipped, with FA/h at or below 2.",
+   "Gap G6: mean of named readings and a table by temperature. Acceptance: test_gap_g6_single_cable_readings_alert_on_compliant_work is inverted (T up 57 and T down 75 raise no alert; Tc 66 is computed), and tension uses a sourced Figure 203 table.",
+   "Gaps G2/G10: plate-map content and a commit on an event inside a step. Acceptance: CDC wrong_well_tpl before-commit above 0 in private_sim with well_alerts on, plus a test where a template in an NTC well alerts.",
+   "Gap G14: value.min/value.max, with the pre-cue showing the range. Acceptance: travel_dn is encoded as min 14, max 15, and the CUE text shows '14-15', not 14.5.",
+   "requirements/use-cases.md AM-4 (not owned here) labels 'Steps skipped across a shift handover' as the Air Midwest 5481 pattern. NTSB describes steps skipped by the mechanic's and QA inspector's decision in one shift (pp.22-23, PDF 34-35; p.100, PDF 112). Acceptance: the row is relabelled with the NTSB citation, and handover becomes a separate row if kept.",
+   "CDC asks/h is above R-AI-7 (13.84 LoFi, 10.97 HiFi) because of 18 authored verify gates. Decide whether to prune them or raise ask_min_severity for real SOPs. Acceptance: CDC LoFi asks/h at or below 10, with before-commit at or above 0.6 in private_sim.",
+   "Replace the ASSUMED geometry and type data: MS21256 clip wire diameter (lock_clips size_mm), and from the current Textron AMM 27-30-02 the cable size, pushrod hardware and Figure 203; also read NTSB appendix D. Acceptance: the corresponding ASSUMED src and sense_src entries are replaced by sourced values, and the tests pass.",
+   "Rerun the private sim after the cycle-2 sim and engine items land. Acceptance: the README table carries the landed commit id and matches `python3 -m assistant.tests.test_real_procedures`."
+  ],
+  "followups": [
+   "Engine gap G18: let a hold step's gate also open on a time or session-end trigger. Acceptance: in the private sim, the AC43 LoFi skipped-step modes are caught before commit in at least 50% of runs.",
+   "procedure.py gap G2: add wells.map content (which well gets NTC, sample or PC). Acceptance: CDC wrong_well_tpl and wrong_well_mm scored by well content, with before-commit above 0 when well_alerts is on.",
+   "procedure.py gap G10: allow a commit on an event, such as the cap of each sample column. Acceptance: wrong_well_tpl gets a commit before self_end and a test covers it.",
+   "procedure.py gaps G1/G7: per-step instances or repeat. Acceptance: the ANU and AND turnbuckles are checked separately, with one ASK per missing instance.",
+   "Gap G6, backlog B-34: expected values from a sourced table indexed by temperature. Acceptance: the tension check uses the AMM graph once it is sourced, and a test at 55 F gives 61 lb.",
+   "Gap G14: support one-sided limits (value.min/value.max). Acceptance: the AMM's 14 deg +1/-0 is encoded exactly and the engine compares against the bound.",
+   "Backlog B-10: use the two real files as gold references for automatic SOP-to-graph extraction. Acceptance: extraction output is compared step by step against these files.",
+   "B-10: score LLM-drafted task graphs of the same two SOPs step by step against these files, excluding the AUTHORING parts (mm_set_vol, tpl_set_vol and the verify lists).",
+   "Gaps G1/G7: per-sample repeats and per-instance checks (ANU/AND, both elevators), with one ASK per missing instance.",
+   "Gap G3: computed quantities (expected: {expr: 'N*8.5'}, with n set at run start). Acceptance: a test at n = 12 gives 110.5.",
+   "Keep the gate-open-by-deadline diagnostic as code beside private_sim, so the G18 figures (34-36% / 70-76% worker; 32-35% / 70-72% reviewer) become reproducible.",
+   "Wanted host: a MIL-spec drawing source (e.g. quicksearch.dla.mil) for the MS21256 clip dimensions; an archive of the CDC 07/21/2021 lab alert."
+  ]
+ },
+ {
+  "lane": "side item still running at integration time",
+  "id": "silent-confirm-bench",
+  "note": "bench/lookalike.py and its tests/results; in red-team review when integration started. The orchestrator will add its result and backlog entries after it lands; list it under Side lanes as in progress and keep it in backlog's In progress section."
+ },
+ {
+  "lane": "orchestrator notes",
+  "file": "cycles/c002/orchestrator_notes.md",
+  "note": "Cross-item findings and rulings the integrator must make (read it all): the LoFi worst-case price rule (item 7: adopt the narrowed same-SKU rule for the order-safety margin only, or reject it, and say which in the cycle log), the bench-to-model inert-constant evidence gain (item 9: raise B-46), the network request that was rejected (item 4), and the resolved HiFi count.fp and z87 checks."
+ },
+ {
+  "lane": "network",
+  "note": "On 2026-12-04 a request to allow 20 retailer and vendor hosts (adafruit, sparkfun, baseus, anker, staples, pololu, fishersci, honeywell, protorquetools, robotshop, rei, evike, mcrsafety, lensabl, canakit, newport, motion, support.evenrealities.com, www.magicleap.com, web.archive.org) was rejected by the environments service; nothing changed. Merge the hosts the lanes and items still want into one B-53 line for the user."
+ }
+]

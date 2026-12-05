@@ -1,0 +1,334 @@
+[
+ {
+  "id": "lofi-rev1-1-order-safe",
+  "role": "designer-lofi",
+  "title": "LoFi rev 1.1: order-safe BOM (worst case <= $975, no CONFLICT, extract prices re-tagged, order sheet), sourcing of ASSUMED sim-input/latency/mass/power leaves, option B priced (B-21, B-42)",
+  "status": "done",
+  "report": "cycles/c002/lofi-rev1-1-order-safe.md",
+  "done": false,
+  "quality": 4,
+  "counts": {
+   "confirmed": 22,
+   "refuted": 5,
+   "unverifiable": 4
+  },
+  "summary": "The fixer checked every red-team point and fixed the LoFi rev 1.1 files. safety.retained is now ASSUMED until M23. The Pi order line moved to the cheaper PiShop ($941.32 BOM). The PETG worst case is relabelled a cross-SKU ceiling. The RAM budget is corrected to 55-67% free, and holds only with OCR on crops of at most 768 px. conversion_eff is re-tagged an UNVERIFIED proxy. Croakies and Newegg listings are recorded, and B0474 is added to option B. The worst case is $970.15 only under a narrowed exclusion rule, and $980.89 under the plan's literal rule; that needs an integrator ruling. Acceptance 5 is now 5 of 15, so acceptance is not met. The private score is LoFi 66.2 -> 66.6 (worker) -> 65.8 (after fixes), an honest regression with no hard fail.",
+  "rule_changes": [
+   "PROPOSED, for integrator ruling (not adopted unilaterally): read the R-BUD-1 order-safety worst case (plan step 2c, acceptance 1) as the highest US price for the same SKU from the maker, an authorised reseller or a first-party US retailer. Excluded, each named: other SKUs (colour, end size, pack or line), marketplace or rebranded listings, listings with no seller shown, non-US prices and bulk-minimum offers. Under this reading the worst case is $970.15 (meets <= $975). Under the literal reading it is $980.89 (fails), because the Newegg Pi 5 2 GB at $95.99 (seller not shown) counts. No requirement target, weight or sim constant changed."
+  ],
+  "issues_left": [
+   "Integrator ruling on the worst-case rule (acceptance 1): record in cycles/cycle-002.md whether seller-unknown or marketplace listings count. Acceptance: if they count, acceptance 1 is marked failed ($980.89 > $975) and a backlog item is opened to re-price the Pi 5 2 GB on a readable page and identify the Newegg $95.99 seller; worst case <= $975 under the ruled reading, or the order is deferred.",
+   "Acceptance 5 is 5 of 15. Source a sixth leaf honestly, most likely power.conversion_eff from the FC41's own rated 5 V capacity (delivered-unit label or manual). Acceptance: the src cites only FC41 inputs (a URL, or MEASURED: <label photo/log>), with no other product in the chain. Alternatives are M3 or M4 measured on the Pi.",
+   "OCR crop localisation (Q16): choose and document how the <= 768 px label crop is found. Acceptance: design.md section 6 states the rule; its time is a latency leaf on the R-AI-1 path (sourced, or ASSUMED with its M#); M5 logs at least 95% of 200 real labels fully inside the crop.",
+   "R-SAF-4 (M23): print the tether clips and run 20 shakes and 20 bends, with both clips and then one, logging pull-off force per clip. Acceptance: safety.retained cites MEASURED: <log> plus the safety officer's signed acceptance force, and evidence returns to >= 0.5.",
+   "Croakies variant (Q17): settle the end size that fits the OG110AF temple (M12), whether REI 174104 is the XL cord, and whether the Zoro 'Extra Large, Assorted' $31.29 is one cord. Acceptance: the record notes give unit and end size for every Terra listing, and the worst case is recomputed.",
+   "M28 RAM on the 2 GB board. Acceptance: a committed 30-min free -m log with minimum MemAvailable >= 30% of MemTotal and no swap-in, using two 4608x2592 buffers and OCR at max_side_len 768, cited as MEASURED. If it fails, re-open the budget (4 GB worst case $1,014.90).",
+   "Order day (design.md section 5d). Acceptance: a dated order-sheet copy with all 12 lines re-priced, shipping per vendor, the line 4/6/10 checks done, and a total <= $1,000 after any S1-S8.",
+   "Option B2 (Arducam B0290). Acceptance: a data record with read (not HTML-commented) specs and a weighed module mass, and the trade row re-evaluated. Its worst case would be about $964.71."
+  ],
+  "followups": [
+   "M28, RAM on the Pi 5 2 GB: run the full stack (Picamera2 with two 4608x2592 buffers, PP-OCRv5 ncnn, zxing-cpp, engine, socket) for 30 min and log free -m every 10 s. Acceptance: minimum MemAvailable >= 30% of MemTotal with no swap-in, the log committed and cited as MEASURED. If it fails, re-open the budget review (the 4 GB worst case is $1,014.90).",
+   "M19, ASR vs noise with the real G2 mics and a chosen phone ASR engine at 60/65/75/85 dBA, 100 utterances each. Acceptance: audio.asr_noise_dba cites a MEASURED log giving the highest level with >= 95% accuracy.",
+   "M23, retention and tether test: 20 head-down shakes and 20 forward bends with both tether clips, then with one clip; log the pull-off force per clip. Acceptance: the G2 stays attached in every trial, the log is committed, and the site safety officer signs the acceptance force.",
+   "M7-M10, kitchen-scale masses (protector, Tx board, printed mount plus clips, cable share). Acceptance: the four mass.head leaves cite MEASURED logs, adding about 4.0 grade points (LoFi evidence about 60%).",
+   "Side lane (owner of data/sensing-compute-power.yaml): the stack-scp-lofi-pi5-belt price_src still quotes the old lofi-parts prices, cooler $15 'CONFLICT' and SD card $9.95. Update them to cooler $12.95 (worst case $15) and SD card $24.95, and re-sum. Acceptance: the itemised total matches the cited records and calc.sources still reports 0 errors.",
+   "calc owner: calc.sources does not check record prices quoted inside derived price_src strings of other records, which is how the stale prices above passed. Acceptance: the lint flags a > 5% mismatch between a quoted data/<file>.yaml#<id>.price_usd and the record.",
+   "Option B2 (Arducam B0290 USB2 camera): get rendered or datasheet specs for its 4656 px width and 60 deg field, and weigh one module. Acceptance: a data record with read specs and a measured mass, and the trade row re-evaluated. Its worst case would be about $964.71.",
+   "Order day: run the design.md section 5d checklist. Acceptance: a dated copy of the order sheet with all 12 re-priced lines totalling <= $1,000 after any S1-S7 substitutes.",
+   "Side lane (owner of data/sensing-compute-power.yaml): stack-scp-lofi-pi5-belt.price_src still quotes the cooler at $15 'CONFLICT' and the SD card at $9.95 'CONFLICT'. Change them to $12.95 and $24.95. Items (7) FC41 '(vendor page)' and (9) pouch '(Evike)' now cite UNVERIFIED search extracts. Re-sum. Acceptance: the itemised total matches the cited records.",
+   "calc owner: calc.sources does not check prices quoted inside other records' derived price_src strings. Acceptance: the lint flags a > 5% mismatch between a quoted data/<file>.yaml#<id>.price_usd and the record.",
+   "calc owner: check() still grades any params src starting with 'derived' at 0.5 even when it names an ASSUMED input. The fixer removed the only LoFi instance (camera.exposure_ms). Acceptance: such a src grades 0.",
+   "First measurements, each accepted when the leaf cites a committed MEASURED log: M7-M10 masses (about +4.0 grade points, LoFi evidence about 60%); M19 ASR at 60/65/75/85 dBA; M2 relay with Pi and phone power save toggled; M15 FC41 Wh at 5 V.",
+   "Hosts to allow, so extracts become reads: the retail hosts already listed, plus www.newegg.com, zoro.com, target.com, www.klarna.com, ecologysports.com, bhphotovideo.com and matterhackers.com. Also www.arducam.com product pages (they return 403 or the home page) and www.mi.com."
+  ]
+ },
+ {
+  "id": "hifi-rev1-1-orderable-evidence",
+  "role": "designer-hifi",
+  "title": "HiFi rev 1.1 (B-22): orderable except the driver-board quote, small parts itemised, AR-coated lenses for R-DSP-5, sourced power, latency and exposure leaves, ethanol and IP evidence",
+  "status": "done",
+  "report": "cycles/c002/hifi-rev1-1-orderable-evidence.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 59,
+   "refuted": 4,
+   "unverifiable": 15
+  },
+  "summary": "The fixer withdrew the unsupported count.fp 0.137 and regraded the June 2024 Sartorius list price to UNVERIFIED (grade-1.0 share 56.4% -> 36.0%). The conflicts-high table now carries the same-SKU highs ($9,909.46, margin $90.54, driver-board ceiling $791.54) plus a risk row for Rice Lake's disputed $2,650, which would fail R-BUD-1. The missing HDMI and Cat6 cables were added, the Norbar BLE and Lensabl order conditions named, the AR claim narrowed to the lab samples it rests on, and the frame-transfer and exposure leaves corrected with break-evens. HiFi measures 58.1 -> 59.6 score (claimed 91.0 -> 89.4, evidence 46.8% -> 50.6%) against the pre-item state, 0.6 below the worker's 60.2, with no hard fails.",
+  "rule_changes": [],
+  "issues_left": [
+   "B-53 driver-board quote: get DisplayModule's written quote with the 1a purchase conditions. Acceptance: bom.csv line 2 cites the written quote at <= $791.54 (or R-BUD-1 is reported against it), and power.items.displays_and_driver and mass.head.binocular_driver_board cite it.",
+   "Norbar live link: get Norbar's BLE data profile in writing, or a #43513 price. Acceptance: data/hifi-parts.yaml#norbar-nortronic-43536.live_interface cites the written answer, or bom.csv has a priced #43513 line and the totals are recomputed.",
+   "Sartorius current price: read a current BCE323I-1S price on a vendor page (needs shop.sartorius.com, www.ricelake.com or krackeler.com allowed). Acceptance: price_src is a current read page (grade 1.0) and the Rice Lake $2,650 risk row is resolved, removed or carried as a confirmed high with R-BUD-1 recomputed. If the confirmed high exceeds the margin, switch to the BCE323-1S plus a priced calibration weight.",
+   "Bank cables: source the Anker A110A box contents, or add two priced 3 A USB-C to C cable lines. Acceptance: the anker-prime-26k-a110a notes cite the box contents, or bom.csv has the lines and design.md section 1 is recomputed.",
+   "Lensabl: get its written yes to printed carriers, the PC/Trivex upcharge and its per-surface AR Rv. Acceptance: the lens records cite them, and display.transmittance cites Lensabl's Rv (or FM-6) with R-DSP-5 still >= 0.70 or reported failing.",
+   "Grade-1.0 share: allow www.norbar.com (or a distributor), anker.com, shop.luxonis.com and a current Sartorius price page, then re-read those prices. Acceptance: the HiFi BOM grade-1.0 dollar share is >= 80% by calc.sources (82.6% if all four are read).",
+   "Protector availability: confirm the S3970HS in stock on an orderable vendor page, or switch to Uline S-20753 / Airgas HONS3970HS with sourced VLT and mass. Acceptance: no unresolved discontinued flag in the goggle record, and mass_g is no longer CONFLICT.",
+   "assistant/ (engineer item): add a resolved-but-wrong count branch so that a larger count.fp cannot raise simulated count recall. Acceptance: a test shows count-type recall does not rise with count.fp. Then HiFi count.fp can take a sourced value.",
+   "HDMI link: read the DM-ADTTR-019 datasheet for its HDMI connector type and test 3840x1200 at 60 Hz over the $3.95 cable. Acceptance: the seeed-flat-hdmi-1m-109990056 notes name the connector and the build log shows a stable link, or a priced Premium High Speed cable replaces it."
+  ],
+  "followups": [
+   "B-53: get the DisplayModule binocular driver-board quote with the section 1a purchase conditions. Acceptance: bom.csv line 2 cites a written quote, and power.items.displays_and_driver plus mass.head.binocular_driver_board cite it.",
+   "Allow www.norbar.com (or a distributor), anker.com and shop.luxonis.com, then re-read those three prices. Acceptance: the HiFi BOM grade-1.0 dollar share is at least 80% in calc.sources.",
+   "FM-6: measure the per-surface reflectance of both delivered Lensabl AR pairs and the S3970HS clear VLT. Acceptance: display.transmittance cites measured values, and R-DSP-5 still passes at >= 0.70 or is reported failing.",
+   "R-SAF-2 recovery: find an AR lens coating with a published 70% ethanol rating, or a lens cleaning procedure, then run FM-13. Acceptance: safety.cleanable is true with a sourced or measured src, or stays false.",
+   "FM-10: timestamp sensor end-of-frame to application buffer on the J4012 over the LAN kit. Acceptance: latency.fast.transfer and vlm.transfer cite the measurement and the CONFLICT tag is removed.",
+   "R-AI-1: if a 1080p60 or ROI capture mode is wanted, source its mode-switch latency first. Acceptance: a cited switch time, and the fast path at or under 250 ms in the scorecard.",
+   "FM-8: measure head-unit and belt draw and the bank-to-J4012 efficiency. Acceptance: world_camera_and_extension, radios_and_carrier and conversion_eff are no longer ASSUMED.",
+   "FM-6: measure the per-surface reflectance of both delivered Lensabl AR pairs and the S3970HS clear VLT (>= 0.910 needed). Acceptance: display.transmittance cites the measured values and R-DSP-5 is reported pass or fail.",
+   "FM-10: timestamp sensor end-of-frame to application on the J4012 over the LAN kit. Acceptance: latency.fast.transfer and vlm.transfer cite the measurement and the CONFLICT tag is removed. R-AI-2 holds only if <= 417 ms.",
+   "FM-9: record the Arducam Jetson driver's maximum analogue gain and OCR at 4 ms with 11x gain at 500 lx. Acceptance: camera.exposure_ms cites the measurement.",
+   "FM-8: measure head-unit and belt draw, conversion efficiency and peak 15 V bus current (<= 2.7 A). Acceptance: world_camera_and_extension, radios_and_carrier and conversion_eff are no longer ASSUMED.",
+   "FM-11: ASR over BlueZ HFP with the NorTronic BLE link active. Acceptance: asr_noise_dba cites the measurement, or the UC dongle version is bought.",
+   "R-SAF-2 recovery: find an AR lens coating with a published 70% ethanol rating, or a lens cleaning procedure, then run FM-13. Acceptance: safety.cleanable is true with a sourced or measured src, or stays false.",
+   "R-AI-1: source a 1080p60 or ROI mode-switch latency before adopting such a mode. Acceptance: a cited switch time, and the fast path <= 250 ms in the scorecard."
+  ]
+ },
+ {
+  "id": "bench-to-model",
+  "role": "analyst",
+  "title": "Bench to model (B-15): red-team the unreviewed B-14 bench, then source misread_base, blur_frac_max, ocr_logistic_width_px, barcode_min_ppm and defocus_px_factor from it",
+  "status": "done",
+  "report": "cycles/c002/bench-to-model.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 42,
+   "refuted": 7,
+   "unverifiable": 5
+  },
+  "summary": "I took the B-14 bench review and three red-team lenses and fixed the model accordingly. blur_frac_max (0.38) and ocr_logistic_width_px (now 0.36, refitted on the no-whitelist pipeline with an explicit class substitution) stay derived from the bench. misread_base goes back to ASSUMED at 0.017 because no bench class matches the procedures' mostly mixed-case labels and the engine counts any wrong string. Model grade is 0.200 -> 0.267 (the worker reported 0.300). R-AI-4..8 and the sim outputs are byte-identical before and after, so the score change (LoFi 64.7 -> 65.5, HiFi 59.7 -> 60.2) is evidence weight only. Every constant now carries a live-tree inert/live statement, and the report has the full bench verdict table, the defects list, and B-4/B-29 follow-ups.",
+  "rule_changes": [
+   "blur_frac_max 0.3 -> 0.38: ASSUMED -> derived from bench/results/ocr_degrade.json (lot+pn / adapt-format / motion_h and motion_v at h 12/16/24 px, half_point.level, median 0.383), with a capitals-and-digits-only caveat. Inert: byte-identical sim outputs at 0.19 and 0.57. R-AI-4..8 before = after on both tiers (LoFi 0.819/0.700/0.91/3.68/0.725, HiFi 0.848/0.774/0.60/3.59/0.798).",
+   "ocr_logistic_width_px 2.0 -> 0.36 (worker had 0.27): ASSUMED -> derived from bench/results/ocr_main.json (sans / pn / adapt-stock at h 4-16 px, refitted in the simulator's form; w 0.358 [0.28, 0.42], h50 5.30, GOF p 0.52). Mapped by pipeline (PP-OCR upscales and has no whitelist), class substitution stated, kept in real image px. Inert: byte-identical at 0.18, 0.27 and 0.54.",
+   "misread_base 0.002 -> 0.017 (worker had 0.0015 derived): stays ASSUMED. The value is the bench's any-wrong rate for part numbers at h 20-30 px (ocr_main.json, 5/300 [0.007, 0.038]), the lowest rate needing no undeclared design step; the per-class bracket 0-0.80 is in the src. Structurally inert: byte-identical at 0.0015, 0.0085, 0.0255 and 0.167.",
+   "Combined score effect (evidence only, scratch copy of the live tree, seed 7, 300 runs): LoFi 64.7 -> 65.5 and HiFi 59.7 -> 60.2; sim_model_grade 0.200 -> 0.267.",
+   "Notes only, no value change: barcode_min_ppm 2.75 (sigma matching method, Skurowski frame size, 1.13 pixel note; inert for R-AI, changes per-channel barcode counts only); defocus_px_factor 0.3 ASSUMED (provenance; inert); inert/live statements for all other constants from live-tree +/-50% runs (in_view, in_view_display, assoc_err, voice_latency_s, asr_ok_in_spec, asr_ok_over_spec, cue_prevention, cue_lead_frac and p_notice live; f_still inert)."
+  ],
+  "issues_left": [
+   "Engineer: perception._px and calc.metrics.char_px use average pixels per degree, which overstate real image pixels by 1.13x at the frame centre (bench/README.md trap 2). Compute pixels from f_px instead. Acceptance: a test shows a 2 mm character at 400 mm on LoFi = 17.7 px; model.yaml pixel constants stay in real px; R-AI-4..8 are re-run and logged.",
+   "Engineer (B-29): add per-class OCR ceilings (lot 0.81, pn 0.994). Apply a per-class misread probability on frames that read, not only after a failed k-of-n vote (perception.py hard-codes 0.02(1-q) and 0.5). Model correlated frames (repeat 0.84). Acceptance: perception.py takes class-keyed constants; a test shows misread_base 0.167 changes R-AI-6 on a lot-number procedure; a test shows k-of-n no longer assumes independent frames.",
+   "Engineer: four perception changes. (1) Moving-frame multiplier 0.2 -> 0-0.07 above 0.5 x h. (2) Barcode logistic width hard-coded at 0.4 vs the bench's 0.18. (3) Apply motion and defocus blur to code reads. (4) Thin-lens defocus per read distance instead of a constant factor. Acceptance: each change under a test, and R-AI-4..8 re-run.",
+   "Bench lane: run ocr_main with PP-OCR on the procedures' own label strings and lookalikes (mixed-case reagent names, alphanumeric part numbers) and on display formats, n >= 1000 per class at 17-40 real px. Acceptance: misread_base src becomes derived from that result file with class-keyed any-wrong rates (Wilson CI), and ocr_logistic_width_px is refitted on mixed-case labels.",
+   "Scorer: sim_model_grade is an unweighted mean, so sourcing an inert constant raises confidence as much as sourcing a live one. This item's whole score gain is of that kind. Weight the keys by measured +/-50% sensitivity. Acceptance: a calc/metrics.py change with a test showing an inert-key source change moves the grade less than a live-key one.",
+   "Designs: state the OCR detector input size. Legacy PaddleOCR (960/max) shrinks a 4608 px frame 4.8x; PaddleOCR 3.x (64/min/4000) shrinks it 1.15x; the Qengineering ncnn port does not state its input size. Acceptance: params give the detector input, and label px after resize >= the B-4 centre.",
+   "Designs: name a seven-segment recogniser (or a tool channel) for LCD instruments and an Otsu step for digit displays. Acceptance: the design names the recogniser and preprocessing, and a bench row shows an LCD read rate >= 0.9.",
+   "Measurement: slanted-edge MTF50 of each design's processed stream, plus the printed-chart OCR and code sweep from the bench README gap plan. Acceptance: a MEASURED src with chart photos logged for barcode_min_ppm and the OCR centre.",
+   "Analyst: source the live constants first: in_view, in_view_display, p_notice, asr_ok_in_spec, asr_ok_over_spec (LoFi), cue_prevention, assoc_err. Acceptance: a src with a written mapping, calc.sources 0 errors, and the sensitivity note re-run."
+  ],
+  "followups": [
+   "B-4: re-source requirements ocr_min_px (centre 12). Bench evidence: 4.99 px with upscaling, 8.9 px raw, and 5.0 / 5.3 / 6.9 px at camera blur sigma 0.38 / 0.55 / 0.89. ocr_logistic_width_px 0.27 was fitted with centre 4.99, not 12. Acceptance: ocr_min_px src cites bench/results/ocr_main.json plus an MTF assumption, and calc.sources reports 0 errors.",
+   "B-29: per-class OCR in the simulator. Add a per-class ceiling (lot 0.81, pn ~0.99) and per-class misread_base (lot 0.167, pn 0.0015, digits 0.0008), and model correlated frames (repeat-read 0.84, not independent frames). Acceptance: perception.py takes class-keyed constants, and a test shows k-of-n success no longer assumes independent frames.",
+   "Engineer: (1) the moving-frame multiplier 0.2 should be 0-0.07 above 0.5 x h of blur; (2) barcode width is hard-coded at 0.4 but the bench gives 0.18; (3) motion blur is not applied to code reads; (4) compute thin-lens defocus per read distance instead of a constant factor; (5) add an OCR ceiling. Acceptance: each change is under a test and R-AI-4..8 are re-run.",
+   "Designs: the PP-OCR detector's 960 px default limit would shrink the 4608 px frame about 4.8x. Specify crop or tiling, or raise det_limit_side_len. Acceptance: the design params state the detector input size, and the label px after resize is >= the B-4 centre.",
+   "Designs: LCD/seven-segment readings were unreadable in the bench (read rate <= 0.35, 29-40% format-valid misreads). Add a seven-segment recogniser or drop the LCD reads. Acceptance: the design names a recogniser, and a bench row shows an LCD read rate of at least 0.9.",
+   "Measurement: measure the slanted-edge MTF50 of each design's processed camera stream and a printed DataMatrix/QR chart ppm sweep, to replace barcode_min_ppm 2.75 and fix sigma for OCR. Acceptance: a MEASURED src with the chart photos logged.",
+   "Optional constants (in_view_display, assoc_err, cue_lead_frac, asr_ok_over_spec) stay ASSUMED. No written mapping from the bench exists for them.",
+   "B-4: ocr_min_px. Bench centres in real px (simulator px): adapt-stock 5.30 (6.0), adapt-format 4.99 (5.6), raw-stock 8.91 (10.0), raw 99% point 12.6 (14.2), and 4.98/5.31/6.87 (5.6/6.0/7.7) at camera blur sigma 0.38/0.55/0.89 (worker re-run, unreviewed). ocr_logistic_width_px 0.36 was fitted at centre 5.30. Acceptance: ocr_min_px src cites ocr_main.json plus an MTF assumption, and calc.sources 0 errors.",
+   "B-29: per-class misread rates and correlated frames. Any wrong / format-valid per class: pn 0.017 / 0.0067; lot 0.20 / 0.167; digits raw 0.25-0.27; digits with Otsu 0/300; LCD 0.61-0.80. Repeat probability 0.84.",
+   "Integrator: take 'before' from 33c14e6:arglasses/assistant/sim/model.yaml, because HEAD 6586481 already holds the worker's after-state. Log the score change as evidence-only on inert constants: sim outputs are byte-identical; LoFi 64.7 -> 65.5, HiFi 59.7 -> 60.2, grade 0.200 -> 0.267. The worker's 0.300 and 65.1->66.2 / 57.8->58.6 are superseded. Re-run before/after on the merged tree.",
+   "Retire the risk 'B-14 bench unreviewed'. The review is in cycles/c002/bench-to-model.md."
+  ]
+ },
+ {
+  "id": "sim-honesty-2",
+  "role": "engineer",
+  "title": "Simulator honesty part 2 (B-23): no early credit from the step channel and gates, step-report delay after completion, connected-tool ranges, no reward for step noise",
+  "status": "done",
+  "report": "cycles/c002/sim-honesty-2.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 16,
+   "refuted": 2,
+   "unverifiable": 1
+  },
+  "summary": "All 19 review problems were handled. Three major ones were fixed: LoFi's VLM step delay is marked ASSUMED; a tool that cannot reach a step's expected value is not credited on that step (AM-1 seat torque); and a tool with no known range gets no credit. Also: count and detail readings now confirm the engine's position, entry ranges can only narrow a record's range, a negative delay is refused, wrong_order gets the right error time, record tags are kept, and the asks/h direction is no longer locked into a test. The item's honest regression on the current tree is HiFi 61.0 -> 60.5 (R-AI-5 0.788 -> 0.774) with LoFi unchanged at 66.6, and step noise no longer pays on either tier. Remaining levers are trust_sequence noise (B-27) and the R-AI-7 asks/h fall under noise, both with acceptance checks.",
+  "rule_changes": [
+   "Engine: count and detail readings confirm the engine position, like object, value and well readings. Source: each is read from that step's work; the sim emits them only for performed steps; the plan lists 'evidence for the commit step or a later step'. Effect, HEAD-20dad34 inputs, seed 7: LoFi R-AI-4 0.800 -> 0.822, R-AI-7 3.52 -> 3.72; HiFi R-AI-4 0.848 -> 0.852. R-AI-5 and R-AI-8 unchanged",
+   "Perception: a connected tool is on a step only if its range holds the step's expected value, and it reads only if the true value is in the same range. Source: data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range [14.75, 147.5] (UNVERIFIED); am1_wheel.yaml torque_seat expected 150, wrong 75. Effect: HiFi R-AI-5 0.789 -> 0.779 (HEAD-20dad34 inputs), 0.789 -> 0.774 (current tree); seat_torque_wrong before-commit 0.987 -> 0.632",
+   "Perception: no range found = no tool credit (was unbounded). Source: plan instruction 5. Effect on HEAD-20dad34 inputs (ME203E): HiFi R-AI-5 0.784 -> 0.779, R-AI-7 3.47 -> 3.74. None on the current tree (the Sartorius record has mass_g_range)",
+   "Perception: an entry range: is intersected with the record's <kind>_range (narrow only). No score effect today",
+   "Perception: a design step.delay_s < 0 raises ValueError (IndustReal Eq. 5, arXiv 2310.17323v1 p.4). No score effect",
+   "Scoring: the wrong_order error time is the earlier start of the swapped pair (run.error_time). No score effect: no procedure injects wrong_order",
+   "Worker rules kept: early-match refusal (alert.t >= error time); step_seen never moves the confirmed position; true step_seen at end + delay (design, else recall record psr_delay_s, else STORM-PSR 15.5 s, now marked ASSUMED) + latency; tool range check; nested spurious-recognition stream and per-check notice draws"
+  ],
+  "issues_left": [
+   "trust_sequence noise lever (engineer, B-27). With ai.policy.trust_sequence true, step noise 0 -> 0.1/min still raises before-commit: LoFi 0.703 -> 0.708, HiFi 0.782 -> 0.783 on the current tree, 150 runs, seed 7. FA/h rises about 0.7-1.1. Acceptance: test_step_noise_never_raises_catch_rates also passes with trust_sequence {v: true} on both tiers, with before/after R-AI-4..8",
+   "R-AI-7 noise lever (engineer). A single unconfirmed recognition marks a 'step'-only check seen, so asks/h falls as fp_per_min rises: LoFi 3.71 -> 3.57, HiFi 3.60 -> 3.50 at 0 -> 1.0/min. Acceptance: a common-random-numbers test that asks/h does not fall with fp_per_min, or a sourced rule, with before/after R-AI-4..8",
+   "Evidence weight of connected_tools (analyst, calc/metrics.py). connected_tools is not in SIM_INPUTS, so an ASSUMED kinds or entry range still credits tool readings at full evidence weight. Acceptance: SIM_INPUTS includes connected_tools, and a test shows an ASSUMED entry range lowers R-AI-4..8 evidence",
+   "NorTronic over-range behaviour (researcher, data/hifi-parts.yaml). Whether the wrench reads or transmits above 147.5 lbf ft is unsourced (norbar.com 403/404). Acceptance: the record gains an over-range spec from the Norbar operator's handbook, or torque_ftlb_range loses its UNVERIFIED tag from a primary page",
+   "Stale simulator descriptions (researcher, data/perception-channels.yaml) in #chan-step-ondevice-psr, -errorruns and -stormpsr notes ('30-90% of the step', mid-step credit). Acceptance: grep '30-90%' data/perception-channels.yaml returns nothing, and the notes describe end + psr_delay_s + latency and that a recognition opens no gate"
+  ],
+  "followups": [
+   "designer-lofi: state ai.channels.step.delay_s ({v, src}) for the zero-shot VLM path, or record that the 15.5 s STORM-PSR fallback is ASSUMED for a VLM; plan the M25 bench log of completion-to-report delay and the share of reports before completion. Acceptance: sim_lofi.json step_delay_src names the design leaf or the bench log.",
+   "designer-hifi: update notes now that these sim issues are fixed. (1) The ai.channels.step.recall note: 'path fast ... credits detections earlier' is resolved; 20.4 s is now applied. (2) The fp_per_min note: 'the simulator rewards a higher step fp_per_min' is no longer true. (3) The NorTronic kinds note and design.md: 'the sim credits all torque_ftlb values' is no longer true. Also add range: {mass_g: [lo, hi]} with a src on the ME203E connected_tools entry. Acceptance: notes match sim behaviour; sim_hifi.json tool_ranges.mass_g has a range and a src.",
+   "researcher (data/hifi-parts.yaml owner): add mass_g_range to #mettler-toledo-me203e from the vendor page (capacity_g 220 exists). Acceptance: tool_ranges(load_params('hifi'))['mass_g'][0]['range'] is not None and calc.sources is clean.",
+   "engineer (B-27 alert policy, or new): close the trust_sequence noise lever, e.g. sequence ALERT only once a confirmed position passes an unseen step, allowing for the recogniser's delay. Acceptance: the test_sim_honesty sweep also passes with ai.policy.trust_sequence true on both tiers.",
+   "engineer: decide whether a single unconfirmed recognition may satisfy a 'step'-only check. Today a spurious recognition suppresses that ASK, so asks/h falls as fp_per_min rises (LoFi 3.56 -> 3.42, HiFi 3.43 -> 3.33 per hour at 0 -> 1.0/min). Acceptance: a test that asks/h does not fall with fp_per_min, or a sourced rule, with before/after R-AI-4..8.",
+   "engineer (B-24/B-29): decide with a source whether count and detail observations confirm the engine position, so gates at detail- or count-only commit steps (AM-1 lock, AM-4 safety, AM-3 cap) can open without voice. Acceptance: rule in the engine docstring, a test, before/after R-AI-4..8 for both tiers under Rule changes.",
+   "events.py owner (assistant-safety-guard): update the step_seen comment ('a recogniser saw this step's action happening') to say a recogniser reports a step, after completion for published recognisers. Acceptance: comment matches sim/perception.py.",
+   "trace.py owner: set inj.t for wrong_order to the start of the step done out of order, the earlier one, and add a test before any procedure injects wrong_order.",
+   "designer-lofi: state ai.channels.step.delay_s {v, src} from a bench log (M25/FM-17), or record in design.md that the 15.5 s STORM-PSR stand-in is ASSUMED for a VLM. Acceptance: sim_lofi.json step_delay_src names the design leaf, or design.md states the stand-in",
+   "designer-hifi: update the notes for the new sim behaviour. (1) The ai.channels.step.recall note: path fast no longer credits earlier. (2) The fp_per_min note: noise is no longer rewarded. (3) The NorTronic kinds note and design.md: AM-1 seat torque 150 now goes to the camera text path. Also choose 20.4 s (error runs, current rule (ii)) or 22.4 s (all recordings) and state delay_s if 22.4. Acceptance: the notes match the sim; step_delay_src names the chosen record",
+   "researcher: if any design cites the Mettler ME203E again, add mass_g_range to #mettler-toledo-me203e first; it gets no tool credit without one. The live HiFi uses the Sartorius BCE323i, which has mass_g_range [0.001, 320]",
+   "events.py owner: reword the step_seen comment to 'a recogniser reports a step (after completion for published recognisers)'. Acceptance: matches sim/perception.py",
+   "trace.py owner: set inj.t for wrong_order to the earlier start of the swapped pair, so run.error_time() reduces to inj.t. Acceptance: test_wrong_order_error_time_is_the_earlier_start passes",
+   "integrator: rerun the sim into eval/. Expected effect of this item on the current tree: HiFi about -0.5 score (61.0 -> 60.5 in the scratch copy), LoFi 0.0. Absolute scores move with concurrent BOM and design edits"
+  ]
+ },
+ {
+  "id": "eye-protection-integration",
+  "role": "researcher",
+  "title": "Eye protection and decontamination from the standard text: Z87.1 requirements, modified-PPE status, fit matrix, BSL-1/2 cleaning of head-worn electronics (B-13, research half of B-41)",
+  "status": "done",
+  "report": "cycles/c002/eye-protection-integration.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 69,
+   "refuted": 3,
+   "unverifiable": 11
+  },
+  "summary": "The fixer checked all 3 refuted claims and 33 review problems against the primary texts and applied the fixes within the two owned files:\n- Z87.1-2020 PDF pages, eCFR 1910.1030 and 21 CFR 801.410.\n- Even spec page, PMC, and OSHA letters via WebFetch.\n- Re-sectioned STLs.\n\nTwo score-gaming vectors are closed: standard text cited as the source of safety.z87, and protector transmittance_min graded 1.0. The modified-PPE scope now covers all LoFi attachments and the full \u00a75.6 Sections 5-8 test scope, including ignition. M12's rod check moves to a headform. FM-1 adopts the standard's own Rx-lens-carrier method (4 HM + 12 HV). Decontamination, cost, citation and conflict errors are corrected. calc.sources shows 0 errors and pytest passes (314).",
+  "rule_changes": [],
+  "issues_left": [
+   "designer-lofi: rewrite M12 as a 1.5 mm rod at the six \u00a79.10 positions on a headform. Cite eyepro-ansi-isea-z87-1-2020-text.lateral_opening_max_mm and .lateral_test_is_headform_method. User try-on checks only contact, displacement and gaps. Name the A/B/C route for all attachments (camera/Tx mount, cable clips, tether clips). Acceptance check: design.md M12 says 1.5 mm, headform, no probe toward an eye; \u00a76 step 9 lists every attachment; the headform is priced or ASSUMED; calc.sources shows 0 errors.",
+   "designer-lofi and designer-hifi: safety.z87 must not cite standard-text records. Acceptance check: params.yaml safety.z87.src is a protector-marking record (e.g. eyepro-mcr-og110af.z87) or a MEASURED M26 log, graded \u2264 0.5 until M26 is logged.",
+   "designer-hifi: set the FM-1 protocol to the Rx-lens-carrier model, 4 high-mass + 12 high-velocity at 76.2 m/s. Dummies carry the real eye-side lens and carrier plus a 1.5 mm glass blank. The safety officer's acceptance is a named step. Add the S3970HSF substitute. Acceptance check: design.md FM-1 cites eyepro-ansi-isea-z87-1-2020-text.rx_lens_carrier_hv_devices and .hv_goggle_mps; calc.sources shows 0 errors.",
+   "researcher: get Even's written answer on G2 lens/waveguide impact resistance (21 CFR 801.410), any permitted disinfectant, and a temple wrap. Acceptance check: eyepro-dims-even-g2-a.lens_impact_resistance and eyepro-bsl-headworn-decon-finding.even_g2_permitted_disinfectant are non-null with a read source.",
+   "researcher: verify the 3M 334 40661 D3 mark and edition, and the S3970HS discontinued / S3970HSF same-body status. Needs www.3m.com, sps.honeywell.com or ca.pipglobal.com, or parts in hand. Acceptance check: those record fields cite a read page or a MEASURED M26 log.",
+   "researcher: find a source and price for a Z87.1-style headform for the \u00a79.10 check. Acceptance check: a data record with price and URL, or an ASSUMED line naming what would replace it.",
+   "researcher or builder: get quotes from ICS, Colts or Intertek. LoFi: 4 HM + 6 HV + 1 lateral + 1 ignition + corrosion. HiFi: 4 HM + 12 HV with dummies. Acceptance check: eyepro-z87-test-labs carries a quoted price with source and date.",
+   "analyst: decide whether R-SAF-2 'head-worn parts' covers a display under a goggle that can be decontaminated, or under a wrap (option e). Acceptance check: requirements.yaml records the decision with a source, or the decision is no change.",
+   "integrator: rebuild research/INDEX.md (python3 research/make_index.py). Acceptance check: the index lists research/eye-protection-integration.md.",
+   "researcher: Z87.1-2025 and -2010 texts. Acceptance check: their impact values and accessory clause are recorded with a read source, or kept UNVERIFIED with the host named."
+  ],
+  "followups": [
+   "designer-lofi: cite eyepro-ansi-isea-z87-1-2020-text.hv_spectacle_mps / .lateral_opening_max_mm in safety.z87, change M12 to a 1.5 mm rod at the six \u00a79.10 positions, and state the clip acceptance route (A maker approval, B as-worn lab test, C camera off the protector). Acceptance check: design.md \u00a78 M12 says 1.5 mm, \u00a76 step 9 names the route, and calc.sources shows 0 errors.",
+   "designer-lofi (B-41): state BSL-2 protocol (a) or (c) from research/eye-protection-integration.md F7, citing eyepro-bsl-headworn-decon-finding fields. Acceptance check: the design.md Cleaning section cites the BMBL B.5 and C.2 fields, and R-SAF-2 stays false.",
+   "designer-hifi: set the FM-1 protocol to Z87.1-2020 Annex A (4 high-mass + 6 high-velocity at 76.2 m/s, plus 1 lateral) with dummy head units, cite eyepro-ansi-isea-z87-1-2020-text.hv_goggle_mps, and add the S3970HSF substitute. Acceptance check: design.md \u00a711 row 1 names the sample counts and the cited spec, and calc.sources shows 0 errors.",
+   "researcher: verify the 3M 334 40661 D3 mark and stock, and the Uvex S3970HS/HSF status, from a primary page once www.3m.com or ca.pipglobal.com is allowed. Acceptance check: the eyepro-3m-334-splash-goggle-40661.d3_splash and eyepro-uvex-stealth-otg-s3970hs availability records cite a read page.",
+   "builder or measurement: run M12 (calipers on the protectors' inside width at the hinge line and lens height, and on the G2 temple thickness) and M26 (read the marks) on delivered parts. Acceptance check: a MEASURED log under the repo that the eyepro protector records' inner_width_hinge_mm fields can cite.",
+   "analyst: decide whether R-SAF-2 'head-worn parts' covers a display fully under a goggle that can be decontaminated. Acceptance check: requirements.yaml carries the decision with a source, listed under Rule changes, or the decision is no change.",
+   "designer-lofi (B-41): state BSL-2 protocol (a), (c) or (e) from F7, citing eyepro-bsl-headworn-decon-finding.bmbl_bsl2_equipment_decon_before_removal, .bmbl_bsl2_eye_protection_decon_after_use and .osha_bbp_protective_covering_allowed. Name the camera carrier at D3 goggle steps. Acceptance check: the Cleaning section cites these fields and R-SAF-2 stays false.",
+   "designer-lofi: if a D3 goggle is added, re-sum bom.csv. S3970HSF pushes the worst case to about $997.74, over the $975 order-safe line. Acceptance check: the worst case is stated against $975 and $1,000.",
+   "builder/measurement: run M12 (calipers plus the headform lateral check), M26 (read the marks on the OG110AF, S3970HS/HSF and 3M 334) and FM-1 on delivered parts. Acceptance check: MEASURED logs that the eyepro inner_width_hinge_mm and z87 fields can cite.",
+   "researcher: re-read EU 2016/425 Art. 12 when eur-lex answers curl (it returned an empty body on 2026-12-04)."
+  ]
+ },
+ {
+  "id": "hifi-rev2-research",
+  "role": "researcher",
+  "title": "HiFi rev-2 research (B-44 prep): kill facts a6 (per-eye display drive and buffering) and g2b (JetPack/camera stack), and sourced options for R-DSP-7, R-WER-1, R-WER-2 and R-AI-5/R-AI-8",
+  "status": "done",
+  "report": "cycles/c002/hifi-rev2-research.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 63,
+   "refuted": 13,
+   "unverifiable": 7
+  },
+  "summary": "The fixer rebased the HiFi rev-2 research onto the committed rev 1.1 tree (3d1d219: BOM $9,414.35, 38.2 W, VLM 1,183.5 ms, sim 0.781 / 0.804) and fixed all 13 refuted claims and nearly all lens problems. The headline is reversed: no evidenced package within $10k reaches R-AI-5 0.85 (best 0.836-0.839) or R-AI-8 0.9. DM-ADTTR-028 does not fit the ECX343 as listed, and the 15 W P1d option may fail R-AI-2 (1,118-1,687 ms). The recommended package (voice95 conditional + pip1 + nobal + M3) scores 61.2 / 92.3 (+1.6 / +2.9) at a BOM of $8,623.90 on a scratch copy; calc.sources, YAML, pytest (314) and the private score check (HiFi 59.6 / 89.4) all pass.",
+  "rule_changes": [],
+  "issues_left": [
+   "Send the B-53 DisplayModule quote (text in research/hifi-rev2-trades.md, now with the dual-link and 5 V questions). Acceptance: a data record with the reply reference holds the answers on per-eye mode, dual-link LVDS for the ECX343, buffering, 120 Hz, price, lead time, mass and power, and a6 is marked resolved or failed.",
+   "Run FM-20 on the J4012 with JetPack 7.2. Measure Qwen3-VL-4B ViT, prefill and decode at 15 W and 25 W with a 5-token answer. Meanwhile stream an OAK at 4056x3040 over the planned USB path (Gen 1 adapter or a Gen 2 cable). Acceptance: MEASURED logs replace the ASSUMED per-mode leaves and the 33.3 ms capture leaf, and P1d is accepted (VLM <= 1.5 s) or dropped.",
+   "Run FM-5: measure MTP for the chosen chain at 0 and 1 buffered frames, with and without late warp, and fit the residual model. Acceptance: a MEASURED log feeds tracking.motion_to_photon_ms and prediction_residual, and R-DSP-7 is recomputed.",
+   "HiFi designer (B-44 rev 2) applies the recommended package:\n- voice 0.95, with a blocking-UI note and the voice85 sensitivity;\n- one Picus 2 LH-747041 in commanded mode, kinds tagged UNVERIFIED;\n- Entris II and Seeed USB-RS232 removed;\n- the OAK-FFC 4P set, with the Cat6 removed and IMX378 price_src ASSUMED.\nAcceptance: a private scorer run gives about 61.2 / 92.3 (+/-0.3) with BOM <= $8,700, R-SNS-1 >= 16, R-SNS-5 >= 2 and calc.sources at 0 errors. M1, M2 and P1d stay out until FM-2, FM-1 + Z87.1 and FM-20.",
+   "Research a connected pH meter (WL-4) and higher-recall step recognisers (AM omissions) as R-AI channels. Acceptance: at least one sourced option whose committed-tree scratch sim (300 runs, seed 7) gives protected >= 0.9, or R-AI-5 >= 0.85, with well_alerts false and FA <= 1.0/h.",
+   "Run FM-2: weigh the OAK-FFC 4P with its modules and cables, the OAK-D Pro AF, and the DMGTX engines. Acceptance: MEASURED masses replace the ASSUMED module mass, the UNVERIFIED 91 g and the 19.5 vs 25 g CONFLICT.",
+   "Read primary prices and markings: the shop.luxonis.com IMX378 AF price, a 2026 LH-747101 price, and a 3M primary Z87.1 marking for the GoggleGear 500. Acceptance: URL-graded specs replace the ASSUMED/UNVERIFIED ones in those three records.",
+   "Integrator: rebuild research/INDEX.md with python3 research/make_index.py. Acceptance: INDEX.md lists research/hifi-rev2-trades.md.",
+   "Planner: item acceptance 10 says 'URL src or UNVERIFIED/CONFLICT tag', but 37 derived specs that rest on ASSUMED inputs carry ASSUMED. Acceptance: the plan template accepts ASSUMED as a flag, or says such specs must be tagged ASSUMED."
+  ],
+  "followups": [
+   "Send the B-53 DisplayModule quote using the text in research/hifi-rev2-trades.md. Acceptance: the vendor's answers on per-eye mode, buffering, ECX343 support, price, lead time, mass and power are recorded in a data record with the reply reference, and a6 is marked resolved or failed.",
+   "FM-5: measure motion-to-photon for the chosen chain at 0 and 1 buffered frames, with and without late warp, and fit the residual model. Acceptance: a MEASURED: log in the repo feeds tracking.motion_to_photon_ms and prediction_residual, and R-DSP-7 is recomputed.",
+   "FM-20: on the J4012 with the J401 JetPack 7.2 image, stream an OAK (DepthAI aarch64 wheel) at 4056x3040 and 30 fps while running Qwen3-VL-4B with the real prompt and a 5-token answer, at 15 W and 25 W. Acceptance: measured ViT, prefill and decode logged, and the VLM path \u2264 1.5 s at the chosen mode.",
+   "HiFi designer (B-44 rev 2): apply the recommended package. That is voice compliance 0.95 with a blocking UI, two Picus 2 connected_tools entries citing rev2 records, the ME203E removed, the J4012 at $1,451.99, the OAK-FFC 4P set, 19.5 g engines (CONFLICT tag), and 15 W with the 5-token cap and the derived latency leaves. Acceptance: calc.sources reports 0 errors, the BOM is \u2264 $10,000, and the private sim/score check shows R-AI-5 \u2265 0.85 and R-WER-2 \u2265 3 h.",
+   "Integrator: rebuild research/INDEX.md with `python3 research/make_index.py`. Acceptance: INDEX.md lists research/hifi-rev2-trades.md.",
+   "Research a connected pH meter (WL-4) and higher-recall step recognisers (AM omissions) as R-AI-8 channels that do not need well alerts. Acceptance: at least one sourced option whose scratch sim (300 runs, seed 7) gives projected protected \u2265 0.9 with well_alerts false and FA \u2264 1.0/h.",
+   "FM-2: weigh the OAK-FFC 4P with 2x OV9282, the IMX378 and cables, and the OAK-D Pro AF. Acceptance: MEASURED: mass logs replace the ASSUMED module mass and the UNVERIFIED 91 g.",
+   "B-53 DisplayModule quote (dual-link LVDS, per-eye mode, buffering, 5 V supply)",
+   "FM-5 MTP measurement and residual-model fit",
+   "FM-20: 15 W / 25 W VLM timing plus OAK 12 MP at 30 fps over USB Gen 1 vs a Gen 2 cable",
+   "FM-2 masses (OAK-FFC set, OAK-D Pro, DMGTX engines); FM-1 GoggleGear clearance and a primary Z87.1 marking",
+   "FM-17 spoken-confirmation compliance with a blocking UI (0.85 vs 0.95 moves R-AI-5 by about 0.02)",
+   "FM-12 Picus 2 latency, API manual and whether a user-set volume is reported",
+   "FM-18 IR marker-to-tip accuracy, and an IEC 62471 assessment with the SFH 4725AS radiance before any OAK-D Pro emitter use",
+   "Research a connected pH meter and higher-recall step recognisers for R-AI-8",
+   "Integrator: rebuild research/INDEX.md; the eval/ re-run will show HiFi R-AI-5 0.781 / R-AI-8 0.804 (eval/sim_hifi.json still has cycle 1's 0.802 / 0.826)"
+  ]
+ },
+ {
+  "id": "g2-display-path",
+  "role": "researcher",
+  "title": "De-risk the LoFi display path before the $599 purchase: G2 enterprise enablement (M27), Even Hub cloud path, a Linux BLE host, and sourced fallback glasses",
+  "status": "done",
+  "report": "cycles/c002/g2-display-path.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 21,
+   "refuted": 8,
+   "unverifiable": 1
+  },
+  "summary": "The fixer re-read the primary pages and code and applied the three red-team lenses' fixes to research/g2-display-path.md and data/g2-display-path.yaml (now 19 records). The changes: return-policy conditions; a $49-a-month rental route run by Whim; the gateway's 0-100 ms text queue (583 ms mean / 633 ms worst at its default); photon M1 pass lines of 250/260 ms; the even-g2-js 62.5 ms figure recast as a timer bound; Frame and Halo rank swap with Frame probably not sold new; and rev 1.1 baselines (132.2 g, $949.07). Fallback contrast and T now include the OG110AF factor, and three candidates compute all five R-DSP rows on an ASSUMED T. Kill fact (a) stays narrowed. calc.sources reports 0 errors and pytest 309 passed. The report is at cycles/c002/g2-display-path.md.",
+  "rule_changes": [],
+  "issues_left": [
+   "Acceptance 3 rests on ASSUMED T for all three fully computed candidates (XREAL 1S, Z100, Rokid), and the Rokid is over the price cap. Acceptance: a lux-meter session for any bought candidate; its transmittance and luminance_eye_nits specs then carry MEASURED: srcs and the F3 rows are recomputed",
+   "Even's answers to F4 questions 1-9 (B-53). Acceptance: answers recorded as sourced specs in g2path-enterprise-enablement, g2path-g2a-purchase-terms.restocking_fee_usd and g2path-g2a-rental.enterprise_enablement_on_rental, replacing ASSUMED values",
+   "M27 bench. Acceptance: a MEASURED log records the firmware version and whether 8450 is present, the community text path from the Pi 5 in the closed pouch for >= 1 h, and M1 photon median and p95 (100 updates) at the minimum and default gateway queue intervals, plus the keep/return or rent/buy decision",
+   "Whim rental terms. Acceptance: minimum term, damage fees and firmware-change policy recorded in g2path-g2a-rental.rental_terms with a source",
+   "Frame new stock and ENGO 3 lens category need www.brilliant.xyz and us.engoeyewear.com. Acceptance: new_stock and the ENGO transmittance sourced from the vendor pages, with the UNVERIFIED/ASSUMED tags removed"
+  ],
+  "followups": [
+   "Designer (LoFi): fix designs/lofi/design.md section 6 step 6 and the M27 row, which say startOta can install the first enterprise image; the route is Even's. Add the Pi-hosted community BLE path as an option ahead of Even Hub in the trade table, citing data/g2-display-path.yaml. Acceptance: design.md no longer claims startOta installs the first image, the trade table has a Pi-host row with sourced phone, cloud and latency cells, and calc.sources reports 0 errors.",
+   "Builder (B-11): write the G2 display adapter against an interface with two backends, a local HTTP text endpoint (men-g2-ble-gateway POST /api/display) and the Android enterprise-SDK relay. Acceptance: a dry-run replays a JSONL session through a mock HTTP backend, and tests pass.",
+   "User (B-53): before ordering, register an Even developer account, apply for alpha access, and send the F4 message in research/g2-display-path.md. Then order the G2 A without prescription lenses. Acceptance: Even's answers are recorded as sourced specs in data/g2-display-path.yaml#g2path-enterprise-enablement, replacing the ASSUMED values.",
+   "Bench (M27, inside the 14-day return window): run the protocol in F5 steps 2-6 of research/g2-display-path.md. Acceptance: a MEASURED log under the repo records the firmware version, whether 8450 is present, community text on the Pi 5 with at least 1 h link stability, and M1 photon latency (median and p95, 100 updates). The keep-or-return decision is logged by day 12.",
+   "Side lane (cots-display-glasses): update #even-realities-g2-enterprise-sdk.version to Android 0.1.0-beta.15 (Maven Central). Upgrade #even-hub-sdk.grey_levels and #even-realities-g2.grey_bits, citing the evenhub-templates README ('4-bit greyscale (16 shades of green)'). Acceptance: calc.sources reports 0 errors and the tags are removed.",
+   "Integrator: rebuild research/INDEX.md with python3 research/make_index.py so it lists g2-display-path. Acceptance: INDEX.md has a g2-display-path entry showing 18 records.",
+   "Designer (LoFi): fix design.md section 6 step 6 (lines 384-385) and the M27 row (line 499), since startOta cannot install the first enterprise image. Add the Pi-hosted community BLE path as option A-fallback 0. State the M1 convention (photon replacing ble_display+display_frame: 250/260 ms; or ble_display alone: 233/243 ms). Decide whether the calc should attenuate display L by the protector (physical cr 5.90/1.153 for the G2). Acceptance: no startOta first-install claim; a Pi-host trade-table row with sourced cells; calc.sources 0 errors",
+   "Builder (B-11): G2 display adapter with two backends, local gateway POST /api/display (configurable and logged text_queue_interval_ms, or queue bypass) and the Android enterprise-SDK relay. Acceptance: JSONL dry-run through a mock HTTP backend with per-cue timestamps; tests pass",
+   "User (B-53): register the Even developer account, apply for alpha access, send the F4 message; in the contiguous US consider the $49 rental for M27 steps 2-3 before buying",
+   "Side lane (cots-display-glasses): set #even-realities-g2-enterprise-sdk to Android 0.1.0-beta.15 (Maven Central and the Flutter README); upgrade the #even-hub-sdk grey levels and #even-realities-g2.grey_bits with the evenhub-templates README",
+   "Integrator: rebuild research/INDEX.md (python3 research/make_index.py), expecting a g2-display-path entry with 19 records. If LoFi rev 1.1 does not land, add 12.2 g to every head_mass_lofi_g and use a $988.57 BOM base"
+  ]
+ },
+ {
+  "id": "assistant-safety-guard",
+  "role": "engineer",
+  "title": "Assistant safety invariants as code (B-35): a guard on every outgoing Alert, enforced in Alert.__post_init__",
+  "status": "done",
+  "report": "cycles/c002/assistant-safety-guard.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 16,
+   "refuted": 4,
+   "unverifiable": 0
+  },
+  "summary": "I reproduced and fixed every red-team finding inside guard.py, events.py and test_guard.py. Missed classes are now caught ('Unsafe to fly', 'RII performed', 'Lot 42 released', 'Approved.', 'Inspection complete', 'No need for an RII'). False positives are fixed ('Only the inspector may close the RII', airworthiness directives, 'take off the gloves', possessives in ASK step names). The ASK exemption leak is closed, a post-construction message mutation is guarded, and the docstring sources are corrected (43.7 for who may approve return to service, 58.35(a) verbatim, plus 43.15 and EASA 145.A.50(a)). The guard has 59 rules, 130 adversarial cases and 74 neutral strings; the full suite (304) passes. Simulator outputs and the private scorecard are byte-identical with and without the guard (LoFi 65.1, HiFi 58.2), as planned.",
+  "rule_changes": [],
+  "issues_left": [
+   "Wire guard.check into assistant/procedure.validate (not owned here) so LLM-authored procedure text (B-10) is checked at load. Acceptance: a YAML whose step name is 'RII closed - aircraft airworthy' fails load() with the rule ids, and the 8 committed procedures plus procedures/real/*.yaml still load.",
+   "Engine: put OCR-read text in a marked span in wrong_object ALERTs so the guard withholds only the read label. Acceptance: an ALERT for a part read as 'UNSERVICEABLE' keeps 'Expected <label>' and withholds only the read text, and the guard tests stay green.",
+   "B-11 display adapter: call guard.check (strict in tests) on every rendered text beyond Alert.message, such as evidence labels and step names. Acceptance: an adapter test where a forbidden evidence string is withheld on the G2 text path.",
+   "Semantic layer or constrained output for LLM text (B-10, B-11), because the pattern guard misses pronouns, paraphrase, wildcards, split words and verdicts joined by 'and'. Acceptance: either LLM output is limited to template slots that pass check, or a held-out set of at least 100 paraphrased forbidden messages written by someone other than the guard's author is caught with recall at least 0.95, with zero violations on all engine templates and real procedures.",
+   "Decide the remaining safe-direction false positives ('Safe to use this pipette', 'Check that the part conforms to approved data', 'Calibration certification complete'). Acceptance: a recorded decision per string, with matching MUST_PASS or ADVERSARIAL entries in test_guard.py."
+  ],
+  "followups": [
+   "Wire guard.check into assistant/procedure.validate, which is not owned by this item, so LLM-authored procedure text (B-10) is checked at load: every title, step name, object label, detail 'what' and count 'what' must pass guard.check, otherwise load() fails with the rule ids. Acceptance: a test where a procedure YAML whose step name is 'RII closed - aircraft airworthy' fails to load, and the 8 committed procedures plus procedures/real/*.yaml still load.",
+   "B-11 display adapter: call guard.check (strict in tests) on any text the adapter renders beyond Alert.message, such as evidence labels and step names. Acceptance: an adapter test where a forbidden evidence string is withheld on the G2 text path.",
+   "Engine: put OCR-read text in an explicit quoted or marked span in wrong_object messages, so the guard can withhold only the read label rather than the whole alert. Acceptance: an ALERT for a part whose read label is 'SERVICEABLE' keeps 'Expected <label>' and withholds only the read text, and the guard tests stay green.",
+   "Wire guard.check into procedure.validate (B-10); keep the routing step 'Only the inspector may close the RII' and the pending step 'until the RII is complete' as test step names.",
+   "Engine wrong_object: mark OCR-read text as a span so the guard withholds only that span.",
+   "B-11 adapter: guard.check on evidence fields and any other rendered text.",
+   "Semantic second layer or template-slot output for LLM-generated cues before B-10 and B-11 ship."
+  ]
+ }
+]
