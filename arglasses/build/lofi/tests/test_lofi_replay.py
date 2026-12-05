@@ -79,12 +79,18 @@ def test_every_output_file_begins_with_dryrun_and_header_has_the_fields(session,
         assert first_line(out / f) == DRYRUN, f
     hdr = read_jsonl(out / "session.jsonl")[0]
     assert hdr["type"] == "header" and hdr["design"] == "lofi" and hdr["procedure"] == "WL-1"
-    for k in ("started_unix", "runtime_commit", "backend", "queue_interval_ms"):
+    for k in ("started_unix", "runtime_commit", "runtime_tracked", "runtime_sha256", "backend", "queue_interval_ms"):
         assert k in hdr
+    # build/ is git-ignored: the commit alone does not name the code, the hash does
+    assert len(hdr["runtime_sha256"]) == 64 and hdr["runtime_sha256"] == RT.code_sha256(
+        (LOFI / "runtime").glob("lofi_*.py"))
+    if hdr["runtime_tracked"] is False:
+        assert hdr["runtime_commit"].endswith("(runtime untracked)")
     assert isinstance(hdr["started_unix"], float) and hdr["backend"] == "mock"
     frames = read_csv(out / "frames.csv")
     assert frames and {f["image"] for f in frames} == {"none (dry run)"}
     assert any(f["reason"].startswith("obs:object") for f in frames)
+    assert "t_cap_unix_nominal" in frames[0] and "t_cap_unix" not in frames[0]  # synthetic, not a capture clock
     assert [float(f["t_cap_engine_s"]) for f in frames] == sorted(float(f["t_cap_engine_s"]) for f in frames)
     # the runtime's own session file replays through the runtime again
     assert run_cli("--replay", out / "session.jsonl", "--out", tmp_path / "again", "--dry-run") == 0

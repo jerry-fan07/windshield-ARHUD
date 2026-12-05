@@ -198,3 +198,39 @@ def test_a_held_block_that_does_not_fit_is_reported_as_dropped():
     for o in outs:  # every ASK in its hold window is either on the screen or reported dropped
         live = {x.seq for x in outs if x.seq <= o.seq}
         assert live == set(o.shown) | {x for d in o.dropped for x in d["seqs"]}
+
+
+def test_no_alert_or_ask_leaves_a_screen_silently():
+    """Sweep: every procedure x (no error + each error) x 2 seeds through the LoFi engine policy. Every posted screen
+    passes the guard and the limits, and an ALERT/ASK still in its hold window is either on a screen or reported in
+    Rendered.dropped (the full 15-seed sweep is in the cycle-3 fixer report)."""
+    import numpy as np
+    from assistant.engine import Engine
+    from assistant.perception import ListSource
+    from assistant.procedure import load_all
+    from assistant.session import run
+    from assistant.sim.perception import Perception
+    from assistant.sim.run import policy_for
+    from assistant.sim.trace import make_trace
+    from calc.params import load_params, load_requirements
+
+    params, ref = load_params("lofi"), load_requirements()["reference"]
+    pol = policy_for(params)
+    n_screens = n_merged = 0
+    for proc in load_all():
+        for err in [None] + list(proc.errors):
+            for seed in range(2):
+                rng = np.random.default_rng(seed)
+                tr = make_trace(proc, rng, [err] if err else [])
+                alerts = run(Engine(proc, pol), ListSource(Perception(params, ref, proc, rng).observe(tr)))
+                r = R.CueRenderer()
+                outs = [r.render(a) for a in alerts]
+                for i, (a, o) in enumerate(zip(alerts, outs)):
+                    n_screens += 1
+                    n_merged += len(o.merged)
+                    assert guard.check(o.text) == [] and o.body_bytes <= R.MAX_POST_BYTES
+                    assert sum(len(R.wrap_lines(b)) for b in o.text.split("\n")) <= R.MAX_LINES
+                    if a.level in ("ALERT", "ASK") and i + 1 < len(outs) and alerts[i + 1].t == a.t:
+                        nxt = outs[i + 1]
+                        assert o.seq in nxt.shown or any(o.seq in d["seqs"] for d in nxt.dropped), (proc.id, a)
+    assert n_screens > 500 and n_merged > 0
