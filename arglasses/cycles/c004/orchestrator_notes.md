@@ -41,3 +41,8 @@
     case at $1,006.49-1,015.26, and the up-to-10 m Arducam kit (if U6248 is not the CM3 kit) at $1,014.52. Neither is
     in the order today, so the score does not move, but the next LoFi designer item must name a cut that keeps either
     case <= $1,000. Put it in the backlog as a designer-lofi entry with that acceptance.
+12. **Cross-item test conflicts to check at integration.** (a) pilot-session-scorer reports
+    `build/lofi/tests/test_lofi_bringup.py::test_no_measured_src_in_this_items_files` failing on the `MEASURED:`
+    literal in `build/lofi/tests/test_lofi_measure.py` (lofi-m1-m3-harness lane); if that lane has not fixed it, scope
+    the bring-up test to its own item's files, not the whole directory, and say so. (b) egooops-lab-replay needs
+    replay-r-ai-7's hashlib allowance (both landed). Acceptance: `python3 -m pytest -q` 0 failed on the integrated tree.

@@ -42,9 +42,11 @@ the four acceptance metrics is 0.0033.
 - `/home/user/windshield-ARHUD/arglasses/assistant/tests/test_pilot_score.py` (23 -> 29 tests)
 - `/home/user/windshield-ARHUD/arglasses/cycles/c004/pilot-session-scorer.md` (this report)
 
-The orchestrator's WIP snapshot 48cbf40 already holds the worker's version of the five item files; `git diff HEAD`
-on them shows only the fixer's changes. No other file was edited, and nothing was written under `eval/` or
-`measurements/`. The fixer ran no git write command.
+The worker's version of the five item files is in the orchestrator's WIP snapshot 48cbf40; the fixer's
+changes (and a draft of this report) were swept into the orchestrator's commit b1e176a while the fixer worked, so
+`git diff 48cbf40 b1e176a -- arglasses/assistant/pilot arglasses/assistant/tests/test_pilot_score.py` shows the
+fixer's changes. No other file was edited, and nothing was written under `eval/` or `measurements/`. The fixer ran
+no git write command.
 
 ## Claims
 
@@ -68,7 +70,7 @@ Lenses: S = sources, E = engineering, I = integrity. C confirmed, R refuted, U u
 | 14 | ICC = one-way ANOVA with unequal-size n0 (Wu, Crespi & Wong 2012 eq 1); CV-adjusted DE (Rutterford et al. 2015 eq 17) as sensitivity, "as cited in protocol 6.5" | PMC3426610, PMC4521133 | C (content) / R (attribution) | C | C | Protocol 6.5 cites only Killip et al. 2004; the two papers are the scorer's own sources. README point 10 now gives DOIs (Crossref-checked) and PMC links. |
 | 15 | STEP_TAG is "live" on the shared tree; run_once/simulate take step_tag; export passes it explicitly | `assistant/sim/run.py` lines 118-128, 415 | C | C | C | none |
 | 16 | calc.sources: 0 source errors, 1 warning (model.yaml inject_p) | `python3 -m calc.sources` | C | C | C | Fixer rerun: same. |
-| 17 | Full suite: 1156 passed, 1 skipped, 1 failed (build/lofi test, not owned) | pytest log | C | U | U | Superseded; fixer's full run is under Checks. |
+| 17 | Full suite: 1156 passed, 1 skipped, 1 failed (build/lofi test, not owned) | pytest log | C | U | U | Superseded: the fixer's full run passes, 1310 passed, 1 skipped (see Checks). |
 
 ## Rule changes
 
@@ -179,7 +181,8 @@ test_pilot_score.py (23 -> 29 tests)
 - YAML: none written.
 - Private `ARGLASSES_OUT` sim/score check: not applicable (no design, sim model or eval input changed; the item moves
   no score). The `--compare` runs above call `simulate(write=False)` privately; nothing touched `eval/`.
-- Full suite `python3 -m pytest -q`: FULL_SUITE_RESULT
+- Full suite `python3 -m pytest -q` (shared tree, 07:27-07:46 UTC): **1310 passed, 1 skipped, exit 0** in 1111 s.
+  The worker's build/lofi failure is gone (fixed by its owner). Log: `/tmp/claude-0/s/889169790501/scratchpad/fix/pytest_full.txt`.
 
 ## Issues left
 

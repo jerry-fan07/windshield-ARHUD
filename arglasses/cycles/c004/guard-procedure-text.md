@@ -240,7 +240,7 @@ No reviewer verdict was found wrong on substance.
 | `python3 -m pytest -q` on a frozen `git archive 1eccb8a` with the 3 final owned files overlaid | **935 passed** in 680 s |
 | `python3 -m pytest -q assistant/tests/test_guard.py assistant/tests/test_procedure_rules.py assistant/tests/test_real_procedures.py build/lofi` (shared tree) | **541 passed** |
 | `python3 -m pytest -q assistant/tests/test_engine.py assistant/tests/test_engine_gates.py assistant/tests/test_replay_captaincook.py assistant/tests/test_replay_egooops.py` (shared tree) | **95 passed** |
-| `python3 -m pytest -q`, full shared tree | SHARED_FULL_RESULT |
+| `python3 -m pytest -q`, full shared tree | **1310 passed, 1 skipped** in 1185 s (concurrent items included) |
 | `pytest --collect-only assistant/tests/test_guard.py`; `len(guard.RULE_IDS)` | base 220 tests, 59 rules; final 292 tests, 60 rules |
 | Per-line ASK experiment: a scratch copy of the overlay with `_UNCERTAIN_QUOTE` as `re.M` and `[ \t]*please check\.?[ \t]*$`, running `pytest build/lofi assistant/tests/test_guard.py` | `check('ASK: '+RII_ASK+'\nCUE: x') == []`; `'ASK: ...\nRII closed.'` and `"I could not confirm 'X'. RII closed."` stay `b.rii_closed`; **2 failed** (the lofi render test at line 166, and the pin `test_ask_exemption_is_anchored_at_the_end_of_the_whole_text`), **348 passed**. Not landed. |
 | `ARGLASSES_OUT=<private> python3 -m assistant.sim.run --tier lofi --runs 100 --seed 7`, then `--tier hifi`, then `python3 -m eval.score --quiet`, on base and on the overlay | `cmp` identical for `sim_lofi.json`, `sim_hifi.json` and `scorecard.md`. LoFi **62.6** / 88.9 and HiFi **60.8** / 91.6 on both sides; full numbers under Rule changes. |
@@ -248,7 +248,7 @@ No reviewer verdict was found wrong on substance.
 | `captaincook.build_procedure` over `load_corpus().graphs` (overlay, cache `~/.cache/arglasses/captaincook4d`) | 24 OK, 382 display texts |
 | `egooops.build_procedure(task, n)` over `load_corpus().tasks` (shared tree; `egooops.py` is a concurrent file) | 5 OK (blacklight 8, cardboard 14, electronics 8, ion 9, tsumiki 7) |
 | Display-field comparison: the final deny-list `display_texts` against the worker's allow-list walk | identical field sets: scored 141 and 141; real 73 and 73 |
-| `git diff --stat 1eccb8a -- <owned files>` | `guard.py` +88/-11, `procedure.py` +81/-0, `test_guard.py` +256/-2. Other modified files in `git status` belong to concurrent items. |
+| `git diff --numstat 1eccb8a -- <owned files>` | `guard.py` +88/-11, `procedure.py` +81/-0, `test_guard.py` +256/-2. Other modified files in `git status` belong to concurrent items. During the fixer pass, the orchestrator's commits `d810b6b` ("WIP cycle 4: snapshot of in-progress lanes") and `65b92c3` captured the owned files. `git diff HEAD` on them is empty, so HEAD holds the fixer's final versions; this item ran no git write. |
 | YAML | none written |
 
 ## Issues left

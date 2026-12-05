@@ -30,8 +30,8 @@ Confirmed position vs step recognitions (gate integrity, backlog B-23):
   with more false detections opened more gates before their deadlines, so step noise raised the catch rates. The PSR
   recognisers with a published delay report a step 15.5-22.4 s after it is complete
   (data/perception-channels.yaml#chan-step-ondevice-stormpsr.psr_delay_s, #chan-step-ondevice-psr.psr_delay_s;
-  IndustReal Eq. 5 counts an earlier report as a false positive), too late to gate on; no delay is published for VLM
-  step recognisers, so the LoFi delay is the STORM-PSR stand-in (sim/perception.py). Cost: a run whose gate step has
+  IndustReal Eq. 5 counts an earlier report as a false positive), too late to gate on; a design without a declared
+  ai.channels.step.delay_s gets the STORM-PSR stand-in (sim/perception.py step_delay). Cost: a run whose gate step has
   no voice "next" and no check evidence opens that gate at the next confirmed step instead, or never if none follows.
   Count and detail readings confirm a position like object, value and well readings: each is read from the work of
   that step (the simulator emits them only for a performed step), unlike a recognition, which can be spurious anywhere.
@@ -52,11 +52,18 @@ sets. A design adopts an option only through a later Policy proposal (and a P16 
                     the due time, whatever the tick period. A voice "next" (step_start) for the verified step is not a
                     confirmation: the simulated person says "next" even for a step then skipped
                     (assistant/sim/perception.py, voice channel), and a gate already treats a start as position only.
-                    Why: published step recognisers report a step 15.5-22.4 s after it is complete (module docstring
-                    above), so at the next step's gate a true report has not arrived yet. Cost: the ASK lands after
-                    the gate, i.e. usually after the commit point (assistant/sim/trace.py commit_grace <= 5 s).
+                    Why: the IndustReal-trained step recognisers in data/perception-channels.yaml report a step on
+                    average 15.5-22.4 s after it is complete (STORM-PSR 15.5 s, B3 20.4-22.4 s; STORM-PSR on MECCANO
+                    88.6 s, https://arxiv.org/pdf/2510.12385v1#page=14 Table 1); the value a design uses is its own
+                    ai.channels.step.delay_s (data/engine-gates.yaml). So at the next step's gate a true report has
+                    not arrived yet (only when the gate directly follows the verified step; at a later gate the report
+                    has usually arrived and the hold of an ASK about a missed or omitted step is pure delay). Cost: the
+                    ASK lands after the gate, i.e. usually after the commit point (assistant/sim/trace.py commit_grace
+                    <= 5 s). The hold clock starts at gate time and the due time ignores the spread of real delays: a
+                    feed whose report delay is a constant equal to the deferral (both evaluation feeds today) shows the
+                    best case (data/engine-gates.yaml#engine-gate-step-ask-defer notes).
   gate_mode 'dag'   with preds (step id -> predecessor step ids; None = list order, each step after the previous
-                    one). A confirming signal for step i opens only step i's gate (once, on its first confirming
+                    one; preds without gate_mode 'dag' is refused, ValueError). A confirming signal for step i opens only step i's gate (once, on its first confirming
                     signal), and that gate checks the verify lists of step i and of every transitive DAG predecessor of
                     i (evidence `via` names the step whose verify list holds the check, when it is not i). The
                     max_jump filter uses DAG distance: the number of steps on the shortest DAG path to i from the
@@ -140,6 +147,8 @@ class Engine:
         self.deferral = dict(held=0, dropped=0, emitted=0, end_flush=0)  # counts, for reports
         self._preds: dict[str, list[str]] | None = None
         self._anc: dict[str, set[str]] | None = None
+        if preds is not None and self.opts.gate_mode != "dag":
+            raise ValueError("preds needs GateOptions(gate_mode='dag'); list mode would ignore it")
         if self.opts.gate_mode == "dag":
             self._preds, self._anc = self._dag(preds)
 

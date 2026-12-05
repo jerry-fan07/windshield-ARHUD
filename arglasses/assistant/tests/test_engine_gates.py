@@ -107,6 +107,9 @@ def test_policy_has_no_new_field_and_options_are_validated():
         Engine(p, opts=GateOptions(gate_mode="dag"), preds={"x9": ["a"]})
     with pytest.raises(ValueError, match="cycle"):
         Engine(p, opts=GateOptions(gate_mode="dag"), preds={"a": ["c"], "c": ["b"], "b": ["a"]})
+    for opts in (None, GateOptions(), GateOptions(step_ask_defer_s=5.0, end_gate=True)):  # list mode ignores no DAG
+        with pytest.raises(ValueError, match="gate_mode='dag'"):
+            Engine(p, opts=opts, preds={"b": ["a"]})
 
 
 # ------------------------------------------------------------------------------------------- deferral

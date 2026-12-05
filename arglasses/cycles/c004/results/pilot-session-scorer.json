@@ -1,0 +1,34 @@
+{
+ "id": "pilot-session-scorer",
+ "role": "engineer",
+ "title": "Pilot labelled-session scorer (B-47)",
+ "status": "done",
+ "report": "cycles/c004/pilot-session-scorer.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 12,
+  "refuted": 2,
+  "unverifiable": 3
+ },
+ "summary": "The fixer checked all three red-team reviews of the B-47 pilot scorer and moved it to b47-1.1. A real pilot can no longer lower R-AI-6 or raise recall through labels alone or missing records: (b)/(d) adjudications need their truth line or averted seed, bare truth lines and ASKs without found are refused, and a tier mismatch is refused. Claims are tightened: no claim from DRYRUN input or from the ASSUMED planning rho, and R-AI-8 uses protocol 7.1's fallback. p_notice is now per seed, and citations are fixed. The acceptance reproduces exactly on the 1eccb8a snapshot and within 0.0033 on the current shared tree, and the full suite passes (1310 passed, 1 skipped).",
+ "rule_changes": [],
+ "issues_left": [
+  "DRYRUN first line for exported JSONL (owner: assistant/perception/jsonl.py, or the integrator for CYCLE.md). The export marks DRYRUN only in the JSONL header. Acceptance: either read_session skips a leading DRYRUN line, export.py writes that line and a round-trip test passes; or CYCLE.md states that a JSONL header with DRYRUN: true satisfies the rule.",
+  "p_notice unit mismatch (analyst; assistant/sim/run.py and model.yaml). The simulator draws one notice per check, while protocol 7.3 estimates p_notice per seed. On the LoFi oracle export the per-seed value is 0.825 against the model's 0.8. Acceptance: one unit is chosen and used by both the simulator and 7.3, and the export's recovered p_notice equals model.yaml p_notice within its Wilson interval.",
+  "Clean-step FA coverage fill (owner: assistant/sim/run.py). Add a per-procedure clean-step FA rate to eval/sim_<tier>.json. Acceptance: _coverage_rate in score.py fills the clean-step basis, with a test.",
+  "Protocol 5.5 sidecar fields (protocol owner). Add participant, arm, work_s, step boundaries, turned_away_t, alert_index, per-ASK found, corrected_t, the alert-index key for fa.csv, header design, and the (b)/(d) evidence rule. Alternatively, write a CSV-to-JSON converter. Acceptance: the protocol table and assistant/pilot/README.md list the same fields.",
+  "Protocol rulings that the scorer currently reports both ways (protocol owner): self-correction as primary (5.3, 7.5) or sensitivity only (7.1); 5.4 (d) 'none counted' as dropped or as missed; credit for ASK-only matches in arm-B shadow mode. Acceptance: the protocol states one rule for each, and score.py VARIANTS and README points 5-6 match it."
+ ],
+ "followups": [
+  "B-75 / B-46: add a pilot content check to calc.sources.measurement(scope='model') that requires the summary.json fields listed in assistant/pilot/README.md (scorer_version, estimates, bounds, n, n_eff, DE, coverage, sensitivities, leak_check.ok). Acceptance: a non-DRYRUN summary missing any of them grades below PILOT_FORM_GRADE, and the DRYRUN test in test_pilot_score.py still grades 0.",
+  "Write the analyst rule for crediting a measured R-AI-4..8 row (B-46) from summary.json claim_met plus the coverage block. Acceptance: eval/score.py reads a pilot summary only when coverage.complete is true and leak_check.ok is true, with a unit test.",
+  "Add a per-procedure clean-step FA rate to eval/sim_<tier>.json so the 7.2 coverage fill also covers the clean-step basis. Acceptance: _coverage_rate in assistant/pilot/score.py fills the clean-step basis and a test covers it.",
+  "Amend research/pilot-protocol.md 5.5 to define the sidecar fields the scorer needs: participant, arm, work_s, step boundaries, turned_away_t, alert_index, corrected_t, per-ASK found. Alternatively, add a CSV-to-JSON converter. Acceptance: the protocol table and assistant/pilot/README.md list the same fields.",
+  "Fix the conflict between build/lofi/tests/test_lofi_bringup.py::test_no_measured_src_in_this_items_files and the 'MEASURED:' literal in build/lofi/tests/test_lofi_measure.py (owned by the LoFi build items). Acceptance: full pytest passes.",
+  "B-75: pilot content check in calc.sources.measurement(scope='model') requiring the summary.json fields (scorer_version, estimates, bounds, n, n_eff, DE, coverage, sensitivities, leak_check.ok, rho_estimated). Acceptance: a non-DRYRUN summary missing any of them grades below PILOT_FORM_GRADE, and the DRYRUN test still grades 0.",
+  "B-46 analyst rule for crediting measured R-AI-4..8. Acceptance: eval/score.py reads a pilot summary only if it is not DRYRUN, measurement() grades it above 0, coverage.complete and leak_check.ok are true, and its tier matches the row, with a unit test for each refusal.",
+  "Preregistration (protocol 7.5 items 1 and 7): record SCORER_VERSION b47-1.1 with its commit hash, and BOOT_SEED 47.",
+  "Optionally rerun export --compare on the committed end-of-cycle-4 tree and record the live-tagging values with the commit hash."
+ ]
+}
