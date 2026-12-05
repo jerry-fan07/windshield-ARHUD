@@ -1,0 +1,114 @@
+DRYRUN
+{
+ "tier": "lofi",
+ "unscored": true,
+ "replay_asks_per_hour": 12.989284933304175,
+ "interval_95": [
+  12.34250375788778,
+  13.526586191053003
+ ],
+ "interval_method": "participant-cluster percentile bootstrap of the value, 4000 draws, seed 7; each draw takes the max over f of the resampled (A_f / S) x R",
+ "formula": "max over f in {design ai.channels.step.fp_per_min, 0} of (A_f / S) x R (P16 item 1)",
+ "feed": "design",
+ "variant": "D",
+ "seed": 7,
+ "binding_f": 0.0,
+ "runs": [
+  {
+   "f": 1.96,
+   "role": "design value",
+   "A": 398,
+   "value": 3.4011417127993826,
+   "A_D_own": 335
+  },
+  {
+   "f": 0.0,
+   "role": "floor (f = 0)",
+   "A": 1520,
+   "value": 12.989284933304175,
+   "A_D_own": 1220
+  }
+ ],
+ "A": {
+  "1.96": 398,
+  "0": 1520
+ },
+ "S": 2432,
+ "R": 20.78285589328668,
+ "R_steps": 66,
+ "R_seconds": 11432.5,
+ "R_procedures": [
+  "AM-1",
+  "AM-2",
+  "AM-3",
+  "AM-4",
+  "WL-1",
+  "WL-2",
+  "WL-3",
+  "WL-4"
+ ],
+ "normal_recordings": 164,
+ "normal_hours": 47.43696193500001,
+ "false_asks_per_hour_unscored": {
+  "D": {
+   "1.96": 8.39008199018637,
+   "0": 32.04252418362634
+  },
+  "D-own": {
+   "1.96": 7.062003685207122,
+   "0": 25.71834177896325
+  }
+ },
+ "missing_step_before_commit": {
+  "variant": "D",
+  "n": 283,
+  "by_f": {
+   "1.96": 0.47703180212014135,
+   "0": 0.49823321554770317
+  },
+  "wilson95_by_f": {
+   "1.96": [
+    0.41953716956122467,
+    0.5351416273830959
+   ],
+   "0": [
+    0.44039474116444816,
+    0.5561190124466534
+   ]
+  },
+  "at_binding_f": 0.49823321554770317
+ },
+ "design": {
+  "params": "designs/lofi/params.yaml",
+  "params_raw_sha256": "0520a21e9e7e931b06c683167726ada753aa6ea155bc3b6bbb8de51a95fdb6a3",
+  "inputs": {
+   "ai.channels.voice.compliance": 0.74,
+   "ai.channels.step.recall": 0.433,
+   "ai.channels.step.fp_per_min": 1.96,
+   "ai.channels.step.path": "vlm",
+   "audio.asr_noise_dba": 63.8,
+   "ai.policy.trust_sequence": false,
+   "ai.policy.ask_min_severity": 2,
+   "ai.policy.cue_min_severity": 2,
+   "latency.vlm": "summed subtree"
+  },
+  "p_voice_next": 0.7178,
+  "recall": 0.433,
+  "delay_s": 4.07,
+  "delay_rule": "i: design ai.channels.step.delay_s",
+  "delay_src": "design ai.channels.step.delay_s (derived: 4.07 s, data/lofi-rev1-3.yaml#sigmacollab-end-state-delay-image.step_delay_s_lofi_5s_poll: the median proprietary zero-shot VLM's true-positive mean delay from the correct end state to its first 'Yes' on single egocentric images plus the task, current sub-step, elapsed time and dialog transcript at a 3 s query period, 3.068 s (SigmaCollab correct-end-state benchmark, https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md), plus half the extra period at this design's poll of one image every 5 s, (5 - 3) / 2 = 1.0 s (the 0.2 fps crop cadence of data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min and designs/lofi/design.md section 11). It holds no model response time, because SigmaCollab ran every query offline: that time is the VLM path latency, chiefly cloud_roundtrip 3,203 ms (https://arxiv.org/pdf/2607.16318, Table 1) and the gateway queue (data/g2-display-path.yaml#g2path-men-g2-ble-gateway.text_queue_interval_ms), which follows this delay)",
+  "lat_s": 3.516,
+  "setting": "lab_bench",
+  "asr_ok": 0.97
+ },
+ "corpus": {
+  "url": "https://github.com/CaptainCook4D/annotations",
+  "commit": "a8a920a3293c4db27099a20ddbe3a3a9be1283e3",
+  "manifest": "assistant/replay/corpus_manifest.json",
+  "manifest_sha256": "3a22805159d1e2ff2ce7ff06619125c1d6d3e72f8dde4fe1869d75e9f75abedc",
+  "files_verified": 29
+ },
+ "code_state": "git 6589719, dirty: yes (6 uncommitted paths under arglasses/)",
+ "generated": "2026-12-05",
+ "scorecard_line": "CaptainCook4D replay (DRYRUN, unscored): 12.99/h [12.34, 13.53]"
+}

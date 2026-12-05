@@ -768,3 +768,28 @@ def test_no_counted_entry_grades_zero():
     if p.raw.get("connected_tools"):
         pytest.skip("LoFi now lists connected tools")
     assert M.confidence("connected_tool_count", p, load_bom("lofi"))[1] == 0.0  # was a 1.0 fallback
+
+
+def test_p14_b_uncounted_entries_are_none(tool_records):
+    """P14(b) (cycles/c004/rule-review/P14.md, integrated in cycle 4): the simulator builds Perception.tool_ranges from
+    connected_tools()["entries"] only, so graded() leaves out (None) every leaf of an entry P11 (b) does not count (a
+    phantom with no BOM line), of a later entry for an already counted record, and a counted entry's range.<kind> for a
+    kind whose range covers no procedure value. The counted entry's covering range still enters at its grade."""
+    p, bom = FIXTURES["hifi"]()
+    counted = _entry(PICUS, ["pipette_volume", "madeup"], tag=None,
+                     range={"pipette_volume": {"v": [5, 120], "src": URL}, "madeup": {"v": [0, 1], "src": URL}})
+    dup = copy.deepcopy(counted)
+    phantom = {"name": "fake", "kinds": {"v": ["torque_ftlb"], "src": URL},
+               "range": {"torque_ftlb": {"v": [1, 1000], "src": URL}}}
+    raw = copy.deepcopy(p.raw)
+    raw["connected_tools"] = [counted, dup, phantom]
+    q, bom = _params("hifi", raw), list(bom) + [_line(PICUS, 900)]
+    assert M.connected_tools(q, bom)["entries"] == {0: {"pipette_volume"}}
+    g = M.graded(q, M.sim_reads(), bom)
+    assert g["connected_tools[0].range.pipette_volume"] is not None
+    assert g["connected_tools[0].kinds"] is not None
+    assert g.get("connected_tools[0].range.madeup") is None
+    out = [k for k in g if k.startswith(("connected_tools[1]", "connected_tools[2]"))]
+    assert out and all(g[k] is None for k in out), {k: g[k] for k in out}
+    u = M._union(q, bom)  # evidence % counts none of them
+    assert all(u[k] is None for k in u if k.startswith(("connected_tools[1]", "connected_tools[2]")))

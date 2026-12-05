@@ -12,11 +12,13 @@ Two scores per tier:
             so a design cannot win on assumptions. This is the headline number the cycle tries to raise.
 Evidence grade of an input (calc.sources.leaf_grade): 1.0 sourced, or a valid measurement record of the tier's own
 unit (calc.sources.measurement, P2(a)); at most 0.75 for an integration-ladder leaf not yet measured (P2(b)); 0.5
-unverified or derived (0 for an UNVERIFIED src naming no input or a derived src naming an ASSUMED input, P11(c));
-0.0 assumed. Simulated metrics take half their grade from the design's perception inputs and half from
-assistant/sim/model.yaml. A metric's inputs are its exact
-read set (calc/metrics.py READS, assistant/sim/reads.py); the Evidence column is the mean over the union of those sets
-(calc.metrics.evidence; cycle 3, P11 (a): a series break from the all-leaves mean used before).
+unverified or derived, at most its lowest named input (0 for an UNVERIFIED or derived src naming no input, or naming
+or saying ASSUMED; P11(c), P15; code, config and program files are not inputs, P15(d)); 0.0 assumed. Simulated metrics
+take half their grade from the design's perception inputs and half from assistant/sim/model.yaml. A metric's inputs
+are its exact read set (calc/metrics.py READS, assistant/sim/reads.py); a summed subtree (latency.fast, latency.vlm,
+mass.head, power.items) is one value-weighted entry, P13 (cycle 4: a series break). The Evidence column is the mean
+over the union of those sets (calc.metrics.evidence; cycle 3, P11 (a): a series break from the all-leaves mean used
+before).
 The wear gate line (calc/weargate.py, P5) is a status read from the user's build/<tier>/safety/ records; it changes no
 score, claimed score or evidence.
 """
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import subprocess
@@ -94,6 +97,24 @@ def score_tier(tier: str, reqs: dict):
                 rows=rows, bom_total=metrics["bom_total_usd"][0])
 
 
+def replay_line(tier: str) -> str:
+    """P16 item 3 (cycles/c004/rule-review/P16.md): the CaptainCook4D replay value under R-AI-7, printed and never
+    scored. Reads only out_dir()/replay_<tier>.json, which `python3 -m assistant.replay.captaincook --score-json
+    --tier <tier>` writes (first line DRYRUN), never the replay's Markdown report. A file computed on another design
+    (design.params_raw_sha256 differs from the current design's fingerprint) is stale and prints 'replay not run'."""
+    try:
+        head, body = (out_dir() / f"replay_{tier}.json").read_text().split("\n", 1)
+        d = json.loads(body)
+        canon = json.dumps(load_params(tier).raw, sort_keys=True, separators=(",", ":"), default=str)
+        if (head != "DRYRUN" or d["tier"] != tier
+                or d["design"]["params_raw_sha256"] != hashlib.sha256(canon.encode()).hexdigest()):
+            return "replay not run"
+        lo, hi = d["interval_95"]
+        return f"CaptainCook4D replay (DRYRUN, unscored): {d['replay_asks_per_hour']:.2f}/h [{lo:.2f}, {hi:.2f}]"
+    except (OSError, ValueError, KeyError, TypeError):
+        return "replay not run"
+
+
 def fmt(v):
     if v is None:
         return "—"
@@ -123,8 +144,9 @@ def render(results, cycle):
                 "|---|---|---|---|---|---|---|---|"]
         for x in sorted(r["rows"], key=lambda x: (x["credit"] * x["conf"], -x["weight"])):
             flag = " ⚠" if x["hard"] and x["credit"] < 1 else ""
+            how = x["how"] + (f"; {replay_line(r['tier'])}" if x["id"] == "R-AI-7" else "")
             out.append(f"| {x['id']}{flag} | {x['title']} | {fmt(x['value'])} | {x['op']} {fmt(x['target'])} | "
-                       f"{x['credit']:.2f} | {x['grade']:.2f} | {x['weight']} | {x['how']} |")
+                       f"{x['credit']:.2f} | {x['grade']:.2f} | {x['weight']} | {how} |")
         gaps = sorted(r["rows"], key=lambda x: -(1 - x["credit"] * x["conf"]) * x["weight"])[:6]
         out += ["", "Largest weighted gaps (weight x (1 - credit x confidence)): " + "; ".join(
             f"{g['id']} {(1 - g['credit'] * g['conf']) * g['weight']:.1f}"

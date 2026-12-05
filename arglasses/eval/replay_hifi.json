@@ -1,0 +1,114 @@
+DRYRUN
+{
+ "tier": "hifi",
+ "unscored": true,
+ "replay_asks_per_hour": 11.502353631728564,
+ "interval_95": [
+  11.074452768270579,
+  11.887647598311037
+ ],
+ "interval_method": "participant-cluster percentile bootstrap of the value, 4000 draws, seed 7; each draw takes the max over f of the resampled (A_f / S) x R",
+ "formula": "max over f in {design ai.channels.step.fp_per_min, 0} of (A_f / S) x R (P16 item 1)",
+ "feed": "design",
+ "variant": "D",
+ "seed": 7,
+ "binding_f": 0.0,
+ "runs": [
+  {
+   "f": 0.064,
+   "role": "design value",
+   "A": 1277,
+   "value": 10.9127084604141,
+   "A_D_own": 1236
+  },
+  {
+   "f": 0.0,
+   "role": "floor (f = 0)",
+   "A": 1346,
+   "value": 11.502353631728564,
+   "A_D_own": 1304
+  }
+ ],
+ "A": {
+  "0.064": 1277,
+  "0": 1346
+ },
+ "S": 2432,
+ "R": 20.78285589328668,
+ "R_steps": 66,
+ "R_seconds": 11432.5,
+ "R_procedures": [
+  "AM-1",
+  "AM-2",
+  "AM-3",
+  "AM-4",
+  "WL-1",
+  "WL-2",
+  "WL-3",
+  "WL-4"
+ ],
+ "normal_recordings": 164,
+ "normal_hours": 47.43696193500001,
+ "false_asks_per_hour_unscored": {
+  "D": {
+   "0.064": 26.919936435849237,
+   "0": 28.374498388921747
+  },
+  "D-own": {
+   "0.064": 26.05563150721195,
+   "0": 27.489112852268917
+  }
+ },
+ "missing_step_before_commit": {
+  "variant": "D",
+  "n": 283,
+  "by_f": {
+   "0.064": 0.6113074204946997,
+   "0": 0.6148409893992933
+  },
+  "wilson95_by_f": {
+   "0.064": [
+    0.5533865511223115,
+    0.666246971378289
+   ],
+   "0": [
+    0.556966429589731,
+    0.6696395856886665
+   ]
+  },
+  "at_binding_f": 0.6148409893992933
+ },
+ "design": {
+  "params": "designs/hifi/params.yaml",
+  "params_raw_sha256": "32f9705c404eb502291dce0d2dd898157ab2fbd50f734dac37e0ccc79f7c2d3f",
+  "inputs": {
+   "ai.channels.voice.compliance": 0.95,
+   "ai.channels.step.recall": 0.816,
+   "ai.channels.step.fp_per_min": 0.064,
+   "ai.channels.step.path": "fast",
+   "audio.asr_noise_dba": 88,
+   "ai.policy.trust_sequence": false,
+   "ai.policy.ask_min_severity": 2,
+   "ai.policy.cue_min_severity": 2,
+   "latency.fast": "summed subtree"
+  },
+  "p_voice_next": 0.9215,
+  "recall": 0.816,
+  "delay_s": 20.4,
+  "delay_rule": "i: design ai.channels.step.delay_s",
+  "delay_src": "design ai.channels.step.delay_s (data/perception-channels.yaml#chan-step-ondevice-psr-errorruns.psr_delay_s)",
+  "lat_s": 0.41291,
+  "setting": "lab_bench",
+  "asr_ok": 0.97
+ },
+ "corpus": {
+  "url": "https://github.com/CaptainCook4D/annotations",
+  "commit": "a8a920a3293c4db27099a20ddbe3a3a9be1283e3",
+  "manifest": "assistant/replay/corpus_manifest.json",
+  "manifest_sha256": "3a22805159d1e2ff2ce7ff06619125c1d6d3e72f8dde4fe1869d75e9f75abedc",
+  "files_verified": 29
+ },
+ "code_state": "git 6589719, dirty: yes (7 uncommitted paths under arglasses/)",
+ "generated": "2026-12-05",
+ "scorecard_line": "CaptainCook4D replay (DRYRUN, unscored): 11.50/h [11.07, 11.89]"
+}

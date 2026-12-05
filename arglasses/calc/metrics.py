@@ -28,7 +28,8 @@ leaves (summands), w_i = v_i when g_i > 0 and max(v_i, SUBTREE_FLOOR x T) when g
 summand, or T = 0, gives g_S = 0 (_subtree_entries). A sourced 0 weighs 0 and cannot raise g_S; an ASSUMED 0 weighs
 SUBTREE_FLOOR x T and lowers it. An S with no summand takes its declared fallback. The connected_tools[i] leaves of an
 entry P11 (b) does not count (or a second entry for an already counted record), and a counted entry's range.<kind> for a
-kind whose range covers no procedure value, enter at grade 0 (graded(); cycle-3 fixer refinement).
+kind whose range covers no procedure value, stay out of every set (None; graded(), P14(b): the simulator builds its tool
+ranges from connected_tools()["entries"] only, so it does not read them).
 
 R-SNS-5 (P11 (b), P10 §6): connected_tools() counts distinct cited records; R-BUD-1 (P10): part lines only, with an
 unscored landed estimate; R-SAF-1 (P5, P12): z87().
@@ -430,8 +431,8 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
     count. grade = mean over the counted records of min(kinds leaf grade, range grade, check(record.live_interface)),
     each record taken from its first counted entry (P14(b), cycles/c004/rule-review/P14.md);
     0.0 when nothing counts. entries: the index of the first entry counted for each record -> the listed kinds whose
-    range covers a procedure value; graded() enters every other entry's leaves, and a counted entry's range.<kind> for
-    any other kind, at grade 0."""
+    range covers a procedure value; graded() leaves out (None) every other entry's leaves, and a counted entry's
+    range.<kind> for any other kind (P14(b): the simulator reads none of them)."""
     from . import sources
     from assistant.sim.perception import tool_ranges
     tools = p.raw.get("connected_tools") or []
@@ -844,9 +845,9 @@ def summand_errors(p: Params) -> list[tuple[str, str]]:
 def graded(p: Params, decl: list[tuple], bom: list[BomLine] | None = None) -> dict[str, float | None]:
     """Concrete path -> evidence grade (None: stays out) for one declared set (module docstring). A connected_tools[i]
     leaf enters at its grade only for the first entry P11 (b) counts for its record, and range.<kind> only for a kind
-    whose range covers a procedure value; every other connected_tools leaf the design writes enters at grade 0 (the
-    simulator still reads it, but it rests on no bought, connected instrument). bom: the tier's bom.csv (read from disk
-    when None and the set has a connected_tools path)."""
+    whose range covers a procedure value; every other connected_tools leaf stays out (None, P14(b): the simulator builds
+    Perception.tool_ranges from connected_tools()["entries"] only, so it reads none of them). bom: the tier's bom.csv
+    (read from disk when None and the set has a connected_tools path)."""
     out: dict[str, float | None] = {}
     tool_ok: dict[int, set[str]] | None = None
     for path, fb in expand(p, decl):
@@ -860,7 +861,7 @@ def graded(p: Params, decl: list[tuple], bom: list[BomLine] | None = None) -> di
             i, kind = int(mt.group(1)), mt.group(2)
             if i not in tool_ok or (kind is not None and kind not in tool_ok[i]):
                 if path in p.leaves:
-                    out[path] = 0.0
+                    out[path] = None  # P14(b): not read by the simulator (assistant/sim/perception.py tool_ranges)
                 continue
         if path.endswith(".*"):
             ent = _subtree_entries(path[:-2], p.subtree(path[:-2]), p)

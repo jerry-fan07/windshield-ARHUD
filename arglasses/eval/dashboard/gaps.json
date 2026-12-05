@@ -1,16 +1,16 @@
 {
  "rows": [
   {
-   "key": "hifi:R-DSP-7",
+   "key": "hifi:R-AI-5",
    "track": "hifi",
-   "req": "R-DSP-7",
-   "title": "World-locked registration error at the work (degrees)",
-   "value": 0.5042074732686932,
-   "target": "<= 0.3",
-   "credit": 0.8,
-   "evidence": 0.5,
+   "req": "R-AI-5",
+   "title": "Simulated errors caught before their commit point (fraction of injected errors)",
+   "value": 0.732,
+   "target": ">= 0.85",
+   "credit": 0.74,
+   "evidence": 0.37,
    "weight": 8,
-   "gap": 4.02,
+   "gap": 4.87,
    "kind": "performance"
   },
   {
@@ -18,12 +18,25 @@
    "track": "hifi",
    "req": "R-AI-4",
    "title": "Simulated error recall over all use cases (fraction of injected errors alerted)",
-   "value": 0.882,
+   "value": 0.802,
    "target": ">= 0.9",
-   "credit": 0.95,
+   "credit": 0.76,
    "evidence": 0.37,
    "weight": 8,
-   "gap": 3.94,
+   "gap": 4.8,
+   "kind": "performance"
+  },
+  {
+   "key": "hifi:R-DSP-7",
+   "track": "hifi",
+   "req": "R-DSP-7",
+   "title": "World-locked registration error at the work (degrees)",
+   "value": 0.30065686211360615,
+   "target": "<= 0.3",
+   "credit": 1.0,
+   "evidence": 0.25,
+   "weight": 8,
+   "gap": 4.5,
    "kind": "performance"
   },
   {
@@ -31,38 +44,25 @@
    "track": "lofi",
    "req": "R-AI-4",
    "title": "Simulated error recall over all use cases (fraction of injected errors alerted)",
-   "value": 0.813,
+   "value": 0.716,
    "target": ">= 0.75",
-   "credit": 1.0,
+   "credit": 0.92,
    "evidence": 0.35,
    "weight": 8,
-   "gap": 3.89,
-   "kind": "evidence"
+   "gap": 4.2,
+   "kind": "performance"
   },
   {
    "key": "lofi:R-AI-5",
    "track": "lofi",
    "req": "R-AI-5",
    "title": "Simulated errors caught before their commit point (fraction of injected errors)",
-   "value": 0.694,
+   "value": 0.576,
    "target": ">= 0.6",
-   "credit": 1.0,
+   "credit": 0.94,
    "evidence": 0.35,
    "weight": 8,
-   "gap": 3.89,
-   "kind": "evidence"
-  },
-  {
-   "key": "hifi:R-AI-5",
-   "track": "hifi",
-   "req": "R-AI-5",
-   "title": "Simulated errors caught before their commit point (fraction of injected errors)",
-   "value": 0.839,
-   "target": ">= 0.85",
-   "credit": 0.98,
-   "evidence": 0.37,
-   "weight": 8,
-   "gap": 3.86,
+   "gap": 4.13,
    "kind": "performance"
   },
   {
@@ -73,9 +73,9 @@
    "value": 358.0,
    "target": "<= 200",
    "credit": 0.21,
-   "evidence": 0.33,
+   "evidence": 0.37,
    "weight": 4,
-   "gap": 3.59,
+   "gap": 3.56,
    "kind": "performance"
   },
   {
@@ -86,9 +86,9 @@
    "value": 218.8,
    "target": "<= 130",
    "credit": 0.26,
-   "evidence": 0.38,
+   "evidence": 0.46,
    "weight": 4,
-   "gap": 3.45,
+   "gap": 3.38,
    "kind": "performance"
   },
   {
@@ -96,12 +96,12 @@
    "track": "lofi",
    "req": "R-AI-6",
    "title": "Simulated false alarms per hour of work",
-   "value": 0.91,
+   "value": 1.2,
    "target": "<= 2.0",
    "credit": 1.0,
    "evidence": 0.35,
    "weight": 6,
-   "gap": 2.92,
+   "gap": 2.91,
    "kind": "evidence"
   },
   {
@@ -109,25 +109,51 @@
    "track": "hifi",
    "req": "R-AI-6",
    "title": "Simulated false alarms per hour of work",
-   "value": 0.6,
+   "value": 0.89,
    "target": "<= 1.0",
    "credit": 1.0,
    "evidence": 0.37,
    "weight": 6,
-   "gap": 2.81,
+   "gap": 2.82,
    "kind": "evidence"
+  },
+  {
+   "key": "hifi:R-AI-8",
+   "track": "hifi",
+   "req": "R-AI-8",
+   "title": "Simulated errors that never reach their commit point (prevented by a timely pre-cue, or caught before commit)",
+   "value": 0.747,
+   "target": ">= 0.9",
+   "credit": 0.62,
+   "evidence": 0.37,
+   "weight": 4,
+   "gap": 2.69,
+   "kind": "performance"
+  },
+  {
+   "key": "lofi:R-AI-8",
+   "track": "lofi",
+   "req": "R-AI-8",
+   "title": "Simulated errors that never reach their commit point (prevented by a timely pre-cue, or caught before commit)",
+   "value": 0.598,
+   "target": ">= 0.7",
+   "credit": 0.74,
+   "evidence": 0.35,
+   "weight": 4,
+   "gap": 2.47,
+   "kind": "performance"
   },
   {
    "key": "hifi:R-BUD-1",
    "track": "hifi",
    "req": "R-BUD-1",
    "title": "Complete build cost within the tier budget (market price of every part)",
-   "value": 8623.9,
+   "value": 8618.9,
    "target": "<= 10000",
    "credit": 1.0,
-   "evidence": 0.69,
+   "evidence": 0.7,
    "weight": 10,
-   "gap": 2.32,
+   "gap": 2.29,
    "kind": "evidence"
   },
   {
@@ -142,19 +168,6 @@
    "weight": 6,
    "gap": 2.25,
    "kind": "evidence"
-  },
-  {
-   "key": "hifi:R-AI-8",
-   "track": "hifi",
-   "req": "R-AI-8",
-   "title": "Simulated errors that never reach their commit point (prevented by a timely pre-cue, or caught before commit)",
-   "value": 0.859,
-   "target": ">= 0.9",
-   "credit": 0.9,
-   "evidence": 0.37,
-   "weight": 4,
-   "gap": 2.09,
-   "kind": "performance"
   },
   {
    "key": "lofi:R-SNS-5",
@@ -196,17 +209,17 @@
    "kind": "performance"
   },
   {
-   "key": "lofi:R-AI-8",
-   "track": "lofi",
-   "req": "R-AI-8",
-   "title": "Simulated errors that never reach their commit point (prevented by a timely pre-cue, or caught before commit)",
-   "value": 0.719,
-   "target": ">= 0.7",
-   "credit": 1.0,
-   "evidence": 0.35,
-   "weight": 4,
-   "gap": 1.95,
-   "kind": "evidence"
+   "key": "hifi:R-WER-2",
+   "track": "hifi",
+   "req": "R-WER-2",
+   "title": "Runtime per battery (h)",
+   "value": 2.3421961325966847,
+   "target": ">= 3",
+   "credit": 0.67,
+   "evidence": 0.39,
+   "weight": 3,
+   "gap": 1.91,
+   "kind": "performance"
   },
   {
    "key": "lofi:R-SAF-1",
@@ -248,16 +261,29 @@
    "kind": "evidence"
   },
   {
-   "key": "hifi:R-WER-2",
+   "key": "hifi:R-AI-1",
    "track": "hifi",
-   "req": "R-WER-2",
-   "title": "Runtime per battery (h)",
-   "value": 2.3421961325966847,
-   "target": ">= 3",
-   "credit": 0.67,
-   "evidence": 0.42,
+   "req": "R-AI-1",
+   "title": "Fast local check latency, event to alert (ms)",
+   "value": 412.91,
+   "target": "<= 250",
+   "credit": 0.78,
+   "evidence": 0.33,
    "weight": 3,
-   "gap": 1.87,
+   "gap": 1.83,
+   "kind": "performance"
+  },
+  {
+   "key": "lofi:R-AI-1",
+   "track": "lofi",
+   "req": "R-AI-1",
+   "title": "Fast local check latency, event to alert (ms)",
+   "value": 664.0,
+   "target": "<= 600",
+   "credit": 0.95,
+   "evidence": 0.28,
+   "weight": 3,
+   "gap": 1.69,
    "kind": "performance"
   },
   {
@@ -271,19 +297,6 @@
    "evidence": 0.5,
    "weight": 2,
    "gap": 1.68,
-   "kind": "performance"
-  },
-  {
-   "key": "hifi:R-AI-1",
-   "track": "hifi",
-   "req": "R-AI-1",
-   "title": "Fast local check latency, event to alert (ms)",
-   "value": 412.91,
-   "target": "<= 250",
-   "credit": 0.78,
-   "evidence": 0.46,
-   "weight": 3,
-   "gap": 1.6,
    "kind": "performance"
   },
   {
@@ -356,7 +369,7 @@
    "track": "lofi",
    "req": "R-AI-7",
    "title": "Simulated confirmation prompts (\"I could not see X, please confirm\") per hour",
-   "value": 3.56,
+   "value": 3.77,
    "target": "<= 10",
    "credit": 1.0,
    "evidence": 0.35,
@@ -369,25 +382,12 @@
    "track": "hifi",
    "req": "R-AI-7",
    "title": "Simulated confirmation prompts (\"I could not see X, please confirm\") per hour",
-   "value": 3.7,
+   "value": 4.38,
    "target": "<= 5",
    "credit": 1.0,
    "evidence": 0.37,
    "weight": 3,
    "gap": 1.41,
-   "kind": "evidence"
-  },
-  {
-   "key": "lofi:R-WER-2",
-   "track": "lofi",
-   "req": "R-WER-2",
-   "title": "Runtime per battery (h)",
-   "value": 9.027480916030536,
-   "target": ">= 3",
-   "credit": 1.0,
-   "evidence": 0.42,
-   "weight": 3,
-   "gap": 1.31,
    "kind": "evidence"
   },
   {
@@ -404,16 +404,16 @@
    "kind": "performance"
   },
   {
-   "key": "lofi:R-AI-1",
+   "key": "lofi:R-WER-2",
    "track": "lofi",
-   "req": "R-AI-1",
-   "title": "Fast local check latency, event to alert (ms)",
-   "value": 583.0,
-   "target": "<= 600",
+   "req": "R-WER-2",
+   "title": "Runtime per battery (h)",
+   "value": 9.027480916030536,
+   "target": ">= 3",
    "credit": 1.0,
-   "evidence": 0.44,
+   "evidence": 0.47,
    "weight": 3,
-   "gap": 1.27,
+   "gap": 1.18,
    "kind": "evidence"
   },
   {
@@ -443,6 +443,19 @@
    "kind": "performance"
   },
   {
+   "key": "lofi:R-SAF-4",
+   "track": "lofi",
+   "req": "R-SAF-4",
+   "title": "Glasses are tethered or retained so they cannot become FOD",
+   "value": false,
+   "target": "== True",
+   "credit": 0.0,
+   "evidence": 0.5,
+   "weight": 1,
+   "gap": 1.0,
+   "kind": "performance"
+  },
+  {
    "key": "hifi:R-AI-2",
    "track": "hifi",
    "req": "R-AI-2",
@@ -450,9 +463,9 @@
    "value": 1154.8999999999999,
    "target": "<= 1500",
    "credit": 1.0,
-   "evidence": 0.58,
+   "evidence": 0.56,
    "weight": 3,
-   "gap": 0.94,
+   "gap": 0.98,
    "kind": "evidence"
   },
   {
@@ -478,19 +491,6 @@
    "credit": 1.0,
    "evidence": 0.5,
    "weight": 2,
-   "gap": 0.75,
-   "kind": "evidence"
-  },
-  {
-   "key": "lofi:R-SAF-4",
-   "track": "lofi",
-   "req": "R-SAF-4",
-   "title": "Glasses are tethered or retained so they cannot become FOD",
-   "value": true,
-   "target": "== True",
-   "credit": 1.0,
-   "evidence": 0.0,
-   "weight": 1,
    "gap": 0.75,
    "kind": "evidence"
   },
