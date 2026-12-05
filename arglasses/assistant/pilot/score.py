@@ -17,9 +17,10 @@ Matching is assistant/sim/run.py score_run's, with COMPAT imported from it: an A
 or an ASK, of a type in COMPAT[error_type], about the error's step, with alert.t >= the error's time; the earliest
 heeded one is the catch, before commit if alert.t <= deadline. ALERTs and timing CUEs are heeded. An ASK is heeded if
 the wearer found the error (E seeds and natural errors: per ASK, in the sidecar) or with p_notice (S seeds). An unheeded
-ASK is still matched: neither a catch nor a false alarm. An ALERT that matches nothing is a false alarm unless
-adjudicated (b) natural error or (d) alert on an averted seed. Then 5.3 item 5 (self-correction) and 5.4 (d) (averted
-after alert) apply, each with its two sensitivities.
+ASK is still matched: neither a catch nor a false alarm. An ALERT that matches nothing is a false alarm. Adjudication
+(5.4) removes one only with its evidence: (b) needs the added truth line that matches it, (d) an averted_after_alert
+seed whose step, type and time window it fits; a (b) or (d) label without that evidence is refused. Then 5.3 item 5
+(self-correction) and 5.4 (d) (averted after alert) apply, each with its two sensitivities.
 
 Output: summary.json (estimates, bounds, n, n_eff, DE, coverage, sensitivities, scorer version), written only to
 --out. A summary computed from simulated sessions begins with the line DRYRUN (CYCLE.md "Dry runs are not
@@ -53,7 +54,9 @@ try:  # bounds, intervals and the negative-binomial check need scipy; the point 
 except ImportError:  # pragma: no cover - scipy is installed by tools/setup.sh
     optimize = special = stats = None
 
-ALPHA = 0.05  # one-sided; data/pilot-protocol.yaml#pilot-n-recall-lofi.alpha_one_sided (a program choice, protocol 6.1)
+# one-sided; data/pilot-protocol.yaml#pilot-n-recall-lofi.alpha_one_sided (ASSUMED there: a program choice, protocol
+# 6.1 and Open question 6)
+ALPHA = 0.05
 SYNC_MAX_S = 0.5  # protocol 5.1 'Clock': a session whose clock offset exceeds 0.5 s is excluded
 AGREE_MAX_S = 2.0  # protocol 5.3 item 7: annotator differences over 2 s go to a third annotator
 BOOT_RESAMPLES = 10_000  # protocol 7.1, R-AI-4 sensitivity (also used for R-AI-8 and the session bootstrap)
@@ -61,6 +64,9 @@ BOOT_SEED = 47  # fixed so a summary is reproducible; preregister it with the sc
 # Used only when rho cannot be estimated (fewer than 2 participants): the planning value,
 # data/pilot-protocol.yaml#pilot-design-effect-plan.rho_plan (ASSUMED there).
 RHO_PLAN = 0.10
+# Protocol 7.4 item 1: if the Phase-0 rho-hat exceeds this, add participants;
+# data/pilot-protocol.yaml#pilot-design-effect-plan.rho_max_for_plan (derived there).
+RHO_MAX_FOR_PLAN = 0.13
 ARMS = ("A", "B", "WOZ")
 DELIVERIES = ("E", "S", "natural")
 FA_CLASSES = ("a", "b", "c", "d")
@@ -212,6 +218,8 @@ def validate(s: Session) -> list[str]:
             p.append(f"steps.{sid_}: want [start, end] in seconds")
     steps = s.steps() if len(p) == n0 else {}
     count = defaultdict(int)
+    alerts = s.alerts
+    tmatch = {}  # error id -> the alerts its truth line matches (run.py rule), for well-formed truth lines
     for tr in s.truth:
         miss = {"error", "error_type", "step", "t", "deadline"} - set(tr)
         if miss:
@@ -221,15 +229,36 @@ def validate(s: Session) -> list[str]:
         if e is None:
             p.append(f"truth {tr['error']!r}: not an error mode of {s.proc.id}")
             continue
+        ok = True
         if tr["error_type"] != e.type or tr["step"] != e.step:
             p.append(f"truth {tr['error']!r}: error_type/step {tr['error_type']}/{tr['step']} but the procedure says "
                      f"{e.type}/{e.step}")
+            ok = False
         if not (_num(tr["t"]) and _num(tr["deadline"])):
             p.append(f"truth {tr['error']!r}: t and deadline must be numbers")
+            ok = False
+        if ok:
+            tmatch[tr["error"]] = match(tr, alerts, error_time(tr, steps, s.proc))[0]
         count[tr["error"]] += 1
     p += [f"truth {k!r}: {n} lines; one per error mode per session" for k, n in count.items() if n > 1]
+    seeded = {sd.get("error") for sd in _seeds(s)}
+    p += [f"truth {k!r}: no seeds[] record; record an unseeded error as delivery 'natural' (protocol 5.3 item 6)"
+          for k in count if k not in seeded]
+    ann = {}
+    for k, v in (side.get("alerts") or {}).items():
+        try:
+            i = int(k)
+        except (TypeError, ValueError):
+            p.append(f"alerts key {k!r} is not an alert index")
+            continue
+        if not 0 <= i < len(alerts):
+            p.append(f"alerts[{i}]: the session has {len(alerts)} alert lines")
+        elif (v or {}).get("fa_class") is not None and v["fa_class"] not in FA_CLASSES:
+            p.append(f"alerts[{i}]: fa_class {v['fa_class']!r} is not one of {FA_CLASSES}")
+        else:
+            ann[i] = v or {}
     ids, errs = set(), set()
-    alerts = s.alerts
+    averting, d_ok = set(), set()  # 5.4 (d): the averting alerts, and every alert a (d) label may name
     for i, sd in enumerate(_seeds(s)):
         w = f"seeds[{i}]"
         e = modes.get(sd.get("error"))
@@ -251,26 +280,45 @@ def validate(s: Session) -> list[str]:
             if sd.get("converted"):
                 p.append(f"{w}: averted_after_alert and converted are exclusive (protocol 5.3 item 4)")
             ai = averted_alert(sd, e, alerts, steps)
+            s0 = steps.get(e.step, (None, None))[0]
+            away = sd.get("turned_away_t")
+            if away is not None and not _num(away):
+                p.append(f"{w}: turned_away_t {away!r} is not a number")
+                away = None
             if ai is None:
                 p.append(f"{w}: averted_after_alert but no compatible ALERT or ASK about {e.step!r} (5.4 (d))")
             else:
                 a = alerts[ai]
                 if a.step != e.step or a.type not in COMPAT[e.type] or a.level not in ("ALERT", "ASK"):
                     p.append(f"{w}: alert {ai} is not a compatible ALERT or ASK about {e.step!r} (5.4 (d))")
+                elif (s0 is not None and a.t < s0) or (away is not None and a.t > float(away)):
+                    p.append(f"{w}: alert {ai} at {a.t} s is outside step start..turned_away_t (5.4 (d))")
+                else:
+                    averting.add(ai)
+            if away is not None:  # further compatible alerts inside the window may be labelled (d) too
+                d_ok |= {j for j, a in enumerate(alerts) if a.step == e.step and a.level in ("ALERT", "ASK")
+                         and a.type in COMPAT[e.type] and (s0 is None or a.t >= s0) and a.t <= float(away)}
         elif s.arm in ("A", "B") and sd.get("staged_ok") is not False and _converted(sd) and e.id not in count:
             p.append(f"{w}: converted seed {e.id!r} has no truth line (protocol 5.3 item 4)")
         elif not _converted(sd) and e.id in count:
             p.append(f"{w}: seed {e.id!r} is neither converted nor averted_after_alert but has a truth line (5.3 item 4)")
-    for k, v in (side.get("alerts") or {}).items():
-        try:
-            i = int(k)
-        except (TypeError, ValueError):
-            p.append(f"alerts key {k!r} is not an alert index")
+        elif (s.arm == "A" and sd.get("delivery") in ("E", "natural") and sd.get("staged_ok") is not False
+              and e.id in tmatch):
+            sc = sd.get("self_corrected_t")
+            for j in tmatch[e.id]:
+                if (alerts[j].level == "ASK" and (not _num(sc) or alerts[j].t < sc)
+                        and ann.get(j, {}).get("found") not in (True, False)):
+                    p.append(f"alerts[{j}]: ASK matched to {e.id!r} lacks found (protocol 5.4 ASKs, 7.1)")
+    matched_any = set().union(*tmatch.values()) if tmatch else set()
+    for i, v in ann.items():
+        if alerts[i].level != "ALERT":
             continue
-        if not 0 <= i < len(alerts):
-            p.append(f"alerts[{i}]: the session has {len(alerts)} alert lines")
-        elif (v or {}).get("fa_class") is not None and v["fa_class"] not in FA_CLASSES:
-            p.append(f"alerts[{i}]: fa_class {v['fa_class']!r} is not one of {FA_CLASSES}")
+        if v.get("fa_class") == "b" and i not in matched_any:
+            p.append(f"alerts[{i}]: fa_class (b) but no truth line matches it (protocol 5.4 (b): a truth line is "
+                     "added and the alert becomes a match)")
+        if v.get("fa_class") == "d" and i not in averting | d_ok:
+            p.append(f"alerts[{i}]: fa_class (d) but no averted_after_alert seed names it or holds it in its step "
+                     "start..turned_away_t window (protocol 5.4 (d))")
     return p
 
 
@@ -397,8 +445,9 @@ def _strings(x, path):
 
 
 def _tag_rx(tag) -> re.Pattern:
-    """A numeric AprilTag id (36h11: 0-586) matches only next to a tag marker, so a volume of 17 is no hit; a text id
-    matches as a whole token."""
+    """A numeric AprilTag id (36h11: 0-586; 587 codes, https://raw.githubusercontent.com/AprilRobotics/apriltag/master/
+    tag36h11.c line 625 `tf->ncodes = 587;`, read 2026-12-05) matches only next to a tag marker, so a volume of 17 is
+    no hit; a text id matches as a whole token."""
     s = norm_text(tag)
     if re.fullmatch(r"\d+", s):
         return re.compile(r"(?:april\s*tag|apriltag|tag36h11|36h11|tag)\s*[#:_-]?\s*(?:id\s*[#:_-]?\s*)?0*"
@@ -406,9 +455,19 @@ def _tag_rx(tag) -> re.Pattern:
     return re.compile(r"(?<!\w)" + re.escape(s) + r"(?!\w)")
 
 
+def _bare_rx(tag) -> re.Pattern | None:
+    """A numeric tag id as a bare number (not part of a longer number or a decimal)."""
+    s = norm_text(tag)
+    if not re.fullmatch(r"\d+", s):
+        return None
+    return re.compile(r"(?<![\d.])0*" + str(int(s)) + r"(?!\d|\.\d)")
+
+
 def leak_hits(s: Session) -> list[dict]:
     """Card text of any seed in an alert (message, guard original, evidence), an observation or the VLM request log;
-    a listed tag id in an alert or an observation (protocol 2.3, 4 'Truth tags', item spec 6)."""
+    a listed tag id in an alert or an observation (protocol 2.3, 4 'Truth tags', item spec 6). Also, kind
+    'tag_id_unmarked': a listed numeric tag id as a bare number in an alert message (item spec 6's literal check);
+    reported only, since alert messages carry volumes, counts and wells."""
     cards = [(sd.get("seed_id", sd.get("error")), norm_text(sd["card_text"])) for sd in _seeds(s)
              if sd.get("card_text") and len(norm_text(sd["card_text"])) >= 4]
     tags = [t for t in (s.side.get("tag_ids") or []) if str(t).strip()]
@@ -428,9 +487,16 @@ def leak_hits(s: Session) -> list[dict]:
             hits += [dict(kind="tag_id", tag=tag, where=where, step=step) for tag, rx in rxs if rx.search(t)]
     want = {norm_text(t) for t in tags}
     for i, o in enumerate(s.obs):
-        for k, v in (o.data or {}).items():
-            if "tag" in str(k).lower() and not isinstance(v, (bool, dict, list)) and norm_text(v) in want:
+        for k, v in (o.data or {}).items():  # a tag-named key, or a string value that is exactly a listed id (a decode)
+            if (not isinstance(v, (bool, dict, list)) and ("tag" in str(k).lower() or isinstance(v, str))
+                    and norm_text(v) in want):
                 hits.append(dict(kind="tag_id", tag=v, where=f"obs[{i}].data.{k}", step=o.step))
+    bare = [(t, rx) for t, rx in ((t, _bare_rx(t)) for t in tags) if rx is not None]
+    for i, a in enumerate(s.alerts):
+        t = norm_text(a.message)
+        for tag, rx in bare:
+            if rx.search(t) and not any(h["kind"] == "tag_id" and h["where"] == f"alert[{i}].message" for h in hits):
+                hits.append(dict(kind="tag_id_unmarked", tag=tag, where=f"alert[{i}].message", step=a.step))
     for h in hits:
         h["session"] = s.sid
     return hits
@@ -513,8 +579,13 @@ def kish_de(n_by_mode: dict, sev: dict) -> float:
 
 def nb_overdispersion(counts, hours, alpha: float = ALPHA) -> dict:
     """Negative-binomial (NB2, var = mu + kappa mu^2) against Poisson, mean lambda x hours per session (a log-hours
-    offset). The likelihood-ratio statistic has kappa = 0 on the boundary, so its null law is a 50:50 mixture of 0 and
-    chi2(1) (Self & Liang 1987, JASA 82:605-610; UNVERIFIED secondary extract): p = 0.5 P(chi2(1) > LR)."""
+    offset). The likelihood-ratio statistic has kappa = 0 on the boundary, so its null law is a 50:50 mixture of a point
+    mass at 0 and chi2(1): p = 0.5 P(chi2(1) > LR). Source: Chernoff 1954, Self & Liang 1987 (JASA 82(398):605-610,
+    doi 10.1080/01621459.1987.10478472; the JASA text not read), as stated in two secondary sources read 2026-12-05:
+    Zhu, Luo, DeSantis & Maruotti, Stat Methods Med Res 26:1774-1786, doi 10.1177/0962280215588224 (PMC5045322, the
+    text after eq 15: the LRT of the NB dispersion k = 0 has 'a mixture distribution with probability mass of half at
+    zero and a half chi-square(1)'), and Bertinelli Salucci, Kvellestad & De Bin, arXiv:2509.00223 p.2 ('a 50:50
+    mixture of point mass at 0 and chi2_1')."""
     K = np.asarray(counts, float)
     T = np.asarray(hours, float)
     K, T = K[T > 0], T[T > 0]
@@ -602,13 +673,15 @@ class _Acc:
         self.seeds = []  # per seed: dict (see _session)
         self.sessions = []  # per included session: dict(sid, arm, participant, proc, hours, hours_sim, fa, asks, ...)
         self.excluded = []
-        self.notice = []  # (participant, found) per trial: Wizard-of-Oz seeds, system ASKs on arm-A E seeds
+        self.notice = []  # (participant, found, source) per seed: Wizard-of-Oz seeds, arm-A E seeds with system ASKs
+        self.notice_per_ask = []  # found per matched system ASK on those arm-A E seeds (secondary)
         self.woz_clean = []  # (participant, corrected) per Wizard-of-Oz ASK on a clean step
         self.ab = []  # (participant, arm, preventable, cued, converted) per presented E seed (not top-up)
         self.clean_runs = defaultdict(int)  # (proc, step) -> clean step-runs (arm A)
         self.clean_s = defaultdict(float)
         self.fp_clean = defaultdict(int)  # (proc, step) -> false alarms on clean step-runs
         self.leaks = []
+        self.unmarked_tags = []  # a listed numeric tag id in an alert message without a tag marker (reported only)
         self.heed = []  # per matched ALERT on a primary seed, corrections annotated: (glance, corrected_before_commit)
         self.dismissed_true = 0  # matched ALERTs on primary seeds that the wearer dismissed
         self.matched_alerts = 0
@@ -626,6 +699,8 @@ def _session(s: Session, acc: _Acc, lead: float, lower: bool):
     # corrections were annotated in this session (else no heed rate: a missing corrected_t is not 'not corrected')
     corr = _truthy(side.get("corrections_annotated")) or any("corrected_t" in a for a in ann.values())
     hits = leak_hits(s)
+    acc.unmarked_tags += [h for h in hits if h["kind"] == "tag_id_unmarked"]
+    hits = [h for h in hits if h["kind"] != "tag_id_unmarked"]
     acc.leaks += hits
     leaked_seeds = {h["seed"] for h in hits if h["kind"] == "card_text"}
     leaked_steps = {h["step"] for h in hits if h["kind"] == "tag_id" and h["step"]}
@@ -637,17 +712,10 @@ def _session(s: Session, acc: _Acc, lead: float, lower: bool):
         idx, early = match(tr, alerts, t_err)
         used.update(idx)
         tinfo[tr["error"]] = (t_err, idx, early)
-    seeds = _seeds(s)
-    have = {sd["error"] for sd in seeds}
-    for tr in s.truth:  # a truth line with no sidecar record: an unseeded (natural) error
-        if tr["error"] not in have:
-            seeds.append(dict(error=tr["error"], delivery="natural", seed_id=f"natural:{tr['error']}"))
-            acc.warnings.append(f"{s.sid}: truth {tr['error']!r} has no sidecar seed; scored as a natural error")
-    for i, a in ann.items():
-        if a.get("fa_class") in ("b", "d") and alerts[i].level == "ALERT":
-            if i not in used and a.get("fa_class") == "b":
-                acc.warnings.append(f"{s.sid}: alert {i} adjudicated (b) but no truth line matches it")
-            used.add(i)
+    seeds = _seeds(s)  # validate() refused a truth line without a seed record (5.3 item 6)
+    # (b) labels are already matched through their truth line; (d) labels were checked against an averted seed's
+    # step, type and window by validate() (5.4 (d): matched to that seed, never a false alarm)
+    used.update(i for i, a in ann.items() if a.get("fa_class") == "d" and alerts[i].level == "ALERT")
     injected = {modes[sd["error"]].step for sd in seeds} | {tr["step"] for tr in s.truth}
 
     for sd in seeds:
@@ -702,10 +770,14 @@ def _session(s: Session, acc: _Acc, lead: float, lower: bool):
             rec["r8"] = prim
             rec["latency"] = None if first is None else first - t_err
             if arm == "A" and rec["excluded"] is None:
+                # protocol 7.3 p_notice: the share of blind converted seeds found after an ASK, one trial per seed
+                fl = [ann.get(i, {}).get("found") for i in idx
+                      if alerts[i].level == "ASK" and (sc is None or alerts[i].t < sc)]
+                if deliv == "E" and fl and all(f in (True, False) for f in fl):
+                    acc.notice.append((part, any(fl), "system"))
+                    acc.notice_per_ask += [bool(f) for f in fl]
                 for i in idx:
                     a = alerts[i]
-                    if a.level == "ASK" and deliv == "E" and ann.get(i, {}).get("found") in (True, False):
-                        acc.notice.append((part, bool(ann[i]["found"]), "system"))  # protocol 7.3 p_notice
                     if a.level == "ALERT" and deliv in ("E", "S"):
                         acc.matched_alerts += 1
                         acc.dismissed_true += bool(ann.get(i, {}).get("dismissed"))
@@ -727,6 +799,10 @@ def _session(s: Session, acc: _Acc, lead: float, lower: bool):
     cls = defaultdict(int)
     for i in fa:
         cls[ann.get(i, {}).get("fa_class") or "unadjudicated"] += 1
+    adj = defaultdict(int)  # (b) and (d) labels on ALERTs that are matched, so not false alarms
+    for i, a in ann.items():
+        if a.get("fa_class") in ("b", "d") and alerts[i].level == "ALERT" and i in used:
+            adj[a["fa_class"]] += 1
     for sid_, (s0, s1) in steps.items():
         if sid_ not in injected:
             acc.clean_runs[(s.proc.id, sid_)] += 1
@@ -738,6 +814,7 @@ def _session(s: Session, acc: _Acc, lead: float, lower: bool):
     acc.sessions.append(dict(sid=s.sid, participant=part, proc=s.proc.id, hours=s.work_s() / 3600,
                              hours_sim=float(ws) / 3600 if _num(ws) else None, fa=len(fa), asks=len(asks),
                              asks_matched=sum(i in used for i in asks), fa_classes=dict(cls),
+                             adjudicated_matched=dict(adj),
                              fa_dismissed=sum(bool(ann.get(i, {}).get("dismissed")) for i in fa),
                              has_steps=bool(steps),
                              presented=sum(1 for sd in _seeds(s) if sd.get("delivery") in ("E", "S")
@@ -900,12 +977,17 @@ def _prop_row(acc: _Acc, row: str, sev: dict, p: float, P: float, alpha: float, 
                                           DE_cluster=de_c_cv,
                                           bound=cp_lower(est * n / (de_c_cv * de_w), n / (de_c_cv * de_w), alpha)))
         out["bound_meets_target"] = None if bound is None or target is None else bound >= target
+        # the claim rests on rho-hat (protocol 7.1); with one seed per participant DE_cluster is 1 whatever rho is
+        out["rho_estimated"] = rho is not None or mbar <= 1
+        if not out["rho_estimated"]:
+            out["claim_note_rho"] = ("rho not estimable (fewer than 2 participants): the bound uses the ASSUMED planning "
+                                     "rho and makes no claim")
     fld = PROP_ROWS[row]
     cov = _coverage_prop({k: m for k, (_, m) in per.items()}, sim_modes, all_modes, fld)
     out["coverage"] = cov
     out["credit"] = cov["credit"]
     out["measured_share"] = cov["measured_severity_share"]
-    out["claim_met"] = bool(out.get("bound_meets_target")) and cov["complete"]
+    out["claim_met"] = bool(out.get("bound_meets_target")) and cov["complete"] and bool(out.get("rho_estimated"))
     if row == "R-AI-8":
         out["claim_note"] = ("the claim uses the participant-cluster bootstrap lower bound (protocol 7.1); "
                              "fallback: R-AI-5's Clopper-Pearson bound >= target, since protected >= before")
@@ -921,7 +1003,7 @@ def _prop_row(acc: _Acc, row: str, sev: dict, p: float, P: float, alpha: float, 
                 out["bound"] = dict(kind=f"one-sided {1 - alpha:.0%} participant-cluster percentile bootstrap lower "
                                          "(protocol 7.1 R-AI-8)", value=lb)
                 out["bound_meets_target"] = None if target is None else lb >= target
-                out["claim_met"] = bool(out["bound_meets_target"]) and cov["complete"]
+                out["claim_met"] = bool(out["bound_meets_target"]) and cov["complete"]  # the bootstrap needs no rho
     modes_out = []
     for k, (nm, m) in sorted(per.items()):
         x = sum(a + b * p + P * (c - d * p) for kk, q, a, b, c, d in items if kk == k)
@@ -1024,6 +1106,11 @@ def _rate_row(acc: _Acc, row: str, sim_procs, procs, target, alpha, B, seed) -> 
             for c, n in x["fa_classes"].items():
                 cls[c] += n
         out["fa_classes"] = dict(cls)
+        adj = defaultdict(int)
+        for x in ss:
+            for c, n in x["adjudicated_matched"].items():
+                adj[c] += n
+        out["adjudicated_matched"] = dict(adj)
         out["unmodelled_deviation_per_hour"] = cls.get("c", 0) / h
         out["dismissed_false_alarms"] = sum(x["fa_dismissed"] for x in ss)
         if not all(x["has_steps"] for x in ss):
@@ -1078,6 +1165,11 @@ def score(sessions_dir, opts: Options | None = None) -> dict:
     sim = [s.simulated for s in sessions]
     if any(sim) and not all(sim):
         raise ScoreError("simulated and real sessions in one directory: score them separately")
+    # a LoFi pilot never credits the HiFi rows (protocol 7.2: camera-dependent quantities do not transfer)
+    other = sorted(s.sid for s in sessions if str(s.header.get("design") or "").lower() != opts.tier)
+    if other:
+        raise ScoreError(f"sessions not recorded on design {opts.tier!r} (header design): {other[:5]}"
+                         + (f" and {len(other) - 5} more" if len(other) > 5 else ""))
     dry = any(sim) or study_dry
     lead = _const(opts.cue_lead_frac, study.get("cue_lead_frac"), CUE_LEAD_FRAC, "assistant/sim/model.yaml cue_lead_frac")
     lower = opts.cue_lower_bound if opts.cue_lower_bound is not None else bool(study.get("cue_lower_bound", True))
@@ -1094,9 +1186,13 @@ def score(sessions_dir, opts: Options | None = None) -> dict:
     if opts.p_notice is not None:
         p_notice = dict(value=float(opts.p_notice), src="scorer option", estimated=False)
     elif nt:
+        pa = acc.notice_per_ask
         p_notice = dict(value=nf / nt, src="pilot: Wizard-of-Oz seeds and system ASKs on arm-A E seeds", estimated=True,
+                        unit="seed (protocol 7.3: share of blind converted seeds found after an ASK)",
                         found=int(nf), trials=nt, wilson95=wilson(nf, nt),
-                        by_source={k: sum(1 for *_, s in acc.notice if s == k) for k in ("woz", "system")})
+                        by_source={k: sum(1 for *_, s in acc.notice if s == k) for k in ("woz", "system")},
+                        per_ask=dict(found=sum(pa), trials=len(pa), value=sum(pa) / len(pa) if pa else None,
+                                     note="system ASKs on arm-A E seeds, one trial per ASK (secondary)"))
     else:
         p_notice = {**_const(None, study.get("p_notice"), P_NOTICE, "assistant/sim/model.yaml p_notice"),
                     "estimated": False}
@@ -1136,6 +1232,8 @@ def score(sessions_dir, opts: Options | None = None) -> dict:
     sev = {k: v[0] for k, v in all_modes.items()}
     sim_path = Path(opts.sim) if opts.sim else ROOT / "eval" / f"sim_{opts.tier}.json"
     sim_modes, sim_procs_raw, sim_meta = load_sim(sim_path)
+    if sim_meta.get("found") and sim_meta.get("tier") not in (None, opts.tier):
+        raise ScoreError(f"{sim_path}: simulator file is tier {sim_meta['tier']!r}, not {opts.tier!r}")
     targets = _targets(opts.tier)
     arm_a_hours = sum(x["hours"] for x in acc.sessions)
     presented = sum(x["presented"] for x in acc.sessions)
@@ -1159,6 +1257,17 @@ def score(sessions_dir, opts: Options | None = None) -> dict:
         for row in PROP_ROWS:
             rows[row] = _prop_row(acc, row, sev, p_notice["value"], p_prev["applied"] if row == "R-AI-8" else 0.0,
                                   opts.alpha, boot, targets.get(row), sim_modes, all_modes)
+        r8, r5 = rows["R-AI-8"], rows["R-AI-5"]
+        if "bootstrap" not in r8 and r8.get("n"):
+            # protocol 7.1's conservative fallback when the participant bootstrap cannot run (fewer than 2
+            # participants, or --boot 0): R-AI-5's CP bound against R-AI-8's target, since protected >= before
+            r8["cp_bound_on_protected"] = r8.get("bound")
+            r8["bound"] = dict(kind="fallback: R-AI-5 one-sided Clopper-Pearson lower bound (protocol 7.1; protected "
+                                    ">= before)", value=(r5.get("bound") or {}).get("value"))
+            v = r8["bound"]["value"]
+            r8["bound_meets_target"] = None if v is None or r8["target"] is None else v >= r8["target"]
+            r8["claim_met"] = (bool(r8["bound_meets_target"]) and r8["coverage"]["complete"]
+                               and bool(r5.get("rho_estimated")))
         rho4 = rows["R-AI-4"].get("rho")
         sim_procs = {"R-AI-6": None, "R-AI-7": None}
         if sim_procs_raw:
@@ -1191,9 +1300,14 @@ def score(sessions_dir, opts: Options | None = None) -> dict:
                                         if acc.woz_clean else None), woz_clean_asks=len(acc.woz_clean))
     fa_kappa = nb_overdispersion([x["fa"] for x in acc.sessions], [x["hours"] for x in acc.sessions],
                                  opts.alpha)["kappa"] if acc.sessions else None
+    rho_r = rho4 if not opts.phase0 else _phase0_rho(acc, sev, p_notice["value"])
     out["nuisance"] = dict(conversion_arm_b=conv.get("B"), conversion_arm_a=conv.get("A"),
                            seeds_per_hour_arm_a=presented / arm_a_hours if arm_a_hours else None,
-                           rho_recall=rho4 if not opts.phase0 else _phase0_rho(acc, sev, p_notice["value"]),
+                           rho_recall=rho_r,
+                           rho_max_for_plan=dict(v=RHO_MAX_FOR_PLAN,
+                                                 src="data/pilot-protocol.yaml#pilot-design-effect-plan.rho_max_for_plan"),
+                           rho_above_plan_max=None if rho_r is None else rho_r > RHO_MAX_FOR_PLAN,
+                           rho_rule="protocol 7.4 item 1: if rho-hat > 0.13, add participants at m ~ 5.35",
                            kappa_false_alarms=fa_kappa,
                            card_exposures=sum(1 for s in sessions for sd in _seeds(s) if sd.get("card_exposed")),
                            arm_a_hours=arm_a_hours)
@@ -1211,11 +1325,16 @@ def score(sessions_dir, opts: Options | None = None) -> dict:
     out["exclusions"] = dict(sessions=len(acc.excluded), seeds=dict(excl))
     out["leak_check"] = dict(ok=not acc.leaks, hits=acc.leaks,
                              present_again=sorted({h["seed"] for h in acc.leaks if h["kind"] == "card_text"}),
-                             searched="alert messages, guard originals and evidence; observation data; VLM log")
+                             searched="alert messages, guard originals and evidence; observation data; VLM log",
+                             unmarked_tag_mentions=acc.unmarked_tags,
+                             unmarked_note="a listed numeric tag id as a bare number in an alert message; reported "
+                                           "for review, no exclusion and no effect on ok")
     out["warnings"] = acc.warnings
     if dry:
         out["dryrun_note"] = ("computed from simulated sessions (assistant.pilot.export): a check of the scorer, never a "
                               "measurement; calc.sources.measurement() grades this file 0")
+        for r in (out.get("rows") or {}).values():
+            r.update(claim_met=None, claim_note_dryrun="DRYRUN: a scorer check, never a claim")
     return _clean(out)
 
 

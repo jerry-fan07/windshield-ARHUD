@@ -2,12 +2,14 @@
 # ASSUMED constants of assistant/sim/model.yaml (f_still, cue_lead_frac, in_view_display, assoc_err) and the P4b
 # bg_read_per_min. The note is research/sim-model-constants-c4.md. Every number here was read on the primary page
 # named in its src (curl on arxiv.org or the PMC OAI API, 2026-12-05) or is computed from such numbers ("derived:").
+# Cycle-4 fixer pass (2026-12-05): Wrench hours, lateral-velocity row D, the HOI-DETR metric labels, the BioVL-QR
+# wording and the f_still mapping caveats corrected after the red-team review (cycles/c004/sim-model-constants-c4.md).
 
 # ---------------------------------------------------------------- f_still: head speed in a manual maintenance task
 
 - id: stat-head-angular-velocity-xr-mobility-2024
   category: statistic
-  name: Head angular velocity (combined pitch and yaw) in three XR applications, one of them car-maintenance training (HTC Vive Pro 2, 33 volunteers, 45 h)
+  name: Head angular and lateral velocity in three XR applications, one of them car-maintenance training (HTC Vive Pro 2, 33 volunteers, 3 x 10 min each in Wrench; 45 h over the whole dataset)
   vendor: Marinsek, De Kunst, Callebaut, De Strycker, Van der Perre, 'MmWave for Extended Reality - Open User Mobility Dataset, Characterisation, and Impact on Link Quality', arXiv 2407.02636v2
   price_usd: null
   price_src: null
@@ -26,7 +28,12 @@
     pistolwhip_lognorm_shape: {v: 1.04, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Pistol Whip row, P50 21, Log-normal shape 1.04)", tag: null}
     pistolwhip_lognorm_scale_dps: {v: 20.91, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Pistol Whip row, scale 20.91)", tag: null}
     volunteers_n: {v: 33, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-B1: 'A total of 33 volunteers have together contributed to 45 h of tracking data recordings'; 11 female, 22 male)", tag: null}
-    recording_h: {v: 45, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-B1, same sentence)", tag: null}
+    recording_h: {v: 45, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-B1, same sentence; the whole dataset over the three applications and the T-pose: 'a total duration of 45 h. This also includes simulator sickness' data, Sec. I contributions)", tag: null}
+    wrench_minutes_per_volunteer: {v: 30, src: "https://arxiv.org/pdf/2407.02636v2 (Fig. 3, experiment procedure per volunteer: '3x10 min Half-Life: Alyx, 3x10 min Wrench, 1x25 min Pistol Whip'; Sec. II-B3: 'spending approximately 20-30 min in each'); about 33 x 30 min = 16.5 h of Wrench (derived)", tag: null}
+    wrench_lateral_velocity_p50_mps: {v: 0.1, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID D 'Lateral velocity (m/s)', the 3-D Cartesian head velocity, Wrench (middle) row: P50 0.1, P98 0.7, P99 0.9, P100 2.4)", tag: null}
+    wrench_lateral_weibull_shape: {v: 0.80, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID D, Wrench row, fitted 'Weibull', shape 0.80, loc 0, KS 0.03)", tag: null}
+    wrench_lateral_weibull_scale_mps: {v: 0.12, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID D, Wrench row, scale 0.12)", tag: null}
+    angvel_running_avg_0p1s_retained_frac: {v: 0.90, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. III-E, Fig. 9: 'the running average of the head's angular velocity during a 0.1 s observation window retains 90 % of its short-term value')", tag: null}
     hmd_sample_rate_hz: {v: 500, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-A: 'Tracking data is sampled at a 500 Hz frequency on the HMD'; the published data are resampled to 250 Hz, Sec. II-C2)", tag: null}
   notes: >-
     PDF read with curl and pdftotext 2026-12-05 (v2, 14 Apr 2025, 6 pages). Head = HTC Vive Pro 2 HMD tracked by
@@ -37,13 +44,21 @@
     250 Hz sample step), the same interval as both designs' 4 ms exposure. Table II: Wrench is 'An immersive car
     mechanic training application. The user is tasked with conducting three different maintenance operations on a car
     in a mechanic's workshop', with 'Ample movement along the playspace and ample head rotation when working on a
-    vehicle'. Each volunteer spent about 20-30 min per application, with breaks every 10 min. The log-normal fit is in
+    vehicle'. Each volunteer spent 3 x 10 min in Wrench (Fig. 3; 'approximately 20-30 min' per application, Sec.
+    II-B3), with breaks every 10 min, so the Wrench row rests on about 16.5 h of the 45 h dataset. The campaign aimed
+    'to capture mobility profiles that are possibly adverse for wireless mmWave links', including 'rapid head
+    rotation' (Sec. II-B3), and studied 'XR use cases featuring a high degree of user mobility' (abstract). Fig. 9: a
+    0.1 s running average keeps 90 % of the 4 ms angular velocity, so head speed is correlated over a 0.35-0.40 s
+    k-of-n vote window. The log-normal fit is in
     scipy's convention (scale = median; the scale 10.20 matches the printed P50 10); it over-predicts the tail (fit P98
     174 and P99 253 deg/s against the printed 158 and 197), and the KS statistic 0.01 bounds its error in the bulk,
-    where the simulator's critical speeds lie (27-97 deg/s). Caveats for any mapping: a VR headset (about 0.85 kg, a
-    narrower field than natural vision) and a virtual car are not a real bench or hangar; the samples cover the whole
-    session (walking round the car, turning to tools), not only the moments a label is read. The raw dataset is on
-    zenodo (records/10836884, reference [14] of the paper), which this sandbox cannot reach.
+    where the simulator's critical speeds lie (27-97 deg/s). Caveats for any mapping: a VR headset (heavier than
+    glasses; its mass is not stated in the paper) damps head motion, while its narrower field than natural vision may
+    need more head turning, so the net direction of the VR bias is unknown; a virtual car is not a real bench or
+    hangar; the samples cover the whole session (walking round the car, turning to tools), not only the moments a
+    label is read; and ID E is head rotation only, while head translation (ID D) also moves a near label across a
+    head-fixed camera's image. The raw dataset is on zenodo (records/10836884, reference [14] of the paper), which
+    this sandbox cannot reach.
 
 - id: stat-fstill-read-critical-speed-c4
   category: statistic
@@ -72,11 +87,11 @@
       tag: null
     wrench_share_below_wcrit_hifi_camera_reads:
       v: 0.83
-      src: "derived: as wrench_share_below_wcrit_read_mean, over the 29 reads HiFi takes by camera at HEAD 1eccb8a (its connected tools cover 7 of the 19 value reads: AM-1 torque_final, AM-3 install_filter torque, WL-1 mm_primer_f and mm_primer_r volumes, WL-2 t1-t3 volumes): 0.829"
+      src: "derived: as wrench_share_below_wcrit_read_mean, over the 29 reads HiFi takes by camera at HEAD 1eccb8a and 65b92c3 (its counted connected tools cover 7 of the 19 value reads: AM-1 torque_final 40 and AM-3 install_filter 18 lbf ft inside data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range; WL-1 mm_primer_f and mm_primer_r 84.5 uL and WL-2 t1-t3 100 uL inside data/hifi-parts.yaml#sartorius-picus-2-lh-747041.pipette_volume_range; entries in designs/hifi/params.yaml connected_tools): 0.829 (inputs: data/sim-model-constants-c4.yaml#stat-fstill-read-critical-speed-c4.wrench_share_below_wcrit_read_mean, data/hifi-parts.yaml#norbar-nortronic-43536.torque_ftlb_range, data/hifi-parts.yaml#sartorius-picus-2-lh-747041.pipette_volume_range)"
       tag: null
     wrench_share_below_wcrit_xheight_variant:
       v: 0.82
-      src: "derived: as wrench_share_below_wcrit_read_mean, but with the critical speed of the 13 object labels that contain lower-case words taken at 0.29 instead of 0.38 of the cap height (the x-height half point stated in blur_frac_max's class caveat): 0.817; minimum 0.697 (2.0 mm at 400 mm)"
+      src: "derived: as wrench_share_below_wcrit_read_mean, but with the critical speed of the 13 object labels that contain lower-case words taken at 0.29 instead of 0.38 of the cap height (the x-height half point stated in blur_frac_max's class caveat: x-height 0.75 of the cap height in DejaVu Sans, 0.38 x 0.75 = 0.285, rounded there to 0.29): 0.817; minimum 0.697 (2.0 mm at 400 mm); with 0.285 unrounded, 0.815 and 0.692 (inputs: data/sim-model-constants-c4.yaml#stat-fstill-read-critical-speed-c4.wrench_share_below_wcrit_read_mean; bench/results/ocr_degrade.json half points, the source of blur_frac_max 0.38). Context only, not an input to the proposed hunk"
       tag: null
     alyx_share_below_wcrit_read_mean:
       v: 0.77
@@ -88,18 +103,29 @@
       tag: null
   notes: >-
     Computed 2026-12-05 with scipy.stats.lognorm.cdf(w, 1.38, 0, 10.20) on a git archive of HEAD 1eccb8a (scratch
-    script; research/sim-model-constants-c4.md, Finding 1, lists every read). Cross-checks: the same fit gives 0.379
+    script; research/sim-model-constants-c4.md, Finding 1, lists every read); recomputed by the fixer on HEAD 65b92c3
+    (36 reads, mean 0.8385, 0.7615-0.9485; HiFi camera reads 29, mean 0.8285). Cross-checks: the same fit gives 0.379
     below 6.67 deg/s, against the Aria Pilot Dataset's printed bound that fewer than 35 % of general egocentric samples
     are below that speed (data/requirement-sources.yaml#reqsrc-aria-egocentric-rotation-speed.rotation_speed_p35_dps_min),
     so the maintenance-training head is somewhat slower than everyday wear at the low end; a cycle-4 scout's
     digitisation of the Aria Fig. 23 CDF gives 0.73 below 27.2 deg/s (UNVERIFIED figure read, not used). These shares
-    are over every sample of the task; reading is named a head-stabilised activity
-    (data/requirement-sources.yaml#reqsrc-aria-egocentric-rotation-speed.head_still_threshold_dps), and the
-    seated-reading and fixation records (data/requirement-sources.yaml#reqsrc-poudel-2023-reading-head-velocity,
-    data/requirement-sources.yaml#reqsrc-poletti-2015-fixation-head-speed) are far below 27 deg/s, so the share during
-    label reads is expected to be higher than the whole-task share: the whole-task share is a lower bound for it if
-    reads are head-stabilised as reading is. The critical speeds hold for the 4 ms exposure of both HEAD designs; at
-    exposure t they scale as 4 ms / t.
+    are over every sample of the task, and the direction of the difference between frames during a label read and the
+    whole task is not established. Reading is named a head-stabilised activity
+    (data/requirement-sources.yaml#reqsrc-aria-egocentric-rotation-speed.head_still_threshold_dps), and seated monitor
+    reading gives a mean signed one-axis yaw velocity of -1.6 +- 3.6 deg/s
+    (data/requirement-sources.yaml#reqsrc-poudel-2023-reading-head-velocity; whether the +- is the spread of samples or
+    across subjects is not stated), which would raise the share. Against that: the simulator's reads fire at 0.2-0.7
+    of a step while the item is handled, not during a pause to read; ID E is rotation only, and head translation (the
+    same paper's ID D: Wrench 3-D head velocity Weibull shape 0.80, scale 0.12 m/s, median 0.076 m/s) moves a label at
+    300-600 mm across a head-fixed camera's image at a median of about 5.3-10.7 deg/s if its direction is isotropic
+    (ASSUMED), the same size as the 10 deg/s rotation median; and a hand-held item moves too. An ASSUMED illustration
+    that adds an isotropic, independent translation term to the rotation (Monte Carlo, 400,000 samples, fixer
+    2026-12-05) lowers the read mean from 0.84 to 0.75; a head that counter-rotates to keep the label centred would do
+    the opposite. So 0.84 is the whole-task rotation share, not a bound on the share during reads. Read success under
+    the simulator's per-frame model is not linear in this share: with 2-of-5 frames and q = 1, a per-frame still share
+    of 0.84 gives a read success of 0.9988, while one still/moving draw per read event (head speed is correlated over
+    the vote: https://arxiv.org/pdf/2407.02636v2 Fig. 9) gives 0.84 + 0.16 x P(2 of 5 | 0.2) = 0.882 (arithmetic).
+    The critical speeds hold for the 4 ms exposure of both HEAD designs; at exposure t they scale as 4 ms / t.
 
 # ---------------------------------------------------------------- in_view_display and assoc_err: head-camera label reads
 
@@ -135,8 +161,12 @@
     label is the most frequent per-frame label above 0.999); the paper names 'spurious frames of background syringes
     and vials' mistaken as in hand as an error cause, and 6 of 7 syringe misclassifications went to a label of the same
     colour (a look-alike error, not only a neighbour error). Derived, pooled syringe and vial: visible 374/530 = 0.706
-    uninstructed and 104/109 = 0.954 instructed; wrong label 4/353 = 0.011 with the background class and 24/374 = 0.064
-    without it. Vial-swap detection: sensitivity 99.6 % and specificity 98.8 % on 418 events (abstract). Syringe and
+    uninstructed and 104/109 = 0.954 instructed; wrong label 4/353 = 0.011 with image augmentation and the background
+    image class (the paper changes both together, so the class alone is not isolated) and 24/374 = 0.064 without
+    these additions. The vial denominator falls from 143 to 123 events with the same 122 correct; the paper does not
+    say why, but the likely reading is that about 20 vial events (14 %) got no label from the background class or the
+    0.999 gate, so the change trades wrong labels for unread events (coverage) rather than turning them into correct
+    reads. Vial-swap detection: sensitivity 99.6 % and specificity 98.8 % on 418 events (abstract). Syringe and
     vial labels in an operating-room cart are not pipette windows, instrument displays or a tube rack at 9-13 mm pitch,
     so none of these numbers maps to model.yaml in_view_display or assoc_err without a choice of item class
     (research/sim-model-constants-c4.md, Findings 3 and 4).
@@ -144,7 +174,7 @@
 - id: stat-hand-object-interaction-hoidetr-2026
   category: statistic
   name: Hand-object interaction (association) F1 of frame-level hand-object detectors on Hands23, incl. a nearest-box heuristic
-  vendor: Darkhalil and Damen, 'Improving and Evaluating Hand-Object Interaction Detection', arXiv 2606.17384v1 (16 Jun 2026)
+  vendor: Darkhalil, Damen and Fouhey, 'Improving and Evaluating Hand-Object Interaction Detection', arXiv 2606.17384v1 (16 Jun 2026)
   price_usd: null
   price_src: null
   seen: 2026-12-05
@@ -154,12 +184,15 @@
     f1_inter_hoidetr_refined_pct: {v: 95.5, src: "https://arxiv.org/pdf/2606.17384v1 (Table 2, row 'HOI-DETR (Ours) Refined', column F1inter; the text says the interaction 'error rate' is reduced 'by 52%')", tag: null}
     f1_nearest_box_hand_first_object_pct: {v: 86.1, src: "https://arxiv.org/pdf/2606.17384v1 (Table 8, interaction module ablation, row 'Spatial heuristic (Nearest)', hand to first object, 86.1 (-9.5))", tag: null}
     f1_nearest_box_first_second_object_pct: {v: 71.6, src: "https://arxiv.org/pdf/2606.17384v1 (Table 8, same row, first to second object, 71.6 (-22.8))", tag: null}
+    f1_h1st_iou_heuristic_pct: {v: 93.0, src: "https://arxiv.org/pdf/2606.17384v1 (Table 8, row 'Spatial heuristic (IOU)', F1 h->1st 93.0 (-2.6))", tag: null}
+    f1_h1st_joint_pct: {v: 95.6, src: "https://arxiv.org/pdf/2606.17384v1 (Table 8, row 'Joint training (ours)', F1 h->1st 95.6)", tag: null}
   notes: >-
     PDF read with curl and pdftotext 2026-12-05 (29 pages). Predictions are matched to ground truth by Hungarian
-    matching before F1inter is computed, so 1 - F1inter (0.093 for the Hands23 detector, 0.045 for HOI-DETR, 0.139 for
-    the nearest-box rule) is an interaction error over matched detections on Hands23 images (internet images and VISOR
-    egocentric frames), not a per-read probability conditional on a confirmed label read. Context for model.yaml
-    assoc_err only.
+    matching before F1inter is computed. Two metrics: 1 - F1inter is 0.093 (Hands23 detector) and 0.045 (HOI-DETR)
+    in Table 2; 1 - F1 h->1st, Table 8's per-relation hand-to-first-object metric, is 0.139 for the nearest-box rule,
+    0.070 for the IoU rule and 0.044 for joint training. Either is an interaction error over matched detections on
+    Hands23 images (internet images and VISOR egocentric frames), not a per-read probability conditional on a
+    confirmed label read. Context for model.yaml assoc_err only.
 
 # ---------------------------------------------------------------- cue_lead_frac: cue at the due moment
 
@@ -213,7 +246,7 @@
 
 - id: stat-wetlab-coded-objects-biovl-qr
   category: statistic
-  name: Coded objects per protocol video and Micro QR read recall in a head-camera wet-lab dataset (BioVL-QR)
+  name: Objects per protocol video (Micro QR codes attached to as many as possible) and Micro QR read recall in a head-camera wet-lab dataset (BioVL-QR)
   vendor: BioVL-QR, arXiv 2404.03161v3
   price_usd: null
   price_src: null
@@ -228,15 +261,17 @@
     agarose_gel_duration_s: {v: 395.6, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, making agarose gel, 395.6 s)", tag: null}
     dna_purification_objects_n: {v: 11.0, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, DNA purification: 369.2 s, 11.0 objects)", tag: null}
     dna_purification_duration_s: {v: 369.2, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, DNA purification, 369.2 s)", tag: null}
-    coded_objects_per_min_max: {v: 2.93, src: "derived: DNA extraction 7.0 objects / (143.2 s / 60) = 2.93 per min (https://arxiv.org/pdf/2404.03161v3 Table 2); the other protocols give 1.47 (electrophoresis), 0.85 (agarose gel) and 1.79 (DNA purification)", tag: null}
-    micro_qr_recall_total_pct: {v: 60.9, src: "https://arxiv.org/pdf/2404.03161v3 (Table 3, 'Recall of Micro QR Codes detection', total row: 1 cm 45.4, 2 cm 58.3, 3 cm 67.8, total 60.9)", tag: null}
+    objects_per_min_max: {v: 2.93, src: "derived: DNA extraction 7.0 objects (Table 2 '#objects'; codes were attached 'to as many objects relevant to the experiment ... as possible', Sec. 3.1, so not necessarily all of them coded) / (143.2 s / 60) = 2.93 per min (https://arxiv.org/pdf/2404.03161v3 Table 2); the other protocols give 1.47 (electrophoresis), 0.85 (agarose gel) and 1.79 (DNA purification)", tag: null}
+    micro_qr_recall_total_pct: {v: 60.9, src: "https://arxiv.org/pdf/2404.03161v3 (Table 3, 'Recall of Micro QR Codes detection', total row by code size, columns headed 1cm / 2cm / 3cm (Sec. 3.1: 'three sizes of QR Codes: 1cm, 2cm, and 3cm'; the caption says 'Micro QR Codes measuring 1cm2'): 45.4, 58.3, 67.8, total 60.9)", tag: null}
     camera_fps: {v: 30, src: "https://arxiv.org/pdf/2404.03161v3 (Sec. 3.1: a head-mounted camera (Panasonic HX-A50); 'We recorded videos at 30 fps and 4K (3,840x2,160) resolution')", tag: null}
   notes: >-
-    PDF read with curl 2026-12-05. Micro QR codes were attached 'to as many objects relevant to the experiment' as
-    possible; total duration 2.09 h after idle periods were cut. The method reads codes only inside the boxes of a
+    PDF read with curl 2026-12-05. Micro QR codes were attached 'to as many objects relevant to the experiment,
+    including equipment, reagents, and containers as possible' (Sec. 3.1), so Table 2's '#objects' is an upper bound
+    on coded objects; total duration 2.09 h after idle periods were cut. The method reads codes only inside the boxes of a
     hand-object detector (objects in contact with hands), so the paper publishes no count of codes read on objects not
     in hand, i.e. no background-read rate. The object counts show how many labelled items one real bench protocol
     handles per minute (0.85-2.93), against 0.10-0.71 labelled steps per minute in the simulator's wet-lab procedures
-    (research/sim-model-constants-c4.md, Finding 5). The videos are on zenodo (doi 10.5281/zenodo.14703910, linked
-    from the project page), which this sandbox cannot reach; re-reading them with a design's reader would give an
-    offline proxy count of not-in-hand reads per minute.
+    (research/sim-model-constants-c4.md, Finding 5). The videos are linked from the project page
+    https://nishi10mo.github.io/BioVL-QR/ (the paper's only link; that host is not reachable from this sandbox, and a
+    zenodo DOI given in the first draft of this record is UNVERIFIED); re-reading them with a design's reader would
+    give an offline proxy count of not-in-hand reads per minute.

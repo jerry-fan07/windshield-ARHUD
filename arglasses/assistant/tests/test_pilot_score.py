@@ -92,8 +92,23 @@ def test_dryrun_summary_starts_with_dryrun_and_grades_zero(tmp_path):
     assert out.read_text().split("\n", 1)[0] == "DRYRUN"
     g, err = measurement("MEASURED: measurements/pilot/lofi/summary.json", root=tmp_path, scope="model")
     assert g == 0.0 and "DRYRUN" in err
+    assert all(r["claim_met"] is None for r in s["rows"].values())  # a dry run never makes a claim
     with pytest.raises(S.ScoreError):  # refused before anything is written
         S.write_summary(s, ROOT / "measurements" / "pilot" / "lofi" / "summary.json")
+
+
+def test_tier_mismatch_is_refused(tmp_path):
+    """A LoFi export (header design 'lofi') is never scored against the HiFi rows, nor with a LoFi simulator fill."""
+    X.export("lofi", 1, 7, tmp_path / "x")
+    with pytest.raises(S.ScoreError, match="design 'hifi'"):
+        S.score(tmp_path / "x", S.Options(tier="hifi", sim="/nonexistent", boot=10))
+    d = tmp_path / "s"
+    d.mkdir()
+    session(d, "s1", [], [], [])
+    with pytest.raises(S.ScoreError, match="simulator file is tier 'hifi'"):
+        sim = _sim_fill(tmp_path / "sim.json")
+        sim.write_text(sim.read_text().replace('"tier": "lofi"', '"tier": "hifi"'))
+        S.score(d, opts(sim=sim))
 
 
 def test_mixed_simulated_and_real_sessions_are_refused(tmp_path):
@@ -174,20 +189,36 @@ def test_self_correction_primary_and_sensitivities(tmp_path):
 
 
 def test_ask_credit_found_and_p_notice(tmp_path):
-    """An ASK-only match: an E seed is credited the wearer's 'found'; an S seed p_notice (protocol 7.1)."""
+    """An ASK-only match: an E seed is credited the wearer's 'found'; an S seed p_notice (protocol 7.1). p_notice is
+    estimated per seed (protocol 7.3), with the per-ASK count as a secondary field."""
     d = tmp_path / "s"
     d.mkdir()
-    alerts = [Alert(112.0, "ASK", "unverified", "mm_water", "please check the volume"),
+    alerts = [Alert(110.0, "ASK", "unverified", "mm_water", "please check the volume"),
+              Alert(112.0, "ASK", "unverified", "mm_water", "please check the volume again"),
               Alert(145.0, "ASK", "unverified", "mm_mix", "please check the mix"),
               Alert(170.0, "ASK", "unverified", "mm_primer_f", "please check the primer")]
     truths = [truth("vol_water", 100.0, 135.0), truth("wrong_mix", 130.0, 285.0), truth("wrong_primer_f", 160.0, 285.0)]
     seeds = [dict(error="vol_water", delivery="E", converted=True), dict(error="wrong_mix", delivery="E", converted=True),
              dict(error="wrong_primer_f", delivery="S")]
-    session(d, "s1", alerts, truths, seeds, ann={0: dict(found=True), 1: dict(found=False)})
+    ann = {0: dict(found=False), 1: dict(found=True), 2: dict(found=False)}
+    session(d, "s1", alerts, truths, seeds, ann=ann)
     s = S.score(d, opts(p_notice=0.6))
     want = sev_mean([("vol_water", 1), ("wrong_mix", 0), ("wrong_primer_f", 0.6)])
     assert s["rows"]["R-AI-4"]["estimate"] == pytest.approx(want, abs=1e-6)
-    assert s["rows"]["R-AI-7"]["events"] == 3 and s["rows"]["R-AI-7"]["ask_precision"]["precision"] == 1.0
+    assert s["rows"]["R-AI-7"]["events"] == 4 and s["rows"]["R-AI-7"]["ask_precision"]["precision"] == 1.0
+    pn = S.score(d, opts())["constants"]["p_notice"]  # estimated: vol_water found (2nd ASK), wrong_mix not
+    assert pn["estimated"] and (pn["found"], pn["trials"]) == (1, 2)
+    assert (pn["per_ask"]["found"], pn["per_ask"]["trials"]) == (1, 3)
+
+
+def test_matched_ask_without_found_is_refused(tmp_path):
+    """A matched ASK on an arm-A E seed needs the wearer's found/not found; it is never read as not found."""
+    d = tmp_path / "s"
+    d.mkdir()
+    session(d, "s1", [Alert(145.0, "ASK", "unverified", "mm_mix", "please check the mix")],
+            [truth("wrong_mix", 130.0, 285.0)], [dict(error="wrong_mix", delivery="E", converted=True)])
+    with pytest.raises(S.ScoreError, match="lacks found"):
+        S.score(d, opts())
 
 
 def test_p_prev_from_the_cued_ab_comparison(tmp_path):
@@ -262,6 +293,10 @@ def test_garwood_matches_scipy_chi2():
             assert hi == pytest.approx(stats.chi2.ppf(0.975, 2 * (k + 1)) / (2 * T), rel=1e-12)
             assert lo == (0.0 if k == 0 else pytest.approx(stats.chi2.ppf(0.025, 2 * k) / (2 * T), rel=1e-12))
     assert S.garwood_upper(0, 1.0) == pytest.approx(2.996, abs=5e-4)  # protocol 6.1: 2.996/T at zero events
+    assert S.garwood_upper(0, 1.0) == pytest.approx(2.995732, abs=1e-6)  # -ln(0.05) = chi2(0.95; 2) / 2
+    # printed chi-square table upper 5% points, independent of scipy: df 30 43.773, df 32 46.194
+    assert S.garwood_upper(14, 11.0) == pytest.approx(43.773 / 22, abs=1e-4)
+    assert S.garwood_upper(15, 11.0) == pytest.approx(46.194 / 22, abs=1e-4)
     # protocol 6.4 / 6.7: at 11.0 h, at most 14 false alarms keep the bound <= 2/h
     assert S.garwood_upper(14, 11.0) <= 2.0 < S.garwood_upper(15, 11.0)
 
@@ -274,11 +309,14 @@ def test_clopper_pearson_matches_the_protocol_k_rule():
 
 
 def test_kish_design_effect_is_one_for_balanced_counts():
+    """'Balanced' in the protocol's sense (6.1, 2.3): every mode has k x sev converted seeds. Equal counts per mode are
+    not balanced when severities differ (DE_w > 1)."""
     sev = dict(SEV)
     assert S.kish_de({m: 2 * s for m, s in sev.items()}, sev) == pytest.approx(1.0)  # k = 2 per severity unit
     assert S.kish_de({m: 3 * s for m, s in sev.items()}, sev) == pytest.approx(1.0)
     unbalanced = {m: (2 * s if i % 2 else 1) for i, (m, s) in enumerate(sev.items())}
     assert S.kish_de(unbalanced, sev) > 1.0
+    assert S.kish_de({m: 2 for m in sev}, sev) > 1.0
 
 
 def test_icc_and_overdispersion():
@@ -331,9 +369,65 @@ def test_tag_ids_leak_only_with_a_tag_marker(tmp_path):
     d2.mkdir()
     session(d2, "s1", [], [], [], obs=obs[:1], tag_ids=[17])
     assert S.score(d2, opts())["leak_check"]["ok"]
+    # a decode whose string value is exactly a listed id is a hit; a float volume of 17.0 is not
+    d3 = tmp_path / "u"
+    d3.mkdir()
+    session(d3, "s1", [], [], [], obs=obs[:1] + [Obs(140.0, "object", "mm_mix", dict(code="17"))], tag_ids=[17])
+    lc = S.score(d3, opts())["leak_check"]
+    assert not lc["ok"] and [h["where"] for h in lc["hits"]] == ["obs[1].data.code"]
+    # a bare listed id in an alert message is reported for review only (item spec 6), not a leak
+    d4 = tmp_path / "v"
+    d4.mkdir()
+    session(d4, "s1", [Alert(500.0, "ALERT", "wrong_well", "add_template", "wrong jar 17?"),
+                       Alert(510.0, "ALERT", "wrong_well", "add_template", "set 17.5 uL")], [], [], tag_ids=[17])
+    lc = S.score(d4, opts())["leak_check"]
+    assert lc["ok"] and [h["where"] for h in lc["unmarked_tag_mentions"]] == ["alert[0].message"]
 
 
 # -------------------------------------------------------------------------------------------- validation, exclusions
+def test_truth_line_without_seed_record_is_refused(tmp_path):
+    """Protocol 5.3 item 6: the sidecar records a natural error as delivery natural; a bare truth line is refused, not
+    taken out of R-AI-4/5/8 as a guessed natural error."""
+    d = tmp_path / "s"
+    d.mkdir()
+    session(d, "s1", [], [truth("vol_water", 100.0, 135.0), truth("omit_seal", 1000.0, 1105.0)],
+            [dict(error="vol_water", delivery="E", converted=True)])
+    with pytest.raises(S.ScoreError, match=r"'omit_seal': no seeds\[\] record"):
+        S.score(d, opts())
+
+
+def test_averting_alert_outside_its_window_is_refused(tmp_path):
+    """5.4 (d): the averting alert lies between step start and turned_away_t, also when alert_index names it."""
+    d = tmp_path / "s"
+    d.mkdir()
+    session(d, "s1", [Alert(155.0, "ALERT", "wrong_object", "mm_mix", "wrong mix")], [truth("wrong_mix", 130.0, 285.0)],
+            [dict(error="wrong_mix", delivery="E", averted_after_alert=True, alert_index=0, turned_away_t=133.0,
+                  reach_t=131.0)])
+    with pytest.raises(S.ScoreError, match="outside step start..turned_away_t"):
+        S.score(d, opts())
+
+
+def test_fa_labels_without_their_match_are_refused(tmp_path):
+    """5.4: (b) needs the truth line that matches the alert, (d) an averted_after_alert seed whose step, type and window
+    hold it. A label alone never removes a false alarm."""
+    alerts = [Alert(500.0, "ALERT", "wrong_well", "add_template", "wrong well?")]
+    for k, cls in enumerate("bd"):
+        d = tmp_path / f"s{k}"
+        d.mkdir()
+        session(d, "s1", alerts, [], [], ann={0: dict(fa_class=cls)})
+        with pytest.raises(S.ScoreError, match=f"fa_class \\({cls}\\)"):
+            S.score(d, opts())
+    # a second compatible ALERT inside an averted seed's window may be labelled (d)
+    d = tmp_path / "ok"
+    d.mkdir()
+    session(d, "s1", [Alert(140.0, "ALERT", "wrong_object", "mm_mix", "wrong mix"),
+                      Alert(145.0, "ALERT", "wrong_object", "mm_mix", "wrong mix")], [],
+            [dict(error="wrong_mix", delivery="E", averted_after_alert=True, turned_away_t=150.0)],
+            ann={1: dict(fa_class="d")})
+    r6 = S.score(d, opts())["rows"]["R-AI-6"]
+    assert r6["events"] == 0 and r6["adjudicated_matched"] == {"d": 1}
+
+
 def test_converted_seed_without_truth_line_is_refused(tmp_path):
     d = tmp_path / "s"
     d.mkdir()
@@ -365,9 +459,10 @@ def test_adjudication_dismissals_and_heed(tmp_path):
     alerts = [Alert(110.0, "ALERT", "wrong_value", "mm_water", "volume looks wrong"),  # true, dismissed, corrected
               Alert(500.0, "ALERT", "wrong_well", "add_template", "wrong well?"),  # (a), dismissed
               Alert(700.0, "ALERT", "wrong_well", "add_template", "wrong well?"),  # (c)
-              Alert(1015.0, "ALERT", "sequence", "seal", "the plate was not sealed"),  # (b): natural, no truth line
+              Alert(1015.0, "ALERT", "sequence", "seal", "the plate was not sealed"),  # (b): natural, truth line added
               Alert(900.0, "ALERT", "wrong_well", "add_template", "wrong well?")]  # unadjudicated
-    session(d, "s1", alerts, [truth("vol_water", 100.0, 135.0)], [dict(error="vol_water", delivery="E", converted=True)],
+    session(d, "s1", alerts, [truth("vol_water", 100.0, 135.0), truth("omit_seal", 1000.0, 1105.0)],
+            [dict(error="vol_water", delivery="E", converted=True), dict(error="omit_seal", delivery="natural")],
             ann={0: dict(dismissed=True, corrected_t=120.0), 1: dict(fa_class="a", dismissed=True),
                  2: dict(fa_class="c"), 3: dict(fa_class="b")})
     s = S.score(d, opts())
@@ -378,7 +473,8 @@ def test_adjudication_dismissals_and_heed(tmp_path):
     assert s["rows"]["R-AI-4"]["estimate"] == 1.0  # the dismissed ALERT is still the catch
     hr = s["human_response"]
     assert hr["dismissed_true_alerts"] == 1 and hr["alert_heed_rate"] == 1.0
-    assert any("adjudicated (b)" in w for w in s["warnings"])
+    assert r6["adjudicated_matched"] == {"b": 1}  # matched through its truth line, not through the label
+    assert s["secondary"]["natural_errors_arm_a"]["n"] == 1
 
 
 def test_annotator_agreement_and_referrals(tmp_path):
@@ -397,3 +493,22 @@ def test_annotator_agreement_and_referrals(tmp_path):
     assert ag["conversion_pairs"] == 2 and ag["conversion_kappa"] == pytest.approx(0.0)
     why = {r["seed"]: r["why"] for r in ag["third_annotator"]}
     assert why["vol_water"] == ["t differs by 3.50 s"] and why["wrong_mix"] == ["conversion disagreement"]
+
+
+def test_r_ai_8_fallback_and_claims_need_an_estimated_rho(tmp_path):
+    """Without the participant bootstrap R-AI-8 falls back to R-AI-5's CP bound (protocol 7.1). With one participant
+    holding several seeds rho cannot be estimated: the bound uses the ASSUMED planning rho and no claim is made."""
+    pytest.importorskip("scipy")
+    d = tmp_path / "s"
+    d.mkdir()
+    alerts = [Alert(110.0, "ALERT", "wrong_value", "mm_water", "volume looks wrong"),
+              Alert(140.0, "ALERT", "wrong_object", "mm_mix", "wrong mix")]
+    session(d, "s1", alerts, [truth("vol_water", 100.0, 135.0), truth("wrong_mix", 130.0, 285.0)],
+            [dict(error="vol_water", delivery="E", converted=True), dict(error="wrong_mix", delivery="E", converted=True)])
+    s = S.score(d, opts(boot=0, sim=_sim_fill(tmp_path / "sim.json", recall=1.0)))
+    r5, r8 = s["rows"]["R-AI-5"], s["rows"]["R-AI-8"]
+    assert "bootstrap" not in r8 and r8["bound"]["value"] == r5["bound"]["value"]
+    assert r8["bound"]["kind"].startswith("fallback: R-AI-5") and "cp_bound_on_protected" in r8
+    assert r5["rho"] is None and r5["rho_used"] == S.RHO_PLAN and not r5["rho_estimated"]
+    assert "claim_note_rho" in r5 and not r5["claim_met"] and not r8["claim_met"]
+    assert s["nuisance"]["rho_max_for_plan"]["v"] == 0.13

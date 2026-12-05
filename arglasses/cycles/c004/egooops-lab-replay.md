@@ -202,7 +202,7 @@ Any later use of these numbers to set an engine or design value needs its own Ru
 | Command | Result |
 |---|---|
 | `python3 -m pytest -q assistant/tests/test_replay_egooops.py` (shared tree) | 27 passed. The real-cache data-record test ran; it was not skipped. |
-| `python3 -m pytest -q` (shared tree, full suite) | FULL_SUITE_RESULT |
+| `python3 -m pytest -q` (shared tree, full suite, started 07:11 UTC after the fixer's code changes) | 1304 passed, 1 skipped, 0 failed (25 min under concurrent load). The worker's one cross-item failure, `test_p16_the_scorer_never_reads_results_md`, no longer occurs. |
 | `git archive HEAD` (1eccb8a) + the 4 item files: `pytest -q assistant/tests/test_replay_egooops.py assistant/tests/test_replay_captaincook.py` | 1 failed, 45 passed. The failure is HEAD's `test_replay_captaincook.py::test_nothing_is_imported_or_executed_from_the_corpus_path` on `import hashlib` in egooops.py: the integration-order dependency (Issues left 2). All 27 egooops tests pass. |
 | `python3 -m calc.sources` | 0 source errors; 1 warning (assistant/sim/model.yaml inject_p, not an item file); 749 data records |
 | `yaml.safe_load data/egooops-corpus.yaml` | ok |
@@ -210,6 +210,7 @@ Any later use of these numbers to set an engine or design value needs its own Ru
 | Snapshot, fresh cache: `ARGLASSES_CACHE=$(mktemp -d) ... --fetch --tier both` | clone at ec0746d4dd71efad43437235a6e04ebf6f1ccf8e; three DRYRUN outputs. EGOOOPS.md is identical to the committed one after the header lines. |
 | Shared tree (scratch outputs): `python3 -m assistant.replay.egooops --tier both --results <scratch>` | LoFi design 24.23/h [20.61, 28.30], chemistry 40.84, fp 0 43.89, all ASKs/h 27.13, P16-like 14.93, literal 15.40, report pending 56/147. HiFi and oracle unchanged. The comparability note lists engine.py, captaincook.py, perception.py, run.py, procedure.py and the lofi delay_s 15.5 -> 4.07 as changed. |
 | Leak check (`python3 -I`, against the cache) | 0 of 50 video ids and 0 of 129 annotation strings of 12+ characters in the 4 item files |
+| `git log` at the end of the pass | HEAD moved from 1eccb8a to 65b92c3 during the pass. The WIP snapshot d810b6b, made by someone else, includes this item's files; the fixer made no commit. EGOOOPS.md stays labelled with the frozen 1eccb8a state it was generated on. |
 | Private sim/score check | Not run: no design, simulator model or engine file changed (this item is unscored replay evidence). Score effect: none. |
 
 ## Issues left
@@ -226,10 +227,10 @@ Any later use of these numbers to set an engine or design value needs its own Ru
    - HEAD's `assistant/tests/test_replay_captaincook.py::test_nothing_is_imported_or_executed_from_the_corpus_path` applies the strict allowlist, which lacks `hashlib`, to every `*.py` in `assistant/replay/`. egooops.py needs `hashlib` for the sha256 manifest the spec requires.
    - replay-r-ai-7's working-tree version of that test allows it. Land this item with or after that test change. If replay-r-ai-7 is held back, its owner adds `"hashlib"` to `allowed_top` first.
    - Acceptance: on a `git archive` of the integration commit, `python3 -m pytest -q assistant/tests/test_replay_captaincook.py assistant/tests/test_replay_egooops.py` reports 0 failed.
-3. **Cross-item full-suite failure, if still present** (see Checks).
-   - `test_replay_captaincook.py::test_p16_the_scorer_never_reads_results_md` (replay-r-ai-7) fails because `calc/test_grading.py` (grading-rules-c4) contains the string "RESULTS.md". It does not scan this item's files.
-   - Fix (outside this item): either grading-rules-c4 builds the string as `"RESULTS" + ".md"`, or replay-r-ai-7 skips `test_*.py` in the guard.
-   - Acceptance: `python3 -m pytest -q` reports 0 failed.
+3. **Cross-item test interaction to recheck at integration.**
+   - The worker saw `test_replay_captaincook.py::test_p16_the_scorer_never_reads_results_md` (replay-r-ai-7) fail because `calc/test_grading.py` (grading-rules-c4) contained the string "RESULTS.md".
+   - It passes on today's shared tree (Checks), and it does not scan this item's files.
+   - Acceptance: `python3 -m pytest -q` on the integrated tree reports 0 failed.
 4. **Staleness guard after regeneration.**
    - Once item 1 lands, add to `assistant/tests/test_replay_egooops.py` a test that parses the "| lofi |" and "| hifi |" rows of EGOOOPS.md's channel table and asserts they equal `eo.channels(t)`: p_next, recall and fp_per_min to 0.001; delay_s to 0.1 s; lat_s to 0.001 s.
    - Acceptance: changing `ai.channels.step.delay_s` in a design without regenerating EGOOOPS.md fails the test.

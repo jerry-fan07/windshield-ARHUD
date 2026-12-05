@@ -1,0 +1,39 @@
+{
+ "id": "egooops-lab-replay",
+ "role": "engineer",
+ "title": "Second real-timeline corpus with real mistakes in a lab-like domain: EgoOops replay (B-81 part)",
+ "status": "done",
+ "report": "cycles/c004/egooops-lab-replay.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 22,
+  "refuted": 2,
+  "unverifiable": 1
+ },
+ "summary": "Fixer pass on the EgoOops lab replay (B-81). The refuted 'shared tree identical' claim is withdrawn and EGOOOPS.md is regenerated and labelled at 1eccb8a. The CaptainCook4D comparability is now checked at run time. A gate-timing split shows most HiFi false ASKs (238/286) come before the step's delayed report arrives, not from recall misses; LoFi is 59/150. Table B is now a 0-to-48-of-95 bound, P16's literal reading was added, and the citations and staging caveats were fixed. All checks pass on the shared tree (1304 passed, 0 failed); regeneration at integration and the hashlib allowlist ordering are left to the integrator.",
+ "rule_changes": [
+  "None to requirement targets, weights, zeros or simulator constants. New unscored files under assistant/replay/ (egooops.py, EGOOOPS.md; Rule 3(4)), DRYRUN, no score effect. One data record that no design reads. The design_nodelay sensitivity is a diagnostic inside the unscored replay. Any later use to set an engine or design value needs its own Rule-changes entry plus a non-EgoOops source or a held-out odd/even video half (P16 item 7). A new test guards that no designs/, assistant/sim/ or engine.py file cites egooops-corpus."
+ ],
+ "issues_left": [
+  "Regenerate assistant/replay/EGOOOPS.md at the integrated code state (integrator). Run on a git archive of the integration commit: ARGLASSES_OUT=$(mktemp -d) python3 -m assistant.replay.egooops --tier both --code-state 'git <sha>'. Then commit the file and log numbers from it. Acceptance: the header names the sha; the channel table equals eo.channels(t); the CaptainCook4D note reads 'equal' or lists differences and marks those rows 'NOT this code state'; the item tests pass.",
+  "Integration-order dependency. HEAD's test_replay_captaincook.py::test_nothing_is_imported_or_executed_from_the_corpus_path rejects 'import hashlib' in egooops.py (reproduced on the 1eccb8a snapshot: 1 failed, 45 passed). Land this item with or after replay-r-ai-7's test change, which allows hashlib. Acceptance: on a git archive of the integration commit, pytest test_replay_captaincook.py and test_replay_egooops.py give 0 failed.",
+  "Recheck at integration the cross-item test test_p16_the_scorer_never_reads_results_md (replay-r-ai-7 vs calc/test_grading.py). It passes on today's shared tree. Acceptance: python3 -m pytest -q on the integrated tree gives 0 failed.",
+  "After regeneration, add a staleness guard to test_replay_egooops.py: parse EGOOOPS.md's lofi/hifi channel rows and assert they equal eo.channels(t) (delay_s to 0.1 s). Acceptance: changing a design's ai.channels.step.delay_s without regenerating fails the test.",
+  "--fetch clones the default branch. It needs a ruling on whether git operations are allowed inside the external cache, to pin ec0746d. Acceptance: a test with a fake clone at another commit ends at ec0746d or is refused."
+ ],
+ "followups": [
+  "Fix the cross-item test conflict: assistant/tests/test_replay_captaincook.py::test_p16_the_scorer_never_reads_results_md (owned by replay-r-ai-7) fails because calc/test_grading.py (owned by grading-rules-c4) now contains the string 'RESULTS.md'. Acceptance: `python3 -m pytest -q` reports 0 failed.",
+  "Near-miss term in the simulator: add self-corrected wrong grasps as non-errors that a pick-time wrong_object check would flag. Source the rate and share from data/egooops-corpus.yaml#egooops-corpus-counts (mispick_per_h, mispick_share_frac). Acceptance: its own Rule-changes entry; calc.sources 0 errors; a private ARGLASSES_OUT run reports the change in false wrong_object ALERTs.",
+  "Hold-until-use deferral for wrong_object ALERTs (window around 8-10 s, the p90 of grasp-to-release). Needs its own Rule-changes entry (P16 item 7), plus a held-out odd/even video split rule so the window is not tuned on EgoOops. Acceptance: the deferral constant is sourced to the data record, and a test shows the ALERT still fires before the commit point.",
+  "Run EgoOops through a DAG or non-strict order gate (assistant/replay/dag_gate.py exists, from another item). Acceptance: the oracle's early false ASKs (19) fall while skipped-step asks stay at 10/10, reported in EGOOOPS.md.",
+  "Seed-spread study: run the design feed over seeds 1-20. Acceptance: EGOOOPS.md gains a seed-interval column for false ASKs/h per tier.",
+  "Pin --fetch to the commit, by fetching the sha or checking out CORPUS_COMMIT inside the external cache, if the ruling above allows it. Acceptance: a test with a fake clone at another commit ends at ec0746d, or is refused.",
+  "Cycle 5: report delay vs gate timing. The step gate opens on the next step's 'next' (gap median 2.26 s) before a 15.5-20.4 s delayed report. Test a report-window gate or a shorter-delay recogniser. Choose any window from a non-EgoOops source or on one odd/even video half (P16 item 7), with its own Rule-changes entry and before/after. Acceptance: held-out-half 'report pending' false ASKs fall while HiFi skipped-step asks stay at 10/10.",
+  "Near-miss term in the simulator, sourced as a ratio (mispick_share_frac 0.545 [0.401, 0.683] against the sim's own wrong-object rate), not as mispick_per_h (staged recordings). Needs its own Rule-changes entry, and the no-tuning guard test updated in that entry.",
+  "Hold-until-use deferral for wrong_object ALERTs (around the p90 of 7.83 s, good to about 1 s). Needs its own Rule-changes entry and an odd/even video split; a test that the ALERT still fires before the commit point.",
+  "A recogniser study on wrongly executed steps, to collapse Table B's 0-48 bound to one count.",
+  "Run EgoOops through dag_gate.py (another item). Acceptance: the oracle's 19 early false ASKs fall while skipped-step asks stay at 10/10.",
+  "Seed-spread study, seeds 1-20, adding a seed-interval column to EGOOOPS.md."
+ ]
+}

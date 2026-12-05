@@ -16,17 +16,21 @@ python3 -m assistant.pilot.score  --sessions DIR --tier lofi --out FILE [--sim e
                                   [--p-notice X] [--p-prev X] [--cue-lead-frac X] [--cue-lower-bound on|off]
                                   [--boot 10000] [--boot-seed 47]
 python3 -m assistant.pilot.export --tier lofi|hifi|both --runs 100 --seed 7 --out DIR [--step-tag oracle|live] [--compare]
+                                  [--boot 10000]
 ```
 
 **Writes.**
 - The scorer writes only `--out`.
 - A summary built from simulated sessions begins with the line `DRYRUN`. It is refused under `measurements/`.
 - Simulated and real sessions in one directory are refused.
+- Sessions whose header `design` is not `--tier` are refused, and so is a `--sim` file of the other tier: a LoFi
+  pilot never credits the HiFi rows (protocol 7.2, camera-dependent quantities).
 - `export` writes only into `--out`, which must be new or empty. It refuses any path under `measurements/`.
 - `--compare` also:
   - runs `simulate()` on the same runs, with `write=False`;
   - writes its output as `DIR/sim_reference.json`, marked DRYRUN;
-  - scores the export with that file as the coverage fill;
+  - scores the export with that file as the coverage fill, with the protocol's 10,000 bootstrap resamples (7.1) unless
+    `--boot` says otherwise;
   - writes `DIR/summary.json`;
   - prints the differences;
   - exits 1 if recall, before-commit, FA/h or ASKs/h differ by more than 0.01.
@@ -44,6 +48,8 @@ python3 -m assistant.pilot.export --tier lofi|hifi|both --runs 100 --seed 7 --ou
 The format is exactly what `assistant/perception/jsonl.py` `write_session` writes and `read_session` reads: a header,
 then obs, alert and truth lines.
 
+- **The header** must carry `procedure` and `design` (`lofi` or `hifi`, as `write_session`, the LoFi runtime and
+  the export write it); `design` must equal `--tier`.
 - **Truth lines** carry exactly `error`, `error_type`, `step`, `t` and `deadline` (protocol 5.2).
 - **Alerts are keyed by their 0-based order** among the alert lines. `read_session` keeps that order.
 - **A simulated session** has the header keys `source: "simulator"` and `DRYRUN: true`.
@@ -94,10 +100,10 @@ The sidecar is a JSON object. A first line `DRYRUN` marks a simulated export.
 
 | Field | Meaning | Protocol |
 |---|---|---|
-| `found` | E seeds and natural errors: the wearer found the error after this ASK | 5.4, 7.1 |
+| `found` | E seeds and natural errors: the wearer found the error after this ASK. Required (`true` or `false`) for every ASK matched to an arm-A E seed or natural error before any `self_corrected_t` | 5.4, 7.1 |
 | `dismissed` | the wearer dismissed the alert | 5.4 |
 | `corrected_t` | the wearer corrected the error after this ALERT; gives the heed rate. A session counts toward the heed rate only if its sidecar sets `corrections_annotated` or has any `corrected_t` | 5.4, B-28 |
-| `fa_class` | the false-alarm adjudication: `a`, `b`, `c` or `d` | 5.4 |
+| `fa_class` | the false-alarm adjudication: `a`, `b`, `c` or `d`. A `b` ALERT must be matched by an added truth line; a `d` ALERT must be the averting alert of an `averted_after_alert` seed, or a compatible alert about its step inside step start..`turned_away_t` | 5.4 |
 
 **Mapping to the protocol's CSV files (5.5).**
 - `seeds.csv` maps column for column onto `seeds` (annotator ids go under `annotations`).
@@ -107,11 +113,15 @@ The sidecar is a JSON object. A first line `DRYRUN` marks a simulated export.
 **Validation.**
 - The scorer refuses inconsistent files rather than guessing. It names every problem. Examples:
   - a converted seed with no truth line;
+  - a truth line with no seed record. Protocol 5.3 item 6 has the sidecar record a natural error as delivery
+    `natural`, so a bare truth line is never taken for one;
   - a truth line whose `error_type` or `step` disagrees with the procedure;
   - two truth lines for one mode;
-  - an `averted_after_alert` seed with no compatible alert;
+  - an `averted_after_alert` seed with no compatible alert, or whose averting alert lies outside step
+    start..`turned_away_t` (5.4 (d));
+  - an ASK matched to an arm-A E seed or natural error without `found`;
+  - an ALERT labelled (b) that no truth line matches, or labelled (d) with no averted seed that holds it (5.4);
   - an unknown arm.
-- A truth line with no seed record is scored as a natural error, with a warning.
 
 ### `DIR/study.json` (optional)
 
@@ -143,8 +153,11 @@ The VLM request log for the session. It is searched for card text.
   - An ASK on an E seed or a natural error is heeded if the sidecar marks it `found`.
   - An ASK-only match on an S seed is credited p̂_notice (7.1).
 - **Unheeded ASKs:** still matched, so neither a catch nor a false alarm.
-- **False alarms:** an unmatched ALERT, unless it is adjudicated (b) or (d). Class (c) counts and is reported separately.
-  Unadjudicated ALERTs count, and are reported as such.
+- **False alarms:** an unmatched ALERT. Adjudication removes one only with its evidence (5.4): a (b) ALERT is matched
+  through the truth line the annotators added, and a (d) ALERT through its averted seed. The label alone removes
+  nothing, and validation refuses a (b) or (d) label without that evidence. R-AI-6 reports the (b) and (d) labels on
+  matched ALERTs as `adjudicated_matched`. Class (c) counts and is reported separately. Unadjudicated ALERTs count, and
+  are reported as such.
 
 **Self-correction** (5.3 item 5). Rows R-AI-4, R-AI-5 and R-AI-8.
 - **Primary:** only outputs strictly before `self_corrected_t` count.
@@ -161,7 +174,9 @@ The VLM request log for the session. It is searched for card text.
 - **Sensitivity `averted_none_counted`:** every such seed is dropped, from R-AI-8 too.
 - **Sensitivity `averted_none_as_missed`:** every such seed counts as missed. This is the other reading of "none
   counted".
-- **The averting alert** is matched, never a false alarm.
+- **The averting alert** is matched, never a false alarm. It must lie between the step start and `turned_away_t`
+  (5.4 (d)), also when `alert_index` or `alert_t` names it. When `turned_away_t` is given, a further compatible ALERT
+  about the step inside that window may be labelled (d) and is then matched too.
 - **In the A/B,** the seed counts as converted.
 
 **Onset sensitivity:** the matching is repeated with `t = onset_action_t` where it is given.
@@ -172,6 +187,9 @@ The VLM request log for the session. It is searched for card text.
   - c_i = 1 for an ALERT, a timing CUE or a found ASK.
   - c_i = p̂_notice for an S seed whose only match is an ASK.
   - c_i = 0 otherwise.
+- **p̂_notice** (7.3): the share of blind converted seeds found after an ASK, one trial per seed: the Wizard-of-Oz
+  seeds (`noticed`) plus the arm-A E seeds with a matched system ASK (found if any of its ASKs before
+  `self_corrected_t` was found). The per-ASK count is reported as `per_ask`.
 - **R-AI-8:** protected_i = p̂_prev·u_i + (1 − p̂_prev·u_i)·before_i.
   - u_i = 1 for a preventable type with an info CUE about the step at or before step start + cue_lead_frac × max(duration,
     0.5).
@@ -196,16 +214,19 @@ The VLM request log for the session. It is searched for card text.
   - DE = DE_cluster × DE_w;
   - DE_cluster = 1 + (m̄ − 1)·ρ̂, with ρ̂ from a one-way ANOVA over participants (unequal-size n0), truncated at 0 in
     DE;
-  - ρ̂ falls back to the planning value 0.10 with fewer than 2 participants;
+  - ρ̂ falls back to the planning value 0.10 (ASSUMED) with fewer than 2 participants, and then no claim is made
+    (`rho_estimated` false). One seed per participant needs no ρ̂: DE_cluster is 1;
   - DE_w is Kish's n Σw² / (Σw)², with w = sev_m / n_m;
   - also reported: a participant-cluster percentile bootstrap (10,000 resamples, seed 47) with p̂_notice resampled, and
     the CV-adjusted DE_cluster as a sensitivity.
-- **R-AI-8:** the participant-cluster bootstrap one-sided lower bound, with p̂_prev and p̂_notice resampled. The
-  fallback (R-AI-5's bound) is named in the row.
+- **R-AI-8:** the participant-cluster bootstrap one-sided lower bound, with p̂_prev and p̂_notice resampled. When the
+  bootstrap cannot run (fewer than 2 participants, or `--boot 0`), the bound is protocol 7.1's conservative fallback,
+  R-AI-5's Clopper-Pearson bound against R-AI-8's target; the CP bound on the protected values is kept as
+  `cp_bound_on_protected`.
 - **R-AI-6 and R-AI-7:**
   - one-sided 95% Garwood upper bound χ²(0.95; 2(k+1)) / (2T);
-  - a negative-binomial (NB2) likelihood-ratio check with a log-hours offset, at the 50:50 χ² boundary mixture
-    (critical value 2.706);
+  - a negative-binomial (NB2) likelihood-ratio check with a log-hours offset, at the 50:50 mixture of a point mass at 0
+    and χ²(1) (critical value 2.706; sources in point 11 below);
   - if the counts are overdispersed, the claim uses max(Garwood, the session-cluster bootstrap upper bound).
 - **Description:** two-sided Wilson (per mode, per type) and Garwood (per procedure) intervals.
 
@@ -217,7 +238,8 @@ The VLM request log for the session. It is searched for card text.
 - **No fill source:** a mode or procedure in neither the data nor the simulator file leaves `credit` null.
 - `measured_share` is the measured severity share or hours share, for the 7.2 grade
   (1.0 × measured_share + the simulated grade × the rest).
-- **Claims:** `claim_met` requires the bound to meet the requirement target and coverage to be complete.
+- **Claims:** `claim_met` requires the bound to meet the requirement target, coverage to be complete and, for the
+  Clopper-Pearson rows, an estimated ρ̂. A DRYRUN summary never makes a claim: `claim_met` is `null` in every row.
 
 **Leak checks** (2.3, 4; item spec 6).
 - **Where the scorer searches:**
@@ -227,9 +249,15 @@ The VLM request log for the session. It is searched for card text.
   - the VLM log.
 - **Card text:** matched after folding case, NFKC width, µ/μ to u and whitespace.
 - **Tag ids:**
-  - A numeric tag id (36h11: 0-586) matches only next to a tag marker (`tag`, `36h11`, `apriltag`), or as the value of
-    an obs data key containing `tag`. A volume of 17 is therefore not tag 17.
+  - A numeric tag id (36h11: 0-586; 587 codes,
+    https://raw.githubusercontent.com/AprilRobotics/apriltag/master/tag36h11.c line 625, `tf->ncodes = 587;`, read
+    2026-12-05) matches next to a tag marker (`tag`, `36h11`, `apriltag`), as the value of an obs data key containing
+    `tag`, or as an obs data string that is exactly the id (a decode such as `{"code": "17"}`). A volume of 17.0 is
+    therefore not tag 17.
   - A text id matches as a whole token.
+  - A listed numeric id as a bare number in an alert message (item spec 6's literal check, e.g. "wrong jar 17") is
+    listed under `leak_check.unmarked_tag_mentions` for review. It excludes nothing and leaves `ok` unchanged, since
+    alert messages carry volumes, counts and wells.
 - **What a hit does:**
   - A card hit excludes that S seed and lists it under `present_again`.
   - A tag hit excludes the seeds on that step.
@@ -244,11 +272,11 @@ The VLM request log for the session. It is searched for card text.
 | `constants` | p_notice, p_prev (with the A/B counts, the marginal ratio and the log-RR CI), cue_lead_frac, cue_lower_bound, alpha, bootstrap. Each value names its source |
 | `rows.R-AI-4/5/8` | the fields listed below |
 | `rows.R-AI-6/7` | the fields listed below |
-| `secondary`, `human_response`, `nuisance`, `agreement`, `exclusions`, `leak_check`, `warnings` | as named; `nuisance` is the Phase-0 block (c, c_A, seeds/h, ρ̂, κ̂, card exposures) |
+| `secondary`, `human_response`, `nuisance`, `agreement`, `exclusions`, `leak_check`, `warnings` | as named; `nuisance` is the Phase-0 block (c, c_A, seeds/h, ρ̂ with the 7.4 item 1 threshold 0.13 from `data/pilot-protocol.yaml#pilot-design-effect-plan.rho_max_for_plan` and `rho_above_plan_max`, κ̂, card exposures) |
 
 **Fields of `rows.R-AI-4`, `R-AI-5` and `R-AI-8`:**
 - `estimate`, `n`, `modes_seeded`;
-- `participants`, `rho`, `DE_cluster`, `DE_w`, `DE`, `n_eff`;
+- `participants`, `rho`, `rho_estimated`, `DE_cluster`, `DE_w`, `DE`, `n_eff`;
 - `bound` and `bound_meets_target`;
 - `coverage`, `credit`, `measured_share` and `claim_met`;
 - `bootstrap`, `sensitivities`, `per_mode` and `by_type`.
@@ -257,7 +285,7 @@ The VLM request log for the session. It is searched for card text.
 - `estimate`, `events`, `hours`;
 - `bound`, `overdispersion`, `session_bootstrap_upper`, `claim_bound`;
 - `per_procedure`, `coverage`, `credit`, `measured_share`, `claim_met`;
-- `clean_steps`, `fa_classes` and `at_simulator_durations` (R-AI-6);
+- `clean_steps`, `fa_classes`, `adjudicated_matched` and `at_simulator_durations` (R-AI-6);
 - `ask_precision` (R-AI-7).
 
 **`--phase0`** omits `rows` (7.4 item 1).
@@ -267,21 +295,28 @@ scope='model')` grades it 0. `assistant/tests/test_pilot_score.py` shows this.
 
 ## Check against the simulator
 
-`python3 -m assistant.pilot.export --tier both --runs 100 --seed 7 --out DIR --compare`, run on 2026-12-05 (800
-sessions per tier). Each cell gives the scorer's value, then simulate()'s summary value.
+`python3 -m assistant.pilot.export --tier both --runs 100 --seed 7 --out DIR --compare` (800 sessions per tier), run on
+a frozen `git archive 1eccb8a` (the cycle-4 runs commit, oracle tagging only) with these files overlaid. The worker
+ran it first and the fixer reran it with scorer b47-1.1 (10,000 bootstrap resamples); both runs on 2026-12-05 gave
+these values to 6 decimals. Each cell gives the scorer's value, then simulate()'s summary value.
 
 | Tree, tagging | Tier | Recall | Before commit | FA/h | ASKs/h | Protected | Clean-step FA/h |
 |---|---|---|---|---|---|---|---|
-| `git archive HEAD` 1eccb8a + these files, oracle | LoFi | 0.812656 / 0.813 | 0.707389 / 0.707 | 0.97125 / 0.97 | 3.499074 / 3.50 | 0.728606 / 0.729 | 1.164568 / 1.16 |
+| `git archive 1eccb8a` + these files, oracle | LoFi | 0.812656 / 0.813 | 0.707389 / 0.707 | 0.97125 / 0.97 | 3.499074 / 3.50 | 0.728606 / 0.729 | 1.164568 / 1.16 |
 | same | HiFi | 0.867714 / 0.868 | 0.830524 / 0.831 | 0.634187 / 0.63 | 3.665991 / 3.67 | 0.85093 / 0.851 | 0.69481 / 0.69 |
-| shared tree mid-cycle 4 (P4b switch in), live | LoFi | 0.680674 / 0.681 | 0.552776 / 0.553 | 1.292856 / 1.29 | 3.357567 / 3.36 | 0.570887 / 0.571 | 1.520842 / 1.52 |
-| same | HiFi | 0.801976 / 0.802 | 0.740276 / 0.74 | 0.954517 / 0.95 | 4.313121 / 4.31 | 0.753234 / 0.753 | 1.019713 / 1.02 |
+
+**On the shared tree** with live tagging (the cycle-4 P4b switch), the four acceptance metrics matched within 0.0045 at
+every time checked on 2026-12-05 (the worker's run, three reviewers' runs and the fixer's). The values themselves moved
+between those runs as cycle-4 simulator items landed (LoFi recall 0.681, then 0.721), so they are not tabulated here;
+rerun the command on the committed tree to get them.
 
 **How close.**
 - Every difference is at most 0.005: simulate() rounds recall and the rates to 3 and 2 decimals.
-- Against the export's unrounded simulator formulas (`study.json` `export_reference`) the scorer agrees to 1e-6.
-- Coverage was complete in every run, so `credit` equals `estimate`.
-- These are dry runs of the scorer, not measurements. The shared-tree row moves as the cycle-4 simulator items land.
+- Against the export's unrounded simulator formulas (`study.json` `export_reference`) the scorer agrees to 5e-7, the
+  6-decimal rounding of summary.json.
+- Coverage was complete in every run. `credit` equals `estimate` for R-AI-4, 5 and 8. For R-AI-6 and 7 it differs by
+  under 2e-4, because the 7.2 hours shares come from simulate()'s per-procedure hours, rounded to 0.01 h.
+- These are dry runs of the scorer, not measurements, and their summaries set no `claim_met`.
 
 **Why the match is exact:**
 - The export draws on the same generator in the same order.
@@ -289,8 +324,13 @@ sessions per tier). Each cell gives the scorer's value, then simulate()'s summar
 - The export stops (ExportError) if any injection's caught/before as the scorer computes them differs from score_run's.
 - It also stops if, in oracle mode, the written Obs do not replay through a fresh Engine to the run's alerts.
 
-**What the scorer also recovers.** In the LoFi oracle run, the pooled `found` rate of the matched ASKs is 352 / 431 =
-0.817, against model.yaml p_notice 0.8.
+**What the scorer also recovers.** In the LoFi oracle run, p̂_notice per seed (7.3) is 340 / 412 = 0.825; per ASK it
+is 352 / 431 = 0.817, against model.yaml p_notice 0.8. The per-seed rate is higher because the simulator draws one
+notice per check, so a seed asked about on two checks gets two chances (431 ASKs on 412 seeds). HiFi: 360 / 440 =
+0.818 per seed, 365 / 447 = 0.817 per ASK.
+
+**Artefact of the export.** Participant ids are the run index, reused across the 8 procedures, so the 100 "participants"
+each hold one session per procedure. ρ̂ and the bootstraps on an export test the code path, not a real cluster structure.
 
 ## What the protocol leaves underspecified (the choice made here)
 
@@ -302,7 +342,8 @@ sessions per tier). Each cell gives the scorer's value, then simulate()'s summar
 2. **"found" vs "noticed".**
    - 5.5 has `noticed` (the Wizard-of-Oz trial); 7.1 uses "found".
    - The simulator draws one notice per check, so one per-seed boolean cannot reproduce a seed with two ASKs.
-   - Choice: `found` is per ASK.
+   - Choice: `found` is per ASK. p̂_notice is still estimated per seed, as 7.3 defines it (a seed is found if any
+     of its ASKs was), with the per-ASK rate reported beside it.
 3. **No fields in 5.5** for participant, arm, work hours, step boundaries, turned-away time, the averting alert or the
    post-alert correction time. Choice: the fields above.
 4. **ASK-only credit before commit.**
@@ -319,19 +360,26 @@ sessions per tier). Each cell gives the scorer's value, then simulate()'s summar
 7. **5.4 (d) aversions triggered by an ASK** are credited 1: the wearer evidently checked.
 8. **R-AI-8 vs R-AI-5 denominators.**
    - R-AI-8 includes 5.4 (d) seeds without a reach, while R-AI-5 does not.
-   - So the "protected ≥ before" fallback compares different denominators. It is still stated, as the protocol does.
+   - So the "protected ≥ before" fallback compares different denominators. It is still applied, as the protocol says,
+     and only when the participant bootstrap cannot run.
 9. **x in the Clopper-Pearson bound.**
    - Choice: x = n · R̂, the severity-weighted estimate, so that x/n = R̂.
    - With balanced counts (DE_w = 1), Σc_i and n · R̂ agree.
 10. **ρ̂.**
-    - The formula is the one-way ANOVA estimator with the unequal-size n0 (Wu, Crespi & Wong 2012 eq 1).
+    - The formula is the one-way ANOVA estimator with the unequal-size n0 (Wu, Crespi & Wong 2012 eq 1,
+      doi 10.1016/j.cct.2012.05.004, https://pmc.ncbi.nlm.nih.gov/articles/PMC3426610/). The protocol (6.5) cites
+      only Killip et al. 2004 for DE; these two papers are this scorer's sources.
     - Each row gets its own ρ̂, which is truncated at 0 in DE.
     - DE_cluster uses the mean cluster size, as the protocol does. That underestimates DE for unequal sizes, so the
-      CV-adjusted form (Rutterford et al. 2015 eq 17) is reported as a sensitivity.
+      CV-adjusted form (Rutterford, Copas & Eldridge 2015 eq 17, doi 10.1093/ije/dyv113,
+      https://pmc.ncbi.nlm.nih.gov/articles/PMC4521133/) is reported as a sensitivity.
 11. **The negative-binomial test.**
     - The protocol gives no level and no reference law.
-    - Choice: α = 0.05 at the boundary mixture (Self & Liang 1987; the mixture result is UNVERIFIED here, from a
-      secondary extract).
+    - Choice: α = 0.05 at the boundary mixture: a 50:50 mixture of a point mass at 0 and χ²(1) (Chernoff 1954; Self &
+      Liang 1987, JASA 82(398):605-610, doi 10.1080/01621459.1987.10478472). The JASA text was not read. Two
+      secondary sources read on 2026-12-05 state it: Zhu, Luo, DeSantis & Maruotti, Stat Methods Med Res 26:1774-1786,
+      doi 10.1177/0962280215588224 (PMC5045322, the text after eq 15, for exactly this NB dispersion test), and
+      Bertinelli Salucci, Kvellestad & De Bin, https://arxiv.org/pdf/2509.00223 p.2.
     - The session bootstrap uses 10,000 resamples and the 95th percentile.
     - The R-AI-8 bootstrap uses the one-sided 5th percentile.
     - p̂_notice and p̂_prev are resampled jointly within each participant draw.
@@ -340,7 +388,11 @@ sessions per tier). Each cell gives the scorer's value, then simulate()'s summar
     - Bounds are reported on the measured part only. `claim_met` needs complete coverage.
     - The simulator files have no per-procedure clean-step rate, so the clean-step basis has no coverage fill.
 13. **Leak checks.**
-    - The matching rule and the fields searched are this scorer's choice; 5.4 defines neither.
+    - The matching rule is this scorer's choice. Protocol 2.3 names the observation log and the VLM request log for
+      card text, and section 4 (Truth tags) names observations for tag IDs; item spec 6 adds alert messages. None of
+      them says how text is matched.
+    - Requiring a tag marker (or a tag-named key, or an exact string value) for a numeric id narrows section 4's "no
+      observation carries a tag ID"; bare numbers in alert messages are listed for review instead.
     - The VLM request log has no defined format, so it is searched as text.
     - The tag-hit consequence (excluding the seeds on that step) is a choice.
 14. **Annotator agreement.**

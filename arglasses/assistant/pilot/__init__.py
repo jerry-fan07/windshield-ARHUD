@@ -9,4 +9,4 @@ research/pilot-protocol.md (sections 5.2-5.5, 6.1, 7.1-7.2).
 
 # Bumped on any change to matching, estimators, bounds, coverage or the sidecar format. Preregistration (protocol 7.5
 # item 1) records it with the commit hash.
-SCORER_VERSION = "b47-1.0"
+SCORER_VERSION = "b47-1.1"

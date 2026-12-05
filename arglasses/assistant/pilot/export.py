@@ -42,7 +42,7 @@ from ..sim import run as R
 from ..sim.perception import Perception
 from ..sim.run import CUE_LEAD_FRAC, CUE_PREVENTION, INJECT_P, P_NOTICE, PREVENTABLE, run_once, score_run
 from ..sim.trace import make_trace
-from .score import Options, cued, error_time, match, outcome, score, write_summary
+from .score import BOOT_RESAMPLES, Options, cued, error_time, match, outcome, score, write_summary
 
 
 class ExportError(Exception):
@@ -252,7 +252,7 @@ ACCEPT = ("recall", "caught_before_commit", "fa_per_hour", "asks_per_hour")  # t
 TOL = 0.01
 
 
-def compare(tier: str, runs: int, seed: int, out, step_tag: str | None = None, boot: int = 1000,
+def compare(tier: str, runs: int, seed: int, out, step_tag: str | None = None, boot: int = BOOT_RESAMPLES,
             summary_out=None) -> dict:
     """Export, run simulate() on the same runs (write=False), score the export with simulate()'s output as the 7.2
     fill, and compare. Returns {metric: (scorer, simulator, diff)} plus ok (the four acceptance metrics within 0.01)."""
@@ -286,7 +286,8 @@ def main(argv=None):
     ap.add_argument("--out", required=True, help="new or empty directory (a subdirectory per tier with --tier both)")
     ap.add_argument("--step-tag", help=f"default: the simulator's scored tagging ({default_step_tag()} here)")
     ap.add_argument("--compare", action="store_true", help="also run simulate() and the scorer, and compare")
-    ap.add_argument("--boot", type=int, default=1000, help="bootstrap resamples for --compare's scoring")
+    ap.add_argument("--boot", type=int, default=BOOT_RESAMPLES,
+                    help=f"bootstrap resamples for --compare's scoring (default {BOOT_RESAMPLES}, protocol 7.1)")
     a = ap.parse_args(argv)
     bad = False
     for tier in (["lofi", "hifi"] if a.tier == "both" else [a.tier]):
