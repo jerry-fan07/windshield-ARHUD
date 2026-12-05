@@ -1,0 +1,43 @@
+{
+ "id": "hifi-rev1-1-orderable-evidence",
+ "role": "designer-hifi",
+ "title": "HiFi rev 1.1 (B-22): orderable except the driver-board quote, small parts itemised, AR-coated lenses for R-DSP-5, sourced power, latency and exposure leaves, ethanol and IP evidence",
+ "status": "done",
+ "report": "cycles/c002/hifi-rev1-1-orderable-evidence.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 59,
+  "refuted": 4,
+  "unverifiable": 15
+ },
+ "summary": "The fixer withdrew the unsupported count.fp 0.137 and regraded the June 2024 Sartorius list price to UNVERIFIED (grade-1.0 share 56.4% -> 36.0%). The conflicts-high table now carries the same-SKU highs ($9,909.46, margin $90.54, driver-board ceiling $791.54) plus a risk row for Rice Lake's disputed $2,650, which would fail R-BUD-1. The missing HDMI and Cat6 cables were added, the Norbar BLE and Lensabl order conditions named, the AR claim narrowed to the lab samples it rests on, and the frame-transfer and exposure leaves corrected with break-evens. HiFi measures 58.1 -> 59.6 score (claimed 91.0 -> 89.4, evidence 46.8% -> 50.6%) against the pre-item state, 0.6 below the worker's 60.2, with no hard fails.",
+ "rule_changes": [],
+ "issues_left": [
+  "B-53 driver-board quote: get DisplayModule's written quote with the 1a purchase conditions. Acceptance: bom.csv line 2 cites the written quote at <= $791.54 (or R-BUD-1 is reported against it), and power.items.displays_and_driver and mass.head.binocular_driver_board cite it.",
+  "Norbar live link: get Norbar's BLE data profile in writing, or a #43513 price. Acceptance: data/hifi-parts.yaml#norbar-nortronic-43536.live_interface cites the written answer, or bom.csv has a priced #43513 line and the totals are recomputed.",
+  "Sartorius current price: read a current BCE323I-1S price on a vendor page (needs shop.sartorius.com, www.ricelake.com or krackeler.com allowed). Acceptance: price_src is a current read page (grade 1.0) and the Rice Lake $2,650 risk row is resolved, removed or carried as a confirmed high with R-BUD-1 recomputed. If the confirmed high exceeds the margin, switch to the BCE323-1S plus a priced calibration weight.",
+  "Bank cables: source the Anker A110A box contents, or add two priced 3 A USB-C to C cable lines. Acceptance: the anker-prime-26k-a110a notes cite the box contents, or bom.csv has the lines and design.md section 1 is recomputed.",
+  "Lensabl: get its written yes to printed carriers, the PC/Trivex upcharge and its per-surface AR Rv. Acceptance: the lens records cite them, and display.transmittance cites Lensabl's Rv (or FM-6) with R-DSP-5 still >= 0.70 or reported failing.",
+  "Grade-1.0 share: allow www.norbar.com (or a distributor), anker.com, shop.luxonis.com and a current Sartorius price page, then re-read those prices. Acceptance: the HiFi BOM grade-1.0 dollar share is >= 80% by calc.sources (82.6% if all four are read).",
+  "Protector availability: confirm the S3970HS in stock on an orderable vendor page, or switch to Uline S-20753 / Airgas HONS3970HS with sourced VLT and mass. Acceptance: no unresolved discontinued flag in the goggle record, and mass_g is no longer CONFLICT.",
+  "assistant/ (engineer item): add a resolved-but-wrong count branch so that a larger count.fp cannot raise simulated count recall. Acceptance: a test shows count-type recall does not rise with count.fp. Then HiFi count.fp can take a sourced value.",
+  "HDMI link: read the DM-ADTTR-019 datasheet for its HDMI connector type and test 3840x1200 at 60 Hz over the $3.95 cable. Acceptance: the seeed-flat-hdmi-1m-109990056 notes name the connector and the build log shows a stable link, or a priced Premium High Speed cable replaces it."
+ ],
+ "followups": [
+  "B-53: get the DisplayModule binocular driver-board quote with the section 1a purchase conditions. Acceptance: bom.csv line 2 cites a written quote, and power.items.displays_and_driver plus mass.head.binocular_driver_board cite it.",
+  "Allow www.norbar.com (or a distributor), anker.com and shop.luxonis.com, then re-read those three prices. Acceptance: the HiFi BOM grade-1.0 dollar share is at least 80% in calc.sources.",
+  "FM-6: measure the per-surface reflectance of both delivered Lensabl AR pairs and the S3970HS clear VLT. Acceptance: display.transmittance cites measured values, and R-DSP-5 still passes at >= 0.70 or is reported failing.",
+  "R-SAF-2 recovery: find an AR lens coating with a published 70% ethanol rating, or a lens cleaning procedure, then run FM-13. Acceptance: safety.cleanable is true with a sourced or measured src, or stays false.",
+  "FM-10: timestamp sensor end-of-frame to application buffer on the J4012 over the LAN kit. Acceptance: latency.fast.transfer and vlm.transfer cite the measurement and the CONFLICT tag is removed.",
+  "R-AI-1: if a 1080p60 or ROI capture mode is wanted, source its mode-switch latency first. Acceptance: a cited switch time, and the fast path at or under 250 ms in the scorecard.",
+  "FM-8: measure head-unit and belt draw and the bank-to-J4012 efficiency. Acceptance: world_camera_and_extension, radios_and_carrier and conversion_eff are no longer ASSUMED.",
+  "FM-6: measure the per-surface reflectance of both delivered Lensabl AR pairs and the S3970HS clear VLT (>= 0.910 needed). Acceptance: display.transmittance cites the measured values and R-DSP-5 is reported pass or fail.",
+  "FM-10: timestamp sensor end-of-frame to application on the J4012 over the LAN kit. Acceptance: latency.fast.transfer and vlm.transfer cite the measurement and the CONFLICT tag is removed. R-AI-2 holds only if <= 417 ms.",
+  "FM-9: record the Arducam Jetson driver's maximum analogue gain and OCR at 4 ms with 11x gain at 500 lx. Acceptance: camera.exposure_ms cites the measurement.",
+  "FM-8: measure head-unit and belt draw, conversion efficiency and peak 15 V bus current (<= 2.7 A). Acceptance: world_camera_and_extension, radios_and_carrier and conversion_eff are no longer ASSUMED.",
+  "FM-11: ASR over BlueZ HFP with the NorTronic BLE link active. Acceptance: asr_noise_dba cites the measurement, or the UC dongle version is bought.",
+  "R-SAF-2 recovery: find an AR lens coating with a published 70% ethanol rating, or a lens cleaning procedure, then run FM-13. Acceptance: safety.cleanable is true with a sourced or measured src, or stays false.",
+  "R-AI-1: source a 1080p60 or ROI mode-switch latency before adopting such a mode. Acceptance: a cited switch time, and the fast path <= 250 ms in the scorecard."
+ ]
+}

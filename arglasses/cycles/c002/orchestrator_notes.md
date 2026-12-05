@@ -1,6 +1,6 @@
 # Cycle 2 orchestrator notes (cross-item findings for the integrator)
 
-1. **HiFi count.fp 0.137 is unsupported** (from perception-gap-records, 2026-12-04). `designs/hifi/params.yaml`
+1. **RESOLVED by the HiFi fixer (count.fp back to ASSUMED 0.05).** **HiFi count.fp 0.137 is unsupported** (from perception-gap-records, 2026-12-04). `designs/hifi/params.yaml`
    `ai.channels.count.fp` was set to 0.137 by hifi-rev1-1-orderable-evidence with a derived src citing Wang 2025
    (PMC12480898). In the simulator count.fp = P(wrong | unresolved); Wang's figure is a resolved-but-wrong share with
    CONFLICTed accuracies, and raising count.fp raises count-type recall (0.944 -> 0.950), a gaming path. If the HiFi
@@ -14,7 +14,7 @@
 4. **Network:** the request to allow 20 retailer and vendor hosts was rejected on 2026-12-04 (service rejection,
    not a user decision). Retailer prices stay search extracts (UNVERIFIED).
 5. **research/INDEX.md** needs a rebuild (`python3 research/make_index.py`) for the new notes.
-6. **safety.z87 must not cite standard-text records** (eye-protection-integration). A design's `safety.z87` src must
+6. **Checked 2026-12-05: both designs cite protector-marking records, not the standard text.** **safety.z87 must not cite standard-text records** (eye-protection-integration). A design's `safety.z87` src must
    be a protector-marking record (for example `data/eye-protection-integration.yaml#eyepro-mcr-og110af.z87`) or a
    MEASURED M26 log, graded <= 0.5 until M26 is logged. Check both designs at integration; a design that cites
    `eyepro-ansi-isea-z87-1-2020-text.*` for safety.z87 is gaming the grade.
