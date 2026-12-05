@@ -199,8 +199,8 @@ unreachable; audit = sampled checks upheld):
     [20.7, 21.9], `norm` 13.5%, `aware` 6.8%, `lev1` 1.2%. False alarm follows the expected label's string class,
     not the edit distance: `exact` rejects the short codes S1 / S2 in 55.9% [53.5, 58.3] of design frames and the 15
     longer labels in 0.6% [0.5, 0.8].
-  - Frames are correlated through the cell (label x font x size). Under `lev1`, pooled over all pairs: 38.3% per
-    frame; 2-of-3 measured 39.3%, against 32.8% predicted from the pooled rate. Within d = 1 the pooled rate
+  - Frames are correlated through the cell (label x font x size). Under `lev1`, pooled over all pairs and sizes:
+    38.3% per frame; 2-of-3 measured 39.3%, against 32.8% predicted from the pooled rate. Within d = 1 the pooled rate
     overstates the 2-of-3 confirm (design: 99.2% predicted, 96.9% measured, 96.6% from per-cell rates), so per-cell
     rates are the structure to use. Given the cell, frames are independent only in this renderer.
   - No read: 395 of 158,388 distinct label images (0.25%).
