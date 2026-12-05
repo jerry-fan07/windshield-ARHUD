@@ -38,7 +38,8 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
 1. **Disjoint ownership.** A work item lists the files it may write. Two items in one cycle never share a file.
    `STATE.md`, `backlog.md`, `cycles/` and `eval/` belong to the integrator.
 2. **Every number has a source.** Use `{v, src}` in YAML and a source column in the BOM. `src` is a URL, a
-   `data/<file>.yaml#<id>` record, `MEASURED: <log>`, `derived: <how>`, or `ASSUMED: <what would replace it>`. A bare
+   `data/<file>.yaml#<id>` record, `MEASURED: measurements/<tier>/<file>.yaml#<id>` (the record form in
+   `designs/README.md`, checked by `calc.sources.measurement()`), `derived: <how>`, or `ASSUMED: <what would replace it>`. A bare
    number is ASSUMED. The scorer weights each requirement's credit by the evidence behind it, so assumptions score
    little and sourcing them is real progress.
 3. **No score gaming.** To change a requirement's target, weight or zero, or a constant in
@@ -117,11 +118,12 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
     "needs hardware or people". The merger then writes `builder slot waived: <backlog id of the blocking user
     decision>` in its rationale, and the integrator lists that decision first among the STATE.md user decisions.
 - **Dry runs are not measurements.** Every file that a dry run, mock or replay writes begins with the line `DRYRUN`.
-  A `MEASURED: <path>` src is valid only if the file was first committed after STATE.md "Build status" records
-  delivery of the measured part (order id and date), and the file names the unit serial, the instrument, the date and
-  the value. No log backs `safety.z87`: as-worn impact needs an accredited-lab report or a site safety acceptance
-  record. Until `calc/sources.py` enforces this, the integrator and the integrity red team treat any other MEASURED
-  citation as a refuted claim under Rule 3.
+  A MEASURED src has the form `MEASURED: measurements/<tier>/<file>.yaml#<id>` (P2(a), `designs/README.md`);
+  `calc.sources.measurement()` grades every other form, and any file marked DRYRUN, 0. The grader cannot check two
+  things, so the integrity red team does: the record was first committed after STATE.md "Build status" records
+  delivery of the measured part (order id and date), and its readings are honest (unit serial, instrument, date and
+  value match a real session). No log backs `safety.z87`: as-worn impact needs an accredited-lab report or a site
+  safety acceptance record.
 
 Run at least one red-team-heavy item every third cycle: an audit of the requirements, the simulator or a design
 against new research.

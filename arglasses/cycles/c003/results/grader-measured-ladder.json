@@ -1,0 +1,47 @@
+{
+ "id": "grader-measured-ladder",
+ "role": "analyst",
+ "title": "Grader integrity: P2(a) valid measurements, P2(b) integration ladder, P11(c) named inputs, P1 DRYRUN rule (calc/sources.py)",
+ "status": "done",
+ "report": "cycles/c003/grader-measured-ladder.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 16,
+  "refuted": 1,
+  "unverifiable": 0
+ },
+ "summary": "The fixer pass closed every confirmed red-team problem inside calc/sources.py, calc/test_grading.py and designs/README.md. Fixed: P2(a) tier binding (rated major), acquired format, unit serial and measured-after-delivery checks, DRYRUN behind a BOM or as a JSON key, readings symlinks, per-tier method ids, the first-token ladder hop, tier-resolved params: inputs, true/false-leaf guidance and the README inaccuracies, plus 24 new tmp_path tests (107 in total). No leaf grade changes: the private before/after stays LoFi 65.5 -> 64.8 (64.9 with grading-hygiene's whole-cell BOM grading) and HiFi 59.4 -> 59.0 (59.6 -> 59.2 on the 300-run sim), an honest regression. The report's eval/score.py line numbers are corrected to 13-14. UNVERIFIED-with-ASSUMED and code files as named inputs are pinned, documented and raised as cycle-4 P11 questions rather than changed outside the adopted text.",
+ "rule_changes": [
+  "P2(a) and the P1 grader half (calc/sources.py measurement()). A MEASURED src is valid (1.0) only as measurements/<tier>/<file>.yaml#<id> cited from a design of the same tier. The record must have all ten fields, stat within 1%, the tier's method id in its design.md, and a unit in units.yaml with a serial, acquired ('<vendor/order> <ISO date>' or 'owned') and a BOM bom_ref. It must not be dated before the acquired date, and the citing value must be within 2%. Every other MEASURED src, and any file marked DRYRUN (first line or DRYRUN key), grades 0. model.yaml MEASURED srcs must sit under measurements/pilot/<tier>/ and grade PILOT_FORM_GRADE 0.5 (POLICY-ASSUMED) until B-46/B-47. Commit-after-delivery and honest readings stay red-team checks. Score effect: none (no MEASURED src exists).",
+  "P2(b) integration ladder (leaf_grade). LADDER_CAP = 0.75 (POLICY-ASSUMED; P2.md replacement rule in the code comment) applies to latency.fast.*, latency.vlm.*, tracking.motion_to_photon_ms, mass.head.*, power.items.*, power.battery_wh, power.conversion_eff and audio.asr_noise_dba, unless a valid measurement of the same tier's unit backs the leaf. Effect (ee48086, 100 runs, seed 7): LoFi 65.5 -> 64.8, or 64.9 with whole-cell BOM (evidence 53.7 -> 52.2%); HiFi 59.4 -> 59.0 (50.6 -> 49.1%); on the 300-run sim, HiFi 59.6 -> 59.2. Sourced count: LoFi 18 -> 14/67, HiFi 15 -> 10/79. Honest regression (Rule 4).",
+  "P11(c) named inputs (check() for params, BOM and model.yaml srcs). derived: grades min(0.5, lowest input), and 0 if its text says ASSUMED. UNVERIFIED: naming no input grades 0. derived: naming no input gives a WARN and 0.5 while STRICT_DERIVED = False. Effect: none once whole-cell BOM grading lands. eval/test_sources.py:9 changes from 0.5 to 0.0."
+ ],
+ "issues_left": [
+  "P11 amendment: an UNVERIFIED src naming an ASSUMED input. Patch: in _named, move the 'assumed' -> 0 check above the derived branch, and return min(0.5, lowest input) for UNVERIFIED. Acceptance: a judge ruling and a Rules-changes line; test_unverified_naming_an_assumed_input_pins_the_adopted_text flips to 0.0 for both strings; a scan shows 0 params, BOM or model.yaml srcs changed; the private before/after is unchanged.",
+  "True/false leaves and MEASURED (cycle-4 P1/P2 rule question). Proposal: accept a boolean citing value against a 1/0 record with stat min, never for safety.z87. Acceptance: a ruling, then a tmp_path test where safety.retained: true citing a 1/0 min record grades 1.0 and safety.z87 citing it grades 0.",
+  "Code and config files as named inputs, decided before the STRICT_DERIVED flip (P11 question). Acceptance: a ruling; check('derived: my guess (pyproject.toml)') grades as naming no input; python3 -m calc.sources lists the affected srcs before the flip.",
+  "Flip STRICT_DERIVED to True (pre-approved by P11). The working tree with the concurrent re-cites already shows only model.yaml inject_p, and the flip changes neither score there (63.0 / 60.8). Acceptance: after the cycle-3 designs land, there are no 'names no input' WARNs on params or BOM, the flag is True, and a private before/after is logged.",
+  "calc/params.py Leaf.grade is a stale second grader (owner: grading-hygiene or cycle 4). Fix: delete it, or return leaf_grade(self)[0]. Acceptance: grep finds no use of the .grade property, and Leaf('mass.head.x',1,'MEASURED: README.md',None) grades 1.0 by no path.",
+  "metrics.py passes params=p to leaf_grade (in _leaf_entry, evidence_all_leaves and the P5/P11(b) helpers). This removes the on-disk tier lookup and the ambiguous-tier min. Acceptance: scores identical, plus a test where a HiFi Params citing a LoFi measurement grades 0 inside compute_all.",
+  "B-46/B-47 pilot content check inside measurement(scope='model'), replacing PILOT_FORM_GRADE. Acceptance: a pilot summary missing the B-47 fields grades 0; a complete tmp_path fixture grades 1.0.",
+  "P10 kind lint in calc/sources.py (cycle 4). An unknown kind, a tool line with head_worn true, or a tool ref_id equal to a connected_tools ref_id is an ERROR. Acceptance: three tmp_path BOM fixtures each give the ERROR; the HEAD BOMs stay clean.",
+  "Stale MEASURED forms: CYCLE.md:41 (orchestrator) and backlog.md:61 (B-50) still read 'MEASURED: <log>'. Change them to measurements/<tier>/<file>.yaml#<id>, or measurements/pilot/<tier>/ for sim constants. Acceptance: grep finds no other MEASURED form outside cycles/."
+ ],
+ "followups": [
+  "Cycle 4: flip STRICT_DERIVED to True after the re-cites. LoFi (B-57): camera.exposure_ms. HiFi (B-44): display.fov_h_deg, display.virtual_image_m, latency.fast.render, latency.vlm.render, mass.head.optical_engines, mass.head.near_focus_lenses. model.yaml inject_p is excluded from the model grade, so re-cite or accept its WARN. Acceptance: python3 -m calc.sources shows no 'names no input' WARN on params, the flag is True, and a private before/after for both tiers is logged under Rule changes.",
+  "B-46/B-47: add the content check for model.yaml `MEASURED: measurements/pilot/<tier>/...` srcs inside calc.sources.measurement(scope='model'), replacing PILOT_FORM_GRADE. Acceptance: a pilot summary missing the B-47 fields grades 0, a complete tmp_path fixture grades 1.0, and the tests use tmp_path only.",
+  "P10 lint half (cycle 4, calc/sources.py): an unknown bom.csv kind, a tool line with head_worn true, or a tool ref_id equal to a connected_tools ref_id is a lint ERROR. Acceptance: three tmp_path BOM fixtures each give the error; the HEAD BOMs stay clean.",
+  "P11(a)(2): python3 -m calc.sources should list `unread` leaves once grading-hygiene's unread-leaf function exists in calc/metrics.py. Acceptance: main() prints UNREAD lines and the exit code is unchanged.",
+  "Doc owners: CYCLE.md Rule 2 (orchestrator) and designs/lofi/design.md:638 (designer-lofi) still describe `MEASURED: <log>` / `MEASURED: <log file>`. Change them to `MEASURED: measurements/<tier>/<file>.yaml#<id>` (see designs/README.md). Acceptance: grep finds no other MEASURED form outside cycles/.",
+  "P2(c) DEM (cycle 4): calc/metrics.py demonstrated share, plus the eval/score.py print line, using calc.sources.measurement(). Acceptance: the tests in P2.md (c) item 3.",
+  "Builder (B-25/B-48/B-49): create measurements/<tier>/units.yaml and the first record when a part is delivered and STATE.md records it. Acceptance: python3 -m calc.sources is clean, the record grades 1.0, and the cycle log lists the record for red team.",
+  "Integrator: apply the eval patches. In eval/test_sources.py:9, '== 0.5' becomes '== 0.0  # P11(c): an UNVERIFIED src naming no input grades 0'. Replace eval/score.py docstring lines 13-14 with the five-line text in the report.",
+  "Integrator: land grading-hygiene's calc/metrics.py bom_cell_grade in the same commit as this sources.py, or patch HEAD metrics.py:275 to grade cells starting UNVERIFIED or DERIVED whole. Otherwise the LoFi Camera Module 3 BOM line grades 0, which breaks P1 build-trigger condition (a).",
+  "Integrator: log the Rules-changes text from the report, using LoFi 64.8 (64.9 with whole-cell BOM) and HiFi 59.0 (59.2 on the 300-run sim). Note that the 'sourced' count drops (LoFi 18->14/67, HiFi 15->10/79) with no src changed, and re-base the cycle-2 history line.",
+  "P2(c) DEM (cycle 4): calc/metrics.py and the eval/score.py print line, using calc.sources.measurement(). Acceptance is P2.md (c) item 3.",
+  "P11(a)(2): python3 -m calc.sources lists unread leaves once grading-hygiene's unread-leaf function exists.",
+  "Builder (B-25/B-48/B-49): create measurements/<tier>/units.yaml, with a serial and a dated acquired field, and the first record once STATE.md records delivery. The record must then grade 1.0 with calc.sources clean.",
+  "Integrity red team: on every new record, check the first-commit date against the STATE.md delivery record and check that the readings are honest. The grader cannot check either."
+ ]
+}
