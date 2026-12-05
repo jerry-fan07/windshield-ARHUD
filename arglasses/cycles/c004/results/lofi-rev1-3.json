@@ -1,0 +1,39 @@
+{
+ "id": "lofi-rev1-3",
+ "role": "designer-lofi",
+ "title": "LoFi rev 1.3: P12 text follow-ons, Q4 retention ruling, B-57(5) OCR crop rule, grade-0 read-set leaves, named recogniser",
+ "status": "done",
+ "report": "cycles/c004/lofi-rev1-3.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 51,
+  "refuted": 4,
+  "unverifiable": 10
+ },
+ "summary": "All 30 red-team problems held on re-check and were fixed in the owned files. Three of them change the score as honest regressions: ocr_detect 183 -> 264 ms ASSUMED, because the README timing states no input size and both example images reach the detector smaller than the 768 px window; crop_localise becomes ASSUMED, because the hand-off to the C++ demo is undesigned; and zone.fp_per_min becomes ASSUMED, because the Kinect record is a different class. R-AI-1 now misses at 664 ms, and LoFi goes 62.6 -> 61.6 (claimed 88.9 -> 87.7) on the 1eccb8a base. Text fixes cover fp16, the SigmaCollab dialog context, a crop offset for aim tolerance, one box per pass, a resident detector process, one image per call for zone/step, and the corrected srcs, tables and G2 A re-read. BOM and frozen sections are unchanged, calc.sources reports 0 errors, and the only pytest failures are in non-owned build/ and bench/ files.",
+ "rule_changes": [],
+ "issues_left": [
+  "R-AI-1 misses at 664 ms on an ASSUMED detect time. Run M5 on the Pi 5 with the resident ncnn process: time from the cue still to the DB boxes on the 768x768 window (115 px below centre), including the shared-memory hand-off and img.copyTo, on 200 real labels; record boxes per window; repeat with max_side_len 640 and compare CER against fp16 at 960. Acceptance: a MEASURED record replaces latency.fast.ocr_detect and crop_localise and R-AI-1 is recomputed, or M5 shows >= 600 ms and a design change is snapshot-scored.",
+  "data/g2-display-path.yaml#g2path-lofi-fast-latency-by-branch (not owned) still sums with detect 183 ms. Acceptance: its branch sums match design.md section 2a (664 / 614+i/2 / 614 / 624 / 531) or carry the unstated-input caveat; calc.sources 0 errors.",
+  "Read-set leaves without a measured basis: zone.recall, zone.fp_per_min, max_jump and well_evidence_frac are ASSUMED (grade 0); step.delay_s is derived 0.5 with the Subdialog-context caveat. Run M25 from bench logs at the 5 s one-image-per-call poll. Acceptance: each leaf has a MEASURED or sourced src graded > 0, and the snapshot reports the R-AI-4..8 evidence change.",
+  "The egress report counts zone and voice as on-site. Acceptance: (sim owner) an ai.channels.zone.path key routes zone timing, and with path vlm the LoFi egress lists zone as off-site; (data owner) the Vosk record is in or accepted from data/software-platforms.yaml, so egress shows 'voice is on-site'.",
+  "Retention route (a) (Bolle Override OTG 40054) is unverified search extracts only. Acceptance: a data record read on an allowed host, BOM line 9 replaced in place with worst case <= $1,000, safety.z87 repointed, safety.retained true and not ASSUMED after M12/M23 pass, calc.sources 0 errors."
+ ],
+ "followups": [
+  "Cycle 5 (data owner): move or copy vosk-model-small-en-us-0-15 into data/software-platforms.yaml and repoint audio.asr_engine, or change P6 rule 2 so it accepts on-site recogniser records outside that file. Acceptance: python3 -m assistant.sim.egress --runs 100 shows the LoFi on_site_assumptions 'voice is on-site: its audio.* leaves cite ...' instead of 'no audio.* leaf names its speech recogniser'.",
+  "Cycle 5 (sim owner): route the zone channel by an ai.channels.zone.path key, as step is routed, so a design can declare it vlm. Acceptance: with zone.path vlm, LoFi egress lists zone among off-site channels, perception.py times zone_breach with _lat('vlm'), and the R-AI-4..8 change is reported.",
+  "M5 bench: time cue still -> DB boxes on the 768 x 768 central window (Qengineering, 0.3/0.5/1.6, no classifier), including the untimed copyTo, and record the share of label boxes inside the window. Acceptance: a measurement record replaces latency.fast.ocr_detect / crop_localise, or shows that R-AI-1 exceeds 600 ms.",
+  "Rev 1.4 retention: if the Override OTG 40054 facts are read on an allowed host, add a data record, replace BOM line 9 in place (worst case <= $1,000) and repoint safety.z87. Acceptance: calc.sources shows 0 errors, R-SAF-4 credit 1 with safety.retained not ASSUMED, after M12/M23 pass.",
+  "M25: replace step.delay_s, zone.recall, max_jump and well_evidence_frac from bench logs. Acceptance: each leaf has a MEASURED src that calc.sources accepts.",
+  "Cycle 5 data owner: move or copy vosk-model-small-en-us-0-15 into data/software-platforms.yaml, or change P6 rule 2.",
+  "Cycle 5 sim owner: route zone by ai.channels.zone.path, then rerun the LoFi snapshot, because zone timing moves from fast (664 ms) to vlm.",
+  "M5 bench, including fp16-vs-FP32 numerics on the bench/PPOCR.md S1 set.",
+  "Rev 1.4: retention route (a), if the user allows the Fisher, MCR or retailer hosts.",
+  "M25 for step.delay_s, zone.recall, zone.fp_per_min, max_jump and well_evidence_frac.",
+  "Optional later LoFi item: list the 13 kit tools as bom.csv kind=tool lines, appended, so the scorecard tools figure matches section 6 ($1,563.93).",
+  "Scout: search for max_jump and well_evidence_frac sources outside code and the CaptainCook4D replay.",
+  "g2-display-path owner: update g2path-lofi-fast-latency-by-branch to the 264 ms detect term, or add the caveat.",
+  "Build/bench lane owners: build/lofi/tests/test_lofi_measure.py failed 3 tests on HEAD 6e0486d snapshots with both rev 1.2 and rev 1.3 LoFi files (the 'none:' backs prefix is not yet accepted at that commit), and bench/tests/test_realtext.py failed once transiently. Both pass on the current working tree."
+ ]
+}

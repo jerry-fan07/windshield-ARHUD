@@ -365,8 +365,15 @@ the reason is below.
 3. `python3 -m pytest -q calc eval` in the shared tree after the fixes: 422 passed (the worker had 355; the new
    parametrised P12, P13, P14(c) and P15 cases add 67).
 4. Full `python3 -m pytest -q` in snapshot F (base `1eccb8a` + the final owned files + the eval/score.py patch):
-   SNAPSHOT_RESULT.
-5. Full `python3 -m pytest -q` in the shared tree: SHARED_RESULT.
+   **1078 passed** in 455 s (fully green).
+   - The same snapshot with the fixer files before the last lookbehind tightening also gave 1078 passed.
+   - The worker's S6 gave 1011 passed. The new parametrised cases add 67.
+5. Full `python3 -m pytest -q` in the shared tree, with the final files: **1407 passed, 1 skipped, 1 failed**.
+   - The failure is `bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported`: `KeyError: 'w_quad'`
+     at `bench/realtext.py:783`. That is another item's concurrent bench/ work, not an owned file.
+   - An earlier shared run gave 47 failed and 15 errors. All of them traced to `NameError: WELL_MAX_SKIP` in another
+     item's in-progress `assistant/live/attribute.py:573`, including the two `calc/test_read_sets.py` simulator tests,
+     which drive the simulator. That item has fixed it since, and the rerun above is clean apart from bench/.
 6. Private score check, 100 runs, seed 7, `ARGLASSES_OUT=/tmp/claude-0/s/889169790501/scratchpad/grfix4.SZfe/F_out`:
    - LoFi 63.0 / 88.9 / 52.1% (10/45), no hard fail.
    - HiFi 60.7 / 91.6 / 49.2% (8/55), no hard fail.
@@ -381,12 +388,15 @@ the reason is below.
 10. `git apply --check -p1` of the eval/score.py patch on the shared tree: applies.
 11. `git status` and `git diff b1e176a`: the fixer changed only the 8 owned files, plus this report. eval/ is
     untouched.
+    - The orchestrator's WIP commits (`6e0486d`, `b379848`) snapshotted the fixer files mid-work. So `git diff HEAD`
+      shows only the last edits: the `_LOG_TOKEN` lookbehind, its test strings, the README P12 wording and this report.
+    - Use `git diff b1e176a -- arglasses/calc arglasses/designs/README.md` for the whole fixer change.
 
 Scratch work is in `/tmp/claude-0/s/889169790501/scratchpad/grfix4.SZfe/` (snapshots W, F, HW, HF, HP; logs; scripts).
 
 Disclosure: my first probe script went to `/tmp/claude-0/s/889169790501/scratchpad/fx4/p12probe.py`. Seconds later,
-another agent began using that same directory. I wrote only `p12probe.py` there. My snapshots `W/`, `F/` and `tools/`
-were created there fresh, then moved out. Nothing of theirs was overwritten or removed.
+another agent began using that same directory. Besides `p12probe.py`, my snapshots `W/`, `F/` and `tools/` were created
+there fresh (timestamps show none existed before), then moved out. Nothing of theirs was overwritten or removed.
 
 ## Issues left
 

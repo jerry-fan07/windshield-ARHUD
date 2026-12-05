@@ -409,8 +409,8 @@ python3 -m pytest -q bench/tests/test_realtext.py
 ```
 
 The analyse-only rerun reproduces the full run's tables exactly (checked by the cycle-4 fixer, 2026-12-05: every
-section but meta identical). A PP-OCR model that is not available stops a decoding run (`--no-ppocr` skips PP-OCR). Tests run offline on an
-ICDAR-format fixture rendered in the test; the decoder tests skip without Tesseract and the parquet test without
+section but meta identical). A PP-OCR model that is not available stops a decoding run (`--no-ppocr` skips
+PP-OCR). Tests run offline on an ICDAR-format fixture rendered in the test; the decoder tests skip without Tesseract and the parquet test without
 pyarrow (not installed here, so `load_parquet` is untested on this machine).
 
 ## Open questions

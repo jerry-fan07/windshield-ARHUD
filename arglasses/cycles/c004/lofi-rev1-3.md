@@ -59,6 +59,10 @@ Owned files changed by the fixer (diff against the worker's commit 65b92c3: 3 fi
 
 This report is the only other file written: `cycles/c004/lofi-rev1-3.md`.
 
+The orchestrator's "landed" commits (8803d49, then later ones up to c305a84) picked up the owned files while this
+pass worked. The fixer ran no git write command. At the end, `git diff HEAD` on the owned files is empty, so HEAD holds
+the final versions described here.
+
 Frozen content was checked against 1eccb8a:
 
 - design.md §3b, §4 "Cable list" (including strain relief) and §6 step 5 are byte-identical.
@@ -279,7 +283,9 @@ No review point was judged factually wrong. Every refutation (X1, X2, X4) held w
 - **Working tree, stop at first failure (`-x`).** 1 failed, 1243 passed. The failure is in the same file, while that lane was mid-edit.
 - **Working tree, that file alone, rerun afterwards.** `build/lofi/tests/test_lofi_measure.py`: 37 passed.
 
-WT_FULL
+- **Working tree, whole suite (no `-x`), final.** 1 failed, 1407 passed, 1 skipped in 543 s. The failure was `bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported` (KeyError 'w_quad'). bench/ is not owned, and bench/realtext.py does not read any LoFi file. Rerun alone, it passes on the working tree and on the GF snapshot, so it was a transient failure while another lane edited bench data concurrently. The build/lofi measure tests pass in this run.
+
+No failure in any run involves a file this item owns.
 
 ### Private score check
 
@@ -350,7 +356,7 @@ Egress (unscored, P6), `python3 -m assistant.sim.egress --runs 100 --also-offsit
 | audio.* names Vosk; zone-check site stated | met |
 | Frozen lines and sections unchanged | met |
 | calc.sources 0 errors; worst case $984.27 ≤ $1,000 | met |
-| pytest | see the table above |
+| pytest | met for this item's files: the final working-tree run has 1407 passed and 1 transient failure in bench/ (not owned; it passes when rerun) |
 | Snapshot per point | met: S1-S6 from the worker, F1-F4 from the fixer |
 
 ## Issues left

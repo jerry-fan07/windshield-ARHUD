@@ -45,10 +45,10 @@ wrong_object losses (cycles/c003/live-step-attribution.md, Where live mode loses
   0.706 / 0.668 / 0.603, "next" 0.704 / 0.680 / 0.616, "late" 0.707 / 0.682 / 0.615; HiFi "never" 0.865 / 0.762 /
   0.647, "next" 0.862 / 0.798 / 0.692, "late" 0.867 / 0.802 / 0.691. R-AI-5 at background 0: LoFi 0.552 / 0.550 /
   0.553, HiFi 0.804 / 0.799 / 0.804. wrong_object catches lost against oracle at 0.5/min: LoFi 242 / 206 / 206 of
-  1,021, HiFi 307 / 174 / 175 of 1,044. Held-out seed 11 (same runs, background 0 / 0.5): R-AI-4 LoFi "never" 0.706 / 0.663,
-  "next" 0.704 / 0.677, "late" 0.707 / 0.679; HiFi 0.857 / 0.755, 0.854 / 0.793, 0.857 / 0.794; R-AI-5 at
-  background 0 LoFi 0.563 / 0.559 / 0.564, HiFi 0.794 / 0.790 / 0.794: the same ordering. Criterion:
-  a resync must not lose at background 0 (no background reads, nothing to resync) against "never" on either tier,
+  1,021, HiFi 307 / 174 / 175 of 1,044. Held-out seed 11 (same runs, background 0 / 0.5): R-AI-4 LoFi "never"
+  0.706 / 0.663, "next" 0.704 / 0.677, "late" 0.707 / 0.679; HiFi 0.857 / 0.755, 0.854 / 0.793, 0.857 / 0.794;
+  R-AI-5 at background 0 LoFi 0.563 / 0.559 / 0.564, HiFi 0.794 / 0.790 / 0.794: the same ordering. Criterion: a
+  resync must not lose at background 0 (no background reads, nothing to resync) against "never" on either tier,
   R-AI-4 or R-AI-5; among those, the highest worst-tier R-AI-4 at the ASSUMED 0.5/min
   (data/live-attribution.yaml#live-bg-read-rate), sweeps monotone. "next" loses at background 0 on both tiers;
   "late" does not, and it has the higher worst-tier (LoFi) R-AI-4 at 0.5/min. The margins are 0.001-0.003, within
@@ -155,8 +155,8 @@ reading): it is a decided event tied to the action in hand. A camera reading tak
 no ALERT): what a camera value read cannot tell (test_camera_value_equal_to_a_later_spec_jumps_documented_limit).
 "always" applies the first to every channel ("never" to none). The simulator never injects a wrong value equal to a
 later step's spec (the one wrong value equal to another step's spec, AM-1 final_torque_wrong's 150, is the earlier
-torque_seat's: see the display history above). With the cycle-4 rules, "tool" fires DUE_HIFI times in HiFi and
-DUE_LOFI in LoFi (300 runs seed 7, bg 0.5/min, value:emit_wrong_due), and "always" costs LoFi FA/h 1.03 -> 1.09 at
+torque_seat's: see the display history above). With the cycle-4 rules, "tool" fires 5 times in HiFi and
+0 in LoFi (300 runs seed 7, bg 0.5/min, value:emit_wrong_due), and "always" costs LoFi FA/h 1.03 -> 1.09 at
 background 0 and 1.28 -> 1.33 at 0.5/min, with LoFi R-AI-4 at 0.5/min 0.688 -> 0.685 (100 runs seed 7, resync
 "late", the cycle-4 worker's pre-final rules; HiFi the same at 0.5 and 2/min, FA/h 0.59 -> 0.60 at background 0).
 Cycle 3 measured "always" against "tool" at FA/h LoFi 1.26 -> 1.33, HiFi 0.94 -> 0.96 (300 runs, cycle-3 rules).
@@ -176,8 +176,10 @@ still shows the missed (already filled) well until the next seen dispense moves 
 What the counter cannot tell (documented limits pinned in assistant/tests/test_live_attribution_ii.py): a plate
 shifted by one well (every dispense one place late: wells 1..95, then 0) costs one mismatch and then matches, so
 add_template's wells_ok reaches 94 >= well_evidence_frac x 96 and the gate does not ask; a misread one well ahead
-costs two mismatches. Most mismatches in live mode come from missed dispenses: the next seen dispense is compared
-with the missed well (counts in the item report, cycles/c004/live-attribution-ii.md). The simulator injects only
+costs two mismatches. In live mode (300 runs seed 7, bg 0.5/min) 15,054 of 28,373 emitted LoFi dispenses and
+9,456 of 48,828 HiFi dispenses mismatch the counter: mostly a dispense ahead of it (a missed dispense or a misread
+one ahead: LoFi 11,634, HiFi 5,938) and the rest behind it (LoFi 3,420, HiFi 3,518: a misread one behind, the
+second half of a misread pair, or another wells step's dispense attributed here). The simulator injects only
 single wrong wells one place off and misreads one place off (assistant/sim/trace.py, perception.py), so neither a
 far wrong well nor a plate shift is measured; with well_alerts false in both designs, mismatches only lower the
 wells_ok gate's evidence (more ASKs), they raise no ALERT.
@@ -289,7 +291,7 @@ class Attributor:
         self._runs = 0
         self.conf_run: dict = {}
         self.well_next: dict = {}  # wells step -> its dispense counter (the next place in its plate map)
-        self.well_last: dict = {}  # wells step -> map place of its last emitted dispense (at/after the counter, or None)
+        self.well_last: dict = {}  # wells step -> map place of its last emitted dispense (at/after the counter) or None
         st = proc.steps
         self.obj = [j for j in range(self.n) if st[j].object and st[j].object.get("label")]
         self.E = {j: str(st[j].object["label"]) for j in self.obj}

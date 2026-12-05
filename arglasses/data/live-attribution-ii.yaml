@@ -21,20 +21,28 @@
   notes: >-
     settle_s: no published figure was searched for (it depends on the camera's frame vote and the person's gaze, so
     only a pilot log can give it). UNVERIFIED (red-team sources lens, search extract of the Norbar NorTronic
-    operator's manual via a manualshive.com mirror, https://manualshive.com/en/manual/norbar/nortronic/1700661?page=9 ;
-    the norbar.com manuals page answered 403 to the fixer on 2026-12-05 and media.norbar.com is a refused host): in
-    peak mode the reading stays until ZERO or SAVE, so a held value can outlast any settle window; AM-1 back_off
-    (dur_s 20-40, assistant/procedures/am1_wheel.yaml) is longer than settle_s. In the simulator every display reading
-    is one k-of-n vote at a scheduled time, one per value step, so the AM-1 final_torque_wrong rule and the summaries
-    are the same for 2, 10 and 30 s (100 runs seed 7, both tiers); the value matters only for real reads. What the
-    rule cannot tell: a display not yet re-set for the next step (an adjustable pipette's volume dial, a click
-    wrench's setting, a peak-hold display) read more than settle_s after its last reading is taken as a new setting;
-    if it equals a confirmed earlier step's spec it raises wrong_value for the step that takes it (WL-1 mm_water's
-    422 uL still dialled at mm_mix; mm_mix's 1056 uL at mm_primer_f; AM-1 150 ft-lb still set at back_off, which also
-    moves p to torque_final). The cycle-3 rule dropped these as repeats. The simulator emits no such stale reads, so
-    this false-alarm cost is not in the scored numbers. Private sensitivity (fixer, 100 runs seed 7, bg 0.5/min, script not in the repo): with an ASSUMED probability 0.5, per transition out of a camera-read value step, of the display being read again 12 s into the next step still showing that step's value, live FA/h rises LoFi 1.28 -> 1.49 and HiFi 0.97 -> 1.22 with settle_s 10, against 1.28 -> 1.39 and 0.97 -> 1.07 with settle_s = inf (the cycle-3 repeat rule), and AM-1 final_torque_wrong recall is LoFi 0.656 / HiFi 0.667 with settle_s 10 against 0.625 / 0.700 with inf (without stale reads 0.719 / 0.767 against 0.656 / 0.700). resync_default rests on the ASSUMED background
-    read model, which draws background labels uniformly from the other steps and so never favours the item just used
-    (the one most likely still in view after a genuine 'next', which "late" can resync on): its gain is an upper
-    bound. With the current step's label in the background pool (bg_include_current, unscored), R-AI-4 base -> after
-    INC_NOTE. The 300-run figures are from private scratch runs of 2026-12-05 reported in
-    cycles/c004/live-attribution-ii.md; the integrator's rerun replaces them.
+    operator's manual via a manualshive.com mirror,
+    https://manualshive.com/en/manual/norbar/nortronic/1700661?page=9 ; the norbar.com manuals page answered 403 to
+    the fixer on 2026-12-05 and media.norbar.com is a refused host): in peak mode the reading stays until ZERO or
+    SAVE, so a held value can outlast any settle window; AM-1 back_off (dur_s 20-40,
+    assistant/procedures/am1_wheel.yaml) is longer than settle_s. In the simulator every display reading is one
+    k-of-n vote at a scheduled time, one per value step, so the AM-1 final_torque_wrong rule and the summaries are
+    the same for 2, 10 and 30 s (100 runs seed 7, both tiers); the value matters only for real reads. What the rule
+    cannot tell: a display not yet re-set for the next step (an adjustable pipette's volume dial, a click wrench's
+    setting, a peak-hold display) read more than settle_s after its last reading is taken as a new setting; if it
+    equals a confirmed earlier step's spec it raises wrong_value for the step that takes it (WL-1 mm_water's 422 uL
+    still dialled at mm_mix; mm_mix's 1056 uL at mm_primer_f; AM-1 150 ft-lb still set at back_off, which also moves
+    p to torque_final). The cycle-3 rule dropped these as repeats. The simulator emits no such stale reads, so this
+    false-alarm cost is not in the scored numbers. Private sensitivity (fixer, 100 runs seed 7, bg 0.5/min, script
+    not in the repo): with an ASSUMED probability 0.5, per transition out of a camera-read value step, of the
+    display being read again 12 s into the next step still showing that step's value, live FA/h rises LoFi 1.28 ->
+    1.49 and HiFi 0.97 -> 1.22 with settle_s 10, against 1.28 -> 1.39 and 0.97 -> 1.07 with settle_s = inf (the
+    cycle-3 repeat rule), and AM-1 final_torque_wrong recall is LoFi 0.656 / HiFi 0.667 with settle_s 10 against
+    0.625 / 0.700 with inf (without stale reads 0.719 / 0.767 against 0.656 / 0.700). resync_default rests on the
+    ASSUMED background read model, which draws background labels uniformly from the other steps and so never favours
+    the item just used (the one most likely still in view after a genuine 'next', which "late" can resync on): its
+    gain is an upper bound. With the current step's label in the background pool (bg_include_current, unscored),
+    R-AI-4 base -> after is LoFi 0.648 -> 0.659 and HiFi 0.752 -> 0.776 (300 runs seed 7, bg 0.5/min), against 0.667
+    -> 0.682 and 0.759 -> 0.802 with the headline pool: about half the HiFi gain. The 300-run figures are from
+    private scratch runs of 2026-12-05 reported in cycles/c004/live-attribution-ii.md; the integrator's rerun
+    replaces them.
