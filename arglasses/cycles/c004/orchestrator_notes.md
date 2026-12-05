@@ -1,0 +1,32 @@
+# Cycle 4 orchestrator notes (for the integrator and the audit)
+
+1. **Rule changes applied before planning.** See `cycles/c004/rule-review.md`, "Applied by the orchestrator". Log
+   each under "Rule changes" in `cycles/cycle-004.md` with its verdict file (P12, P13 clause 6, P15(c) and (e), P16
+   text; no score effect from the text itself). The base commit for the cycle-4 audit diff is `base_ref` in
+   `cycles/c004/runs.json`.
+2. **Series breaks.** P13 (value-weighted summed subtrees) moves Evidence % by itself (judge: LoFi 48.5 -> 52.1%,
+   HiFi 47.4 -> 49.2%). Mark the cycle-4 history row "P13 series break" and report the rule's own effect apart from
+   item progress (P13 clause 7). If the P15 `STRICT_DERIVED` flip lands, report its effect too (judge: honest
+   unchanged except model `inject_p` 0.5 -> 0, outside sim_model_grade).
+3. **P4b live switch** (pre-approved in cycle 3; `cycles/c003/patches/p4b-live-switch.patch`): if the simulator
+   engineer item applies it, it is a Rule 3 entry with the private before/after (cycle-3 estimate LoFi 63.0 -> 60.4,
+   HiFi 61.0 -> 58.2). It is an honest regression (Rule 4), not item failure. If no item applies it, record why and
+   carry it to cycle 5 (it may not slip indefinitely: the P4 verdict switches it "one cycle after it lands").
+4. **P16 replay report.** After the simulator, run the replay for both tiers (step 2 of your instructions) and put
+   replay_asks_per_hour with its interval next to R-AI-7 in the cycle log. Unscored this cycle. If replay-r-ai-7
+   lands, the switch item (P16-2) is due in cycle 5; record that in the backlog with the judge's expected numbers
+   (LoFi 62.6 -> 62.3, HiFi 60.8 -> 60.3 at designs unchanged).
+5. **eval/ patches.** Items hand you exact patches under `cycles/c004/patches/` (P13 docstring line, P15 docstring
+   :13-16, P16 item-3 line, any test_sources/test_score updates the grading rules force). Apply each with its
+   Rule-changes entry and rerun the scorer. Never weaken a grader to pass an old test: update the test to the adopted
+   grade and say so.
+6. **P12 follow-ons.** B-48 drops M26 from "MEASURED logs replace". Text follow-ons in `designs/lofi/design.md` and
+   `designs/hifi/design.md` go to whichever designer item owns them this cycle; if none does, put them in the backlog.
+7. **User decisions for STATE.md / B-53** (add the P12 one): the z87 grade rises above 0.5 only through a maker page
+   read on a host the user allows; planners schedule no retries of the refused hosts. Carried: P10 budget scope, P6
+   cloud egress at LoFi sites, wear-gate records, the earlier B-53 decisions (order the LoFi kit or rent; HiFi
+   driver-board quote; the Magic Leap 2 deadline 2026-12-31).
+8. **The ppocr side lane** (`ppocr-procedure-strings-bench`, B-64/B-29) may still be running at this integration. Its
+   files are reserved; do not edit them. If it has landed, fold it in as its own side-lane entry.
+9. **Residuals for cycle-5 rule questions** are listed in `cycles/c004/rule-review.md`; copy them to the backlog as
+   rule-question entries.
