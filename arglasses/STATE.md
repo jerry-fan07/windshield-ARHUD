@@ -44,7 +44,9 @@ Technical
 3. **HiFi registration and display chain.** 0.504 deg against 0.3 deg. The 0.20 deg pose term holds only in the tag
    plane (it is exceeded 50 mm or more off-plane). The binocular driver board is quote-only.
 4. **Silent confirms.** The designs declare matcher and parser (LoFi pipettes `fit`), but the simulator does not use
-   them yet (B-29(a)), so recall overstates wrong-value catches.
+   them yet (B-29(a)), so recall overstates wrong-value catches. The PP-OCR bench (late cycle-3 side lane, synthetic)
+   retires the short-code false alarm: on detector boxes `exact` rejects S1 / S2 in 0-0.12% (Tesseract 55.9%), so
+   `norm` (0 silent confirms) is safe to adopt once each design declares its crop rule and DB unclip (v6t <= 1.6).
 5. **Wrong well,** the most frequent sourced wet-lab error, has a = 0 in both tiers. The only path found, a prompted
    dyed-plate snapshot, gives an expected recall of 0.17-0.94 with no floor.
 6. **LoFi display path.** The gateway runtime is dry-run only, and the gateway names firmware v2.2.20 while current is
@@ -115,5 +117,3 @@ is a dry-run harness (tag pose, SPAAM, SBS, FM-5); no NorTronic parser, VIO adap
    retained), B-57(5)(6)(7), the named ASR engine and zone-check site, and the P8 confirm switch once P8 lands (B-78).
 6. **Engine on real timelines** (B-80): DAG-aware gate and deferred step-only ASKs on the CaptainCook4D replay; then
    the wrong-well fill channel (B-82).
-
-In progress (side lane, do not assign): `ppocr-procedure-strings-bench` (B-64, B-29), files in backlog.md.

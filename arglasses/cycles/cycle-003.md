@@ -3,8 +3,9 @@
 Date: 2026-12-05. Run in the split form of CYCLE.md. Before planning, a rule review adopted the 11 critique proposals
 P1-P11, all as modified (`cycles/c003/rule-review.md`). Then came `plan.workflow.js` (8 items, including the first
 builder slot under P1), eight concurrent `item.workflow.js` runs (worker, 3 red-team lenses, fixer), and six side
-lanes through the same item workflow. Five lanes landed; `ppocr-procedure-strings-bench` was still running at
-integration. Then this integration.
+lanes through the same item workflow. Then came this integration. Five lanes landed before it; the sixth,
+`ppocr-procedure-strings-bench`, was still running then. It landed afterwards (`069948b`, 2026-12-05), is added under
+Side lanes and changes no score.
 
 The scored tree is `8c8aeea` plus this integration's `eval/` (scorer patches, sims, reports) and `research/INDEX.md`.
 Inputs: `cycles/c003/plan.json`, `results.json`, `side_lanes.json`, `side_items.json`, `orchestrator_notes.md`, the
@@ -232,10 +233,89 @@ Quality is the item workflow's 1-5 rating.
 | [captaincook4d-replay](c003/captaincook4d-replay.md) | engineer; critique #13, P16 | 63 / 6 / 1 | 4 | `assistant/replay/`: CaptainCook4D on real step timelines, DRYRUN. Oracle D gives 3.31 false ASKs/h (participant bootstrap [2.18, 4.74]). Design feeds give 25.4-31.4/h (LoFi) and 20.2-23.3/h (HiFi). At `366204e` two artefacts appear: LoFi fp_per_min 1.96 gives 9.1/h, and HiFi's 0.95 voice compliance gives 26.9/h. RESULTS.md was not regenerated after integration (not integrator-owned; backlog). |
 | [wrong-well-catch-path-research](c003/wrong-well-catch-path-research.md) | researcher; critique #6, P9 | 21 / 8 / 2 | 4 | `research/wrong-well-catch.md`, `data/wrong-well-catch.yaml`. The prompted dyed-plate snapshot is the only path. Expected wrong_well_mm recall is 0.17-0.94 with no floor, and 0 unprompted. Specifies `ai.channels.fill` and a by-well scorer match for cycle 4. |
 | [sim-live-constants](c003/sim-live-constants.md) | researcher; B-28, B-66 | 21 / 6 / 2 | 3 | **Cut down (Rule 7).** 1 of 4 constants honestly re-sourced (2 required): asr_ok_over_spec 0.5 -> 0.75, proposed as a cycle-4 model.yaml patch with preconditions. Remainders: in_view_display and assoc_err -> B-50, cue_lead_frac -> B-31. Private model grade 0.267 -> 0.300; HiFi's share is evidence only, because its sim is byte-identical. |
-| ppocr-procedure-strings-bench | builder; B-64, B-29 | - | - | **Still running** at integration (`bench/ppocr.py`, `bench/PPOCR.md` modified in the tree). It stays under backlog "In progress"; the orchestrator folds it in when it lands. |
+| [ppocr-procedure-strings-bench](c003/ppocr-procedure-strings-bench.md) | builder; B-64 (part), B-29 | 13 / 6 / 1 | 4 | **Landed after the integration** (full entry below). PP-OCR on the procedures' labels, lookalikes and values: with the text detector's own box, `exact` rejects S1 / S2 in 0-0.12% of design frames, against Tesseract's 55.9% on the same images. Acceptance (d) blocked by a bench test the lane did not own. No score change. |
 
 Orchestrator fix outside the lanes: the repo-root `.gitignore` line `build/` hid `arglasses/build/`. The orchestrator
 added `!arglasses/build/` (commit `e935fd4`). `git status --short arglasses/build` is clean and lists no `.pyc`.
+
+**Late side lane: ppocr-procedure-strings-bench** (builder, B-64 part, feeds B-29; spec in `side_items.json`): status
+done, quality 4, red-team verdicts 13 / 6 / 1 (confirmed / refuted / unverifiable). It was still running at this
+integration (WIP snapshot `8e38636` during its fixer pass) and landed on 2026-12-05 (`069948b`); this entry was added
+afterwards. Report: [cycles/c003/ppocr-procedure-strings-bench.md](c003/ppocr-procedure-strings-bench.md); write-up
+`bench/PPOCR.md`. **It changes no score:** `bench/` is not imported by `assistant/sim`, `eval` or `calc`, and no
+design, simulator, model.yaml, procedure or scorer file changed. Every figure below is synthetic render-bench output
+(cite as `derived: bench/results/ppocr/<file>.json, <key>`, never MEASURED).
+
+- **What it built:** `bench/ppocr.py`, `bench/tests/test_ppocr.py` (20 tests; the model tests skip cleanly without
+  onnxruntime), `bench/requirements.txt`, `bench/results/ppocr/{ppocr.json, raw.csv.gz, supplement.json,
+  supplement_raw.csv.gz}` and `bench/PPOCR.md`. It reuses the B-14 renderer and `bench/lookalike.py` cells, seeds and
+  matchers read-only. Three PP-OCR families run from PyPI wheels under onnxruntime FP32 on an x86 CPU:
+  - PP-OCRv4 mobile (v4m): a proxy that no design runs.
+  - PP-OCRv5 mobile (v5m): the LoFi family. The files are RapidAI's conversion, not PaddlePaddle's own export.
+  - PP-OCRv6 tiny (v6t): the model HiFi's params cite. The files are byte-identical to PaddlePaddle's.
+
+  The main run covers the 17 lookalike pairs and 15 value cases at the LoFi, HiFi and stream sizes (pinned to the
+  Tesseract run), in both fonts, clean and with defocus sigma 1 px (values clean only). That is 459 cells at n = 201,
+  92,259 renders and 314,163 reads; the clean cells are the very images Tesseract read, so the comparison is paired.
+  The fixer's supplement adds 75,174 renders and 170,850 reads.
+- **Headline (the fixer's corrected figures; `bench/PPOCR.md` P1-P7):**
+  - With the text detector's own (DB) box, `exact` rejects the correct `S1` / `S2` in 0 / 1,608 (v4m), 0 / 1,608
+    (v5m) and 2 / 1,608 (v6t, 0.12% [0.03, 0.45]) design frames, against Tesseract's 899 / 1,608 = 55.9% [53.5,
+    58.3] on the same images. The cycle-2 short-code false alarm was Tesseract's, not the task's.
+  - The crop decides it. On Tesseract's loose crop (a white margin of max(h, 6) px; LoFi size, n 804), `exact`
+    rejects 8.1% (v4m), 47.1% (v5m, `S1` read `s1` in 90.8%) and 97.6% (v6t: `S1` 100%, mostly read `51`, else
+    `s1`; `S2` 95.3%, mostly `52`, else `s2`), and even `norm` rejects 80.7% of v6t's short-code frames.
+  - `lev1` confirms the one-edit lookalikes in 99.9-100% of design frames for every PP-OCR model (Tesseract 94.9%):
+    a better reader makes the tolerant matcher worse. `exact`, `norm` and `aware` accept 0 of 5,628 per model.
+    `norm` accepts 0 of 41,004 lookalike frames over every cell for v5m and v6t (v4m: 1).
+  - Longer labels, any-wrong at the design sizes, clean: Tesseract 0.40% (whitelisted, dictionaries off), v4m 9.4%,
+    v5m 4.5% (Sans 0.14%, Mono 8.9%, mostly `1` read as `l`), v6t 0.58%. Most errors are I / l / 1, O / 0 and case,
+    which `norm` folds: it cuts the `exact` false alarm from 5.9% to 0.02% (v5m) and from 1.0% to 0.39% (v6t).
+  - Values: `strict` never silently confirms, and `fit` accepts the three digit collisions 100% for every model. v5m
+    reads the bench's three-segment 7 as 1 on LCDs (a wrong value in 28.7% of the seven LCD cases' design frames;
+    `strict` false alarm 13.4% of all value frames). v6t read every value (6,030 / 6,030 at the design sizes). v4m
+    read 6,029 / 6,030 expected displays (the worker's "v4m and v6t read every value" was refuted).
+  - CPU per render (x86, FP32; not design latencies): v4m 45.8 ms, v5m 46.9 ms, v6t 7.8 ms.
+  - **Recommendation (corrected):** switch the live matcher from `exact` to `norm` and recognise the DB detector's
+    boxes, with DB unclip <= 1.6 for v6t. This is a proposal to the owners of `assistant/live/` and the designs. The
+    worker's "keep `norm`, the current default" was refuted: `DEFAULT_MATCHER` and both designs' `label_matcher` are
+    `exact`. `aware` is not chosen because it guards only the listed lookalike.
+  - **misread_base candidates per design (corrected):**
+    - LoFi, v5m at the LoFi size: 0.0369 [0.0335, 0.0406] (400 / 10,854).
+    - HiFi rev 2, v6t at the rev-2 size: 0.0008 [0.0004, 0.0016] (9 / 10,854).
+    - model.yaml today: 0.017 ASSUMED for both. The worker's pooled 0.045 / 0.0058 mixed two cameras and are
+      superseded.
+- **Supplement findings** (`supplement.json`, tables S1 and S2):
+  - **v5m holds under both LoFi ncnn ports' DB settings.** It rejects 0 / 1,608 short codes under all four settings
+    (Qengineering unclip 1.6, avafly 2.0, PaddleX 1.5, v6-tiny 1.4). Its LoFi misread_base moves from 0.026 to 0.042
+    across them. The `paddlex_1.5` row reproduces the main run exactly (0 of 27,336 reads differ).
+  - **v6t breaks at unclip 2.0.** It holds at 0-0.25% up to unclip 1.6, but at 2.0 it rejects `S2` in 30.2%
+    [27.2, 33.5] of design frames (243 / 804, read `52`).
+  - **v6t at the HiFi rev-2 sizes** (16.84 px design, 6.98 px stream):
+    - misread_base 0.0008 (0.0077 at the superseded cycle-2 size);
+    - `norm` false alarm 0 / 6,030 on the longer labels; short codes rejected in 3 / 804 (0.37%, `S1` read `51`);
+    - values 3,015 / 3,015 read exactly;
+    - silent confirm 0 / 27,336 under `exact`, `norm` and `aware`;
+    - at the rev-2 stream size, defocus costs more (other labels any-wrong 12.6% against 4.5%).
+- **Other corrections by the fixer:**
+  - The HiFi TensorRT FP16 claim had no source; it is now ASSUMED everywhere.
+  - The Tesseract whitelist is disclosed.
+  - The paddleocr exclusion reason, the degrade-setting description, the read count and a path are corrected.
+  - Every "HiFi" in the main tables is marked as the cycle-2 camera.
+- **Acceptance:** (a)-(c) are met, and the full suite was green in the lane's run (798 passed). (d) is **blocked**
+  by a file the lane did not own: `bench/tests/test_lookalike.py::test_procedure_inputs` fails with KeyError
+  'stream' at line 159. HiFi rev 2's 69 deg camera makes `bench/lookalike.py` `sizes_for()` return `stream_lofi` /
+  `stream_hifi`. `bench/tests` is outside the pyproject testpaths, so the default suite does not catch it
+  (integrator re-run of `bench/tests`: 64 passed, 1 failed; fix in B-91).
+- **Caveats:**
+  - Single-line synthetic renders with ideal optics and DejaVu fonts; no handwriting.
+  - onnxruntime FP32, not ncnn or the Orin NX runtime; RapidAI's v5 conversion is unchecked against PaddlePaddle's.
+  - No orientation classifier, and only a three-segment 7.
+- **Effect:** none on any score. The results feed:
+  - B-29: the switch to `norm`, and `lookalike_ocr` and per-tier misread_base keyed by OCR family;
+  - B-76 / B-77: the crop rule, DB setting and matcher declarations;
+  - B-64: the remainder sweeps;
+  - B-52: printed labels on a design camera.
 
 ## Scores
 
@@ -544,7 +624,19 @@ orchestrator notes 2 and 13. No target, weight, zero or constant changes.
    is a new P9 flag.
 8. **Hosts.** Every marking read (R-SAF-1: LoFi +2.0, HiFi +1.55 if read), reseller page and kit price still needs
    hosts the sandbox refuses (B-53).
-9. **ppocr-procedure-strings-bench is still running.**
+9. **PP-OCR bench (late side lane; c003/ppocr-procedure-strings-bench issues 1-4 and follow-ups).**
+   - `bench/tests/test_lookalike.py::test_procedure_inputs` fails with KeyError 'stream', and `bench/tests` is not in
+     the pyproject testpaths (B-91).
+   - The live matcher is still `exact` in `assistant/live/match.py` and in both designs. The bench supports `norm`
+     on detector boxes (B-29 (a); the params halves are in B-76 / B-77).
+   - Neither design declares its OCR crop rule or DB setting, and v6t breaks at unclip 2.0 (B-76 LoFi, B-77 HiFi).
+     HiFi names no OCR runtime or precision; TensorRT FP16 is ASSUMED.
+   - model.yaml has no `lookalike_ocr` block and one ASSUMED misread_base (0.017) for both tiers. The bench gives
+     LoFi 0.0369 and HiFi rev 2 0.0008 (B-29).
+   - Not benched yet:
+     - printed or hand-labelled labels on a design camera (B-52);
+     - the mixed-case size sweep for `ocr_logistic_width_px` / `ocr_min_px`, crop margins, a seven-segment step,
+       the orientation classifier, and ncnn / Orin runtime equivalence (B-64).
 
 ## Next focus
 
