@@ -6,7 +6,8 @@ def test_url_and_placeholders():
     assert check("https://...")[0] == 0.0
     assert check("https://example.com/x")[1]
     assert check("ASSUMED: measure it") == (0.0, None)
-    assert check("UNVERIFIED: forum post")[0] == 0.5
+    assert check("UNVERIFIED: forum post")[0] == 0.0  # P11 (c)3: names no input
+    assert check("UNVERIFIED: search extract of https://www.adafruit.com/product/5657")[0] == 0.5
     assert check("not a source")[1]
 
 

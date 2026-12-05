@@ -12,7 +12,146 @@ the two value parsers with **Tesseract 5.3.4**. Both designs read text with **Pa
 This note reruns the same cells, with the same seeds, through three PP-OCR model families, and applies the same four
 matchers and two parsers to the reads.
 
-__RESULTS__
+## Results (full run, `BASE_SEED` 20261207, 2026-12-05)
+
+* 459 cells, 92,259 renders, 314,163 PP-OCR reads (three models, `system` on every render, `rec_crop` on the clean
+  LoFi label renders). Every cell has n = 201 renders, and every one of the 216 label cells (18 pairs x 3 sizes x 2
+  fonts x 2 conditions) and 45 value cells (15 cases x 3 sizes) is complete for all three models, so none was dropped
+  (`labels.coverage`, `values.coverage`, `labels.dropped_incomplete` = []). The degrade setting was **not** dropped.
+* Every label cell carries the model version, its seeds (`render_i` 0-200, `sample_rng`), and per matcher the
+  silent-confirm and false-alarm counts with Wilson 95 % intervals, plus any-wrong and no-read for both strings.
+* Data: `bench/results/ppocr/ppocr.json` (analysis), `bench/results/ppocr/raw.csv.gz` (every read).
+* "v4m", "v5m" and "v6t" below are PP-OCRv4 mobile (a proxy), PP-OCRv5 mobile (the LoFi family) and PP-OCRv6 tiny
+  (the model HiFi's params cite), all through the `system` pipeline unless the row says `rec_crop`. All rates are per
+  frame, % [Wilson 95 % CI].
+
+### Does `exact` still reject S1 / S2 in about 55.9 % of design frames?
+
+**No, not when the recogniser gets the text detector's own box. Yes, or worse, when it gets the loose crop
+Tesseract read.** Expected labels `S1` (WL-2:t2) and `S2` (WL-2:t3), LoFi + HiFi design sizes, both fonts, clean;
+the same 1,608 images for Tesseract and every `system` row, the 804 LoFi-size ones for `rec_crop`
+(`labels.short_code_reject_design`):
+
+| reader | `exact` rejects S1 / S2 | S1 | S2 | `norm` rejects |
+|---|---|---|---|---|
+| Tesseract 5.3.4 (cycle 2) | **55.9 [53.5, 58.3]** (899 / 1,608) | 79.4 | 32.5 | 41.0 |
+| v4m `system` | 0.0 [0.0, 0.24] (0 / 1,608) | 0.0 | 0.0 | 0.0 |
+| v5m `system` | 0.0 [0.0, 0.24] (0 / 1,608) | 0.0 | 0.0 | 0.0 |
+| v6t `system` | 0.12 [0.03, 0.45] (2 / 1,608) | 0.1 | 0.1 | 0.1 |
+| v4m `rec_crop` (Tesseract's crop, LoFi size, n 804) | 8.1 [6.4, 10.2] | 0.0 | 16.2 | 0.0 |
+| v5m `rec_crop` | 47.1 [43.7, 50.6] | 90.8 (`s1`) | 3.5 | 1.7 |
+| v6t `rec_crop` | 97.6 [96.3, 98.5] | 100.0 (`51`) | 95.3 (`52`) | 80.7 |
+
+The `system` result holds at the stream size (v4m 0 / 804, v5m 0 / 804, v6t 4 / 804 = 0.5 % against Tesseract
+407 / 804 = 50.6 %) and under defocus sigma 1 px (PP-OCR 0-2 of 804 per size against Tesseract 65.0 % at the LoFi
+size, `P3`).
+
+### Headline by matcher
+
+Pooled over the procedures' pairs (the AN3 variant excluded), both fonts, clean, `system` (`labels.pooled`, keys
+`d=1 | <size> | clean` and `<class> | <size> | clean`). Silent confirm: the lookalike shown, read accepted as the
+expected label. False alarm: the expected label shown, read rejected, by the expected label's class.
+
+| reader | matcher | silent confirm, d = 1, design | silent confirm, d = 1, stream | false alarm, short code, design | false alarm, other, design | false alarm, other, stream |
+|---|---|---|---|---|---|---|
+| Tesseract | `exact` | 0.0 [0.0, 0.07] | 0.0 [0.0, 0.14] | 55.9 [53.5, 58.3] | 0.65 [0.52, 0.81] | 7.0 [6.4, 7.7] |
+| Tesseract | `norm` | 0.0 | 0.0 | 41.0 [38.7, 43.5] | 0.65 [0.52, 0.81] | 6.7 [6.1, 7.4] |
+| Tesseract | `lev1` | **94.9 [94.3, 95.4]** | **93.5 [92.6, 94.4]** | 0.25 [0.10, 0.64] | 0.01 [0.00, 0.05] | 0.38 [0.25, 0.57] |
+| Tesseract | `aware` | 0.0 [0.0, 0.07] | 0.11 [0.04, 0.31] | 14.0 [12.4, 15.8] | 0.26 [0.18, 0.36] | 2.3 [1.9, 2.7] |
+| v4m | `exact` | 0.0 [0.0, 0.07] | 0.0 [0.0, 0.14] | 0.0 [0.0, 0.24] | 15.1 [14.5, 15.8] | 6.0 [5.5, 6.7] |
+| v4m | `norm` | 0.0 | 0.0 | 0.0 | 2.8 [2.6, 3.2] | 0.41 [0.28, 0.61] |
+| v4m | `lev1` | **100.0 [99.93, 100]** | **99.9 [99.6, 99.9]** | 0.0 | 0.0 [0.0, 0.03] | 0.03 [0.01, 0.12] |
+| v4m | `aware` | 0.0 | 0.0 | 0.0 | 0.0 [0.0, 0.03] | 0.03 [0.01, 0.12] |
+| v5m | `exact` | 0.0 [0.0, 0.07] | 0.0 [0.0, 0.14] | 0.0 [0.0, 0.24] | 5.9 [5.4, 6.3] | 4.4 [3.9, 4.9] |
+| v5m | `norm` | 0.0 | 0.0 | 0.0 | 0.02 [0.01, 0.06] | 2.2 [1.8, 2.6] |
+| v5m | `lev1` | **100.0 [99.93, 100]** | **99.96 [99.80, 99.99]** | 0.0 | 0.0 [0.0, 0.03] | 0.02 [0.00, 0.09] |
+| v5m | `aware` | 0.0 | 0.0 | 0.0 | 0.0 [0.0, 0.03] | 0.02 [0.00, 0.09] |
+| v6t | `exact` | 0.0 [0.0, 0.07] | 0.0 [0.0, 0.14] | 0.12 [0.03, 0.45] | 1.0 [0.9, 1.2] | 1.6 [1.4, 2.0] |
+| v6t | `norm` | 0.0 | 0.0 | 0.12 [0.03, 0.45] | 0.39 [0.29, 0.52] | 0.88 [0.67, 1.15] |
+| v6t | `lev1` | **99.86 [99.72, 99.93]** | **97.3 [96.6, 97.8]** | 0.0 | 0.0 [0.0, 0.03] | 0.07 [0.03, 0.17] |
+| v6t | `aware` | 0.0 [0.0, 0.07] | 0.0 [0.0, 0.14] | 0.0 [0.0, 0.24] | 0.27 [0.19, 0.38] | 0.60 [0.43, 0.83] |
+
+n per reader: silent confirm d = 1 5,628 (design) and 2,814 (stream) frames; false alarm 1,608 (short code, design),
+12,060 (other, design) and 6,030 (other, stream). Silent confirm at d >= 2 is 0 for every reader and matcher
+(0 / 1,206 at d = 2, 0 / 10,854 at d >= 3, all sizes).
+
+### Recommendation for the live attributor
+
+**Keep `norm` (`assistant/live/match.py` `DEFAULT_MATCHER`) and recognise the text detector's own boxes:** with
+PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) and false-alarmed on 0.02 % (v5m) and
+0.39 % (v6t) of the longer labels and 0-0.12 % of the short codes at the design sizes, where `exact` pays 5.9 % /
+1.0 % and `lev1` confirms 99.9-100 % of the one-edit lookalikes.
+
+### Findings
+
+1. **The short-code false alarm was Tesseract's, not the task's.** With detection crops all three PP-OCR models read
+   `S1` and `S2` correctly in at least 198 of 201 frames in every (size, font, condition) cell (any-wrong on the
+   short codes: v4m 0 / 2,412, v5m 0 / 2,412, v6t 2 / 2,412 at the design sizes; `P2`). The cycle-2 mechanism
+   (Tesseract reading `S1` as `Sil`, `Sl` or `Sul` and `S2` as `SZ` or `Sz`; `bench/results/lookalike.json` top
+   reads) is absent. Cycle 2's 55.9 % should not be carried into the simulator as a property of the designs' OCR.
+2. **The crop decides it.** Given the render with Tesseract's white margin of max(h, 6) px instead of the detector's
+   box, v5m reads `S1` as `s1` (90.8 %) and v6t reads `S1` / `S2` as `51` / `52` (95-100 %), which even `norm`
+   rejects (80.7 %); v4m reads `S2` as `s2` (16.2 %). The longer labels move too, mostly for the worse (any-wrong,
+   other labels, LoFi size, clean, `system` against `rec_crop`: v5m 3.7 % against 12.6 %, v6t 0.39 % against
+   10.0 %, v4m 9.4 % against 5.6 %; `P2` and `labels.pooled[...].any_wrong["other | lofi | clean"]`; e.g. v6t
+   `P/N 5011625-1 whel assy` in 201 of 201 frames). So the designs' label read is only as
+   good as their crop rule: LoFi's "OCR crop localisation rule" (B-57 point 5) should name the text detector's
+   boxes (DB, unclip 1.5) as the recogniser's input, not a padded object or ROI box.
+3. **On the longer labels PP-OCR misreads more than Tesseract, and most of it is folding.** Any-wrong per
+   frame, other labels (27 strings), design sizes, clean (`P2`): Tesseract 0.40 % [0.33, 0.50], v4m 9.4 %
+   [9.0, 9.8], v5m 4.5 % [4.2, 4.8], v6t 0.58 % [0.48, 0.69] (n 21,708 each). The font matters more than the model
+   for v5m: 0.14 % [0.08, 0.23] in DejaVu Sans against 8.9 % [8.4, 9.4] in Sans Mono, where it reads `1` as `l`
+   (`CH48110-l filter`, `Aeroshell Wl00 Plus`); v6t is 0.81 % (Sans) and 0.34 % (Mono); v4m 5.6 % and 13.1 %. The
+   errors are mostly I / l / 1, O / 0 and case (`GAPDH-F 1OuM`, `AeroshellW1ooPlus`), which `norm` folds: the
+   `exact` false alarm at the design sizes falls under `norm` from 5.9 % to 0.02 % (v5m), 1.0 % to 0.39 % (v6t) and
+   15.1 % to 2.8 % (v4m). The rest: v4m reads ` / ` as `7` (`NAS1149F0363P7AN3-5A`,
+   AM-2, 33 % of frames) and `c` as `o` (`monobasio`); v6t reads `2x` as `2×` (U+00D7, not folded by NFKC or `norm`;
+   WL-1:mm_mix 4.2 %, where Tesseract's `2x gPCR` gave 3.7 %; `P5`, `P6`).
+4. **A better reader makes `lev1` worse.** `lev1` confirms the one-edit lookalikes in 99.9-100 % of design frames for
+   every PP-OCR model (Tesseract 94.9 %), because a correct read of the lookalike is one edit from the expected
+   label. The silent confirm of a tolerant matcher is a property of the procedure's strings, not of the reader.
+   `exact`, `norm` and `aware` accept 0 of 5,628 one-edit lookalike frames per model.
+5. **Values: no silent confirm under `strict`; `fit` still accepts the digit collisions 100 %.** Pooled over the 15
+   cases in their primary styles (`P7`): `strict` silent confirm 0.0 % [0.0, 0.1] for every model at both sizes;
+   `fit` accepts the three counter collisions (`0422` / `042.2`, `084.5` / `08.45`, `100.0` / `10.00`) in 100 % of
+   frames for every model, as for Tesseract: the collision is in the digits. v5m reads the bench's seven-segment `7`
+   as `1` (`7.40` read `1.40`, `10.70` read `10.10`): on the seven LCD cases it reads the expected value exactly in
+   62.2 % of design frames, a wrong value in 28.7 % [27.1, 30.4] and no number in 9.1 %, so `strict` false-alarms
+   on 13.4 % [12.6, 14.3] of all value frames. v4m and v6t read every LCD and DejaVu value at the design sizes
+   (v4m 3.8 % wrong on LCDs at the stream size, `18.70` for `10.70`). The 15 cases contain no pair that differs by
+   a 7 / 1 swap; such a pair on an LCD would be silently confirmed by v5m (not benched).
+6. **Defocus (sigma 1 px) costs little at the design sizes and a lot at the stream size.** Other labels, `exact`
+   false alarm, LoFi size: v4m 12.9 %, v5m 3.2 %, v6t 1.1 %, Tesseract 0.1 %; stream size: v4m 19.5 %, v5m 11.0 %,
+   v6t 3.7 %, Tesseract 50.4 % (`P3`). Short codes stay at 0-0.25 % for PP-OCR under defocus at every size.
+7. **v4 is not a good proxy for v5 / v6 here.** v4m agrees with v5m and v6t on the short codes and on every silent
+   confirm, but misreads the longer labels 2-16x as often (9.4 % against 4.5 % and 0.58 %), in line with the
+   vendor's printed-English line accuracy (v4 mobile 0.6598 against v5 mobile 0.8753; Method). Use the v5m rows for
+   LoFi and the v6t rows for HiFi.
+8. **No empty reads, no NFKC effect.** PP-OCR `system` returned a non-empty string for every label render, clean
+   and defocused, at every size (0 empty of 260,496 string reads; Tesseract: 3.5 % empty on defocused stream
+   renders), and NFKC changed no read in the analysed cells (`labels.nfkc_changed_reads` = 0).
+9. **CPU time.** One x86 core, onnxruntime FP32, `time.process_time` on a 147-render sample per model after the run
+   (`meta.cpu_timing`): `system` per render v4m 45.8 ms, v5m 46.9 ms, v6t 7.8 ms; recognition per crop 36.8,
+   31.7 and 4.2 ms; detection per render 9.1, 15.2 and 3.6 ms (`P0`). These are not Pi 5 ncnn or Orin TensorRT
+   times and are not design latencies.
+
+## What the results would re-derive for B-29
+
+`assistant/sim/model.yaml` and the simulator are not edited here. Every value below would be cited as `derived:
+bench/results/ppocr/ppocr.json, <key>` (synthetic render bench output, never MEASURED; CYCLE.md).
+
+| constant | now | what this run gives | status |
+|---|---|---|---|
+| `misread_base` (model.yaml, 0.017, ASSUMED; its src asks for "the design's own OCR (PP-OCR) on rendered and printed crops ... n >= 10,000 frames") | one number for both tiers | any wrong string per frame, labels, design sizes, clean, both fonts (`labels.pooled[<model> \| system].any_wrong["other \| design \| clean"]`, n 21,708): **LoFi family (v5m) 0.045 [0.042, 0.048]**, **HiFi (v6t) 0.0058 [0.0048, 0.0069]**; short codes 0 / 2,412 and 2 / 2,412; DejaVu Sans only: v5m 0.0014, v6t 0.0081; values (`values.cases[].cells`): v5m seven-segment 0.287 wrong + 0.091 no number, digits 0; v6t 0 | re-derivable for the rendered half of the requested measurement (no printed crops). Still structurally inert: `perception.py` draws a misread only after a failed vote (model.yaml note; B-29 (b)) |
+| `lookalike_ocr.p_false_confirm` (proposed in `bench/LOOKALIKE.md` "What this implies for the simulator" point 1; not yet in model.yaml) | Tesseract values | per design: `lev1` d1 LoFi (v5m) design 1.000, stream 0.9996; HiFi (v6t) 0.9986 / 0.973; `exact`, `norm`, `aware` 0 (upper 95 % CI 0.0007 design, 0.0014 stream); d >= 2: 0 | re-derived (`labels.pooled[...].silent_confirm`) |
+| `lookalike_ocr.p_false_alarm` (same proposal) | Tesseract: `exact` short code 0.559 design | v5m: `exact` short 0 / 0, other 0.0585 / 0.0438 (design / stream); `norm` short 0 / 0, other 0.0002 / 0.0216; `lev1` and `aware` other 0 / 0.0002. v6t: `exact` short 0.0012 / 0.0050, other 0.0104 / 0.0164; `norm` short 0.0012 / 0, other 0.0039 / 0.0088; `aware` short 0 / 0, other 0.0027 / 0.0060; `lev1` other 0 / 0.0007 | re-derived (`labels.pooled[...].false_alarm`), valid only for a design that recognises the detector's boxes (finding 2) |
+| `ai.policy.value_parser` evidence (B-29 (a)) | Tesseract | `strict` silent confirm 0 for every PP-OCR model; `fit` collisions 1.0; v5m on seven-segment LCDs needs a seven-segment step: 28.7 % wrong values | re-derived for the 15 cases |
+| per-class misread on frames that read (B-29 (b): "lot 0.81 / any-wrong 0.20, part number 0.994 / 0.017, raw digits 0.25, LCD 0.61-0.80") | Tesseract classes | PP-OCR per class above: mixed-case labels and part numbers (other) 0.045 / 0.0058, short codes 0 / 0.0008, DejaVu digit displays 0 / 0, seven-segment 0.287 / 0 (v5m / v6t, design sizes) | re-derivable at the design sizes only; lot numbers not rendered |
+| `ocr_logistic_width_px` (0.36) and `ocr_min_px` (12, `assistant/requirements.yaml`) | Tesseract part numbers, 4-16 px | nothing: this run has three sizes per string (labels 7.4-11.1 px at the stream size and 20.0-30.3 px at the design sizes; values 8.9-71.9 px), at or near the plateau, so no logistic rise can be fitted. B-64's "refitted on mixed case" needs a PP-OCR size sweep (about 4-16 px, n >= 200 per point) | not re-derived |
+| `blur_frac_max` (0.38) | Tesseract motion smear | nothing: no motion smear was rendered | not re-derived |
+| `defocus_px_factor` (0.3) | ASSUMED | one condition (Gaussian sigma 1 px) at three sizes; the equivalent-size relation needs several sigmas and sizes | not re-derived |
+| frame repeat P (0.84) / per-cell 2-of-3 | Tesseract | per-cell 2-of-3 and k-of-n "if independent" figures are in every cell; renderer-only independence, so not a repeat rate | not re-derived (B-52) |
+
 
 ## Method
 
@@ -115,14 +254,30 @@ The Tesseract columns are recomputed from `bench/results/lookalike.json` by the 
   under TensorRT FP16 on an Orin NX; how far their reads differ on small text is not published (scout 1).
 * **v5 mobile is RapidAI's conversion**, not PaddlePaddle's own ONNX export; equivalence is unchecked.
 * **The detector sees a padded single label.** A real frame has other text and clutter near the label, which can
-  merge or split boxes; the crop the recogniser gets is the variable that matters most here (finding on crops).
+  merge or split boxes; the crop the recogniser gets is the variable that matters most here (finding 2).
 * **Design sizes are optimistic.** `calc.metrics.char_px` uses average pixels per degree, 1.13x the image-centre
   pixels at 66 deg (`bench/README.md`).
 * **Frame independence is the renderer's.** Renders of one cell differ only in sub-pixel phase and noise; real
   consecutive frames share pose, blur and focus. The per-cell 2-of-3 figures in the JSON are an upper bound on
   independence (as in `bench/LOOKALIKE.md` finding 4).
+* **The crop is part of the result.** Every `system` number assumes the recogniser sees the DB detector's box
+  (unclip 1.5) around a single isolated label. `rec_crop` shows how far a looser crop moves the short codes
+  (finding 2); a tighter or rotated crop, or a box merged with neighbouring text, was not tested.
+* **HiFi sizes are the cycle-2 camera's.** The HiFi rev-2 camera (OAK-FFC IMX378, 4056 px over 69 deg) gives 16.84 px
+  for a 2 mm label at 400 mm instead of the 20.21 px rendered here (Cells and seeds).
 * **No orientation classifier.** The PaddleX pipeline enables a text-line orientation classifier by default; a 180
   degree flip of a short code by that classifier is not modelled.
+
+## Runtime
+
+The full run took 1 h 48 min of wall time (02:29:44 to 04:17:50 UTC on 2026-12-05) on three worker processes, one
+onnxruntime thread each, on a 4 vCPU x86 machine shared with the other agents of the cycle (load average 3-17 during
+the run). It ran in five segments, each resumed from the job checkpoint (`--checkpoint`, which skips finished jobs,
+so each render enters the data once): between segments the job order was changed to put the headline cells first, and the
+sizes were pinned after a concurrent item changed the HiFi camera (Cells and seeds). The final file was written with
+`--checkpoint-only` from the 1,377 completed jobs, which also ran the CPU-time sample. The det + rec wall time
+summed over every read is 5.05 h; per-read CPU times are in finding 9 and `P0`. Under that load the throughput was
+about 2-20 jobs (134-1,340 renders, all three models) per minute.
 
 ## How to run
 
@@ -130,7 +285,7 @@ The Tesseract columns are recomputed from `bench/results/lookalike.json` by the 
 cd arglasses
 python3 -m pip install -r bench/requirements.txt       # plus, on Python >= 3.13, the rapidocr-onnxruntime line's comment
 python3 -m pytest -q bench/tests/test_ppocr.py         # the model tests skip without the wheels
-python3 -m bench.ppocr                                 # full run -> bench/results/ppocr/{ppocr.json, raw.csv.gz}
+python3 -m bench.ppocr                                 # full run -> bench/results/ppocr/{ppocr.json, raw.csv.gz} (Runtime)
 python3 -m bench.ppocr --quick                         # smoke run (n 6, 3 pairs, 2 value cases), temp dir, ~25 s
 python3 -m bench.ppocr --analyse-only                  # re-analyse raw.csv.gz (seconds)
 python3 -m bench.ppocr --report                        # the tables below, from ppocr.json
@@ -142,4 +297,281 @@ python3 -m bench.ppocr --checkpoint FILE --checkpoint-only   # finalise from FIL
 
 Generated by `python3 -m bench.ppocr --report` from `bench/results/ppocr/ppocr.json`.
 
-__TABLES__
+### P0. Run
+
+| quantity | value |
+|---|---|
+| cells / renders / reads | 459 / 92259 / 314163 |
+| label cells analysed (pair x size x font x deg, complete for every model) | 216: mono / clean / hifi 18, mono / clean / lofi 18, mono / clean / stream 18, mono / defocus1 / hifi 18, mono / defocus1 / lofi 18, mono / defocus1 / stream 18, sans / clean / hifi 18, sans / clean / lofi 18, sans / clean / stream 18, sans / defocus1 / hifi 18, sans / defocus1 / lofi 18, sans / defocus1 / stream 18 |
+| incomplete cells left out | 0 |
+| renders per cell | 201 (seeds: bench/lookalike.py sample_rng, BASE_SEED 20261207) |
+| det + rec wall time summed over every read | 5.05 h (3 worker process(es), 1 onnxruntime thread each, shared CPU) |
+| wall time, last run segment | n/a (finalised from the checkpoint; see bench/PPOCR.md Runtime) |
+| software | Python 3.13.18, onnxruntime 1.29.0, OpenCV 4.12.0, numpy 2.2.6, rapidocr-onnxruntime 1.4.4, onnxocr 4.0.0, pyclipper 1.4.0, shapely 2.2.0 |
+| CPU | Intel(R) Xeon(R) Processor @ 2.10GHz, 4 vCPU, shared with other agents during the run |
+
+CPU time per read, ms (one process, single-threaded onnxruntime FP32 on Intel(R) Xeon(R) Processor @ 2.10GHz; `time.process_time` on a fixed sample read after the run: 147 renders per model (every expected label at the LoFi and stream size, every expected value at the LoFi size, 3 seeds each)):
+
+| model | sample | det / render | rec / crop | `system` / render | `rec_crop` / crop | renders |
+|---|---|---|---|---|---|---|
+| PP-OCRv4 mobile (proxy) | all | 9.1 | 36.8 | 45.8 | 25.4 | 147 |
+| PP-OCRv4 mobile (proxy) | labels, design size | 10.5 | 46.2 | 56.7 | 25.0 | 51 |
+| PP-OCRv4 mobile (proxy) | labels, stream size | 4.2 | 36.5 | 40.6 | 24.8 | 51 |
+| PP-OCRv4 mobile (proxy) | values, design size | 13.0 | 26.4 | 39.4 | 26.5 | 45 |
+| PP-OCRv5 mobile (LoFi family) | all | 15.2 | 31.7 | 46.9 | 25.7 | 147 |
+| PP-OCRv5 mobile (LoFi family) | labels, design size | 19.0 | 34.9 | 53.9 | 26.0 | 51 |
+| PP-OCRv5 mobile (LoFi family) | labels, stream size | 6.8 | 34.1 | 40.8 | 26.3 | 51 |
+| PP-OCRv5 mobile (LoFi family) | values, design size | 20.4 | 25.5 | 46.0 | 24.8 | 45 |
+| PP-OCRv6 tiny (HiFi citation) | all | 3.6 | 4.2 | 7.8 | 3.4 | 147 |
+| PP-OCRv6 tiny (HiFi citation) | labels, design size | 4.3 | 4.7 | 9.0 | 3.4 | 51 |
+| PP-OCRv6 tiny (HiFi citation) | labels, stream size | 1.8 | 4.2 | 6.0 | 3.4 | 51 |
+| PP-OCRv6 tiny (HiFi citation) | values, design size | 4.9 | 3.6 | 8.5 | 3.4 | 45 |
+
+Wall-clock time per read during the run (mean over every read; inflated by the other agents' load on the shared CPU, so an upper bound):
+
+| model | wheel | pipeline | det ms / render | rec ms / crop | total ms / render | renders |
+|---|---|---|---|---|---|---|
+| PP-OCRv4 mobile (proxy) | rapidocr-onnxruntime 1.4.4 | rec_crop | 0.0 | 73.08 | 73.08 | 12462 |
+| PP-OCRv4 mobile (proxy) | rapidocr-onnxruntime 1.4.4 | system | 13.96 | 63.64 | 77.6 | 92259 |
+| PP-OCRv5 mobile (LoFi family) | onnxocr 4.0.0 | rec_crop | 0.0 | 75.58 | 75.58 | 12462 |
+| PP-OCRv5 mobile (LoFi family) | onnxocr 4.0.0 | system | 24.71 | 54.01 | 78.72 | 92259 |
+| PP-OCRv6 tiny (HiFi citation) | onnxocr 4.0.0 | rec_crop | 0.0 | 14.3 | 14.3 | 12462 |
+| PP-OCRv6 tiny (HiFi citation) | onnxocr 4.0.0 | system | 8.16 | 10.47 | 18.62 | 92259 |
+
+### P1. Short codes: `exact` (and the other matchers) rejecting the correct S1 / S2, design sizes, clean
+
+Expected labels of WL-2:t2 (`S1`) and WL-2:t3 (`S2`), % of frames [95 % CI]. Tesseract and `system`: LoFi + HiFi design sizes; `rec_crop`: the LoFi size only. Every row but the first is pooled over the same (pair, size, font) cells: those every PP-OCR model completed (P0 coverage).
+
+| engine | n | exact, S1 + S2 | exact, S1 | exact, S2 | norm | lev1 | aware |
+|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, all its cycle-2 cells | 1608 | 55.9 [53.5, 58.3] | 79.4 [76.4, 82.0] | 32.5 [29.3, 35.8] | 41.0 [38.7, 43.5] | 0.2 [0.1, 0.6] | 14.0 [12.4, 15.8] |
+| Tesseract 5.3.4, same cells | 1608 | 55.9 [53.5, 58.3] | 79.4 [76.4, 82.0] | 32.5 [29.3, 35.8] | 41.0 [38.7, 43.5] | 0.2 [0.1, 0.6] | 14.0 [12.4, 15.8] |
+| PP-OCRv4 mobile (proxy), system | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] |
+| PP-OCRv4 mobile (proxy), rec_crop | 804 | 8.1 [6.4, 10.2] | 0.0 [0.0, 0.9] | 16.2 [12.9, 20.1] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] |
+| PP-OCRv5 mobile (LoFi family), system | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] |
+| PP-OCRv5 mobile (LoFi family), rec_crop | 804 | 47.1 [43.7, 50.6] | 90.8 [87.6, 93.2] | 3.5 [2.1, 5.8] | 1.7 [1.0, 2.9] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] |
+| PP-OCRv6 tiny (HiFi citation), system | 1608 | 0.1 [0.0, 0.5] | 0.1 [0.0, 0.7] | 0.1 [0.0, 0.7] | 0.1 [0.0, 0.5] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | 804 | 97.6 [96.3, 98.5] | 100.0 [99.1, 100.0] | 95.3 [92.7, 97.0] | 80.7 [77.9, 83.3] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] |
+
+### P2. Any-wrong read rate by string class (shown string, distinct images, both fonts), % [95 % CI]
+
+A wrong read is a non-empty read that is not the shown string after NFKC and whitespace removal (case-sensitive): the simulator's `misread_base` quantity. short_code = S1 / S2 / S3 (3 strings); other = the 27 longer strings. Design = LoFi + HiFi sizes; for `rec_crop` it is the LoFi size only.
+
+| engine | short, design | short, stream | other, design | other, stream | short, LoFi, defocus | other, LoFi, defocus | other, stream, defocus |
+|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, same cells | 55.6 [53.6, 57.5] | 39.6 [36.9, 42.4] | 0.4 [0.3, 0.5] | 5.7 [5.3, 6.2] | 64.4 [61.7, 67.1] | 0.0 [0.0, 0.1] | 47.3 [46.4, 48.3] |
+| PP-OCRv4 mobile (proxy), system | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.3] | 9.4 [9.0, 9.8] | 3.4 [3.1, 3.8] | 0.0 [0.0, 0.3] | 8.3 [7.8, 8.8] | 15.4 [14.8, 16.1] |
+| PP-OCRv4 mobile (proxy), rec_crop | 6.0 [4.8, 7.5] | - | 5.6 [5.2, 6.1] | - | - | - | - |
+| PP-OCRv5 mobile (LoFi family), system | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.3] | 4.5 [4.2, 4.8] | 3.4 [3.0, 3.7] | 0.0 [0.0, 0.3] | 1.8 [1.6, 2.1] | 9.5 [9.0, 10.1] |
+| PP-OCRv5 mobile (LoFi family), rec_crop | 37.1 [34.4, 39.8] | - | 12.6 [12.0, 13.3] | - | - | - | - |
+| PP-OCRv6 tiny (HiFi citation), system | 0.1 [0.0, 0.3] | 0.3 [0.1, 0.9] | 0.6 [0.5, 0.7] | 1.7 [1.5, 1.9] | 0.0 [0.0, 0.3] | 0.8 [0.7, 1.0] | 4.5 [4.1, 4.9] |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | 97.8 [96.9, 98.5] | - | 10.0 [9.5, 10.6] | - | - | - | - |
+
+No read (empty output) by the same pools:
+
+| engine | short, design | short, stream | other, design | other, stream | short, LoFi, defocus | other, LoFi, defocus | other, stream, defocus |
+|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, same cells | 0.0 | 0.2 | 0.0 | 0.0 | 0.0 | 0.0 | 3.5 |
+| PP-OCRv4 mobile (proxy), system | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| PP-OCRv4 mobile (proxy), rec_crop | 0.0 | - | 0.0 | - | - | - | - |
+| PP-OCRv5 mobile (LoFi family), system | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| PP-OCRv5 mobile (LoFi family), rec_crop | 0.0 | - | 0.0 | - | - | - | - |
+| PP-OCRv6 tiny (HiFi citation), system | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | 0.0 | - | 0.0 | - | - | - | - |
+
+### P3. False alarm (the correct label shown, read rejected) by the expected label's class, % [95 % CI]
+
+| engine | matcher | short, design | short, stream | other, design | other, stream | short, LoFi, defocus | other, LoFi, defocus | short, stream, defocus | other, stream, defocus |
+|---|---|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, same cells | `exact` | 55.9 [53.5, 58.3] | 50.6 [47.2, 54.1] | 0.6 [0.5, 0.8] | 7.0 [6.4, 7.7] | 65.0 [61.7, 68.3] | 0.1 [0.0, 0.2] | 50.0 [46.6, 53.4] | 50.4 [49.2, 51.7] |
+| Tesseract 5.3.4, same cells | `norm` | 41.0 [38.7, 43.5] | 17.4 [14.9, 20.2] | 0.6 [0.5, 0.8] | 6.7 [6.1, 7.4] | 29.4 [26.3, 32.6] | 0.1 [0.0, 0.2] | 0.0 [0.0, 0.5] | 43.0 [41.8, 44.3] |
+| Tesseract 5.3.4, same cells | `lev1` | 0.2 [0.1, 0.6] | 5.8 [4.4, 7.7] | 0.0 [0.0, 0.0] | 0.4 [0.3, 0.6] | 0.6 [0.3, 1.4] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 17.4 [16.5, 18.4] |
+| Tesseract 5.3.4, same cells | `aware` | 14.0 [12.4, 15.8] | 11.1 [9.1, 13.4] | 0.3 [0.2, 0.4] | 2.3 [1.9, 2.7] | 19.0 [16.5, 21.9] | 0.1 [0.0, 0.2] | 0.0 [0.0, 0.5] | 18.5 [17.5, 19.5] |
+| PP-OCRv4 mobile (proxy), system | `exact` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 15.1 [14.5, 15.8] | 6.0 [5.5, 6.7] | 0.0 [0.0, 0.5] | 12.9 [12.1, 13.8] | 0.2 [0.1, 0.9] | 19.5 [18.5, 20.5] |
+| PP-OCRv4 mobile (proxy), system | `norm` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 2.8 [2.6, 3.2] | 0.4 [0.3, 0.6] | 0.0 [0.0, 0.5] | 5.6 [5.1, 6.2] | 0.2 [0.1, 0.9] | 11.5 [10.7, 12.3] |
+| PP-OCRv4 mobile (proxy), system | `lev1` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.8 [0.6, 1.1] |
+| PP-OCRv4 mobile (proxy), system | `aware` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.8 [0.6, 1.1] |
+| PP-OCRv4 mobile (proxy), rec_crop | `exact` | 8.1 [6.4, 10.2] | - | 3.6 [3.1, 4.1] | - | - | - | - | - |
+| PP-OCRv4 mobile (proxy), rec_crop | `norm` | 0.0 [0.0, 0.5] | - | 3.3 [2.9, 3.8] | - | - | - | - | - |
+| PP-OCRv4 mobile (proxy), rec_crop | `lev1` | 0.0 [0.0, 0.5] | - | 0.0 [0.0, 0.1] | - | - | - | - | - |
+| PP-OCRv4 mobile (proxy), rec_crop | `aware` | 0.0 [0.0, 0.5] | - | 0.0 [0.0, 0.1] | - | - | - | - | - |
+| PP-OCRv5 mobile (LoFi family), system | `exact` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 5.9 [5.4, 6.3] | 4.4 [3.9, 4.9] | 0.0 [0.0, 0.5] | 3.2 [2.8, 3.7] | 0.0 [0.0, 0.5] | 11.0 [10.2, 11.8] |
+| PP-OCRv5 mobile (LoFi family), system | `norm` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 2.2 [1.8, 2.6] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 7.6 [7.0, 8.3] |
+| PP-OCRv5 mobile (LoFi family), system | `lev1` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.4 [0.3, 0.6] |
+| PP-OCRv5 mobile (LoFi family), system | `aware` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.5 [0.3, 0.7] |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `exact` | 47.1 [43.7, 50.6] | - | 17.5 [16.5, 18.4] | - | - | - | - | - |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `norm` | 1.7 [1.0, 2.9] | - | 4.9 [4.4, 5.5] | - | - | - | - | - |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `lev1` | 0.0 [0.0, 0.5] | - | 0.0 [0.0, 0.1] | - | - | - | - | - |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `aware` | 0.0 [0.0, 0.5] | - | 0.0 [0.0, 0.1] | - | - | - | - | - |
+| PP-OCRv6 tiny (HiFi citation), system | `exact` | 0.1 [0.0, 0.5] | 0.5 [0.2, 1.3] | 1.0 [0.9, 1.2] | 1.6 [1.4, 2.0] | 0.0 [0.0, 0.5] | 1.1 [0.8, 1.4] | 0.2 [0.1, 0.9] | 3.7 [3.3, 4.2] |
+| PP-OCRv6 tiny (HiFi citation), system | `norm` | 0.1 [0.0, 0.5] | 0.0 [0.0, 0.5] | 0.4 [0.3, 0.5] | 0.9 [0.7, 1.1] | 0.0 [0.0, 0.5] | 1.1 [0.8, 1.4] | 0.2 [0.1, 0.9] | 3.2 [2.8, 3.7] |
+| PP-OCRv6 tiny (HiFi citation), system | `lev1` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.0] | 0.1 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.1 [0.0, 0.2] |
+| PP-OCRv6 tiny (HiFi citation), system | `aware` | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.5] | 0.3 [0.2, 0.4] | 0.6 [0.4, 0.8] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.5] | 0.1 [0.1, 0.2] |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `exact` | 97.6 [96.3, 98.5] | - | 7.2 [6.6, 7.9] | - | - | - | - | - |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `norm` | 80.7 [77.9, 83.3] | - | 3.3 [2.9, 3.8] | - | - | - | - | - |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `lev1` | 0.0 [0.0, 0.5] | - | 0.0 [0.0, 0.1] | - | - | - | - | - |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `aware` | 0.0 [0.0, 0.5] | - | 0.0 [0.0, 0.1] | - | - | - | - | - |
+
+### P4. Silent confirm (the lookalike shown, read accepted as the expected label) by edit distance, % [95 % CI]
+
+| engine | matcher | d=1, design | d=1, stream | d=2, all sizes | d>=3, all sizes | d=1, LoFi, defocus | d=1, stream, defocus |
+|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, same cells | `exact` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| Tesseract 5.3.4, same cells | `norm` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| Tesseract 5.3.4, same cells | `lev1` | 94.9 [94.3, 95.4] | 93.5 [92.6, 94.4] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 95.5 [94.7, 96.2] | 54.5 [52.7, 56.4] |
+| Tesseract 5.3.4, same cells | `aware` | 0.0 [0.0, 0.1] | 0.1 [0.0, 0.3] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv4 mobile (proxy), system | `exact` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv4 mobile (proxy), system | `norm` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.2] |
+| PP-OCRv4 mobile (proxy), system | `lev1` | 100.0 [99.9, 100.0] | 99.9 [99.6, 99.9] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 100.0 [99.9, 100.0] | 94.2 [93.2, 95.0] |
+| PP-OCRv4 mobile (proxy), system | `aware` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.2] |
+| PP-OCRv4 mobile (proxy), rec_crop | `exact` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv4 mobile (proxy), rec_crop | `norm` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv4 mobile (proxy), rec_crop | `lev1` | 100.0 [99.9, 100.0] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv4 mobile (proxy), rec_crop | `aware` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv5 mobile (LoFi family), system | `exact` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv5 mobile (LoFi family), system | `norm` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv5 mobile (LoFi family), system | `lev1` | 100.0 [99.9, 100.0] | 100.0 [99.8, 100.0] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 100.0 [99.9, 100.0] | 98.2 [97.6, 98.6] |
+| PP-OCRv5 mobile (LoFi family), system | `aware` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `exact` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `norm` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `lev1` | 97.8 [97.2, 98.3] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv5 mobile (LoFi family), rec_crop | `aware` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv6 tiny (HiFi citation), system | `exact` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv6 tiny (HiFi citation), system | `norm` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv6 tiny (HiFi citation), system | `lev1` | 99.9 [99.7, 99.9] | 97.3 [96.6, 97.8] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 99.9 [99.7, 100.0] | 96.1 [95.3, 96.8] |
+| PP-OCRv6 tiny (HiFi citation), system | `aware` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.3] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `exact` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `norm` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `lev1` | 68.5 [66.7, 70.2] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+| PP-OCRv6 tiny (HiFi citation), rec_crop | `aware` | 0.0 [0.0, 0.1] | - | 0.0 [0.0, 0.9] | 0.0 [0.0, 0.1] | - | - |
+
+### P5. Per pair, design sizes (LoFi + HiFi), clean, both fonts: % of frames
+
+FA = false alarm (expected shown, rejected); SC = silent confirm (lookalike shown, accepted). T = Tesseract, v4 / v5 / v6 = PP-OCR `system`. Each entry pools 201 renders per (size, font) cell in the coverage set (P0): 804 with both fonts, 402 with DejaVu Sans only.
+
+| pair | expected / lookalike | d | `exact` FA T | `exact` FA v4 | `exact` FA v5 | `exact` FA v6 | `lev1` SC T | `lev1` SC v4 | `lev1` SC v5 | `lev1` SC v6 | `aware` FA T | `aware` FA v4 | `aware` FA v5 | `aware` FA v6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AM-1:install | `P/N 5011625-1 wheel assy` / `P/N 5011625-2 wheel assy` | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| AM-2:fastener_pick | `NAS1149F0363P / AN3-5A` / `AN3-4A` | 14 | 5.7 | 33.1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| AM-3:install_filter | `CH48110-1 filter` / `CH48108-1 filter` | 2 | 0.0 | 6.7 | 35.8 | 0.9 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| AM-3:refill | `Aeroshell W100 Plus` / `Aeroshell 100` | 5 | 0.0 | 94.0 | 51.9 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-1:mm_water | `Nuclease-free water` / `TE buffer` | 13 | 0.0 | 1.1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-1:mm_mix | `2x qPCR Master Mix` / `2x PCR Master Mix` | 1 | 3.7 | 2.9 | 0.0 | 4.2 | 100.0 | 100.0 | 100.0 | 100.0 | 3.7 | 0.0 | 0.0 | 4.1 |
+| WL-1:mm_primer_f | `GAPDH-F 10uM` / `ACTB-F 10uM` | 4 | 0.0 | 35.9 | 0.0 | 10.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-1:mm_primer_r | `GAPDH-R 10uM` / `GAPDH-F 10uM` | 1 | 0.0 | 43.5 | 0.0 | 0.5 | 100.0 | 100.0 | 100.0 | 99.1 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-1:mm_probe | `GAPDH probe 5uM` / `ACTB probe 5uM` | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-2:t1 | `Stock 1 mg/mL` / `Stock 10 mg/mL` | 1 | 0.0 | 5.5 | 0.0 | 0.0 | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-2:t2 | `S1` / `S2` | 1 | 79.4 | 0.0 | 0.0 | 0.1 | 94.9 | 100.0 | 100.0 | 99.9 | 0.7 | 0.0 | 0.0 | 0.0 |
+| WL-2:t3 | `S2` / `S3` | 1 | 32.5 | 0.0 | 0.0 | 0.1 | 69.3 | 100.0 | 100.0 | 100.0 | 27.2 | 0.0 | 0.0 | 0.0 |
+| WL-3:wash | `DPBS no Ca/Mg` / `DPBS with Ca/Mg` | 4 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-3:trypsin | `Trypsin-EDTA 0.25%` / `Trypsin-EDTA 0.05%` | 1 | 0.0 | 0.0 | 0.1 | 0.0 | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-3:neutralise | `DMEM + 10% FBS` / `DMEM serum-free` | 8 | 0.2 | 0.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.1 | 0.0 | 0.0 | 0.0 |
+| WL-4:weigh1 | `Sodium phosphate monobasic` / `Sodium phosphate dibasic` | 4 | 0.0 | 2.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| WL-4:weigh2 | `Sodium phosphate dibasic` / `Sodium phosphate monobasic` | 4 | 0.0 | 0.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| AM-2:fastener_pick:variant | `AN3-5A` / `AN3-4A` | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 100.0 | 100.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+### P6. Most common reads of the expected label in every PP-OCR cell whose `exact` false alarm exceeds 1 % (design sizes, clean)
+
+| pair | model | pipeline | font | size | top reads (count of 201) |
+|---|---|---|---|---|---|
+| AM-1:install | v6t | rec_crop | sans | lofi | `P/N 5011625-1 whel assy` 201 |
+| AM-2:fastener_pick | v4m | system | sans | lofi | `NAS1149F0363P/AN3-5A` 151, `NAS1149F0363P7AN3-5A` 50 |
+| AM-2:fastener_pick | v4m | system | mono | lofi | `NAS1149F0363P/AN3-5A` 156, `NAS1149F0363P7AN3-5A` 45 |
+| AM-2:fastener_pick | v4m | system | sans | hifi | `NAS1149F0363P7AN3-5A` 128, `NAS1149F0363P/AN3-5A` 73 |
+| AM-2:fastener_pick | v4m | system | mono | hifi | `NAS1149F0363P/AN3-5A` 157, `NAS1149F0363P7AN3-5A` 43, `NAS1149F0363P/ AN3-5A` 1 |
+| AM-3:install_filter | v4m | system | mono | lofi | `CH48110-1 filter` 156, `CH48110-1 filten` 37, `CH48110-l filter` 5 |
+| AM-3:install_filter | v4m | system | mono | hifi | `CH48110-1 filter` 192, `CH48110-l filter` 9 |
+| AM-3:install_filter | v4m | rec_crop | sans | lofi | `CH48110-1 flter ` 141, ` CH48110-1 flter ` 60 |
+| AM-3:install_filter | v5m | system | mono | lofi | `CH48110-1 filter` 106, `CH48110-l filter` 64, `CH48l10-l filter` 28 |
+| AM-3:install_filter | v5m | system | mono | hifi | `CH48l10-l filter` 91, `CH48110-l filter` 84, `CH48ll0-l filter` 17 |
+| AM-3:install_filter | v5m | rec_crop | sans | lofi | `CH48110-1 fiter` 189, `CH48110-1 fliter` 12 |
+| AM-3:install_filter | v6t | system | sans | lofi | `CH48110-1 filter` 194, `CH48110-1 flter` 7 |
+| AM-3:refill | v4m | system | sans | lofi | `AeroshellW1o0Plus` 84, `AeroshellW1ooPlus` 64, `AeroshellWiooPlus` 27 |
+| AM-3:refill | v4m | system | mono | lofi | `Aeroshell wloo Plus` 78, `AeroshellWiooPlus` 56, `Aeroshell WiooPlus` 18 |
+| AM-3:refill | v4m | system | sans | hifi | `AeroshellW1ooPlus` 126, `AeroshellWiooPlus` 32, `AeroshellW100Plus` 25 |
+| AM-3:refill | v4m | system | mono | hifi | `AeroshellWiooPlus` 77, `Aeroshell Wloo Plus` 65, `Aeroshell wloo Plus` 41 |
+| AM-3:refill | v5m | system | mono | lofi | `Aeroshell Wl00 Plus` 171, `Aeroshell Wlo0 Plus` 24, `Aeroshell wl00 Plus` 4 |
+| AM-3:refill | v5m | system | sans | hifi | `Aeroshell W100 Plus` 186, `Aeroshell Wl00 Plus` 15 |
+| AM-3:refill | v5m | system | mono | hifi | `Aeroshell Wl00 Plus` 96, `Aeroshell wlo0 Plus` 36, `Aeroshell wl00 Plus` 27 |
+| AM-3:refill | v5m | rec_crop | sans | lofi | `Aeroshell W10 Plus` 67, `Aeroshell W100 PIus` 67, `Aeroshell W100 Plus` 34 |
+| AM-3:refill | v5m | rec_crop | mono | lofi | `Aeroshell Wi00 Plus` 115, `Aeroshell Wio0 Plus` 62, `Aeroshell WI00 Plus` 16 |
+| WL-1:mm_water | v4m | system | mono | lofi | `Nuclease-free water` 127, `Nuclease-freewater` 66, `Nuclease-freewaten` 8 |
+| WL-1:mm_water | v5m | rec_crop | mono | lofi | `Nuclease-free water` 185, `Nuclease-free Water` 16 |
+| WL-1:mm_mix | v4m | system | sans | lofi | `2x qPCR Master Mix` 71, `2xqPCR Master Mix` 67, `2xqPCRMaster Mix` 48 |
+| WL-1:mm_mix | v4m | system | mono | hifi | `2x qPCR Master Mix` 184, `2x qPcR Master Mix` 17 |
+| WL-1:mm_mix | v4m | rec_crop | mono | lofi | `2x qPCR Master Mix ` 125, ` 2x qPCR Master Mix ` 64, `2X qPCR Master Mix ` 9 |
+| WL-1:mm_mix | v5m | rec_crop | mono | lofi | `2x qPCR Master Mix` 175, `2x qPcR Master Mix` 26 |
+| WL-1:mm_mix | v6t | system | mono | lofi | `2x qPCR Master Mix` 179, `2× qPCR Master Mix` 21, `2x× qPCR Master Mix` 1 |
+| WL-1:mm_mix | v6t | system | mono | hifi | `2x qPCR Master Mix` 189, `2× qPCR Master Mix` 12 |
+| WL-1:mm_primer_f | v4m | system | sans | lofi | `GAPDH-F10uM` 194, `GAPDH-F1OuM` 7 |
+| WL-1:mm_primer_f | v4m | system | mono | lofi | `GAPDH-F1OuM` 112, `GAPDH-F10uM` 87, `GAPDH-F 10uM` 2 |
+| WL-1:mm_primer_f | v4m | system | sans | hifi | `GAPDH-F10uM` 180, `GAPDH-F1OuM` 21 |
+| WL-1:mm_primer_f | v4m | system | mono | hifi | `GAPDH-F1OuM` 149, `GAPDH-F 10uM` 27, `GAPDH-F10uM` 25 |
+| WL-1:mm_primer_f | v5m | rec_crop | mono | lofi | `GAPDH-F 1OuM` 124, `GAPDH-F 10uM` 43, `GAPDH-F 1OUM` 30 |
+| WL-1:mm_primer_f | v6t | system | sans | lofi | `GAPDH-F 10uM` 189, `GAPDH-F 10UM` 6, `GAPDH-F 10M` 4 |
+| WL-1:mm_primer_f | v6t | system | sans | hifi | `GAPDH-F 10uM` 136, `GAPDH-F 1OuM` 65 |
+| WL-1:mm_primer_f | v6t | system | mono | hifi | `GAPDH-F 10uM` 198, `GAPDH-F 10M` 3 |
+| WL-1:mm_primer_f | v6t | rec_crop | sans | lofi | `GAPDH-F 10uM` 197, `GAPDH-F 1OuM` 4 |
+| WL-1:mm_primer_f | v6t | rec_crop | mono | lofi | `GAPDH-F 10uM` 197, `GAPDH-F 10UM` 4 |
+| WL-1:mm_primer_r | v4m | system | sans | lofi | `GAPDH-R10uM` 191, `GAPDH-R1OuM` 10 |
+| WL-1:mm_primer_r | v4m | system | mono | lofi | `GAPDH-R1OuM` 171, `GAPDH-R 10uM` 17, `GAPDH-R10uM` 13 |
+| WL-1:mm_primer_r | v4m | system | sans | hifi | `GAPDH-R10uM` 186, `GAPDH-R1OuM` 15 |
+| WL-1:mm_primer_r | v4m | system | mono | hifi | `GAPDH-R1OuM` 154, `GAPDH-R10uM` 33, `GAPDH-R 10uM` 14 |
+| WL-1:mm_primer_r | v5m | rec_crop | sans | lofi | `GAPDH-R 10uM` 139, `GAPDH-R 1OuM` 62 |
+| WL-1:mm_primer_r | v5m | rec_crop | mono | lofi | `GAPDH-R 1OUM` 133, `GAPDH-R 1OuM` 67, `GAPDH-R 10uM` 1 |
+| WL-1:mm_primer_r | v6t | system | sans | hifi | `GAPDH-R 10uM` 198, `GAPDH-R 10UM` 2, `GAPDH-R 1OuM` 1 |
+| WL-1:mm_primer_r | v6t | rec_crop | sans | lofi | `GAPDH-R 1OuM` 197, `GAPDH-R 1OUM` 3, `GAPDH-R 10uM` 1 |
+| WL-1:mm_primer_r | v6t | rec_crop | mono | lofi | `GAPDH-R 10uM` 177, `GAPDH-R 10UM` 24 |
+| WL-2:t1 | v4m | system | mono | lofi | `Stock 1 mg/mL` 166, `Stock1mg/mL` 20, `Stock 1 mg/ml` 9 |
+| WL-2:t1 | v4m | system | mono | hifi | `Stock 1 mg/mL` 168, `Stock 1 mg/ml` 27, `Stock1mg/ml` 3 |
+| WL-2:t1 | v5m | rec_crop | mono | lofi | `Stock 1 mg/mL` 183, `Stock I mg/mL` 18 |
+| WL-2:t2 | v5m | rec_crop | sans | lofi | `s1` 184, `S1` 17 |
+| WL-2:t2 | v5m | rec_crop | mono | lofi | `s1` 181, `S1` 20 |
+| WL-2:t2 | v6t | rec_crop | sans | lofi | `51` 196, `s1` 5 |
+| WL-2:t2 | v6t | rec_crop | mono | lofi | `51` 160, `s1` 40, `1` 1 |
+| WL-2:t3 | v4m | rec_crop | sans | lofi | `S2 ` 197, `s2 ` 4 |
+| WL-2:t3 | v4m | rec_crop | mono | lofi | `S2 ` 134, `s2 ` 61, ` S2 ` 6 |
+| WL-2:t3 | v5m | rec_crop | mono | lofi | `S2` 187, `52` 14 |
+| WL-2:t3 | v6t | rec_crop | sans | lofi | `52` 179, `s2` 21, `2` 1 |
+| WL-2:t3 | v6t | rec_crop | mono | lofi | `52` 112, `s2` 70, `S2` 19 |
+| WL-3:wash | v5m | rec_crop | sans | lofi | `DPBS no Ca/Mg` 196, `DPBS no Cca/Mg` 5 |
+| WL-3:neutralise | v4m | system | mono | lofi | `DMEM+10%FBS` 186, `DMEM+1O%FBS` 5, `DMEM + 10%FBS` 4 |
+| WL-4:weigh1 | v4m | system | mono | lofi | `Sodium phosphate monobasic` 178, `Sodium phosphate monobasio` 19, `Sodium phosphatemonobasic` 4 |
+| WL-4:weigh2 | v4m | system | sans | lofi | `Sodiumphosphatedibasic` 118, `Sodiumphosphate dibasic` 65, `Sodium phosphate dibasic` 13 |
+
+### P7. Values, primary display style, pooled over the 15 cases, % [95 % CI]
+
+Tesseract: each style's headline configuration (DejaVu digits `eng-adaptbin`, seven-segment `7seg-fitbin`), primary-style cells only. PP-OCR: `system`, no character whitelist.
+
+Size: design.
+
+| engine | strict SC | strict FA | fit SC, collisions | fit SC, others | fit FA | exact read, expected | dp loss, expected | no number, expected |
+|---|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, same cells | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.7, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv4 mobile (proxy), system | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.7, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv5 mobile (LoFi family), system | 0.0 [0.0, 0.1] | 13.4 [12.6, 14.3] | 100.0 [99.7, 100.0] | 0.0 [0.0, 0.1] | 17.4 [16.4, 18.3] | 82.4 [81.4, 83.3] | 0.4 [0.2, 0.6] | 4.2 [3.8, 4.8] |
+| PP-OCRv6 tiny (HiFi citation), system | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.7, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+
+Size: stream.
+
+| engine | strict SC | strict FA | fit SC, collisions | fit SC, others | fit FA | exact read, expected | dp loss, expected | no number, expected |
+|---|---|---|---|---|---|---|---|---|
+| Tesseract 5.3.4, same cells | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.4, 100.0] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| PP-OCRv4 mobile (proxy), system | 0.0 [0.0, 0.1] | 1.8 [1.4, 2.3] | 100.0 [99.4, 100.0] | 0.0 [0.0, 0.2] | 2.9 [2.4, 3.6] | 97.1 [96.4, 97.6] | 0.0 [0.0, 0.1] | 1.1 [0.8, 1.6] |
+| PP-OCRv5 mobile (LoFi family), system | 0.0 [0.0, 0.1] | 12.9 [11.8, 14.1] | 100.0 [99.4, 100.0] | 0.0 [0.0, 0.2] | 13.9 [12.7, 15.2] | 86.1 [84.8, 87.3] | 0.0 [0.0, 0.1] | 1.0 [0.7, 1.5] |
+| PP-OCRv6 tiny (HiFi citation), system | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.4, 100.0] | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+
+Value cells with any strict-parser false alarm or silent confirm above 1 % (PP-OCR):
+
+| case | model | size | strict FA | strict SC | top reads of the expected value |
+|---|---|---|---|---|---|
+| temp_c 21 vs 31 | v5m | lofi | 2.0 | 0.0 | `2 1.0` 172, `21.0` 25, `2 10` 4 |
+| temp_c 21 vs 31 | v5m | hifi | 4.5 | 0.0 | `2 1.0` 154, `21.0` 36, `2 10` 9 |
+| seeding_volume_ml 1.6 vs 16 | v5m | hifi | 2.0 | 0.0 | `:.6` 103, `1.6` 90, `16` 4 |
+| mass_g 10.7 vs 1.07 | v4m | stream | 26.9 | 0.0 | `10.70` 147, `18.70` 51, `10.78` 3 |
+| mass_g 10.7 vs 1.07 | v5m | lofi | 100.0 | 0.0 | `10.10` 201 |
+| mass_g 10.7 vs 1.07 | v5m | hifi | 100.0 | 0.0 | `10.10` 198, `10.30` 3 |
+| mass_g 10.7 vs 1.07 | v5m | stream | 94.0 | 0.0 | `10.10` 189, `10.70` 12 |
+| ph 7.4 vs 6.9 | v5m | lofi | 99.0 | 0.0 | `1.40` 199, `7.40` 2 |
+| ph 7.4 vs 6.9 | v5m | hifi | 94.5 | 0.0 | `1.40` 190, `7.40` 11 |
+| ph 7.4 vs 6.9 | v5m | stream | 99.5 | 0.0 | `1.40` 200, `7.40` 1 |

@@ -5,12 +5,12 @@
   "runs": 300,
   "procedures": 8,
   "hours": 927.1,
-  "recall": 0.819,
-  "caught_before_commit": 0.7,
+  "recall": 0.813,
+  "caught_before_commit": 0.694,
   "prevented": 0.117,
-  "protected": 0.725,
+  "protected": 0.719,
   "fa_per_hour": 0.91,
-  "asks_per_hour": 3.68,
+  "asks_per_hour": 3.56,
   "alerts": 3277,
   "early_alerts_refused": 23,
   "spoken_fa_per_hour": 0.07,
@@ -48,8 +48,8 @@
    "before_commit": 0.717
   },
   "omission": {
-   "recall": 0.625,
-   "before_commit": 0.422
+   "recall": 0.584,
+   "before_commit": 0.382
   },
   "timing": {
    "recall": 0.938,
@@ -85,7 +85,7 @@
      "before_commit": 0.766,
      "prevented": 0.129,
      "protected": 0.813,
-     "median_latency_s": 45.65
+     "median_latency_s": 45.69
     },
     {
      "proc": "AM-1",
@@ -109,7 +109,7 @@
      "before_commit": 0.406,
      "prevented": 0.0,
      "protected": 0.406,
-     "median_latency_s": 186.42
+     "median_latency_s": 186.45
     },
     {
      "proc": "AM-1",
@@ -119,9 +119,9 @@
      "n": 90,
      "recall": 0.9,
      "before_commit": 0.589,
-     "prevented": 0.11,
+     "prevented": 0.107,
      "protected": 0.629,
-     "median_latency_s": 55.28
+     "median_latency_s": 55.33
     },
     {
      "proc": "AM-1",
@@ -133,7 +133,7 @@
      "before_commit": 1.0,
      "prevented": 0.098,
      "protected": 1.0,
-     "median_latency_s": 101.57
+     "median_latency_s": 101.61
     },
     {
      "proc": "AM-1",
@@ -145,7 +145,7 @@
      "before_commit": 0.839,
      "prevented": 0.11,
      "protected": 0.856,
-     "median_latency_s": 191.11
+     "median_latency_s": 191.15
     }
    ]
   },
@@ -165,7 +165,7 @@
      "before_commit": 1.0,
      "prevented": 0.106,
      "protected": 1.0,
-     "median_latency_s": 111.28
+     "median_latency_s": 111.32
     },
     {
      "proc": "AM-2",
@@ -177,7 +177,7 @@
      "before_commit": 1.0,
      "prevented": 0.116,
      "protected": 1.0,
-     "median_latency_s": 412.56
+     "median_latency_s": 412.59
     },
     {
      "proc": "AM-2",
@@ -189,7 +189,7 @@
      "before_commit": 0.585,
      "prevented": 0.146,
      "protected": 0.651,
-     "median_latency_s": 85.33
+     "median_latency_s": 85.37
     },
     {
      "proc": "AM-2",
@@ -201,7 +201,7 @@
      "before_commit": 0.816,
      "prevented": 0.145,
      "protected": 0.837,
-     "median_latency_s": 44.25
+     "median_latency_s": 44.29
     }
    ]
   },
@@ -233,7 +233,7 @@
      "before_commit": 0.937,
      "prevented": 0.104,
      "protected": 0.943,
-     "median_latency_s": 30.51
+     "median_latency_s": 30.55
     },
     {
      "proc": "AM-3",
@@ -257,7 +257,7 @@
      "before_commit": 0.815,
      "prevented": 0.121,
      "protected": 0.838,
-     "median_latency_s": 27.48
+     "median_latency_s": 27.52
     },
     {
      "proc": "AM-3",
@@ -269,7 +269,7 @@
      "before_commit": 0.587,
      "prevented": 0.138,
      "protected": 0.654,
-     "median_latency_s": 70.5
+     "median_latency_s": 70.53
     },
     {
      "proc": "AM-3",
@@ -279,9 +279,9 @@
      "n": 83,
      "recall": 0.904,
      "before_commit": 0.904,
-     "prevented": 0.108,
+     "prevented": 0.105,
      "protected": 0.911,
-     "median_latency_s": 82.97
+     "median_latency_s": 83.01
     },
     {
      "proc": "AM-3",
@@ -293,7 +293,7 @@
      "before_commit": 0.878,
      "prevented": 0.113,
      "protected": 0.891,
-     "median_latency_s": 203.31
+     "median_latency_s": 203.34
     }
    ]
   },
@@ -313,7 +313,7 @@
      "before_commit": 0.704,
      "prevented": 0.113,
      "protected": 0.732,
-     "median_latency_s": 281.56
+     "median_latency_s": 281.6
     },
     {
      "proc": "AM-4",
@@ -325,7 +325,7 @@
      "before_commit": 0.189,
      "prevented": 0.0,
      "protected": 0.189,
-     "median_latency_s": 614.88
+     "median_latency_s": 614.91
     },
     {
      "proc": "AM-4",
@@ -349,7 +349,7 @@
      "before_commit": 1.0,
      "prevented": 0.103,
      "protected": 1.0,
-     "median_latency_s": 420.65
+     "median_latency_s": 420.69
     }
    ]
   },
@@ -357,7 +357,7 @@
    "title": "qPCR plate setup (master mix + 96-well plate)",
    "hours": 98.16,
    "fa_per_hour": 0.34,
-   "asks_per_hour": 12.05,
+   "asks_per_hour": 10.91,
    "modes": [
     {
      "proc": "WL-1",
@@ -377,11 +377,11 @@
      "type": "omission",
      "severity": 2,
      "n": 93,
-     "recall": 0.409,
-     "before_commit": 0.409,
+     "recall": 0.022,
+     "before_commit": 0.022,
      "prevented": 0.0,
-     "protected": 0.409,
-     "median_latency_s": 73.53
+     "protected": 0.022,
+     "median_latency_s": 68.79
     },
     {
      "proc": "WL-1",
@@ -393,7 +393,7 @@
      "before_commit": 0.48,
      "prevented": 0.208,
      "protected": 0.592,
-     "median_latency_s": 17.29
+     "median_latency_s": 17.33
     },
     {
      "proc": "WL-1",
@@ -405,7 +405,7 @@
      "before_commit": 0.6,
      "prevented": 0.244,
      "protected": 0.688,
-     "median_latency_s": 19.58
+     "median_latency_s": 19.63
     },
     {
      "proc": "WL-1",
@@ -417,7 +417,7 @@
      "before_commit": 0.981,
      "prevented": 0.229,
      "protected": 0.984,
-     "median_latency_s": 15.14
+     "median_latency_s": 15.18
     },
     {
      "proc": "WL-1",
@@ -429,7 +429,7 @@
      "before_commit": 0.938,
      "prevented": 0.219,
      "protected": 0.95,
-     "median_latency_s": 11.33
+     "median_latency_s": 11.37
     },
     {
      "proc": "WL-1",
@@ -441,7 +441,7 @@
      "before_commit": 0.935,
      "prevented": 0.222,
      "protected": 0.955,
-     "median_latency_s": 11.4
+     "median_latency_s": 11.44
     },
     {
      "proc": "WL-1",
@@ -485,7 +485,7 @@
      "before_commit": 0.849,
      "prevented": 0.197,
      "protected": 0.885,
-     "median_latency_s": 15.29
+     "median_latency_s": 15.33
     },
     {
      "proc": "WL-2",
@@ -497,7 +497,7 @@
      "before_commit": 0.8,
      "prevented": 0.225,
      "protected": 0.845,
-     "median_latency_s": 15.49
+     "median_latency_s": 15.53
     },
     {
      "proc": "WL-2",
@@ -509,7 +509,7 @@
      "before_commit": 0.491,
      "prevented": 0.226,
      "protected": 0.596,
-     "median_latency_s": 14.29
+     "median_latency_s": 14.32
     },
     {
      "proc": "WL-2",
@@ -521,7 +521,7 @@
      "before_commit": 0.6,
      "prevented": 0.212,
      "protected": 0.688,
-     "median_latency_s": 11.09
+     "median_latency_s": 11.13
     },
     {
      "proc": "WL-2",
@@ -533,7 +533,7 @@
      "before_commit": 0.841,
      "prevented": 0.221,
      "protected": 0.869,
-     "median_latency_s": 9.02
+     "median_latency_s": 9.06
     },
     {
      "proc": "WL-2",
@@ -545,7 +545,7 @@
      "before_commit": 0.859,
      "prevented": 0.219,
      "protected": 0.887,
-     "median_latency_s": 9.58
+     "median_latency_s": 9.61
     }
    ]
   },
@@ -565,7 +565,7 @@
      "before_commit": 0.588,
      "prevented": 0.0,
      "protected": 0.588,
-     "median_latency_s": 0.58
+     "median_latency_s": 0.62
     },
     {
      "proc": "WL-3",
@@ -577,7 +577,7 @@
      "before_commit": 0.635,
      "prevented": 0.0,
      "protected": 0.635,
-     "median_latency_s": 0.55
+     "median_latency_s": 0.6
     },
     {
      "proc": "WL-3",
@@ -589,7 +589,7 @@
      "before_commit": 0.739,
      "prevented": 0.109,
      "protected": 0.766,
-     "median_latency_s": 98.75
+     "median_latency_s": 98.79
     },
     {
      "proc": "WL-3",
@@ -613,7 +613,7 @@
      "before_commit": 0.862,
      "prevented": 0.117,
      "protected": 0.876,
-     "median_latency_s": 38.79
+     "median_latency_s": 38.82
     },
     {
      "proc": "WL-3",
@@ -625,7 +625,7 @@
      "before_commit": 0.883,
      "prevented": 0.093,
      "protected": 0.899,
-     "median_latency_s": 13.72
+     "median_latency_s": 13.76
     },
     {
      "proc": "WL-3",
@@ -637,7 +637,7 @@
      "before_commit": 0.85,
      "prevented": 0.124,
      "protected": 0.861,
-     "median_latency_s": 22.51
+     "median_latency_s": 22.56
     }
    ]
   },
@@ -657,7 +657,7 @@
      "before_commit": 0.671,
      "prevented": 0.205,
      "protected": 0.755,
-     "median_latency_s": 39.08
+     "median_latency_s": 39.12
     },
     {
      "proc": "WL-4",
@@ -681,7 +681,7 @@
      "before_commit": 0.876,
      "prevented": 0.223,
      "protected": 0.901,
-     "median_latency_s": 119.73
+     "median_latency_s": 119.78
     },
     {
      "proc": "WL-4",
@@ -693,7 +693,7 @@
      "before_commit": 0.878,
      "prevented": 0.201,
      "protected": 0.907,
-     "median_latency_s": 53.41
+     "median_latency_s": 53.45
     },
     {
      "proc": "WL-4",
@@ -705,7 +705,7 @@
      "before_commit": 0.931,
      "prevented": 0.238,
      "protected": 0.952,
-     "median_latency_s": 36.94
+     "median_latency_s": 36.98
     }
    ]
   }
@@ -825,15 +825,15 @@
   }
  },
  "asks": {
-  "asks": 3408,
-  "true": 1310,
-  "false": 2098,
-  "precision_sim": 0.384,
+  "asks": 3296,
+  "true": 1264,
+  "false": 2032,
+  "precision_sim": 0.383,
   "precision_at_base_rates": 0.026,
-  "tp_per_run_real": 0.28008,
-  "fp_per_run": 10.54535,
-  "fp_per_run_injected_runs": 6.99333,
-  "false_per_hour_clean_steps": 3.315,
+  "tp_per_run_real": 0.27761,
+  "fp_per_run": 10.22651,
+  "fp_per_run_injected_runs": 6.77333,
+  "false_per_hour_clean_steps": 3.215,
   "base_rate_src": "assistant/procedures/*.yaml errors[].rate, the per-run rate of each failure mode in real work. Every rate in the committed procedures is a bare number, i.e. ASSUMED (assistant/procedure.py ErrorMode.rate: 'ASSUMED unless sourced'), so every precision_at_base_rates is ASSUMED too. The injector uses inject_p, not these rates. Estimator, per run of every procedure: TP = sum over error modes of rate x (alerts matched to the mode / injections of the mode); FP = sum over steps of (unmatched alerts about the step in runs where nothing was injected on it) / (such runs). Counting false alarms in all runs instead (fp_per_run_injected_runs) understates them: at inject_p 0.3 many steps carry an injected error, and an injected step cannot raise a compatible false alarm. Residual bias: an injection on another step (a swapped order, an omitted step) can still shift a clean step's false-alarm rate. An alert matched to an injected error counts as true even if it fired for an unrelated reason (e.g. a NEIGHBOUR ITEM read on a step where a wrong item was really picked): it still points the wearer at a real error of that type on that step, which is what precision P(error | alert) measures."
  },
  "modality": {
@@ -842,7 +842,7 @@
   "per_hour": {
    "ALERT:glance": 2.404,
    "ALERT:speech": 1.13,
-   "ASK:glance": 3.676,
+   "ASK:glance": 3.555,
    "CUE:glance": 11.843,
    "CUE:tone": 0.294
   },
@@ -863,9 +863,9 @@
   "current_rule": {
    "ask_compliance": 0.8,
    "glance_alert_compliance": 1.0,
-   "recall": 0.816,
-   "caught_before_commit": 0.7,
-   "protected": 0.725,
+   "recall": 0.81,
+   "caught_before_commit": 0.694,
+   "protected": 0.718,
    "by_type": {
     "aseptic": {
      "recall": 0.611,
@@ -880,8 +880,8 @@
      "before_commit": 0.721
     },
     "omission": {
-     "recall": 0.606,
-     "before_commit": 0.412
+     "recall": 0.565,
+     "before_commit": 0.37
     },
     "timing": {
      "recall": 0.938,
@@ -921,8 +921,8 @@
      "before_commit": 0.617
     },
     "omission": {
-     "recall": 0.016,
-     "before_commit": 0.011
+     "recall": 0.015,
+     "before_commit": 0.01
     },
     "timing": {
      "recall": 0.938,
@@ -951,7 +951,7 @@
     "text": 0.42,
     "zone": 0.029
    },
-   "recall": 0.191,
+   "recall": 0.19,
    "caught_before_commit": 0.177,
    "protected": 0.267,
    "by_type": {
@@ -968,8 +968,8 @@
      "before_commit": 0.094
     },
     "omission": {
-     "recall": 0.016,
-     "before_commit": 0.011
+     "recall": 0.015,
+     "before_commit": 0.01
     },
     "timing": {
      "recall": 0.938,
@@ -992,9 +992,9 @@
   "glance_alerts_heeded_like_asks": {
    "ask_compliance": 0.8,
    "glance_alert_compliance": 0.8,
-   "recall": 0.756,
-   "caught_before_commit": 0.639,
-   "protected": 0.672,
+   "recall": 0.749,
+   "caught_before_commit": 0.633,
+   "protected": 0.665,
    "by_type": {
     "aseptic": {
      "recall": 0.506,
@@ -1009,8 +1009,8 @@
      "before_commit": 0.603
     },
     "omission": {
-     "recall": 0.606,
-     "before_commit": 0.412
+     "recall": 0.565,
+     "before_commit": 0.37
     },
     "timing": {
      "recall": 0.938,

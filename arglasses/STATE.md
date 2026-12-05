@@ -1,107 +1,119 @@
-# State after cycle 2
+# State after cycle 3
 
-Date: 2026-12-05. Cycle log: [`cycles/cycle-002.md`](cycles/cycle-002.md). Scorecard: [`eval/scorecard.md`](eval/scorecard.md).
+Date: 2026-12-05. Cycle log: [`cycles/cycle-003.md`](cycles/cycle-003.md). Scorecard: [`eval/scorecard.md`](eval/scorecard.md).
 
 | Track | Score | Claimed | Evidence | Hard fails | BOM | Design |
 |---|---|---|---|---|---|---|
-| LoFi | **65.5** (was 65.1) | 92.1 (93.3) | 53.7% (50.0%) | none | $941 | rev 1.1: Even G2 A + Camera Module 3 over a LAN extender + Pi 5 2 GB belt node |
-| HiFi | **59.6** (was 58.3) | 89.4 (92.2) | 50.6% (46.2%) | none | $9,414 | rev 1.1 "Bench-Ramp": 2x DMGTX waveguides, AR-coated -/+2 D near focus, OAK-D SR tags, J4012 |
+| LoFi | **62.6** (was 65.5) | 88.9 (92.1) | 48.5% (53.7%*) | none | $952 | rev 1.2: Even G2 A + strap-borne Camera Module 3 over a LAN extender + Pi 5 2 GB belt node; nothing on the protector |
+| HiFi | **61.0** (was 59.6) | 92.0 (89.4) | 47.4% (50.6%*) | none | $8,624 | rev 2 "Bench-Ramp": 2x DMGTX waveguides, OAK-FFC 4P + IMX378 AF, J4012, NorTronic + Picus 2 |
 
-Small net gains over large honest moves. LoFi re-tagged its search-extract prices (R-BUD-1 -1.35) and lost its
-retention claim until M23 (-0.4); HiFi's simulated rows fell 0.6 when the simulator stopped crediting early step
-reports and out-of-range tool readings, and its cleanability claim became a sourced fail (-1.65 claimed). The gains are
-sourced design leaves (both tracks' evidence +3.7 / +3.8 points), AR-coated HiFi lenses (R-DSP-5 now passes) and +0.8
-/ +0.5 of model-grade evidence on constants that do not move any simulated row (the B-46 loophole).
+\* **Series break (P11(a)).** Evidence % is now the union mean of the metrics' read sets. Cycle-3 rules on the
+cycle-2 designs re-base it to 46.9% / 45.1% (score 63.5 / 58.7).
+
+LoFi fell for honest reasons: -2.0 from rules that stopped paying for unread and unmeasured leaves, and -0.9 from
+route C, which took the camera off the Z87.1 protector onto an 80 g strap (R-WER-1 132 -> 219 g). HiFi rev 2 gained
++2.3 over its rules-only baseline (R-AI-5 0.781 -> 0.839, R-SNS-2 sourced, $790 cheaper). The wear gate is closed in
+both tiers: no user record exists in `build/<tier>/safety/`.
 
 ## Largest weighted gaps (weight x (1 - credit x confidence), from the scorecard)
 
 | LoFi | Gap | Kind | HiFi | Gap | Kind |
 |---|---|---|---|---|---|
-| R-AI-4 recall 0.819 | 3.5 | evidence | R-AI-5 before commit 0.781 (target 0.85) | 4.2 | performance |
-| R-AI-5 before commit 0.700 | 3.5 | evidence | R-AI-4 recall 0.852 (target 0.9) | 4.0 | performance |
-| R-AI-6 false alarms 0.91/h | 2.6 | evidence | R-DSP-7 registration 0.504° (target 0.3) | 4.0 | performance |
-| R-SNS-5 no connected tool | 2.0 | performance | R-WER-1 head mass 380 g (target 200) | 3.8 | performance |
-| R-SAF-2 G2 cannot be wiped with alcohol | 2.0 | performance | R-AI-6 false alarms 0.60/h | 2.6 | evidence |
-| R-WER-1 head mass 132 g (target 130) | 2.0 | performance | R-BUD-1 BOM evidence 0.68 | 2.4 | evidence |
+| R-AI-4 recall 0.813 | 3.9 | evidence | R-DSP-7 registration 0.504 deg (target 0.3) | 4.0 | performance |
+| R-AI-5 before commit 0.694 | 3.9 | evidence | R-AI-4 recall 0.882 (0.9; credit 0.95) | 3.9 | mostly evidence |
+| R-WER-1 head mass 219 g (target 130) | 3.4 | performance | R-AI-5 before commit 0.839 (0.85; credit 0.98) | 3.9 | mostly evidence |
+| R-AI-6 false alarms 0.91/h | 2.9 | evidence | R-WER-1 head mass 358 g (target 200) | 3.6 | performance |
+| R-SNS-5 no connected tool | 2.0 | performance | R-AI-6 false alarms 0.60/h | 2.8 | evidence |
+| R-SAF-2 G2 cannot be wiped with alcohol | 2.0 | performance | R-BUD-1 BOM evidence 0.69 | 2.3 | evidence |
 
-Simulated-row evidence is 0.41 (LoFi) / 0.42 (HiFi) = half design inputs (0.559 / 0.574) + half model grade (0.267).
-The live model constants (p_notice, in_view, in_view_display, assoc_err, cue_prevention, cue_lead_frac, the ASR pair)
-can only be raised by measurement; the pilot protocol (`research/pilot-protocol.md`) is written and needs the kit
-and people.
+Simulated-row evidence is 0.35 (LoFi) / 0.37 (HiFi): half the read-set design-input grade (0.436 / 0.483), half the
+model grade (0.267, which only measurement can raise: pilot, B-50 to B-52).
+
+Unscored but decisive: **live step attribution** gives LoFi 0.667 / 0.521 / 0.565 and HiFi 0.759 / 0.691 / 0.750
+(recall / before-commit / protected; oracle 0.813 / 0.694 / 0.719 and 0.882 / 0.839 / 0.859; the cycle-4 switch is
+-2.6 / -2.8). **CaptainCook4D real timelines** give design false ASKs of 20-31/h against R-AI-7 targets of 10 / 5.
 
 ## Top risks
 
 Technical
-1. **HiFi AI targets may be out of reach under $10k.** Rev-2 research found no evidenced package that reaches R-AI-5
-   0.85 (best 0.836-0.839) or R-AI-8 0.9 (best 0.858-0.859); only unevidenced well-alert variants pass.
-2. **HiFi registration and display chain.** 0.504° vs 0.3°; the binocular driver board is quote-only, the cheap
-   DM-ADTTR-028 is single-link, and a 30 ms zero-buffer chain is an ASSUMED floor until FM-5.
-3. **Simulator structure.** Known levers remain (trust_sequence and ASK counts move with step noise); OCR is not per
-   class and frames are independent (bench repeat P 0.84); pixel counts are 1.13x high; count.fp lacks a
-   resolved-but-wrong branch. Fixes are likely honest regressions.
-4. **Grader loopholes.** Model grade is unweighted (inert constants pay like live ones), a `derived:` src naming an
-   ASSUMED input grades 0.5, connected-tool ranges are not graded as sim inputs.
-5. **Alert precision at sourced base rates:** LoFi text alerts right 25-29%, detail 3%, ASKs about 3%; real SOPs ask
-   13.8/h (CDC, LoFi). Alert fatigue is likely.
-6. **LoFi display path.** Enterprise mode needs Even's alpha approval, a per-serial licence and an Even-installed
-   image; the Pi-hosted community BLE gateway is the fallback (583 / 633 ms paper sums vs 600 ms).
-7. **Silent confirms** (synthetic bench): a one-edit label matcher accepts the one-edit lookalikes in 94.9% of
-   design-size frames and a digits-only parser accepts pipette-counter collisions 100%. The simulated recalls hold
-   only for an exact, normalised or lookalike-aware label check and a value parser that reads the decimal position;
-   neither design declares its checks (B-29, B-57, B-44; bench part 2 B-73).
+1. **Scored AI rows rest on the oracle step and an assumed ASK compliance.** The P4b switch and B-28 are owed. Real
+   timelines give 5-9x the simulated ASK rate, and step-only gates ask about 42-53% of the steps that were done.
+2. **Open grader levers:** 16 URL-sourced 0.001-value pads lift LoFi +3.2 and HiFi +1.5 (P13); the model grade pays
+   for inert constants (B-46); an UNVERIFIED src naming an ASSUMED input grades 0.5 (P15). Until these close, a rise
+   in evidence alone is not progress.
+3. **HiFi registration and display chain.** 0.504 deg against 0.3 deg. The 0.20 deg pose term holds only in the tag
+   plane (it is exceeded 50 mm or more off-plane). The binocular driver board is quote-only.
+4. **Silent confirms.** The designs declare matcher and parser (LoFi pipettes `fit`), but the simulator does not use
+   them yet (B-29(a)), so recall overstates wrong-value catches.
+5. **Wrong well,** the most frequent sourced wet-lab error, has a = 0 in both tiers. The only path found, a prompted
+   dyed-plate snapshot, gives an expected recall of 0.17-0.94 with no floor.
+6. **LoFi display path.** The gateway runtime is dry-run only, and the gateway names firmware v2.2.20 while current is
+   2.4.0 (UNVERIFIED). R-AI-1 has 17 ms of headroom (583 against 600 ms).
 
 Safety
-1. **Modified eye protection.** Z87.1 §5.6: every attachment on the LoFi protector (camera mount, tether clips)
-   makes it modified PPE, needing the maker's approval, an as-worn lab test or the camera off the protector. HiFi
-   FM-1 (Rx-lens-carrier method, 4 high-mass + 12 high-velocity) must pass before anyone wears it; FM-21 heat and fog.
-2. **Decontamination.** Neither design passes R-SAF-2: Even forbids alcohol on the G2, Lensabl excludes it for the
-   HiFi lenses. LoFi needs a stated BSL-2 protocol (cover, wrap or no-contact) before wet-lab use.
-3. **Retention.** LoFi relies on two unbuilt PETG tether clips (M23). HiFi IP54 is unmeasured (FM-14).
-4. **Assistant invariants** are now enforced on every Alert (pattern guard); LLM-generated text (B-10, B-11) still
-   needs template slots or a semantic check, and procedure text is not checked at load.
+1. **No design may cite a MEASURED src in the safety.z87 chain** until the P5 condition 3 vs P2(a) ruling (P12).
+   Only the user writes `build/<tier>/safety/`, and the wear gate opens only on those records.
+2. **LoFi protector retention.** Q4 ruled that R-SAF-4 covers the OG110AF, which is unretained. A cord counts only
+   with MCR's as-worn statement (§5.6). The §9.10 check needs a headform, a lab, or the safety officer's written
+   acceptance of a mannequin.
+3. **HiFi FM-1** (4 high-mass + 12 high-velocity) and **FM-21** (heat, fog) gate any wear; no lab quote, no frame CAD.
+4. **Decontamination.** Neither design passes R-SAF-2 (LoFi's BSL-2 protocol is stated); R-SAF-2 tests only ethanol.
+5. **Hangar step confirm.** LoFi voice works to 63.8 dBA in an 85 dBA hangar; no glove-operable confirm yet (P8).
 
 Schedule
-1. **Evidence needs hardware and hosts.** The request to allow retailer hosts was rejected; prices stay UNVERIFIED
-   (HiFi grade-1.0 share 36%). The largest remaining evidence gains need the LoFi kit and people.
-2. **HiFi budget:** margin $585.65, but $90.54 with every price conflict at its high; the driver board must quote
-   <= $791.54.
-3. **Magic Leap 2** resellers may deliver only until 2026-12-31: a user decision this month.
+1. **Hosts.** Marking reads (R-SAF-1: about +2.0 LoFi, +1.55 HiFi), reseller pages and kit prices need hosts the
+   sandbox refuses (B-53).
+2. **LoFi budget.** Worst case $984.27 (headroom $15.73; $9.27 over the old $975 margin). Landed at 7.53% tax:
+   $1,024.16 (unscored). The measurement tools come to at least $1,563.93 more.
+3. **HiFi budget.** Conflicts-high $9,609.46; landed at the conflicts high $10,333.05. The driver board must quote at
+   or below $1,091.54.
+4. **Magic Leap 2** resellers may deliver only until 2026-12-31 (user decision this month).
 
 ## Build status
 
-**LoFi: orderable today.** The 12-line order sheet (design.md §5) totals $941.32 + shipping; worst case $970.15
-under the cycle-2 ruling (same SKU, named sellers). Order-day checks: re-price all 12 lines, confirm the Pi 5 2 GB at
-PiShop $77.50 (a seller-unknown Newegg listing at $95.99 is excluded, B-56), and stay <= $1,000 after any
-substitution. Before buying the $599 G2 A: register an Even developer account and apply for alpha access, or rent
-one for $49/month (Whim, contiguous US) for M27 steps 2-3. Needs an Android 12+ phone (excluded) and printer access.
-Not ready: mount and clip CAD, bring-up script (B-8), runtime (B-11). First on delivery: M27, M1, M3, M28 (RAM),
-M23 (retention), M7-M10 (masses), M12 on a headform, M26 (marks).
+**LoFi: build-triggered** (P1). Recorded at rev 1.1 on 2026-12-05 and kept at rev 1.2 (cycle-3 ruling Q6).
+- The 14-line order sheet (design.md §5) totals $952.44 + shipping. Worst case $984.27 <= $1,000 under the
+  named-seller rule; counting seller-unknown listings gives $1,001.26.
+- Order day: re-price every line (dated copy); over $1,000, apply a named cut (pouch or PETG). Before the $599 G2 A,
+  apply for Even alpha access or rent one ($49/month, Whim). Needs an Android 12+ phone (not in BOM) and a printer.
+- Ready now (hardware-free tests): runtime, gateway path dry-run ready (`build/lofi/runtime/`); bring-up, gateway
+  path dry-run ready (`build/lofi/bringup/`), plus the M28 RAM logger.
+- Not ready: route-C carrier, strap mount and cable-clip CAD, STL notes and wiring diagram (B-8); runtime (B-11), the
+  Android relay backend and phone leg; M1/M3 timing harnesses; the live camera/OCR input loop; the protector
+  retainer (Q4).
+- First on delivery: M27 (firmware first), M1, M3, M28, M23, M7-M10, M12-HF, M26
+  (kit: `data/lofi-first-article-kit.yaml`).
 
-**HiFi: orderable except the driver board.** 32 lines with vendor pages, $9,414.35 (J4012 owned, costed at
-$1,452). Blocking: the DisplayModule binocular driver-board quote (side-by-side or dual-link input, buffering, mass,
-power). Gating function, not price: Norbar's BLE data profile or a priced #43513 adapter for the live torque link;
-Lensabl's written yes to edging into printed carriers and its per-surface AR reflectance. Uvex S3970HS availability is
-a CONFLICT (Uline / Airgas S3970HSF alternative). FM-1 and FM-21 gate any wear.
+**HiFi: not build-triggered.** The IMX378 AF line grades 0 (ASSUMED price), and the binocular driver board is a $701
+proxy line awaiting the DisplayModule quote. The other 28 of 30 lines have vendor pages ($8,623.90; J4012 owned,
+costed at $1,452). Gating function: the Picus 2 command form and 0.1 uL acceptance (FM-12), Norbar's BLE profile,
+Lensabl edging, the OAK-FFC 5 V lead. `build/hifi/registration/` is a dry-run harness (tag pose, SPAAM, SBS render,
+FM-5); the NorTronic parser, VIO adapter and frame CAD do not exist.
 
-## What cycle 3 should attack, and why
+## User decisions (B-53)
 
-1. **B-44 HiFi rev 2**: apply the researched package (voice95 + Picus 2 + no balance + OAK-FFC 4P): about +1.6
-   score, +2.9 claimed, BOM about $8,624, with the old-simulator notes and the FM-1 protocol fixed. Largest sourced
-   gain on the board.
-2. **B-46 + B-26 + B-25 grader integrity, red team first**: sensitivity-weighted, per-tier model grade; connected
-   tools in SIM_INPUTS; a measured-row rule; derived-from-ASSUMED and nested-price checks. Honest regressions that
-   close the loopholes used or found this cycle.
-3. **B-4 requirements audit** (the red-team-heavy item CYCLE.md requires every third cycle): ocr_min_px from the
-   bench, R-DSP-5 source, R-SAF-2 scope, shipping and the phone in R-BUD-1, R-AI-6 basis.
-4. **B-57 LoFi rev 1.2 + B-56**: correct the G2 path and M12 text, state the BSL-2 protocol and attachment route,
-   re-cite step.fp_per_min 1.96, add the OCR crop rule and a sixth sourced leaf, re-price the Pi.
-5. **Simulator structure (B-29, B-58, B-33, B-59)**, including the label matcher and value parser with the
-   silent-confirm-bench constants, before alert-policy work (B-27), so policy is tuned on a model without known levers.
-6. **B-7 measurement plan** merged with the pilot protocol, ready for the kit.
+- **Budget scope (P10).** Do $1,000 / $10,000 include shipping, sales tax, site-owned instruments, or a bench light
+  guide?
+- **Cloud egress (P6).** Is it allowed at LoFi sites? With egress off, LoFi misses R-AI-4/5/8 (0.695 / 0.566 /
+  0.609 at 300 runs; 0.409 before-commit if the phone ASR is a cloud service). HiFi is unaffected.
+- **Wear gate (P5).** Only the user adds `build/<tier>/safety/` records: marking read, fit, and site acceptance under
+  29 CFR 1910.132(d)(2). The hash changed this cycle; take it on the day. Also decide on a mannequin headform: accept
+  it in writing, buy a headform, or use a lab.
+- **Orders and vendors.** Order the LoFi kit or rent a G2; request the DisplayModule quote; send the B-71 questions;
+  decide on the ML2 before 2026-12-31; allow the hosts in B-53.
 
-User decisions that unblock the most (B-53): order the LoFi kit or rent the G2 first; request the DisplayModule
-quote; send the vendor questions (B-71); allow the hosts listed in B-53; decide on the ML2 before 2026-12-31; say
-whether bench or aircraft images may go to a cloud API.
+## What cycle 4 should attack, and why
 
-No side lane in flight: silent-confirm-bench landed after the cycle-2 integration (quality 4, no score change;
-`cycles/cycle-002.md` Side lanes), so `bench/` is free to assign.
+1. **LoFi builder slot (required by P1):** route-C carrier, mount and clip CAD with dimension tests (B-8). It retires
+   the largest "Not ready" entry and is what the printer needs on delivery.
+2. **P4b switch plus the score_run pre-cue lower bound** (B-74, pre-approved). An honest -2.6 / -2.8 that makes the
+   R-AI rows score attribution a design can do. Add P4a's real-SOP set in the same `run.py` pass if it fits.
+3. **Rule review P12-P16, then the grader items** (B-75, B-46). Close the pad lever before a design uses it, and fix
+   the z87 MEASURED form before the first wear-gate record.
+4. **B-28 ASK compliance and heed** (critique #5), then the sim-live-constants patch after B-46.
+5. **LoFi rev 1.3** (B-76): a lighter route-C carrier (170 g is worth about +0.9), Q4 retention (about -0.3 if not
+   retained), B-57(5)(6)(7), the named ASR engine and zone-check site, and the P8 confirm switch once P8 lands (B-78).
+6. **Engine on real timelines** (B-80): DAG-aware gate and deferred step-only ASKs on the CaptainCook4D replay; then
+   the wrong-well fill channel (B-82).
+
+In progress (side lane, do not assign): `ppocr-procedure-strings-bench` (B-64, B-29), files in backlog.md.

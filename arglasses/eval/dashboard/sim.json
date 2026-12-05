@@ -25,8 +25,8 @@
    "key": "lofi:omission",
    "track": "lofi",
    "error_type": "omission",
-   "recall": 0.625,
-   "before_commit": 0.422
+   "recall": 0.584,
+   "before_commit": 0.382
   },
   {
    "key": "lofi:timing",
@@ -60,57 +60,57 @@
    "key": "hifi:aseptic",
    "track": "hifi",
    "error_type": "aseptic",
-   "recall": 0.707,
-   "before_commit": 0.707
+   "recall": 0.728,
+   "before_commit": 0.728
   },
   {
    "key": "hifi:count",
    "track": "hifi",
    "error_type": "count",
-   "recall": 0.909,
-   "before_commit": 0.902
+   "recall": 0.967,
+   "before_commit": 0.967
   },
   {
    "key": "hifi:detail",
    "track": "hifi",
    "error_type": "detail",
-   "recall": 0.877,
-   "before_commit": 0.848
+   "recall": 0.907,
+   "before_commit": 0.88
   },
   {
    "key": "hifi:omission",
    "track": "hifi",
    "error_type": "omission",
-   "recall": 0.688,
-   "before_commit": 0.602
+   "recall": 0.761,
+   "before_commit": 0.727
   },
   {
    "key": "hifi:timing",
    "track": "hifi",
    "error_type": "timing",
-   "recall": 0.924,
-   "before_commit": 0.747
+   "recall": 0.977,
+   "before_commit": 0.907
   },
   {
    "key": "hifi:wrong_object",
    "track": "hifi",
    "error_type": "wrong object",
-   "recall": 0.934,
+   "recall": 0.941,
    "before_commit": 0.898
   },
   {
    "key": "hifi:wrong_value",
    "track": "hifi",
    "error_type": "wrong value",
-   "recall": 0.922,
-   "before_commit": 0.786
+   "recall": 0.955,
+   "before_commit": 0.89
   },
   {
    "key": "hifi:wrong_well",
    "track": "hifi",
    "error_type": "wrong well",
-   "recall": 0.462,
-   "before_commit": 0.24
+   "recall": 0.404,
+   "before_commit": 0.263
   }
  ],
  "meta": [

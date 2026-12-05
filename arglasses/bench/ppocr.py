@@ -12,6 +12,7 @@ with PP-OCR models that ship inside PyPI wheels, on CPU with onnxruntime. Nothin
     python3 -m bench.ppocr --analyse-only       # re-analyse bench/results/ppocr/raw.csv.gz
     python3 -m bench.ppocr --report             # the Markdown tables of bench/PPOCR.md, from ppocr.json
     python3 -m bench.ppocr --checkpoint FILE    # append finished jobs to FILE (JSON lines); a rerun skips them
+    python3 -m bench.ppocr --checkpoint FILE --checkpoint-only   # finalise from FILE, running no new job
 
 Models (MODELS; each file's sha256 is pinned and checked before use):
   ppocrv4_mobile  PP-OCRv4 mobile det + rec as bundled in rapidocr-onnxruntime 1.4.4 (RapidAI's ONNX conversion; the
@@ -49,7 +50,8 @@ Sans and Sans Mono, clean and Gaussian defocus sigma 1.0 px (the bench's 'defocu
 expected and wrong display strings, in each display's primary style (counter and OLED as DejaVu Sans digits, LCDs as
 the drawn seven-segment), at the same three sizes, clean only (the degrade setting and the second style were dropped
 for values to keep n >= 200 inside one session, as the item spec allows). n 201 renders per cell (67 triplets),
-seeded by bench/lookalike.py sample_rng.
+seeded by bench/lookalike.py sample_rng. Every pixel height is pinned to bench/results/lookalike.json (the cycle-2
+cameras; pinned_pairs, pinned_cases), so each cell holds the very images the Tesseract cell was read from.
 
 These are synthetic renders (ideal optics, flat targets, DejaVu fonts, 2 DN noise) read on an x86 CPU with
 onnxruntime FP32: not a measurement of a head camera, of ncnn on a Pi 5 or of TensorRT on an Orin NX.
@@ -1231,7 +1233,7 @@ def report(res: dict) -> str:
     cov = L.get("coverage")
     if cov:
         a(f"| label cells analysed (pair x size x font x deg, complete for every model) | {cov['cells']}: "
-          + ", ".join(f"{k} {v}" for k, v in sorted(cov["by_font_deg_size"].items())) + " |")
+          + ", ".join(f"{k.replace(' | ', ' / ')} {v}" for k, v in sorted(cov["by_font_deg_size"].items())) + " |")
         a(f"| incomplete cells left out | {len(L.get('dropped_incomplete', []))} |")
     a(f"| renders per cell | {meta['config']['n']} (seeds: bench/lookalike.py sample_rng, "
       f"BASE_SEED {meta['base_seed']}) |")

@@ -1,0 +1,140 @@
+{
+ "rule": "cycles/c003/rule-review/P6.md rule 2 (egress-off report, unscored) and rule 3 (ai.offline_capable == off-site set empty, enforced by assistant/tests/test_egress_off.py). Nothing in calc/ or eval/ reads this file.",
+ "runs": 300,
+ "seed": 7,
+ "keys": [
+  "recall",
+  "caught_before_commit",
+  "protected",
+  "fa_per_hour",
+  "asks_per_hour"
+ ],
+ "also_offsite": [
+  "voice"
+ ],
+ "lofi": {
+  "offline_capable": false,
+  "off_site_channels": [
+   "count",
+   "detail",
+   "step"
+  ],
+  "evidence": [
+   {
+    "leaf": "latency.vlm.cloud_roundtrip",
+    "why": [
+     "key contains 'cloud'",
+     "src cites data/software-platforms.yaml#anthropic-claude-haiku-5-5"
+    ]
+   }
+  ],
+  "on_site_assumptions": [
+   "barcode, text, voice, well, zone count as on-site: P6.md rule 2 marks a channel off-site only from latency.vlm.* keys and srcs and audio.* srcs, whatever the design text says",
+   "voice counts as on-site because no audio.* leaf names its speech recogniser by a data/software-platforms.yaml record; if the recogniser is a cloud service, voice is off-site too (--also-offsite voice gives that case)"
+  ],
+  "consistent": true,
+  "check": "lofi: ai.offline_capable is False; off-site channels ['count', 'detail', 'step']",
+  "as_designed": {
+   "recall": 0.813,
+   "caught_before_commit": 0.694,
+   "protected": 0.719,
+   "fa_per_hour": 0.91,
+   "asks_per_hour": 3.56
+  },
+  "egress_off": {
+   "recall": 0.695,
+   "caught_before_commit": 0.566,
+   "protected": 0.609,
+   "fa_per_hour": 0.55,
+   "asks_per_hour": 5.11
+  },
+  "delta": {
+   "recall": -0.118,
+   "caught_before_commit": -0.128,
+   "protected": -0.11,
+   "fa_per_hour": -0.36,
+   "asks_per_hour": 1.55
+  },
+  "what_if": {
+   "note": "not P6.md rule 2: these channels are also treated as off-site at the caller's request (--also-offsite)",
+   "also_offsite": [
+    "voice"
+   ],
+   "channels_removed": [
+    "count",
+    "detail",
+    "step",
+    "voice"
+   ],
+   "values": {
+    "recall": 0.481,
+    "caught_before_commit": 0.409,
+    "protected": 0.41,
+    "fa_per_hour": 0.62,
+    "asks_per_hour": 1.57
+   },
+   "delta": {
+    "recall": -0.332,
+    "caught_before_commit": -0.285,
+    "protected": -0.309,
+    "fa_per_hour": -0.29,
+    "asks_per_hour": -1.99
+   }
+  }
+ },
+ "hifi": {
+  "offline_capable": true,
+  "off_site_channels": [],
+  "evidence": [],
+  "on_site_assumptions": [
+   "barcode, count, detail, step, text, tool, voice, well, zone count as on-site: P6.md rule 2 marks a channel off-site only from latency.vlm.* keys and srcs and audio.* srcs, whatever the design text says",
+   "voice counts as on-site because no audio.* leaf names its speech recogniser by a data/software-platforms.yaml record; if the recogniser is a cloud service, voice is off-site too (--also-offsite voice gives that case)"
+  ],
+  "consistent": true,
+  "check": "hifi: ai.offline_capable is True; off-site channels none",
+  "as_designed": {
+   "recall": 0.882,
+   "caught_before_commit": 0.839,
+   "protected": 0.859,
+   "fa_per_hour": 0.6,
+   "asks_per_hour": 3.7
+  },
+  "egress_off": {
+   "recall": 0.882,
+   "caught_before_commit": 0.839,
+   "protected": 0.859,
+   "fa_per_hour": 0.6,
+   "asks_per_hour": 3.7
+  },
+  "delta": {
+   "recall": 0.0,
+   "caught_before_commit": 0.0,
+   "protected": 0.0,
+   "fa_per_hour": 0.0,
+   "asks_per_hour": 0.0
+  },
+  "what_if": {
+   "note": "not P6.md rule 2: these channels are also treated as off-site at the caller's request (--also-offsite)",
+   "also_offsite": [
+    "voice"
+   ],
+   "channels_removed": [
+    "voice"
+   ],
+   "values": {
+    "recall": 0.752,
+    "caught_before_commit": 0.634,
+    "protected": 0.635,
+    "fa_per_hour": 0.6,
+    "asks_per_hour": 1.84
+   },
+   "delta": {
+    "recall": -0.13,
+    "caught_before_commit": -0.205,
+    "protected": -0.224,
+    "fa_per_hour": 0.0,
+    "asks_per_hour": -1.86
+   }
+  }
+ }
+}

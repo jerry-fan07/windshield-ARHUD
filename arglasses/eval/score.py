@@ -10,8 +10,15 @@ Two scores per tier:
   claimed = 100 x sum(weight x credit) / sum(weight), halved if any hard requirement fails
   score   = the same with each credit multiplied by its confidence, 0.25 + 0.75 x (evidence grade of the inputs),
             so a design cannot win on assumptions. This is the headline number the cycle tries to raise.
-Evidence grade of an input: 1.0 sourced or measured, 0.5 unverified, 0.0 assumed. Simulated metrics take half
-their grade from the design's perception inputs and half from assistant/sim/model.yaml.
+Evidence grade of an input (calc.sources.leaf_grade): 1.0 sourced, or a valid measurement record of the tier's own
+unit (calc.sources.measurement, P2(a)); at most 0.75 for an integration-ladder leaf not yet measured (P2(b)); 0.5
+unverified or derived (0 for an UNVERIFIED src naming no input or a derived src naming an ASSUMED input, P11(c));
+0.0 assumed. Simulated metrics take half their grade from the design's perception inputs and half from
+assistant/sim/model.yaml. A metric's inputs are its exact
+read set (calc/metrics.py READS, assistant/sim/reads.py); the Evidence column is the mean over the union of those sets
+(calc.metrics.evidence; cycle 3, P11 (a): a series break from the all-leaves mean used before).
+The wear gate line (calc/weargate.py, P5) is a status read from the user's build/<tier>/safety/ records; it changes no
+score, claimed score or evidence.
 """
 from __future__ import annotations
 
@@ -49,13 +56,10 @@ def credit(value, op, target, zero):
     raise ValueError(op)
 
 
-def evidence(params) -> tuple[float, int, int]:
-    from calc.sources import leaf_grade
-    leaves = [l for l in params.leaves.values() if not isinstance(l.v, (str,)) or l.src]
-    if not leaves:
-        return 0.0, 0, 0
-    grades = [leaf_grade(l)[0] for l in leaves]
-    return sum(grades) / len(leaves), sum(1 for g in grades if g == 1.0), len(leaves)
+def evidence(params, bom=None) -> tuple[float, int, int]:
+    """(mean grade over the union of the metrics' read sets, entries graded 1.0, entries graded): calc.metrics.evidence."""
+    from calc.metrics import evidence as read_set_evidence
+    return read_set_evidence(params, bom)
 
 
 def score_tier(tier: str, reqs: dict):
@@ -84,7 +88,7 @@ def score_tier(tier: str, reqs: dict):
     if hard_fail:
         claimed *= 0.5
         score *= 0.5
-    ev, n_src, n = evidence(params)
+    ev, n_src, n = evidence(params, bom)
     return dict(tier=tier, name=params.raw.get("name", tier), revision=params.raw.get("revision"),
                 score=round(score, 1), claimed=round(claimed, 1), evidence=round(100 * ev, 1), sourced=n_src, params=n, hard_fail=hard_fail,
                 rows=rows, bom_total=metrics["bom_total_usd"][0])
@@ -110,6 +114,9 @@ def render(results, cycle):
         out.append(f"| {r['tier']} | {r['name']} (rev {r['revision']}) | **{r['score']}** | {r['claimed']} | {r['evidence']}% "
                    f"({r['sourced']}/{r['params']} sourced) | {', '.join(r['hard_fail']) or 'none'} | "
                    f"${r['bom_total']:,.0f} |")
+    from calc.weargate import status
+    out += ["", "Wear gate (the user's records in build/<tier>/safety/, CYCLE.md Rule 5; unscored, not a safety "
+            "approval): " + "; ".join(f"{r['tier']} wear gate: {status(r['tier'])}" for r in results)]
     for r in results:
         out += ["", f"## {r['tier']}: {r['name']}", "",
                 "| Req | Requirement | Value | Target | Credit | Evidence | Weight | Derivation |",
