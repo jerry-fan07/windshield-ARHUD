@@ -190,14 +190,13 @@ USB dongle details:
   (Linux device-side code [32], an indirect source). So a compliant USB 2.0 dongle plus the fan at its typical draw is
   about 560 mA, below 600 mA (inference; the official case fan's typical 60 mA is a proxy for the Active Cooler, whose
   maximum and inrush are not published, so this is not an upper bound). No retail dongle's draw is published [37];
-  meter it with the M16 USB-C meter. Use a
-  black USB 2.0 port (USB 3.0 raises 2.4 GHz noise, Intel, E [34]). Leave `usb_max_current_enable` unset: nothing needs
-  more than 600 mA.
+  meter it with the M16 USB-C meter. Use a black USB 2.0 port (USB 3.0 raises 2.4 GHz noise, Intel, E [34]). Leave
+  `usb_max_current_enable` unset: nothing needs more than 600 mA.
 - **Budget.** Section 5b puts each line at the highest US price seen for the same SKU from the maker, an authorised
   reseller or a first-party US retailer. For the dongle that is $22.22 (Barcodes Inc) to $30.99 (Staples US) in
   extracts, so fitted it takes the worst case to **$1,006.49-1,015.26, over $1,000** (arithmetic: $984.27 + $22.22 and
-  $984.27 + $30.99). At order prices (B&H $12.99) the order total is $965.43 and $34.57 of the $47.56 order-price headroom is left.
-  It also competes with the section 5e confirm switch and the $3.59 MCR cord 222 contingency (section 1a) for the
+  $984.27 + $30.99). At order prices (B&H $12.99) the order total is $965.43, leaving $34.57 of the $47.56 order-price
+  headroom. It also competes with the section 5e confirm switch and the $3.59 MCR cord 222 contingency (section 1a) for the
   $15.73 worst-case headroom. **Do not put it on the order sheet;** buy it only if M1 fails on both bands, and then
   apply a named cut.
 

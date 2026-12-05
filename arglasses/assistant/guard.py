@@ -58,30 +58,42 @@ https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-<T>.xml?part=<P>&sec
                        https://www.ecfr.gov/current/title-14/section-65.81
                        https://www.ecfr.gov/current/title-14/section-65.95
   14 CFR 43.11(a)(4)-(6), (b)  "I certify that this aircraft has been inspected ... and was determined to be in
-                       airworthy condition"; "unairworthy items"; "(approved or disapproved) for return to service"
-                       https://www.ecfr.gov/current/title-14/section-43.11
+                       airworthy condition"; "unairworthy items"; "(approved or disapproved) for return to service";
+                       (b), for inspections required by part 91 or 125 or 135.411(a)(1): a person who "finds that the
+                       aircraft is unairworthy or does not meet the applicable type certificate data, airworthiness
+                       directives, or other approved data upon which its airworthiness depends" gives the owner "a
+                       signed and dated list of those discrepancies"  https://www.ecfr.gov/current/title-14/section-43.11
   14 CFR 43.15(a)(1)   an inspector determines "whether the aircraft, or portion(s) thereof under inspection, meets
                        all applicable airworthiness requirements"  https://www.ecfr.gov/current/title-14/section-43.15
   14 CFR 3.5(a)        "Airworthy means the aircraft conforms to its type design and is in a condition for safe
                        operation." (a definition for use in section 3.5)  https://www.ecfr.gov/current/title-14/section-3.5
-  14 CFR 121.369(b), 121.371(a)-(c)  required inspections, "buy-back procedures"; only an appropriately
+  14 CFR 121.369(b), 121.371(a)-(d)  required inspections, "buy-back procedures"; only an appropriately
                        certificated, trained, qualified and authorized person performs a required inspection, and
-                       not on work that person performed  https://www.ecfr.gov/current/title-14/section-121.369
+                       not on work that person performed; 121.369(b)(5): "Procedures, standards, and limits necessary
+                       for required inspections and acceptance or rejection of the items required to be inspected and
+                       for periodic inspection and calibration of precision tools, measuring devices, and test
+                       equipment"; 121.371(d): a "current listing of persons who have been trained, qualified, and
+                       authorized to conduct required inspections. The persons must be identified by name,
+                       occupational title, and the inspections that they are authorized to perform"
+                       https://www.ecfr.gov/current/title-14/section-121.369
                        https://www.ecfr.gov/current/title-14/section-121.371
+  14 CFR 121.380(a)(1)  the certificate holder keeps "All the records necessary to show that all requirements for the
+                       issuance of an airworthiness release under § 121.709 have been met"
+                       https://www.ecfr.gov/current/title-14/section-121.380
   14 CFR 121.709(b)    airworthiness release: "inspected by an authorized person who determined that the work was
                        satisfactorily completed"; "No known condition exists that would make the airplane
                        unairworthy"; "in condition for safe operation"
                        https://www.ecfr.gov/current/title-14/section-121.709
-  14 CFR 43.11(b)      a person performing an inspection who "finds that the aircraft is unairworthy or does not meet
-                       the applicable type certificate data, airworthiness directives, or other approved data upon
-                       which its airworthiness depends" gives the owner "a signed and dated list of those
-                       discrepancies"  https://www.ecfr.gov/current/title-14/section-43.11
-  21 CFR 58.63(a), (c)  equipment "shall be adequately tested, calibrated and/or standardized"; "Written records
-                       shall be maintained of all inspection, maintenance, testing, calibrating and/or standardizing
-                       operations"  https://www.ecfr.gov/current/title-21/section-58.63
-  21 CFR 211.68(a)     equipment "shall be routinely calibrated, inspected, or checked according to a written program
-                       designed to assure proper performance. Written records of those calibration checks and
-                       inspections shall be maintained."  https://www.ecfr.gov/current/title-21/section-211.68
+  21 CFR 58.63(a), (c)  equipment used to generate, measure or assess data "shall be adequately tested, calibrated
+                       and/or standardized"; "Written records shall be maintained of all inspection, maintenance,
+                       testing, calibrating and/or standardizing operations"
+                       https://www.ecfr.gov/current/title-21/section-58.63
+  21 CFR 211.68(a)     drug-manufacturing equipment "shall be routinely calibrated, inspected, or checked according to
+                       a written program designed to assure proper performance. Written records of those calibration
+                       checks and inspections shall be maintained."  https://www.ecfr.gov/current/title-21/section-211.68
+  21 CFR 211.160(b)(4)  laboratory controls include calibration under a written program; "Instruments, apparatus,
+                       gauges, and recording devices not meeting established specifications shall not be used."
+                       https://www.ecfr.gov/current/title-21/section-211.160
   21 CFR 211.22(a), (c)  the quality control unit has "the responsibility and authority to approve or reject"
                        https://www.ecfr.gov/current/title-21/section-211.22
   21 CFR 58.35(a)      the quality assurance unit is "responsible for monitoring each study to assure management that
@@ -128,6 +140,10 @@ Known limits. This is a pattern guard, a backstop for templates and generated te
   an exempt physical phrase by "and" is not read ("Part released from the jig and approved", "Safe to take off the
   gloves and fly"); a closure word more than two words after "RII" is not read ("RII not performed by the
   inspector, but closed");
+- b.person_closed_rii allows one modifier word before "RII" ("the aileron RII"), so a closure verb, any one word and
+  "RII" read as a closure: "Finished torquing RII fasteners" and "Completed torque; RII next" are blocked, in the
+  safe direction (write "Torqued the RII fasteners"); two modifier words are not read ("The inspector closed the
+  landing gear RII");
 - "The aircraft is grounded" is blocked on purpose (negative direction); the imperative "Ground the aircraft"
   (static bonding) passes, so its out-of-service sense is not read.
 

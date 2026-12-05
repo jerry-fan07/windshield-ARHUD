@@ -960,8 +960,8 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
     w("- **Design feed.** Per tier, read from designs/<tier>/params.yaml through assistant/sim/perception.py "
       "(read-only), exactly as captaincook.py's design_feed: voice 'next' at each step segment's start with p = "
       "compliance x asr_ok after the voice latency; the recogniser reports a step segment with p = recall at its "
-      "end + the published average delay (a constant, ASSUMED: replace with a per-step delay distribution) + path "
-      "latency; spurious recognitions at fp_per_min over the annotated span, each naming a step within 2 of the one "
+      "end + the design's report delay (perception.step_delay; one constant per tier, its source in the list below; "
+      "a per-step delay distribution would replace it) + path latency; spurious recognitions at fp_per_min over the annotated span, each naming a step within 2 of the one "
       "in progress. Three draws per step segment, one generator per video (seed 7, crc32 of the video id). A step "
       "done in two segments gets draws at both. 'design, fp_per_min 0' removes the spurious recognitions only "
       "(common random numbers): they confirm steps, so they lower the ASK count (the artefact P16 item 1 guards "
@@ -1150,32 +1150,48 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
     w("")
     w("## Comparison with CaptainCook4D")
     w("")
-    fo = lo["false_asks"]["oracle"]
+    cmp_ = cc4d_comparable(reps)
+    cc_note = ("equal to this code state (code sha256, design channels, policies and R checked by "
+               "egooops.cc4d_comparable)" if cmp_["equal"] else
+               "NOT this code state: " + "; ".join(cmp_["differs"]) + ". The CaptainCook4D rows below are not "
+               "comparable until P16's replay is rerun here (`python3 -m assistant.replay.captaincook --score-json "
+               "--tier <t>`)")
     w("Per hour the corpora differ in pace: EgoOops has "
-      f"{fo['all']['performed'] / max(fo['all']['hours'], 1e-9):.1f} step segments per hour of annotated span "
+      f"{pace:.1f} step segments per hour of annotated span "
       f"({fo['chemistry']['performed'] / max(fo['chemistry']['hours'], 1e-9):.1f} in chemistry), CaptainCook4D's "
-      "normal recordings 51.3 performed steps/h (2,432 in 47.44 h, P16). CaptainCook4D's design feeds asked 20-31 "
-      "false ASKs/h between its DAG-aware bounds (D-own to D) and 27.0 (HiFi) to 33.9 (LoFi) with a linear list "
-      "(assistant/replay/README.md, `RESULTS.md` at ee48086); at the cycle-4 designs LoFi D fell to 9.13/h because "
-      "spurious recognitions confirm steps (P16). Per step, P16 item 1's form transfers both corpora to the "
-      "program's pace: max over f in {design, 0} of A_f / S x R, R = the program's step rate from "
-      f"assistant.procedure.load_all() ({lo['program_step_rate']['r_per_h']:.2f}/h: "
-      f"{lo['program_step_rate']['steps']} steps, {lo['program_step_rate']['dur_s']:.1f} s at this code state). Here "
-      "A_f = false ASKs and S = (video, step) pairs with a correct segment; never scored (P16 item 5: a second "
-      "corpus joins only through its own Rule-changes entry). CaptainCook4D (P16 judge's run at 8c8aeea, whose "
-      "designs/, engine and simulator equal 1eccb8a): variant D, A_f = all ASKs on the 164 normal recordings, S = "
-      "2432 performed steps. EgoOops uses the linear chain (its texts have no graph); CaptainCook4D's D is the upper "
-      "bound of a DAG-aware gate, so the structures differ.")
+      "normal recordings 51.3 performed steps/h (2,432 in 47.44 h, P16). CaptainCook4D's design-feed false ASKs/h, "
+      "linear list L / DAG-aware upper bound D / lower bound D-own: "
+      + "; ".join(f"at the {state} designs " + ", ".join(f"{t} {'/'.join('%.2f' % x for x in v[t])}" for t in TIERS)
+                  for state, v in CC4D_LINEAR.items())
+      + " (cycle 3: assistant/replay/RESULTS.md as committed at 1eccb8a, Table 1, generated at code state ee48086; "
+      "cycle 4: assistant/replay/README.md at 1eccb8a, 'Design rows after the cycle-3 design items'). EgoOops is "
+      "replayed with a linear chain, so the like-for-like figure is CaptainCook4D's L: "
+      + "; ".join(f"{t} {_f(reps[t]['false_asks']['design']['all']['false_per_h'])} false ASKs/h here against "
+                  f"{CC4D_LINEAR['cycle 4 (8c8aeea = 1eccb8a)'][t][0]:.2f}" for t in TIERS)
+      + " at 8c8aeea's designs (only valid if the note on the code state below says 'equal'). LoFi fell from cycle "
+      "3 to cycle 4 because spurious recognitions confirm steps (P16). Per step, P16 item 1's form transfers both "
+      "corpora to the program's pace: max over f in {design, 0} of A_f / S x R, R = the program's step rate from "
+      f"assistant.procedure.load_all() ({rph:.2f}/h: {lo['program_step_rate']['steps']} steps, "
+      f"{lo['program_step_rate']['dur_s']:.1f} s at this code state); never scored (P16 item 5: a second corpus "
+      "joins only through its own Rule-changes entry). P16 defines A_f as all ASKs and S as performed steps, on "
+      "recordings without mistakes, where every ASK is false and every step is done right. EgoOops videos hold "
+      "mistakes, so two readings are given: 'P16-like' (A_f = false ASKs, S = (video, step) pairs with a correct "
+      "segment) and 'P16 literal' (A_f = all ASKs, S = performed (video, step) pairs, any segment). CaptainCook4D: "
+      f"P16 judge's run at {CC4D_P16_STATE}, variant D, A_f = all ASKs on the 164 normal recordings, S = 2432 "
+      f"performed steps; its inputs are {cc_note}. EgoOops uses the linear chain (its texts have no graph); "
+      "CaptainCook4D's D is the upper bound of a DAG-aware gate, so the structures differ.")
     w("")
-    w("| Corpus | Tier | Subset | A (design fp) | A (fp 0) | S | max A / S | x R (/h) |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| Corpus | Tier | Subset | Reading | A (design fp) | A (fp 0) | S | max A / S | x R (/h) |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for t in TIERS:
         for sub in ("all", "chemistry", "other"):
             q = reps[t]["p16_form"][sub]
-            w(f"| EgoOops | {t} | {sub} | {q['a_design']} | {q['a_fp0']} | {q['s']} | {_f(q['share_max'], 3)} | "
-              f"{_f(q['value'])} |")
+            for label, x in (("P16-like", q), ("P16 literal", q["literal"])):
+                w(f"| EgoOops | {t} | {sub} | {label} | {x['a_design']} | {x['a_fp0']} | {x['s']} | "
+                  f"{_f(x['share_max'], 3)} | {_f(x['value'])} |")
         c = CC4D_P16[t]
-        w(f"| CaptainCook4D (P16) | {t} | normal recordings | {c['a_design']} | {c['a_fp0']} | {c['s']} | "
+        w(f"| CaptainCook4D (P16, {CC4D_P16_STATE}{'' if cmp_['equal'] else '; NOT this code state'}) | {t} | "
+          f"normal recordings | P16 | {c['a_design']} | {c['a_fp0']} | {c['s']} | "
           f"{max(c['a_design'], c['a_fp0']) / c['s']:.3f} | {c['value']:.2f} {_ci(c['ci'])} (participant bootstrap) |")
     w("")
     w("At the design's own fp_per_min only (without P16's f = 0 run) the share of correctly done steps asked is "
@@ -1189,8 +1205,12 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
       f"{ga['mispick_n']} mispicks ({lo['grasps']['chemistry']['mispick_n']} in chemistry). Intervals are wide, and "
       "the video bootstrap cannot cluster by participant (no participant id is released).")
     w("- Staged mistakes: in each task 5 of 10 recordings contain mistakes made on purpose, planned in advance "
-      f"({PAPER}#page=4); the release does not mark which. Per-hour mistake rates are not natural base rates; shares "
-      "within a class pair (the mispick share) are less affected, but not unaffected.")
+      f"({PAPER}#page=4; {SUPPLEMENT}#page=2, Sec. 7.4); the release does not mark which. Per-hour mistake rates are "
+      "not natural base rates, and the mispick share may be biased in either direction: the supplement says the "
+      "staged mistakes were assumed in advance but does not list their classes. Class 0 also counts uses of the "
+      f"wrong number of objects ({PAPER}#page=3), which a label reader would not flag.")
+    w("- Table B's two visibility columns are bounds set by an assumption (whether a recogniser reports a wrongly "
+      f"done step), not counts: 0 by construction to {tot['visible_if_unrecognised']} of {tot['n']}.")
     w(f"- Not wet-lab work: seated desk tasks ({SUPPLEMENT}#page=2). Chemistry is colour mixture (solutions of "
       "detergent and fluorescent paint examined under a blacklight) and ionic reaction (chemical solutions dropped "
       f"on metal plates, a small metal piece moved with tweezers) ({PAPER}#page=3, #page=4); the rest are "
