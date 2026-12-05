@@ -1,0 +1,40 @@
+{
+ "id": "hifi-rev2-1",
+ "role": "designer-hifi",
+ "title": "HiFi rev 2.1: close the R-DSP-7 registration miss with late warp and a constant-acceleration predictor; GOGGLE-MARK, FM-15, IMX378 AF line",
+ "status": "done",
+ "report": "cycles/c004/hifi-rev2-1.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 47,
+  "refuted": 4,
+  "unverifiable": 9
+ },
+ "summary": "The fixer checked all three lens reviews (47 confirmed, 4 refuted, 9 unverifiable) and accepted every problem except the sources lens's Monado line renumbering. The lateral pose lever moves R-DSP-7 from the worker's 0.297 (a pass) to an honest 0.301 (a 0.001 deg miss, credit 0.9993). The two hidden assumptions are now tagged ASSUMED (MTP buffered frame and warp lead, OCR scale 1.0), and Plan O was re-scored with the image at 3 m and colour-sequential emission. On HEAD b379848 the HiFi score goes 58.8/87.7 (rev 2) and 58.0/87.7 (like-for-like labelled base) to 58.1/89.0/47.2%; calc.sources shows 0 errors, and the only pytest failure is in an unowned bench file.",
+ "rule_changes": [],
+ "issues_left": [
+  "R-DSP-7 misses by 0.001 deg: the designer decides on the 50 mm overlay layout rule (pose 0.206, R-DSP-7 0.298). Acceptance: pose_err_deg cites the 50 mm column of the registration-budget grid, sections 10 and 11 FM-3 state and check the rule, and the snapshot R-DSP-7 is <= 0.300.",
+  "Send driver-board quote Q1 items 1-9. Acceptance: a data record cites the quote, the ASSUMED buffered frame is replaced in tracking.motion_to_photon_ms, and R-DSP-7 evidence is > 0.25.",
+  "Write a custom constant-acceleration predictor for Monado's warp. Acceptance: FM-5 shows residual <= 0.143 at the measured MTP, logged with the predictor on and off.",
+  "Run FM-5 under the FM-20 load, logging offset, scan-out compensation, vblank lock, missed vsyncs, duty and IMU transport. Acceptance: a MEASURED record backs tracking.motion_to_photon_ms <= 33.2 ms.",
+  "Analyst: R-SNS-1 label_px uses average ppd (16.8 px); the image centre gives 14.8 px. Acceptance: calc label_px uses the centre focal length and HiFi is re-scored, or requirements.yaml records why the average is intended.",
+  "OCR on Orin-class: latency.fast.ocr is ASSUMED. Acceptance: a sourced Orin-class PP-OCR latency or FM-10 replaces it at grade >= 0.5, and R-AI-1 evidence is > 0.33.",
+  "LaValle 2014 values are still UNVERIFIED. Acceptance: the paper is read on an allowed host and cited by URL in data/hifi-parts.yaml#lavalle-2014-head-prediction.",
+  "OAK-FFC 4P 4-lane socket names are unpublished. Acceptance: a docs page or an FM-20 board photo is cited, and build step 4 names the socket.",
+  "Plan O decision (user/planner). Acceptance: STATE.md records keep-rev-2.1 or switch before the order date, after the 18 mm fit and per-eye input checks.",
+  "Unowned failing test: bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported (KeyError 'w_quad' at bench/realtext.py:783), realtext lane. Acceptance: pytest -q bench/tests/test_realtext.py passes."
+ ],
+ "followups": [
+  "FM-3: measure tag pose error at 0, 50 and 100 mm off the tag plane at 400 mm. Acceptance: overlay error at most 0.205 deg at each offset, recorded in a data record that tracking.pose_err_deg cites.",
+  "FM-5: measure motion-to-photon with the late warp on and off, and the residual for constant-rate and constant-acceleration predictors. Acceptance: MTP at most 33.3 ms and residual at most 0.144; otherwise revise the R-DSP-7 budget (break-even 33.7 ms).",
+  "FM-10: time PP-OCR detection plus one 3x48x320 recognition crop with TensorRT FP16 on the J4012. Acceptance: latency.fast.ocr cites the measured record instead of the scale-1.0 A100 mapping.",
+  "Cycle 5: add an audio.recogniser leaf. Acceptance: a data/software-platforms.yaml (or new) record gives an on-device ASR latency or word-error figure on an Orin-class Jetson, and the leaf cites it with the egress rule reading it as on-site.",
+  "Plan O decision item. Acceptance: the planner records keep-or-switch. If switch, a worker moves params and BOM to DM-ARM-101-K, checks the 18 mm eye-to-LOE fit on the printed frame, and reruns the snapshot (expected about 59.7 score, build trigger on).",
+  "A multi-tag plate for FM-3 (section 6 cross-check: a 4-tag plate gives 0.188 deg). Acceptance: a build/hifi registration test shows the multi-tag pose error, and a sourced record replaces the TopoTag-derived pose term.",
+  "Analyst: R-SNS-1 centre metric; consider emission-duty and translation terms in the R-DSP-7 metric",
+  "Integrity red team cycle 5: P15(e) sweep of the other HiFi leaves for assumptions described as derived",
+  "Designer cycle 5: audio recogniser record (option e); J4012 15 W mode once per-mode YOLO/OCR throughput is sourced (option c)",
+  "Check whether Monado runs on the J4012 L4T display path in direct mode with VK_EXT_display_control (build step 4 risk)"
+ ]
+}
