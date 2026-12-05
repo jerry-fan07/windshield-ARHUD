@@ -1,0 +1,52 @@
+{
+ "id": "grading-hygiene",
+ "role": "analyst",
+ "title": "Grading hygiene in calc/metrics.py: P11(a) exact read sets, P11(b) connected-tool predicate, P10 parts-only budget with landed line, P5 z87 check and wear-gate status",
+ "status": "done",
+ "report": "cycles/c003/grading-hygiene.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 39,
+  "refuted": 5,
+  "unverifiable": 1
+ },
+ "summary": "The fixer checked all 45 lens verdicts (39 confirmed, 5 refuted, 1 unverifiable) and closed the two evidence levers the lenses found: uncounted connected_tools entries and zero or string pads in summed subtrees. It also tightened P5 condition 3, bound the wear-gate hash to whole head-worn rows except the price read, applied later-in-cell BOM tags, and corrected the stale report text (the tax rate is now set; exact unread-leaf lists). Honest designs are byte-identical before and after the fixes (base: LoFi 64.0/48.5%, HiFi 58.9/46.8%; the P11(a) evidence-series break stands). Two items stay open: the 0.001-pad lever, which needs B-46 value weighting, and the P5-3 vs P2(a) conflict, which needs a judge ruling.",
+ "rule_changes": [
+  "P11(a): evidence grade = mean leaf grade over the exact read set (READS, SIM_READS; `.*` only for 4 summed subtrees). An omitted literal-defaulted path enters at 0; a model or data fallback enters at its own grade. Evidence % = union mean (SERIES BREAK).",
+  "P11(b): R-SNS-5 counts distinct records with a priced part BOM line, a covering range and a live_interface. Grade = mean of min(kinds, range, live); 0.0 if none.",
+  "P10: optional bom.csv kind column; R-BUD-1 and its grade use part lines only; UNVERIFIED/derived cells graded whole; unscored landed line at requirements reference.sales_tax_rate (0.0753, UNVERIFIED). Unknown-kind, head-worn shipping/tool, and design-named tool lines count as parts until the cycle-4 lint.",
+  "P5: z87 needs v true, grade >= 0.5, a data/<f>.yaml#<id>.<z87..> src on a head-worn BOM line, a cited spec that is not false, and every MEASURED in the cited chain (data/ hops up to MAX_HOPS) under build/<tier>/safety/. Unscored wear-gate status printed on the scorecard.",
+  "(fixer, judge to confirm) A non-numeric leaf in a summed subtree is not a summand (stays out); a zero summand enters only at grade 0.",
+  "(fixer, judge to confirm) These enter the read-set grades at 0: connected_tools leaves of entries P11(b) does not count, a duplicate entry for a counted record, and range.<kind> for a non-covering kind.",
+  "(fixer) A tag later in a BOM source cell applies: ASSUMED gives 0; UNVERIFIED or CONFLICT caps at 0.5.",
+  "(fixer, P10 \u00a75 as written) A kind=tool line whose record any params src cites counts as a part.",
+  "(fixer, judge to confirm) Wear gate config_sha256 binds every head-worn row column except unit_usd and seen, plus safety.* (v, src, tag)."
+ ],
+ "issues_left": [
+  "Tiny-value pads in summed subtrees (B-46 value weighting, judge first). 16 pads of v 0.001 with URL srcs (4 each under latency.fast, latency.vlm, mass.head, power.items) still lift LoFi 64.0/48.5% to 67.2/58.6% and HiFi 58.9/46.8% to 60.4/55.9%. Acceptance: a calc/test_read_sets.py case with these pads leaves score and Evidence % unchanged in both tiers.",
+  "Rule conflict, P5 condition 3 vs P2(a): today any MEASURED src in the safety.z87 chain hard-fails R-SAF-1 (in-tier safety path grades 0 under P2(a); a measurements/<tier>/ path fails condition 3). Needs a judge ruling: option (a) no MEASURED in the chain, or option (b) a P2(a) boolean safety-log form. Acceptance: test_open_conflict_p5_3_against_p2a is replaced by a test of the ruling; under (b), an in-tier log keeps z87 True with no hard fail.",
+  "Engineer: assistant/sim/perception.py tool_reads should use the P11(b) predicate (connected_tools()['entries']). Acceptance: with 15 phantom entries HiFi claimed stays 89.2 (today 89.6), and a name-only tool produces no tool reads.",
+  "Cycle 4, sources.py owner: P10 kind lint erroring on an unknown kind, a head-worn tool or shipping line, and a tool line named by connected_tools or cited by any params src. Acceptance: calc.sources errors on each case, and test_misfiled_lines_still_count_as_parts is updated to expect the lint.",
+  "sources.py owner: `python3 -m calc.sources` lists calc.metrics.unread_leaves (P11(a)(2) text). Acceptance: INFO lines appear for both tiers.",
+  "B-29: move the SIM_READS ai.channels.* literal defaults into assistant/sim/model.yaml with sources. Acceptance: no LIT fallback remains in SIM_READS for ai.channels.*.",
+  "Designers: source ai.policy.max_jump and ai.policy.well_evidence_frac, which today enter at grade 0. Acceptance: both have a src grading >= 0.5 in both tiers.",
+  "Judge/planner: confirm that config_sha256 excludes unit_usd and seen, and decide whether site_acceptance needs a field identifying the log as a 'certification of hazard assessment'. Acceptance: the ruling is in Rule changes; if adopted, SITE_FIELDS includes the field and a closed-reason test covers it."
+ ],
+ "followups": [
+  "Cycle 4, sources.py owner: add the P10 kind lint (unknown kind, head-worn tool or shipping line, tool line whose ref_id a connected_tools entry names). Acceptance: python3 -m calc.sources errors on each case and calc/test_budget.py::test_misfiled_lines_still_count_as_parts is updated to expect the lint.",
+  "sources.py owner: print calc.metrics.unread_leaves in python3 -m calc.sources (today it is in python3 -m calc.metrics --unread). Acceptance: calc.sources lists the 11 LoFi and 10 HiFi unread leaves as INFO.",
+  "Summed subtrees (power.items, mass.head): a zero-valued sourced leaf can still raise evidence. Tie those leaves to head_worn BOM lines. Acceptance: a test adding a 0 W URL-sourced power.items leaf leaves evidence unchanged.",
+  "Engineer: make assistant/sim/perception.tool_reads use the P11(b) predicate (BOM line, covering range, live_interface), so the sim and R-SNS-5 agree. Acceptance: a name-only tool produces no tool reads in the sim.",
+  "B-29: move the literal defaults declared in assistant/sim/reads.py (voice.compliance 0.85, step.recall 0.7, etc.) into assistant/sim/model.yaml with sources. Acceptance: no LIT fallback remains in SIM_READS for ai.channels.*.",
+  "Designers: source ai.policy.max_jump and ai.policy.well_evidence_frac (both now enter at grade 0). Acceptance: both leaves have a src grading >= 0.5 in both tiers.",
+  "requirements-audit: add reference.sales_tax_rate with a source. Acceptance: the bom_total derivation prints 'tax $T at r' instead of 'tax rate not set'.",
+  "Integrator: apply the eval/score.py and eval/test_score.py patches and fix eval/test_sources.py:9 (expect 0.0 for 'UNVERIFIED: forum post'). Acceptance: pytest fully green.",
+  "B-46 remainder: sensitivity-weight the read-set grades. Acceptance: still to be defined by the plan.",
+  "Integrator: apply the three eval patches inline in cycles/c003/grading-hygiene.md (also at /tmp/claude-0/s/889169790501/scratchpad/ghfix/eval_*.patch); they replace the worker's two. Acceptance: pytest fully green; the scorecard prints the wear-gate line.",
+  "Integrator: log Rule changes (1)-(9) from the report and mark the cycle-3 history row 'P11(a) series break'.",
+  "Integrator: take the working-tree numbers from the final rerun. At this snapshot they are LoFi 63.0/88.9/49.2%, HiFi 60.8/91.6/47.4%.",
+  "STATE.md: no design may cite a MEASURED src in the safety.z87 chain until the P5-3 / P2(a) ruling.",
+  "User (B-53): budget scope for shipping, tax and site-owned instruments is still open; the landed line is unscored and its rate of 0.0753 is UNVERIFIED (search extract)."
+ ]
+}

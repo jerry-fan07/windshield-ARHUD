@@ -24,3 +24,12 @@
 8. **arglasses/build/ was git-ignored** by the repo-root `.gitignore` line `build/` (hifi-registration-sw, issue 1).
    The orchestrator added `!arglasses/build/` right after it on 2026-12-05; `__pycache__/` and `*.pyc` stay ignored.
    Builder files are now tracked; the audit should confirm `git status --short arglasses/build` shows no `.pyc`.
+9. **Judge rulings owed before cycle 4 planning** (grading-hygiene): the fixer applied four interpretations marked
+   "judge to confirm" (non-numeric summands, connected_tools leaves of uncounted entries at grade 0, later-in-cell BOM
+   tags, the wear-gate hash excluding unit_usd and seen), and found a rule conflict: P5 condition 3 (MEASURED in the
+   z87 chain must lie under build/<tier>/safety/) against P2(a) (MEASURED must be measurements/<tier>/...). The
+   orchestrator will run these through `cycle/rulereview.workflow.js` after this integration. Until then STATE.md says
+   no design may cite a MEASURED src in the safety.z87 chain. Log the four interpretations under Rule changes as
+   "pending ruling". The 0.001-value pad lever (16 URL-sourced pads lift LoFi to 67.2) is open: B-46 value weighting.
+10. **eval patches from grading-hygiene** are inline in `cycles/c003/grading-hygiene.md` (they replace the worker's
+   two). Apply them with the eval/test_sources.py:9 fix from grader-measured-ladder; take numbers from your final run.
