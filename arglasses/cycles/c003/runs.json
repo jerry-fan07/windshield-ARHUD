@@ -1,0 +1,17 @@
+{"base_ref": "d8b91be",
+ "items": {
+  "lofi-gateway-runtime": {"task": "w0k90rs0m", "run": "wf_cce0317a-25b", "spec": "plan.json"},
+  "lofi-rev1-2": {"task": "wy1v8hd6h", "run": "wf_531a1377-091", "spec": "plan.json"},
+  "hifi-rev2": {"task": "wzscu5fwt", "run": "wf_427d291d-ce1", "spec": "plan.json"},
+  "grader-measured-ladder": {"task": "wobjfd5hk", "run": "wf_e9d448ed-da5", "spec": "plan.json"},
+  "grading-hygiene": {"task": "waasyz0dn", "run": "wf_aea385ba-f8e", "spec": "plan.json"},
+  "requirements-audit": {"task": "wgr6kpgga", "run": "wf_6f924e28-0fb", "spec": "plan.json"},
+  "live-step-attribution": {"task": "wzgauknge", "run": "wf_886cf8d8-170", "spec": "plan.json"},
+  "rule-reports": {"task": "wf065s7no", "run": "wf_f1573f2e-ec3", "spec": "plan.json"},
+  "hifi-registration-sw": {"task": "w2z5cl3o5", "run": "wf_ead27839-edd", "spec": "side_items.json"},
+  "lofi-first-article-kit": {"task": "w5t03pr9b", "run": "wf_a84593cf-0c1", "spec": "side_items.json"},
+  "captaincook4d-replay": {"task": "wckkj70rt", "run": "wf_c50cc7fb-47e", "spec": "side_items.json"},
+  "ppocr-procedure-strings-bench": {"task": "w1bak7knu", "run": "wf_bf0bd0f6-368", "spec": "side_items.json"},
+  "wrong-well-catch-path-research": {"task": "wjmz4w9rh", "run": "wf_9da0193e-775", "spec": "side_items.json"},
+  "sim-live-constants": {"task": "wushhvnic", "run": "wf_6a26dab9-8f6", "spec": "side_items.json"}
+ }}
