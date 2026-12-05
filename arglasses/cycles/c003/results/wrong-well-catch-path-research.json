@@ -1,0 +1,40 @@
+{
+ "id": "wrong-well-catch-path-research",
+ "role": "researcher",
+ "title": "Research a sourced catch path for wrong-well errors (wrong_well_mm recall 0) and specify a simulator channel",
+ "status": "done",
+ "report": "cycles/c003/wrong-well-catch-path-research.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 21,
+  "refuted": 8,
+  "unverifiable": 2
+ },
+ "summary": "The fixer re-checked all three red-team lenses at the primary pages and in the code, then corrected both owned files.\n- The HiFi pixel budget now uses the rev-2 IMX378.\n- Expected wrong_well_mm recall has no floor: 0.17-0.94 with a prompted snapshot, 0 unprompted, so P9(d) stays open.\n- The spec now requires the scorer to match flags by well, times the snapshot by the engine's trigger, makes M2 the default and gates Route A alerts off until a measured false-flag rate is <= 0.0030 (LoFi) or <= 0.0013 (HiFi).\n- Also corrected: the tip-channel flag rate, the Picus 2 price and the guide values.\ncalc.sources reports 0 errors. The only persistent test failure is outside the item (eval/test_sources.py vs the concurrent calc/sources.py change).",
+ "rule_changes": [],
+ "issues_left": [
+  "Engineer, cycle 4: implement ai.channels.fill per data/wrong-well-catch.yaml#wwc-sim-channel-fill: trigger-timed prompted snapshot (a CUE that is not an info pre-cue), a separate generator, fill_alerts gated by the WL-1 ceiling, M2 by default. Acceptance: private sim (100 runs, seed 7) in both tiers; wrong_well_mm recall within the CI of trigger_fires x v*h for the inputs used; tests that (a) raising fa_per_well never raises wrong_well recall, (b) a flag on a non-missed well is a false alarm even in an error run, (c) the prompt earns no cue_prevention. The Rule-changes entry gives R-AI-4..8 and ask_probability_matching recall at view_ok 0.74 and 0.85.",
+  "Scorer well-match rule change: assistant/sim/run.py score_run credits a wrong_well injection only to a flag whose evidence well is the missed well. Acceptance: a Rule-changes entry with private before/after for both tiers; current numbers are unchanged because well_alerts is false in both designs.",
+  "Bench WWC-B1/B2: prompted and unprompted arms; LoFi IMX708 and HiFi IMX378 mounts; dyed, undyed and blue-vs-green arms; >= 2,400 clean wells. Acceptance: measurement records with Wilson CIs that replace view_ok, view_ok_unprompted, hit_per_well_dyed, hit_per_well_tpl_dyed and fa_per_well.",
+  "Procedure owner (Rule 3): add a dye key to WL-1 dispense_mm and add_template, plus a template-dye step with its own error modes. Acceptance: procedure.validate passes, and a Rule-changes entry gives the private before/after for both tiers and WL-1 asks/h.",
+  "Analyst (model.yaml): decide whether p_notice depends on whether an ASK names its target (White 2010: 0.82 specific vs 0-0.6 unspecific). Acceptance: a Rule-changes entry with before/after on wrong_well_tpl recall.",
+  "Engineer and analyst: credit ai.channels.guide as p_prevented for wrong_well (tablet 0.47, world-locked 0.3, both ASSUMED). Acceptance: only R-AI-8 moves, and a test shows a design without the guide is unchanged.",
+  "P9(d) backlog item for WL-1 wrong_well_mm stays open. Acceptance: a private run with measured WWC-B1/B2 inputs shows protected >= 0.231 in both tiers.",
+  "Outside this item: eval/test_sources.py::test_url_and_placeholders fails against the P11(c) calc/sources.py (UNVERIFIED with no input now grades 0). Acceptance: the calc/sources.py owner updates the test, and python3 -m pytest -q is green."
+ ],
+ "followups": [
+  "Engineer (cycle 4): implement ai.channels.fill as specified in data/wrong-well-catch.yaml#wwc-sim-channel-fill. Work: a snapshot per wells step, flags drawn from a separate generator, a new ai.policy.fill_alerts flag, mapping M1, plus a test that raising fa_per_well never raises recall. Acceptance: private sim (100 runs, seed 7) shows wrong_well_mm recall within the derived range for the inputs used, with R-AI-4..8 before/after logged under Rule changes (P3).",
+  "Procedure owner (Rule 3 entry): add a sourced or ASSUMED dye key to WL-1 dispense_mm and add_template. Acceptance: procedure.validate passes and the Rule-changes entry has the private before/after for both tiers.",
+  "Engineer + analyst: credit ai.channels.guide as p_prevented for wrong_well modes (planning 0.47 tablet / 0.34 world-locked, from data/wrong-well-catch.yaml#wwc-sim-channel-guide). Acceptance: only R-AI-8 moves, and a test shows a design without the guide is unchanged.",
+  "Analyst (model.yaml): decide whether p_notice depends on whether a question names its target (White 2010: 0.82 specific vs 0.15 unspecific). Acceptance: a Rule-changes entry with the before/after on wrong_well_tpl recall.",
+  "Bench lane: run WWC-B1/B2 with the LoFi IMX708 and HiFi IMX519 mounts. Acceptance: measurement records that replace view_ok, hit_per_well_dyed and fa_per_well, with Wilson CIs.",
+  "Integrator: rerun python3 research/make_index.py for the new note. Also note that eval/test_sources.py::test_url_and_placeholders fails against the concurrently changed calc/sources.py (UNVERIFIED with no input now grades 0).",
+  "Integrator: rerun python3 research/make_index.py for research/wrong-well-catch.md.",
+  "The cycle-4 fill-channel run must report wrong_well_mm recall at view_ok 0.74 and 0.85, and Route B under sensitivity.ask_probability_matching.",
+  "Hosts to allow:\n- www.biorxiv.org (Well-Lit error rate and 2 h baseline)\n- www.jove.com (M.A.P.L.E. full text, 0% vs 6% claim)\n- www.gilson.com (TRACKMAN/PipettePilot claims and price)\n- www.bio-rad.com (Precision Blue price and Ct claim)\n- www.the-scientist.com (Well-Watcher sensing method)",
+  "Pilot-protocol owner: re-check the dye-based truth readout if a blue tracking dye and a yellow template buffer are adopted.",
+  "P10 user question: does a bench-side light guide (Well-Lit US$550-600) count in R-BUD-1? The LoFi worst case of US$970.15 leaves no room for it.",
+  "Report for the integrator: /home/user/windshield-ARHUD/arglasses/cycles/c003/wrong-well-catch-path-research.md"
+ ]
+}
