@@ -35,6 +35,21 @@ attempt_log holds every attempt.
 
 Proxies. The client never uses an HTTP proxy (urllib's default opener follows http_proxy, so with a site proxy set
 and no no_proxy entry every cue POST to the loopback gateway would go to the proxy, or off the host).
+
+Health (critique c005 #2; lofi_health.py). Both hooks are optional and off by default, so without them the dispatcher
+posts and logs exactly as before:
+- health: an object with beat(name, ok, detail) (lofi_health.HealthMonitor). Every POST result is reported as
+  beat('gateway', accepted, detail); so are a backend exception and a cue dropped from a full send queue (both
+  ok=False). Failed POSTs are counted (post_failures, consecutive_failures) and the post_failed event carries both.
+- status: a callable returning the status line (HealthMonitor.status_line). It is put on top of the text at send
+  time, never into the renderer's history, so 'repeat' and 'back' show the current token. The default renderer then
+  leaves lofi_health.STATUS_LINES lines and STATUS_BYTES bytes for it; a status line that would still break the
+  line or byte limit, or the guard, is left off that post and logged ('status_skipped').
+- repaint() re-posts the current screen (kind 'heartbeat') so a fresh status line and heartbeat glyph reach the lens
+  between cues (lofi_health.Heartbeat calls it). It is skipped while a cue is waiting to be sent.
+- GatewayClient.link() reads GET /api/status: the glasses link is up only if glasses.ready is true and glasses.phase
+  is 'ready' (men-g2-ble-gateway mentraos/g2/state.py phases at ea00f2b). glasses.last_error is not used: the gateway
+  clears it only 15 s after READY (client.py LAST_ERROR_CLEAR_DELAY_SEC; scout 2, 2026-12-05).
 """
 from __future__ import annotations
 
@@ -51,6 +66,7 @@ from pathlib import Path
 
 import yaml
 
+from assistant import guard
 from lofi_cue_render import CueRenderer, Rendered, body_bytes
 
 DEFAULT_URL = "http://127.0.0.1:8765"  # men-g2-ble-gateway API.md "Default base URL" (commit ea00f2b)
@@ -152,6 +168,23 @@ class GatewayClient:
         req = urllib.request.Request(self.url + STATUS_PATH, method="GET", headers=self._headers())
         return self._once(req)
 
+    def link(self) -> tuple[bool, str]:
+        """(up, detail) of the glasses link from GET /api/status, for HealthMonitor.beat('g2', up, detail)."""
+        return link_state(*self.status())
+
+
+def link_state(code: int | None, body: dict | None, err: str | None) -> tuple[bool, str]:
+    """Up only if the status call answered 200 with glasses.ready true and glasses.phase 'ready'."""
+    if code is None:
+        return False, f"gateway unreachable: {err}"
+    glasses = body.get("glasses") if isinstance(body, dict) else None
+    if code != 200 or not isinstance(glasses, dict):
+        return False, f"status HTTP {code}: {err or 'no glasses object'}"
+    phase = glasses.get("phase")
+    if glasses.get("ready") is True and phase == "ready":
+        return True, "ready"
+    return False, f"glasses not ready (phase {phase})"
+
 
 def _json(raw: bytes):
     try:
@@ -206,7 +239,7 @@ class ConsoleBackend(Backend):
 @dataclass
 class CueRecord:
     seq: int
-    kind: str                      # 'alert' | 'repeat' | 'back' | 'hello'
+    kind: str                      # 'alert' | 'repeat' | 'back' | 'hello' | 'heartbeat'
     t: float | None                # engine time (s since the procedure started); None for commands
     level: str = ""
     type: str = ""
@@ -236,6 +269,7 @@ class CueRecord:
     attempt_log: list = field(default_factory=list)
     spacing_wait_s: float = 0.0
     engine_handoff_s: float = 0.0
+    status: str = ""                # the status line put on top of `text` at send time ('' without a status hook)
 
     def as_dict(self) -> dict:
         d = asdict(self)
@@ -247,16 +281,30 @@ class CueDispatcher:
     """Render on the engine thread, send on a worker thread, log one record per cue in send order."""
 
     def __init__(self, backend: Backend, renderer: CueRenderer | None = None, on_record=None, on_event=None,
-                 budget_s: float = ENGINE_BUDGET_S, queue_max: int = QUEUE_MAX):
+                 budget_s: float = ENGINE_BUDGET_S, queue_max: int = QUEUE_MAX, health=None, status=None):
         self.backend = backend
+        self.health = health    # beat(name, ok, detail); None: no hook (module docstring, Health)
+        self._status = status   # () -> status line; None: no status line
+        if status is not None:
+            from lofi_health import renderer_limits
+            lim = renderer_limits()
+            if renderer is None:
+                renderer = CueRenderer(**lim)
+            elif renderer.max_lines > lim["max_lines"] or renderer.max_bytes > lim["max_bytes"]:
+                raise ValueError(f"with a status line the renderer must leave room for it: max_lines <= "
+                                 f"{lim['max_lines']}, max_bytes <= {lim['max_bytes']} (lofi_health.renderer_limits)")
         self.renderer = renderer or CueRenderer()
         self._on_record = on_record or (lambda rec: None)
         self._on_event = on_event or (lambda ev: None)
         self.budget_s = budget_s
+        self.post_failures = 0          # failed POSTs (not accepted, or the backend raised)
+        self.consecutive_failures = 0   # failed POSTs since the last accepted one
+        self.queue_drops = 0            # cues dropped because the send queue was full
         self.records: list[CueRecord] = []
         self._q: queue.Queue = queue.Queue(maxsize=queue_max)
         self._last_send = 0.0
         self._lock = threading.Lock()
+        self._render_lock = threading.Lock()  # the renderer is shared with repaint() on a heartbeat thread
         self._worker = threading.Thread(target=self._run, name="lofi-cue-sender", daemon=True)
         self._worker.start()
 
@@ -267,7 +315,8 @@ class CueDispatcher:
     # ---- engine side (must stay within budget_s)
     def submit(self, alert) -> CueRecord:
         t0 = time.time()
-        r: Rendered = self.renderer.render(alert)
+        with self._render_lock:
+            r: Rendered = self.renderer.render(alert)
         rec = CueRecord(seq=r.seq, kind="alert", t=float(alert.t), level=alert.level, type=alert.type,
                         step=alert.step, backend=self.backend.name, queue_interval_ms=self.backend.queue_interval_ms,
                         t_render_unix=t0, text=r.text, text_bytes=r.text_bytes, body_bytes=r.body_bytes,
@@ -284,10 +333,30 @@ class CueDispatcher:
     def command(self, kind: str) -> CueRecord | None:
         """'repeat' re-posts the current screen, 'back' the previous one (no engine effect)."""
         t0 = time.time()
-        text = self.renderer.screen(0 if kind == "repeat" else 1)
-        if text is None:
+        with self._render_lock:
+            text = self.renderer.screen(0 if kind == "repeat" else 1)
+            if text is None:
+                return None
+            seq = self.renderer.reserve_seq()
+        rec = CueRecord(seq=seq, kind=kind, t=None, backend=self.backend.name,
+                        queue_interval_ms=self.backend.queue_interval_ms, t_render_unix=t0, text=text,
+                        text_bytes=len(text.encode("utf-8")), body_bytes=body_bytes(text))
+        self._enqueue(rec, t0)
+        return rec
+
+    def repaint(self, kind: str = "heartbeat") -> CueRecord | None:
+        """Re-post the current screen so a fresh status line and glyph reach the lens (no engine effect, not added to
+        the renderer's history). None if a cue is waiting to be sent (it carries the status) or there is nothing to
+        show."""
+        if self._q.qsize():
             return None
-        rec = CueRecord(seq=self.renderer.reserve_seq(), kind=kind, t=None, backend=self.backend.name,
+        t0 = time.time()
+        with self._render_lock:
+            text = self.renderer.screen(0) or ""
+            if not text and self._status is None:
+                return None
+            seq = self.renderer.reserve_seq()
+        rec = CueRecord(seq=seq, kind=kind, t=None, backend=self.backend.name,
                         queue_interval_ms=self.backend.queue_interval_ms, t_render_unix=t0, text=text,
                         text_bytes=len(text.encode("utf-8")), body_bytes=body_bytes(text))
         self._enqueue(rec, t0)
@@ -299,6 +368,8 @@ class CueDispatcher:
             self._q.put_nowait(rec)
         except queue.Full:
             rec.error = "dropped: send queue full"
+            self.queue_drops += 1
+            self._beat(False, rec.error)
             self._finish(rec)
         rec.engine_handoff_s = time.time() - t0
         if rec.engine_handoff_s > self.budget_s:
@@ -317,6 +388,8 @@ class CueDispatcher:
                 if wait > 0 and rec.level != "ALERT":  # an ALERT is never held back (module docstring, Pacing)
                     time.sleep(wait)
                     rec.spacing_wait_s = wait
+                if self._status is not None:
+                    self._apply_status(rec)
                 res = self.backend.send(rec.text, rec.seq)
                 self._last_send = time.time()
                 rec.t_send_unix, rec.t_response_unix = res.t_send_unix, res.t_response_unix
@@ -324,14 +397,65 @@ class CueDispatcher:
                 rec.t_send_final_unix = res.attempt_log[-1]["t_send_unix"] if res.attempt_log else res.t_send_unix
                 rec.http_status, rec.response, rec.error = res.status, res.body, res.error
                 rec.accepted, rec.queued, rec.attempts = res.accepted, res.queued, res.attempts
+                self._count(res.accepted)
                 if not res.accepted:
                     self.on_event({"event": "post_failed", "seq": rec.seq, "status": res.status, "error": res.error,
-                                   "attempts": res.attempts})
+                                   "attempts": res.attempts, "consecutive": self.consecutive_failures,
+                                   "failed_total": self.post_failures})
+                self._beat(res.accepted, "accepted" if res.accepted else
+                           f"HTTP {res.status}: {res.error}" if res.status is not None else str(res.error))
             except Exception as e:  # a backend bug must not kill the sender
                 rec.error = f"{type(e).__name__}: {e}"
                 rec.t_response_unix = time.time()
+                self._count(False)
+                self.on_event({"event": "post_failed", "seq": rec.seq, "status": None, "error": rec.error,
+                               "attempts": rec.attempts, "consecutive": self.consecutive_failures,
+                               "failed_total": self.post_failures})
+                self._beat(False, rec.error)
             self._finish(rec)
             self._q.task_done()
+
+    def _count(self, accepted: bool) -> None:
+        if accepted:
+            self.consecutive_failures = 0
+        else:
+            self.post_failures += 1
+            self.consecutive_failures += 1
+
+    def _beat(self, ok: bool, detail: str) -> None:
+        """Report to the health hook; a hook error is logged, never raised into the sender."""
+        if self.health is None:
+            return
+        try:
+            self.health.beat("gateway", ok, detail)
+        except Exception as e:  # noqa: BLE001
+            self.on_event({"event": "health_hook_error", "error": f"{type(e).__name__}: {e}"})
+
+    def _apply_status(self, rec: CueRecord) -> None:
+        """Put the status line on top of rec.text (module docstring, Health). Left off, with a 'status_skipped'
+        event, if the result would break the line or byte limit or the guard."""
+        from lofi_cue_render import MAX_LINES, MAX_POST_BYTES
+        from lofi_health import text_lines
+        try:
+            line = str(self._status() or "").replace("\n", " ").strip()
+        except Exception as e:  # noqa: BLE001
+            self.on_event({"event": "status_skipped", "seq": rec.seq, "reason": f"{type(e).__name__}: {e}"})
+            return
+        if not line:
+            return
+        text = f"{line}\n{rec.text}" if rec.text else line
+        reason = None
+        if text_lines(text) > MAX_LINES:
+            reason = "lines"
+        elif body_bytes(text) > MAX_POST_BYTES:
+            reason = "bytes"
+        elif guard.check(text):
+            reason = "guard"
+        if reason:
+            self.on_event({"event": "status_skipped", "seq": rec.seq, "reason": reason, "status": line})
+            return
+        rec.status, rec.text = line, text
+        rec.text_bytes, rec.body_bytes = len(text.encode("utf-8")), body_bytes(text)
 
     def _finish(self, rec: CueRecord):
         with self._lock:

@@ -1,0 +1,61 @@
+# Example site SOP text for `python3 -m assistant.authoring draft` (sites/README.md).
+# Transcribed 2026-12-05, word for word, from CDC-006-00019 Revision 08 (effective 03/07/2023), "CDC 2019-nCoV
+# Real-Time RT-PCR Diagnostic Panel - Instructions for Use", https://www.fda.gov/media/134922/download (HTTP 200,
+# 1,792,123 bytes, sha256 878008bc14f3c5df1dc90a8d8094dc9986f860f6f7e849c6e5502c8319c2793b), "Assay Set Up", printed
+# pp.16-19 (PDF pp.17-20). The [p.N] reference on each step is its printed page; page footers read
+# "CDC-006-00019, Revision: 08 ... Effective: 03/07/2023".
+# Left out of this excerpt: Reaction Master Mix steps 5-6 (the N rule and the per-reaction reagent tables: computed
+# quantities the task-graph format cannot hold, assistant/procedures/real/README.md gap G3), Template Addition step 8
+# (an optional HSC step), Figures 1 and 2. A public example document, not a current method at any site
+# (assistant/procedures/real/cdc_rtpcr_setup.yaml header: CDC said it would withdraw the EUA request after 2021-12-31).
+Title: CDC rRT-PCR panel: master mix dispense, NTC, template and positive control addition (IFU excerpt)
+Id: EX-CDC-SETUP
+Document: CDC-006-00019
+Revision: 08
+Effective: 2023-03-07
+Setting: lab_bench
+
+## Reaction Master Mix and Plate Set Up
+1) [p.16] In the reagent set-up room clean hood, place rRT-PCR buffer, enzyme, and primer/probes on
+   ice or cold-block. Keep cold during preparation and use.
+2) [p.17] Mix buffer, enzyme, and primer/probes by inversion 5 times.
+3) [p.17] Centrifuge reagents and primers/probes for 5 seconds to collect contents at the bottom of
+   the tube, and then place the tube in a cold rack.
+4) [p.17] Label one 1.5 mL microcentrifuge tube for each primer/probe set.
+7) [p.18] Dispense reagents into each respective labeled 1.5 mL microcentrifuge tube. After addition of
+   the reagents, mix reaction mixtures by pipetting up and down. Do not vortex.
+8) [p.18] Centrifuge for 5 seconds to collect contents at the bottom of the tube, and then place the
+   tube in a cold rack.
+9) [p.18] Set up reaction strip tubes or plates in a 96-well cooler rack.
+10) [p.18] Dispense 15 µL of each master mix into the appropriate wells going across the row as shown
+   below (Figure 1):
+11) [p.18] Prior to moving to the nucleic acid handling area, prepare the No Template Control (NTC)
+   reactions for column #1 in the assay preparation area.
+12) [p.18] Pipette 5 µL of nuclease-free water into the NTC sample wells (Figure 2, column 1). Securely
+   cap NTC wells before proceeding.
+13) [p.18] Cover the entire reaction plate and move the reaction plate to the specimen nucleic acid
+   handling area.
+
+## Nucleic Acid Template Addition
+1) [p.18] Gently vortex nucleic acid sample tubes for approximately 5 seconds.
+2) [p.18] Centrifuge for 5 seconds to collect contents at the bottom of the tube.
+3) [p.19] After centrifugation, place extracted nucleic acid sample tubes in the cold rack.
+4) [p.19] Samples should be added to columns 2-11 (column 1 and 12 are for controls) to the specific
+   assay that is being tested as illustrated in Figure 2. Carefully pipette 5.0 µL of the first sample
+   into all the wells labeled for that sample (i.e. Sample “S1” down column #2). Keep other
+   sample wells covered during addition. Change tips after each addition.
+5) [p.19] Securely cap the column to which the sample has been added to prevent cross contamination
+   and to ensure sample tracking.
+6) [p.19] Change gloves often and when necessary to avoid contamination.
+7) [p.19] Repeat steps #4 and #5 for the remaining samples.
+9) [p.19] Cover the entire reaction plate and move the reaction plate to the positive template control
+   handling area.
+
+## Assay Control Addition
+1) [p.19] Pipette 5 µL of nCoVPC RNA to the sample wells of column 12 (Figure 2). Securely cap wells
+   after addition of the control RNA.
+   NOTE: If using 8-tube strips, label the TAB of each strip to indicate sample position. DO NOT
+   LABEL THE TOPS OF THE REACTION TUBES!
+2) [p.19] Briefly centrifuge reaction tube strips for 10-15 seconds. After centrifugation return to cold
+   rack.
+   NOTE: If using 96-well plates, centrifuge plates for 30 seconds at 500 x g, 4°C.

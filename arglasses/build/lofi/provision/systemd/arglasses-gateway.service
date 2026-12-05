@@ -1,0 +1,34 @@
+# men-g2-ble-gateway on loopback (build/lofi/provision; item lofi-provision). Written for systemd 252 (Debian
+# bookworm): no directive newer than v252 is used. install.sh copies this file to /etc/systemd/system/.
+# - Loopback only and MCP off (designs/lofi/design.md section 6 step 6). The gateway listens on 0.0.0.0 with no API
+#   key by default (build/lofi/README.md, Pi-side step 3), so --host 127.0.0.1 is not optional.
+# - --config points into the state directory: the gateway writes its YAML there on first run and saves the paired
+#   glasses' addresses into it, so the checkout under /opt stays root-owned and read-only.
+# - BlueZ is reached over D-Bus; no extra group is needed for that.
+[Unit]
+Description=arglasses LoFi: men-g2-ble-gateway on loopback (G2 BLE to HTTP and WebSocket)
+Documentation=file:///opt/arglasses/app/build/lofi/provision/README.md
+Wants=bluetooth.service
+After=bluetooth.service network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=arglasses
+Group=arglasses
+WorkingDirectory=/opt/arglasses/men-g2-ble-gateway
+StateDirectory=arglasses-gateway
+StateDirectoryMode=0700
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/arglasses/gateway-venv/bin/python3 gateway_server.py --no-gui --host 127.0.0.1 --no-mcp --config /var/lib/arglasses-gateway/gateway.yaml
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

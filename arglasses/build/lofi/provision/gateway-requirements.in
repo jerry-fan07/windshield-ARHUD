@@ -1,0 +1,10 @@
+# Gateway venv inputs: men-g2-ble-gateway at ea00f2b56754368946d7cb53ff4f8c43b17745c8, whose requirements.txt is
+# "aiohttp, bleak, fastmcp>=3.0, Pillow, PyYAML", all unpinned (read 2026-12-05 on raw.githubusercontent.com).
+# fastmcp is left out: gateway_server.py imports it only inside _start_mcp_server when MCP is enabled, the build
+# runs the gateway with --no-mcp (design.md section 6 step 6: "leave MCP off"), and the gateway's MCP listener does
+# not apply the /api API key (API.md). Leaving it out also cuts the lock from 71 pins to 14.
+# The gateway venv is isolated (no --system-site-packages): every package comes from this lock.
+aiohttp
+bleak
+pillow
+pyyaml

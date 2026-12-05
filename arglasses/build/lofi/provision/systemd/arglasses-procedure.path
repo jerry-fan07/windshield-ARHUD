@@ -1,0 +1,12 @@
+# Procedure picked on the G2 (build/lofi/provision; item lofi-provision). The runtime writes the picked procedure id
+# with lofi_procpick.write_request(); this root path unit starts arglasses-procedure.service, which writes it into
+# /etc/arglasses/live.yaml (root-owned, so the runtime cannot edit its own config) and restarts the runtime.
+[Unit]
+Description=arglasses LoFi: watch for a procedure picked on the G2
+
+[Path]
+PathExists=/run/arglasses/procedure-request
+Unit=arglasses-procedure.service
+
+[Install]
+WantedBy=multi-user.target

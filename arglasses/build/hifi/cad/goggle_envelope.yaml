@@ -1,0 +1,76 @@
+# HiFi protector goggle: inner envelope as worn, the parameters the frame fit check reads (hifi_frame.py).
+#
+# Goggle: Uvex Stealth OTG S3970HS (designs/hifi/bom.csv line 16), or the S3970HSF (same body, fabric band) if
+# that is the one bought. Head frame of hifi_cad_params.py: origin midway between the corneal apices with the eyes
+# looking at a distant target, X = wearer's right, Y = forward, Z = up; mm.
+#
+# Every value below is ASSUMED. No maker or reseller page gives an inside dimension: the inner_* specs of
+# data/eye-protection-integration.yaml#eyepro-uvex-stealth-otg-s3970hs are null ("not published: measure").
+# measure_goggle.md replaces them on a delivered goggle: the user fills in goggle_readings_template.yaml (a copy
+# kept outside the repository), and `python3 build/hifi/cad/hifi_frame.py --readings FILE --fit-only --out DIR`
+# turns the readings into an envelope of this form and runs the fit check. This file changes only through a later
+# builder item, after STATE.md records the goggle's delivery and the readings are a reviewed record (B-25 log);
+# nothing under build/ is ever a src.
+#
+# tol is the half-range trusted for the value; the fit check uses the conservative end (each wall moved inward by
+# tol, each lens depth reduced by tol). The ASSUMED tolerances are the procedure's expected tolerances.
+schema: hifi-goggle-envelope/1
+goggle: Uvex Stealth OTG S3970HS (or S3970HSF)
+status: ASSUMED
+stations:
+  pupil_half_separation:
+    v: 32.0
+    tol: 0.5
+    unit: mm
+    reading: G1
+    src: "ASSUMED: half the 64 mm engine spacing (data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.ipd_recommended_mm); replace with half of reading G1, the pupil marks on the lens (FM-1)"
+  temporal_station_x:
+    v: 60.0
+    unit: mm
+    src: "measure_goggle.md G6: the temporal lens depth is read 60 mm out from the centre line, just outside the widest engine sled"
+  top_station_z:
+    v: 25.0
+    unit: mm
+    reading: G7
+    src: "measure_goggle.md G7: the top lens depth is read 25 mm above the pupil mark (or 5 mm below the inner top edge if that is lower, and the station recorded)"
+params:
+  inner_width_hinge:
+    v: 150.0
+    tol: 0.5
+    unit: mm
+    reading: G2
+    backs: data/eye-protection-integration.yaml#eyepro-uvex-stealth-otg-s3970hs.inner_width_hinge_mm
+    src: "ASSUMED: the outer width 177.8 mm (McKesson '7 X 3-1/2 Inch', axes not stated: UNVERIFIED search extract of https://mms.mckesson.com/product/1205111/Honeywell-Safety-Products-S3970HS, which curl could not reach) less 14 mm a side for the body wall, vents and seal flange, a guess; replace with reading G2 (FM-1)"
+  inner_top_z:
+    v: 32.0
+    tol: 1.0
+    unit: mm
+    reading: G3
+    backs: data/eye-protection-integration.yaml#eyepro-uvex-stealth-otg-s3970hs.inner_lens_height_mm (with G4)
+    src: "ASSUMED: half the 88.9 mm outer height (the same McKesson extract, UNVERIFIED) with the pupil line at mid-height, less 12.5 mm for the top rim and roof, a guess; replace with reading G3 (FM-1)"
+  inner_bottom_z:
+    v: -32.0
+    tol: 1.0
+    unit: mm
+    reading: G4
+    backs: data/eye-protection-integration.yaml#eyepro-uvex-stealth-otg-s3970hs.inner_lens_height_mm (with G3)
+    src: "ASSUMED: as inner_top_z, below the pupil line; replace with minus reading G4 (FM-1)"
+  lens_to_eye_pupil:
+    v: 40.0
+    tol: 2.9
+    unit: mm
+    reading: G5 + G8 - seal compression
+    backs: data/eye-protection-integration.yaml#eyepro-uvex-stealth-otg-s3970hs.inner_depth_mm (G5 alone)
+    src: "ASSUMED: the middle of designs/hifi/design.md section 7's '~35-45 mm (FM-1)' for the goggle lens, a range with no source; replace with readings G5 + G8 less the seal compression (FM-1)"
+  lens_to_eye_temporal:
+    v: 30.0
+    tol: 2.9
+    unit: mm
+    reading: G6 + G8 - seal compression
+    src: "ASSUMED: the toric lens wraps back 10 mm between the pupil station and the 60 mm temporal station (its base curve is not published), a guess; replace with readings G6 + G8 less the seal compression (FM-1)"
+  lens_to_eye_top:
+    v: 40.0
+    tol: 2.9
+    unit: mm
+    reading: G7 + G8 - seal compression
+    src: "ASSUMED: a vertical lens, no tilt between the pupil line and the top station, a guess; replace with readings G7 + G8 less the seal compression (FM-1)"

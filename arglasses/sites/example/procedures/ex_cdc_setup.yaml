@@ -1,0 +1,177 @@
+# DRAFT task graph written by `python3 -m assistant.authoring draft` (rule-based) from sites/example/sop/cdc-006-00019_rev08_excerpt.txt.
+# NOT FOR LIVE USE until a named reviewer checks every step against the cited document, removes each
+# `review: needs review` and fills draft.approved_by / approved_on (sites/README.md, "Review before use").
+# Every expected value and tolerance is parsed from the quoted SOP text (value.src); none is generated.
+# ASSUMED placeholders of the authoring tool, not SOP text: dur_s, severity, rate, commit points, value kinds.
+# Validate: python3 -m assistant.authoring validate <this file> [--strict]
+id: EX-CDC-SETUP
+title: 'CDC rRT-PCR panel: master mix dispense, NTC, template and positive control addition (IFU excerpt)'
+setting: lab_bench
+source: CDC-006-00019 rev 08 (2023-03-07); drafted from sites/example/sop/cdc-006-00019_rev08_excerpt.txt by assistant.authoring
+  (rule-based); needs review
+draft:
+  status: needs review
+  method: rule-based
+  sop: sites/example/sop/cdc-006-00019_rev08_excerpt.txt
+  sop_sha256: d020ebe74ce986a34fe9c0997a67b7c4a2b0236f4e516a9727f1d06987a5ac1c
+  approved_by: null
+  approved_on: null
+  notes:
+  - 'p.17 step 4: skipped ''1.5 mL'' names a container (microcentrifuge)'
+  - 'p.18 step 7: skipped ''1.5 mL'' names a container (microcentrifuge)'
+steps:
+- id: s01
+  name: In the reagent set-up room clean hood, place rRT-PCR buffer, enzyme, and primer/probes on...
+  dur_s: [10, 600]
+- id: s02
+  name: Mix buffer, enzyme, and primer/probes by inversion 5 times
+  dur_s: [10, 600]
+- id: s03
+  name: Centrifuge reagents and primers/probes for 5 seconds to collect contents at the bottom of...
+  dur_s: [10, 600]
+- id: s04
+  name: Label one 1.5 mL microcentrifuge tube for each primer/probe set
+  dur_s: [10, 600]
+- id: s05
+  name: Dispense reagents into each respective labeled 1.5 mL microcentrifuge tube
+  dur_s: [10, 600]
+- id: s06
+  name: Centrifuge for 5 seconds to collect contents at the bottom of the tube, and then place...
+  dur_s: [10, 600]
+- id: s07
+  name: Set up reaction strip tubes or plates in a 96-well cooler rack
+  dur_s: [10, 600]
+- id: s08
+  name: Dispense 15 µL of each master mix into the appropriate wells going across the row as...
+  dur_s: [10, 600]
+  value:
+    kind: pipette_volume
+    expected: 15
+    tol: 0
+    unit: uL
+    source:
+      doc: CDC-006-00019
+      revision: '08'
+      date: '2023-03-07'
+      section: p.18 step 10
+    review: needs review
+    src: 'CDC-006-00019 rev 08 p.18 step 10: ''15 µL'' (SOP text, drafted by assistant.authoring rule-based)'
+    tol_src: 'ASSUMED: the SOP text states no tolerance; the SOP owner sets tol'
+    kind_src: 'derived: the unit in ''15 µL'' read as pipette_volume (needs review)'
+- id: s09
+  name: Prior to moving to the nucleic acid handling area, prepare the No Template Control (NTC)...
+  dur_s: [10, 600]
+- id: s10
+  name: Pipette 5 µL of nuclease-free water into the NTC sample wells (Figure 2, column 1)
+  dur_s: [10, 600]
+  value:
+    kind: pipette_volume
+    expected: 5
+    tol: 0
+    unit: uL
+    source:
+      doc: CDC-006-00019
+      revision: '08'
+      date: '2023-03-07'
+      section: p.18 step 12
+    review: needs review
+    src: 'CDC-006-00019 rev 08 p.18 step 12: ''5 µL'' (SOP text, drafted by assistant.authoring rule-based)'
+    tol_src: 'ASSUMED: the SOP text states no tolerance; the SOP owner sets tol'
+    kind_src: 'derived: the unit in ''5 µL'' read as pipette_volume (needs review)'
+- id: s11
+  name: Cover the entire reaction plate and move the reaction plate to the specimen nucleic acid...
+  dur_s: [10, 600]
+- id: s12
+  name: Gently vortex nucleic acid sample tubes for approximately 5 seconds
+  dur_s: [10, 600]
+- id: s13
+  name: Centrifuge for 5 seconds to collect contents at the bottom of the tube
+  dur_s: [10, 600]
+- id: s14
+  name: After centrifugation, place extracted nucleic acid sample tubes in the cold rack
+  dur_s: [10, 600]
+- id: s15
+  name: Carefully pipette 5.0 µL of the first sample into all the wells labeled for that sample...
+  dur_s: [10, 600]
+  value:
+    kind: pipette_volume
+    expected: 5
+    tol: 0
+    unit: uL
+    source:
+      doc: CDC-006-00019
+      revision: '08'
+      date: '2023-03-07'
+      section: p.19 step 4
+    review: needs review
+    src: 'CDC-006-00019 rev 08 p.19 step 4: ''5.0 µL'' (SOP text, drafted by assistant.authoring rule-based)'
+    tol_src: 'ASSUMED: the SOP text states no tolerance; the SOP owner sets tol'
+    kind_src: 'derived: the unit in ''5.0 µL'' read as pipette_volume (needs review)'
+- id: s16
+  name: Securely cap the column to which the sample has been added to prevent cross contamination...
+  dur_s: [10, 600]
+- id: s17
+  name: Change gloves often and when necessary to avoid contamination
+  dur_s: [10, 600]
+- id: s18
+  name: 'Repeat steps #4 and #5 for the remaining samples'
+  dur_s: [10, 600]
+- id: s19
+  name: Cover the entire reaction plate and move the reaction plate to the positive template...
+  dur_s: [10, 600]
+- id: s20
+  name: Pipette 5 µL of nCoVPC RNA to the sample wells of column 12 (Figure 2)
+  dur_s: [10, 600]
+  object:
+    label: nCoVPC
+    src: 'site label list: ''nCoVPC'' (CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202005; https://www.fda.gov/media/134922/download#page=7.
+      ASSUMED: the tube prints exactly this text (photograph the site''s tube))'
+    review: needs review
+  value:
+    kind: pipette_volume
+    expected: 5
+    tol: 0
+    unit: uL
+    source:
+      doc: CDC-006-00019
+      revision: '08'
+      date: '2023-03-07'
+      section: p.19 step 1
+    review: needs review
+    src: 'CDC-006-00019 rev 08 p.19 step 1: ''5 µL'' (SOP text, drafted by assistant.authoring rule-based)'
+    tol_src: 'ASSUMED: the SOP text states no tolerance; the SOP owner sets tol'
+    kind_src: 'derived: the unit in ''5 µL'' read as pipette_volume (needs review)'
+- id: s21
+  name: Briefly centrifuge reaction tube strips for 10-15 seconds
+  dur_s: [10, 600]
+errors:
+- id: s08_value
+  type: wrong_value
+  step: s08
+  commit: s09
+  severity: 2
+  note: 'needs review: drafted by assistant.authoring, not SOP text'
+- id: s10_value
+  type: wrong_value
+  step: s10
+  commit: s11
+  severity: 2
+  note: 'needs review: drafted by assistant.authoring, not SOP text'
+- id: s15_value
+  type: wrong_value
+  step: s15
+  commit: s16
+  severity: 2
+  note: 'needs review: drafted by assistant.authoring, not SOP text'
+- id: s20_object
+  type: wrong_object
+  step: s20
+  commit: s21
+  severity: 2
+  note: 'needs review: drafted by assistant.authoring, not SOP text'
+- id: s20_value
+  type: wrong_value
+  step: s20
+  commit: s21
+  severity: 2
+  note: 'needs review: drafted by assistant.authoring, not SOP text'

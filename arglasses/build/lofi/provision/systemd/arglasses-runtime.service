@@ -1,0 +1,43 @@
+# LoFi live runtime (build/lofi/provision; item lofi-provision). Written for systemd 252 (Debian bookworm).
+# - `--live --config` is added to lofi_runtime.py by the lofi-live-loop lane; install.sh enables this unit only once
+#   lofi_runtime.py --help lists --live and /etc/arglasses/live.yaml exists.
+# - EnvironmentFile is read by PID 1 as root before the service starts, so the key file stays root:root 0600 and
+#   the service user never needs read access to it. It holds ANTHROPIC_API_KEY and ARGLASSES_CLAUDE_MODEL.
+# - Groups: video for the camera (/dev/video*, /dev/media*, /dev/dma_heap/*) and input for an HID foot switch.
+#   PrivateDevices= is not set: it would hide the camera nodes.
+# - The runtime directory /run/arglasses (0700, owned by arglasses) carries the poweroff and procedure requests that
+#   the root path units arglasses-poweroff.path and arglasses-procedure.path watch.
+# - No network-online dependency: the gateway is on loopback and cloud egress is off by default (P34).
+[Unit]
+Description=arglasses LoFi: live runtime (camera, OCR, engine, cues to the G2 through the gateway)
+Documentation=file:///opt/arglasses/app/build/lofi/provision/README.md
+Wants=arglasses-gateway.service
+After=arglasses-gateway.service network.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=arglasses
+Group=arglasses
+SupplementaryGroups=video input
+WorkingDirectory=/opt/arglasses/app
+EnvironmentFile=/etc/arglasses/claude.env
+Environment=PYTHONUNBUFFERED=1
+Environment=ARGLASSES_OUT=/var/lib/arglasses/sessions
+ExecStart=/opt/arglasses/venv/bin/python3 -m build.lofi.runtime.lofi_runtime --live --config /etc/arglasses/live.yaml
+StateDirectory=arglasses
+StateDirectoryMode=0700
+RuntimeDirectory=arglasses
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

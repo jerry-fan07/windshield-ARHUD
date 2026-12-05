@@ -30,7 +30,8 @@ Blind intervals and the gap screen. An outage starts at the channel's last ok be
 was seen) or at its first failing beat (an event-driven channel: gateway, cloud), and ends at the ok beat that
 restores it. After recovery, recovered() hands the loop each newly closed interval once (an interval still
 overlapping an open outage of the same group, camera+ocr or gateway+g2, waits for it). gap_report() turns it into a
-gap screen: a header naming what was lost and when, plus one ASK per step passed while blind, in the engine's own
+gap screen: a header naming what was lost, when, and how many steps were not checked, plus one ASK per step passed
+while blind (as many as fit; the renderer logs the rest as dropped), in the engine's own
 ASK wording ("I could not confirm '<step>' was done. Please check.", the form assistant/guard.py exempts), as
 engine-agnostic dicts and as assistant.events.Alert objects for the dispatcher. assistant/engine.py is not changed:
 the gap ASKs go to the display like engine ASKs; they do not mark the engine's own gates as asked, so an engine gate
@@ -103,8 +104,12 @@ KNOWN_CHECKS = CLOUD_CHECKS + ("object", "value", "wells")  # the engine's check
 # photographs (is a one-glyph change visible at a glance on the lens?).
 GLYPHS = ("|", "/", "-", "+")
 HEARTBEAT_S = 1.0  # ASSUMED: repaint period of the status line; replace with M1/M16 (BLE and G2 battery cost per write)
-IMX708_AUTOSUSPEND_S = 5.0  # data/lofi-order-risks.yaml#lofirisk-u6248-power-and-hot-unplug.imx708_reinit_after_power_off
-RESTART_WAIT_S = 6.0  # > 5 s: ...#lofirisk-u6248-power-and-hot-unplug.recovery_wait_s (UNVERIFIED); +1 s ASSUMED margin
+# imx708 runtime-PM autosuspend after stream-off, 5000 ms:
+# data/lofi-order-risks.yaml#lofirisk-u6248-power-and-hot-unplug.imx708_reinit_after_power_off
+IMX708_AUTOSUSPEND_S = 5.0
+# More than 5 s between stop and restart: data/lofi-order-risks.yaml#lofirisk-u6248-power-and-hot-unplug.recovery_wait_s
+# (UNVERIFIED inference; M17 tests it). The extra 1 s is an ASSUMED margin.
+RESTART_WAIT_S = 6.0
 RESTART_ATTEMPTS = 3  # ASSUMED: replace with M17 (attempts needed over 10 live unplugs)
 RESTART_STEP_TIMEOUT_S = 10.0  # ASSUMED: longest a stop/start/close/probe may take before it counts as hung (M17 logs)
 RESTART_COOLDOWN_S = 30.0  # ASSUMED: pause before the next round after a round of failed attempts
@@ -223,11 +228,12 @@ class HealthMonitor:
                     ch.episode["checks"] |= set(self._cloud_off)
             else:
                 up = bool(ok)
+            if not ok:
+                ch.fails += 1
             if not up:
                 if ch.ok:
                     ch.fail_since = now
                 ch.ok = False
-                ch.fails += 1
                 self._refresh(now)
                 if ch.episode is not None and name == "cloud":
                     ch.episode["checks"] |= set(self._cloud_off)
@@ -279,8 +285,10 @@ class HealthMonitor:
         return "ON"
 
     def glyph(self) -> str:
-        """The heartbeat glyph. It moves on once per beat cycle: if any beat arrived since the last call. A loop that
-        has stopped beating keeps the same glyph on every repaint, so a frozen screen or loop is visible."""
+        """The heartbeat glyph. It moves on once per beat cycle: if any beat arrived since the last call (the gateway's
+        own POST results included, so every screen the Pi sends while it is alive carries a new glyph). A glyph that
+        stops changing means the screen is no longer updated: the G2, its link or the whole process has frozen. A
+        stalled camera with a live Pi shows as the NO CAM token instead (the heartbeat repaint carries it)."""
         with self._lock:
             if self._beats != self._glyph_beats:
                 self._glyph_i = (self._glyph_i + 1) % len(GLYPHS)
@@ -461,11 +469,13 @@ def gap_report(interval, steps, *, label=None, checks_off=(), wall=None, rendere
             continue
         chosen.append((sid, name))
     what = ", ".join(dict.fromkeys(LABEL.get(c, c) for c in channels))
-    span = f"{what} lost {label(a)}-{label(b)} ({duration_text(b - a)})."
+    span = f"{what} lost {label(a)}-{label(b)} ({duration_text(b - a)})"
     ev = {"check": "gap", "gap_s": [a, b], "gap_unix": [wall(a), wall(b)], "channels": list(channels)}
     if "cloud" in channels:
         ev["cloud_off"] = off
-    head_msg = span + (" Please check the steps done in that time." if chosen else "")
+    n = len(chosen)
+    # the count tells the wearer how many steps to check even when not every step ASK fits on the screen
+    head_msg = span + (f": {n} step{'s' if n != 1 else ''} not checked." if n else ".")
     if guard.check(head_msg):  # cannot happen (fixed words, digits and channel labels); a hard stop all the same
         head_msg = "Observation only."
     header = {"level": "ASK" if chosen else "CUE", "type": "gap", "step": chosen[0][0] if chosen else "",
@@ -769,8 +779,11 @@ def sd_notify(state: str, env=None) -> bool:
         return False
     if addr[0] == "@":
         addr = "\0" + addr[1:]
+    af_unix = getattr(socket, "AF_UNIX", None)
+    if af_unix is None:
+        return False
     try:
-        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM | socket.SOCK_CLOEXEC) as s:
+        with socket.socket(af_unix, socket.SOCK_DGRAM | getattr(socket, "SOCK_CLOEXEC", 0)) as s:
             s.connect(addr)
             s.sendall(state.encode("utf-8"))
         return True

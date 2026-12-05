@@ -29,9 +29,10 @@ from ..live.match import DEFAULT_MATCHER, levenshtein, norm_text, normalise
 
 CSV_COLUMNS = ("text", "lookalikes", "char_mm", "char_mm_src", "src")
 SEP = "|"
-CHAR_MM_ASSUMED = ("ASSUMED: not measured; measure the cap height of the smallest characters on the printed label "
-                   "with a scale or caliper")
-CHAR_MM_NONE = "ASSUMED: no size yet; a photo without a scale gives none (measure the printed label)"
+CHAR_MM_ASSUMED = ("ASSUMED: given without a source; replace with the cap height of the smallest characters on the "
+                   "printed label, measured with a caliper or a scale in the photo")
+CHAR_MM_NONE = ("ASSUMED: not measured yet (char_mm empty); measure the cap height of the smallest characters on the "
+                "printed label with a caliper or a scale in the photo")
 # Look-alike rule: Levenshtein distance between the normalised texts (assistant/live/match.py normalise: casefold,
 # o->0, i/l->1, alphanumerics only) of at most 1 when either text is shorter than LONG characters, else at most 2.
 # ASSUMED: a reviewer's rule of thumb; replace with the site's own confusion data or the bench (bench/LOOKALIKE.md).

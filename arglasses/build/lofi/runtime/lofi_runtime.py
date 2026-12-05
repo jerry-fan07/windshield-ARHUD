@@ -5,6 +5,14 @@
     python3 build/lofi/runtime/lofi_runtime.py --replay s.jsonl --backend gateway \
         --gateway-url http://127.0.0.1:8765 --gateway-config ~/men-g2-ble-gateway/config/gateway.yaml --out DIR
     python3 build/lofi/runtime/lofi_runtime.py --replay s.jsonl --backend console --out DIR
+    python3 build/lofi/runtime/lofi_runtime.py --live --config build/lofi/live/config.example.yaml --out DIR
+    python3 build/lofi/runtime/lofi_runtime.py --live --config CFG --frames FRAMES_DIR --inputs in.jsonl --out DIR
+
+--live runs the live catch loop (build/lofi/live/loop.py: camera, OCR, 2D codes and the cloud checks through
+assistant.live.AttributedSource to the engine and the display; its docstring lists what it writes). Its settings come
+from the --config YAML (build/lofi/live/config.example.yaml); --frames replaces the camera with recorded frames,
+--inputs adds scripted voice / switch inputs and --dry-run forces the in-process mock gateway. --replay and --live
+exclude each other; everything below describes --replay, which is unchanged.
 
 The session file is what `python3 -m assistant.session --export ...` writes (or a recorded session in the same
 format). The loop is assistant.session.run itself, driven through an engine proxy that hands each Alert to the
@@ -223,7 +231,11 @@ def frame_rows(obs, started_unix: float, end_t: float, fps: float = FRAME_LOG_FP
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="LoFi runtime: replay a session through the engine to a G2 display "
                                              "backend (every output file begins with DRYRUN)")
-    ap.add_argument("--replay", required=True, help="session JSONL (python3 -m assistant.session --export ...)")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--replay", help="session JSONL (python3 -m assistant.session --export ...)")
+    mode.add_argument("--live", action="store_true", help="run the live catch loop (build/lofi/live/loop.py)")
+    ap.add_argument("--config", help="--live: run config YAML (build/lofi/live/config.example.yaml)")
+    ap.add_argument("--frames", help="--live: recorded frames directory (frames.jsonl) instead of the camera")
     ap.add_argument("--backend", choices=["mock", "gateway", "console"], default="mock")
     ap.add_argument("--gateway-url", default=DEFAULT_URL)
     ap.add_argument("--gateway-config", help="the gateway's config YAML, to log ble.text_queue_interval_ms")
@@ -326,8 +338,27 @@ def replay(a) -> dict:
             "queue_interval_ms": backend.queue_interval_ms, "mock_requests": len(mock.requests) if mock else None}
 
 
+def live(a) -> int:
+    """--live: the live catch loop (build/lofi/live/loop.py run_from_args)."""
+    lofi = str(HERE.parent)
+    if lofi not in sys.path:
+        sys.path.insert(0, lofi)
+    from live.loop import run_from_args
+    return run_from_args(a)
+
+
 def main(argv=None) -> int:
-    a = build_parser().parse_args(argv)
+    ap = build_parser()
+    a = ap.parse_args(argv)
+    if a.live:
+        if not a.config:
+            print("lofi_runtime: --live needs --config <yaml> (build/lofi/live/config.example.yaml)", file=sys.stderr)
+            return 2
+        try:
+            return live(a)
+        except OutDirError as e:
+            print(f"lofi_runtime: {e}", file=sys.stderr)
+            return 2
     try:
         s = replay(a)
     except OutDirError as e:

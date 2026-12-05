@@ -1,0 +1,525 @@
+# Human-subjects approval path, people budget and site data handling: records for research/human-subjects-path.md and
+# designs/data-handling.md (cycle 5 side lane human-subjects-data-sheet; critique c005 #9 and #12; 2026-12-05).
+# Every number is {v, src, tag}. eCFR text was read 2026-12-05 through the versioner API
+# (https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-NN.xml?part=..&section=..); the src gives the stable
+# eCFR section URL. Anthropic pages were read with curl on platform.claude.com and www.anthropic.com. Fee, wage and
+# turnaround figures are search extracts (hosts not reachable from this sandbox: research.rutgers.edu, www.bumc.bu.edu,
+# www.wcgclinical.com, www.bls.gov, www.onetonline.org) and are tagged UNVERIFIED. These records are plans and facts
+# for user and site decisions; no design params leaf cites them today, so they change no score.
+
+# ---------------------------------------------------------------- when review is needed (45 CFR 46, 21 CFR 56)
+- id: hs-45cfr46-scope-research
+  category: standard
+  name: 45 CFR 46.101-46.102 (Common Rule) - who it binds and what counts as research
+  vendor: US HHS (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.101
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    federal_nexus_required: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.101 (46.101(a): 'applies to all research involving human subjects conducted, supported, or otherwise subject to regulation by any Federal department or agency'; read 2026-12-05)", tag: null}
+    state_law_unaffected: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.101 (46.101(f): 'does not affect any state or local laws or regulations ... that provide additional protections for human subjects'; read 2026-12-05)", tag: null}
+    research_definition: {v: "a systematic investigation, including research development, testing, and evaluation, designed to develop or contribute to generalizable knowledge", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.102 (46.102(l); read 2026-12-05)", tag: null}
+    minimal_risk_definition: {v: "harm or discomfort not greater than ordinarily encountered in daily life or during routine physical or psychological examinations or tests", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.102 (46.102(j); read 2026-12-05)", tag: null}
+    pilot_meets_research_definition: {v: true, src: "derived: research/pilot-protocol.md sections 7.4-7.5 (preregistered hypotheses H1-H5 against fixed targets, a frozen analysis commit, seeded errors with known denominators) is a systematic investigation designed to produce generalizable knowledge under 46.102(l); the participants are living individuals studied through intervention and interaction (46.102(e)(1))", tag: null}
+  notes: >-
+    Decision-tree inputs for research/human-subjects-path.md section 2. A privately funded study at a private host is
+    outside the Common Rule unless a federal agency supports or regulates it (46.101(a)); state law still applies
+    (46.101(f)). Whether any federal money is involved is a user decision (open question 1 of the note). The user's own
+    M30 bench test is not human-subjects research (cycles/c005/critique.md finding 9 'Dropped or changed').
+
+- id: hs-45cfr46-exempt-d3
+  category: standard
+  name: 45 CFR 46.104(d)(3) - exempt benign behavioral interventions (the only exempt category that fits the pilot)
+  vendor: US HHS (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    adults_only: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104 (46.104(d)(3)(i): 'collection of information from an adult subject through verbal or written responses (including data entry) or audiovisual recording if the subject prospectively agrees'; read 2026-12-05)", tag: null}
+    identifiable_route_needs_limited_irb_review: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104 (46.104(d)(3)(i)(C): identity 'can readily be ascertained ... and an IRB conducts a limited IRB review to make the determination required by § 46.111(a)(7)'; read 2026-12-05)", tag: null}
+    criterion_b_text: {v: "disclosure would not reasonably place subjects at risk of criminal or civil liability or be damaging to their financial standing, employability, educational advancement, or reputation", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104 (46.104(d)(3)(i)(B); read 2026-12-05)", tag: null}
+    benign_criteria: {v: "brief in duration, harmless, painless, not physically invasive, not likely to have a significant adverse lasting impact, not offensive or embarrassing", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104 (46.104(d)(3)(ii); read 2026-12-05)", tag: null}
+    deception_needs_prospective_authorization: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104 (46.104(d)(3)(iii): exemption 'not applicable unless the subject authorizes the deception through a prospective agreement to participate in research in circumstances in which the subject is informed that he or she will be unaware of or misled regarding the nature or purposes of the research'; read 2026-12-05)", tag: null}
+    d2_covers_an_intervention: {v: false, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.104 (46.104(d)(2): 'Research that only includes interactions involving educational tests ..., survey procedures, interview procedures, or observation of public behavior'; read 2026-12-05)", tag: null}
+  notes: >-
+    Fit to the pilot (derived; the IRB decides): seeded errors and a worn display are an intervention, so (d)(2) does not
+    apply. Identifiable video of a technician making errors could damage employability or reputation, so (A) and (B)
+    are unsafe and the route is (C), with limited IRB review of privacy and confidentiality. The consent line 'you will
+    not be told which' (research/pilot-protocol.md 2.4) is written as the prospective authorization (iii) asks for.
+    Whether 55.4-minute wet-lab sessions (data/pilot-protocol.yaml#pilot-plan-lofi.seeds_per_session_h_wet) wearing a
+    head-worn display and camera under an OTG protector are 'benign' under (ii) is
+    the IRB's call (ASSUMED: uncertain). If not exempt, expedited review applies
+    (data/human-subjects.yaml#hs-expedited-review-categories-1998).
+
+- id: hs-45cfr46-limited-and-continuing-review
+  category: standard
+  name: 45 CFR 46.111(a)(7) privacy criterion and 46.109(f) continuing-review exceptions
+  vendor: US HHS (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.111
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    privacy_criterion_text: {v: "adequate provisions to protect the privacy of subjects and to maintain the confidentiality of data", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.111 (46.111(a)(7); read 2026-12-05)", tag: null}
+    continuing_review_required_if_expedited: {v: false, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.109 (46.109(f)(1)(i): 'Unless an IRB determines otherwise, continuing review of research is not required' for research eligible for expedited review; read 2026-12-05)", tag: null}
+    continuing_review_required_if_limited_review: {v: false, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.109 (46.109(f)(1)(ii): limited IRB review under 46.104(d)(3)(i)(C); read 2026-12-05)", tag: null}
+  notes: >-
+    The data-handling sheet (designs/data-handling.md) is the document an IRB reads for the 46.111(a)(7) determination.
+    No continuing-review fee recurs on either the exempt-(C) or the expedited route unless the IRB decides otherwise.
+
+- id: hs-expedited-review-categories-1998
+  category: standard
+  name: Expedited-review categories (OPRR/FDA 1998, 63 FR 60364) - categories 6 and 7 and paragraph (C)
+  vendor: US FDA / HHS
+  price_usd: 0
+  price_src: https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/categories-research-may-be-reviewed-institutional-review-board-irb-through-expedited-review
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    category_6_text: {v: "Collection of data from voice, video, digital, or image recordings made for research purposes", src: "https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/categories-research-may-be-reviewed-institutional-review-board-irb-through-expedited-review (read with curl 2026-12-05; page 'Content current as of 09/18/2015')", tag: null}
+    category_7_includes_human_factors: {v: true, src: "https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/categories-research-may-be-reviewed-institutional-review-board-irb-through-expedited-review (category 7: research employing '... program evaluation, human factors evaluation, or quality assurance methodologies'; read 2026-12-05)", tag: null}
+    categories_fitting_pilot: {v: [6, 7], src: "derived: the pilot records video and audio for research (category 6) and is a human-factors evaluation of an assistant (category 7), research/pilot-protocol.md sections 2 and 5.1, against the category texts of https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/categories-research-may-be-reviewed-institutional-review-board-irb-through-expedited-review", tag: null}
+    paragraph_c_text: {v: "not used where identification would damage financial standing, employability, insurability, reputation, or be stigmatizing, unless reasonable and appropriate protections keep privacy and confidentiality risks no greater than minimal", src: "https://www.fda.gov/science-research/clinical-trials-and-human-subject-protection/categories-research-may-be-reviewed-institutional-review-board-irb-through-expedited-review (paragraph (C); read 2026-12-05)", tag: null}
+  notes: >-
+    Paragraph (C) is why the data-handling sheet bars supervisors and employers from identifiable video and bars any
+    disciplinary use: those protections are what keep an error-recording study eligible for expedited review.
+
+- id: hs-45cfr46-consent-documentation
+  category: standard
+  name: 45 CFR 46.116-46.117 - consent elements, alteration for incomplete disclosure, written documentation
+  vendor: US HHS (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.116
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    confidentiality_statement_required: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.116 (46.116(b)(5): 'A statement describing the extent, if any, to which confidentiality of records identifying the subject will be maintained'; read 2026-12-05)", tag: null}
+    future_use_statement_required: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.116 (46.116(b)(9): one of two statements on whether de-identified information could be used for future research; read 2026-12-05)", tag: null}
+    alteration_conditions: {v: "IRB finds and documents: no more than minimal risk; not practicable without the alteration; (if identifiable data are used) not practicable without them; rights and welfare not adversely affected; pertinent information after participation whenever appropriate", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.116 (46.116(f)(2)-(3)(i)-(v); read 2026-12-05)", tag: null}
+    written_signed_form_required: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.117 (46.117(a): 'a written informed consent form approved by the IRB and signed (including in an electronic format)'; read 2026-12-05)", tag: null}
+  notes: >-
+    The cloud provider, what goes to it and its retention terms belong in the 46.116(b)(5) statement; the withdraw-your-
+    data offer at debrief (research/pilot-protocol.md 2.4) is the 'pertinent information after participation' of
+    46.116(f)(3)(v).
+
+- id: hs-45cfr46-irb-records-retention
+  category: standard
+  name: 45 CFR 46.115(b) - IRB and research records retention
+  vendor: US HHS (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.115
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    irb_records_retention_years_min: {v: 3, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-46/subpart-A/section-46.115 (46.115(b): 'retained for at least 3 years, and records relating to research that is conducted shall be retained for at least 3 years after completion of the research'; read 2026-12-05)", tag: null}
+  notes: >-
+    This binds IRB records (protocols, consent forms, minutes). No federal rule found here sets how long participant
+    video is kept; the protocol and consent set it (research/human-subjects-path.md section 5).
+
+- id: hs-21cfr56-fda-irb-scope
+  category: standard
+  name: 21 CFR 56.101(a) - scope of FDA's IRB rule
+  vendor: US FDA (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-56/subpart-A/section-56.101
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    scope_text: {v: "clinical investigations regulated by FDA under sections 505(i) and 520(g), and clinical investigations that support applications for research or marketing permits for FDA-regulated products, including medical devices and electronic products", src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-56/subpart-A/section-56.101 (56.101(a); read 2026-12-05)", tag: null}
+    applies_to_pilot: {v: false, src: "derived: the pilot supports no FDA application (research/pilot-protocol.md, purpose: measuring R-AI-4..8) and the glasses are not intended for diagnosis or treatment (README.md safety statement); 56.101(a) then does not reach it", tag: null}
+  notes: >-
+    If a later version claims a medical purpose or is submitted to FDA, this changes. Not a medical device is a
+    reading of the program's stated use, not an FDA determination.
+
+- id: hs-ohrp-qi-exempt-and-2018-rule
+  category: standard
+  name: OHRP guidance on quality improvement and exempt determinations; 2018 rule ended FWA extension (search extracts)
+  vendor: US HHS OHRP
+  price_usd: 0
+  price_src: https://www.hhs.gov/ohrp/regulations-and-policy/guidance/faq/quality-improvement-activities/index.html
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    qi_with_research_purpose_covered: {v: true, src: "https://www.hhs.gov/ohrp/regulations-and-policy/guidance/faq/quality-improvement-activities/index.html (search extract via scout 1, 2026-12-05; www.hhs.gov answered 000 to the proxy: intent to publish is not the test, and QI designed also to accomplish a research purpose can be covered)", tag: UNVERIFIED}
+    investigator_self_exemption_discouraged: {v: true, src: "https://www.hhs.gov/ohrp/regulations-and-policy/guidance/faq/exempt-research-determination (search extract via scout 1; investigators should not make their own exempt determinations)", tag: UNVERIFIED}
+    fwa_extension_to_unfunded_research_available: {v: false, src: "https://www.coloradocollege.edu/other/irb/_documents/Final-Rule-Material-Overview-of-the-Final-Rule-Revisions.pdf (search extract via scout 1; the 2018 rule removed the 'check the box' FWA extension; final rule 82 FR 7149, 2017-01-19, not read)", tag: UNVERIFIED}
+  notes: >-
+    www.hhs.gov did not answer from this sandbox (scout 1); allowing it would verify the first two rows. The
+    www.federalregister.gov API (read 2026-12-05) confirms the final rule's citation, 82 FR 7149 of 2017-01-19, but its
+    full text redirects to the refused unblock.federalregister.gov, so the third row stays UNVERIFIED.
+
+# ---------------------------------------------------------------- IRB fees and turnaround (search extracts)
+- id: hs-irb-fee-advarra
+  category: other
+  name: Advarra IRB standard fee schedule (2023 and 2025 copies hosted by Rutgers)
+  vendor: Advarra
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    exempt_determination_usd_2025: {v: 1345, src: "https://research.rutgers.edu/system/files/2025-04/advarra-standard-irb-fee-schedule.pdf (search extract via scout 1; 'Non-Human Subject, HUD or Exempt from IRB Review Determination' $1,345 per protocol, effective 2025-01-01 to 2025-12-31)", tag: UNVERIFIED}
+    main_icf_usd_2025: {v: 3000, src: "https://research.rutgers.edu/system/files/2025-04/advarra-standard-irb-fee-schedule.pdf (search extract via scout 1; 'Main ICF (Investigator-Initiated/Social/Behavioral Studies, All Device Studies)' $3,000 per item)", tag: UNVERIFIED}
+    exempt_determination_usd_2023: {v: 1155, src: "https://research.rutgers.edu/system/files/2023-02/Advarra-IRB-Fee-Schedule-2023.pdf (search extract via scout 1)", tag: UNVERIFIED}
+    multisite_initial_protocol_usd_2023: {v: 1515, src: "https://research.rutgers.edu/system/files/2023-02/Advarra-IRB-Fee-Schedule-2023.pdf (search extract via scout 1)", tag: UNVERIFIED}
+  notes: >-
+    research.rutgers.edu refused the proxy (scout 1). The 2025 extract gives no single-site initial-review fee, so an
+    Advarra expedited review is not priced here; the consent-form fee alone exceeds the protocol's ASSUMED $0-2,000.
+
+- id: hs-irb-fee-wcg
+  category: other
+  name: WCG IRB fees (2026 copies hosted by Boston University and UIC)
+  vendor: WCG Clinical
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    initial_review_usd_2026: {v: [1994, 6099], src: "https://www.bumc.bu.edu/irb/files/2026/01/WCG-IRB-Standard-Fee-Schedule.pdf ($1,994 'Initial Study Review' with protocol, materials and 1 consent form) and https://research.uic.edu/compliance/human-subjects-irbs-2/investigator/irb-fees/ ($6,099 from 2026-01-01); both search extracts via scout 1; probably different scopes", tag: CONFLICT}
+    same_fee_exempt_expedited_full: {v: true, src: "https://www.wcgclinical.com/guides/wcg-irb-guide-for-researchers/fees/ (search extract via scout 1; one protocol fee whatever the review level; exempt determinations merged into the single process from 2025-01-02)", tag: UNVERIFIED}
+  notes: >-
+    www.bumc.bu.edu and www.wcgclinical.com refused the proxy (scout 1). Ask WCG for a dated written quote.
+
+- id: hs-irb-fee-brany
+  category: other
+  name: BRANY IRB exempt determination fee (2025 multisite schedule hosted by Rutgers)
+  vendor: BRANY
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    exempt_determination_usd_2025: {v: 1315, src: "https://research.rutgers.edu/system/files/2025-10/brany-multisite-irb-fee-schedule.pdf (search extract via scout 1; per site application, grant-funded schedule effective 2025-01-01)", tag: UNVERIFIED}
+  notes: Grant-funded schedule; an industry or self-funded rate may differ.
+
+- id: hs-irb-fee-wvu-external
+  category: other
+  name: West Virginia University IRB fees for external or industry-funded studies (effective 2026-02-16)
+  vendor: West Virginia University
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    exempt_initial_usd: {v: 1000, src: "https://human.research.wvu.edu/files/d/83030dd3-6899-47b8-b66f-c6c9b35ebfca/irb-review-fees-2.pdf (search extract via scout 1)", tag: UNVERIFIED}
+    expedited_initial_usd: {v: 1750, src: "https://human.research.wvu.edu/files/d/83030dd3-6899-47b8-b66f-c6c9b35ebfca/irb-review-fees-2.pdf (search extract via scout 1)", tag: UNVERIFIED}
+    full_board_initial_usd: {v: 3000, src: "https://human.research.wvu.edu/files/d/83030dd3-6899-47b8-b66f-c6c9b35ebfca/irb-review-fees-2.pdf (search extract via scout 1)", tag: UNVERIFIED}
+    exempt_continuing_usd: {v: 750, src: "https://human.research.wvu.edu/files/d/83030dd3-6899-47b8-b66f-c6c9b35ebfca/irb-review-fees-2.pdf (search extract via scout 1)", tag: UNVERIFIED}
+  notes: A university IRB usually reviews only studies with a local investigator; shown as a price reference.
+
+- id: hs-irb-fee-university-exempt-others
+  category: other
+  name: Other university IRB fees for industry or external exempt and minimal-risk review
+  vendor: Georgetown, Pitt, Saint Luke's KC, University of Iowa
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    exempt_initial_usd_georgetown_pitt: {v: 1000, src: "https://researchservices.georgetown.edu/irb-fees/ and https://www.orp.pitt.edu/node/638 (search extracts via scout 1; industry exempt initial review)", tag: UNVERIFIED}
+    exempt_initial_usd_saint_lukes: {v: 1750, src: "https://www.saintlukeskc.org/medical-professionals/institutional-review-board-irb-review-fee-schedule (search extract via scout 1)", tag: UNVERIFIED}
+    relying_site_minimal_risk_usd_iowa: {v: 1500, src: "https://hso.research.uiowa.edu/sites/hso.research.uiowa.edu/files/2025-08/FY26_IRB_FEES.pdf (search extract via scout 1; FY26 per relying site, minimal-risk initial review)", tag: UNVERIFIED}
+  notes: Price references only.
+
+- id: hs-irb-turnaround-claims
+  category: other
+  name: IRB turnaround claims (vendor pages and one university page)
+  vendor: Advarra, WCG, university IRBs
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    advarra_minimal_risk_business_days: {v: [1, 2], src: "https://advarra.com/info-sheet/institutional-review-board-irb-services (search extract via scout 1; minimal-risk new protocol plus initial consent)", tag: UNVERIFIED}
+    wcg_exempt_business_days: {v: [1, 3], src: "https://www.wcgclinical.com/insights/how-long-does-irb-approval-take/ (search extract via scout 1)", tag: UNVERIFIED}
+    wcg_full_board_days: {v: [5, 8], src: "https://www.wcgclinical.com/insights/types-of-irb-review/ (search extract via scout 1)", tag: UNVERIFIED}
+    university_exempt_business_days: {v: [10, 14], src: "https://viceprovost.tufts.edu/sber-irb-turnaround-times (search extract via scout 1; another university reported a 12-day median)", tag: UNVERIFIED}
+  notes: Vendor claims, not quotes; the protocol's own revisions add calendar time.
+
+# ---------------------------------------------------------------- wage references for the people budget (search extracts)
+- id: hs-wage-bls-aircraft-mechanics
+  category: statistic
+  name: BLS median wage, aircraft mechanics and service technicians (SOC 49-3011), May 2024
+  vendor: US BLS (OEWS / Occupational Outlook Handbook)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    median_annual_usd: {v: 78680, src: "https://www.bls.gov/ooh/installation-maintenance-and-repair/aircraft-and-avionics-equipment-mechanics-and-technicians.htm (search extract 2026-12-05: 'The median annual wage for aircraft mechanics and service technicians was $78,680 in May 2024'; www.bls.gov answered 000)", tag: UNVERIFIED}
+    median_hourly_usd: {v: 37.83, src: "https://www.onetonline.org/link/localwages/49-3011.00 (search extract 2026-12-05: hourly median $37.83, BLS 2024 wage data; equals $78,680 / 2,080 h; www.onetonline.org refused by the proxy)", tag: UNVERIFIED}
+  notes: National median; local rates differ. Used as an upper reference for paying aircraft-setting participants.
+
+- id: hs-wage-bls-biological-technicians
+  category: statistic
+  name: BLS median wage, biological technicians (SOC 19-4021), May 2024
+  vendor: US BLS (Occupational Outlook Handbook)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    median_annual_usd: {v: 52000, src: "https://www.bls.gov/ooh/life-physical-and-social-science/biological-technicians.htm (search extract 2026-12-05: median annual wage $52,000 in May 2024; www.bls.gov answered 000)", tag: UNVERIFIED}
+    median_hourly_usd: {v: 25.00, src: "https://www.bls.gov/ooh/life-physical-and-social-science/biological-technicians.htm (search extract 2026-12-05: Quick Facts $25.00 per hour)", tag: UNVERIFIED}
+  notes: Wet-lab participant reference (teaching-lab bench work with water and dyes).
+
+- id: hs-wage-bls-clinical-lab-technologists
+  category: statistic
+  name: BLS median wage, clinical laboratory technologists and technicians (SOC 29-2010), May 2024
+  vendor: US BLS (Occupational Outlook Handbook)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    median_annual_usd: {v: 61890, src: "https://www.bls.gov/ooh/healthcare/clinical-laboratory-technologists-and-technicians.htm (search extract 2026-12-05: median annual wage $61,890 in May 2024; www.bls.gov answered 000)", tag: UNVERIFIED}
+    median_hourly_usd: {v: 29.75, src: "https://www.bls.gov/ooh/healthcare/clinical-laboratory-technologists-and-technicians.htm (search extract 2026-12-05: $29.75 per hour)", tag: UNVERIFIED}
+  notes: High-case wet-lab reference.
+
+- id: hs-wage-bls-social-science-research-assistants
+  category: statistic
+  name: BLS median wage, social science research assistants (SOC 19-4061)
+  vendor: US BLS (OEWS) and O*NET
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    median_hourly_usd_may2023: {v: 27.11, src: "https://www.bls.gov/oes/2023/may/oes194061.htm (search extract 2026-12-05: percentile table, median $27.11 per hour, $56,400 per year; www.bls.gov answered 000)", tag: UNVERIFIED}
+    onet_median_hourly_usd: {v: 29.81, src: "https://www.onetonline.org/link/localwages/19-4061.00 (search extract 2026-12-05; reference year not stated in the extract; host refused by the proxy)", tag: UNVERIFIED}
+  notes: >-
+    Reference rate for annotators, adjudicators and experimenters (research assistants). Wages only: fringe and
+    institutional overhead are not included anywhere in this file.
+
+# ---------------------------------------------------------------- effort reference: de-identifying video
+- id: hs-ego4d-deidentification-effort
+  category: statistic
+  name: Ego4D de-identification labour per hour of egocentric video
+  vendor: Grauman et al., Ego4D (arXiv 2110.07058)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    video_h: {v: 500, src: "https://arxiv.org/pdf/2110.07058 (PDF p.17, 'Time costs': 'to de-identify 500 hours of video data, it took 780 hours of manual labor'; read with curl 2026-12-05)", tag: null}
+    labour_h: {v: 780, src: "https://arxiv.org/pdf/2110.07058 (PDF p.17: 250 + 115 + 115 + 50 + 250 = 780 h over three review passes; read 2026-12-05)", tag: null}
+    labour_h_per_video_h: {v: 1.56, src: "derived: 780 / 500 (data/human-subjects.yaml#hs-ego4d-deidentification-effort.labour_h and .video_h)", tag: null}
+  notes: >-
+    Faces, number plates and other PII blurred with commercial tools, then reviewed by people. Setting differences:
+    unscripted in-the-wild footage with many bystanders; a bench or hangar pilot has fewer bystanders but more labels
+    and screens. Used only for the conditional de-identification line of the people budget (if video is kept or
+    shared beyond the study). The paper's '250,000 hours of annotator effort' covers multi-benchmark labels and is
+    not a transfer for the pilot's truth annotation, whose 3 h per video hour stays ASSUMED.
+
+# ---------------------------------------------------------------- the LoFi pilot people budget
+- id: hs-people-budget-lofi-pilot
+  category: statistic
+  name: LoFi seeded-error pilot people budget (replaces the ASSUMED ~$22k of research/pilot-protocol.md section 8)
+  vendor: research/human-subjects-path.md section 6
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    protocol_people_usd: {v: 22190, src: "derived: research/pilot-protocol.md section 8 items 34-36: 150.5 h x $30 = $4,515 + 627 h x $25 = $15,675 + up to $2,000 IRB fees (all three rates ASSUMED input)", tag: null}
+    participant_h_wet: {v: 76.3, src: "derived: 24 participants (data/pilot-protocol.yaml#pilot-plan-lofi.participants_wet) x (arm A 55.4 + arm B 55.4 + Wizard-of-Oz 19.9 min) = 52.3 h + 48 sessions x 0.5 h consent, fitting and debrief (ASSUMED input, research/pilot-protocol.md item 34)", tag: null}
+    participant_h_aircraft: {v: 74.3, src: "derived: arm A as run 62.7 h (data/pilot-protocol.yaml#pilot-plan-lofi.arm_a_hours_as_run) - wet arm A 22.2 h = 40.5 h + 22 x (16.0 + 16.0 min) = 11.7 h + 44 sessions x 0.5 h (ASSUMED input)", tag: null}
+    compensation_usd: {v: [4718, 5081], src: "derived: 74.3 h x $37.83 (data/human-subjects.yaml#hs-wage-bls-aircraft-mechanics.median_hourly_usd) + 76.3 h x $25.00 (data/human-subjects.yaml#hs-wage-bls-biological-technicians.median_hourly_usd) or x $29.75 (data/human-subjects.yaml#hs-wage-bls-clinical-lab-technologists.median_hourly_usd); pay-at-median-wage rule and 0.5 h per session are ASSUMED inputs", tag: null}
+    annotation_h: {v: 627, src: "derived: 104.5 h of video x 2 annotators x 3 h per video hour (research/pilot-protocol.md item 35; the 3 h ratio is an ASSUMED input until Phase 0)", tag: null}
+    annotation_usd: {v: [16998, 18691], src: "derived: 627 h x $27.11 or $29.81 (data/human-subjects.yaml#hs-wage-bls-social-science-research-assistants; hours rest on an ASSUMED input)", tag: null}
+    staff_h: {v: 210.3, src: "derived: experimenter 1 at every participant hour 150.5 + experimenter 2 staging and quarantine 92 sessions x 0.5 h (ASSUMED input) = 46 + wizard 13.8 h (data/pilot-protocol.yaml#pilot-plan-lofi.woz_block_hours); adjudicator and voice-annotator hours not estimated", tag: null}
+    staff_usd: {v: [5701, 6269], src: "derived: 210.3 h x $27.11 or $29.81 (data/human-subjects.yaml#hs-wage-bls-social-science-research-assistants; staging time is an ASSUMED input)", tag: null}
+    irb_fee_usd: {v: [1000, 6099], src: "derived: lowest sourced exempt determination $1,000 (data/human-subjects.yaml#hs-irb-fee-wvu-external.exempt_initial_usd) to the highest sourced initial review $6,099 (data/human-subjects.yaml#hs-irb-fee-wcg.initial_review_usd_2026, CONFLICT); both ends are search extracts", tag: null}
+    total_usd: {v: [28417, 36140], src: "derived: compensation + annotation + staff + IRB fee, low ends 4,718 + 16,998 + 5,701 + 1,000 and high ends 5,081 + 18,691 + 6,269 + 6,099; wages only, no fringe or overhead; rests on ASSUMED inputs (session overhead, annotation ratio, staging time)", tag: null}
+    deidentification_h_if_kept: {v: [163, 326], src: "derived: 104.5 to 209 h of video (one or both capture nodes, research/pilot-protocol.md 5.1) x 1.56 h per video hour (data/human-subjects.yaml#hs-ego4d-deidentification-effort.labour_h_per_video_h, a transfer from in-the-wild footage: ASSUMED input that the ratio holds for bench and hangar video); only if video is kept or shared beyond the study", tag: null}
+  notes: >-
+    A host-university IRB with a local investigator may charge nothing for its own study (ASSUMED; not in the range).
+    Every line but irb_fee_usd rests on at least one ASSUMED input and says so in its src text, so citing it earns no grade until
+    Phase 0 and a written IRB quote replace them. Experimenter time was missing from the protocol's ~$22k; it is the
+    main reason the total rises. HiFi's pilot is about 1.5x the participants (data/pilot-protocol.yaml#pilot-plan-hifi)
+    and is not costed here.
+
+# ---------------------------------------------------------------- research ethics of worn cameras; employees; audio
+- id: hs-wearable-camera-ethics-literature
+  category: statistic
+  name: Wearable-camera research ethics (Kelly 2013 framework; Meyer 2022 review of 36 studies)
+  vendor: Am J Prev Med 2013;44(3):314-9; Res Ethics 2022;18(1):64-83
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    studies_reviewed: {v: 36, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=35874047 (Meyer 2022 abstract: 'Forty-five publications, comprising 36 independent studies'; read 2026-12-05)", tag: null}
+    serious_adverse_events_reported: {v: 0, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=35874047 (abstract: 'None of the studies reviewed reported any serious adverse events'; read 2026-12-05)", tag: null}
+    share_studies_letting_participants_delete: {v: 0.44, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9307222&metadataPrefix=pmc (PMC full text read by scout 1, 2026-12-05; not re-read by the worker)", tag: null}
+  notes: >-
+    Kelly et al. 2013 (PMID 23415131, abstract read 2026-12-05): automated wearable cameras 'can be very intrusive';
+    'Participants and third parties they encounter may feel uncomfortable or that their privacy has been affected
+    negatively'; proposes consent plus privacy and confidentiality controls.
+
+- id: hs-employee-subjects-guidance
+  category: standard
+  name: University IRB guidance on employees as research subjects (search extracts)
+  vendor: Northeastern, Pitt, Iowa State
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    recruiter_not_supervisor: {v: true, src: "https://hsrp.research.northeastern.edu/wp-content/uploads/2023/05/Research-involving-employees-04.19.2024.pdf (search extract via scout 1; recruitment and consent by a team member with no supervisory role)", tag: UNVERIFIED}
+    supervisor_sees_identifiable_data: {v: false, src: "https://www.hrpo.pitt.edu/node/683 (search extract via scout 1; supervisors should not know who participates or see identifiable data; participation is never a condition of employment)", tag: UNVERIFIED}
+  notes: Matches expedited-review paragraph (C) and exempt criterion (B) (employability risk).
+
+- id: hs-recording-consent-states
+  category: standard
+  name: US state all-party consent to record conversations (secondary surveys)
+  vendor: RCFP, Justia, Kilpatrick (secondary)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    all_party_states_count: {v: [9, 12], src: "https://www.rcfp.org/introduction-to-reporters-recording-guide/ (search extract via scout 1; sources disagree on the count and on in-person vs phone; examples CA Penal Code 632, WA RCW 9.73.030, IL 720 ILCS 5/14-2, FL, MD, MA, MT, NH, PA; statutes not read)", tag: UNVERIFIED}
+  notes: >-
+    Relevant where a worn microphone or a capture-node microphone can pick up a coworker who has not consented. The
+    host site's state and counsel decide.
+
+# ---------------------------------------------------------------- cloud API data handling (LoFi VLM path)
+- id: dh-anthropic-api-retention
+  category: software
+  name: Anthropic Claude API (Messages API, vision) - retention, review, training and region terms for images
+  vendor: Anthropic
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    default_retention_days: {v: 30, src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention (read with curl 2026-12-05). CONFLICT on the same page: 'Conversation content (your prompts and Claude's outputs) is not retained by default; the exception is Covered Models' vs the workspace setting 'Standard data retention (30-day retention)'; scout 2's search extract of privacy.claude.com/en/articles/7996866 says API inputs and outputs are deleted 'within 30 days'. The sheet takes 30 days, the less favourable reading", tag: CONFLICT}
+    flagged_retention_years_max: {v: 2, src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#retention-regardless-of-arrangement ('Even with ZDR or HIPAA arrangements in place ... if a chat or session is flagged, Anthropic may retain inputs and outputs for up to 2 years'; read 2026-12-05)", tag: null}
+    human_review_default_on: {v: true, src: "https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency ('on by default for new workspaces that use Anthropic-managed storage'; read 2026-12-05)", tag: null}
+    zdr_availability: {v: "per organization through Anthropic sales; price and eligibility not published", src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#legacy-zero-data-retention-legacy-zdr ('To request ZDR for your organization, contact the Anthropic sales team'; read 2026-12-05)", tag: null}
+    messages_api_zdr_eligible: {v: true, src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility (Messages API row: Yes / Yes; read 2026-12-05)", tag: null}
+    files_api_zdr_eligible: {v: false, src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility (Files API row: No / No, 'retained until explicitly deleted or they reach their configured expiration'; read 2026-12-05)", tag: null}
+    batch_retention_days: {v: 29, src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility (Batch processing row: '29-day retention'; read 2026-12-05)", tag: null}
+    image_sources: {v: ["base64", "url", "file_id"], src: "https://platform.claude.com/docs/en/build-with-claude/vision (a base64-encoded image in the request body, a URL reference, or a Files API file_id; read 2026-12-05)", tag: null}
+    trains_on_customer_content: {v: false, src: "https://www.anthropic.com/legal/commercial-terms (section B: 'Anthropic may not train models on Customer Content from Services'; Inputs and Outputs together are Customer Content; terms effective Jun 17, 2025; read with curl 2026-12-05)", tag: null}
+    inference_geo_options: {v: ["global", "us"], src: "https://platform.claude.com/docs/en/manage-claude/data-residency ('global' is the default and may run in any available geography; read 2026-12-05)", tag: null}
+    us_inference_price_multiplier: {v: 1.1, src: "https://platform.claude.com/docs/en/manage-claude/data-residency#pricing (US-only inference priced at 1.1x on Claude 4.6 and later, including Haiku 5.5; read 2026-12-05)", tag: null}
+    workspace_geo_options: {v: ["us"], src: "https://platform.claude.com/docs/en/manage-claude/data-residency ('Currently, \"us\" is the only available workspace geo'; storage at rest and image transcoding; read 2026-12-05)", tag: null}
+    hipaa_baa_self_serve: {v: true, src: "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#hipaa-readiness ('Eligible organizations can review and execute the BAA and enable HIPAA readiness directly from the Claude Console'; read 2026-12-05)", tag: null}
+  notes: >-
+    data/software-platforms.yaml#anthropic-claude-haiku-5-5 notes repeat only the 'not retained by default' reading.
+    For the LoFi images: send them inline as base64 in /v1/messages (never by URL or Files API) so no stored copy is
+    created by the request itself; the open choices are ZDR (sales), Human Review off (Enterprise Data Controls, beta)
+    and inference_geo 'us' (x1.1). privacy.claude.com and trust.anthropic.com (subprocessor list) did not answer
+    (scout 2).
+
+- id: dh-anthropic-dpa-security
+  category: software
+  name: Anthropic Data Processing Addendum (effective Feb 24, 2025) - breach notice, encryption, deletion, subprocessors
+  vendor: Anthropic
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    breach_notice_hours_max: {v: 48, src: "https://www.anthropic.com/legal/data-processing-addendum (G.1: 'without undue delay, but in any event within 48 hours, after becoming aware of any Security Breach'; read with curl 2026-12-05)", tag: null}
+    encryption_at_rest: {v: "AES-256 minimum", src: "https://www.anthropic.com/legal/data-processing-addendum (Schedule 2 E: 'a minimum of AES-256 for data at rest, and TLS1.2+ for data in transit over public networks'; read 2026-12-05)", tag: null}
+    deletion_after_termination_days: {v: 30, src: "https://www.anthropic.com/legal/data-processing-addendum (H.1: within thirty (30) days of termination or expiration, delete all copies of Customer Data, with legal, dispute and harmful-use exceptions; read 2026-12-05)", tag: null}
+    subprocessor_objection_days: {v: 15, src: "https://www.anthropic.com/legal/data-processing-addendum (C.3: customer may object 'within fifteen (15) days of the date of such notice'; read 2026-12-05)", tag: null}
+  notes: The subprocessor list is at trust.anthropic.com/subprocessors, which did not answer (scout 2).
+
+- id: dh-anthropic-government-fedramp
+  category: software
+  name: Claude for government - FedRAMP status, ITAR route and the DoW supply-chain designation
+  vendor: Anthropic
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    first_party_api_fedramp_authorized: {v: false, src: "https://claude.com/solutions/government ('The Claude API from Anthropic (including Claude Platform on AWS) is not FedRAMP authorized today, so use Bedrock or Vertex when you need a FedRAMP environment'; read with curl 2026-12-05)", tag: null}
+    itar_route: {v: "Amazon Bedrock in AWS GovCloud (US)", src: "https://claude.com/solutions/government ('For ITAR-controlled data, use Claude through Amazon Bedrock in AWS GovCloud (US), which supports DoD IL4/IL5 workloads'; read 2026-12-05)", tag: null}
+    dow_designation_scope: {v: "use of Claude as a direct part of DoW contracts and subcontracts", src: "https://claude.com/solutions/government ('In March 2026, the Department of War ... designated Anthropic a supply chain risk. That designation, as currently in effect following the court's orders, applies to the use of Claude as a direct part of DoW contracts and subcontracts'; read 2026-12-05)", tag: null}
+  notes: >-
+    With data/aviation-mx-domain.yaml#dfars-252-204-7012 (cloud must meet FedRAMP Moderate equivalent for covered
+    defense information) and #itar-120-54-a5-cloud-encryption, the first-party API path is off at any MRO site that
+    holds covered defense information, ITAR technical data or DoW-contract work. Whether Haiku 5.5 is in Bedrock's
+    FedRAMP scope was not checked (aws.amazon.com did not answer, scout 3).
+
+# ---------------------------------------------------------------- what site reviews cite (HIPAA, Part 11, Part-IS, CMMC, EDPB)
+- id: dh-hipaa-security-and-breach
+  category: standard
+  name: HIPAA 45 CFR 164.308(b), 164.312, 164.404(b) - BA contracts, encryption (addressable), breach notice
+  vendor: US HHS (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    ba_contract_required: {v: true, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.308 (164.308(b)(1): a business associate may create, receive, maintain or transmit ePHI only with satisfactory assurances under 164.314(a); read 2026-12-05)", tag: null}
+    encryption_at_rest_status: {v: "Addressable", src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312 (164.312(a)(2)(iv) 'Encryption and decryption (Addressable)' and (e)(2)(ii) 'Encryption (Addressable)'; last amended 78 FR 5694, 2013; read 2026-12-05, eCFR current to 2026-12-03)", tag: null}
+    breach_notice_days_max: {v: 60, src: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D/section-164.404 (164.404(b): 'in no case later than 60 calendar days after discovery of a breach'; read 2026-12-05)", tag: null}
+  notes: >-
+    Binds only a covered entity (45 CFR 160.103) and its business associates; a research teaching lab is usually not
+    one (derived; the site confirms). A head-camera frame showing a patient name or record number on a specimen is
+    PHI at a covered entity (164.514(b)(2)(i)(A), (H), scout 3 read).
+
+- id: dh-21cfr11-open-system
+  category: standard
+  name: 21 CFR 11.3(b)(9) and 11.30 - an open system needs encryption and digital signatures
+  vendor: US FDA (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    open_system_definition: {v: "an environment in which system access is not controlled by persons who are responsible for the content of electronic records that are on the system", src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-A/section-11.3 (11.3(b)(9); read 2026-12-05)", tag: null}
+    open_system_extra_measures: {v: "document encryption and appropriate digital signature standards, plus the 11.10 controls", src: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.30 (11.30; read 2026-12-05)", tag: null}
+  notes: >-
+    A third-party cloud API is an open system for the site (derived). So in a GxP lab the cloud frames must not be
+    relied on as records (FDA's 2003 scope guidance: decide per record and document it; scout 3 read
+    https://www.fda.gov/media/75414/download), or they need 11.30's measures. See also
+    data/wetlab-domain.yaml#cfr-21-part-11.
+
+- id: dh-easa-part-is-incident
+  category: standard
+  name: EASA Part-IS (Reg (EU) 2023/203) - IS risk inventory and 72-hour incident report for Part-145 organisations
+  vendor: EASA
+  price_usd: 0
+  price_src: https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-information-security
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    incident_report_hours_max: {v: 72, src: "https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-information-security?erules-id=ERULES-1963177438-19979 (IS.I.OR.230(c): report 'as soon as possible, but not exceeding 72 hours'; read by scout 3 with curl 2026-12-05; the worker's re-fetch returned a 3 KB page without the text)", tag: UNVERIFIED}
+  notes: >-
+    IS.I.OR.205 asks the organisation to identify every element exposed to IS risk, including equipment, systems,
+    data and interfaces with other organisations (scout 3 read). Applicability date 2026-02-22 is a search extract.
+
+- id: dh-cmmc-level2
+  category: standard
+  name: CMMC 32 CFR 170 - Level 2 equals NIST SP 800-171 r2; Phase 2 timing
+  vendor: US DoD (eCFR)
+  price_usd: 0
+  price_src: https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-32.xml?part=170
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    level2_equals_sp800_171_r2: {v: true, src: "https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-32.xml?part=170&section=170.14 (170.14(c)(3): 'The security requirements in CMMC Level 2 are identical to the requirements in NIST SP 800-171 R2'; read 2026-12-05)", tag: null}
+    phase2_start: {v: "2026-11-10", src: "derived: 170.3(e)(2) 'Phase 2. Begins one calendar year following the start date of Phase 1' (https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-32.xml?part=170&section=170.3, read 2026-12-05); Phase 1 began when the 48 CFR 204 rule took effect on 2025-11-10 (https://www.federalregister.gov/documents/2025/09/10/2025-17359/, 90 FR 43560; scout 3 read the API record)", tag: null}
+  notes: For defence MROs; with data/aviation-mx-domain.yaml#dfars-252-204-7012.
+
+- id: dh-edpb-smart-glasses-2026
+  category: standard
+  name: EDPB Statement 01/2026 on smart glasses (non-binding) and Guidelines 3/2019 on video devices
+  vendor: European Data Protection Board
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    adopted: {v: "2026-10-13", src: "https://www.edpb.europa.eu/system/files/2026-11/20261013_edpb_012026_statement_smart-glasses_en.pdf (search extract via scout 3; www.edpb.europa.eu answered 000)", tag: UNVERIFIED}
+    recommendations: {v: "obvious recording signals (not only phone notifications), on-device processing, obscuring bystanders, limited retention; workplaces and hospitals flagged as sensitive", src: "https://www.edpb.europa.eu/news/edpb-publishes-statement-on-the-data-protection-challenges-of-smart-glasses_en (search extract via scout 3)", tag: UNVERIFIED}
+  notes: Guidelines 3/2019 tie video processing to a GDPR Art. 35(3)(c) DPIA (search extract via scout 3).

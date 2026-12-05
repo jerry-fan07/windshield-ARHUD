@@ -172,3 +172,137 @@ def test_a_dropped_held_block_is_logged_as_an_event():
     drops = [e for e in events if e["event"] == "held_block_dropped"]
     assert drops and all(dd["reason"] == "lines" for e in drops for dd in e["dropped"])
     assert any(r.dropped for r in d.records)
+
+
+# ---------------------------------------------------------------------------------------------- health hooks (c005 #2)
+class BeatLog:
+    def __init__(self):
+        self.beats = []
+
+    def beat(self, name, ok, detail=""):
+        self.beats.append((name, ok, detail))
+
+
+def test_failed_posts_are_counted_and_reported_to_the_health_hook():
+    hook, events = BeatLog(), []
+    with MockGateway(fail_first=2) as m:
+        client = G.GatewayClient(m.url, retries=0, backoff_s=0.0)
+        d = G.CueDispatcher(G.GatewayBackend(m.url, name="mock", min_spacing_s=0, client=client), health=hook,
+                            on_event=events.append)
+        for i in range(3):
+            d.submit(Alert(float(i), "CUE", "info", "s", f"cue {i}"))
+        assert d.close()
+        bodies = [json.loads(r["body"])["text"] for r in m.display_requests()]
+    assert bodies == ["CUE: cue 0", "CUE: cue 1", "CUE: cue 2"]  # the hook changes nothing that is posted
+    assert hook.beats == [("gateway", False, "HTTP 500: mock: injected runtime failure"),
+                          ("gateway", False, "HTTP 500: mock: injected runtime failure"),
+                          ("gateway", True, "accepted")]
+    assert d.post_failures == 2 and d.consecutive_failures == 0
+    failed = [e for e in events if e["event"] == "post_failed"]
+    assert [(e["consecutive"], e["failed_total"], e["status"]) for e in failed] == [(1, 1, 500), (2, 2, 500)]
+    assert all(r.status == "" for r in d.records)
+
+
+def test_an_unreachable_gateway_beats_the_hook_with_the_network_error():
+    hook = BeatLog()
+    client = G.GatewayClient("http://127.0.0.1:9", timeout_s=0.2, retries=0, backoff_s=0.0)
+    d = G.CueDispatcher(G.GatewayBackend("http://127.0.0.1:9", min_spacing_s=0, client=client), health=hook)
+    d.submit(Alert(1.0, "ALERT", "count", "s", "Counted 3, expected 4"))
+    assert d.close()
+    (b,) = hook.beats
+    assert b[0] == "gateway" and b[1] is False and b[2] and d.post_failures == 1
+
+
+class RaisingBackend(G.Backend):
+    name = "raising"
+
+    def send(self, text, seq=None):
+        raise RuntimeError("boom")
+
+
+class BlockingBackend(G.Backend):
+    name = "blocking"
+
+    def __init__(self):
+        import threading
+        self.release = threading.Event()
+
+    def send(self, text, seq=None):
+        self.release.wait(5.0)
+        return G.PostResult(status=200, body={"accepted": True, "queued": True}, attempts=1)
+
+
+def test_a_backend_exception_and_a_full_queue_are_failures_too():
+    hook, events = BeatLog(), []
+    d = G.CueDispatcher(RaisingBackend(), health=hook, on_event=events.append)
+    d.submit(Alert(1.0, "CUE", "info", "s", "x"))
+    assert d.close()
+    assert hook.beats == [("gateway", False, "RuntimeError: boom")] and d.post_failures == 1
+    assert [e["error"] for e in events if e["event"] == "post_failed"] == ["RuntimeError: boom"]
+    hook = BeatLog()
+    be = BlockingBackend()
+    d = G.CueDispatcher(be, health=hook, queue_max=1)
+    d.submit(Alert(1.0, "CUE", "info", "s", "a"))  # taken by the worker, which blocks in send
+    deadline = time.time() + 2.0
+    while d._q.qsize() and time.time() < deadline:
+        time.sleep(0.002)
+    d.submit(Alert(1.0, "CUE", "info", "s", "b"))  # fills the queue
+    dropped = d.submit(Alert(1.0, "CUE", "info", "s", "c"))
+    assert dropped.error == "dropped: send queue full" and d.queue_drops == 1
+    assert ("gateway", False, "dropped: send queue full") in hook.beats
+    be.release.set()
+    assert d.close()
+
+
+def test_the_status_line_goes_on_top_at_send_time_and_never_into_the_history():
+    from lofi_cue_render import CueRenderer, MAX_LINES, MAX_POST_BYTES
+    import lofi_health as H
+    status = {"line": "ON |"}
+    with MockGateway() as m:
+        d = G.CueDispatcher(G.GatewayBackend(m.url, name="mock", min_spacing_s=0), status=lambda: status["line"])
+        assert (d.renderer.max_lines, d.renderer.max_bytes) == (MAX_LINES - H.STATUS_LINES,
+                                                                MAX_POST_BYTES - H.STATUS_BYTES)
+        d.submit(Alert(1.0, "CUE", "info", "a", "first"))
+        time.sleep(0.2)
+        status["line"] = "NO CAM /"
+        d.command("repeat")
+        time.sleep(0.2)
+        status["line"] = "NO CLOUD: step zone count detail -"
+        hb = d.repaint()
+        assert d.close()
+        bodies = [json.loads(r["body"])["text"] for r in m.display_requests()]
+    assert bodies == ["ON |\nCUE: first", "NO CAM /\nCUE: first", "NO CLOUD: step zone count detail -\nCUE: first"]
+    assert d.renderer.history == ["CUE: first"]
+    assert [r.status for r in d.records] == ["ON |", "NO CAM /", "NO CLOUD: step zone count detail -"]
+    assert hb.kind == "heartbeat" and [r.kind for r in d.records] == ["alert", "repeat", "heartbeat"]
+    assert all(json.loads(r["body"])["text"] == rec.text for r, rec in zip(m.display_requests(), d.records))
+    with pytest.raises(ValueError):  # a renderer that leaves no room for the status line is refused
+        G.CueDispatcher(G.ConsoleBackend(stream=io.StringIO()), renderer=CueRenderer(), status=lambda: "ON |")
+
+
+def test_a_status_line_that_would_break_a_limit_is_left_off_and_logged():
+    events = []
+    buf = io.StringIO()
+    line = {"s": "word " * 70}  # 12 lines: more than the screen has
+    d = G.CueDispatcher(G.ConsoleBackend(stream=buf), status=lambda: line["s"], on_event=events.append)
+    d.submit(Alert(1.0, "CUE", "info", "a", "first"))
+    time.sleep(0.1)
+    line["s"] = "RII closed"  # never produced by HealthMonitor; the guard on the posted text is the backstop
+    d.command("repeat")
+    assert d.close()
+    assert [r.text for r in d.records] == ["CUE: first", "CUE: first"] and all(r.status == "" for r in d.records)
+    assert [e["reason"] for e in events if e["event"] == "status_skipped"] == ["lines", "guard"]
+    d = G.CueDispatcher(G.ConsoleBackend(stream=io.StringIO()))
+    assert d.repaint() is None  # nothing on screen and no status line: nothing to repaint
+
+
+def test_link_reads_glasses_ready_and_phase_from_api_status():
+    with MockGateway(ready=False, phase="recovering") as m:
+        c = G.GatewayClient(m.url, retries=0)
+        assert c.link() == (False, "glasses not ready (phase recovering)")
+        m.ready, m.phase = True, "ready"
+        assert c.link() == (True, "ready")
+    up, detail = G.GatewayClient("http://127.0.0.1:9", timeout_s=0.2).link()
+    assert not up and detail.startswith("gateway unreachable")
+    assert G.link_state(200, {"glasses": {"ready": True, "phase": "scanning"}}, None)[0] is False
+    assert G.link_state(500, {"accepted": False}, "boom") == (False, "status HTTP 500: boom")

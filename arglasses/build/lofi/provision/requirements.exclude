@@ -1,0 +1,11 @@
+# Packages left out of requirements.lock on purpose (uv pip compile --excludes). install.sh installs the lock with
+# --no-deps and then runs `pip check`; it accepts exactly these names as missing.
+# srt: a dependency of vosk, published on PyPI only as an sdist (pip does not hash-check an sdist's build
+# dependencies), so it comes from apt python3-srt (Debian bookworm 3.5.2-5,
+# https://launchpad.net/debian/bookworm/+source/python-srt, read 2026-12-05).
+srt
+# loguru, colorlog, omegaconf: runtime dependencies of onnxocr, which is installed only for its model files
+# (bench/ppocr.py never imports onnxocr). omegaconf would also pull antlr4-python3-runtime.
+loguru
+colorlog
+omegaconf

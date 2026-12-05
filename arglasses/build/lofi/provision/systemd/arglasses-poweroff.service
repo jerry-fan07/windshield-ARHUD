@@ -1,0 +1,10 @@
+# Started only by arglasses-poweroff.path. `lofi_shutdown.py consume` reads the request without following a
+# symlink, deletes it, and exits 0 only if it holds the poweroff token; only then does ExecStartPost power off.
+# It uses the system Python (standard library only), so a broken venv cannot block a safe shutdown.
+[Unit]
+Description=arglasses LoFi: safe shutdown requested from the G2 menu
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/arglasses/app/build/lofi/provision/lofi_shutdown.py consume --request /run/arglasses/poweroff-request
+ExecStartPost=/usr/bin/systemctl --no-block poweroff

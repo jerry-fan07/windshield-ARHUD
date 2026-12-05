@@ -1,0 +1,396 @@
+# Vision-correction options for spectacle and presbyopic wearers, per tier, with costs, return terms and the
+# population shares behind the P33(b) reference wearers. Cycle 5, side lane rx-wearers (critique c005 #10), researcher,
+# 2026-12-05. Narrative, route tables, pilot rule and user decisions: research/rx-wearers.md. Every id starts rxopt-.
+# Conventions:
+#   'read 2026-12-05' = the page was fetched with curl from this sandbox and read. www.evenrealities.com is allowed
+#   (only the enterprise., hub. and support. subdomains are refused, cycle/refused_hosts.txt). The G2 variant prices,
+#   SKUs and delivery estimates were decoded from the Shopify variant data embedded in /products/g2-a and /products/g2-b;
+#   the schema.org Offer list on the same pages gives 599, 758, 828 and 948 USD, all InStock.
+#   'search extract' = the host is refused or not allowed, the value comes from a web-search extract: UNVERIFIED.
+#   PMC full texts were read through the PMC OAI API, PubMed abstracts through NCBI eutils.
+# Nothing here is a params leaf, a requirement or a BOM line (P33(a), (d): cycles/c005/rule-review/P33.md).
+
+# ---------------------------------------------------------------------------------------------------------------
+# LoFi: Even G2 prescription routes
+# ---------------------------------------------------------------------------------------------------------------
+- id: rxopt-even-g2-online-rx
+  category: display_glasses
+  name: Even G2 A / G2 B with online prescription lenses (single vision, distance correction only)
+  vendor: Even Realities
+  price_usd: 758
+  price_src: "https://www.evenrealities.com/products/g2-a (schema.org Offers 599, 758, 828, 948 USD, all InStock; variant S200M1XAAH 'Grey1 / Essential Slim' 758.0, the cheapest prescription configuration; read with curl 2026-12-05)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    price_plano_usd: {v: 599, src: "https://www.evenrealities.com/products/g2-a (variants S200M1XNAH / XNAL / XNAZ 'Non-prescription' 599.0; schema.org Offer 599 InStock; read 2026-12-05)", tag: null}
+    price_essential_slim_usd: {v: 758, src: "https://www.evenrealities.com/products/g2-a (variant S200M1XAAH 'Grey1 / Essential Slim' 758.0, availableForSale true; same price for Green1 and Brown1; read 2026-12-05)", tag: null}
+    price_enhanced_slim_usd: {v: 828, src: "https://www.evenrealities.com/products/g2-a (variant S200M1XBAH 'Grey1 / Enhanced Slim' 828.0; read 2026-12-05)", tag: null}
+    price_superior_slim_usd: {v: 948, src: "https://www.evenrealities.com/products/g2-a (variant S200M1XCAH 'Grey1 / Superior Slim' 948.0; read 2026-12-05)", tag: null}
+    rx_surcharge_min_usd: {v: 159, src: "https://www.evenrealities.com/products/g2-a (lens selector: 'Single vision From $159 / Distance vision correction'; equals 758 - 599; read 2026-12-05)", tag: null}
+    rx_surcharge_by_tier_usd: {v: [159, 229, 349], src: "derived: 758 - 599, 828 - 599 and 948 - 599 from the variant prices on https://www.evenrealities.com/products/g2-a (read 2026-12-05)", tag: null}
+    brown2_colour_surcharge_usd: {v: 50, src: "https://www.evenrealities.com/products/g2-a (Brown2 variants S200M1XNAY 649.0, S200M1XAAY 808.0, S200M1XBAY 878.0, S200M1XCAY 998.0, each 50 above the Grey1 price; read 2026-12-05)", tag: null}
+    g2b_prices_usd: {v: [599, 758, 828, 948], src: "https://www.evenrealities.com/products/g2-b (schema.org Offers 599, 758, 828, 948 InStock; variants S200M1XNBH 599.0, S200M1XABH 758.0, S200M1XBBH 828.0, S200M1XCBH 948.0; read 2026-12-05)", tag: null}
+    sph_range_d: {v: [-12.0, 12.0], src: "https://www.evenrealities.com/smart-glasses (FAQ, Lens & display: 'supporting a wide range from -12.00 to +12.00. We support single-vision lenses for myopia, hyperopia, and astigmatism'; read 2026-12-05)", tag: null}
+    essential_slim_index: {v: 1.60, src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ: 'Essential Slim (1.60 High-Index): Recommended for light to moderate prescriptions (SPH recommendation: +2.00 to -3.00)'; read 2026-12-05)", tag: null}
+    essential_slim_sph_recommended_d: {v: [-3.0, 2.0], src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ, same sentence; read 2026-12-05)", tag: null}
+    enhanced_slim_index: {v: 1.67, src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ: 'Enhanced Slim (1.67 High-Index): ... moderate to strong prescriptions (SPH recommendation: +4.00 to -6.00)'; read 2026-12-05)", tag: null}
+    enhanced_slim_sph_recommended_d: {v: [-6.0, 4.0], src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ, same sentence; read 2026-12-05)", tag: null}
+    superior_slim_index: {v: 1.74, src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ: 'Superior Slim (1.74 High-Index): Our thinnest and lightest lens, recommended for strong prescriptions'; read 2026-12-05)", tag: null}
+    superior_slim_band_text: {v: "'best for strong prescriptions (above +12.00 or lower than -12.00)', outside the vendor's own -12.00 to +12.00 range", src: "https://www.evenrealities.com/smart-glasses (FAQ, 'How do I choose the right lens thickness'; read 2026-12-05) against the sph_range_d sentence on the same page", tag: CONFLICT}
+    lens_type_online: {v: "single vision for distance only; progressive and UltraFit lenses only at partner opticians", src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ: 'Currently, Even G2 supports single-vision prescriptions for online orders. Progressive lenses and highly individualized UltraFit Lenses are exclusively available at our optician partners'; read 2026-12-05)", tag: null}
+    near_add_applied: {v: false, src: "https://www.evenrealities.com/products/g2-a (lens option text: 'If your prescription includes a reading addition, only the distance Rx will be applied. Near vision correction is NOT applicable with Even G2 as the waveguide lenses project imagery 2 meters away, requiring adequate distance vision to see the display'; read 2026-12-05)", tag: null}
+    reading_only_rx_offered: {v: false, src: "https://www.evenrealities.com/products/g2-a (lens option text: 'We do not provide prescription glasses for reading glasses. We only provide distance vision correction'; read 2026-12-05)", tag: null}
+    presbyope_guidance: {v: "presbyopia only and distance vision adequate: buy non-prescription online; an ADD value or a need for both near and distance: partner opticians for progressive lenses", src: "https://www.evenrealities.com/products/g2-a (page notice: 'If you only have presbyopia and only require distance vision, you can purchase our non-prescription online. If your prescription includes an ADD value or you need both near and distance vision, please visit our partner opticians for progressive lens options'; read 2026-12-05)", tag: null}
+    virtual_image_m: {v: 2.0, src: "data/cots-display-glasses.yaml#even-realities-g2.virtual_image_m", tag: null}
+    cyl_max_d: {v: null, src: "not published: no CYL limit on /products/g2-a, /prescription-smart-glasses, /smart-glasses or the optical-barrier blog (read 2026-12-05) nor in a search (2026-12-05); ASSUMED until Even support answers (support.evenrealities.com is refused)", tag: ASSUMED}
+    prism_supported: {v: null, src: "not published on any Even page read 2026-12-05; ASSUMED until Even support answers", tag: ASSUMED}
+    delivery_weeks_rx: {v: [2, 3], src: "https://www.evenrealities.com/products/g2-a (variant metafield zalify.additional_info 'Estimated delivery time: 2-3 weeks.' on every Grey1, Green1 and Brown1 Essential, Enhanced and Superior Slim variant; read 2026-12-05)", tag: null}
+    delivery_weeks_plano: {v: 1, src: "https://www.evenrealities.com/products/g2-a (variant metafield 'Estimated delivery time: 1 week.' on the Grey1, Green1 and Brown1 Non-prescription variants; read 2026-12-05)", tag: null}
+    delivery_weeks_brown2_rx: {v: [7, 9], src: "https://www.evenrealities.com/products/g2-a (Brown2 prescription variants 'Estimated delivery time: 7-9 weeks.'; Brown2 non-prescription 6-8 weeks; read 2026-12-05)", tag: null}
+    delivery_vs_handling_time: {v: "variant estimates (plano 1 week, Rx 2-3 weeks) differ from the schema.org handling time of 10-15 business days recorded on 2026-12-04", src: "https://www.evenrealities.com/products/g2-a (variant metafields, read 2026-12-05) against data/g2-display-path.yaml#g2path-g2a-purchase-terms.handling_time_business_days", tag: CONFLICT}
+    rx_cancel_window_h: {v: 24, src: "https://www.evenrealities.com/products/g2-a ('Even G2 with prescription lenses is custom-made, orders cannot be cancelled after 24 hours'; schema.org return policy 'Prescription glasses cannot be returned after 24 hours of order placement due to customization'; read 2026-12-05)", tag: null}
+    rx_returnable: {v: false, src: "https://www.evenrealities.com/products/g2-a (Services and policy: 'Non-prescription glasses are eligible for returns within 14 days of receipt. As prescription glasses are custom-crafted, cancellations are only possible within 24 hours of purchase'; read 2026-12-05)", tag: null}
+    plano_return_window_days: {v: 14, src: "data/g2-display-path.yaml#g2path-g2a-purchase-terms.return_window_days", tag: null}
+    warranty_years_us: {v: 1, src: "https://www.evenrealities.com/smart-glasses (FAQ, Warranty & exchange: 'a 2-year warranty for Europe and a 1-year warranty for all other regions and countries'; read 2026-12-05)", tag: null}
+    warranty_years_eu: {v: 2, src: "https://www.evenrealities.com/smart-glasses (FAQ, Warranty & exchange; read 2026-12-05)", tag: null}
+    wrong_rx_remedy: {v: "lens or device defects go to the Limited Warranty Policy; whether a wrong-power lens is remade free is not published", src: "UNVERIFIED: search extract of https://support.evenrealities.com/hc/en-us/articles/13558573961999 (Return Policy: 'lens defects or overall device defects will be handled in accordance with the Even Realities Limited Warranty Policy'); host refused, not read", tag: UNVERIFIED}
+    fsa_hsa_eligible_rx: {v: true, src: "https://www.evenrealities.com/products/g2-a (Insurance & reimbursement: Flex 'Pay with HSA/FSA' for Even G2 with prescription lenses; 'Even G2 with non-prescription (plano) lenses is not eligible for HSA/FSA payment or reimbursement'; read 2026-12-05)", tag: null}
+    rx_lens_bonded_to_waveguide: {v: "vendor: the Rx lens is fused to the display waveguide as one bonded unit; the vendor blog also says 'The waveguide sits behind the prescription lens'", src: "https://www.evenrealities.com/prescription-smart-glasses ('We fuse your custom prescription lens with our ultra-thin, multi-layer display waveguide - forming one seamless bonded unit. No second lens'; read 2026-12-05) against https://www.evenrealities.com/blogs/buyers-guide/prescription-smart-glasses-even-g2-optical-barrier (May 29, 2026; read 2026-12-05). Which side of the waveguide the Rx lens sits on, so whether the display light passes through it, is not stated", tag: CONFLICT}
+    rx_clip_in_insert_offered: {v: false, src: "https://www.evenrealities.com/blogs/buyers-guide/prescription-smart-glasses-even-g2-optical-barrier ('no clip-in inserts'; read 2026-12-05); the only G2 clip on /products/g2-a is the sun clip, tinted 99.0 or polarized 149.0 USD (variants S200P1XXAH, S200P1XXAP; read 2026-12-05)", tag: null}
+    plano_upgradeable_later: {v: "may be upgradeable to prescription lenses later through optician partners or Even's reglaze service, additional fees apply", src: "https://www.evenrealities.com/products/g2-a (lens option text: 'Even G2 may be upgradeable to prescription lenses later either through our optician partners or our reglaze service (additional fees apply)'; read 2026-12-05)", tag: null}
+    lens_replacement_on_rx_change: {v: true, src: "https://www.evenrealities.com/smart-glasses (FAQ: 'Can I update my lenses if my prescription changes? Absolutely. There's no need to replace your frame; just send your new prescription to our support team'; read 2026-12-05)", tag: null}
+    reglaze_fee_usd: {v: null, src: "not published on any Even page read 2026-12-05; ASSUMED until Even support quotes it", tag: ASSUMED}
+    reglaze_turnaround_weeks: {v: null, src: "not published; ASSUMED until Even support answers", tag: ASSUMED}
+    shareable_between_wearers: {v: false, src: "derived: each Rx unit is custom-made to one wearer's prescription and PD (https://www.evenrealities.com/products/g2-a, PD guide and 'custom-made'; read 2026-12-05), so a second Rx wearer needs a second unit or a reglaze", tag: null}
+    rental_lenses: {v: "non-prescription only", src: "data/g2-display-path.yaml#g2path-g2a-rental.lenses", tag: null}
+    plano_with_contact_lenses: {v: "the vendor's plano option is for '20/20 vision' or wear 'over contact lenses'", src: "https://www.evenrealities.com/products/g2-a (lens option text: 'Choose this option if you have 20/20 vision or plan to wear thesse [sic] over contact lenses'; read 2026-12-05)", tag: null}
+    over_own_spectacles: {v: "not published; the G2 is itself a 48-23 full frame", src: "data/eye-protection-integration.yaml#eyepro-dims-even-g2-a.lens_width_mm (47.7 mm lens, 22.6 mm bridge); no Even page read 2026-12-05 mentions wearing a G2 over spectacles. ASSUMED infeasible until a try-on (M12 style)", tag: ASSUMED}
+    lens_material: {v: "MR Series (Mitsui Chemicals)", src: "data/eye-protection-integration.yaml#eyepro-dims-even-g2-a.rx_lens_material", tag: null}
+    lens_impact_rating: {v: null, src: "data/eye-protection-integration.yaml#eyepro-dims-even-g2-a.lens_impact_resistance (not published; an Rx G2 is not Z87-2 eyewear and still goes under the rated OTG protector)", tag: ASSUMED}
+  notes: >-
+    The three higher prices on the G2 A page are the three prescription lens tiers of the same product (Essential,
+    Enhanced and Superior Slim; SKUs S200M1XAAH, S200M1XBAH, S200M1XCAH for Grey1), not bundles; the designs/lofi/bom.csv
+    line-1 note and designs/lofi/design.md section 5b call them bundles (follow-up for their owner). The Rx tier is the
+    buyer's choice by the vendor's SPH recommendation; whether a 1.60 lens is refused for a -6.00 prescription is not
+    stated, so $159 is the cheapest possible surcharge and the recommended tier for the P33 corners at -6.00 and +4.00 is
+    Enhanced Slim, +$229. A presbyope gets no near correction online. Shipping is $15 to US/CA
+    (data/cots-display-glasses.yaml#even-realities-g2 price_src). Reviews (search extracts only, UNVERIFIED: Wareable,
+    9to5Google, TechRadar) describe built-in Rx lenses priced by strength, ghost reflections and a short 'fishbowl'
+    break-in; none gives an Rx lead time. One complaint (complaintsboard.com, search extract, single account,
+    UNVERIFIED) reports an Rx G2 made with the sphere sign reversed and a refused refund.
+
+- id: rxopt-even-g2-progressive-partner
+  category: display_glasses
+  name: Even G2 with progressive or UltraFit lenses through Even's optician partners
+  vendor: Even Realities (via partner opticians)
+  price_usd: null
+  price_src: "not published: no price on /prescription-smart-glasses, /retail or /products/g2-a (read 2026-12-05); ASSUMED until a partner optician quotes it"
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    sold_online: {v: false, src: "https://www.evenrealities.com/prescription-smart-glasses (FAQ: 'Progressive lenses and highly individualized UltraFit Lenses are exclusively available at our optician partners'; read 2026-12-05)", tag: null}
+    us_partner_showrooms: {v: "Alexander Daas Opticians, 2248 Chestnut St, San Francisco, CA; Alexander Daas Opticians, 280 Columbus Ave, New York, NY", src: "https://www.evenrealities.com/retail ('Find your perfect fit at partner showrooms'; the San Francisco entry is on the rendered page, the New York address is in the page's embedded store data; read 2026-12-05)", tag: null}
+    price_usd: {v: null, src: "not published; ASSUMED until a quote from a partner optician", tag: ASSUMED}
+    lead_time_weeks: {v: null, src: "not published; ASSUMED until a quote", tag: ASSUMED}
+    returnable: {v: null, src: "not published for partner orders; ASSUMED not returnable like online Rx orders (data/rx-options.yaml#rxopt-even-g2-online-rx.rx_returnable) until the partner states its terms", tag: ASSUMED}
+    jp_distributor_progressive_price_jpy: {v: [120800, 150800], src: "UNVERIFIED: search extract of https://mixed-news.com/en/?p=34842 (Japan distributor: progressive G2 at 120,800 / 135,800 / 150,800 yen by index against a 99,800 yen frame); mixed-news.com is refused, not read; not Even's own US price", tag: UNVERIFIED}
+    generic_progressive_premium_usd: {v: [150, 400], src: "https://www.evenrealities.com/blogs/buyers-guide/prescription-glasses-cost (Even buyer's guide, August 31, 2025: progressive or bifocal lenses 'add $150 - $400 to the cost' of ordinary spectacles; read 2026-12-05). Ordinary spectacles, not a G2 price", tag: null}
+    display_zone_in_progressive: {v: null, src: "not published: which progressive zone the 2 m display is seen through is not stated; ASSUMED the distance zone (the vendor says the display needs distance vision) until a fitted unit is tried", tag: ASSUMED}
+  notes: >-
+    The only vendor route for a wearer who needs near correction together with the display. A progressive puts the near
+    zone low (research/display-human-factors.md F5), so bench work must be seen through the lower part of the lens while
+    the 2 m display is seen through the distance part. The UltraFit page text claims wider zones and less swim for
+    UltraFit progressives (/products/g2-a, read 2026-12-05); no figure is given.
+
+# ---------------------------------------------------------------------------------------------------------------
+# LoFi budget effect (unscored; R-BUD-1 unchanged until the user answers B-53, P33(d))
+# ---------------------------------------------------------------------------------------------------------------
+- id: rxopt-lofi-budget-effect
+  category: statistic
+  name: LoFi kit total with each G2 prescription tier in place of the plano G2 (unscored)
+  vendor: derived
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    bom_list_usd: {v: 952.44, src: "derived: sum of qty x unit_usd over the 14 lines of designs/lofi/bom.csv, computed 2026-12-05; designs/lofi/design.md section 5a gives the same total", tag: null}
+    bom_worst_usd: {v: 984.27, src: "derived: designs/lofi/design.md section 5b worst-case table (every line at the highest price seen), total 984.27", tag: null}
+    headroom_list_usd: {v: 47.56, src: "derived: 1000 - 952.44 (bom_list_usd)", tag: null}
+    headroom_worst_usd: {v: 15.73, src: "derived: 1000 - 984.27 (bom_worst_usd)", tag: null}
+    with_rx_list_usd: {v: [1111.44, 1181.44, 1301.44], src: "derived: 952.44 + 159 / 229 / 349 (data/rx-options.yaml#rxopt-even-g2-online-rx.rx_surcharge_by_tier_usd), Essential / Enhanced / Superior Slim", tag: null}
+    with_rx_worst_usd: {v: [1143.27, 1213.27, 1333.27], src: "derived: 984.27 + 159 / 229 / 349; the G2 line's worst price equals its list price (designs/lofi/design.md section 5b, line 1), so the surcharge adds unchanged", tag: null}
+    over_cap_cheapest_rx_list_usd: {v: 111.44, src: "derived: 1111.44 - 1000", tag: null}
+    over_cap_cheapest_rx_worst_usd: {v: 143.27, src: "derived: 1143.27 - 1000; confirms cycles/c005/critique.md finding 10 ($984.27 + $159 = $1,143.27)", tag: null}
+    extra_rx_wearer_unit_usd: {v: [758, 828, 948], src: "data/rx-options.yaml#rxopt-even-g2-online-rx.price_essential_slim_usd, .price_enhanced_slim_usd, .price_superior_slim_usd: a second wearer with a prescription needs a whole Rx G2 (shareable_between_wearers false); shipping $15 per order extra (data/cots-display-glasses.yaml#even-realities-g2 price_src)", tag: null}
+  notes: >-
+    Two cases. (1) The kit's one G2 is ordered with the owner's prescription: the kit costs 952.44 + surcharge and loses
+    the 14-day return that M27 relies on (data/g2-display-path.yaml#g2path-g2a-purchase-terms notes). (2) A pilot adds a
+    spectacle-wearing participant: the plano kit G2 stays for others and each Rx participant needs a whole Rx G2 at
+    758-948 USD (+15 shipping), not a $159 surcharge. Contact lenses cost the kit nothing; they are the wearer's own
+    (not costed here). No route keeps the kit under $1,000 with a G2 prescription lens.
+
+# ---------------------------------------------------------------------------------------------------------------
+# HiFi: wearer Rx merged into the eye-side lens of the push-pull pair (derived, for designer-hifi)
+# ---------------------------------------------------------------------------------------------------------------
+- id: rxopt-hifi-eye-side-lens-route
+  category: statistic
+  name: HiFi wearer prescription merged into the eye-side lens of the -2.00 / +2.00 D push-pull pair (derived per P33 corner)
+  vendor: derived
+  price_usd: 127
+  price_src: "data/hifi-parts.yaml#lensabl-sv-pc-ar-pair.price_usd (search extract, UNVERIFIED; one eye-side pair per wearer is already needed for PD centration, designs/hifi/design.md section 7)"
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    eye_side_lens_distance_mm: {v: 15, src: "derived: designs/hifi/design.md section 7 optics table, element 1 at ~15 mm from the eye", tag: null}
+    eye_side_power_rule: {v: "eye-side power = wearer distance Rx (sphere and cylinder) - 2.00 D + the wearer's add if near correction is wanted; the +2.00 D world-side lens is unchanged", src: "derived: thin-lens addition on designs/hifi/design.md section 7 (world sees both lenses, the display only the eye-side lens); vertex and lens-separation terms ignored", tag: null}
+    eye_side_power_corners_d: {v: "A -8.00 DS / -1.50 DC; B +2.00 DS / -1.50 DC; C +0.50 DS (add merged) or -2.00 (not merged); D -5.50 DS (add merged) or -8.00; E +4.50 DS (add merged) or +2.00", src: "derived: eye_side_power_rule applied to the P33(b) corners A -6.00/-1.50, B +4.00/-1.50, C plano/+2.50 add, D -6.00/+2.50 add, E +4.00/+2.50 add (cycles/c005/rule-review/P33.md; corner values ASSUMED there)", tag: ASSUMED}
+    fm1_test_lens_range_d: {v: [-5.0, 5.0], src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.rx_lens_carrier_hm_devices (Z87.1-2020 Rx-lens-carrier test with -5.0 D and +5.0 D lenses)", tag: null}
+    corners_outside_fm1_test_lenses: {v: "A (-8.00 DS) and D (-5.50 DS merged, -8.00 not merged); B, C and E lie inside +/-5.0 D", src: "derived: eye_side_power_corners_d against fm1_test_lens_range_d", tag: ASSUMED}
+    display_minus_work_demand_45cm_d: {v: 0.11, src: "derived: the eye-side lens adds the same power to the display path and the world path, so the add cancels: display demand 1/3 + 2.00 - add, work demand 1/0.45 - add at 45 cm, difference 2.333 - 2.222; image at 3 m per data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.virtual_image_m (if that image is at infinity the difference is 2.00 - 2.22 = -0.22 D, designs/hifi/params.yaml display.virtual_image_m note)", tag: UNVERIFIED}
+    far_world_blur_with_merged_add_d: {v: 2.5, src: "derived: with the add merged the world path is the wearer's distance Rx + add, so objects at optical infinity are defocused by the add (2.50 D for corners C-E); bench-only, not for a ramp walk-around", tag: ASSUMED}
+    own_spectacles_under_head_unit: {v: false, src: "derived: designs/hifi/design.md section 7 puts the eye-side lens at ~15 mm and the waveguide at a 22 mm exit-pupil distance, so the space a spectacle lens would use is taken. ASSUMED: a spectacle lens sits about 12-14 mm from the eye; settled by the FM-1 fit", tag: ASSUMED}
+    lensabl_rx_limits_d: {v: null, src: "not published in any extract seen; lensabl.com is refused. A Lensabl lens page extract (search, 2026-12-05) recommends higher-index lenses above +/-4.00 sphere and lists CR-39, 1.52, polycarbonate, 1.67 and 1.74; ASSUMED until Lensabl answers", tag: ASSUMED}
+    lead_time_days: {v: 10, src: "UNVERIFIED: designs/hifi/design.md order sheet line 7 (Lensabl 'about 10 days', cycle-1 Lensabl FAQ search extract; lensabl.com refused)", tag: UNVERIFIED}
+  notes: >-
+    Because the HiFi overlay sits near the work (about 0.44 m), a near add in the eye-side lens keeps the cue and the work
+    in the same focus (research/display-human-factors.md F5 consequence 2); the cost is a blurred far world while the
+    add is worn. Corner A's -8.00 DS in polycarbonate at CT >= 2.0 mm gives thick edges in a 30 x 25 mm carrier (not
+    computed). For a high power, moving the lens from a typical ~12 mm refraction vertex to 15 mm changes the needed
+    power by F/(1 + 0.003 F) - F, which is -0.20 D at -8.00 (derived; the 12 mm refraction vertex is ASSUMED). The
+    per-wearer cost is the eye-side pair ($127, UNVERIFIED) plus any high-index or cylinder upcharge (not published) and
+    a carrier per wearer if lenses are not swapped (print price not set here, ASSUMED).
+
+# ---------------------------------------------------------------------------------------------------------------
+# Safety-eyewear Rx routes (from scouts; search extracts unless stated)
+# ---------------------------------------------------------------------------------------------------------------
+- id: rxopt-z87-rx-carrier-and-reader-marks
+  category: standard
+  name: ANSI/ISEA Z87.1-2020 rules for Rx lens carriers and readers (marking)
+  vendor: ISEA / ANSI
+  price_usd: 62
+  price_src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.price_usd"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    rx_carrier_marking: {v: "an Rx lens carrier behind a plano protector carries the maker's mark only and shall not carry other Z87 markings", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=15 (§5.3.3, Page 8; read by scout 2 on 2026-12-05)", tag: null}
+    reader_definition_and_mark: {v: "reader = mass-produced non-prescription spectacle with plus power in part of the lens; plano, readers and magnifiers are marked Z87 (Z87+ if impact rated); Rx frames Z87-2 (Z87-2+)", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=11 (definitions, Page 4) and #page=16 (Table 3, Page 9); read by scout 2 on 2026-12-05", tag: null}
+    rx_over_eyewear_rule: {v: "Rx wearers wear protection that incorporates the prescription or fits over prescription lenses without disrupting either", src: "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.rx_over_eyewear_rule", tag: null}
+  notes: Context for the routes; the full-text record is data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text (rule texts in its specs)
+
+- id: rxopt-goggle-rx-inserts
+  category: other
+  name: Z87.1 goggles with prescription-lens inserts (3M GoggleGear 500 + GG500-PI, Pyramex V2G Plus insert, others)
+  vendor: 3M / Pyramex / others
+  price_usd: 12.45
+  price_src: "UNVERIFIED: search extract of https://www.zoro.com/3m-prescription-inserts-plastic-clear-works-with-500-gg500-pi/i/G3881020/ (GG500-PI insert $12.45 each, citing ANSI Z87.1-2015; another reseller $10.99); zoro.com and www.3m.com refused, not read. The insert's lenses are made by an optician at extra cost (not priced)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    pyramex_v2g_plus_insert_usd: {v: [10, 12], src: "UNVERIFIED: search extract of https://www.fishersci.com/shop/products/v2g-plus-rx-insert/19155501 (about $10-12); www.fishersci.com refused", tag: UNVERIFIED}
+    pyramex_pmxtreme_insert_rx_range_d: {v: [-3.0, 3.0], src: "UNVERIFIED: search extract of https://www.fishersci.com/shop/products/pmxtreme-rx-safety-eyewear-2/19155787 (insert takes -3.0 to +3.0 D lenses fitted by an optometrist); www.fishersci.com refused", tag: UNVERIFIED}
+    compatible_with_display_glasses: {v: false, src: "derived: Z87.1-2020 defines the carrier as 'a lens housing for mounting prescription lenses behind a protective lens' (data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.rx_lens_carrier_hm_devices src), the plane where the G2 (LoFi) or the HiFi eye-side lens sits; ASSUMED mutually exclusive until a try-on", tag: ASSUMED}
+  notes: >-
+    A route for wearers who need Rx protection without a display (for example a pilot observer), not for the display
+    wearer. Other complete Rx-insert goggles seen in search extracts only (UNVERIFIED): Eyedefend goggle with Rx inserts
+    $32.19 (Z87.1-2010, zoro.com), RX Safety RX-PDX goggles $29.99-79.99 (Z87.1, D3; rx-safety.com not reached).
+
+- id: rxopt-pyramex-v2g-readers
+  category: other
+  name: Pyramex V2G Readers bifocal safety goggle GB1810STR15 / 20 / 25 (+1.5 / +2.0 / +2.5 D)
+  vendor: Pyramex
+  price_usd: 10.69
+  price_src: "UNVERIFIED: search extract of https://zoro.com/pyramex-bifocal-reading-safety-goggles-clear-anti-fog-lens-v2g-series-gb1810str25/i/G4935165 ($10.69, +2.5); zoro.com refused. Other extracts: Mars Supply $9.64 (+1.5), Fullsource $11.89, Global Industrial $15.00 each in 6-packs"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    add_options_d: {v: [1.5, 2.0, 2.5], src: "UNVERIFIED: search extract of https://arbill.com/product/pyramex-gb1810str25 and https://marssupply.com/Product/PYRGB1810STR15 (part numbers GB1810STR15 / 20 / 25); hosts not allowed, not read", tag: UNVERIFIED}
+    z87_edition: {v: "Z87.1-2003 (Levitt Safety) vs Z87.1-2010 (Global Industrial)", src: "UNVERIFIED: search extracts of https://www.levitt-safety.com/Product/3886287 and https://www.globalindustrial.com/p/v2g-readers-eyewear-2-5-clear-lens-with-black-strap-temples", tag: CONFLICT}
+    d3_splash: {v: null, src: "not stated in any listing extract seen; ASSUMED not D3 until the frame mark is read", tag: ASSUMED}
+    otg_fit_over_display_glasses: {v: null, src: "not published; ASSUMED unknown until a try-on with the G2 (M12 style)", tag: ASSUMED}
+  notes: >-
+    A reader segment in front of the G2 would also sit in front of the display: a +2.5 D segment over a 2 m image puts it
+    at +2.0 D vergence, which no eye can focus (derived, data/cots-display-glasses.yaml#even-realities-g2.virtual_image_m).
+    Only useful if the G2 display is seen above the segment; not a recommended route.
+
+# ---------------------------------------------------------------------------------------------------------------
+# Population shares (P33(b) candidate bounds, pilot exclusion)
+# ---------------------------------------------------------------------------------------------------------------
+- id: rxopt-vitale-2008-nhanes-refraction
+  category: statistic
+  name: Refractive error in US adults, NHANES 1999-2004 (Vitale et al. 2008, Arch Ophthalmol 126:1111-9)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    myopia_le_minus1_40_59_pct: {v: 37.6, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 3, SphEq <= -1.0 D, ages 40-59: 37.6%, CI 35.1-40.1; read via the PMC OAI full text 2026-12-05)", tag: null}
+    myopia_le_minus1_20_39_pct: {v: 36.2, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 3, ages 20-39: 36.2%, CI 34.2-38.3; read 2026-12-05)", tag: null}
+    myopia_le_minus05_40_59_pct: {v: 50.1, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Results: SphEq <= -0.5 D, ages 40-59: 50.1%, CI 47.8-52.4; read 2026-12-05)", tag: null}
+    severe_myopia_le_minus5_40_59_pct: {v: 7.8, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 5, SphEq <= -5.0 D, ages 40-59: 7.8%, CI 6.4-9.1; read 2026-12-05)", tag: null}
+    severe_myopia_le_minus5_20_39_pct: {v: 7.4, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 5, ages 20-39: 7.4%, CI 6.5-8.3; read 2026-12-05)", tag: null}
+    hyperopia_ge_plus3_40_59_pct: {v: 2.4, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 2, SphEq >= +3.0 D, ages 40-59: 2.4%, CI 1.7-3.0; read 2026-12-05)", tag: null}
+    hyperopia_ge_plus3_20_39_pct: {v: 1.0, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 2, ages 20-39: 1.0%, CI 0.6-1.4; read 2026-12-05)", tag: null}
+    hyperopia_ge_plus3_60_plus_pct: {v: 10.0, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 2, ages 60 and older: 10.0%, CI 9.1-10.9; read 2026-12-05)", tag: null}
+    astigmatism_ge_1dc_40_59_pct: {v: 27.6, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 6, cylinder >= 1.0 D, ages 40-59: 27.6%, CI 25.8-29.3; read 2026-12-05)", tag: null}
+    astigmatism_ge_1dc_20_39_pct: {v: 23.1, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Table 6, ages 20-39: 23.1%, CI 21.6-24.5; read 2026-12-05)", tag: null}
+    any_refractive_error_40_59_pct: {v: 50.6, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2772054/ (Results, any clinically important refractive error, ages 40-59: 50.6%, CI 48.1-53.0; read 2026-12-05)", tag: null}
+    age_std_myopia_hyperopia_astigmatism_pct: {v: [33.1, 3.6, 36.2], src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=18695106 (abstract: age-standardised, adults 20+: hyperopia 3.6%, myopia 33.1%, astigmatism 36.2%; read 2026-12-05)", tag: null}
+  notes: >-
+    Definitions (Methods): non-cycloplegic autorefraction (NIDEK ARK-760), corrective lenses removed; each person is
+    classed by the eye with the larger absolute spherical equivalent (SphEq = sphere + cylinder/2); astigmatism = cylinder
+    >= 1.0 D in the eye with the larger cylinder; eyes after cataract or refractive surgery are excluded. So the <= -5.0
+    and >= +3.0 groups are mutually exclusive, and a person outside both has both eyes inside (-5.0, +3.0) D SphEq.
+    US civilian non-institutionalised population, not a workforce sample.
+
+- id: rxopt-katibeh-2024-reader-power
+  category: statistic
+  name: Mean ready-reader power required by age, near-vision programmes in Kenya (Katibeh et al. 2024, Eye 38:2150-2155)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    mean_add_by_age_d: {v: [1.50, 1.83, 2.19, 2.51, 2.81, 2.90], src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269744/ (Table 4, mean power of near correction at triage by age 40-44, 45-49, 50-54, 55-59, 60-64, 65-69; n = 31,474 people without reading glasses; read via the PMC OAI full text 2026-12-05)", tag: null}
+    mean_add_60_64_d: {v: 2.81, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269744/ (Table 4, 60-64: 2.81 D, CI 2.80-2.82, n 4,863; read 2026-12-05)", tag: null}
+    mean_add_55_59_d: {v: 2.51, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269744/ (Table 4, 55-59: 2.51 D, CI 2.50-2.52, n 4,399; read 2026-12-05)", tag: null}
+    most_common_powers_d: {v: [2.0, 2.5, 3.0], src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269744/ ('The most common powers were +2.00D, +2.50 D and +3.00 D'; read 2026-12-05)", tag: null}
+  notes: >-
+    Kenya only, ready readers chosen at triage; the test distance for the power is not stated in the text read (screening
+    used 'a comfortable reading distance (33-50 cm)'). A population mean per band, not a coverage share.
+
+- id: rxopt-nhanes-near-correction-use
+  category: statistic
+  name: Near-vision correction use and reading distance, US adults 50+, NHANES 1999-2008 (Zebardast et al. 2017)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    wore_near_correction_at_exam_pct: {v: 78.7, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5253305/ (Table 2 header: 'Near correction used for exam' n = 8,361 (78.7); Am J Ophthalmol 2017;174:134-144; read via the PMC OAI full text 2026-12-05)", tag: null}
+    reports_use_not_worn_pct: {v: 8.8, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5253305/ (Table 2 header: 'Reports near correction use, not worn for exam' n = 1,172 (8.8); read 2026-12-05)", tag: null}
+    no_near_correction_reported_pct: {v: 12.5, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5253305/ (Table 2 header: 'Does not report near correction use' n = 1,476 (12.5); read 2026-12-05)", tag: null}
+    reports_near_correction_use_pct: {v: 87.5, src: "derived: 78.7 + 8.8 from https://pmc.ncbi.nlm.nih.gov/articles/PMC5253305/ Table 2 header", tag: null}
+    comfortable_reading_distance_in: {v: 16.6, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5253305/ (Methods: near card 'held at a comfortable reading distance (mean 16.6 inches, range 1-35 inches)'; read 2026-12-05)", tag: null}
+  notes: Ages 50 and over only; NHANES near vision was not tested below 50.
+
+- id: rxopt-he-2014-presbyopia-cohort
+  category: statistic
+  name: Age course of correctable near-vision impairment, 7-site cohort including Los Angeles (He et al. 2014, Ophthalmology 121:417-422)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    correctable_nvi_peak_pct: {v: 80, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6029939/ (Results: correctable NVI 'increases steadily from 40 years until a maximum prevalence of approximately 80% by 55 years of age at most sites'; NVA tested at 40 cm, uncorrected binocular NVA <= 20/40; read via the PMC OAI full text 2026-12-05)", tag: null}
+    correctable_nvi_peak_age_y: {v: 55, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6029939/ (Results, same sentence; read 2026-12-05)", tag: null}
+    los_angeles_spectacle_use_pct: {v: 95.9, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6029939/ (Table 4: Los Angeles 141 of 147 (95.9) needing near correction wore spectacles at the exam; read 2026-12-05)", tag: null}
+  notes: "Introduction (citing a 2008 source): loss of accommodation is greatest between 40 and 48 years and almost complete by 50 to 55. Approximate figure read from text about Figure 1."
+
+- id: rxopt-berdahl-2020-us-presbyopia
+  category: statistic
+  name: US presbyopia prevalence among adults 45+ (review, Berdahl et al. 2020, Clin Ophthalmol 14:3439-3450)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    us_presbyopia_45_plus_pct: {v: [83.0, 88.9], src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7588278/ (Prevalence: 'In USA, presbyopia prevalence ranged from 83.0% to 88.9% for adults aged >=45 years', citing its refs 15 and 18; read via the PMC OAI full text 2026-12-05; a review, the primaries not read)", tag: UNVERIFIED}
+  notes: Secondary figure; kept UNVERIFIED until its cited primaries are read.
+
+- id: rxopt-cdc-2014-contact-lens-wearers
+  category: statistic
+  name: US adult contact-lens wearers and their age mix, 2014 (CDC MMWR 64(32))
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    adults_wearing_cl_pct: {v: 16.7, src: "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm6432a2.htm ('an estimated 40.9 million persons in the United States aged >=18 years wear contact lenses (16.7% of U.S. adults)'; Porter Novelli 2014 ConsumerStyles online panel, 4,269 respondents; read with curl 2026-12-05)", tag: null}
+    age_share_among_wearers_pct: {v: [19.5, 14.7, 7.2], src: "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm6432a2.htm (Table 1, all contact lenses n = 709: age 40-49 19.5%, 50-59 14.7%, 60-69 7.2%; read 2026-12-05)", tag: null}
+    age_share_among_nonwearers_pct: {v: [15.7, 20.4, 18.2], src: "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm6432a2.htm (Table 1, non-wearers n = 3,528: age 40-49 15.7%, 50-59 20.4%, 60-69 18.2%; read 2026-12-05)", tag: null}
+    cl_wear_by_age_pct: {v: [19.9, 12.6, 7.3], src: "UNVERIFIED: derived by Bayes from https://www.cdc.gov/mmwr/preview/mmwrhtml/mm6432a2.htm Table 1 and the 16.7% share: P(CL | age) = 0.167 a / (0.167 a + 0.833 b), with a, b the band's share among wearers and non-wearers, for 40-49, 50-59, 60-69; whether Table 1 is weighted is not stated in the text read", tag: UNVERIFIED}
+  notes: Wearing contact lenses does not imply adequate near vision without spectacles; presbyopic contact-lens wearers often add readers, so these shares are upper bounds for the 'contact lenses allowed' branch.
+
+- id: rxopt-faa-am-05-21-inspector-vision
+  category: statistic
+  name: Vision demands of aircraft NDI/NDT inspectors (FAA DOT/FAA/AM-05/21, Nakagawara, Montgomery, Good, 2005)
+  vendor: FAA Civil Aerospace Medical Institute
+  price_usd: 0
+  price_src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0521.pdf (free; read with curl and pdftotext 2026-12-05)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    intermediate_work_distance_in: {v: [20, 30], src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0521.pdf (p.7: 'Observations of inspectors on-the-job have found that a substantial percentage of time is dedicated to work at intermediate distances (20-30\")'; read 2026-12-05)", tag: null}
+    ndi_workforce_average_age_y: {v: 45, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0521.pdf (p.7: 'the average age of the workforce is 45 years', citing its ref 6; read 2026-12-05)", tag: null}
+    near_card_distance_in: {v: 16, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0521.pdf (p.7: reduced Snellen card 'held at 16\" (40 cm) from the eyes'; read 2026-12-05)", tag: null}
+    near_standard_min_distance_in: {v: 12, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0521.pdf (NAS 410: 'Jaeger #1 test chart at not less than 12 inches'; SNT-TC-1A: 'Jaeger Number 2 ... not less than 12 inches'; read 2026-12-05)", tag: null}
+    us_adults_near_difficulty_uncorrected_pct: {v: 60, src: "https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/0521.pdf (p.5: 'about 60% have difficulty seeing at near distances when no corrective lenses are worn', citing its ref 1; read 2026-12-05)", tag: null}
+  notes: The report suggests an age-specific intermediate vision standard for NDI/NDT staff, like the FAA's 20/40 at 32 in for first- and second-class pilots aged 50 and over.
+
+- id: rxopt-deepu-2021-accommodation-reserve
+  category: statistic
+  name: Share of accommodation kept in reserve when prescribing a near add (Deepu et al. 2021, Indian J Ophthalmol 69:1702-1706)
+  vendor: n/a
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    reserve_theory_fraction: {v: 0.333, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8374824/ ('In theory, it is recommended to keep one third of the patient's accommodative power as reserve'; read via the PMC OAI full text 2026-12-05)", tag: null}
+    reserve_practice_under_50_pct: {v: 62.01, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8374824/ (abstract: 62.01% (CI 58.78-65.23) of the amplitude kept in reserve for patients below 50; read 2026-12-05)", tag: null}
+    reserve_practice_over_50_pct: {v: 90.93, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8374824/ (abstract: 90.93% (CI 62.50-119.37) above 50; read 2026-12-05)", tag: null}
+  notes: "CONFLICT with the 'use no more than half the amplitude' rule recalled in data/display-human-factors.yaml#hofstetter-accommodation-amplitude notes (UNVERIFIED there): theory one third, clinical practice 62-91% kept in reserve."
+
+# ---------------------------------------------------------------------------------------------------------------
+# Derived: candidate P33(b) corner bounds and the share the current pilot rule excludes
+# ---------------------------------------------------------------------------------------------------------------
+- id: rxopt-p33-candidate-corners
+  category: statistic
+  name: Candidate sourced bounds for the P33(b) reference wearers (unscored)
+  vendor: derived
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    spheq_window_cut_points_d: {v: [-5.0, 3.0], src: "data/rx-options.yaml#rxopt-vitale-2008-nhanes-refraction (Vitale's published cuts: severe myopia SphEq <= -5.0 D, hyperopia SphEq >= +3.0 D)", tag: null}
+    spheq_window_coverage_40_59_pct: {v: 89.8, src: "derived: 100 - 7.8 - 2.4 from data/rx-options.yaml#rxopt-vitale-2008-nhanes-refraction.severe_myopia_le_minus5_40_59_pct and .hyperopia_ge_plus3_40_59_pct; the two groups are exclusive (each person classed by the eye with the larger absolute SphEq), so 89.8% of US adults 40-59 have both eyes inside (-5.0, +3.0) D", tag: null}
+    spheq_window_coverage_20_39_pct: {v: 91.6, src: "derived: 100 - 7.4 - 1.0 from data/rx-options.yaml#rxopt-vitale-2008-nhanes-refraction.severe_myopia_le_minus5_20_39_pct and .hyperopia_ge_plus3_20_39_pct", tag: null}
+    cyl_below_1dc_coverage_40_59_pct: {v: 72.4, src: "derived: 100 - 27.6 from data/rx-options.yaml#rxopt-vitale-2008-nhanes-refraction.astigmatism_ge_1dc_40_59_pct", tag: null}
+    joint_coverage_lower_bound_40_59_pct: {v: 62.2, src: "derived: union bound 100 - 7.8 - 2.4 - 27.6 from data/rx-options.yaml#rxopt-vitale-2008-nhanes-refraction (no independence assumed): at least 62.2% of US adults 40-59 have SphEq inside (-5.0, +3.0) D and cylinder below 1.0 D", tag: null}
+    p33_corners_enclose_window: {v: true, src: "derived: P33(b) corner A -6.00 DS / -1.50 DC has SphEq -6.75 and corner B +4.00 DS / -1.50 DC has SphEq +3.25 (cycles/c005/rule-review/P33.md), both outside the (-5.0, +3.0) window, and their 1.50 D cylinder exceeds the 1.0 D cut, so the P33 corners cover at least the shares above; Vitale publishes no finer cut, so how much more is unknown", tag: null}
+    add_candidates_d: {v: [2.5, 3.0], src: "derived: +2.50 = 1/0.40 m (P33(b)) and equals the 55-59 mean 2.51 D; +3.00 is the next 0.25 D step above the 60-64 mean 2.81 D and is one of the three most common powers (data/rx-options.yaml#rxopt-katibeh-2024-reader-power.mean_add_by_age_d, .most_common_powers_d)", tag: null}
+    add_for_full_presbyope_at_distance_d: {v: [3.33, 2.5, 2.22, 1.67], src: "derived: 1/d for d = 0.30, 0.40, 0.45, 0.60 m (zero accommodation left); the 300-600 mm bench distances are ASSUMED in data/wetlab-domain.yaml#derived-wetlab-environment.working_distance_mm_bench", tag: ASSUMED}
+  notes: >-
+    Candidate set 1 (keeps P33): A -6.00/-1.50, B +4.00/-1.50, add +2.50; sourced statement: covers at least 89.8% of US
+    adults 40-59 on SphEq, at least 72.4% on cylinder, at least 62.2% jointly (Vitale 2008), and the mean add only to
+    55-59 (Katibeh 2024). Candidate set 2 (every share exact at a published cut): SphEq -5.00 and +3.00 with 1.00 D
+    cylinder (for example -4.50 DS / -1.00 DC and +3.50 DS / -1.00 DC), add +3.00; the same lower bounds, and the add
+    covers the mean through 60-69. Neither population is a workforce sample; replace with the pilot site's staff
+    refractions when available (P33(b)).
+
+- id: rxopt-pilot-excluded-share
+  category: statistic
+  name: Share of the target workforce the pilot rule 'near vision at 30-50 cm without spectacles (contact lenses allowed)' excludes (estimate)
+  vendor: derived
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    excluded_50_59_lower_bound_pct: {v: 67.4, src: "derived: about 80% with correctable near-vision impairment at 40 cm by age 55 (data/rx-options.yaml#rxopt-he-2014-presbyopia-cohort.correctable_nvi_peak_pct) minus at most 12.6% wearing contact lenses at 50-59 (data/rx-options.yaml#rxopt-cdc-2014-contact-lens-wearers.cl_wear_by_age_pct), counting every contact-lens wearer as passing. ASSUMED: the multi-site cohort and the US panel stand for the pilot workforce; replace with the pilot site's screening counts", tag: ASSUMED}
+    reports_near_correction_50_plus_pct: {v: 87.5, src: "data/rx-options.yaml#rxopt-nhanes-near-correction-use.reports_near_correction_use_pct", tag: null}
+    uncorrected_myopes_admitted_but_display_blurred_40_59_pct: {v: 37.6, src: "derived: the rule tests only near vision, which an uncorrected myope has, but the G2 needs 'adequate distance vision to see the display' at 2 m (data/rx-options.yaml#rxopt-even-g2-online-rx.near_add_applied src); myopia SphEq <= -1.0 D is 37.6% at 40-59 (data/rx-options.yaml#rxopt-vitale-2008-nhanes-refraction.myopia_le_minus1_40_59_pct); those not wearing contact lenses would pass the rule and fail the display (an upper bound: some -1 D myopes may still read large cue text)", tag: null}
+    excluded_40_49_pct: {v: null, src: "not found: no source read gives US near-correction need for 40-49 (He 2014 says it rises from 40 to about 80% at 55); ASSUMED unknown, replace with the pilot site's screening counts", tag: ASSUMED}
+  notes: >-
+    The target workforce is middle-aged: NDI/NDT inspectors averaged 45 (data/rx-options.yaml#rxopt-faa-am-05-21-inspector-vision.ndi_workforce_average_age_y);
+    search extracts (Data USA, UNVERIFIED; datausa.io not reached) give 39.6 for aircraft mechanics and 40.4 (men) /
+    42.3 (women) for clinical laboratory technologists, and an industry report gives 54 for certificated mechanics (a
+    different population, UNVERIFIED). BLS median ages were not read (www.bls.gov refused).

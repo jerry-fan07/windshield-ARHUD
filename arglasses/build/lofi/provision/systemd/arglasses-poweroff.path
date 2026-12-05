@@ -1,0 +1,12 @@
+# Safe shutdown from the G2 menu (build/lofi/provision; item lofi-provision). The runtime, which runs as the
+# unprivileged user arglasses, asks for a poweroff by creating this file through lofi_shutdown.request_poweroff();
+# this root path unit then starts arglasses-poweroff.service. /run is a tmpfs, so no request survives a reboot.
+[Unit]
+Description=arglasses LoFi: watch for a safe-shutdown request from the runtime
+
+[Path]
+PathExists=/run/arglasses/poweroff-request
+Unit=arglasses-poweroff.service
+
+[Install]
+WantedBy=multi-user.target

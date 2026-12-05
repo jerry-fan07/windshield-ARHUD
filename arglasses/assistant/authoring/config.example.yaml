@@ -1,0 +1,9 @@
+# Authoring config for `python3 -m assistant.authoring draft --llm --config <file>` (assistant/authoring/llm.py).
+# Copy it outside the repository and edit the copy. Sending SOP text to the API is the site's decision (CYCLE.md P34,
+# B-53(3) site written approval); until then keep egress off and the draft is made by the rule-based parser.
+egress_enabled: false                         # true only with the site's written approval
+model: "<set to a current Claude model id>"   # no model id is kept in this repository
+host: api.anthropic.com                       # the API host the client connects to
+allowed_hosts: []                             # add the host above to allow the call (default: none)
+timeout_s: 120
+max_retries: 2

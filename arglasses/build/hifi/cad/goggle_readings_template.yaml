@@ -1,0 +1,27 @@
+# HiFi goggle readings sheet for measure_goggle.md. Copy it OUTSIDE the repository, fill in every null, then run
+#   python3 build/hifi/cad/hifi_frame.py --readings <your copy> --fit-only --out <private dir>
+# which converts the readings into the goggle envelope (goggle_envelope.yaml form) and prints the fit check.
+# The copy is a raw reading sheet, not a reviewed record: keep it with the B-25 log, never under build/ or
+# measurements/ by hand. All lengths in mm; tol is the half-range you trust (the procedure gives the expected one).
+schema: hifi-goggle-readings/1
+goggle_model: null          # S3970HS or S3970HSF, as printed on the box or moulded on the frame
+goggle_lot_or_serial: null
+date: null                  # YYYY-MM-DD
+operator: null
+helper: null
+instruments: null           # caliper make, model and serial; steel rule; phone camera
+readings:
+  G1_pupil_mark_separation: {v: null, tol: 1.0}
+  G2_inner_width_hinge: {v: null, tol: 0.5}
+  G3_pupil_mark_to_inner_top: {v: null, tol: 1.0}
+  G4_pupil_mark_to_inner_bottom: {v: null, tol: 1.0}
+  G5_seal_line_to_lens_at_pupil: {v: null, tol: 0.5}
+  G6_seal_line_to_lens_temporal: {v: null, tol: 0.5}
+  G7_seal_line_to_lens_top: {v: null, tol: 0.5}
+  G7_station_above_pupil_mark: {v: 25.0, tol: 1.0}
+  G8_cornea_behind_seal_line: {v: null, tol: 2.0}
+# Not a reading: the face seal compresses when worn, which brings the lens closer to the eye than the off-face
+# readings G5-G7 say. ASSUMED 2.0 +/- 2.0 mm until the FM-1 fit of the printed head unit; edit only if you have a
+# better figure, and say how you got it in `note`.
+seal_compression: {v: 2.0, tol: 2.0, note: "ASSUMED: FM-1 fit of the printed head unit replaces it"}
+notes: null

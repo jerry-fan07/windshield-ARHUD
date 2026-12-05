@@ -1,0 +1,11 @@
+# Started only by arglasses-procedure.path. `lofi_procpick.py apply-request` reads the request without following a
+# symlink, deletes it, checks the id against the procedure set, and writes it into the config atomically; only then
+# does ExecStartPost restart the runtime. System Python plus apt python3-yaml (assistant/procedure.py needs only yaml).
+[Unit]
+Description=arglasses LoFi: apply a procedure picked on the G2 and restart the runtime
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/arglasses/app
+ExecStart=/usr/bin/python3 /opt/arglasses/app/build/lofi/provision/lofi_procpick.py apply-request --request /run/arglasses/procedure-request --config /etc/arglasses/live.yaml
+ExecStartPost=/usr/bin/systemctl --no-block try-restart arglasses-runtime.service

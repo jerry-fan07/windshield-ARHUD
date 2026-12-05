@@ -1,0 +1,5 @@
+text,lookalikes,char_mm,char_mm_src,src
+2019-nCoV_N1,,,,"CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202001/RV202015; https://www.fda.gov/media/134922/download#page=7. ASSUMED: the tube prints exactly this text (photograph the site's tube)"
+2019-nCoV_N2,,,,"CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202002/RV202016; https://www.fda.gov/media/134922/download#page=7. ASSUMED: the tube prints exactly this text (photograph the site's tube)"
+RP,,,,"CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202004/RV202018; https://www.fda.gov/media/134922/download#page=7. ASSUMED: the tube prints exactly this text (photograph the site's tube)"
+nCoVPC,,,,"CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202005; https://www.fda.gov/media/134922/download#page=7. ASSUMED: the tube prints exactly this text (photograph the site's tube)"

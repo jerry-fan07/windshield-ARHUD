@@ -1,0 +1,29 @@
+# Runtime venv inputs (build/lofi/provision; item lofi-provision, critique c005 #8). Not installed directly:
+# install.sh installs requirements.lock, which `uv pip compile` makes from this file (command in README.md).
+# Target: Raspberry Pi OS Lite (Bookworm, 64-bit), CPython 3.11, aarch64, glibc 2.36 (designs/lofi/design.md
+# section 6 step 1). The venv is made with --system-site-packages so the apt packages below stay visible.
+#
+# Cloud client for the live loop's Claude checks (build/lofi/live/, lofi-live-loop). It reads ANTHROPIC_API_KEY;
+# the model id comes only from the runtime config or ARGLASSES_CLAUDE_MODEL.
+anthropic
+# OCR on onnxruntime through bench/ppocr.py (the live loop's interim OCR adapter; the design's speed path is the
+# Qengineering ncnn process, which is C++ and not a pip package). bench/ppocr.py imports cv2, numpy, onnxruntime,
+# pyclipper and shapely, and reads the PP-OCRv5 mobile model files from the onnxocr 4.0.0 wheel by sha256
+# (bench/ppocr.py MODELS); it never imports onnxocr itself.
+onnxruntime
+onnxocr==4.0.0
+opencv-python-headless
+pyclipper
+shapely
+# 2D codes (design.md section 6 step 4).
+zxing-cpp
+# Voice: Vosk with the small en-us model (data/lofi-rev1-3.yaml#vosk-model-small-en-us-0-15). vosk imports srt,
+# which PyPI has only as an sdist; it comes from apt python3-srt instead (requirements.exclude).
+vosk==0.3.45
+pyyaml
+# Pinned to the Debian bookworm versions that apt python3-picamera2 brings (python3-numpy 1:1.24.2-1+deb12u1,
+# python3-pil 9.4.0-1.1+deb12u1; https://launchpad.net/debian/bookworm/+source/numpy and .../+source/pillow, read
+# 2026-12-05). With the apt copy present pip treats the pin as satisfied and installs nothing, so no second NumPy
+# hides the one picamera2's compiled modules were built against.
+numpy==1.24.2
+pillow==9.4.0

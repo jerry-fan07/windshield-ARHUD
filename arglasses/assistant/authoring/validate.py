@@ -24,6 +24,7 @@ from pathlib import Path
 
 import yaml
 
+from .. import guard
 from .. import procedure as P
 from ..engine import Policy
 from .cue import KIND_WORDS, NEEDS_REVIEW
@@ -313,6 +314,25 @@ def _engine_and_site(d: dict, loc: _Locator, out: list, strict: bool) -> None:
                            "draft not reviewed (draft.approved_by is empty)", "site.review"))
 
 
+def _guard_hits(d: dict) -> list[tuple[str, str, list[str]]]:
+    """procedure.validate's guard step (display_texts, each field and each step's fields joined), on a Procedure
+    built without the other checks."""
+    proc = P.Procedure(id=str(d["id"]), title=str(d["title"]), setting=str(d["setting"]), source=d.get("source", ""),
+                       steps=[P.Step(**{**s, "dur_s": tuple(s["dur_s"])}) for s in d["steps"]], errors=[])
+    hits = [(w, t, [v.rule for v in guard.check(t)]) for w, t in P.display_texts(proc)]
+    for st in proc.steps:
+        at = f"steps.{st.id}."
+        own = [(w, t, r) for w, t, r in hits if w.startswith(at)]
+        parts = [t for w, t, _ in own if w != f"{at}name"]
+        if parts:
+            joined = f"{st.name}: " + "; ".join(parts)
+            seen = {x for _, _, r in own for x in r}
+            extra = [v.rule for v in guard.check(joined) if v.rule not in seen]
+            if extra:
+                hits.append((f"steps.{st.id} (joined)", joined, extra))
+    return [h for h in hits if h[2]]
+
+
 def check(path: str | Path, strict: bool = False) -> Report:
     path = Path(path)
     out: list[Problem] = []
@@ -331,14 +351,26 @@ def check(path: str | Path, strict: bool = False) -> Report:
     if not _structure(d, loc, out):
         return Report(str(path), out)
     _rules(d, loc, out)
+    # the safety guard on every display text, also when an earlier rule fails (procedure.validate runs it last)
+    seen = set()
+    try:
+        ghits = _guard_hits(d)
+    except Exception:  # noqa: BLE001 - a field of an odd type: procedure.load below reports what it can
+        ghits = []
+    for where, text_, rules in ghits:
+        seen.add((where, tuple(rules)))
+        out.append(Problem("error", loc.where(where), where,
+                           f"{text_!r} breaks the assistant safety guard ({', '.join(rules)}; CYCLE.md Rule 5)",
+                           "guard"))
     # pass 3: procedure.load, the authority
     try:
         P.load(path)
     except P.ProcedureTextError as e:
         for where, text_, rules in e.hits:
-            out.append(Problem("error", loc.where(where), where,
-                               f"{text_!r} breaks the assistant safety guard ({', '.join(rules)}; CYCLE.md Rule 5)",
-                               "guard"))
+            if (where, tuple(rules)) not in seen:
+                out.append(Problem("error", loc.where(where), where,
+                                   f"{text_!r} breaks the assistant safety guard ({', '.join(rules)}; CYCLE.md Rule 5)",
+                                   "guard"))
     except AssertionError as e:  # report it unless pass 2 already flagged the same step or error
         msg, line = str(e), loc.message(str(e))
         if not any(p.level == "error" and (line is None or p.line == line) for p in out):

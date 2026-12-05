@@ -1,0 +1,37 @@
+# Site label list written by `python3 -m assistant.authoring enroll-labels` from sites/example/labels.csv.
+# text: the label exactly as printed (live matching is exact by default: whitespace removed, case kept).
+# lookalikes: labels in this list one misread away; a procedure object step lists one as `lookalike`.
+# char_mm: height of the smallest characters, with its source (CYCLE.md Rule 2).
+site: example
+matcher: exact
+labels:
+- text: 2019-nCoV_N1
+  lookalikes:
+  - 2019-nCoV_N2
+  char_mm: null
+  char_mm_src: 'ASSUMED: not measured yet (char_mm empty); measure the cap height of the smallest characters on the printed
+    label with a caliper or a scale in the photo'
+  src: 'CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202001/RV202015; https://www.fda.gov/media/134922/download#page=7.
+    ASSUMED: the tube prints exactly this text (photograph the site''s tube)'
+- text: 2019-nCoV_N2
+  lookalikes:
+  - 2019-nCoV_N1
+  char_mm: null
+  char_mm_src: 'ASSUMED: not measured yet (char_mm empty); measure the cap height of the smallest characters on the printed
+    label with a caliper or a scale in the photo'
+  src: 'CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202002/RV202016; https://www.fda.gov/media/134922/download#page=7.
+    ASSUMED: the tube prints exactly this text (photograph the site''s tube)'
+- text: RP
+  lookalikes: []
+  char_mm: null
+  char_mm_src: 'ASSUMED: not measured yet (char_mm empty); measure the cap height of the smallest characters on the printed
+    label with a caliper or a scale in the photo'
+  src: 'CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202004/RV202018; https://www.fda.gov/media/134922/download#page=7.
+    ASSUMED: the tube prints exactly this text (photograph the site''s tube)'
+- text: nCoVPC
+  lookalikes: []
+  char_mm: null
+  char_mm_src: 'ASSUMED: not measured yet (char_mm empty); measure the cap height of the smallest characters on the printed
+    label with a caliper or a scale in the photo'
+  src: 'CDC-006-00019 Rev 08 IFU p.6 (PDF 7), Reagent Label column, part RV202005; https://www.fda.gov/media/134922/download#page=7.
+    ASSUMED: the tube prints exactly this text (photograph the site''s tube)'

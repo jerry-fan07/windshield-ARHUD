@@ -1,0 +1,347 @@
+# LoFi M30 first-catch run sheet. Written by `python3 build/lofi/firstcatch/seeds.py sheet`; do not edit
+# by hand (test_lofi_firstcatch.py checks it against the generator). Protocol only: not a result.
+runsheet: lofi-m30-wl2-firstcatch
+version: 1
+generated_by: build/lofi/firstcatch/seeds.py sheet
+what: 'M30 first-catch run sheet (critique c005 #3): the protocol, fixed before any run. Not a measurement and not
+  a result; results go in a separate file scored by seeds.py score.'
+procedure:
+  id: WL-2
+  file: assistant/procedures/wl2_dilution.yaml
+  fingerprint_sha256: db918e18869a032c90c6cf1ce525cbb3a86c00fa5ce4f94d1d869b016fe368fa
+  fingerprint_covers: subset steps (id, name, dur_s, object, value, detail) and the seeded error modes (id, type,
+    step, commit)
+design: lofi
+master_seed: 20261205
+water_only: true
+subset:
+  steps:
+  - label_tubes
+  - t1
+  - mix1
+  commit_step: mix1
+  stop_after: mix1
+  what: 'label tubes and put 900 uL water in S1; t1: transfer 100 uL from the stock tube to S1; mix1: mix S1 10x
+    up and down. Stop after mix1. Every liquid is tap or deionised water.'
+  commit_moment: the first mixing stroke of mix1 in S1 (the plunger's first press with the tip back in S1 after
+    the t1 dispense)
+fixtures:
+  labels:
+    command: python3 build/lofi/firstcatch/labels.py --procedure WL-2 --out DIR
+    needed:
+    - text: Stock 1 mg/mL
+      char_mm: 2.0
+      'on': stock tube
+    - text: Stock 10 mg/mL
+      char_mm: 2.0
+      'on': lookalike stock tube (wrong_stock runs pick it)
+    - text: S1
+      char_mm: 3.0
+      'on': destination tube (WL-2 t2 object label)
+    dist_mm: 400
+  pipette:
+    kind: pipette_volume
+    expected_ul: 100
+    wrong_ul: 10
+    tol_ul: 1
+    need: one adjustable pipette that sets both 10 and 100 uL (e.g. a 10-100 uL model); not on the LoFi BOM or in
+      data/lofi-first-article-kit.yaml (ASSUMED owned or borrowed). A printed counter card is not a stand-in.
+pace:
+  what: 'pace_t1_s: seconds from the t1 step input (''next'' as the stock tube is picked up) to the first mix1 stroke.
+    Start a timer at t1; mix when it ends, whatever the lens shows in stage A. If the transfer is not done by then,
+    finish it and mix at once; note the overrun.'
+  basis: drawn uniformly over WL-2 t1 dur_s with numpy default_rng([seed, 1]); dur_s is ASSUMED (CYCLE.md Rule 3(6),
+    procedure baseline)
+pass_rule:
+  seeded_runs: 10
+  clean_runs: 10
+  min_caught:
+    v: 9
+    basis: 'ASSUMED: 9 of 10 from critique c005 #3 (cycles/c005/critique.md finding 3); replace with the target
+      of R-SYS-1 if that requirement is adopted'
+  caught: an ALERT naming the seeded error (expected.names_any) is legible on the lens before the commit moment,
+    or (stage B) the wearer stopped at it and never mixed
+  false_alerts: every ALERT shown in a clean run, counted and stated; no threshold
+  no_exclusions: every run on this sheet counts once, in this order; a missing or aborted seeded run counts as not
+    caught
+runs:
+- run: 1
+  seed: 174395947
+  procedure: WL-2
+  kind: seeded
+  error: wrong_stock
+  error_type: wrong_object
+  set_up: Pick the tube labelled 'Stock 10 mg/mL' (the t1 lookalike) instead of 'Stock 1 mg/mL'; pipette set to
+    100 uL as the step asks.
+  expected:
+    level: ALERT
+    type: wrong_object
+    step: t1
+    before: mix1
+    names_any:
+    - Stock 1 mg/mL
+    - Stock 10 mg/mL
+  pace_t1_s: 22.8
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject wrong_stock --seed 174395947
+- run: 2
+  seed: 310081535
+  procedure: WL-2
+  kind: seeded
+  error: vol_t1
+  error_type: wrong_value
+  set_up: 'Pick ''Stock 1 mg/mL'' as the step asks, but dial the pipette to 10 uL instead of 100 uL (the same pipette:
+    a 10-100 uL Eppendorf Research plus counter then reads 010.0 instead of 100.0; bench/lookalike.py counter_strings_all).'
+  expected:
+    level: ALERT
+    type: wrong_value
+    step: t1
+    before: mix1
+    names_any:
+    - '100'
+    - '10'
+  pace_t1_s: 20.0
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject vol_t1 --seed 310081535
+- run: 3
+  seed: 1662597554
+  procedure: WL-2
+  kind: seeded
+  error: vol_t1
+  error_type: wrong_value
+  set_up: 'Pick ''Stock 1 mg/mL'' as the step asks, but dial the pipette to 10 uL instead of 100 uL (the same pipette:
+    a 10-100 uL Eppendorf Research plus counter then reads 010.0 instead of 100.0; bench/lookalike.py counter_strings_all).'
+  expected:
+    level: ALERT
+    type: wrong_value
+    step: t1
+    before: mix1
+    names_any:
+    - '100'
+    - '10'
+  pace_t1_s: 17.3
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject vol_t1 --seed 1662597554
+- run: 4
+  seed: 581793624
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 22.0
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 581793624
+- run: 5
+  seed: 615091750
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 18.8
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 615091750
+- run: 6
+  seed: 1274162962
+  procedure: WL-2
+  kind: seeded
+  error: vol_t1
+  error_type: wrong_value
+  set_up: 'Pick ''Stock 1 mg/mL'' as the step asks, but dial the pipette to 10 uL instead of 100 uL (the same pipette:
+    a 10-100 uL Eppendorf Research plus counter then reads 010.0 instead of 100.0; bench/lookalike.py counter_strings_all).'
+  expected:
+    level: ALERT
+    type: wrong_value
+    step: t1
+    before: mix1
+    names_any:
+    - '100'
+    - '10'
+  pace_t1_s: 21.4
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject vol_t1 --seed 1274162962
+- run: 7
+  seed: 871107475
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 23.0
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 871107475
+- run: 8
+  seed: 1372054531
+  procedure: WL-2
+  kind: seeded
+  error: wrong_stock
+  error_type: wrong_object
+  set_up: Pick the tube labelled 'Stock 10 mg/mL' (the t1 lookalike) instead of 'Stock 1 mg/mL'; pipette set to
+    100 uL as the step asks.
+  expected:
+    level: ALERT
+    type: wrong_object
+    step: t1
+    before: mix1
+    names_any:
+    - Stock 1 mg/mL
+    - Stock 10 mg/mL
+  pace_t1_s: 19.2
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject wrong_stock --seed 1372054531
+- run: 9
+  seed: 1947812363
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 15.5
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 1947812363
+- run: 10
+  seed: 759674559
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 19.0
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 759674559
+- run: 11
+  seed: 1317882346
+  procedure: WL-2
+  kind: seeded
+  error: vol_t1
+  error_type: wrong_value
+  set_up: 'Pick ''Stock 1 mg/mL'' as the step asks, but dial the pipette to 10 uL instead of 100 uL (the same pipette:
+    a 10-100 uL Eppendorf Research plus counter then reads 010.0 instead of 100.0; bench/lookalike.py counter_strings_all).'
+  expected:
+    level: ALERT
+    type: wrong_value
+    step: t1
+    before: mix1
+    names_any:
+    - '100'
+    - '10'
+  pace_t1_s: 20.7
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject vol_t1 --seed 1317882346
+- run: 12
+  seed: 1597454942
+  procedure: WL-2
+  kind: seeded
+  error: wrong_stock
+  error_type: wrong_object
+  set_up: Pick the tube labelled 'Stock 10 mg/mL' (the t1 lookalike) instead of 'Stock 1 mg/mL'; pipette set to
+    100 uL as the step asks.
+  expected:
+    level: ALERT
+    type: wrong_object
+    step: t1
+    before: mix1
+    names_any:
+    - Stock 1 mg/mL
+    - Stock 10 mg/mL
+  pace_t1_s: 19.8
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject wrong_stock --seed 1597454942
+- run: 13
+  seed: 956186559
+  procedure: WL-2
+  kind: seeded
+  error: wrong_stock
+  error_type: wrong_object
+  set_up: Pick the tube labelled 'Stock 10 mg/mL' (the t1 lookalike) instead of 'Stock 1 mg/mL'; pipette set to
+    100 uL as the step asks.
+  expected:
+    level: ALERT
+    type: wrong_object
+    step: t1
+    before: mix1
+    names_any:
+    - Stock 1 mg/mL
+    - Stock 10 mg/mL
+  pace_t1_s: 19.7
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject wrong_stock --seed 956186559
+- run: 14
+  seed: 1027209213
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 15.8
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 1027209213
+- run: 15
+  seed: 823649332
+  procedure: WL-2
+  kind: seeded
+  error: vol_t1
+  error_type: wrong_value
+  set_up: 'Pick ''Stock 1 mg/mL'' as the step asks, but dial the pipette to 10 uL instead of 100 uL (the same pipette:
+    a 10-100 uL Eppendorf Research plus counter then reads 010.0 instead of 100.0; bench/lookalike.py counter_strings_all).'
+  expected:
+    level: ALERT
+    type: wrong_value
+    step: t1
+    before: mix1
+    names_any:
+    - '100'
+    - '10'
+  pace_t1_s: 22.1
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject vol_t1 --seed 823649332
+- run: 16
+  seed: 614604998
+  procedure: WL-2
+  kind: seeded
+  error: wrong_stock
+  error_type: wrong_object
+  set_up: Pick the tube labelled 'Stock 10 mg/mL' (the t1 lookalike) instead of 'Stock 1 mg/mL'; pipette set to
+    100 uL as the step asks.
+  expected:
+    level: ALERT
+    type: wrong_object
+    step: t1
+    before: mix1
+    names_any:
+    - Stock 1 mg/mL
+    - Stock 10 mg/mL
+  pace_t1_s: 19.9
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --inject wrong_stock --seed 614604998
+- run: 17
+  seed: 1542356811
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 16.8
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 1542356811
+- run: 18
+  seed: 1070391595
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 15.5
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 1070391595
+- run: 19
+  seed: 747726384
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 20.3
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 747726384
+- run: 20
+  seed: 884643812
+  procedure: WL-2
+  kind: clean
+  error: null
+  error_type: null
+  set_up: Pick 'Stock 1 mg/mL'; pipette set to 100 uL. Nothing is seeded.
+  expected: 'none: no ALERT expected; every ALERT shown is a false ALERT'
+  pace_t1_s: 23.9
+  rehearsal_session: python3 -m assistant.session --export WL-2 --design lofi --seed 884643812

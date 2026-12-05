@@ -70,7 +70,8 @@ class Quantity:
     from_range: bool = False
 
     def describe(self) -> str:
-        return f"{self.expected:g}" + (f" +/- {self.tol:g}" if self.tol else "") + (f" {self.unit}" if self.unit else "")
+        tol = f" +/- {self.tol:g}" if self.tol else ""
+        return f"{self.expected:g}{tol}" + (f" {self.unit}" if self.unit else "")
 
 
 @dataclass

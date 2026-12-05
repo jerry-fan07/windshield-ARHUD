@@ -78,6 +78,17 @@ pouch, with no ties.
 - **Breakaway (section 4, M10).** The Tx-end RJ45 plug has its latch tab cut off, and every clip holds by friction
   only. Under a snag the cable leaves the clips first, then the plug leaves the Tx board. Whether the boards tolerate
   a hot unplug is not published (M10, M17).
+- **Rx feed: unknown until M17.** How the Arducam U6248 Rx board in the pouch is powered is not published: whether
+  it draws from the Pi over the C3 camera flex alone or also needs a lead to the Pi's 40-pin header, and whether it
+  feeds the Tx board and the camera over the C2 Cat6 pairs (`data/lofi-parts.yaml#arducam-lan-extension-kit-u6248`
+  notes: no "power feed" figure on any Arducam page that could be read; a Botland retailer extract says the Rx is
+  "connected to the Raspberry Pi via a row of GPIO pins", UNVERIFIED). So the list above has no Rx power lead, and
+  none should be added until M17 ("check the Rx feed", design.md section 8) has been done on the bench. If M17 finds
+  a header lead, it becomes a new connection here and a line in the `power.items.camera_extender` budget; if the Rx
+  feeds the head end over C2, the C2 voltage drop decides the 24 AWG choice (the Monoprice 2306 record). The 1.0 W
+  extender load in design.md section 4 stays ASSUMED until then. The belt-Pi provisioning
+  (`../provision/README.md`) installs no GPIO driver or overlay for the kit, because Arducam says "No extra
+  software/configuration is needed".
 - **Connector names.** The connector names are the ones in design.md section 4 and in the BOM item text. The Tx
   board's ribbon-connector side and the jack position are not published; they are M8 checks in `../cad/README.md`.
 - **The phone** is optional and is used only as a hotspot (design.md section 1). It is not part of this list. The

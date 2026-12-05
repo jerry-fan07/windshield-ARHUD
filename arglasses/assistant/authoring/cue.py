@@ -1,10 +1,10 @@
 """Traceable cue text: a value cue says what to set, in words and units, and which document it comes from.
 
 The engine's CUE prints the raw value kind and no unit or source ("Seat torque the axle nut while rotating the wheel:
-set torque_ftlb 150", assistant/engine.py `_cue`), and its wrong_value ALERT and value ASK print the kind too (`observe`,
-`_what`). 14 CFR 43.13(a) asks for the methods of the current manual, and research/aviation-mx-domain.md F10 rule 4
-says no value is shown without its document and revision. This helper builds the same messages from a step's check
-dicts without any field key:
+set torque_ftlb 150", assistant/engine.py `_cue`), and its wrong_value ALERT and value ASK print the kind too
+(`observe`, `_what`). 14 CFR 43.13(a) asks for the methods of the current manual, and
+research/aviation-mx-domain.md F10 rule 4 says no value is shown without its document and revision. This helper
+builds the same messages from a step's check dicts without any field key:
 
     Seat torque the axle nut while rotating the wheel: set torque 150 +/- 5 ft-lb (no document cited)
     Dispense 15 uL of each master mix ...: set volume 15 uL per CDC-006-00019 rev 08 (2023-03-07) p.18 step 10
@@ -131,15 +131,17 @@ def value_ask_text(gate_step, step) -> str:
 def display_message(alert, proc) -> str:
     """The text a display adapter shows for an engine Alert: rewritten for a pre-cue, a wrong_value ALERT and a value
     ASK; every other Alert's own message unchanged."""
-    if alert.step not in proc._idx:
+    try:
+        st = proc.step(alert.step)
+    except KeyError:
         return alert.message
-    st = proc.step(alert.step)
     if alert.level == "CUE" and alert.type == "info" and alert.message.startswith(f"{st.name}: "):
         return cue_text(st) or alert.message
     if alert.level == "ALERT" and alert.type == "wrong_value" and st.value and "seen" in alert.evidence:
         return value_alert_text(st, alert.evidence["seen"])
     if alert.level == "ASK" and alert.evidence.get("check") == "value" and st.value:
-        gate = alert.evidence.get("gate")
-        if gate in proc._idx:
-            return value_ask_text(proc.step(gate), st)
+        try:
+            return value_ask_text(proc.step(alert.evidence.get("gate")), st)
+        except KeyError:
+            return alert.message
     return alert.message
