@@ -206,8 +206,13 @@ is a replay-local subclass; `assistant/engine.py` is unchanged.
   inline fixture (working tree).
 - Full suite on a private `git archive ee48086` copy with only this item's files overlaid, private ARGLASSES_OUT:
   **333 passed** in 114.86 s.
-- Full suite on a private `git archive 366204e` copy (the new HEAD, a WIP snapshot) with this item's files overlaid:
-  see the line appended at the end of this section.
+- Full suite on a private `git archive 366204e` copy with this item's files overlaid: 614 passed, 27 failed. That
+  commit is the new HEAD, a "WIP snapshot of running items". All 27 failures are in files this item does not own: 26
+  in `calc/test_grading.py` and 1 in `eval/test_sources.py`, from the snapshot's half-landed calc edits. None are in
+  `test_replay_captaincook.py`. The replay on that copy gives design rows identical to the working-tree replay (only
+  the header line differs). HEAD has since moved to `678cf95`, another WIP snapshot. Its `designs/*/params.yaml`,
+  `data/perception-*.yaml`, `assistant/engine.py` and the R-AI-7 target are unchanged from `366204e`
+  (`git diff --stat`), so the `366204e` values quoted here still hold.
 - Full suite in the working tree: 774 passed, 1 failed. The failure is
   `eval/test_sources.py::test_url_and_placeholders`, not owned (the concurrent `calc/sources.py` edit).
 - `python3 -m calc.sources` (working tree): 0 source errors, 1 warning (`assistant/sim/model.yaml inject_p`, not

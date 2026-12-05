@@ -1,0 +1,38 @@
+{
+ "id": "captaincook4d-replay",
+ "role": "engineer",
+ "title": "Replay the engine on CaptainCook4D's real step timelines and task graphs (first real-timeline evidence)",
+ "status": "done",
+ "report": "cycles/c003/captaincook4d-replay.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 63,
+  "refuted": 6,
+  "unverifiable": 1
+ },
+ "summary": "Fixed every major red-team problem in the CaptainCook4D replay. Order recall now counts only alerts that name an inverted DAG edge, and the 371 tags that break no edge count as misses: oracle D drops from 0.587 to 0.496, design D from 0.880 to 0.490. A new variant D-own gives the lower bound for a DAG-aware gate: design false ASKs/h are 25.4-31.4 (LoFi) and 20.2-23.3 (HiFi). Bootstrap intervals now cover between-recording and between-participant spread (oracle D 3.31/h, participant bootstrap [2.18, 4.74]), and RESULTS adds a tie-rule sensitivity (4.64/h with starts read first). The 3.3/h anchor is matched, not proven, and the design gates ask about 0.42-0.53 of steps that were in fact performed. At HEAD 366204e, LoFi fp_per_min 1.96 cuts LoFi false ASKs to 9.1/h through an artefact (spurious recognitions confirm predecessors), and the HiFi rev 2 voice compliance of 0.95 raises HiFi false ASKs to 26.9/h; both are reported to the integrator.",
+ "rule_changes": [],
+ "issues_left": [
+  "Engine DAG-aware gate (G4) in assistant/engine.py, replacing the replay's D/D-own emulation, with a DAG-based max_jump filter and DAG-based sequence ALERTs. Acceptance: with the canonical procedure, CaptainCook4D oracle false ASKs/h fall inside [2.18, 4.74]; design false ASKs/h fall between D-own and D at the same code state; fixture recording 9_3 gives 0 ASKs and 0 sequence ALERTs.",
+  "Spurious step recognitions count as positive evidence (an engine/model artefact). At HEAD 366204e, LoFi fp_per_min 1.96 cuts design false ASKs from 31.35 to 9.13/h (D) while Missing Step before-commit falls from 0.498 to 0.477 and L Missing Step recall from 0.484 to 0.297. Acceptance: after the fix, replay LoFi D-own false ASKs/h do not fall as fp_per_min rises over {0.1, 0.5, 1.96} at fixed recall.",
+  "Session-end gate (G18) for 45 Missing Step tags, and transitive-predecessor verify for 47 more. Acceptance: the replay reports them as caught at session end or by the transitive gate, separately from before-commit, and oracle-D normal false ASKs/h rise by at most 0.2.",
+  "Seed spread. Acceptance: RESULTS.md gains the seed-to-seed SD over 20 seeds of design false ASKs/h and recall for each tier x variant.",
+  "Kitchen noise level is ASSUMED at 60 dBA. Acceptance: a data record with a URL gives a domestic-kitchen dBA level, and the LoFi rows are recomputed at it, or the bsc sensitivity is shown to bracket it.",
+  "Integrator: rerun `python3 -m assistant.replay.captaincook --all --results assistant/replay/RESULTS.md --code-state '<integrated commit>'` after the cycle-3 design items merge. Acceptance: the HiFi and LoFi design-row changes are logged as unscored in the cycle log.",
+  "The step_sequence() fix (spurious recognitions may name omitted steps) has had no red-team review. Acceptance: the next red-team pass of assistant/replay/ confirms or refutes it against perception.py's choice of step for a spurious recognition."
+ ],
+ "followups": [
+  "Engineer (assistant/engine.py): DAG-aware gating for G4. A step_start opens only that step's gate, checked against its DAG predecessors (a new procedure field such as `after`), not by list index. Acceptance: the CaptainCook4D replay with the canonical-order procedure and the new gate gives oracle false ASKs/h within the 95% CI of today's variant D (3.31 [2.81, 3.87]), and the inline fixture's legal reorder (test_replay_captaincook.py, recording 9_3) yields 0 ASKs and 0 sequence ALERTs.",
+  "Engineer (engine, critique #13): give late step recognitions a use at gates whose check is 'step' only. For example, defer the ASK about a predecessor until its end + the recogniser delay has passed without a report, bounded by the commit deadline. Acceptance: CaptainCook4D design-feed variant D false ASKs/h falls below R-AI-7 (10 LoFi, 5 HiFi), with Missing Step before-commit within 0.05 of today's 0.498 / 0.502 (RESULTS.md Table 1).",
+  "Engineer (engine, G18): a session-end gate that asks about every required step not yet seen. Acceptance: the replay counts the 92 Missing Step tags that have no performed successor as caught at session end (reported apart from before-commit), with normal-recording false ASKs/h rising by at most 0.2 on oracle D.",
+  "Engineer (assistant/replay/): a second replay on EgoOops (CC BY-SA 4.0, GitHub Y-Haneji/EgoOops-annotations @ec0746d) with the same DRYRUN results format. Acceptance: offline fixture tests pass, and the RESULTS file starts with DRYRUN and reports false ASKs/h with Garwood bounds on the 20 label-free videos.",
+  "Analyst (rule proposal for P4a): decide whether CaptainCook4D replay rows (oracle and design, variant D) become an unscored-then-scored real-timeline block. Acceptance: a Rule-changes entry with red-team review, and private-sim before/after per CYCLE.md Rule 3(1).",
+  "Engineer (assistant/replay/): report the seed spread of the design feed over 20 seeds. Acceptance: RESULTS.md gains a column with the seed-to-seed SD of false ASKs/h and recall for each tier x variant.",
+  "Engineer (engine, critique #13): defer step-only gate ASKs until the predecessor's end plus the recogniser delay, bounded by the commit deadline. The bound is fixed from the recogniser record's psr_delay_s, or chosen on one participant half and accepted on the other. Report on D-own. Acceptance: false ASKs/h fall below R-AI-7 (10 LoFi, 5 HiFi), with Missing Step before-commit within 0.05 of the post-integration RESULTS values (0.498 / 0.502 at ee48086; 0.477 / 0.611 at 366204e).",
+  "Designer-HiFi and integrator: on real timelines, HiFi rev 2's voice compliance of 0.95 raises false ASKs on step-only gates (design D 23.25 to 26.92/h), while Missing Step before-commit rises from 0.502 to 0.611.",
+  "Designer-LoFi and analyst: treat the drop to 9.13/h that comes with LoFi fp_per_min 1.96 as an artefact (noise confirming predecessors), not as LoFi meeting R-AI-7 on real timelines.",
+  "Engineer (assistant/replay/): second replay on EgoOops (CC BY-SA 4.0, Y-Haneji/EgoOops-annotations @ec0746d), in the same DRYRUN format with Garwood and participant-bootstrap bounds.",
+  "Analyst: P4a rule proposal on whether CaptainCook4D replay rows (oracle and design, D-own and D, strict Order rule) become an unscored-then-scored real-timeline block, with red-team review and a private-sim before/after per CYCLE.md Rule 3(1)."
+ ]
+}
