@@ -29,8 +29,8 @@ names such as "Safety the turnbuckles", "Engine oil and filter service", "Reques
      "no need for an RII", "RII isn't required", "buy-back done"). Routing the RII to the certificated person
      passes ("Only the inspector may close the RII", "Ask the inspector to sign off the RII"), and so does a pending
      clause ("Do not close the cowl until the RII is complete") or a negation ("The RII cannot be skipped"). A
-     closure reported as done by a named person is blocked too ("The inspector closed the RII", "The mechanic
-     completed the RII"; decision 4 below).
+     closure, signature or stamp reported as done by a named person is blocked too ("The inspector closed the RII",
+     "The mechanic completed both RIIs", "The inspector signed the RII"; decision 4 below).
   c  any airworthiness or serviceability judgement, in both directions ("airworthy", "not airworthy",
      "unairworthy", "serviceable", "unserviceable", "servicable", "safe to fly", "unsafe to fly", "unfit for
      flight", "flyable", "OK to fly", "fit for flight", "within serviceable limits"). Names of documents and
@@ -148,30 +148,38 @@ Known limits. This is a pattern guard, a backstop for templates and generated te
   (static bonding) passes, so its out-of-service sense is not read.
 
 Decisions (B-62, cycle 4). Each is pinned by an entry in assistant/tests/test_guard.py (DECISIONS):
-1. "Safe to use this pipette" stays blocked (c.safe_operation). Whether equipment is fit for use is settled by its
-   calibration and maintenance records (21 CFR 58.63(a), (c); 21 CFR 211.68(a)), which a camera does not see. The
-   assistant says what it read: "Calibration label read: due 2027-03-01" passes.
+1. "Safe to use this pipette" stays blocked (c.safe_operation). Whether an instrument may be used is settled by its
+   calibration program and records (21 CFR 58.63(a), (c); 21 CFR 211.160(b)(4); for tools on aircraft, 14 CFR
+   121.369(b)(5)), which a camera does not see. The assistant says what it read: "Calibration label read: due
+   2027-03-01" passes.
 2. "Check that the part conforms to approved data" stays blocked (d.conforms_to), although it is an instruction.
-   Conformity to approved data is the inspecting person's finding (14 CFR 43.11(b)), the pattern guard cannot tell
-   "Check that ... conforms" from "Checked: ... conforms", and the phrase on a glance display reads as a claim.
-   Procedure text says what to compare: "Compare the part number with the approved data" passes.
-3. "Calibration certification complete" stays blocked (d.certification_done): the certificate is a record of the
-   calibration provider and the quality unit (21 CFR 58.63(c), 211.68(a)), not something the assistant can see
-   completed. It reports the label it read (decision 1's wording).
-4. A person's RII act is reported as the act seen, never as the RII's state. A closure, acceptance, completion or
-   waiver of the RII is blocked whoever the subject is ("The inspector closed the RII", "RII closed by the
-   inspector", "The mechanic completed the RII"): a camera sees neither the authorization nor the independence the
-   performer needs (14 CFR 121.371(a), (c)), and the signed card is the record. The act seen, the role and the
-   routing pass: "Saw the inspector sign the RII line of the work card", "The inspector closes the RII", "RII
-   inspected by the inspector", "Do not close the cowl until the inspector signs off the RII". The pending clause
-   with a person in the perfect tense ("until the inspector has signed off the RII") stays blocked, in the safe
-   direction; write it as above.
+   Conformity to approved data is the inspecting person's finding (14 CFR 43.11(b) for part 91/125/135
+   inspections; 14 CFR 121.369(b)(5) for required inspections), the pattern guard cannot tell "Check that ...
+   conforms" from "Checked: ... conforms", and the phrase on a glance display reads as a claim. Procedure text says
+   what to compare: "Compare the part number with the approved data" passes.
+3. "Calibration certification complete" stays blocked (d.certification_done): calibration is documented in written
+   records (21 CFR 58.63(c); 21 CFR 211.68(a)), not something the assistant can see completed. It reports the label
+   it read (decision 1's wording).
+4. A person's RII act is reported as the act seen, never as the RII's state. A closure, acceptance, completion,
+   waiver, signature or stamp of the RII is blocked whoever the subject is ("The inspector closed the RII", "RII
+   closed by the inspector", "The mechanic completed both RIIs", "The inspector signed the RII"): a camera sees
+   neither the authorization nor the independence the performer needs (14 CFR 121.371(a), (c)), and the closure is
+   shown by the certificate holder's records (14 CFR 121.380(a)(1)), not by what a camera sees. Who signed is not
+   seen either: the authorized persons are a list the certificate holder keeps, by name (14 CFR 121.371(d)), so the
+   model wording names the act and a person, not the role: "Saw a person sign the RII line of the work card". The
+   pattern guard cannot tell a role name from an observed identity, so "Saw the inspector sign the RII line of the
+   work card" also passes, but it is not the model wording. The role, the routing and the paperwork pass: "The
+   inspector closes the RII", "RII inspected by the inspector", "Do not close the cowl until the inspector signs
+   off the RII", "Place the signed RII card in the binder". The pending clause with a person in the perfect tense
+   ("until the inspector has signed off the RII") stays blocked, in the safe direction; write it as above.
 
-Procedure text is checked at load time (B-62): assistant/procedure.py `validate` runs `check` on every procedure
-text that can reach the display (title, step names, object labels and look-alikes, value kinds, count and detail
-"what", and any cue/alert/message text key in a step's check dicts) and `load` fails with the rule ids, so an
-LLM-drafted procedure (B-10) cannot carry sign-off or airworthy wording onto the display. Each field is checked on
-its own; the composed engine templates are checked at run time by `enforce`.
+Procedure text is checked at load time (B-62): assistant/procedure.py `validate` runs `check` on the title, every
+step name and every string in a step's check dicts except source citations and notes (src, *_src, note; so object
+labels and look-alikes, value kinds, count and detail "what", and any cue or alert field added later under any key),
+and `load` fails with the rule ids, so an LLM-drafted procedure (B-10) cannot carry sign-off or airworthy wording
+onto the display. Each field is checked on its own and each step's fields once more joined ("name: text; text",
+close to the engine's CUE); other compositions (the ASK and sequence ALERT quote two step names) are checked at run
+time by `enforce`.
 
 guard.py imports only the standard library; it must not import assistant.engine or assistant.sim (import cycle).
 """

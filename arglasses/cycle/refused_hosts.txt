@@ -1,0 +1,100 @@
+# Hosts this environment refuses (proxy answer 000), probed by the orchestrator on 2026-12-05 with
+# curl -m 12 https://<host>/ from the B-53 list and the cycle-4 lofi-order-killfacts report.
+# Do not fetch these hosts (WebFetch or curl): use search extracts, tag the fact UNVERIFIED, and say so.
+# Allowing a host is the user's decision (B-53). One host per line; '#' lines are comments.
+adafruit.com
+anker.com
+assets.contentstack.io
+automation.honeywell.com
+baseus.com
+bhphotovideo.com
+ca.pipglobal.com
+canakit.com
+cdw.com
+connect.mcrsafety.com
+dfrobot.com
+docs.nvidia.com
+ecologysports.com
+enterprise.evenrealities.com
+erichorvitz.com
+everysight.github.io
+evike.com
+files.seeedstudio.com
+forums.developer.nvidia.com
+hailo.ai
+hub.evenrealities.com
+iris.who.int
+jameco.com
+jlc3dp.com
+krackeler.com
+lensabl.com
+lensabl.zendesk.com
+magazine.raspberrypi.com
+matterhackers.com
+media.norbar.com
+microcenter.com
+motion.com
+mt.com
+multimedia.3m.com
+my.arbill.com
+pip.raspberrypi.com
+pololu.com
+pupil-labs.com
+qualitysafety.bmj.com
+quicksearch.dla.mil
+quill.com
+rei.com
+robotshop.com
+shokz.com
+shop.luxonis.com
+shop.mcrsafety.com
+shop.sartorius.com
+solutions.covestro.com
+sparkfun.com
+sps.honeywell.com
+staples.com
+store.google.com
+support.evenrealities.com
+target.com
+tutorials.xreal.com
+us-wholesale.polymaker.com
+us.engoeyewear.com
+walmart.com
+web.archive.org
+webstore.ansi.org
+whim.com
+www.3m.com
+www.academy.com
+www.apple.com
+www.barcodesinc.com
+www.brilliant.xyz
+www.campmor.com
+www.eastman.com
+www.fishersci.com
+www.hse.gov.uk
+www.infineon.com
+www.klarna.com
+www.magicleap.com
+www.mcrsafety.com
+www.mi.com
+www.monoprice.com
+www.newegg.com
+www.realsenseai.com
+www.ricelake.com
+www.robotshop.com
+www.seinet.org
+www.staples.com
+www.stauffersafety.com
+www.ul.com
+www.usb.org
+zenodo.org
+zoro.com
+# Reachable but the site itself answers 403 to plain curl (try WebFetch once, then search extracts):
+# 403: apps.dtic.mil
+# 403: dl.acm.org
+# 403: www.norbar.com
+# 403: www.nsf.org
+# 403: www.seeedstudio.com
+# 403: www.tandfonline.com
+# Reachable (200/202/303) although B-53 listed them: www.arducam.com, drs.faa.gov, safetyequipment.org,
+# eur-lex.europa.eu, link.springer.com.

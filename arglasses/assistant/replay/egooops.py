@@ -749,7 +749,8 @@ def corpus_counts(corpus: Corpus) -> dict:
 
 def gap_stats(videos: list[Video]) -> dict:
     """Time from a step segment's end to the next step segment's start (consecutive performed segments, -1 segments
-    left out): how long the gate of the next step waits after a step ends, to set against a recogniser's report delay."""
+    left out): how long the gate of the next step waits after a step ends, to set against a recogniser's report
+    delay."""
     g = [b.start - a.end for v in videos for a, b in zip(v.performed(), v.performed()[1:])]
     nan = float("nan")
     return dict(n=len(g), median=float(np.median(g)) if g else nan, p90=float(np.percentile(g, 90)) if g else nan,
@@ -961,7 +962,8 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
       "(read-only), exactly as captaincook.py's design_feed: voice 'next' at each step segment's start with p = "
       "compliance x asr_ok after the voice latency; the recogniser reports a step segment with p = recall at its "
       "end + the design's report delay (perception.step_delay; one constant per tier, its source in the list below; "
-      "a per-step delay distribution would replace it) + path latency; spurious recognitions at fp_per_min over the annotated span, each naming a step within 2 of the one "
+      "a per-step delay distribution would replace it) + path latency; spurious recognitions at fp_per_min over the "
+      "annotated span, each naming a step within 2 of the one "
       "in progress. Three draws per step segment, one generator per video (seed 7, crc32 of the video id). A step "
       "done in two segments gets draws at both. 'design, fp_per_min 0' removes the spurious recognitions only "
       "(common random numbers): they confirm steps, so they lower the ASK count (the artefact P16 item 1 guards "
@@ -1038,7 +1040,8 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
                        for t in TIERS)
     w("Why the design feed asks about steps done right. The gate of step i+1 opens on its voice 'next', at the start "
       "of the next step segment; a true recognition of step i arrives its report delay plus path latency after step "
-      f"i ends ({delays}). The gap from a step segment's end to the next one's start is median {_f(ga_['median'])} s, p90 "
+      f"i ends ({delays}). The gap from a step segment's end to the next one's start is median "
+      f"{_f(ga_['median'])} s, p90 "
       f"{_f(ga_['p90'])} s, under 20 s for {_f(ga_['below']['20'], 3)} of {ga_['n']} pairs (chemistry median "
       f"{_f(gc_['median'])} s, p90 {_f(gc_['p90'])} s). So with a report delay longer than the gap the gate opens "
       "before the report: those ASKs ('report pending') come from gate timing, not from a missed recognition; "
@@ -1138,7 +1141,8 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
     ga, gc = lo["grasps"]["all"], lo["grasps"]["chemistry"]
     w(f"Read as alerts: with perfect object reading, {_f(ga['share'], 3)} {_ci(ga['share_wilson'], 3)} of "
       f"pick-time wrong_object ALERTs (chemistry {_f(gc['share'], 3)} {_ci(gc['share_wilson'], 3)}) would land on a "
-      "grasp the person releases unprompted: about half; neither interval excludes values below 0.5. Class 0 also counts uses of the wrong "
+      "grasp the person releases unprompted: about half; neither interval excludes values below 0.5. Class 0 also "
+      "counts uses of the wrong "
       f"number of objects ({PAPER}#page=3), which a label reader would not flag as a wrong object, so the share's "
       "denominator is not exactly the wrong-label events. 'Per hour of video' divides by the paper's Table 2 average "
       "video length x 10 videos per task (" + PAPER + "#page=4).")

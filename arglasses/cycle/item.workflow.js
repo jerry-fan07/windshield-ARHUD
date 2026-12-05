@@ -107,7 +107,7 @@ ${ITEM_TXT}
 
 YOUR QUESTION: ${q}
 
-Search the web (current facts; prefer datasheets, vendor spec pages, standards, peer-reviewed papers) and read the relevant repo files (research/, data/). Check data/*.yaml first: if a record already has the fact, cite it as data/<file>.yaml#<id>.<spec_key>. Every fact needs a source; tag secondary sources UNVERIFIED and conflicts CONFLICT (give both). Say "not published" rather than guess. Return via StructuredOutput.`,
+Search the web (current facts; prefer datasheets, vendor spec pages, standards, peer-reviewed papers) and read the relevant repo files (research/, data/). Before any WebFetch or curl, check the host against ${ROOT}/cycle/refused_hosts.txt: never fetch a listed host (the proxy refuses it; datasheets.raspberrypi.com PDFs redirect to the refused pip.raspberrypi.com); use the search extract, tag it UNVERIFIED and say so. Check data/*.yaml first: if a record already has the fact, cite it as data/<file>.yaml#<id>.<spec_key>. Every fact needs a source; tag secondary sources UNVERIFIED and conflicts CONFLICT (give both). Say "not published" rather than guess. Return via StructuredOutput.`,
     { label: `scout:${IT.id}:${i + 1}`, phase: 'Scout', schema: SCOUT })))
   scouting = scoutQs.map((q, i) => ({ question: q, ...(res[i] || { answer: 'scout failed', facts: [], open_questions: [] }) }))
 }

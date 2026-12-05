@@ -56,6 +56,10 @@ holds the rules you must follow:
     `https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:<PMC number without "PMC">&metadataPrefix=pmc`.
   - Vendor docs are often kept on GitHub (raspberrypi/documentation, hailo-ai/hailo_model_zoo, pupil-labs/pupil-docs,
     ultralytics). Read them through `raw.githubusercontent.com`.
+- **Refused hosts: never fetch them.** `cycle/refused_hosts.txt` lists the hosts the proxy refuses (probed 2026-12-05;
+  note `datasheets.raspberrypi.com` PDF links redirect to the refused `pip.raspberrypi.com`). Check a host against it
+  before any WebFetch or curl; for a listed host use search extracts, tag the fact UNVERIFIED and say so. Retrying a
+  refused host is a reported process failure, not a source.
 - **Wanting another host?** Report it as an open question, naming the host and what it would verify.
   - Download into a fresh scratch directory, never into the repo: `d=$(mktemp -d) && curl -sL URL -o $d/page`.
   - Read the result with `pdftotext -layout $d/page -`, or strip the HTML.

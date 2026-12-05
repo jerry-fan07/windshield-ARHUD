@@ -13,9 +13,12 @@ A commit step lists in `verify` the earlier steps whose evidence must exist befo
 `errors` lists the known failure modes. The engine reads them only to decide which steps deserve a pre-cue and a
 gate check. The simulator also uses them to inject errors.
 
-Procedure text is display text. `validate` runs the safety guard (assistant/guard.py, CYCLE.md Rule 5) on every
-field the display can show (DISPLAY_KEYS) and `load` fails with the rule ids, so no procedure, hand-written or
-LLM-drafted (B-10), can put sign-off, RII-closure or airworthy wording on the screen (B-62).
+Procedure text is display text. `validate` runs the safety guard (assistant/guard.py, CYCLE.md Rule 5) on the title,
+every step name and every string in a step's check dicts except source citations and notes (NOT_DISPLAY_KEYS), and
+`load` fails with the rule ids, so no procedure, hand-written or LLM-drafted (B-10), can put sign-off, RII-closure or
+airworthy wording on the screen through one of its fields (B-62). Each field is checked on its own, and each step's
+fields once more joined as "name: text; text" (close to the engine's CUE). Other text the engine composes from
+several fields or steps (the ASK and the sequence ALERT quote two step names) is checked when shown (guard.enforce).
 """
 from __future__ import annotations
 
@@ -35,14 +38,19 @@ SETTINGS = {  # noise in dBA (ASSUMED, from use-cases.md)
     "hangar": {"noise_dba": 85},
     "ramp": {"noise_dba": 95},
 }
-# Keys whose text can reach the display (B-62). The engine shows step names, object labels, value kinds and count and
-# detail "what" in its CUE, ASK and ALERT templates (assistant/engine.py `_what`, `_cue`, `observe`); the simulator
-# shows an object's look-alike as the label read in a wrong_object ALERT. Any of these keys at any depth of a step's
-# check dicts is checked, so a cue or alert text field added later is covered without a code change. Source fields
-# (src, *_src), error notes and ids are not shown (a step id is shown only inside guard.neutral_text, which withholds
-# an id that breaks the guard).
-DISPLAY_KEYS = frozenset({"name", "title", "label", "lookalike", "kind", "what", "unit", "text", "message", "cue",
-                          "alert", "ask", "prompt", "hint", "say"})
+# Keys whose text never reaches the display (B-62): source citations (src and every *_src key) and notes. The engine
+# shows step names, object labels, value kinds and count and detail "what" in its CUE, ASK and ALERT templates
+# (assistant/engine.py `_what`, `_cue`, `observe`), and the simulator shows an object's look-alike as the label read
+# in a wrong_object ALERT. Every other string at any depth of a step's check dicts, under any key and in any shape
+# (a dict such as {en: ...}, a list, a list of lists), is checked as display text, so the check fails closed: a cue or
+# alert field added later is covered without a code change. Step ids, `verify` lists and error modes are not shown
+# (a step id is shown only inside guard.neutral_text, which withholds an id that breaks the guard).
+NOT_DISPLAY_KEYS = frozenset({"src", "note"})
+
+
+def _not_display(key) -> bool:
+    key = str(key)
+    return key in NOT_DISPLAY_KEYS or key.endswith("_src")
 
 
 @dataclass
@@ -161,7 +169,20 @@ def validate(p: Procedure) -> None:
             assert st.zone, f"{p.id}/{e.id}: aseptic needs step.zone"
     # CYCLE.md Rule 5 (B-62): no procedure text that can reach the display may break the safety guard. Raised, not
     # asserted, so `python -O` cannot strip it.
-    hits = [(where, text, [v.rule for v in guard.check(text)]) for where, text in display_texts(p)]
+    texts = display_texts(p)
+    hits = [(where, text, [v.rule for v in guard.check(text)]) for where, text in texts]
+    # each step's fields joined as the engine's CUE joins them ("RII" + detail.what "closed" -> "RII: closed"); only
+    # rules that no single field of the step breaks are added
+    for s in p.steps:
+        at = f"steps.{s.id}."
+        own = [(w, t, r) for w, t, r in hits if w.startswith(at)]
+        parts = [t for w, t, _ in own if w != f"{at}name"]
+        if parts:
+            joined = f"{s.name}: " + "; ".join(parts)
+            seen = {x for _, _, r in own for x in r}
+            extra = [v.rule for v in guard.check(joined) if v.rule not in seen]
+            if extra:
+                hits.append((f"steps.{s.id} (joined)", joined, extra))
     hits = [h for h in hits if h[2]]
     if hits:
         raise ProcedureTextError(p.id, hits)
@@ -184,19 +205,20 @@ class ProcedureTextError(AssertionError):
 
 def display_texts(p: Procedure) -> list[tuple[str, str]]:
     """(field, text) for every procedure text that can reach the display: the title, every step name, and every
-    DISPLAY_KEYS value at any depth of a step's check dicts, lists included (a list under such a key is read item
-    by item)."""
+    string at any depth of a step's check dicts (dicts and lists, nested in any way, are walked) except under a
+    NOT_DISPLAY_KEYS or *_src key."""
     out = [("title", p.title)]
 
-    def walk(where, d):
-        for k, v in d.items():
-            items, listed = (v, True) if isinstance(v, (list, tuple)) else ([v], False)
-            for j, x in enumerate(items):
-                at = f"{where}.{k}" + (f"[{j}]" if listed else "")
-                if isinstance(x, dict):
-                    walk(at, x)
-                elif str(k) in DISPLAY_KEYS and x is not None and not isinstance(x, (list, tuple)):
-                    out.append((at, str(x)))
+    def walk(where, v):
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if not _not_display(k):
+                    walk(f"{where}.{k}", x)
+        elif isinstance(v, (list, tuple)):
+            for j, x in enumerate(v):
+                walk(f"{where}[{j}]", x)
+        elif isinstance(v, str):
+            out.append((where, v))
 
     for s in p.steps:
         out.append((f"steps.{s.id}.name", s.name))

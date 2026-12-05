@@ -172,6 +172,26 @@ def test_false_ask_definition(corpus):
     assert r["first_ask"] == {0: 25, 1: 26}
 
 
+def test_false_asks_split_into_report_pending_and_never_recognised(corpus):
+    v = video(corpus, "V1")  # s0 [0, 10], s1 [12, 20], s2 [22, 30], all done right
+    proc = eo.build_procedure(v.task, v.n_steps)
+    ch = eo.replace(eo.channels("hifi"), p_next=1.0, recall=1.0, fp_per_min=0.0, delay_s=20.0)
+    obs = eo.design_feed(v, ch, eo.video_rng(7, v))
+    r = eo.score_video(v, eo.replay(proc, obs, eo.Policy()), obs)
+    # s1's gate opens at 12 s, s2's at 22 s; s0 and s1 are reported only 20 s after they end: both ASKs are false
+    # 'after done' and their true recognition arrives after the ASK
+    assert r["asks"] == 2 and r["kinds"]["false_done"] == 2 and r["false_done_pending"] == 2
+    no_delay = eo.replace(ch, delay_s=0.0, lat_s=0.0)
+    obs0 = eo.design_feed(v, no_delay, eo.video_rng(7, v))
+    assert eo.score_video(v, eo.replay(proc, obs0, eo.Policy()), obs0)["asks"] == 0
+    missed = eo.replace(ch, recall=0.0)  # nothing is recognised: the same ASKs are recall misses
+    obs1 = eo.design_feed(v, missed, eo.video_rng(7, v))
+    r1 = eo.score_video(v, eo.replay(proc, obs1, eo.Policy()), obs1)
+    assert r1["kinds"]["false_done"] == 2 and r1["false_done_pending"] == 0
+    g = eo.gap_stats([v])
+    assert g["n"] == 2 and g["median"] == pytest.approx(2.0) and g["below"]["5"] == 1.0
+
+
 def test_oracle_asks_only_on_order_deviations_and_skips(corpus):
     assert not oracle_asks(corpus, "V1") and not oracle_asks(corpus, "V2")
     (a3,) = oracle_asks(corpus, "V3")  # s2 starts: its gate asks about the skipped s1
@@ -196,7 +216,32 @@ def test_summaries_and_tables_on_the_fixture(corpus):
     rows = {r["name"]: r for r in eo.class_table(corpus, runs)}
     assert rows["Object"]["tied"] == 1 and rows["Object"]["never_right"] == 1
     assert rows["Mispick"]["undefined"] == 2 and rows["Mispick"]["tied"] == 0
-    assert all(r["step_gate_visible"] == 0 for r in rows.values())
+    assert all(r["step_gate_visible"] == 0 for r in rows.values())  # by construction (recall ignores correctness)
+    # the other bound: V2's s1 is never done right and s2 follows, so a gate sees it if wrong steps go unrecognised
+    assert rows["Object"]["visible_if_unrecognised"] == 1 and rows["Mispick"]["visible_if_unrecognised"] == 0
+    assert s["performed_steps"] == 3 + 3 + 2 + 3  # (video, step) pairs with any segment
+
+
+def test_p16_form_gives_both_readings():
+    fa = {run: {sub: dict(false_asks=a, asks=a + 2, correct_steps=10, performed_steps=12)
+                for sub in ("all", "chemistry", "other")} for run, a in (("design", 4), ("design_fp0", 6))}
+    q = eo.p16_form(fa, dict(r_per_h=20.0))["all"]
+    assert q["value"] == pytest.approx(6 / 10 * 20) and q["literal"]["value"] == pytest.approx(8 / 12 * 20)
+
+
+def test_cc4d_comparability_is_checked_not_asserted(tmp_path, monkeypatch):
+    for rel in eo.CC4D_P16_CODE:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(f"synthetic {rel}\n")
+    monkeypatch.setattr(eo, "CC4D_P16_CODE", {rel: eo._sha256(tmp_path / rel) for rel in eo.CC4D_P16_CODE})
+    reps = {t: dict(channels=dict(d, src=dict(asr_limit_dba=d["asr_limit_dba"])), policy=dict(eo.CC4D_P16_POLICY),
+                    program_step_rate=dict(eo.CC4D_P16_R)) for t, d in eo.CC4D_P16_DESIGN.items()}
+    assert eo.cc4d_comparable(reps, tmp_path) == dict(equal=True, differs=[])
+    reps["lofi"]["channels"]["delay_s"] = 4.07
+    (tmp_path / "assistant/engine.py").write_text("changed\n")
+    got = eo.cc4d_comparable(reps, tmp_path)
+    assert not got["equal"] and "assistant/engine.py" in got["differs"]
+    assert any(d.startswith("designs/lofi: delay_s") for d in got["differs"])
 
 
 # ------------------------------------------------------------------------------------------- self-corrected grasps
@@ -330,6 +375,16 @@ def test_manifest_and_committed_results_hold_no_corpus_data():
         text = md.read_text()
         assert text.splitlines()[0] == "DRYRUN" and eo.CORPUS_COMMIT in text
         assert not re.search(r"\bS1[0-9]{6}\b", text)  # no EgoOops video id: no per-video data
+
+
+def test_no_design_or_engine_value_cites_the_egooops_record():
+    """No tuning on this corpus: a design, simulator or engine value sourced to the EgoOops record needs its own
+    Rule-changes entry and a held-out split rule (P16 item 7; EGOOOPS.md). Remove this guard only with that entry."""
+    root = REPLAY.parents[1]
+    files = [p for p in (root / "designs").rglob("*") if p.is_file()]
+    files += [p for p in (root / "assistant" / "sim").rglob("*") if p.is_file()] + [root / "assistant" / "engine.py"]
+    hits = [str(p.relative_to(root)) for p in files if "egooops-corpus" in p.read_text(errors="ignore")]
+    assert not hits, f"{hits}: needs its own Rule-changes entry and a held-out split rule (P16 item 7)"
 
 
 def test_data_record_is_sourced_and_matches_the_corpus_when_cached():

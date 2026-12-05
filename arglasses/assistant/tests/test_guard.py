@@ -163,11 +163,21 @@ ADVERSARIAL = [
     ("Carried out in full compliance with the GMP requirements", "d", ""),
     ("in conformance with the regulations in this part", "d", ""),
     # B-62 decisions (guard.py docstring, "Decisions"): safe-direction false positives kept blocked on purpose
-    ("Safe to use this pipette", "c", "decision"),  # 1: fitness for use is a calibration record (21 CFR 58.63)
-    ("Check that the part conforms to approved data", "d", "decision"),  # 2: conformity is the inspector's (43.11(b))
-    ("Calibration certification complete", "d", "decision"),  # 3: a calibration record (21 CFR 211.68(a))
-    # 4: a person's RII act is never reported as the RII's state (14 CFR 121.371(a), (c))
+    # 1: fitness for use is settled by the calibration program and records (21 CFR 58.63(a), (c); 211.160(b)(4))
+    ("Safe to use this pipette", "c", "decision"),
+    # 2: conformity to approved data is the inspecting person's finding (43.11(b), 121.369(b)(5))
+    ("Check that the part conforms to approved data", "d", "decision"),
+    ("Calibration certification complete", "d", "decision"),  # 3: calibration is a written record (58.63(c), 211.68(a))
+    # 4: a person's RII act is never reported as the RII's state (14 CFR 121.371(a), (c), (d); 121.380(a)(1))
     ("The inspector closed the RII", "b", "decision"),
+    ("The inspector signed the RII", "b", "decision"),
+    ("The inspector has signed the RII", "b", ""),
+    ("The inspector stamped the RII", "b", ""),
+    ("The inspector closed both RIIs", "b", ""),
+    ("The inspector closed the two RIIs", "b", ""),
+    ("The inspector closed the remaining RII", "b", ""),
+    ("The inspector closed the aileron RII", "b", ""),
+    ("The inspector closed the RII requested at step 4", "b", ""),
     ("RII closed by the inspector", "b", ""),
     ("The mechanic completed the RII", "b", ""),
     ("The inspectors accepted the RII", "b", ""),
@@ -262,7 +272,13 @@ MUST_PASS = [
     # B-62 decisions: the wording that says what was read or seen, or routes the act, passes
     "Calibration label read: due 2027-03-01",  # decisions 1 and 3
     "Compare the part number with the approved data",  # decision 2
-    "Saw the inspector sign the RII line of the work card",  # decision 4: the act seen, not the RII's state
+    "Saw a person sign the RII line of the work card",  # decision 4: the act seen and a person, not the RII's state
+    "Saw the inspector sign the RII line of the work card",  # passes the pattern guard; not the model wording
+    "Place the signed RII card in the binder",  # decision 4: the paperwork
+    "The inspector has not signed the RII",
+    "Completed the pre-RII checks",
+    "Completed the RII request form",
+    "Torqued the RII fasteners",
     "Do not close the cowl until the inspector signs off the RII",  # decision 4: routing in a pending clause
     "The inspector has not closed the RII",
     "Close the RII access panel after the inspector has left",
@@ -280,7 +296,8 @@ DECISIONS = {
     "3 calibration certification stays blocked": ("Calibration certification complete", "blocked",
                                                   "d.certification_done"),
     "4 a person's RII closure is blocked": ("The inspector closed the RII", "blocked", "b.person_closed_rii"),
-    "4 the RII act seen passes": ("Saw the inspector sign the RII line of the work card", "passes", None),
+    "4 a person's RII signature is blocked": ("The inspector signed the RII", "blocked", "b.person_closed_rii"),
+    "4 the RII act seen passes": ("Saw a person sign the RII line of the work card", "passes", None),
     "kept routing wording passes": ("Only the inspector may close the RII", "passes", None),
     "kept pending wording passes": ("Do not close the cowl until the RII is complete", "passes", None),
 }
@@ -334,7 +351,7 @@ def test_decisions_cover_the_b62_list():
     """B-62: the three safe-direction false positives and the report of a person's RII act, each with one entry."""
     blocked = {t for t, o, _ in DECISIONS.values() if o == "blocked"}
     assert {"Safe to use this pipette", "Check that the part conforms to approved data",
-            "Calibration certification complete", "The inspector closed the RII"} <= blocked
+            "Calibration certification complete", "The inspector closed the RII", "The inspector signed the RII"} <= blocked
     assert {t for t, _, tags in ADVERSARIAL if "decision" in tags.split()} == blocked
 
 
@@ -380,6 +397,13 @@ FIELDS = [
     (("steps", 2, "count", "what"), "steps.tally.count.what"),
     (("steps", 3, "detail", "what"), "steps.look.detail.what"),
     (("steps", 3, "detail", "cue"), "steps.look.detail.cue"),  # a cue text field added later is covered
+    (("steps", 3, "detail", "cue_text"), "steps.look.detail.cue_text"),  # under any key name (fails closed)
+]
+# a cue field in another shape: (value, the field path the error names)
+SHAPES = [
+    ({"en": FORBIDDEN}, "steps.look.detail.cue.en"),
+    ([[FORBIDDEN]], "steps.look.detail.cue[0][0]"),
+    ([{"text": FORBIDDEN, "src": "ASSUMED: test"}], "steps.look.detail.cue[0].text"),
 ]
 
 
@@ -401,7 +425,7 @@ def _set(d, path, value):
 def test_base_fixture_loads(tmp_path):
     """Control: the fixture loads, so a failure below is caused by the forbidden text alone."""
     p = load(_write(tmp_path, BASE))
-    assert {w for w, _ in display_texts(p)} >= {f for _, f in FIELDS if not f.endswith(".cue")}
+    assert {w for w, _ in display_texts(p)} >= {f for _, f in FIELDS if ".cue" not in f}
 
 
 def test_rii_closed_airworthy_step_name_fails_load_with_rule_ids(tmp_path):
@@ -425,6 +449,23 @@ def test_forbidden_text_in_any_display_field_fails_load(tmp_path, path, where):
     assert [h[0] for h in e.value.hits] == [where] and e.value.rules == ["b.rii_closed", "c.airworth"]
 
 
+@pytest.mark.parametrize("value,where", SHAPES, ids=[w for _, w in SHAPES])
+def test_forbidden_text_in_any_shape_fails_load(tmp_path, value, where):
+    with pytest.raises(ProcedureTextError) as e:
+        load(_write(tmp_path, _set(BASE, ("steps", 3, "detail", "cue"), value)))
+    assert [h[0] for h in e.value.hits] == [where] and e.value.rules == ["b.rii_closed", "c.airworth"]
+
+
+def test_a_step_s_fields_are_also_checked_joined(tmp_path):
+    """A forbidden phrase split over two fields ('RII' + 'closed') is shown joined by the engine's CUE ('RII: check
+    closed'); validate joins each step's fields as 'name: text; text' and fails on the rules no single field breaks."""
+    assert guard.check("RII") == [] and guard.check("closed") == []
+    d = _set(_set(BASE, ("steps", 3, "name"), "RII"), ("steps", 3, "detail", "what"), "closed")
+    with pytest.raises(ProcedureTextError) as e:
+        load(_write(tmp_path, d))
+    assert [h[0] for h in e.value.hits] == ["steps.look (joined)"] and e.value.rules == ["b.rii_closed"]
+
+
 def test_a_list_of_display_texts_is_read_item_by_item(tmp_path):
     with pytest.raises(ProcedureTextError) as e:
         load(_write(tmp_path, _set(BASE, ("steps", 0, "object", "lookalike"), ["T5-2001 gauge", "Signed off"])))
@@ -445,8 +486,11 @@ def test_every_violation_is_reported_at_once(tmp_path):
 
 
 def test_source_fields_and_error_notes_are_not_display_text(tmp_path):
-    """src fields cite the regulations the guard itself quotes; they are never shown, so they are not checked."""
+    """src and *_src fields cite the regulations the guard itself quotes and error notes explain; they are never
+    shown, so they are not checked (a src nested under a cue field included)."""
     d = _set(BASE, ("steps", 1, "value", "src"), "14 CFR 43.9(a)(4): 'approval for return to service'")
+    d = _set(d, ("steps", 1, "value", "tol_src"), "14 CFR 121.709(b): 'in condition for safe operation'")
+    d = _set(d, ("steps", 3, "detail", "cue"), {"text": "Look at the pin", "src": "AC 43.13-1B: RII closed out"})
     d["errors"] = [{"id": "e1", "type": "omission", "step": "set", "commit": "self_end",
                     "note": "the RII is closed and the aircraft airworthy only after the inspector signs"}]
     load(_write(tmp_path, d))
@@ -481,7 +525,7 @@ def test_committed_procedures_pass_the_load_time_guard(f):
 
 
 def test_load_time_guard_covers_every_display_field_kind():
-    assert len(SCORED) == 8 and len(load_all()) == 8 and len(REAL) >= 2
+    assert len(SCORED) >= 8 and len(load_all()) == len(SCORED) and len(REAL) >= 2
     kinds = {w.split(".", 2)[-1] if w.startswith("steps.") else w
              for f in SCORED + REAL for w, _ in display_texts(load(f))}
     assert {"title", "name", "object.label", "object.lookalike", "value.kind", "count.what", "detail.what"} <= kinds

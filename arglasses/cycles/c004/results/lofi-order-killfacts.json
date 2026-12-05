@@ -1,0 +1,39 @@
+{
+ "id": "lofi-order-killfacts",
+ "role": "researcher",
+ "title": "LoFi order-week kill-fact check: G2 onboarding and firmware, shared Pi 5 radio, U6248 autofocus and supply, a priced Z87.1 headform route",
+ "status": "done",
+ "report": "cycles/c004/lofi-order-killfacts.md",
+ "done": false,
+ "quality": 4,
+ "counts": {
+  "confirmed": 17,
+  "refuted": 5,
+  "unverifiable": 6
+ },
+ "summary": "The fixer re-checked all 3 red-team reports against the primary files and applied most of their fixes. A fitted USB BLE dongle now puts the 5b worst case at $1,006.49-1,015.26, over $1,000. The G2's community-mapped connection parameters are recorded, and M1 now runs worn with the camera streaming. Camera line 6 waits for Arducam to name the CM3 kit (the 10 m kit would make the worst case $1,014.52). The account precondition, Z87.1-2025 quote, g2flash quote and SEI fee unit were corrected, and the M3 VCM check was fixed (driver 'dw9807'). Nothing kills the order: (A) unknown, (B) go, (C) unknown for line 6 only, (D) go for purchase. calc.sources reports 0 errors and the calc tests pass (348). Acceptance (4) fails at item level only because two scouts retried B-53 hosts; this is disclosed.",
+ "rule_changes": [],
+ "issues_left": [
+  "Designer (lofi): apply the proposed edits from research/lofi-order-risks.md: M27 step 1 (1a)-(1g); M1 (three radio conditions, worn, camera streaming, pass lines, link-frequency retry, named cut if a dongle is fitted); M3 (dw9807 check, 150/400 mm LensPosition, 10 min full-res); M17 (recovery, metering at the bank); 5d items 1 and 4; the 2a firmware sentence. Acceptance: design.md section 8 rows M27, M1, M3 and M17 contain the steps; 2a cites data/lofi-order-risks.yaml#lofirisk-g2-stock-firmware-offers; calc.sources reports 0 errors.",
+  "User (B-53(1)): before ordering line 6, ask Arducam in writing whether U6248 or U6279 is the Pi Camera Module 3 kit, and read the RobotShop and Arducam store pages on order day. Acceptance: a dated answer or page read is recorded in data/lofi-parts.yaml#arducam-lan-extension-kit-u6248. If the answer is the up-to-10 m kit, a designer item names a cut that keeps the 5b worst case <= $1,000; without a cut it is $1,014.52.",
+  "Designer/analyst: source the M1 pass thresholds, which are ASSUMED (>= 99 LC3 frames/s, 0 temple disconnects in 30 min). Measure the frame-loss rate at which Vosk still recognises the LoFi command words, using recorded audio with dropped 10 ms frames. Acceptance: the M1 thresholds cite a bench result or a data record.",
+  "Data owner of data/g2-display-path.yaml: set g2path-community-ble-path.current_consumer_firmware to the 2.5.0.14 offer seen 2026-12-04 (UNVERIFIED). Acceptance: the record names 2.5.0.14 with a src, and calc.sources reports 0 errors.",
+  "Data owner of data/lofi-parts.yaml: record The Pi Hut CONFLICT (GBP 48 'only 4 left' vs GBP 60 'Only 6 units left', both 2026-12-05 extracts) and keep GBP 60 until read. Acceptance: a CONFLICT tag naming both, or a dated read.",
+  "User (B-67/B-71): buy the Z87.1-2025 text ($65). Get written quotes from Cadex (EN 168 medium headform, lead time) and from ICS, Colts and Intertek (one-device section 9.10 test on G2 + OG110AF). Get a dated retail mannequin price and the site safety officer's written answer on route 1. Acceptance: dated quotes replace the ASSUMED specs lofirisk-z87-headform-price.dated_headform_price_usd and lofirisk-z87-lab-route.dated_lab_quote_usd.",
+  "Environment/user: allow hub.evenrealities.com, support.evenrealities.com, www.arducam.com, www.robotshop.com, www.staples.com, www.barcodesinc.com, assets.contentstack.io, www.seinet.org and www.infineon.com. Acceptance: each host answers 200, and the matching UNVERIFIED/CONFLICT specs in data/lofi-order-risks.yaml are re-sourced as read.",
+  "Workflow owner (acceptance (4) gap): scout prompts in cycle/item.workflow.js should list the B-53 refused hosts, including the datasheets.raspberrypi.com -> pip.raspberrypi.com redirect. Acceptance: the cycle-5 scout prompt contains the list, and no cycle-5 item report discloses a scout fetch of a B-53 refused host."
+ ],
+ "followups": [
+  "Designer (lofi): apply the proposed edits in research/lofi-order-risks.md: the M27 step-1 text (1a-1g), the M1 three-radio-condition text, the M3 autofocus and full-resolution steps, the M17 recovery and bank-meter text, section 5d items 1 and 4, and the section 2a firmware sentence. Acceptance: design.md section 8 M27, M1, M3 and M17 rows contain the steps, and section 2a cites data/lofi-order-risks.yaml#lofirisk-g2-stock-firmware-offers.",
+  "Data owner of data/g2-display-path.yaml: update g2path-community-ble-path.current_consumer_firmware from 2.4.0 to the 2.5.0.14 offer (UNVERIFIED, citing the even-g2-thai record). Acceptance: the record names 2.5.0.14 with a src; calc.sources reports 0 errors.",
+  "Data owner of data/lofi-parts.yaml: reconcile The Pi Hut price for arducam-lan-extension-kit-u6248 (GBP 60 vs GBP 48) and record RobotShop's restock notice. Acceptance: the spec has a dated src, or carries a CONFLICT tag.",
+  "User: on order day, read RobotShop's U6248 page and arducam.com/product/15-meter-cable-extension-kit-2/ for stock; ask Arducam in writing which SKU is the CM3 kit. Acceptance: a dated price and stock record, or a designer item for B0091.",
+  "User: buy the Z87.1-2025 text ($65), then send written quote requests to Cadex (EN 168 medium headform, lead time) and to ICS, Colts and Intertek (one-device \u00a79.10 test on G2 + OG110AF). Acceptance: dated quotes replace the ASSUMED specs in lofirisk-z87-headform-price and lofirisk-z87-lab-route.",
+  "User/environment: allow hub.evenrealities.com, support.evenrealities.com, www.arducam.com, www.robotshop.com and www.infineon.com so a researcher can verify the E-marked rows. Acceptance: each listed host answers 200, and the matching UNVERIFIED specs are re-sourced as read.",
+  "Designer (lofi): apply the M27/M1/M3/M17/5d/2a edits proposed in research/lofi-order-risks.md (issue 1).",
+  "User on order day: settle the CM3 kit SKU with Arducam before ordering line 6; read the Even app version in the store; keep the Even app off every phone until M27 step 1 has run.",
+  "Data owners (report only, not edited here): refresh the g2-display-path.yaml firmware version; record the Pi Hut price CONFLICT in lofi-parts.yaml.",
+  "Integrator: rule on acceptance (4). It holds for the worker and the fixer, but not for scouts 1 and 2: their fetches of hub/support.evenrealities.com and the pip.raspberrypi.com redirect are disclosed in the note.",
+  "User: wear-gate quotes and purchases (Z87.1-2025 text, Cadex, ICS/Colts/Intertek, mannequin price, site officer answer)."
+ ]
+}

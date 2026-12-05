@@ -30,3 +30,14 @@
    files are reserved; do not edit them. If it has landed, fold it in as its own side-lane entry.
 9. **Residuals for cycle-5 rule questions** are listed in `cycles/c004/rule-review.md`; copy them to the backlog as
    rule-question entries.
+10. **Refused hosts (added during cycle 4).** The orchestrator probed every B-53 host on 2026-12-05 and wrote
+    `cycle/refused_hosts.txt` (87 refused; six answer 403 from the site; five that B-53 lists are reachable:
+    www.arducam.com, drs.faa.gov, safetyequipment.org, eur-lex.europa.eu, link.springer.com). `cycle/BRIEF.md` and the
+    scout prompt in `cycle/item.workflow.js` now forbid fetching a listed host (lofi-order-killfacts issue 8; it
+    applies to workflows launched after this note). In B-53, replace the inline host list with a pointer to that file
+    and drop the five reachable hosts. Rule on lofi-order-killfacts acceptance (4): the scout retries happened before
+    the list existed, so they are a process gap, closed by this change, not an item failure.
+11. **LoFi budget risk (lofi-order-killfacts).** A fitted USB BLE dongle (the M1 shared-radio cut) puts the 5b worst
+    case at $1,006.49-1,015.26, and the up-to-10 m Arducam kit (if U6248 is not the CM3 kit) at $1,014.52. Neither is
+    in the order today, so the score does not move, but the next LoFi designer item must name a cut that keeps either
+    case <= $1,000. Put it in the backlog as a designer-lofi entry with that acceptance.
