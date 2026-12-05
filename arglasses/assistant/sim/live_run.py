@@ -62,8 +62,11 @@ MODES = ("oracle", "live")
 SUMMARY_KEYS = ("recall", "caught_before_commit", "protected", "fa_per_hour", "asks_per_hour",
                 "ask_precision_at_base_rates")
 HOOKS_FOR_CYCLE4 = [
-    "The exact switch patch (run.py, perception.py, model.yaml; git apply from the repo root) is in "
+    "The exact switch patch (run.py, perception.py, model.yaml, reads.py; git apply from the repo root) is in "
     "cycles/c003/live-step-attribution.md, section 'Cycle-4 switch patch', verified there against the 2026-12-05 tree.",
+    "matcher_for() reads the design's ai.policy.label_matcher: once live mode is scored, assistant/sim/reads.py "
+    "SIM_READS must declare it (the patch adds ('ai.policy.label_matcher', LIT('exact'), None)), or "
+    "calc/test_read_sets.py fails on an undeclared read.",
     "run.run_once(proc, params, ref, rng, inject) has no step_tag: the switch adds step_tag (default STEP_TAG) and "
     "keyword seed / run / bg_per_min, and delegates step_tag 'live' to run_once_mode here (the side streams are "
     "seeded from (seed, procedure, run index), so run_once needs the run index). A caller that passes only rng gets "

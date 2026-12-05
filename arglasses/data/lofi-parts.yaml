@@ -6,11 +6,17 @@
 #
 # REV 1.2 (cycle 3). Route C: nothing is attached to the rated protector (mcr-safety-og110af). New records: the G2's own
 # retainer (chums-universal-fit-3mm) and the camera's head strap (telesin-gp-hms-t04-head-strap). croakies-terra-system
-# is kept for its history but is no longer a BOM line. Re-check of 2026-12-05: curl answered "curl: (56) CONNECT tunnel
-# failed, response 403" for shop.mcrsafety.com, mcrsafety.com, my.arbill.com, www.pishop.us, www.adafruit.com,
+# is kept for its history but is no longer a BOM line. Cycle-3 fixer: chums-universal-fit-3mm now orders the adult cord
+# from Campmor ($9.99; the $8.99 Sportsman's listing is the youth size), condor-gadget-pouch carries its $19.25 MAP price
+# (no CONFLICT price in the BOM), and monoprice-cat6-patch-7ft-2306 is the camera link's LAN cable (the kit's 1 m cable
+# is too short for the strap-to-belt path). Re-check of 2026-12-05: curl answered "curl: (56) CONNECT tunnel
+# failed, response 403" (the sandbox's egress proxy refusing the host; the vendor is never contacted) for shop.mcrsafety.com, mcrsafety.com, my.arbill.com, www.pishop.us, www.adafruit.com,
 # www.robotshop.com, baseus.com, www.rei.com, www.staples.com, www.evike.com, www.zoro.com, www.hisco.com,
-# www.bhphotovideo.com, www.sportsmans.com, www.campmor.com, www.newegg.com and www.klarna.com; WebFetch answered
-# "getaddrinfo ENOTFOUND <host>" for shop.mcrsafety.com and www.pishop.us. www.seeedstudio.com answers curl with a
+# www.bhphotovideo.com, www.sportsmans.com, www.campmor.com, www.newegg.com and www.klarna.com, and curl to
+# connect.mcrsafety.com (MCR's spec-sheet host) and www.monoprice.com got no connection (HTTP 000, fixer); WebFetch
+# answered "getaddrinfo ENOTFOUND <host>" (the host is outside the session's allowed domains) for shop.mcrsafety.com,
+# www.pishop.us, www.mcrsafety.com, www.adafruit.com, www.bhphotovideo.com and www.sportsmans.com (worker and fixer) and
+# mcrsafety.com (cycle-3 red team). WebFetch was not tried on the other retailer hosts. www.seeedstudio.com answers curl with a
 # Cloudflare challenge but WebFetch reads it, and WebFetch read the Raspberry Pi Approved Reseller list
 # (https://www.raspberrypi.com/resellers/?country=United+States, 2026-12-05).
 #
@@ -41,17 +47,21 @@
   evidence: extract-2026-12-05 (PiShop order price and other resellers); read-2026-12-05 (Seeed price and the Raspberry Pi Approved Reseller list, WebFetch); read-2026-12-04 (official list price, WebFetch of raspberrypi.com)
   specs:
     ram_gb: {v: 2, src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (product title 'Raspberry Pi 5 2GB'; read via WebFetch 2026-12-04 and 2026-12-05)", tag: null}
-    list_price_usd: {v: 77.5, src: "https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (1 October 2026: 'from today we are increasing the price of the 2GB variants by $12.50, to $67.50 for Raspberry Pi 4 and $77.50 for Raspberry Pi 5'; read via WebFetch 2026-12-04)", tag: null}
+    list_price_usd: {v: 77.5, src: "https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (1 October 2026: 'from today we are increasing the price of the 2GB variants by $12.50, to $67.50 for Raspberry Pi 4 and $77.50 for Raspberry Pi 5'; read via WebFetch 2026-12-04 and again 2026-12-05, datePublished 2026-10-01; same post: 'These trusted partners abide by our official published maximum prices', so $77.50 is the ceiling at any Approved Reseller, PiShop.us included, specs.pishop_us_approved_reseller)", tag: null}
     seeed_price_usd: {v: 85.25, src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (read via WebFetch 2026-12-05: 'Raspberry Pi 5 2GB', 'SKU 102111005', 'USD$85.25', 'This product now is limited to the purchase of 1 unit per account.', 'Shipping and duties calculated at checkout.'; no stock wording; no statement that Seeed is an approved reseller)", tag: null}
     pishop_us_approved_reseller: {v: true, src: "https://www.raspberrypi.com/resellers/?country=United+States (read via WebFetch 2026-12-05: 'Raspberry Pi Approved Resellers are an international network of trusted, hand-picked partners'; 'All our Approved Resellers are listed below'; the list names PiShop.us, Adafruit, Canakit, Central Computers, Digi-Key, Microcenter, Mouser, Newark, Sparkfun, TME Electronic Components (USA) and Vilros among 122 entries; Seeed Studio and Newegg do not appear)", tag: null}
   notes: >-
     B-56 (cycle 3): the order line stays at PiShop.us, an Approved Reseller on the Raspberry Pi list read 2026-12-05
-    (specs.pishop_us_approved_reseller), at the official list price (specs.list_price_usd, read). The BOM cites that
-    list price; PiShop's own page could not be read (price_src). Seeed's page was read again on 2026-12-05 at $85.25
+    (specs.pishop_us_approved_reseller), at the official list price (specs.list_price_usd, read), which the same
+    raspberrypi.com post says Approved Resellers "abide by" as a published maximum. The BOM cites that list price as
+    the read ceiling at PiShop; PiShop's own page, its stock and its offer could not be read (price_src), so the B-56
+    acceptance clause ("the Pi price_src is a read page or the seller is named") is not met, and whether a maker's
+    published maximum may back a reseller order line is put to the integrator (designs/lofi/design.md open question 9). Seeed's page was read again on 2026-12-05 at $85.25
     (specs.seeed_price_usd), but Seeed is not on the Approved Reseller list, so it is not an authorised-reseller read
-    and B-56 stays open on that point. Seeed is kept as the stock fallback and as the worst-case price: it sells the
-    same SKU first-party from US warehouses ("Ship Tax-Free from Local Warehouses", same WebFetch), so the cycle-2 rule
-    counts it, conservatively. The Newegg $95.99 seller is still not named: www.newegg.com and www.klarna.com refused
+    and B-56 stays open on that point. Seeed is kept as the stock fallback and as the worst-case price, counted
+    conservatively as a first-party seller of the same SKU: its page shows a generic "Ship Tax-Free from Local
+    Warehouses" badge but also "Shipping and duties calculated at checkout", and the ship-from location of this SKU is
+    not stated (cycle-3 red team, WebFetch 2026-12-05). The Newegg $95.99 seller is still not named: www.newegg.com and www.klarna.com refused
     curl on 2026-12-05 ("curl: (56) CONNECT tunnel failed, response 403"); Newegg is not an Approved Reseller either.
     US prices seen for the Pi 5 2 GB: Seeed $85.25 (read; the worst-case price and the stock fallback, plus any duty
     shown at checkout); PiShop $77.50, SKU SC1110, max 1, stock not shown (UNVERIFIED: search extract of
@@ -68,8 +78,8 @@
     data/sensing-compute-power.yaml#rpi-5-8gb records for Seeed. The power table is per board model, not per RAM size,
     so the Pi 5 power rows in data/sensing-compute-power.yaml#rpi-5-8gb apply. Whether OCR, camera buffers, the display
     gateway, the LC3 decoder, the voice recogniser and the OS fit 2 GB with at least 30% free is the RAM budget in
-    designs/lofi/design.md section 2d (rev 1.2: sourced items 1,009-1,272 MB of 2,147 MB, 41-53% free) and first
-    measurement M28.
+    designs/lofi/design.md section 2d (rev 1.2: sourced items plus an ASSUMED 80 MB gateway process 1,089-1,352 MB of
+    2,147 MB, 37-49% free) and first measurement M28.
 - id: rpi-5-4gb
   category: compute
   name: Raspberry Pi 5 (4 GB)
@@ -151,7 +161,7 @@
   name: Raspberry Pi 5 camera cable, 22-pin mini to 15-pin standard (Adafruit 5818)
   vendor: Raspberry Pi (US order source Adafruit, product 5818)
   price_usd: 2.70
-  price_src: "UNVERIFIED: search extract of https://www.adafruit.com/products/5818 (seen 2026-12-04; 'Raspberry Pi 5 FPC Camera Cable - 22-pin 0.5mm to 15-pin 1mm', $2.70). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.adafruit.com"
+  price_src: "UNVERIFIED: search extract of https://www.adafruit.com/products/5818 (seen 2026-12-04; 'Raspberry Pi 5 FPC Camera Cable - 22-pin 0.5mm to 15-pin 1mm', $2.70). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.adafruit.com (the sandbox proxy's refusal) and WebFetch answered 'getaddrinfo ENOTFOUND www.adafruit.com' (fixer)"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
@@ -170,7 +180,7 @@
   name: Arducam Ethernet (LAN cable) extension kit for Raspberry Pi cameras, U6248 (Rx board, Tx board, 1 m LAN cable)
   vendor: Arducam (US order source RobotShop)
   price_usd: 58.74
-  price_src: "UNVERIFIED: search extract of https://www.robotshop.com/es/products/kit-de-extension-de-cable-arducam-para-modulos-de-camara-rpi-serie-v1-v2-hq-arducam (seen 2026-12-04; $58.74 sale price, US tariffs included; RobotShop RB-Adu-226, $58.74 again in a 2026-12-05 extract, one extract says restocking is pending). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.robotshop.com, and the Arducam store page the docs link to (https://www.arducam.com/product/15-meter-cable-extension-kit-2/) answers 403 to WebFetch and a Cloudflare challenge to curl"
+  price_src: "UNVERIFIED: search extract of https://www.robotshop.com/es/products/kit-de-extension-de-cable-arducam-para-modulos-de-camara-rpi-serie-v1-v2-hq-arducam (seen 2026-12-04; $58.74 sale price, US tariffs included; RobotShop RB-Adu-226, $58.74 again in a 2026-12-05 extract, one extract says restocking is pending). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.robotshop.com (the sandbox proxy's refusal; WebFetch not tried), and the Arducam store page the docs link to (https://www.arducam.com/product/15-meter-cable-extension-kit-2/) answers 403 to WebFetch and a Cloudflare challenge to curl"
   seen: 2026-12-04
   availability: shipping
   evidence: read-2026-12-04 (compatibility and kit contents, docs.arducam.com); extract-2026-12-04 (prices, board size, weights)
@@ -204,7 +214,7 @@
   name: Baseus EnerFill FC41 power bank, 20,000 mAh, 100 W, two built-in USB-C cables, pass-through charging
   vendor: Baseus (US order source baseus.com)
   price_usd: 79.99
-  price_src: "UNVERIFIED: search extract of https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w (seen 2026-12-04; regular price $79.99, a $59.99 Black Friday sale price also shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for baseus.com"
+  price_src: "UNVERIFIED: search extract of https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w (seen 2026-12-04; regular price $79.99, a $59.99 Black Friday sale price also shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for baseus.com (the sandbox proxy's refusal); WebFetch not tried"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
@@ -244,13 +254,21 @@
   evidence: extract-2026-12-04
   specs:
     transmittance: {v: 0.90, src: "UNVERIFIED: search extract of https://mcrsafety.com/safety-equipment/glasses/og110af/specsheet (seen 2026-12-04 via a cycle-1 scout; VLT 90% for the clear lens)", tag: UNVERIFIED}
-    z87_plus: {v: true, src: "UNVERIFIED: search extract of https://my.arbill.com/product/mcr-safety-og110af (seen 2026-12-04; meets ANSI/ISEA Z87.1-2020). Re-tried 2026-12-05 and still not read: curl answered 'curl: (56) CONNECT tunnel failed, response 403' for my.arbill.com, shop.mcrsafety.com, mcrsafety.com, www.zoro.com, www.hisco.com, www.bhid.com, magidglove.com and www.lawsonproducts.com; WebFetch answered 'getaddrinfo ENOTFOUND shop.mcrsafety.com'. Other extracts seen 2026-12-05: BHID 'Standards/Approvals: ANSI Z87+', Magid 'meets the ANSI Z87+ and CSA Z94.3 eyewear standards', Lawson 'Meets ANSI Z87.1+'. Edition CONFLICT: Zoro and Thomas Scientific listings say Z87.1-2020, Hisco and PK Safety listings say Z87.1-2025 (https://www.hisco.com/Product/10326750, https://pksafety.com/products/mcr-law-otg-safety-glasses-uv-af-anti-fog-og1-12-box). The mark on the delivered part is read in M26", tag: UNVERIFIED}
+    z87_plus: {v: true, src: "UNVERIFIED: search extract of https://my.arbill.com/product/mcr-safety-og110af (seen 2026-12-04; meets ANSI/ISEA Z87.1-2020). Re-tried 2026-12-05 and still not read: curl answered 'curl: (56) CONNECT tunnel failed, response 403' for my.arbill.com, shop.mcrsafety.com, mcrsafety.com, www.zoro.com, www.hisco.com, www.bhid.com, magidglove.com and www.lawsonproducts.com (the sandbox proxy's refusal), and curl to https://connect.mcrsafety.com/cdn/materials/OG110AF/specsheet, MCR's spec-sheet host, got no connection (HTTP 000, fixer); WebFetch answered 'getaddrinfo ENOTFOUND' for shop.mcrsafety.com (worker), www.mcrsafety.com (fixer) and mcrsafety.com (cycle-3 red team). Other extracts seen 2026-12-05: BHID 'Standards/Approvals: ANSI Z87+', Magid 'meets the ANSI Z87+ and CSA Z94.3 eyewear standards', Lawson 'Meets ANSI Z87.1+'. Edition CONFLICT: Zoro and Thomas Scientific listings say Z87.1-2020, Hisco and PK Safety listings say Z87.1-2025 (https://www.hisco.com/Product/10326750, https://pksafety.com/products/mcr-law-otg-safety-glasses-uv-af-anti-fog-og1-12-box). The mark on the delivered part is read in M26", tag: UNVERIFIED}
     anti_fog: {v: true, src: "UNVERIFIED: search extract of https://shop.mcrsafety.com/products/og110af-law-otg-clear (seen 2026-12-04)", tag: UNVERIFIED}
   notes: >-
     Rev 1.2 (route C): nothing is attached to this protector. It carries no camera mount, no tether clip, no cable
     clip and no retainer cord (designs/lofi/design.md section 1a); a cord on its temples would be an accessory under
-    Z87.1-2020 sec. 3 and sec. 5.6 (data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text), and no MCR
-    statement lists any cord as tested with the OG110AF. US prices seen for this SKU (search extracts, 2026-12-04 and
+    Z87.1-2020 sec. 3 and sec. 5.6 (data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text). MCR does
+    sell its own eyewear retainers: the 222 is a 26 in break-away cord with foam slip-on ends and no metal parts
+    (UNVERIFIED: search extract of https://www.mcrsafety.com/eye-face-protection/222, seen 2026-12-05; Zoro $3.59,
+    https://www.zoro.com/mcr-safety-eyewear-retainer-black-26-in-length-acrylic-slip-on-attachment-222/i/G1616524/,
+    and Pointman $2.20, extracts; also 220, 221, 214, 215, 210 per the cycle-3 red team). But sec. 5.6 reads "All
+    original equipment manufacturers (OEM) and non-OEM aftermarket components or accessories not sold with the original
+    device shall be tested assembled with the original complete device in the as-worn condition"
+    (https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18, re-read with curl 2026-12-05),
+    so an MCR cord bought separately is also an accessory needing that test, and no readable MCR statement says the 222
+    was tested with the OG110AF. The cord is therefore not fitted (designs/lofi/design.md section 1a). US prices seen for this SKU (search extracts, 2026-12-04 and
     2026-12-05): MCR shop $7.00 per pair (the BOM price; "In stock, ready to ship" in a 2026-12-05 extract); Zoro $6.55
     each, sold in pairs
     (https://www.zoro.com/mcr-safety-law-otg-safety-glasses-anti-fog-clear-lens-gray-frame-frameless-og110af/i/G5047507);
@@ -260,8 +278,8 @@
     Quill $18.29 each (https://www.quill.com/mcr-safety-law-otg-anti-fog-safety-glasses-clear-lens-135-og110af-xx/cbs/55478173.html).
     Excluded: Hisco $63.40 per box of 12 (a pack, other SKU). Highest: Quill $18.29 (the worst-case price). Z87: see
     specs.z87_plus (extracts only; edition CONFLICT 2020 / 2025; the mark itself is read on the delivered part, M26). No
-    readable primary page states the mass, the marking or the VLT: mcrsafety.com and shop.mcrsafety.com refuse both
-    tools (2026-12-05) and a GitHub code search found no spec sheet (cycle-2 scout). VLT 90% from the MCR spec sheet
+    readable primary page states the mass, the marking or the VLT: mcrsafety.com and shop.mcrsafety.com are not
+    reachable from the sandbox with either tool (proxy 403, WebFetch ENOTFOUND, 2026-12-05) and a GitHub code search found no spec sheet (cycle-2 scout). VLT 90% from the MCR spec sheet
     (search extract, "OG110AF Clear UV-AF Anti-Fog 90 Silver"); another OG1 page shows 13%, which matches the grey
     OG112AF variant. Mass: the only figure for this product is the packaged upper bound 57.3 g from a case weight
     (data/eye-protection-integration.yaml#eyepro-mcr-og110af, UNVERIFIED), which designs/lofi/params.yaml now cites for
@@ -312,9 +330,9 @@
 - id: chums-universal-fit-3mm
   category: other
   name: Chums Universal Fit 3 mm rope eyewear retainer (black), the Even G2 A's own retainer
-  vendor: Chums (US order source Sportsman's Warehouse, product p262281)
-  price_usd: 8.99
-  price_src: "UNVERIFIED: search extract of https://www.sportsmans.com/clothing-outdoor-casual-men-women-youth/accessories/eyewear/chums-universal-fit-rope-sunglasses-retainer-black/p/p262281 (seen 2026-12-05; 3 mm black $8.99, stock not shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.sportsmans.com"
+  vendor: Chums (US order source Campmor; the adult Universal Fit 3 mm, not the kids' model)
+  price_usd: 9.99
+  price_src: "UNVERIFIED: search extract of https://www.campmor.com/collections/eyewear/products/chums-universal-fit-3mm (seen 2026-12-05 by the cycle-3 worker; Chums Universal Fit 3 mm $9.99, stock not shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.campmor.com (the sandbox proxy's refusal); WebFetch not tried"
   seen: 2026-12-05
   availability: shipping
   evidence: extract-2026-12-05
@@ -327,25 +345,34 @@
     electronics pod ("The temple tip clusters some of the device's most critical components - the antenna, the
     processor, and the battery", https://www.evenrealities.com/blogs/even-insider/how-we-rebuilt-g2-from-the-inside-out,
     read with curl 2026-12-05), whose thickness is not published, so whether the ends grip it, cover the antenna or
-    the temple touch area is M12 and M23. US prices seen for the same product (search extracts, 2026-12-05): Sportsman's
-    $8.99 black (the BOM price); North 40 $8.99 (https://north40.com/chums-rope-universal-fit-3mm); Campmor $9.99
-    (https://www.campmor.com/collections/eyewear/products/chums-universal-fit-3mm and the Earth colour page); Herring's
+    the temple touch area is M12 and M23. Cycle-3 fixer: the rev 1.2 worker's order line, Sportsman's Warehouse p262281
+    ($8.99 black 3 mm), is the youth size, MPN 12111100, described as a shorter version of the Universal Fit for children
+    (UNVERIFIED: search extracts of https://www.sportsmans.com/clothing-outdoor-casual-men-women-youth/accessories/eyewear/chums-universal-fit-rope-sunglasses-retainer-black/p/p262281,
+    seen 2026-12-05 by the cycle-3 red team and fixer; WebFetch answered 'getaddrinfo ENOTFOUND www.sportsmans.com'),
+    so it is a different SKU and is excluded; a New Zealand listing of the kids' 3 mm model (Chums 12111) gives 9 in,
+    14 in usable. The adult Universal Fit carries Chums MPNs 12103xxx (Sportsman's green 12103862 and Academy item
+    12103100 at $9.99, https://www.academy.com/p/chums-universal-fit-retainer-200041116, extracts seen by the cycle-3
+    red team and fixer). Its cord length is not published, so M12 checks that it reaches round an adult neck behind the
+    protector temples. US prices seen for the adult product (search extracts, 2026-12-05): Campmor $9.99 (the BOM and
+    worst-case price; https://www.campmor.com/collections/eyewear/products/chums-universal-fit-3mm and the Earth colour
+    page); Academy $9.99; North 40 $8.99 (https://north40.com/chums-rope-universal-fit-3mm; length and model not shown,
+    so not used); Herring's
     $9.99 Earth (https://herringsoutdoorsports.com/products/chums-3mm-rope-universal-retainer-earth); First Stop Board
     Barn $9.99 Earth; Steep and Cheap $6.49 sale
     (https://www.steepandcheap.com/chums-universal-fit-3mm-sunglass-retainers); Overton's $6.71 clearance ($8.99 list),
-    unavailable. Worst case $9.99 (Campmor and Herring's), counted although those listings may be another colour.
+    unavailable. Worst case $9.99 (Campmor, Academy and Herring's), counted although some may be another colour.
     Excluded: Walmart $10.99 for the Royal colour (https://www.walmart.com/ip/104143720), seller not shown (+$1.00 if
     counted); Tenaquip 12103122, which lists it as a "safety glasses retainer", is a Canadian price. Rejected: Even's
     own Even G2 Chain, $79, InStock (https://www.evenrealities.com/products/g2-chain, read with curl 2026-12-05,
     schema.org Offer; "A lightweight stainless steel chain that keeps Even G2 close and easy to put on and take off"),
-    because it alone would take the worst case from $980.48 to $1,049.49 (design.md section 5b) and its mass and
+    because it alone would take the worst case from $984.27 to $1,053.28 (design.md section 3c) and its mass and
     attachment are not published.
 - id: telesin-gp-hms-t04-head-strap
   category: other
   name: TELESIN GP-HMS-T04 head strap (elastic band with buckles, 3-prong action-camera mount), the camera carrier's strap
   vendor: TELESIN (US order source B&H Photo, product 1652536-REG)
   price_usd: 7.34
-  price_src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html (seen 2026-12-05; $7.34, in stock). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.bhphotovideo.com"
+  price_src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html (seen 2026-12-05; $7.34, in stock). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.bhphotovideo.com (the sandbox proxy's refusal) and WebFetch answered 'getaddrinfo ENOTFOUND www.bhphotovideo.com' (fixer)"
   seen: 2026-12-05
   availability: shipping
   evidence: extract-2026-12-05
@@ -361,25 +388,26 @@
     if counted). Other straps seen (search extracts, 2026-12-05): Revo AC-AHSM-2 (B&H, 88 g, price not shown); GoPro Head
     Strap 2.0 ACHOM-002 $24.99-26.99 (mass CONFLICT 96-136 g); SmallRig 5724 $15.99-19.99 (50-65 cm, about 122 g);
     Ulanzi C098 (about 220 g); Fenix two-strap 25 mm headband $12.77 sale / $15.96 at BatteryJunction (mass not
-    published). Whether the kit includes the thumbscrew for the prong joint is not shown in any extract (order-day
-    check, design.md section 5d).
+    published). B&H lists "3-Prong Action Camera Mount with Screw" (UNVERIFIED: search extract of
+    https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html/specs, seen 2026-12-05 by the
+    cycle-3 red team and fixer); check on delivery (design.md section 5d).
 - id: condor-gadget-pouch
   category: other
   name: Condor Tactical Gadget Pouch MA26 (black, MA26-002), MOLLE / belt
   vendor: Condor (US order source Evike, product 27565)
-  price_usd: 16.95
-  price_src: "UNVERIFIED: search extract of https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/ (seen 2026-12-05; $16.95, 'In Stock limited quantity'; CONFLICT with the $19.25 seen on the same page 2026-12-04, when Evike said the maker enforces a minimum advertised price). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.evike.com"
-  seen: 2026-12-05
+  price_usd: 19.25
+  price_src: "UNVERIFIED: search extract of https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/ (seen 2026-12-04; $19.25, Evike stating that the maker enforces a minimum advertised price). A 2026-12-05 extract of the same page shows $16.95, 'In Stock limited quantity' (CONFLICT; order-day substitute S9, not the BOM price, under the cycle-2 order-safe rule of no CONFLICT price in the BOM). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.evike.com (the sandbox proxy's refusal); WebFetch not tried"
+  seen: 2026-12-04
   availability: shipping
-  evidence: extract-2026-12-05
+  evidence: extract-2026-12-04
   specs:
     size_mm:
       v: [140, 102, 64]
       src: "derived: 5.5 in H x 4 in W x 2.5 in D x 25.4 mm/in (UNVERIFIED: search extract of https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/, seen 2026-12-04)"
       tag: UNVERIFIED
   notes: >-
-    US prices seen for the black pouch MA26-002 (search extracts): Evike $16.95 on 2026-12-05 (the BOM price) and $19.25
-    on 2026-12-04; Zoro $22.25 each (https://www.zoro.com/condor-outdoor-products-gadget-pouch-black-ma26-002/i/G908107099/,
+    US prices seen for the black pouch MA26-002 (search extracts): Evike $19.25 on 2026-12-04 (the BOM price, the
+    maker's minimum advertised price) and $16.95 on 2026-12-05 (CONFLICT; order-day substitute S9); Zoro $22.25 each (https://www.zoro.com/condor-outdoor-products-gadget-pouch-black-ma26-002/i/G908107099/,
     seen 2026-12-05; the worst-case price, first-party retailer, same SKU); Pyramyd AIR lists the coyote colour at
     $19.25. Not counted: Evike Scorpion OCP $23.95 and Multicam/Black $26.75 (sold out), which are different colour
     SKUs. No cheaper pouch of at least 140 x 102 x 64 mm was found by the cycle-2 scout. Holds the Pi 5 with Active
@@ -390,7 +418,7 @@
   name: Polymaker PETG filament, 1.75 mm, 1 kg (grey, PB05003), for the printed camera carrier and strap cable clips
   vendor: Polymaker (US order source Staples)
   price_usd: 19.99
-  price_src: "UNVERIFIED: search extract of https://www.staples.com/polymaker-petg-filament-1-75mm-1kg-grey-pb05003/product_24795084 (seen 2026-12-04; grey $19.99; a 2026-12-05 extract shows the same price, possibly with only a notify-me option). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.staples.com"
+  price_src: "UNVERIFIED: search extract of https://www.staples.com/polymaker-petg-filament-1-75mm-1kg-grey-pb05003/product_24795084 (seen 2026-12-04; grey $19.99; a 2026-12-05 extract shows the same price, possibly with only a notify-me option). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.staples.com (the sandbox proxy's refusal); WebFetch not tried"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
@@ -409,6 +437,35 @@
     and line from grey PB05003 and a marketplace listing, excluded like the pouch colours. No 250-500 g spool was found, so the whole 1 kg spool is priced as the
     smallest unit sold; the rev 1.2 camera carrier and two strap cable clips use a few grams. Nothing printed is attached to the protector (route C). PETG rather than PLA for heat in a parked car or near a
     hangar heater (design choice, no source).
+- id: monoprice-cat6-patch-7ft-2306
+  category: other
+  name: Monoprice Cat6 Ethernet patch cable, 7 ft, 24 AWG, white (product 2306), the camera link's LAN cable
+  vendor: Monoprice (maker and US first-party seller)
+  price_usd: 3.79
+  price_src: "UNVERIFIED: search extract of https://www.monoprice.com/product?p_id=2306 (seen 2026-12-05 by the cycle-3 fixer; 7 ft Cat6, white, 24 AWG, $3.79; stock not shown). Not read: curl to www.monoprice.com got no connection through the sandbox proxy (HTTP 000, 2026-12-05); WebFetch not tried"
+  seen: 2026-12-05
+  availability: unknown
+  evidence: extract-2026-12-05
+  specs:
+    length_m: {v: 2.13, src: "derived: 7 ft x 0.3048 m/ft = 2.134 m, the length in the listing title (UNVERIFIED: search extract of https://www.monoprice.com/product?p_id=2306, seen 2026-12-05)", tag: UNVERIFIED}
+    conductor_awg: {v: 24, src: "UNVERIFIED: search extract of https://www.monoprice.com/product?p_id=2306 (seen 2026-12-05; 24AWG)", tag: UNVERIFIED}
+  notes: >-
+    Added by the cycle-3 fixer (engineering red-team finding). Route C moves the camera link's head end from the
+    protector temple to a forehead carrier, so the cable runs forehead -> strap band -> back of the head -> nape -> down
+    the back -> belt pouch. A lower bound on that path from ANSUR II (computed 2026-12-05 from the GitHub mirror
+    https://raw.githubusercontent.com/senihberkay/US-Army-ANSUR-II/HEAD/ANSUR%20II%20MALE%20Public.csv and the FEMALE
+    file, n 6,068, UNVERIFIED as a mirror; half the head circumference + (stature - cervicale height - tragion to top of
+    head) + waist back length) is 855 mm at p50, 920 mm at p95, 948 mm at p99 and 993 mm at the maximum, before the run
+    inside the pouch and any slack for head flexion. The kit's own cable is 1 m only by analogy with a different
+    Arducam bundle (arducam-lan-extension-kit-u6248.lan_cable_m, UNVERIFIED), so it is kept as a spare and this 7 ft
+    cable is the link; Arducam rates the kit to 15 m (arducam-lan-extension-kit-u6248.max_length_m), so 2.13 m is in
+    range. The Tx-end plug of this cable has its latch cut for the breakaway (designs/lofi/design.md section 4); the
+    spare length coils in the pouch. Chosen at 24 AWG, not the ultra-slim 30 AWG product 47546 ($4.09, UNVERIFIED: search
+    extract of https://www.monoprice.com/product?p_id=47546, seen 2026-12-05), because whether the Rx board feeds the Tx
+    board and camera over the cable, and so the voltage drop, is not published (M17). Other 7 ft Cat6 listings seen
+    (extracts, 2026-12-05), other SKUs and not counted: Monoprice 50524 snagless 24 AWG black $6.99; Newegg SlimRun grey
+    $10.63 (seller not shown). Worst case $3.79, the only price seen for this SKU. Mass per metre not published
+    (mass.head.cable_head_share stays ASSUMED, M10).
 - id: arducam-b0471-imx519-usb3
   category: camera
   name: Arducam B0471 16 MP IMX519 motorised-focus USB 3.2 Gen 1 UVC camera (back cover), option B for the LoFi

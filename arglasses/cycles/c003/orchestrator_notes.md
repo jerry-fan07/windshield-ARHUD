@@ -33,3 +33,10 @@
    "pending ruling". The 0.001-value pad lever (16 URL-sourced pads lift LoFi to 67.2) is open: B-46 value weighting.
 10. **eval patches from grading-hygiene** are inline in `cycles/c003/grading-hygiene.md` (they replace the worker's
    two). Apply them with the eval/test_sources.py:9 fix from grader-measured-ladder; take numbers from your final run.
+11. **Patches copied into the repo** (scratch space may be cleared): `cycles/c003/patches/eval_score.patch`,
+   `eval_test_score.patch`, `eval_test_sources.patch` (grading-hygiene's three eval patches; check each against the
+   inline text in `cycles/c003/grading-hygiene.md` before applying) and `p4b-live-switch.patch` (live-step-attribution's
+   cycle-4 switch; do NOT apply it this cycle: it is the pre-approved P4b switch for the cycle-4 owner of run.py and
+   model.yaml, and gives LoFi 63.0 -> 60.4, HiFi 61.0 -> 58.2 on today's tree).
+12. **sim-live-constants is cut down** (Rule 7): 1 of 4 constants re-sourced, patch proposed for cycle 4; log it so
+   and link the three remainders (in_view_display and assoc_err to B-50, cue_lead_frac to B-31).

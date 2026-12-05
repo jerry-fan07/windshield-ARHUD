@@ -1,0 +1,61 @@
+{
+ "id": "live-step-attribution",
+ "role": "engineer",
+ "title": "P4b live untagged step attribution: assistant/live attributor and matchers, an untagged simulator wrapper and a live-mode report, with no edit to the scored simulator files",
+ "status": "done",
+ "report": "cycles/c003/live-step-attribution.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 21,
+  "refuted": 8,
+  "unverifiable": 1
+ },
+ "summary": "The fixer checked every red-team point and applied the fixes in the item's own files. Live mode now uses the design-declared exact matcher. A repeated value no longer silently confirms a later step with the same spec. A connected-tool reading of a later step's spec raises wrong_value for the current step. A new diagnostic shows that the unbounded pre-cue overlay in score_run inflates live R-AI-8 by 0.024 (LoFi) and 0.044 (HiFi) and causes the LoFi false-accept rise. The cycle-4 switch patch is now durable in cycles/c003/live-step-attribution.md, with a seed fix and a required reads.py declaration; it gives LoFi 63.0 -> 60.4 and HiFi 61.0 -> 58.2, and the switched suite fails only the other item's test_sources test. No scored output moved this cycle. All acceptance checks pass, and the report lists 11 actionable issues left, each with an acceptance check.",
+ "rule_changes": [
+  "matcher_default exact (was norm): bench/LOOKALIKE.md finding 2 and both designs' ai.policy.label_matcher. live_run uses the design's declared label_matcher (exact in both), falling back to this value.",
+  "At the switch, assistant/sim/reads.py SIM_READS gains ('ai.policy.label_matcher', LIT('exact'), None). This is in the patch; score effect 0.0 at one decimal.",
+  "DEFAULT_DUE 'tool' (new code design choice in attribute.py; never / tool / always): a connected-tool reading equal to a later step's spec while p's value is due is wrong_value for p. Sim effect 0 at 300 runs.",
+  "Repeat rule (structural): a value agreeing with the confirmed current step is dropped; a wrong value after p is confirmed goes to the nearest unconfirmed step ahead that takes it.",
+  "hold_default skip (derived). Criterion: highest worst-tier R-AI-4 at the ASSUMED 0.5/min among holds monotone on both tiers. Recall at 0.5/min, LoFi / HiFi: none 0.553 / 0.534, skip 0.667 / 0.759, strict 0.664 / 0.809 (LoFi not monotone), never 0.630 / 0.833.",
+  "bg_read_per_min_lab_bench / bsc / hangar / ramp = 0.5 reads/min (ASSUMED, P4b 3 text; critique #2 exp2 value).",
+  "bg_read_sweep_per_min [0, 0.5, 2] (derived, P4b 4).",
+  "voice_false_accept_sweep_per_hour [0, 10, 30] (derived, critique #8).",
+  "voice_false_accept_per_hour_default 0 (ASSUMED, replace with B-51).",
+  "max_jump 3 (ASSUMED, engine Policy default).",
+  "k_confirm 2 (design ai.policy.k_confirm, documented only).",
+  "Structural: attribution window [p-1, p+max_jump]; event-channel readings count k_confirm votes; frame-voted readings are expanded into k_confirm frames.",
+  "CONFUSIONS: measured pairs only ('0'->'6' and 'S'->'5' removed); uniform draw.",
+  "Misread fallback: delete one character (ASSUMED).",
+  "NEIGHBOUR substitution: nearest object step before or after, drawn 50/50; the declared lookalike when no other object step exists.",
+  "Background pool: other steps' expected labels, uniform, current step excluded (upper bound for wrong_object; bg_include_current sensitivity point). Timed on perception's 'fast' latency, channel 'text'.",
+  "Voice false accepts: uniform over the run, VOICE_LATENCY_S, channel 'voice'.",
+  "Side streams seeded from (seed, procedure, run, stream), with a Poisson quantile so rates are nested.",
+  "All of these are live mode only and unscored until the P4b 6 switch."
+ ],
+ "issues_left": [
+  "Pre-cue overlay lower bound in assistant/sim/run.py score_run (cued requires s.start <= a.t <= lead), logged under Rule 3 by the run.py owner with or before the switch. Acceptance: oracle R-AI-8 unchanged at 300 runs seed 7 (0.719 / 0.859); live protected equals precue_check.protected_with_lower_bound (0.541 / 0.706 today); R-AI-8 monotone in both live sweeps.",
+  "Per-design attributor hold in designs/*/params.yaml ai.policy, read by live_run. Acceptance: hold_sensitivity monotone for the chosen hold on that tier, and R-AI-4 at bg 0.5 at least skip's (LoFi 0.667, HiFi 0.759).",
+  "Attributor resync: a 'next' after a label-driven forward move within the same step confirms the move instead of advancing. Acceptance: HiFi wrong_object lost at bg 0.5 below 307 of 1044; bg sweep monotone (test_h); no tier's R-AI-4 / R-AI-5 at bg 0 below skip (LoFi 0.704 / 0.550, HiFi 0.863 / 0.801).",
+  "R2 wrong_object on a neighbour's declared lookalike (WL-4 weigh1 / weigh2) needs an in-hand cue. Acceptance: WL-4 live FA/h at bg 0.5 below 1.0 (today 2.63 LoFi, 2.35 HiFi), with weigh1 / weigh2 recall not lower.",
+  "Well / detail residue: Attributor._well derives 'expected' from the attributed step's plate map and its own dispense counter. Acceptance: test_d also perturbs Obs.data['expected'] on well Obs (and the detail truth), and live alerts are unchanged.",
+  "Camera value display history and settle rule (AM-1 final_torque_wrong LoFi 0.935 -> 0.571 via repeat drop; idle display values blamed 'ahead'). Acceptance: unit tests (changed-then-settled 150 at back_off gives one wrong_value for torque_final; lingering 150 gives none; idle 0 gives none) and no live sim summary falls.",
+  "Due for camera reads (camera value equal to a later step's spec moves p silently, pinned by test_camera_value_equal_to_a_later_spec_jumps_documented_limit). Acceptance: that test raises wrong_value, with live FA/h at bg 0.5 up by no more than 0.02 on either tier at 300 runs.",
+  "LoFi runtime: build/lofi/runtime/lofi_cue_inputs.py sends Read('next') through assistant.live.AttributedSource instead of Obs(step=engine.cur+1). Acceptance: a replay test shows the engine's step_start ids equal the attributor's position after every 'next'.",
+  "B-7: measure bg_read_per_min per setting and per labelled item in view, and whether the correct item is in view while a wrong one is in hand. Acceptance: the four bg_read_per_min_* values carry a measurements/ src, and bg_include_current is replaced by the measured share.",
+  "B-51: false 'next' accepts per hour at 65 and 85 dBA with two people talking, using the design recogniser. Acceptance: voice_false_accept_per_hour_default sourced and false_accept_sweep re-run with that point.",
+  "eval/test_sources.py::test_url_and_placeholders fails in the working tree (another item's calc/sources.py). Acceptance: full suite green."
+ ],
+ "followups": [
+  "Cycle 4, P4b 6 switch (analyst who owns run.py and model.yaml): apply the patch at /tmp/claude-0/s/889169790501/scratchpad/live/switch/switch.patch (scratch copy, may be cleared; it applies with git apply --check). Its content: (1) model.yaml gets a new key bg_read_per_min with v {lab_bench: 0.5, bsc: 0.5, hangar: 0.5, ramp: 0.5} and src 'ASSUMED: replace with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7)'. (2) perception.py gets BG_READ_PER_MIN = MODEL['bg_read_per_min'] after BARCODE_PPM. (3) run.py: add STEP_TAG = 'live' and STEP_TAGS = ('oracle', 'live'); run_once(..., step_tag=STEP_TAG, *, seed=0, run=0, bg_per_min=None) delegates 'live' to live_run.run_once_mode with BG_READ_PER_MIN; simulate(..., step_tag=STEP_TAG, bg_per_min=None) uses 'for ri in range(runs)', passes step_tag/seed/run, sets out['step_tag'], and before writing does out.update(live_run.modes_block(tier, runs, seed, step_tag, params=params)). live_run.constants() already reads model.yaml first. Acceptance: python3 -m pytest -q green except the calc/sources failure noted above; scores land near LoFi 60.3 and HiFi 58.2 on today's tree.",
+  "Decide the attributor hold per design. Acceptance: hold_sensitivity in sim_<tier>_live.json is monotone for the chosen hold, and R-AI-4 at bg 0.5 is at least the skip value (LoFi 0.666, HiFi 0.759). The value goes in params.yaml ai.policy, read by live_run.",
+  "B-7 bench lane: log non-step label reads per minute per setting with the LoFi camera at a dressed bench (strings that pass the OCR gate and the k-of-n vote). Acceptance: the four bg_read_per_min_* values in data/live-attribution.yaml carry a measurements/ src instead of ASSUMED.",
+  "B-51 or the voice lane: measure false 'next' accepts per hour at 65 and 85 dBA with two people talking, using the design recogniser. Acceptance: voice_false_accept_per_hour_default sourced, and the false-accept sweep re-run with that point.",
+  "Attributor resync: when a label-driven move is followed within the same step by a 'next', treat the 'next' as confirming that move instead of advancing again. Acceptance: HiFi wrong_object lost at bg 0.5 drops below 308 of 1044, and the bg sweep stays monotone (test_h).",
+  "R2 wrong_object needs an in-hand cue (hand-object association or a pick event) before alerting on a lookalike that is also a neighbouring step's correct item. Acceptance: WL-4 live FA/h at bg 0.5 below 1.0 with weigh1/weigh2 recall not lower.",
+  "Cycle 4 P4b 6 switch: apply the 4-file patch in cycles/c003/live-step-attribution.md 'Cycle-4 switch patch' (run.py, perception.py, model.yaml, assistant/sim/reads.py) from the repo root. The switch item must own reads.py as well. Acceptance: pytest green except eval/test_sources.py; scores near LoFi 60.4 and HiFi 58.2 on today's tree before the score_run change.",
+  "Land the score_run CUE lower bound with or before the switch (Rule 3 log), so background reads and false 'next's earn no prevention credit.",
+  "Decide per-design hold (never helps HiFi, recall 0.833 vs 0.759 at bg 0.5; skip is best for LoFi).",
+  "Issues left 3-10, each with its acceptance check, for the attributor and bench / voice lanes."
+ ]
+}

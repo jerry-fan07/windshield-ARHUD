@@ -1,0 +1,88 @@
+--- a/arglasses/assistant/sim/run.py
++++ b/arglasses/assistant/sim/run.py
+@@ -99,7 +99,21 @@
+     return alerts
+ 
+ 
+-def run_once(proc, params, ref, rng, inject):
++# The scored step tagging (rule P4b, cycles/c003/rule-review/P4.md): "oracle" gives every reading its true step;
++# "live" sends untagged reads through assistant/live/attribute.py (assistant/sim/live_run.py run_once_mode).
++STEP_TAG = "live"
++STEP_TAGS = ("oracle", "live")
++
++
++def run_once(proc, params, ref, rng, inject, step_tag: str = STEP_TAG, *, seed: int = 0, run: int = 0,
++             bg_per_min=None):
++    if step_tag not in STEP_TAGS:
++        raise ValueError(f"step_tag {step_tag!r}: one of {STEP_TAGS}")
++    if step_tag == "live":
++        from .live_run import run_once_mode
++        from .perception import BG_READ_PER_MIN
++        return run_once_mode(proc, params, ref, rng, inject, "live", seed=seed, run=run,
++                             bg_per_min=BG_READ_PER_MIN if bg_per_min is None else bg_per_min)
+     tr = make_trace(proc, rng, inject)
+     obs = Perception(params, ref, proc, rng).observe(tr)
+     eng = Engine(proc, policy_for(params))
+@@ -375,9 +389,11 @@
+     return {k: round(v / scale, nd) for k, v in out.items()}
+ 
+ 
+-def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=None):
++def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=None, step_tag: str = STEP_TAG,
++             bg_per_min=None):
+     """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it).
+-    `params` replaces the design's params.yaml (an in-memory copy, for sweeps and tests)."""
++    `params` replaces the design's params.yaml (an in-memory copy, for sweeps and tests). `step_tag`: STEP_TAG
++    (module comment); the written file also carries the other mode and the live bg sweep (P4b 4)."""
+     params = params if params is not None else load_params(tier)
+     ref = load_requirements()["reference"]
+     rng = np.random.default_rng(seed)
+@@ -391,13 +407,13 @@
+     early = dict(refused=0, by_level=defaultdict(int), by_type=defaultdict(int), injections_only_early=0)
+     for proc in procs:
+         hours = fa = asks = 0.0
+-        for _ in range(runs):
++        for ri in range(runs):
+             inject, used_steps = [], set()
+             for e in proc.errors:
+                 if e.step not in used_steps and rng.random() < INJECT_P:
+                     inject.append(e)
+                     used_steps.add(e.step)
+-            tr, alerts = run_once(proc, params, ref, rng, inject)
++            tr, alerts = run_once(proc, params, ref, rng, inject, step_tag, seed=seed, run=ri, bg_per_min=bg_per_min)
+             res, f, a = score_run(tr, alerts, rng)
+             ins.add(proc, tr, alerts, res)
+             tot_alerts += sum(x.level == "ALERT" for x in alerts)
+@@ -478,7 +494,10 @@
+                                        key=lambda x: -x["per_hour"])[:10],
+                per_channel=per_channel, asks=asks_prec, modality=mod,
+                sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel))
++    out["step_tag"] = step_tag
+     if write:
++        from .live_run import modes_block
++        out.update(modes_block(tier, runs, seed, step_tag, params=params))
+         (out_dir() / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
+     if verbose:
+         print(json.dumps(dict(tier=tier, summary=summary, by_type=out["by_type"],
+--- a/arglasses/assistant/sim/perception.py
++++ b/arglasses/assistant/sim/perception.py
+@@ -79,6 +79,7 @@
+ ASR_OK_OVER_SPEC = MODEL["asr_ok_over_spec"]
+ OCR_W = MODEL["ocr_logistic_width_px"]
+ BARCODE_PPM = MODEL["barcode_min_ppm"]
++BG_READ_PER_MIN = MODEL["bg_read_per_min"]  # {setting: background label reads per minute}; live mode only (P4b 3)
+ # rule (iii) of step_delay(): the completion-to-report delay of the best-F1 published recogniser (STORM-PSR on
+ # IndustReal), read from the record at run time; ASSUMED for any recogniser whose record has no psr_delay_s
+ FALLBACK_STEP_DELAY_REF = "data/perception-channels.yaml#chan-step-ondevice-stormpsr.psr_delay_s"
+--- a/arglasses/assistant/sim/model.yaml
++++ b/arglasses/assistant/sim/model.yaml
+@@ -94,4 +94,9 @@
+   src: "derived: detection rate of seeded errors by an independent second checker whose checklist item says what to look for and where, mapped to an operator re-checking their own step after an ASK that names the step and the item. A self-check is the case most exposed to the confirmation bias the independent check is designed to avoid ('the person checking the medication is likely to see what they expect to see'), so 0.8 is the upper end of the mapping. White et al. 2010, https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (doi 10.1136/qshc.2009.032862, simulated chemotherapy double checks by 10 nurses): 'When the checklist included specific instructions detailing what to look for and where to look ... detection rates were much higher (80-90%)'; pump-programming errors 51/60 and 48/60, patient-identification errors 16/20 with a specific item vs 3/20 without (pooled specific checks 115/140 = 0.82). A larger RCT of standard five-rights checks not directed at the specific embedded error gives 0.722 overall, 0.663 for single checks and 0.777 for independent double checks (Westbrook et al. 2026, https://doi.org/10.1136/bmjqs-2025-019743, 82 nurses, 640 detection opportunities). No self-check detection rate was found"
+   note: "The paper reports 51/60 as '90%' (it is 85%). White's order-label mismatch errors, whose checklist item was not made specific, were found 9/20 and 12/20. p_notice is live: it drives R-AI-4, -5 and -8 (cycle-2 live-tree; earlier figures here came from older sim code and designs): at 0.4 / 0.66 / 0.70 / 1.0, LoFi R-AI-4 0.819 -> 0.705 / 0.780 / 0.791 / 0.870, R-AI-5 0.700 -> 0.643 / 0.682 / 0.688 / 0.729, R-AI-8 0.725 -> 0.671 / 0.708 / 0.714 / 0.752; HiFi R-AI-4 0.848 -> 0.732 / 0.809 / 0.819 / 0.908, R-AI-5 0.774 -> 0.693 / 0.748 / 0.754 / 0.816, R-AI-8 0.798 -> 0.724 / 0.773 / 0.780 / 0.837. R-AI-6 and R-AI-7 do not move. HiFi is below its R-AI-4, -5 and -8 targets (0.90 / 0.85 / 0.90) already at 0.8; LoFi stays above its targets (0.75 / 0.6 / 0.7) at 0.66. Replace with: bench self-check test, n >= 20 operators x 10 seeded errors each in wl1 and am2, the operator performs the step, then receives an ASK naming the step and item; p_notice = share of seeded errors found, Wilson 95% CI."
+ 
++bg_read_per_min:
++  v: {lab_bench: 0.5, bsc: 0.5, hangar: 0.5, ramp: 0.5}
++  src: "ASSUMED: replace with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7)"
++  note: "Rule P4b 3 (cycles/c003/rule-review/P4.md): background label reads per minute of procedure time, one value per SETTING, the same for both tiers; live mode only (assistant/sim/untagged.py background_reads; oracle mode ignores it). Moved from data/live-attribution.yaml#live-bg-read-rate at the P4b 6 switch. 0.5 is the value critique #2's exp2 used (cycles/c003/critique.md line 44, itself ASSUMED). Unit: one read = k_confirm agreeing frame reads of another step's expected label (steps not yet done and omitted included). Sweep 0 / 0.5 / 2 in sim_<tier>.json bg_sweep."
++
+ inject_p: {v: 0.3, src: "derived: simulation design choice, not a physical constant (excluded from the model grade)"}

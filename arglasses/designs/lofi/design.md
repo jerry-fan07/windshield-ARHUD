@@ -1,16 +1,20 @@
 # LoFi rev 1.2: Even G2 A glasses + strap-borne Camera Module 3 over a LAN extender + Pi 5 2 GB belt node, nothing on the protector
 
 Cycle 3, item `lofi-rev1-2` (backlog B-57, B-56, B-41), 2026-12-05. Rev 1.1 was cycle 2, item `lofi-rev1-1-order-safe`;
-rev 1 was cycle 1, item `lofi-design-rev1`. Numbers come from `designs/lofi/params.yaml` (every leaf is `{v, src}`) and
+rev 1 was cycle 1, item `lofi-design-rev1`. The cycle-3 fixer pass (red-team findings) is folded in and listed in
+section 9. Numbers come from `designs/lofi/params.yaml` (every leaf is `{v, src}`) and
 `designs/lofi/bom.csv`. Part records are in `data/lofi-parts.yaml`.
 
-**Evidence wording.** Almost every retailer host refuses this sandbox. A value seen only in a web-search extract is
+**Evidence wording.** The sandbox's network proxy allows no retailer host. A value seen only in a web-search extract is
 written `UNVERIFIED: search extract of <URL> (seen <date>)` and grades 0.5. Only a value read on the page itself (curl or
 WebFetch) keeps a URL-first source and grades 1.0. On 2026-12-05 curl answered `curl: (56) CONNECT tunnel failed, response
-403` for shop.mcrsafety.com, mcrsafety.com, my.arbill.com, www.pishop.us, www.adafruit.com, www.robotshop.com,
-baseus.com, www.rei.com, www.staples.com, www.evike.com, www.zoro.com, www.hisco.com, www.bhphotovideo.com,
-www.sportsmans.com, www.campmor.com, www.newegg.com and www.klarna.com, and WebFetch answered `getaddrinfo ENOTFOUND
-<host>` for shop.mcrsafety.com and www.pishop.us. Each price record names its refusal. No value in rev 1.2 is
+403`, which is the proxy refusing the host (the vendor is never contacted), for shop.mcrsafety.com, mcrsafety.com,
+my.arbill.com, www.pishop.us, www.adafruit.com, www.robotshop.com, baseus.com, www.rei.com, www.staples.com,
+www.evike.com, www.zoro.com, www.hisco.com, www.bhphotovideo.com, www.sportsmans.com, www.campmor.com, www.newegg.com and
+www.klarna.com; curl to connect.mcrsafety.com (MCR's spec-sheet host) and www.monoprice.com got no connection at all.
+WebFetch answered `getaddrinfo ENOTFOUND <host>`, meaning the host is outside the session's allowed domains, for
+shop.mcrsafety.com, www.mcrsafety.com, mcrsafety.com, www.pishop.us, www.adafruit.com, www.bhphotovideo.com and
+www.sportsmans.com. Each price record names its refusal. No value in rev 1.2 is
 `MEASURED`: nothing has been built.
 
 What changed from rev 1.1:
@@ -19,32 +23,33 @@ What changed from rev 1.1:
 |---|---|---|---|
 | Protector attachments | printed camera and Tx mount on the OG110AF right temple, 2 printed G2 tether clips captive on its temples, a cable clip, 1 Croakies cord on its temples | **nothing attached** (route C, section 1a) | B-57: each was a Z87.1-2020 §3 accessory needing a §5.6 as-worn test (`data/eye-protection-integration.yaml#eyepro-modified-ppe-finding`) |
 | Camera carrier | clamp on the protector temple | **printed PETG carrier on a TELESIN GP-HMS-T04 head strap** ($7.34, line 11) | route C; trade in section 3b |
-| G2 retention | held only by the two printed tether clips (`safety.retained` ASSUMED, grade 0) | **Chums Universal Fit 3 mm cord on the G2 temple tips** ($8.99, line 10); `safety.retained` derived (0.5) | a sold retainer instead of untested clips; trade in section 3c |
-| Protector retention | Croakies cord ($10) | **none**: the cord is removed and its BOM line dropped | no §5.6 basis exists for a cord on the OG110AF (section 1a); residual FOD risk in section 4 |
-| Display path | Android app on the Even enterprise SDK (enterprise firmware needed) | **Pi-hosted men-g2-ble-gateway on stock firmware, primary**; enterprise SDK app co-primary; Even Hub third | the gateway needs no Even approval (section 2a); Even installs the first enterprise image, `startOta` cannot |
+| G2 retention | held only by the two printed tether clips (`safety.retained` ASSUMED, grade 0) | **Chums Universal Fit 3 mm cord, adult, on the G2 temple tips** ($9.99, line 10); `safety.retained` stays ASSUMED (0): the grip on the G2 temple tip is unpublished (M12, M23) | a sold retainer instead of untested clips; trade in section 3c |
+| Protector retention | Croakies cord ($10) | **none**: the cord is removed and its BOM line dropped | no §5.6 basis: MCR sells its own retainers (222), but §5.6 also covers OEM accessories not sold with the device, and no MCR statement says the 222 was tested with the OG110AF (section 1a); residual FOD risk in section 4 |
+| Display path | Android app on the Even enterprise SDK (enterprise firmware needed) | **Pi-hosted men-g2-ble-gateway on stock firmware, primary**; enterprise SDK app co-primary; Even Hub third | the gateway needs no Even approval (section 2a); Even supplies the first enterprise image after approval by an unpublished route, and `startOta` cannot install it |
 | Voice | G2 mics → phone app → phone recogniser | **G2 mics → LC3 frames over BLE to the Pi → liblc3 → Vosk** with a two-word grammar | no phone in the voice path |
 | R-AI-1 fast path | 543 ms (relay to phone 10 ms) | **583 ms** mean (gateway text queue 50 ms); 633 ms at the longest queue wait | the gateway's 100 ms default queue interval, not counted before (honest) |
 | Head mass | 132.2 g | **218.8 g** (101.8 g at the face, 117 g on the strap) | the strap, and the protector's own figure; R-WER-1 credit 0.98 → 0.26 (honest) |
-| BOM | $941.32, worst $970.15 | **$945.35, worst $980.48** | section 5 |
-| Pi price source (B-56) | PiShop extract (0.5) | the official list price, read (1.0); PiShop confirmed on the Raspberry Pi Approved Reseller list (read 2026-12-05) | B-56; the PiShop page itself still refuses |
+| LAN cable | the kit's cable (1 m, UNVERIFIED) from the protector temple | **Monoprice Cat6 7 ft, 24 AWG** ($3.79, line 14); the kit cable is a spare | the forehead-to-belt path is at least 855 mm at p50 and 920 mm at p95 (ANSUR II, section 4) |
+| BOM | $941.32, worst $970.15 | **$952.44, worst $984.27** | section 5 |
+| Pi price source (B-56) | PiShop extract (0.5) | the official list price, read (1.0), which Approved Resellers "abide by" as a published maximum (same post); PiShop confirmed on the Raspberry Pi Approved Reseller list (read 2026-12-05) | B-56; PiShop's own page is unreachable, so the B-56 acceptance clause is not met (section 5a, open question 9) |
 | `ai.channels.step.fp_per_min` | 0.1, ASSUMED | **1.96**, `data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min` | re-cite; the simulated R-AI-4..8 falls come wholly from it (section 9) |
-| `ai.policy.label_matcher`, `value_parser` | absent | `exact`, `fit` (bench/LOOKALIKE.md) | declared; nothing reads them until B-29(a) |
+| `ai.policy.label_matcher`, `value_parser` | absent | `exact`, `fit` (bench/LOOKALIKE.md) | declared; the scored simulator does not read them until B-29(a); the unscored live replay reads `label_matcher` |
 | `camera.exposure_ms` src | named no inputs | names `params:camera.fps`, R-SNS-3 and the CM3 record | P11(c) readiness |
 | BSL-2 protocol | undecided | **option (c)**, a dedicated lab-only head unit (section 7a) | R-SAF-2 stays failed; `safety.cleanable` stays false |
-| Pouch price | $19.25 | $16.95 (Evike extract 2026-12-05, CONFLICT with $19.25); worst $22.25 at Zoro | re-check |
+| Pouch price | $19.25 | $19.25 (Evike, 2026-12-04, the maker's minimum advertised price); the $16.95 extract of 2026-12-05 (CONFLICT) is order-day substitute S9; worst $22.25 at Zoro | no CONFLICT price in the BOM (cycle-2 order-safe rule) |
 
 ## 1. What it is and why
 
-This is a glance-cue assistant you can order today for **$945.35** at the prices seen on 2026-12-04/05. With every line
-at the highest price seen from the maker, an authorised reseller or a first-party US retailer, it costs **$980.48**
+This is a glance-cue assistant you can order today for **$952.44** at the prices seen on 2026-12-04/05. With every line
+at the highest price seen from the maker, an authorised reseller or a first-party US retailer, it costs **$984.27**
 (section 5b). Its display shows only text and symbols (green, 576 x 288 drawable canvas). It has:
 
 - **Display:** Even Realities G2 A (36 g, binocular green microLED waveguide, 98% passthrough), worn under a $7 Z87+
   over-the-glasses (OTG) protector that carries **nothing** (section 1a). The G2 has its own retainer cord.
 - **Camera:** a Raspberry Pi Camera Module 3 (12 MP, autofocus down to 10 cm) on a printed carrier on a head strap at
   the forehead, its optical axis 10° ± 2° below the carrier's datum edge.
-- **Camera link:** an Arducam CSI-over-LAN extender carries the CSI-2 signal down a 1 m LAN cable, along the strap to
-  the nape and down to the belt.
+- **Camera link:** an Arducam CSI-over-LAN extender carries the CSI-2 signal down a 7 ft (2.13 m) Cat6 patch cable,
+  along the strap to the nape and down the back to the belt.
 - **Compute:** a Raspberry Pi 5 **2 GB** in a belt pouch.
   - It reads labels and 2D codes on its own CPU (PaddleOCR v5 ncnn: 183 ms detect + 67 ms per line on a Pi 5), on
     label crops of at most 768 x 768 px (section 2d).
@@ -63,7 +68,8 @@ Why this shape:
    - Display: 36 g, 98% passthrough, 1,200 nits.
    - Host: men-g2-ble-gateway, "No custom firmware required. works on official firmware(v2.2.20)", so it needs no
      approval from Even. Even's enterprise SDK stays co-primary: it is vendor-supported but alpha, by application, and a
-     retail unit needs Even to install the first enterprise image (section 2a).
+     retail unit needs the Enterprise-enabled firmware Even supplies after approval, by a route it has not published
+     (section 2a).
    - Catch: it has no camera.
 2. **Label reading sets the camera.** R-SNS-1 needs at least 12 px across a 2 mm character at 40 cm.
    - The Camera Module 3 gives 20 px in its full-resolution mode, and only 10 px in the 2304 x 1296 binned video mode.
@@ -75,8 +81,9 @@ Why this shape:
    - The display term is the G2's pre-present acknowledgement, a lower bound (damage-wm CLAIMS.md). M1 replaces it with
      a photon time.
    - With 2-of-n voting the alert lands one more 250 ms OCR pass later. R-AI-1 is defined per pass.
-5. **2 GB of RAM is enough on paper.** The sourced items, now with the recogniser, come to 1,009 MB of 2,147 MB (53%
-   free), or 1,272 MB (41% free) with the six-buffer camera default (section 2d). M28 checks it on the board.
+5. **2 GB of RAM is enough on paper.** The sourced items with the recogniser, plus an ASSUMED 80 MB for the gateway
+   process, come to 1,089 MB of 2,147 MB (49% free), or 1,352 MB (37% free) with the six-buffer camera default
+   (section 2d). M28 checks it on the board.
 6. **Nothing on the protector (route C).** Every rev 1.1 attachment was a Z87.1 accessory needing an as-worn lab test
    that no one has run (section 1a). The camera moves to a head strap, and the G2 gets its own cord.
 
@@ -106,7 +113,7 @@ it as NO-ATTACH (section 6a).
 | Printed PETG carrier and 2 strap cable clips | 12 (spool) | the strap's 3-prong mount; the clips on the band | no |
 | Camera Module 3 | 5 | the carrier | no |
 | Arducam Tx board and its 8 cm ribbon | 6 | the carrier | no |
-| LAN cable, head end | 6 | the strap clips, then the nape and the collar | no |
+| LAN cable (Monoprice Cat6 7 ft), head end | 14 | the strap clips, then the nape and the collar | no |
 
 **Removed from rev 1.1** (none of these may be made or fitted):
 
@@ -115,16 +122,30 @@ it as NO-ATTACH (section 6a).
 3. the printed cable clip behind the ear on the protector temple (cable clips now sit on the strap and the collar);
 4. the Croakies Terra System cord on the protector temples (BOM line removed, −$10.00).
 
-**The protector cord.** The cord could stay only with a §5.6 basis: an MCR statement that a named retainer was tested
-with the OG110AF as worn. None was found. MCR's pages refuse both tools (curl 403, WebFetch ENOTFOUND, 2026-12-05), and
-no extract seen names an MCR-approved retainer. So **the cord is removed**. The cost is a residual FOD risk: the bare
-protector is not retained (section 4, open question 4).
+**The protector cord.** The cord could stay only with a §5.6 basis. MCR does sell its own eyewear retainers: the 222 is
+a 26 in break-away cord with foam slip-on ends and no metal parts (UNVERIFIED: search extract of
+https://www.mcrsafety.com/eye-face-protection/222, seen 2026-12-05; Zoro $3.59 and Pointman $2.20, extracts). But §5.6
+reads "All original equipment manufacturers (OEM) and non-OEM aftermarket components or accessories not sold with the
+original device shall be tested assembled with the original complete device in the as-worn condition"
+(https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18, re-read with curl 2026-12-05). So an
+MCR cord bought separately is also an accessory needing that test, and no readable MCR statement says the 222 was tested
+with the OG110AF (MCR's hosts are not reachable from the sandbox: proxy 403, WebFetch ENOTFOUND). **The cord is removed,
+and the 222 is not added.** The cost is a residual FOD risk: the bare protector is not retained (section 4, open
+questions 4 and 7). If MCR states that the 222 was tested with the OG110AF as worn, it becomes a $3.59 head-worn line
+(worst case $987.86) and the NO-ATTACH record names it.
+
+**D3 goggle steps.** At a chemical-splash step the OG110AF comes off and an OTG indirect-vent goggle (Uvex Stealth OTG
+S3970HSF, $27.59 at Zoro, extract; site PPE, not in the BOM) goes over the G2, which keeps its Chums cord. The camera
+stays on the TELESIN carrier, so no PPE changes for the camera. The goggle strap runs below or over the 38 mm band at the
+back of the head. Two risks, both checked in M29: the carrier's lower edge must sit wholly above the goggle's top frame,
+with nothing under the goggle's seal or strap (R-SAF-1 "without gaps"); and the goggle frame must not occlude the lower
+part of the camera image (the axis is 10° down).
 
 ### Block diagram
 
 ```
 HEAD, STRAP-BORNE (TELESIN band)                     BELT / POCKET
-[Camera Module 3]-8 cm FFC-[Arducam Tx]==1 m LAN (2 strap clips, nape, collar)==[Arducam Rx]-200 mm FFC-[Pi 5 2 GB + Active Cooler]
+[Camera Module 3]-8 cm FFC-[Arducam Tx]==2.13 m Cat6 (2 strap clips, nape, collar)==[Arducam Rx]-200 mm FFC-[Pi 5 2 GB + Active Cooler]
  on the printed carrier, axis 10 +/- 2 deg below the carrier datum                                         |
                                                                                        Picamera2 full-res frame / crop
 HEAD, NOSE-BORNE                                                                            |                  |
@@ -138,7 +159,7 @@ HEAD, NOSE-BORNE                                                                
                                                                                                                 |
             Pi --- site Wi-Fi, or a phone hotspot (Bluetooth off) --- sensor-res crop <= 1000x1000 --> Claude Haiku 5.5
 
-Co-primary, once Even grants enterprise access and installs enterprise firmware:
+Co-primary, once Even grants enterprise access and the unit runs Enterprise-enabled firmware (install route unpublished):
             Pi --- Wi-Fi socket ---> Android app (Even enterprise SDK) --- BLE ---> G2 (phone in the display path)
 Third (A-fallback): an Even Hub app inside the Even consumer app on a phone.
 ```
@@ -150,12 +171,12 @@ for the check and returns the same way. Voice goes G2 microphones → gateway �
 
 | # | Kill fact | Finding | Source | Status |
 |---|---|---|---|---|
-| a | Text path with no vendor cloud: host, SDK, latency | Section 2a. **Primary:** the Pi hosts men-g2-ble-gateway on stock firmware v2.2.20; no phone, app or vendor cloud in the path. **Co-primary:** an Android app on the Even enterprise SDK (alpha, by application; Even installs the first enterprise image; `startOta` cannot). **Third:** Even Hub. | `data/g2-display-path.yaml#g2path-men-g2-ble-gateway`, `#g2path-enterprise-enablement`, `#g2path-even-hub-path`, `#g2path-lofi-fast-latency-by-branch` | Gateway on the delivered unit's firmware → **M27** step 1; latency → **M1**; enterprise route → **M27** step 2 |
+| a | Text path with no vendor cloud: host, SDK, latency | Section 2a. **Primary:** the Pi hosts men-g2-ble-gateway on stock firmware v2.2.20; no phone, app or vendor cloud in the path. **Co-primary:** an Android app on the Even enterprise SDK (alpha, by application; Even supplies the first enterprise image after approval, by an unpublished route; `startOta` cannot install it). **Third:** Even Hub. | `data/g2-display-path.yaml#g2path-men-g2-ble-gateway`, `#g2path-enterprise-enablement`, `#g2path-even-hub-path`, `#g2path-lofi-fast-latency-by-branch` | Gateway on the delivered unit's firmware → **M27** step 1; latency → **M1**; enterprise route → **M27** step 2 |
 | b | Camera close focus and label_px ≥ 12 | **Focus:** autofocus from 10 cm, so 40-45 cm work is in range.<br>**Resolution:** 4608 px / 66° = 69.8 px/deg, so a 2 mm character at 400 mm is **20.0 px**; in the 2304 x 1296 binned mode it is 10.0 px (fails).<br>**Frame rate:** 14.35 fps at full resolution, 56.03 fps at 2304 x 1296 (imx708 mode list). | `data/sensing-compute-power.yaml#rpi-camera-module-3`; [cmio-camera.adoc](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/compute-module/cmio-camera.adoc) (read); calc `label_px` | Resolved for full-res frames and crops; fps through the extender → **M3** |
-| c | No CSI run > 500 mm unless an extender is a BOM line | Camera → Tx: 8 cm FFC; Tx → Rx: 1 m LAN cable (not CSI); Rx → Pi 5: 200 mm 22-to-15-pin FFC. The longest CSI run is 200 mm. The U6248 kit is BOM line 6; Arducam says it works with the Pi 5 and Camera Module V3, up to 15 m. | [Arducam docs](https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/) (read); `data/lofi-parts.yaml#arducam-lan-extension-kit-u6248`, `#rpi-5-camera-cable-200mm` | Resolved |
-| d | Compute, RAM and power | **Board:** Pi 5 2 GB; RAM in section 2d (41-53% free on sourced items; rule ≥ 30%).<br>**No 5 A source:** the FC41 gives 5 V 3 A, so the Pi 5 limits its USB ports to **600 mA**, and "The fan connector pulls from the same current limit as USB peripherals". Nothing is on USB; BLE and Wi-Fi are on-board.<br>**Runtime 3.9-9.0 h:** 73 Wh x 0.81 / 6.55 W = 9.0 h on the bare-board typical current; 73 x 0.81 / 15 W = 3.9 h at the 5 V 3 A ceiling (M16).<br>**Conversion 0.81:** an UNVERIFIED proxy from other banks' 5 V ratings (`power.conversion_eff`).<br>**hot_swap: false** ($1,001.97 > $1,000, section 4). | [power-supplies.adoc](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc) (read); frequency-management.adoc (read); `data/lofi-parts.yaml#baseus-enerfill-fc41-20k` (extracts) | RAM → **M28**; load → **M16**; Wh and efficiency → **M15** |
+| c | No CSI run > 500 mm unless an extender is a BOM line | Camera → Tx: 8 cm FFC; Tx → Rx: 2.13 m Cat6 patch cable (not CSI; line 14); Rx → Pi 5: 200 mm 22-to-15-pin FFC. The longest CSI run is 200 mm. The U6248 kit is BOM line 6; Arducam says it works with the Pi 5 and Camera Module V3, up to 15 m. | [Arducam docs](https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/) (read); `data/lofi-parts.yaml#arducam-lan-extension-kit-u6248`, `#rpi-5-camera-cable-200mm` | Resolved |
+| d | Compute, RAM and power | **Board:** Pi 5 2 GB; RAM in section 2d (37-49% free on sourced items plus an ASSUMED gateway line; rule ≥ 30%).<br>**No 5 A source:** the FC41 gives 5 V 3 A, so the Pi 5 limits its USB ports to **600 mA**, and "The fan connector pulls from the same current limit as USB peripherals". Nothing is on USB; BLE and Wi-Fi are on-board.<br>**Runtime 3.9-9.0 h:** 73 Wh x 0.81 / 6.55 W = 9.0 h on the bare-board typical current; 73 x 0.81 / 15 W = 3.9 h at the 5 V 3 A ceiling (M16).<br>**Conversion 0.81:** an UNVERIFIED proxy from other banks' 5 V ratings (`power.conversion_eff`).<br>**hot_swap: false** ($1,005.76 > $1,000, section 4). | [power-supplies.adoc](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc) (read); frequency-management.adoc (read); `data/lofi-parts.yaml#baseus-enerfill-fc41-20k` (extracts) | RAM → **M28**; load → **M16**; Wh and efficiency → **M15** |
 | e | Z87.1+ OTG protector: fit over the glasses, mass, T | **G2 A frame:** lens width 47.7 mm, bridge 22.6 mm (vendor page, read); front ≥ 118 mm (derived); hinge-to-hinge 132 mm (extract).<br>**OG110AF:** "fit over most prescription eyewear"; inside dimensions not published.<br>**Mass:** `mass.head.protector` **57.3 g**, the only figure for this product: a packaged upper bound from a case of 144 (UNVERIFIED). Rev 1.1 borrowed 43 g from another product (ASSUMED).<br>**T:** VLT 0.90 (UNVERIFIED) x G2 0.98 = 0.88.<br>**Rating:** Z87+ in reseller extracts only (Arbill, BHID, Magid, Lawson). The edition is a CONFLICT: Zoro and Thomas extracts say 2020, Hisco and PK Safety say 2025. No primary page was readable on 2026-12-05. | [G2 A product page](https://www.evenrealities.com/products/g2-a) (read); `data/lofi-parts.yaml#mcr-safety-og110af.z87_plus`; `data/eye-protection-integration.yaml#eyepro-mcr-og110af` | **M12** try-on, **M12-HF** lateral rod check, **M7** mass, **M13** T, **M26** marking |
-| f | Camera aim angle | **Design setting:** the carrier holds the optical axis **10° ± 2°** below its datum edge, which is set level with the head upright at each donning (section 6 step 5).<br>**Basis:** Sprague et al. 2015 pitched head-mounted scene cameras 10° down; their eye-in-head vertical SD was 8.0°, rarely beyond about 15°.<br>**Coverage:** with the 41° vertical field, fixations from 10.5° above to 30.5° below the head axis stay in frame.<br>**New risk:** a strap shifts on the head. Head straps slip less than frames but do slip (Niehorster et al. 2020; Zimmer et al. 2026), so M20 logs pitch drift over 30 min. The camera now sits at the forehead, above the eyes, not at the temple; its offset from the eyes is not yet drawn. | [PMC4507831](https://pmc.ncbi.nlm.nih.gov/articles/PMC4507831/) (read via the PMC OAI API); `data/sensing-compute-power.yaml#rpi-camera-module-3.camera_vfov_deg` | Derived design setting (0.5); coverage and drift → **M20** |
+| f | Camera aim angle | **Design setting:** the carrier holds the optical axis **10° ± 2°** below its datum edge, which is set level with the head upright at each donning (section 6 step 5).<br>**Basis:** Sprague et al. 2015 pitched head-mounted scene cameras 10° down; their eye-in-head vertical SD was 8.0°, rarely beyond about 15°.<br>**Coverage:** with the 41° vertical field, directions from 10.5° above to 30.5° below the camera's horizontal stay in frame. For a camera at eye level, as in Sprague's rig, that is also the eye-gaze range.<br>**Parallax (new):** the camera sits at the forehead, above the eyes. With its optical centre about 70 mm above and 20 mm ahead of the eyes (ASSUMED: the carrier is not drawn; M20), eye gaze at 40 cm is in frame from about 20° up to about 20° down, and only to about 17° down at 30 cm, so the downward bias of Sprague's 10° is lost. M20 sweeps the wedge (0/10/20°) and keeps the one that centres bench work at 30-45 cm.<br>**New risk:** a strap can shift on the head. Glasses-form head-worn eye trackers slip enough to add 0.8-3.1° of gaze error in some systems (Niehorster et al. 2020, PMID 31898290), and a head strap is proposed to mitigate slippage (Zimmer et al. 2026, arXiv 2604.24331); no source measures a strap's own slip, so M20 logs pitch drift over 30 min. | [PMC4507831](https://pmc.ncbi.nlm.nih.gov/articles/PMC4507831/) (read via the PMC OAI API); `data/sensing-compute-power.yaml#rpi-camera-module-3.camera_vfov_deg` | Derived design setting (0.5); coverage and drift → **M20** |
 | g | Voice in hangar noise (R-SNS-4) | **63.8 dBA**, derived in cycle 2 from the speech level at 1 m (NASA CR-3547), the ANSI S3.5 raised-effort spectrum, a measured own-voice gain on another glasses frame (arXiv 2403.19217) and +10 dB SNR for keyword spotters (arXiv 2109.07930). Rev 1.2 moves recognition to Vosk on the Pi. Vosk publishes only a clean-speech WER for this model (9.85% on LibriSpeech test-clean), no noise figure, so the limit is unchanged and stays a derivation, not a bound. | params `audio.asr_noise_dba`; Vosk [models.md](https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md) (read) | **M19** at 60/65/75/85 dBA through the gateway and Vosk |
 
 ### 2a. Display path: gateway primary, enterprise SDK co-primary, Even Hub third
