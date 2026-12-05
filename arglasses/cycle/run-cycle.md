@@ -12,7 +12,8 @@ You are running the next cycle of the arglasses recursive improvement program in
    (dependencies; idempotent).
 3. Run the cycle workflow:
    `Workflow({scriptPath: "arglasses/cycle/cycle.workflow.js", args: {cycle: N+1, today: "<today's date>", max_items: 3, reserved: [<path prefixes of any side lane listed
-   under "In progress" in backlog.md>]}})`
+   under "In progress" in backlog.md>], build_tracks: [<tracks that STATE.md "Build status" lists as build-triggered,
+   e.g. "lofi">]}})`
    and wait for it to finish.
 4. Check `cd arglasses && python3 -m pytest -q` passes and `arglasses/cycles/cycle-<N+1>.md` exists.
 5. Commit everything under `arglasses/` with the integrator's commit message, then push.

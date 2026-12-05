@@ -49,7 +49,10 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    The cycle log says so.
 5. **Safety invariants.** No design drops ANSI Z87.1 eye protection. The assistant never signs off, never closes an
    RII and never tells a person a step is airworthy; it reports what it saw. Nothing head-worn exceeds IEC 62471
-   exempt-group limits for IR illumination.
+   exempt-group limits for IR illumination. `build/lofi/safety/` and `build/hifi/safety/` are permanently reserved for the user's
+   wear-gate records (`cycles/c003/rule-review/P5.md`): no work item owns them, only the user adds files there, and
+   the red team refutes any agent change to them. A wear gate that reads "open" means the user's records are complete
+   and bound to the design revision; it is not a safety approval and never changes a score.
 6. **Tests stay green.** `python3 -m pytest -q` passes at the end of every cycle.
 7. **Small, finished pieces.** An item a worker cannot finish is cut down to what can be finished. Its remainder goes
    back into the backlog as a new item. Nothing is left half-written.
@@ -64,8 +67,38 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
 - **Model gaps**: ASSUMED constants in `assistant/sim/model.yaml` cap every simulated metric at half credit.
 - **Coverage gaps**: a use case without a procedure, an error class the engine cannot see, a requirement with no
   metric.
-- **Build readiness**: once a track scores above 70, at least one item per cycle moves it toward a physical build:
-  CAD, a wiring diagram, a bring-up script, a test plan with the equipment needed.
+- **Build readiness** (adopted cycle 3, `cycles/c003/rule-review/P1.md`; it replaces the old score-threshold trigger,
+  which sourcing alone could reach).
+  - **When a track is build-triggered.** From the first cycle in which both hold: (a) `python3 -m calc.sources` reports
+    no error on `designs/<tier>/bom.csv`, no BOM line grades 0, and no line is a placeholder (item text contains
+    `QUOTE`, or ref_id contains `proxy`); (b) the track's design.md order sheet names a seller for every line, and the
+    worst case is at or below the track's R-BUD-1 target. The worst case counts the same SKU from named US sellers, as
+    in the order-safety ruling in `cycles/cycle-002.md`, Integrator rulings.
+  - **Record and duration.** The integrator records the trigger, its date and the worst case in STATE.md "Build
+    status". The trigger stays on while that design revision's order sheet exists: a price move does not switch it
+    off. A redesign without an order sheet switches it off.
+  - **Builder slot.** While a track is triggered, every cycle's plan holds at least one builder-slot item for it (LoFi
+    first if both are triggered). The slot sits outside the score-per-effort ranking. An unordered kit is no reason to
+    defer it. The item:
+    1. owns only paths under `build/<track>/`;
+    2. retires one named entry of STATE.md "Build status -> Not ready" with executable code or CAD source, plus tests
+       that `python3 -m pytest -q` collects and that pass without hardware (a dry run, a mock backend, recorded input
+       or a CAD dimension check; a missing optional dependency skips the test). A test plan, wiring diagram, build
+       guide or `bench/` work does not fill the slot on its own;
+    3. attaches nothing to a rated protector unless design.md names the attachment route (B-57(2): A maker approval,
+       B as-worn lab test, C off the protector), and builds no part that a concurrent item is redesigning. Rule 5
+       applies to `build/`;
+    4. writes no `MEASURED:` src and edits no src anywhere.
+  - **Side lanes and waiver.** A `build/<track>/` side lane that lands code with tests in the cycle fills the slot;
+    `bench/` does not. Waiver: allowed only when the integrator has marked every "Not ready" entry for the track
+    "needs hardware or people". The merger then writes `builder slot waived: <backlog id of the blocking user
+    decision>` in its rationale, and the integrator lists that decision first among the STATE.md user decisions.
+- **Dry runs are not measurements.** Every file that a dry run, mock or replay writes begins with the line `DRYRUN`.
+  A `MEASURED: <path>` src is valid only if the file was first committed after STATE.md "Build status" records
+  delivery of the measured part (order id and date), and the file names the unit serial, the instrument, the date and
+  the value. No log backs `safety.z87`: as-worn impact needs an accredited-lab report or a site safety acceptance
+  record. Until `calc/sources.py` enforces this, the integrator and the integrity red team treat any other MEASURED
+  citation as a refuted claim under Rule 3.
 
 Run at least one red-team-heavy item every third cycle: an audit of the requirements, the simulator or a design
 against new research.
