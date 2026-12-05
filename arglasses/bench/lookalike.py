@@ -53,7 +53,7 @@ import os
 for _v in ("OMP_NUM_THREADS", "OMP_THREAD_LIMIT", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
-import argparse  # noqa: E402
+import argparse
 import csv
 import functools
 import gzip
@@ -346,7 +346,7 @@ def label_pairs(fixed=FIXED_PX) -> list[dict]:
 def value_cases() -> list[dict]:
     ref = reference()
     cases: dict[tuple, dict] = {}
-    for fname, pid, st in load_steps():
+    for _fname, pid, st in load_steps():
         v = st.get("value")
         if not v:
             continue
@@ -411,7 +411,7 @@ def build_cells(cfg: dict, pairs: list[dict], cases: list[dict]) -> dict:
     for c in cases:
         for style in ("sans", "lcd7"):
             for text in (c["expected_display"], c["wrong_display"]):
-                for sname, h in c["sizes"].items():
+                for _sname, h in c["sizes"].items():
                     add({"part": "B", "text": text, "style": style, "deg": "clean", "h": h}, cfg["n_value"])
                 for h in cfg["curve_px"]:
                     add({"part": "B", "text": text, "style": style, "deg": "clean", "h": float(h)}, cfg["n_curve"])
@@ -457,7 +457,7 @@ def run_job(job: dict) -> list[dict]:
         pipe = "adapt" if cname == LABEL_CONFIG else VALUE_CONFIGS[cname][1]
         ims = [prep(img, h_act, pipe) for _, img, h_act in samples]
         res = D.ocr_batch(ims, tess_args(cname, job["ssd_dir"]))
-        for (i, _, h_act), (txt, conf) in zip(samples, res):
+        for (i, _, h_act), (txt, conf) in zip(samples, res, strict=True):
             out.append({**cond, "config": cname, "i": i, "h_act": round(h_act, 4), "out": txt, "conf": round(conf, 2)})
     return out
 
@@ -491,7 +491,7 @@ def ensure_ssd(ssd_dir: str | None = None, download: bool = True) -> dict:
         try:
             with urllib.request.urlopen(SSD_URL, timeout=120) as r:
                 (d / "7seg.traineddata").write_bytes(r.read())
-        except Exception as e:  # noqa: BLE001 - offline: run without the seven-segment decoder
+        except Exception as e:  # offline: run without the seven-segment decoder
             return {**info, "reason": f"download failed: {e!r}"}
     blob = (d / "7seg.traineddata").read_bytes()
     sha = hashlib.sha256(blob).hexdigest()
@@ -609,7 +609,7 @@ def analyse_labels(pairs: list[dict], idx: dict) -> dict:
                     for m in MATCHERS:
                         acc_l = [match(x, p["expected"], p["lookalike"], m) for x in lr]
                         acc_e = [match(x, p["expected"], p["lookalike"], m) for x in er]
-                        rej_e = [bool(D.norm_text(x)) and not a for x, a in zip(er, acc_e)]
+                        rej_e = [bool(D.norm_text(x)) and not a for x, a in zip(er, acc_e, strict=True)]
                         pl = sum(acc_l) / len(acc_l)
                         cell["matchers"][m] = {
                             "confirm_lookalike": rate(sum(acc_l), len(acc_l)),
@@ -628,16 +628,19 @@ def analyse_labels(pairs: list[dict], idx: dict) -> dict:
                                             "edit_distance_norm")} | ({"note": p["note"]} if "note" in p else {})
                          | {"cells": cells})
     return {"pairs": out_pairs, "by_edit_distance": pooled_by_distance(out_pairs),
-            "correlated_frames": correlated_frames(out_pairs), "flagged": flag_pairs(out_pairs)}
+            "false_alarm_by_edit_distance": pooled_by_distance(out_pairs, "reject_expected"),
+            "correlated_frames": correlated_frames(out_pairs), "repeat_same_wrong": pooled_repeat(out_pairs),
+            "flagged": flag_pairs(out_pairs)}
 
 
 def _dist_bucket(d: int) -> str:
     return "1" if d <= 1 else ("2" if d == 2 else ">=3")
 
 
-def pooled_by_distance(pairs: list[dict]) -> dict:
-    """Silent-confirm rate per matcher, pooled over the procedures' pairs (variant excluded) by normalised edit
-    distance, per size class and degradation (both fonts pooled). Also the per-pair min / max."""
+def pooled_by_distance(pairs: list[dict], outcome: str = "confirm_lookalike") -> dict:
+    """Silent-confirm rate (or, with outcome='reject_expected', the false-alarm rate) per matcher, pooled over the
+    procedures' pairs (variant excluded) by normalised edit distance, per size class and degradation (both fonts
+    pooled). Also the per-cell min / max."""
     acc = defaultdict(lambda: [0, 0, [], set()])
     for p in pairs:
         if p["variant"]:
@@ -645,7 +648,7 @@ def pooled_by_distance(pairs: list[dict]) -> dict:
         b = _dist_bucket(p["edit_distance_norm"])
         for c in p["cells"]:
             for m in MATCHERS:
-                r = c["matchers"][m]["confirm_lookalike"]
+                r = c["matchers"][m][outcome]
                 for sc in (c["size_class"], "all_sizes") if c["deg"] == "clean" else (c["size_class"],):
                     a = acc[(m, b, sc, c["deg"])]
                     a[0] += r["k"]
@@ -688,6 +691,31 @@ def correlated_frames(pairs: list[dict]) -> dict:
                       "two_of_three_from_per_label_rates": sum(a["pred_cells"]) / a["n3"] if a["n3"] else None,
                       "lofi_2_of_5_from_pooled_rate": p_at_least(2, 5, pbar)}
     return dict(out)
+
+
+def pooled_repeat(pairs: list[dict]) -> dict:
+    """The repeat rate of a wrong read, pooled over pairs (variant excluded), clean, both fonts, per size class:
+    P(another frame of the same label gives the identical wrong string | one frame gave a wrong string), with the
+    n-weighted mean of the per-cell iid predictions (what independent frames with each cell's own distribution of
+    wrong strings would give)."""
+    acc = defaultdict(lambda: [0, 0, 0.0])
+    for p in pairs:
+        if p["variant"]:
+            continue
+        for c in p["cells"]:
+            if c["deg"] != "clean":
+                continue
+            for shown in ("lookalike", "expected"):
+                r = c[f"same_wrong_string_{shown}"]
+                if not r["n"]:
+                    continue
+                for sc in (c["size_class"], "all_sizes"):
+                    a = acc[(shown, sc)]
+                    a[0] += r["k"]
+                    a[1] += r["n"]
+                    a[2] += (r["iid_prediction"] or 0.0) * r["n"]
+    return {f"{shown} | {sc}": {**rate(k, n), "iid_prediction": w / n if n else None}
+            for (shown, sc), (k, n, w) in sorted(acc.items())}
 
 
 def flag_pairs(pairs: list[dict], thr: float = 0.01) -> list[dict]:
@@ -738,7 +766,7 @@ def _value_block(case: dict, W: list[dict], X: list[dict]) -> dict:
     return b
 
 
-def analyse_values(cases: list[dict], idx: dict, configs: list[str], curve_px: list) -> dict:
+def analyse_values(cases: list[dict], idx: dict, configs: list[str], curve_px: list, n_curve: int) -> dict:
     out_cases = []
     for c in cases:
         cells = []
@@ -756,36 +784,51 @@ def analyse_values(cases: list[dict], idx: dict, configs: list[str], curve_px: l
                                             "size_src", "expected_display", "wrong_display", "display_info",
                                             "display_type", "primary_style", "display_src", "sizes")}
                          | {"cells": cells})
-    # per-display-style curves, pooled over cases
-    curves = {}
-    for style in ("sans", "lcd7"):
-        for cfg in configs:
-            pts = []
-            for h in curve_px:
-                agg = defaultdict(lambda: [0, 0])
-                for c in cases:
-                    W = idx.get(("B", c["wrong_display"], style, "clean", float(h), cfg))
-                    X = idx.get(("B", c["expected_display"], style, "clean", float(h), cfg))
-                    if not W or not X:
-                        continue
-                    blk = _value_block(c, W, X)
-                    for key in ("exact_read_wrong", "exact_read_expected", "dp_loss_wrong", "dp_loss_expected"):
-                        if blk[key] is not None:
-                            agg[key][0] += blk[key]["k"]
-                            agg[key][1] += blk[key]["n"]
-                    for ps in PARSERS:
-                        for key in ("silent_confirm", "false_alarm", "no_number_wrong", "no_number_expected"):
-                            r = blk["parsers"][ps][key]
-                            agg[f"{ps}.{key}"][0] += r["k"]
-                            agg[f"{ps}.{key}"][1] += r["n"]
-                if agg:
-                    exact = [agg["exact_read_wrong"][i] + agg["exact_read_expected"][i] for i in (0, 1)]
-                    dpl = [agg["dp_loss_wrong"][i] + agg["dp_loss_expected"][i] for i in (0, 1)]
-                    pts.append({"h_px": float(h), "exact_read": rate(*exact), "dp_loss": rate(*dpl),
-                                **{k: rate(*v) for k, v in agg.items() if "." in k}})
-            curves[f"{style} | {cfg}"] = pts
-    return {"cases": out_cases, "curves": curves, "by_display_type": pooled_values(out_cases),
-            "flagged": flag_values(out_cases)}
+    # curves over digit height, pooled over cases. Only the first n_curve renders of a cell are used, so a curve
+    # height that equals a design size (n_value renders) does not weight that case more than the others.
+    def curve(members: list[tuple[dict, str, str]]) -> list[dict]:
+        pts = []
+        for h in curve_px:
+            agg = defaultdict(lambda: [0, 0])
+            for c, style, cfg in members:
+                W = [r for r in idx.get(("B", c["wrong_display"], style, "clean", float(h), cfg)) or []
+                     if r["i"] < n_curve]
+                X = [r for r in idx.get(("B", c["expected_display"], style, "clean", float(h), cfg)) or []
+                     if r["i"] < n_curve]
+                if not W or not X:
+                    continue
+                blk = _value_block(c, W, X)
+                for key in ("exact_read_wrong", "exact_read_expected", "dp_loss_wrong", "dp_loss_expected"):
+                    if blk[key] is not None:
+                        agg[key][0] += blk[key]["k"]
+                        agg[key][1] += blk[key]["n"]
+                for ps in PARSERS:
+                    for key in ("silent_confirm", "false_alarm", "no_number_wrong", "no_number_expected"):
+                        r = blk["parsers"][ps][key]
+                        agg[f"{ps}.{key}"][0] += r["k"]
+                        agg[f"{ps}.{key}"][1] += r["n"]
+            if agg:
+                exact = [agg["exact_read_wrong"][i] + agg["exact_read_expected"][i] for i in (0, 1)]
+                dpl = [agg["dp_loss_wrong"][i] + agg["dp_loss_expected"][i] for i in (0, 1)]
+                pts.append({"h_px": float(h), "cases": len({id(c) for c, _, _ in members}),
+                            "exact_read": rate(*exact), "dp_loss": rate(*dpl),
+                            **{k: rate(*v) for k, v in agg.items() if "." in k}})
+        return pts
+
+    # per display style x decoder config, every case rendered in that style
+    curves = {f"{style} | {cfg}": curve([(c, style, cfg) for c in cases])
+              for style in ("sans", "lcd7") for cfg in configs}
+    # per display type: the cases of that type, in their primary style, read with that style's headline config
+    dtypes = sorted({c["display_type"] for c in cases})
+    curves_dt = {}
+    for dt in dtypes:
+        mem = [(c, c["primary_style"], HEADLINE_VALUE_CONFIG[c["primary_style"]]) for c in cases
+               if c["display_type"] == dt and HEADLINE_VALUE_CONFIG[c["primary_style"]] in configs]
+        if mem:
+            curves_dt[dt] = {"style": mem[0][1], "config": mem[0][2], "case_ids": [c["id"] for c, _, _ in mem],
+                             "points": curve(mem)}
+    return {"cases": out_cases, "curves": curves, "curves_by_display_type": curves_dt,
+            "by_display_type": pooled_values(out_cases), "flagged": flag_values(out_cases)}
 
 
 def pooled_values(cases: list[dict]) -> dict:
@@ -878,7 +921,7 @@ def _dump(path: Path, obj):
 def _meta(args, cfg, ssd, configs, runtimes, n_cells, n_renders, n_ocr) -> dict:
     return {
         "generated": date.today().isoformat(), "base_seed": BASE_SEED, "sizes": cfg,
-        "python": platform.python_version(), "cpus": os.cpu_count(), "workers": args.workers,
+        "python": platform.python_version(), "cpus": os.cpu_count(), "workers": runtimes.get("collect_workers", args.workers),
         "versions": D.decoder_versions(),
         "seven_segment_model": {k: v for k, v in ssd.items() if k != "dir"} | {
             "file": "7seg.traineddata", "repo": "https://github.com/Shreeshrii/tessdata_ssd",
@@ -935,7 +978,7 @@ def report(res: dict) -> str:
             if not cs:
                 continue
 
-            def pool(get):
+            def pool(get, cs=cs):
                 k = sum(get(c)["k"] for c in cs)
                 n = sum(get(c)["n"] for c in cs)
                 return rate(k, n)
@@ -962,6 +1005,16 @@ def report(res: dict) -> str:
             cells = [bd[m].get(f"d={b} | {sc} | clean") for sc in ("design", "stream", "px8", "px12", "px16", "px20")]
             if any(cells):
                 lines.append(f"| {m} | {b} | " + " | ".join(f(c) for c in cells) + " |")
+    fa = L.get("false_alarm_by_edit_distance") or {}
+    lines += ["", "### A3b. False alarm (expected label shown, read rejected), pooled by edit distance, clean", "",
+              "| matcher | d | " + " | ".join(["design", "stream", "px8", "px12", "px16", "px20"]) + " |",
+              "|" + "---|" * 8]
+    for m in MATCHERS:
+        for b in ("1", "2", ">=3"):
+            cells = [fa.get(m, {}).get(f"d={b} | {sc} | clean")
+                     for sc in ("design", "stream", "px8", "px12", "px16", "px20")]
+            if any(cells):
+                lines.append(f"| {m} | {b} | " + " | ".join(f(c) for c in cells) + " |")
     lines += ["", "### A4. Correlated frames (clean, pairs pooled)", "",
               "| matcher | size | per frame | 2 of 3 measured | 2 of 3 from pooled rate | 2 of 3 from per-label rates |",
               "|" + "---|" * 6]
@@ -972,6 +1025,14 @@ def report(res: dict) -> str:
                 lines.append(f"| {m} | {sc} | {f(c['per_frame'])} | {f(c['two_of_three_measured'])} | "
                              f"{100 * c['two_of_three_from_pooled_rate']:.1f} | "
                              f"{100 * c['two_of_three_from_per_label_rates']:.1f} |")
+    lines += ["", "### A5. Repeat of a wrong read across frames (clean, pairs pooled, both fonts)", "",
+              "| label shown | size | P(identical wrong string in another frame \\| one frame wrong) | "
+              "if frames were independent |", "|" + "---|" * 4]
+    for key, r in (L.get("repeat_same_wrong") or {}).items():
+        shown, sc = key.split(" | ")
+        if sc in ("design", "stream", "px8", "px12", "all_sizes"):
+            iid = r["iid_prediction"]
+            lines.append(f"| {shown} | {sc} | {f(r)} | {'-' if iid is None else f'{100 * iid:.1f}'} |")
     lines += ["", "### B1. Values at the design and stream sizes (headline config per style)", "",
               "| case | shown expected / wrong | style | size | h px | config | silent strict | silent fit | "
               "false alarm strict | no number (wrong) strict | dp loss (wrong) | exact read (expected) |",
@@ -987,14 +1048,30 @@ def report(res: dict) -> str:
                          f" | {f(ps['fit']['silent_confirm'])} | {f(ps['strict']['false_alarm'])} | "
                          f"{f(ps['strict']['no_number_wrong'])} | {f(cell['dp_loss_wrong'])} | "
                          f"{f(cell['exact_read_expected'])} |")
-    lines += ["", "### B2. Per-display-style curves (cases pooled)", "",
-              "| style / config | h px | exact read | dp loss | silent strict | silent fit | false alarm strict | "
-              "no number (expected) strict |", "|" + "---|" * 8]
+    hdr = ("| h px | exact read | dp loss | silent strict | silent fit | false alarm strict | false alarm fit | "
+           "no number (expected) strict |")
+
+    def curve_row(pt):
+        return (f"{pt['h_px']:g} | {f(pt['exact_read'])} | {f(pt['dp_loss'])} | {f(pt['strict.silent_confirm'])} | "
+                f"{f(pt['fit.silent_confirm'])} | {f(pt['strict.false_alarm'])} | {f(pt['fit.false_alarm'])} | "
+                f"{f(pt['strict.no_number_expected'])} |")
+    lines += ["", "### B2. Per-display-type curves (each type's cases in its rendered style, headline config)", "",
+              "| display type (style, config, cases) " + hdr, "|" + "---|" * 9]
+    for dt, cv in (V.get("curves_by_display_type") or {}).items():
+        for pt in cv["points"]:
+            lines.append(f"| {dt} ({cv['style']}, {cv['config']}, {len(cv['case_ids'])}) | " + curve_row(pt))
+    lines += ["", "### B3. Headline cells pooled per display style, size class and digit collision", "",
+              "| style / config / size / cases | cells | silent strict | silent fit | false alarm strict | "
+              "false alarm fit | no number (wrong) strict | dp loss |", "|" + "---|" * 8]
+    for name, a in V["by_display_type"].items():
+        lines.append(f"| {name.replace(' | ', ' / ')} | {a['cells']} | {f(a['strict.silent_confirm'])} | "
+                     f"{f(a['fit.silent_confirm'])} | {f(a['strict.false_alarm'])} | {f(a['fit.false_alarm'])} | "
+                     f"{f(a['strict.no_number_wrong'])} | {f(a.get('dp_loss'))} |")
+    lines += ["", "### B4. Per-display-style curves (every case rendered in the style; all decoder configs)", "",
+              "| style / config " + hdr, "|" + "---|" * 9]
     for name, pts in V["curves"].items():
         for pt in pts:
-            lines.append(f"| {name.replace(' | ', ' / ')} | {pt['h_px']:g} | {f(pt['exact_read'])} | {f(pt['dp_loss'])} | "
-                         f"{f(pt['strict.silent_confirm'])} | {f(pt['fit.silent_confirm'])} | "
-                         f"{f(pt['strict.false_alarm'])} | {f(pt['strict.no_number_expected'])} |")
+            lines.append(f"| {name.replace(' | ', ' / ')} | " + curve_row(pt))
     lines += ["", "### Flagged (silent confirm > 1 % in at least one cell)", ""]
     for fl in L["flagged"]:
         mx = "; ".join(f"{m} max {100 * v['p']:.1f} % [{100 * v['ci95'][0]:.1f}, {100 * v['ci95'][1]:.1f}] "
@@ -1050,35 +1127,41 @@ def plot(res: dict, path: Path):
         ax.invert_yaxis()
         ax.grid(axis="y", visible=False)
         title = "design sizes (LoFi + HiFi full frame)" if sc == "design" else "1920 px stream"
-        ax.set_title(f"Silent confirm per frame, % (lookalike shown), {title}; clean, both fonts", loc="left")
-        ax.set_xlabel("P(read accepted as the expected label), %  [95 % CI]; dashed: 1 %")
+        ax.set_title(f"Label silent confirm per frame, {title}", loc="left")
+        ax.set_xlabel("P(lookalike read accepted as the expected label), %  [95 % CI]\nclean renders, both fonts; "
+                      "dashed line: 1 %")
         if col == 0:
             ax.legend(loc="lower right", ncol=4, title="matcher", title_fontsize=8)
-    styles = {("sans", HEADLINE_VALUE_CONFIG["sans"]): (PALETTE[0], "o", "DejaVu digits, eng-adaptbin"),
-              ("lcd7", HEADLINE_VALUE_CONFIG["lcd7"]): (PALETTE[1], "s", "seven-segment, 7seg-fitbin"),
-              ("lcd7", "eng-adaptbin"): (PALETTE[3], "D", "seven-segment, eng-adaptbin")}
-    panels = [("exact_read", "Exact read of the shown value, %"),
-              ("fit.silent_confirm", "Silent confirm, 'fit' parser, % (wrong value shown)")]
-    for row, (key, title) in enumerate(panels):
+    V = res["values"]
+    dts = V.get("curves_by_display_type") or {}
+    dcol = {"counter": (PALETTE[0], "o"), "lcd7": (PALETTE[1], "s"), "oled": (PALETTE[2], "D")}
+    series = [(f"{dt} ({cv['style']}, {cv['config']})", cv["points"], *dcol.get(dt, (PALETTE[4], "v")), "-")
+              for dt, cv in dts.items()]
+    eng7 = V["curves"].get("lcd7 | eng-adaptbin") or []
+    panels = [("exact_read", "Value: exact read of the shown value, %",
+               series + ([("seven-segment read by eng (contrast)", eng7, PALETTE[3], "^", ":")] if eng7 else [])),
+              (None, "Value silent confirm, % (wrong value shown)\nstrict parser solid, 'fit' parser dashed", series)]
+    for row, (key, title, ser) in enumerate(panels):
         ax = fig.add_subplot(gs[row, 1])
-        for (style, cfg), (colr, mk, lab) in styles.items():
-            pts = res["values"]["curves"].get(f"{style} | {cfg}") or []
+        for lab, pts, colr, mk, ls in ser:
             if not pts:
                 continue
-            x = [p["h_px"] for p in pts]
-            y = [100 * p[key]["p"] for p in pts]
-            lo = [100 * (p[key]["p"] - p[key]["ci95"][0]) for p in pts]
-            hi = [100 * (p[key]["ci95"][1] - p[key]["p"]) for p in pts]
-            ax.errorbar(x, y, yerr=[lo, hi], fmt=mk + "-", color=colr, ms=4.5, lw=1.6, elinewidth=1.0, capsize=0,
-                        label=lab)
+            for k2, ls2, lab2 in ((key, ls, lab),) if key else (("strict.silent_confirm", "-", lab),
+                                                                  ("fit.silent_confirm", "--", None)):
+                x = [p[("h_px")] for p in pts]
+                y = [100 * p[k2]["p"] for p in pts]
+                lo = [100 * (p[k2]["p"] - p[k2]["ci95"][0]) for p in pts]
+                hi = [100 * (p[k2]["ci95"][1] - p[k2]["p"]) for p in pts]
+                ax.errorbar(x, y, yerr=[lo, hi], fmt=mk, ls=ls2, color=colr, ms=4.5, lw=1.6, elinewidth=1.0,
+                            capsize=0, label=lab2)
         ax.set_xscale("log")
+        ax.minorticks_off()
         ax.set_xticks([6, 8, 12, 16, 24, 32, 48, 64])
         ax.set_xticklabels(["6", "8", "12", "16", "24", "32", "48", "64"])
-        ax.set_xlabel("digit height, px")
+        ax.set_xlabel("digit height, px  [95 % CI]")
         ax.set_ylim(-3, 103)
         ax.set_title(title, loc="left")
-        if row == 0:
-            ax.legend(loc="lower right")
+        ax.legend(loc="center right" if row == 0 else "center left", fontsize=7)
     fig.text(0.01, 0.005, "Synthetic renders, ideal optics, Tesseract 5.3.4 (tessdata_fast eng; tessdata_ssd 7seg). "
              f"Seed {res['meta']['base_seed']}. bench/results/lookalike.json", color=MUTED, fontsize=7)
     fig.savefig(path, bbox_inches="tight")
@@ -1168,7 +1251,7 @@ def main(argv=None):
         runtimes["collect_workers"] = args.workers
     t1 = time.time()
     idx = index(recs)
-    res = {"labels": analyse_labels(pairs, idx), "values": analyse_values(cases, idx, configs, cfg["curve_px"])}
+    res = {"labels": analyse_labels(pairs, idx), "values": analyse_values(cases, idx, configs, cfg["curve_px"], cfg["n_curve"])}
     runtimes["analyse_s"] = round(time.time() - t1, 1)
     n_renders = sum(n for _, n in cells.values())
     res = {"meta": _meta(args, cfg, ssd, configs, runtimes, len(cells), n_renders, len(recs)), **res}

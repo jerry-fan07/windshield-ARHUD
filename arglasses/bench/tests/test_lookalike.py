@@ -3,7 +3,6 @@ procedure inputs, and a tiny end-to-end OCR pass (skipped without tesseract).
 
     cd arglasses && python3 -m pytest -q bench/tests/test_lookalike.py
 """
-import numpy as np
 import pytest
 
 from bench import decode as D
