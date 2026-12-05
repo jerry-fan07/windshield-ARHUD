@@ -1,0 +1,343 @@
+[
+ {
+  "id": "lofi-route-c-cad",
+  "role": "builder",
+  "title": "Builder slot (LoFi, B-8): route-C carrier, strap-mount tab and cable-clip CAD in build123d with dimension tests",
+  "status": "done",
+  "report": "cycles/c004/lofi-route-c-cad.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 58,
+   "refuted": 2,
+   "unverifiable": 10
+  },
+  "summary": "Fixer pass on lofi-route-c-cad (B-8 CAD part). All 3 major and the minor review problems held and were fixed in the owned files. The lens axis now sits on the pivot line (it was 22.35 mm off). The CM3 rear relief now covers the 3.76 mm connector projection. A printed guard covers the ribbon's U-turn. The clip and tab-root values are ASSUMED. The Cat6 OD CONFLICT is recorded, the pivot clearance is 0.10, the print settings name the BOM's filament, and the tests are stronger. Head-worn printed parts now estimate 25.97 g (DRYRUN) against design.md's ASSUMED 8 g, a designer follow-up. calc.sources reports 0 errors, the 32 item tests pass, and the full suite gives 1397 passed, 1 skipped.",
+  "rule_changes": [],
+  "issues_left": [
+   "Designer (next LoFi designer item, with B-76(1)): designs/lofi/params.yaml mass.head.carrier is ASSUMED 8 g, but the drawn carrier, lid and 2 strap clips estimate 25.97 g (DRYRUN; ceiling 27.28 g). Either raise the ASSUMED leaf (no build/ citation) and log the honest R-WER-1 regression, or land a lighter carrier. Acceptance: leaf v >= the current drawn estimate, or the lighter carrier's head_worn_mass_g_estimate <= v; calc.sources 0 errors.",
+   "Cycle-5 lighter carrier (B-76(1)): cut the mass, the lateral centroid offset (21.91 mm right of the pivot) and the depth below the pivot (16.84 mm), e.g. Tx tray below or behind the camera, ribbon exiting through the housing back, right-angle plug. Acceptance: head_worn_mass_g_estimate, |carrier_centroid_from_pivot_mm[0]| and carrier_below_pivot_mm all drop in the manifest, and test_lofi_cad.py passes (pocket, pins, seat angle, tab clearance, single bore, lens axis, ribbon guard and route).",
+   "Designer: rerun the crop coverage in design.md section 6 step 4 and kill fact f with the drawn camera offsets. The lens tip is 34.0 mm ahead of and 3.8 mm below the pivot, and the pivot is >= 7.75 mm ahead of the mount's slot floor; the text assumes about 20 mm ahead of the eyes. Acceptance: section 6 step 4 states the forward and vertical offsets it uses (ASSUMED, M20/M29) and the window margin at 280 and 430 mm.",
+   "Planner and designer: should the cable clips grip by interference (bore < Cat6 OD)? The current acceptance test (bore >= OD) forbids it, and the clips now only locate the cable with zero preload. Acceptance: a design.md section 4 / M10 row states the intended grip and the breakaway-order test, and test_cable_bores_take_the_cat6 matches it.",
+   "Designer: widen the M8 row in design.md section 8. Acceptance: the row names the TELESIN 3-prong mount (with a gauge print of the 2-prong tab), the thumbscrew knob, the kit ribbon width and its U-turn in the guard, and a carrier fit print.",
+   "Builder, after STATE.md records delivery and M8: add the measurement-record form to SRC_PREFIXES in build/lofi/cad/lofi_params.py (CAD provenance only), then replace the ASSUMED and UNVERIFIED CM3, Tx, mount, knob, ribbon and Cat6 constants. Acceptance: provenance_errors() == [] with the new form, the README ASSUMED table shrinks, and all geometry tests pass.",
+   "Render the wiring DOT where Graphviz is installed. Acceptance: `tail -n +2 lofi_wiring.dot | dot -Tsvg` exits 0.",
+   "User decision on hosts that would verify UNVERIFIED values: wiki.polymaker.com, polymaker.gitbook.io and polymaker.com (PETG fan, bed, density, drying; HTTP 000 here); downloads.monoprice.com (Cat6 OD); pip-assets.raspberrypi.com (CM3 drawing); www.arducam.com images (Tx jack position; proxy 403); bhphotovideo.com or telesinstore.com (TELESIN mount and thumbscrew). Acceptance: each host is allowed or refused in STATE.md."
+  ],
+  "followups": [
+   "Cycle-5 lighter carrier (B-76(1)): cut the head-worn printed mass from the 24.95 g estimate toward the design's 8 g (a window behind the Tx board, a thinner back plate, a shorter saddle arm or a right-angle plug). Acceptance: the manifest's head_worn_mass_g_estimate drops, and test_lofi_cad.py still passes with unchanged pocket, pin, seat-angle, tab-clearance and single-bore checks.",
+   "After M8: replace the ASSUMED and UNVERIFIED CM3, Tx, mount and ribbon constants in build/lofi/cad/lofi_params.py with the reviewed M8 record ids and regenerate the README ASSUMED table. Acceptance: provenance_errors() == [], the ASSUMED table shrinks, and all geometry tests pass.",
+   "After M9: replace mass.head.carrier (ASSUMED 8 g) with the weighed carrier, lid and strap clips, and report the real infill factor against the 24.95 g DRYRUN estimate. Acceptance: the params leaf cites the M9 record, and calc.sources passes.",
+   "Render the wiring DOT where Graphviz is installed. Acceptance: `tail -n +2 lofi_wiring.dot | dot -Tsvg` exits 0.",
+   "Integrator: update STATE.md 'Build status' with the proposed lines, and tick B-8's CAD part in backlog.md; the phone leg stays with B-11. Acceptance: STATE.md no longer lists the route-C CAD, STL notes or wiring diagram as Not ready.",
+   "Integrator: STATE.md 'Build status' -> Ready now (hardware-free tests): 'route-C carrier, strap-mount tab and cable-clip CAD (build123d, dimension tests), STL notes and the wiring list and diagram (build/lofi/cad/, build/lofi/wiring/; B-8 CAD part)'. Not ready keeps 'the phone leg of B-8's bring-up (stays with B-11)'. Tick B-8's CAD/STL/wiring part in backlog.md.",
+   "Integrator: put the mass.head.carrier issue (8 g ASSUMED vs 25.97 g drawn) under B-76(1) in backlog.md and in the cycle log's open issues, as a known optimistic scored leaf (CYCLE.md rule 4).",
+   "Integrator: diff this item against commit 6e0486d. Commits 262a201 and 47f4d23 (other lanes) swept in the fixer's edits; this item made no commit.",
+   "M9 on delivery: weigh the carrier, lid and strap clips and compare with the 25.97 g DRYRUN estimate to get the real infill factor."
+  ]
+ },
+ {
+  "id": "grading-rules-c4",
+  "role": "analyst",
+  "title": "Grading rules P12, P13, P14 (analyst half) and P15 with the STRICT_DERIVED flip",
+  "status": "done",
+  "report": "cycles/c004/grading-rules-c4.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 41,
+   "refuted": 4,
+   "unverifiable": 5
+  },
+  "summary": "The fixer checked every refuted claim and problem from the three lenses. All 13 issues that fall in owned files are fixed, including both majors:\n- the P12 log-path and hop bypasses, which passed z87 at honest score under the worker code and now hard-fail R-SAF-1;\n- the P15(b) ai.policy check through a data hop.\n\nThe minors fixed are runtime division by zero, P15(c) for BOM cells, the P14(c) WARN text and partial words, the wear-gate hash file binding, two live-design-coupled tests and the README. One more P15(c) defect the fixer found (a params: input graded at the wrong site) is also fixed.\n\nThe honest scorecards are unchanged and byte-identical to the worker's: LoFi 63.0/88.9/52.1%, HiFi 60.7/91.6/49.2%. Per-leaf grades show 0 diffs, every probe stays at or below honest, and the snapshot with the eval patch is fully green (1078 passed). The P14(b) None-entries change is left as an exact, verified patch for the integrator, to apply together with the simulator's tool_ranges change. The report is at /home/user/windshield-ARHUD/arglasses/cycles/c004/grading-rules-c4.md.",
+  "rule_changes": [
+   "P13 (cycles/c004/rule-review/P13.md): each summed subtree (latency.fast, latency.vlm, mass.head, power.items) is one value-weighted entry S.*, with F = SUBTREE_FLOOR = 0.05 (ASSUMED grader policy). A negative summand or T = 0 gives g_S = 0 and a lint ERROR. This is an evidence series break. LoFi 62.6/88.9/48.5% (10/66) -> 63.0/88.9/52.1% (10/45); HiFi 60.8/91.6/47.4% (8/78) -> 60.7/91.6/49.2% (8/55).",
+   "P14 (a), (c), (d), (e) and the analyst parts of (b) (cycles/c004/rule-review/P14.md): is_summand is the one predicate; R-SNS-5 is graded by the first counted entry; an extra key beside v is an ERROR. BOM tags count only as upper-case whole words, with a WARN on lower-case or partial tag words in cells not graded whole. The wear-gate hash binds the head-worn row identity, the record's id, name, vendor and z87* values (not its data file: fixer) and safety.*; it is FROZEN from the first wear-gate.yaml. The 1910.132(d)(2) docstring is in place. Honest scores are unchanged.",
+   "P12 (cycles/c004/rule-review/P12.md): a MEASURED token, or a path beginning measurements/ or build/ wherever it starts in the text (a superset of the rule's whitespace token: fixer; a URL is never a hit), anywhere in the safety.z87 chain hard-fails R-SAF-1 with '(P12)' and is a lint ERROR. Hops are followed wherever the data/ reference sits, up to MAX_HOPS + 1 record hops. P5 condition 3 is deleted. Honest scores are unchanged.",
+   "P15 (a)-(d) plus STRICT_DERIVED = True (P15.md; the flip was pre-approved by P11(c)4): UNVERIFIED is graded like derived, and UNVERIFIED with ASSUMED grades 0. There is one true/false MEASURED form, barred at ai.policy.*, safety.z87 and z87* specs, and for an ai.policy.* leaf through a data spec (fixer). backs: binds every record: a BOM cell is a site no record backs (fixer), and a params: input is graded at its own site (fixer). Code, config and program files are not inputs, with a WARN. Honest scores are unchanged; the only per-leaf change is model inject_p 0.5 -> 0, which sim_model_grade excludes.",
+   "B-79: params=p is passed in the metrics' leaf grading (_leaf_entry, _subtree_entries, evidence_all_leaves, z87, connected_tools, _range_grade), and bom_grade passes the tier to the BOM cell check (fixer). Honest scores are unchanged.",
+   "B-75, kind-lint part: lint ERRORs for an unknown kind, a head-worn tool or shipping line, and a tool line whose record params.yaml cites. Lint only; the base and shared BOMs are clean."
+  ],
+  "issues_left": [
+   "P14(b) None entries, analyst half. Apply only in the same integration as the simulator item's Perception.tool_ranges change. In calc/metrics.py graded(), return None instead of 0.0 for: leaves of uncounted connected_tools entries, later entries of an already-counted record, and a counted entry's non-covering range.<kind>. The exact patch is in the report and at /tmp/claude-0/s/889169790501/scratchpad/grfix4.SZfe/p14b-none-entries.patch. Acceptance: a new calc/test_read_sets.py::test_p14_b_uncounted_entries_are_none passes; test_uncounted_tool_entries_raise_nothing stays green; honest scorecards stay LoFi 63.0/88.9/52.1% and HiFi 60.7/91.6/49.2% (evidence and set grades already verified unchanged on HEAD designs).",
+   "Head-worn record vendor fields carry seller text (owner of data/lofi-parts.yaml, before the first build/lofi/safety/wear-gate.yaml). P14(d) binds vendor, but 6 of 8 LoFi head-worn records have seller text in it: arducam, mcr-safety-og110af, chums, telesin, polymaker ('US order source ...') and monoprice ('maker and US first-party seller'). Move that text to notes. Acceptance: no head-worn record's vendor contains 'order source' or 'seller', and python3 -m calc.weargate --sha computes for both tiers.",
+   "Integration order for the calc.sources acceptance (integrator). 'Only WARN is inject_p' holds only together with the designer items that rewrite LoFi ai.policy.label_matcher (names assistant/engine.py at base) and HiFi display.fov_diag_deg (names calc/metrics.py at base). Acceptance: python3 -m calc.sources on the integrated tree prints exactly 1 WARN; otherwise log the P15(d) WARNs as expected. Grades do not move.",
+   "B-75 remainder (analyst, cycle 5): unread_leaves as INFO, a pilot content check to replace PILOT_FORM_GRADE, the B-26 record-chain lint, and deleting the stale Leaf.grade. Acceptance: one test per part, and a pilot summary missing the B-47 fields grades 0.",
+   "B-79 remainder (cycle-5 rule changes): P2(c) DEM with an eval/score.py print-line patch, and R-AI-6 moving to fa_per_hour_clean_steps. Acceptance: the P2.md (c) item 3 tests plus a before/after for both tiers.",
+   "P13 text-only summed subtree reading (judge, cycle-5 rule review). The item applies P14(a)'s fail-loud reading (metric None, S.* = 0, lint ERROR) whenever a leaf exists, and the fallback only for an empty S. Acceptance: the judge confirms this reading or names the other one; no honest design is affected."
+  ],
+  "followups": [
+   "Integrator: apply the eval/score.py docstring patch from the report. Add Rule-changes entries for P12, P13 (with the 'P13 series break' history note), P14, P15 with the STRICT_DERIVED flip, B-79 and B-75, each with the before/after above. Acceptance: `git apply --check -p1` passes from arglasses/, and the scorecard is unchanged at LoFi 63.0/88.9/52.1% and HiFi 60.7/91.6/49.2%.",
+   "Owner of build/lofi/tests/test_lofi_measure.py: build the 'MEASURED' + ':' string at runtime, as test_lofi_bringup does. Acceptance: build/lofi/tests/test_lofi_bringup.py::test_no_measured_src_in_this_items_files passes in the shared tree.",
+   "HiFi designer: write 'FM-15' (not '15') on the FM-table row in designs/hifi/design.md before an FM-15 record backs safety.retained (P15(b)(4)). Acceptance: one design.md line contains both FM-15 and safety.retained.",
+   "HiFi designer: define GOGGLE-MARK (the marking step of FM-1) in designs/hifi/design.md. P12, the wear-gate docstring and designs/README.md name it. Acceptance: grep finds a GOGGLE-MARK method row in designs/hifi/design.md.",
+   "Engineer and analyst, P14(b) None entries: once Perception.tool_ranges is built only from connected_tools()['entries'], graded() should return None (not 0) for leaves of uncounted entries, for later entries of a record already counted, and for a range.<kind> covering no procedure value. Acceptance: a test in calc/test_read_sets.py, with the honest scores unchanged.",
+   "B-75 remainder (analyst): print unread_leaves as INFO in calc.sources; add a pilot content check replacing PILOT_FORM_GRADE; add the B-26 record-chain lint (cycles, more than 3 hops, mismatch); delete the stale Leaf.grade property. Acceptance: one test per part, and a pilot summary missing B-47 fields grades 0.",
+   "B-79 remainder, cycle 5 rule changes: P2(c) DEM with an eval/score.py print-line patch, and R-AI-6 moving to fa_per_hour_clean_steps. Acceptance: P2.md (c) item 3 tests, plus a before/after for both tiers.",
+   "Integrator: apply the inline eval/score.py docstring patch after p16-score-replay-line.patch and save it as cycles/c004/patches/grading-rules-c4-score-docstring.patch. Add the six Rule-changes entries (P13 with the 'P13 series break' note, P14, P12, P15 with the flip, B-79, B-75), then rescore. Acceptance: git apply --check -p1 passes, and the base-design scorecard is LoFi 63.0/88.9/52.1% (10/45) and HiFi 60.7/91.6/49.2% (8/55).",
+   "Integrator: B-48 drops M26 from 'MEASURED logs replace'. Add the P12 user decision to STATE.md / B-53: the z87 grade rises only through a maker page read on a host the user allows.",
+   "Orchestrator: add P15(e) and backs: to CYCLE.md, as P15.md asks.",
+   "Designer-lofi (text only, P12): in designs/lofi/design.md the M26 target becomes 'wear gate (user record)', and the R-SAF-1 rows name 'maker page (user host decision)'. Acceptance: no line maps M26 to a safety.z87 src.",
+   "Owner of bench/realtext.py (another item): bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported fails in the shared tree with KeyError 'w_quad' at bench/realtext.py:783. Acceptance: the test passes in the shared tree."
+  ]
+ },
+ {
+  "id": "sim-p4b-switch-c4",
+  "role": "engineer",
+  "title": "Simulator: P14(b)/(a) tool ranges and summand predicate, the P4b live-attribution switch with the pre-cue bound, the asr_ok_over_spec patch",
+  "status": "done",
+  "report": "cycles/c004/sim-p4b-switch-c4.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 53,
+   "refuted": 1,
+   "unverifiable": 5
+  },
+  "summary": "The fixer verified all 15 red-team problems and the one refuted claim. 13 were fixed in the owned files: the asr_ok_in_spec premise; the asr_ok_over_spec disclosure (live +/-50 %, ASK-rule split, claimed effect, per-procedure values, scenario-input setting); an oracle-headline write lever in run.simulate; the unnamed ASSUMED 0/h scored false-accept rate; a dead bg-rate fallback; and stale docstrings. All are grade-neutral, and the scored outputs are unchanged. The worker's acceptance figures were corrected: oracle R-AI-8 is 0.719/0.859 at S2b but 0.753/0.859 in the final state, and final live R-AI-8 is 0.582/0.706. The P14(a) latency floor is valid but amends adopted rule text, so it goes to rule review with an exact patch; the remaining items belong to other owners.",
+  "rule_changes": [
+   "Rule 3 (1) P14(b)/(a): perception.py builds tool kinds and ranges only from the entries calc.metrics.connected_tools counts, for their covering kinds; _sum_ms uses calc.metrics.is_summand. Honest sims are byte-identical (S0/S1).",
+   "Rule 3 (2) P4b 6 switch: run.STEP_TAG = 'live' is scored, and oracle is asked for by name. sim_<tier>.json carries step_tag, both modes and the bg sweep. The 4-file patch adds the ai.policy.label_matcher read. Honest regression at 300 runs: LoFi 62.6 -> 59.9, HiFi 61.0 -> 58.0 (with (3)).",
+   "Model constant added: bg_read_per_min {lab_bench, bsc, hangar, ramp: 0.5}/min, ASSUMED (P4b 3; critique #2 exp2). sim_model_grade 4/15 -> 4/16.",
+   "Rule 3 (3): score_run counts a pre-cue only if s.start <= a.t <= lead. Oracle R-AI-8 is unchanged by it: 0.719/0.859 at S2b, and 0.753/0.859 in the final state with asr 0.75, where oracle cued_only_before_step_start is 0. Live 0.565/0.750 -> 0.541/0.706 at S2b; 0.582/0.706 final.",
+   "Model constant changed: asr_ok_over_spec 0.5 (ASSUMED) -> 0.75 (derived), grade 0 -> 0.5, sim_model_grade 4.5/16. LoFi 60.2/84.5 -> 61.3/86.1 at 100 runs; HiFi's sim is byte-identical (evidence-only +0.2, B-28). apm recall .471 -> .478 vs current_rule .673 -> .704. Live +/-50 %: R-AI-4 .644/.702/.719, R-AI-8 .532/.589/.628.",
+   "Text only: the in_view_display, assoc_err, cue_lead_frac and p_notice blocks. in_view_display's replacement measurement now labels the value set/read frames as well as the plunger-press frame, counts an event when both conditions hold in at least k_confirm of the n frames, and is per tier; assoc_err's is per tier.",
+   "Rule 3(4), sim code, no numeric change: run.out_name. Only the scored step tag at the model's background rate writes sim_<tier>.json; other writes go to sim_<tier>_<tag>[_bg].json.",
+   "Rule 3(4), named scored default: voice false 'next' accepts in scored live mode = 0/h, ASSUMED (live_run.SCORED_FALSE_ACCEPT_PER_HOUR; data/live-attribution.yaml#live-attribution-sweeps.voice_false_accept_per_hour_default). It entered the headline with the switch and is now named in sim_<tier>.json. Cycle 3 at 10/h: LoFi R-AI-4 .667 -> .579, HiFi .759 -> .514.",
+   "Sim code, no numeric change: live_run.constants() reads bg_read_per_min only from model.yaml; the data-record fallback is removed.",
+   "Text only (per-constant grades unchanged under both graders): the asr_ok_in_spec src recogniser premise; the asr_ok_over_spec src curve-choice and scenario-input wording; the asr_ok_over_spec note additions."
+  ],
+  "issues_left": [
+   "P14(a) amendment, latency fallback floor (rule review, then engineer, perception.py). A quoted or bool leaf under latency.vlm makes _lat('vlm') 1000 ms, faster than honest LoFi 3516 ms and HiFi 1155 ms. Patch: self.lat_floor = sum of the summand leaves per subtree, and base = self.lat.get(path) or max(1000.0, self.lat_floor[path]). Acceptance: honest sim json byte-identical; a test with a quoted pad under latency.vlm shows _lat never below the summable part; a 20-run CRN simulate never raises recall, before-commit or protected; logged under Rule 3.",
+   "Calc guard on the scored step tag (calc owner). calc/metrics.py sim_metric should return (None, reason) when sim_<tier>.json step_tag != 'live', and eval/score should print the step tag. Acceptance: a test writing an oracle-tagged sim_<tier>.json gets no R-AI-4..8 credit.",
+   "Live truth residue (live-attribution-ii / B-83). The detail 'ok' and well 'expected' are computed from the true step (perception.py:398, 427). Acceptance: test_d also replaces Obs.data['expected'] and the detail truth with bogus values, and live alerts are unchanged; or the detail verdict is computed against the attributed step.",
+   "data/live-attribution.yaml upkeep (data owner; also assistant/live/attribute.py docstring lines 46 and 96). Mark live-bg-read-rate superseded or retire it, and note in hold_default that all four holds are now monotone. Acceptance: calc.sources 0 errors and test_bg_rate_is_read_only_from_model_yaml green.",
+   "Voice false accepts per design (B-51). The scored live mode assumes 0 false 'next' per hour. Acceptance: sim_<tier>.json false_accept_per_hour.src cites a measurement at 65/85 dBA with two people talking, declared in SIM_READS, and the false-accept sweep is re-run.",
+   "Per-procedure ASR success from the L\u00f3pez-Espejo curve: LoFi 0.694 hangar, 0.954 bsc. Acceptance: HiFi output changes only if its limit falls below a setting; a test checks the per-procedure P against the curve; logged under Rule 3.",
+   "Cycle 5: ai.policy.attrib_hold (LoFi skip/strict, HiFi never: .833/.776/.790 vs skip .759/.691/.706 at 300 runs). Acceptance: SIM_READS declares it, calc/test_read_sets.py is green, and hold_sensitivity is monotone for each chosen hold.",
+   "Replace the ASSUMED bg_read_per_min 0.5/min with a bench log (B-7). Acceptance: model.yaml src is MEASURED or a URL with grade > 0, and the bg sweep stays monotone.",
+   "Add trace.commit_grace's 5 s cap to run.py's pre-cue window. Acceptance: score_run and precue_check use the same window, and the oracle R-AI-8 change is logged under Rule 3.",
+   "LoFi runtime should send Read('next') through AttributedSource instead of building Obs(step=engine.cur+1) (build/lofi owner). Acceptance: one position tracker, tested in build/lofi."
+  ],
+  "followups": [
+   "Cycle 5: add ai.policy.attrib_hold (LoFi skip, or strict, within 0.004 on R-AI-4/5/8 at bg 0.5; HiFi never: .833/.776/.790 vs skip .759/.691/.706 at 300 runs, seed 7). Acceptance: SIM_READS declares the read, calc/test_read_sets.py stays green, and live_run hold_sensitivity is monotone for each chosen hold.",
+   "Replace bg_read_per_min (ASSUMED 0.5/min per setting) with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7). Acceptance: model.yaml src is MEASURED or a URL with grade > 0, and the bg sweep stays monotone.",
+   "Compute ASR success per design and procedure from the SNR at the mic, using the L\u00f3pez-Espejo curve, instead of the binary asr_ok_in_spec / asr_ok_over_spec pair. Acceptance: HiFi output changes only if its limit falls below a setting, and a test checks that the per-procedure P matches the curve.",
+   "Add the 5 s cap that trace.commit_grace has to run.py's pre-cue window (the cue_lead_frac note's engineer followup). Acceptance: score_run and precue_check use the same window, and oracle R-AI-8 changes are logged under Rule 3.",
+   "LoFi runtime: send Read('next') through assistant/live/source.py AttributedSource. Acceptance: one position tracker on the glasses, with a test in build/lofi.",
+   "Retire or mark superseded data/live-attribution.yaml#live-bg-read-rate (data owner). Acceptance: calc.sources reports 0 errors and live_run.constants() still reads model.yaml.",
+   "Integrator: log the Rule-changes entries. For (2)+(3), cite oracle R-AI-8 0.719/0.859 at S2b and 0.753/0.859 at the final state; oracle cued_only_before_step_start is 0 in both. The planner's acceptance text should say 'oracle R-AI-8 unchanged by (3)'.",
+   "Integrator: the cycle log must say that the scored headline assumes 0 voice false accepts per hour (sim_<tier>.json false_accept_per_hour), and that about 3/4 of LoFi's asr gain rides on the ASK-compliance rule (B-28/P4c).",
+   "P15 owner: decide whether a model.yaml constant derived conditional on the simulator's ASSUMED SETTINGS (asr_ok_over_spec at hangar 85 dBA) grades 0.5 or 0. This is about +0.2 per tier through sim_model_grade.",
+   "P15 owner: inject_p WARNs and grades 0 under STRICT_DERIVED. It is excluded from sim_model_grade; give it a non-derived form.",
+   "Build/lofi owner: the build/lofi/tests failures (test_lofi_cad KeyError 'cm3_overall_t'; test_lofi_measure latency.fast note checks) come from that item's uncommitted concurrent edits."
+  ]
+ },
+ {
+  "id": "lofi-rev1-3",
+  "role": "designer-lofi",
+  "title": "LoFi rev 1.3: P12 text follow-ons, Q4 retention ruling, B-57(5) OCR crop rule, grade-0 read-set leaves, named recogniser",
+  "status": "done",
+  "report": "cycles/c004/lofi-rev1-3.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 51,
+   "refuted": 4,
+   "unverifiable": 10
+  },
+  "summary": "All 30 red-team problems held on re-check and were fixed in the owned files. Three of them change the score as honest regressions: ocr_detect 183 -> 264 ms ASSUMED, because the README timing states no input size and both example images reach the detector smaller than the 768 px window; crop_localise becomes ASSUMED, because the hand-off to the C++ demo is undesigned; and zone.fp_per_min becomes ASSUMED, because the Kinect record is a different class. R-AI-1 now misses at 664 ms, and LoFi goes 62.6 -> 61.6 (claimed 88.9 -> 87.7) on the 1eccb8a base. Text fixes cover fp16, the SigmaCollab dialog context, a crop offset for aim tolerance, one box per pass, a resident detector process, one image per call for zone/step, and the corrected srcs, tables and G2 A re-read. BOM and frozen sections are unchanged, calc.sources reports 0 errors, and the only pytest failures are in non-owned build/ and bench/ files.",
+  "rule_changes": [],
+  "issues_left": [
+   "R-AI-1 misses at 664 ms on an ASSUMED detect time. Run M5 on the Pi 5 with the resident ncnn process: time from the cue still to the DB boxes on the 768x768 window (115 px below centre), including the shared-memory hand-off and img.copyTo, on 200 real labels; record boxes per window; repeat with max_side_len 640 and compare CER against fp16 at 960. Acceptance: a MEASURED record replaces latency.fast.ocr_detect and crop_localise and R-AI-1 is recomputed, or M5 shows >= 600 ms and a design change is snapshot-scored.",
+   "data/g2-display-path.yaml#g2path-lofi-fast-latency-by-branch (not owned) still sums with detect 183 ms. Acceptance: its branch sums match design.md section 2a (664 / 614+i/2 / 614 / 624 / 531) or carry the unstated-input caveat; calc.sources 0 errors.",
+   "Read-set leaves without a measured basis: zone.recall, zone.fp_per_min, max_jump and well_evidence_frac are ASSUMED (grade 0); step.delay_s is derived 0.5 with the Subdialog-context caveat. Run M25 from bench logs at the 5 s one-image-per-call poll. Acceptance: each leaf has a MEASURED or sourced src graded > 0, and the snapshot reports the R-AI-4..8 evidence change.",
+   "The egress report counts zone and voice as on-site. Acceptance: (sim owner) an ai.channels.zone.path key routes zone timing, and with path vlm the LoFi egress lists zone as off-site; (data owner) the Vosk record is in or accepted from data/software-platforms.yaml, so egress shows 'voice is on-site'.",
+   "Retention route (a) (Bolle Override OTG 40054) is unverified search extracts only. Acceptance: a data record read on an allowed host, BOM line 9 replaced in place with worst case <= $1,000, safety.z87 repointed, safety.retained true and not ASSUMED after M12/M23 pass, calc.sources 0 errors."
+  ],
+  "followups": [
+   "Cycle 5 (data owner): move or copy vosk-model-small-en-us-0-15 into data/software-platforms.yaml and repoint audio.asr_engine, or change P6 rule 2 so it accepts on-site recogniser records outside that file. Acceptance: python3 -m assistant.sim.egress --runs 100 shows the LoFi on_site_assumptions 'voice is on-site: its audio.* leaves cite ...' instead of 'no audio.* leaf names its speech recogniser'.",
+   "Cycle 5 (sim owner): route the zone channel by an ai.channels.zone.path key, as step is routed, so a design can declare it vlm. Acceptance: with zone.path vlm, LoFi egress lists zone among off-site channels, perception.py times zone_breach with _lat('vlm'), and the R-AI-4..8 change is reported.",
+   "M5 bench: time cue still -> DB boxes on the 768 x 768 central window (Qengineering, 0.3/0.5/1.6, no classifier), including the untimed copyTo, and record the share of label boxes inside the window. Acceptance: a measurement record replaces latency.fast.ocr_detect / crop_localise, or shows that R-AI-1 exceeds 600 ms.",
+   "Rev 1.4 retention: if the Override OTG 40054 facts are read on an allowed host, add a data record, replace BOM line 9 in place (worst case <= $1,000) and repoint safety.z87. Acceptance: calc.sources shows 0 errors, R-SAF-4 credit 1 with safety.retained not ASSUMED, after M12/M23 pass.",
+   "M25: replace step.delay_s, zone.recall, max_jump and well_evidence_frac from bench logs. Acceptance: each leaf has a MEASURED src that calc.sources accepts.",
+   "Cycle 5 data owner: move or copy vosk-model-small-en-us-0-15 into data/software-platforms.yaml, or change P6 rule 2.",
+   "Cycle 5 sim owner: route zone by ai.channels.zone.path, then rerun the LoFi snapshot, because zone timing moves from fast (664 ms) to vlm.",
+   "M5 bench, including fp16-vs-FP32 numerics on the bench/PPOCR.md S1 set.",
+   "Rev 1.4: retention route (a), if the user allows the Fisher, MCR or retailer hosts.",
+   "M25 for step.delay_s, zone.recall, zone.fp_per_min, max_jump and well_evidence_frac.",
+   "Optional later LoFi item: list the 13 kit tools as bom.csv kind=tool lines, appended, so the scorecard tools figure matches section 6 ($1,563.93).",
+   "Scout: search for max_jump and well_evidence_frac sources outside code and the CaptainCook4D replay.",
+   "g2-display-path owner: update g2path-lofi-fast-latency-by-branch to the 264 ms detect term, or add the caveat.",
+   "Build/bench lane owners: build/lofi/tests/test_lofi_measure.py failed 3 tests on HEAD 6e0486d snapshots with both rev 1.2 and rev 1.3 LoFi files (the 'none:' backs prefix is not yet accepted at that commit), and bench/tests/test_realtext.py failed once transiently. Both pass on the current working tree."
+  ]
+ },
+ {
+  "id": "hifi-rev2-1",
+  "role": "designer-hifi",
+  "title": "HiFi rev 2.1: close the R-DSP-7 registration miss with late warp and a constant-acceleration predictor; GOGGLE-MARK, FM-15, IMX378 AF line",
+  "status": "done",
+  "report": "cycles/c004/hifi-rev2-1.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 47,
+   "refuted": 4,
+   "unverifiable": 9
+  },
+  "summary": "The fixer checked all three lens reviews (47 confirmed, 4 refuted, 9 unverifiable) and accepted every problem except the sources lens's Monado line renumbering. The lateral pose lever moves R-DSP-7 from the worker's 0.297 (a pass) to an honest 0.301 (a 0.001 deg miss, credit 0.9993). The two hidden assumptions are now tagged ASSUMED (MTP buffered frame and warp lead, OCR scale 1.0), and Plan O was re-scored with the image at 3 m and colour-sequential emission. On HEAD b379848 the HiFi score goes 58.8/87.7 (rev 2) and 58.0/87.7 (like-for-like labelled base) to 58.1/89.0/47.2%; calc.sources shows 0 errors, and the only pytest failure is in an unowned bench file.",
+  "rule_changes": [],
+  "issues_left": [
+   "R-DSP-7 misses by 0.001 deg: the designer decides on the 50 mm overlay layout rule (pose 0.206, R-DSP-7 0.298). Acceptance: pose_err_deg cites the 50 mm column of the registration-budget grid, sections 10 and 11 FM-3 state and check the rule, and the snapshot R-DSP-7 is <= 0.300.",
+   "Send driver-board quote Q1 items 1-9. Acceptance: a data record cites the quote, the ASSUMED buffered frame is replaced in tracking.motion_to_photon_ms, and R-DSP-7 evidence is > 0.25.",
+   "Write a custom constant-acceleration predictor for Monado's warp. Acceptance: FM-5 shows residual <= 0.143 at the measured MTP, logged with the predictor on and off.",
+   "Run FM-5 under the FM-20 load, logging offset, scan-out compensation, vblank lock, missed vsyncs, duty and IMU transport. Acceptance: a MEASURED record backs tracking.motion_to_photon_ms <= 33.2 ms.",
+   "Analyst: R-SNS-1 label_px uses average ppd (16.8 px); the image centre gives 14.8 px. Acceptance: calc label_px uses the centre focal length and HiFi is re-scored, or requirements.yaml records why the average is intended.",
+   "OCR on Orin-class: latency.fast.ocr is ASSUMED. Acceptance: a sourced Orin-class PP-OCR latency or FM-10 replaces it at grade >= 0.5, and R-AI-1 evidence is > 0.33.",
+   "LaValle 2014 values are still UNVERIFIED. Acceptance: the paper is read on an allowed host and cited by URL in data/hifi-parts.yaml#lavalle-2014-head-prediction.",
+   "OAK-FFC 4P 4-lane socket names are unpublished. Acceptance: a docs page or an FM-20 board photo is cited, and build step 4 names the socket.",
+   "Plan O decision (user/planner). Acceptance: STATE.md records keep-rev-2.1 or switch before the order date, after the 18 mm fit and per-eye input checks.",
+   "Unowned failing test: bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported (KeyError 'w_quad' at bench/realtext.py:783), realtext lane. Acceptance: pytest -q bench/tests/test_realtext.py passes."
+  ],
+  "followups": [
+   "FM-3: measure tag pose error at 0, 50 and 100 mm off the tag plane at 400 mm. Acceptance: overlay error at most 0.205 deg at each offset, recorded in a data record that tracking.pose_err_deg cites.",
+   "FM-5: measure motion-to-photon with the late warp on and off, and the residual for constant-rate and constant-acceleration predictors. Acceptance: MTP at most 33.3 ms and residual at most 0.144; otherwise revise the R-DSP-7 budget (break-even 33.7 ms).",
+   "FM-10: time PP-OCR detection plus one 3x48x320 recognition crop with TensorRT FP16 on the J4012. Acceptance: latency.fast.ocr cites the measured record instead of the scale-1.0 A100 mapping.",
+   "Cycle 5: add an audio.recogniser leaf. Acceptance: a data/software-platforms.yaml (or new) record gives an on-device ASR latency or word-error figure on an Orin-class Jetson, and the leaf cites it with the egress rule reading it as on-site.",
+   "Plan O decision item. Acceptance: the planner records keep-or-switch. If switch, a worker moves params and BOM to DM-ARM-101-K, checks the 18 mm eye-to-LOE fit on the printed frame, and reruns the snapshot (expected about 59.7 score, build trigger on).",
+   "A multi-tag plate for FM-3 (section 6 cross-check: a 4-tag plate gives 0.188 deg). Acceptance: a build/hifi registration test shows the multi-tag pose error, and a sourced record replaces the TopoTag-derived pose term.",
+   "Analyst: R-SNS-1 centre metric; consider emission-duty and translation terms in the R-DSP-7 metric",
+   "Integrity red team cycle 5: P15(e) sweep of the other HiFi leaves for assumptions described as derived",
+   "Designer cycle 5: audio recogniser record (option e); J4012 15 W mode once per-mode YOLO/OCR throughput is sourced (option c)",
+   "Check whether Monado runs on the J4012 L4T display path in direct mode with VK_EXT_display_control (build step 4 risk)"
+  ]
+ },
+ {
+  "id": "live-attribution-ii",
+  "role": "engineer",
+  "title": "Live attribution II: attributor-only fixes that recover live catches",
+  "status": "done",
+  "report": "cycles/c004/live-attribution-ii.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 18,
+   "refuted": 0,
+   "unverifiable": 2
+  },
+  "summary": "Fixer pass on live-attribution-ii (B-83). All three lenses confirmed the worker's numbers. The fixer verified and fixed these: the 'late' resync guard missing neighbour-lookalike pairs; the plate-map counter desyncing for good after a far wrong well (fixed with a confirmed-jump rule, since the lens's literal rule breaks LoFi's counter); detail answers with 'what' going to a confirmed step; srcs that called assumptions 'derived'; and rule (b)'s stale-display false alarms, now documented, pinned in tests, and costed at +0.10/+0.15 FA/h under an ASSUMED re-read rate. Final, 300 runs, seed 7: HiFi wrong_object lost 307 -> 175 of 1,044, bg-0 floors held, sweeps monotone; scored at 100 runs, LoFi 60.3 -> 60.7 and HiFi 57.9 -> 58.8. Planner decisions are still open on keeping rule (b) and on 'late' versus the literal 'next' for (a).",
+  "rule_changes": [
+   "Live attributor (assistant/live/attribute.py, glasses code, scored after the P4b switch; global, both tiers): resync 'late' with the fixer's guard (any read of q's item or lookalike decides, except p's own item); display history with settle_s 10 s ASSUMED; plate-map counter of its own, with WELL_MAX_SKIP 1 ASSUMED and two-dispense confirmation of far jumps; detail answers routed by 'what', unconfirmed steps first; a reported-bad detail answer settles its step.",
+   "Scored, private copy (1eccb8a plus switch patch), 100 runs, seed 7, before -> final: LoFi score/claimed 60.3/84.8 -> 60.7/85.6, R-AI-4 0.672 -> 0.687, R-AI-5 0.537 -> 0.554, R-AI-6 1.31 -> 1.28, R-AI-7 3.53 -> 3.43, R-AI-8 0.58 -> 0.593. HiFi 57.9/86.3 -> 58.8/88.0, R-AI-4 0.742 -> 0.785, R-AI-5 0.68 -> 0.725, R-AI-6 1.07 -> 0.97, R-AI-7 4.88 -> 4.41, R-AI-8 0.741 -> 0.773.",
+   "Live, 300 runs, seed 7, bg 0.5: LoFi FA/h 1.26 -> 1.22, asks/h 3.58 -> 3.43; HiFi FA/h 0.94 -> 0.89, asks/h 4.79 -> 4.38. bg 0 R-AI-4/5/8: LoFi 0.704/0.550/0.576 -> 0.707/0.553/0.579; HiFi 0.863/0.801/0.824 -> 0.867/0.804/0.827. bg_include_current R-AI-4: LoFi 0.648 -> 0.659, HiFi 0.752 -> 0.776.",
+   "Lost/gained against oracle (300 runs, bg 0.5), main moves: wrong_object lost LoFi 242 -> 206 and HiFi 307 -> 175; count lost LoFi 57 -> 28 and HiFi 21 -> 7; HiFi wrong_value 80 -> 66. Costs: omission lost LoFi 52 -> 55 and HiFi 33 -> 35; LoFi detail 96 -> 98. HiFi wrong_well gained 1 -> 7 comes from gate ASKs, not detections.",
+   "AM-1 per mode (300 runs): LoFi final_torque_wrong 0.571 -> 0.623, seat_torque_wrong 0.744 -> 0.733, seat_skipped 0.58 -> 0.551. HiFi final_torque_wrong 0.785 -> 0.86 with median latency 36.7 -> 69.3 s, seat_skipped 0.831 -> 0.797, no_cotter 0.827 -> 0.80, wrong_wheel 0.212 -> 0.624. The (b) gain depends on the simulator emitting no stale reads. Its FA cost is not modelled, so the FA acceptance bound is met only vacuously for (b). Private sensitivity: +0.10 FA/h LoFi and +0.15 HiFi at an ASSUMED re-read probability of 0.5.",
+   "New constants in data/live-attribution-ii.yaml#live-attributor-ii-policy, all ASSUMED: settle_s 10, resync_default late, provisional_checks [value, count, wells], work_checks [value, count, detail, wells], well_max_skip 1."
+  ],
+  "issues_left": [
+   "Rule (b) stale-display cost. The assistant/sim owner should model re-reads of a display still showing the previous value step's value, at an ASSUMED rate per value kind that B-7 later replaces. The live report then shows FA/h for settle_s 10 and for inf. Acceptance: keep the time-gap inference only if LoFi live FA/h at bg 0.5 (300 runs) rises no more than 0.02 against settle_s = inf. Otherwise restrict it to tool readings, or to camera reads after a different number was seen, and report AM-1 final_torque_wrong recall.",
+   "Settle half of cycle-3 follow-up 6. Acceptance: the replay AM-1 nav(4), values(150,10), nxt(15), values(0,25) gives no ALERT; test_am1_final_torque_set_to_the_seat_value_alerts still alerts; no live summary falls at 300 runs seed 7; test_idle_display_at_a_step_without_a_value_check_alerts_documented_limit is updated in the same change.",
+   "(d) 'due' for camera reads, gated (for example by the display history). Acceptance: test_camera_value_equal_to_a_later_spec_jumps_documented_limit raises wrong_value after its owner's rule review, and live FA/h at bg 0.5 rises no more than 0.02 on either tier at 300 runs.",
+   "In-hand cue for R2 lookalikes, which needs an assistant/sim generator change. Acceptance: HiFi wrong_object lost at bg 0.5 (300 runs, seed 7) falls below 175 of 1,044, with background-0 R-AI-4/5 not below LoFi 0.707/0.553 and HiFi 0.867/0.804.",
+   "Simulator residue: untagged.convert still passes well 'expected' and detail 'ok' from the true step. Acceptance: well Reads carry no 'expected' key; detail answers are computed for the step that AttributedSource.detail_question() names; test_live_attribution_ii.py stays green.",
+   "Route dispenses that arrive after a plate map is used up to the next wells step ahead (well:drop_map_done is 1,458 LoFi and 4,707 HiFi at 300 runs, bg 0.5). Acceptance: drop_map_done falls, with no background-0 R-AI-4/5 loss on either tier.",
+   "Add far-wrong-well and plate-offset error types to the simulator. Acceptance: live recall is reported beside oracle recall for each type.",
+   "Planner ruling on spec (a): keep the deferred 'late' default or switch to the literal 'next'. Acceptance: the ruling is recorded in the cycle log. If 'next', flip DEFAULT_RESYNC and log the background-0 shortfall: HiFi R-AI-4 0.862 at seed 7 and 0.854 at seed 11."
+  ],
+  "followups": [
+   "In-hand cue for R2 lookalikes. Needs a sim change (assistant/sim/untagged.py and perception.py owners) so label Reads say whether the item is in hand or only in view; the attributor then lets in-hand reads take precedence. Acceptance: HiFi wrong_object lost at background 0.5, 300 runs seed 7, below 177 of 1,044, with both tiers' background-0 R-AI-4/5 not below 0.707/0.553 (LoFi) and 0.866/0.804 (HiFi).",
+   "Sim residue: untagged.convert still passes well 'expected' and detail 'ok' from the true step, and its docstring residue note (lines 37-42) is stale. Its owner should drop 'expected' from well Reads and compute each detail answer for the step that AttributedSource.detail_question() names. Acceptance: no 'expected' key in well Reads, and test_live_attribution_ii.py stays green.",
+   "Dispenses after a plate map is used up are dropped (well:drop_map_done 1,741 LoFi and 4,978 HiFi at 300 runs, background 0.5). Route them to the next wells step ahead, moving the position, as for values. Acceptance: drop_map_done falls, with no background-0 R-AI-4/5 loss on either tier.",
+   "Measure settle_s from the B-7 pilot logs: the 95th-percentile gap between consecutive reads of an unchanged display value at one step, plus the rate of stale peak-hold reads after a step change. Acceptance: data/live-attribution-ii.yaml#live-attributor-ii-policy.settle_s gets a MEASURED or URL source.",
+   "Camera 'due' rule (item (d)): try a due rule gated by the display history (a new showing while p's value is still due). Acceptance: LoFi live FA/h rises at most 0.02 at 300 runs, and the owner updates the pinned test through a rule review.",
+   "The LoFi runtime (build/lofi/runtime/lofi_cue_inputs.py) should take the VLM detail question and the plate-map cue from AttributedSource.detail_question() and expected_well(). Acceptance: a runtime test shows the cue's expected well equals the attributor's.",
+   "Add a per-design ai.policy.resync key (as for hold) if pilot data show the tiers need different settings. Acceptance: live_run reads the design's value and the 300-run sweeps are reported per setting.",
+   "Report to the build/lofi owner: build/lofi/tests/test_lofi_cad.py::test_without_build123d fails in the main tree. Acceptance: it passes in the full suite.",
+   "assistant/sim owner: write resync (attribute.DEFAULT_RESYNC) and settle_s (attribute.DEFAULT_SETTLE_S) beside hold and due in the live report and the scored brief. Acceptance: both keys appear in sim_<tier>_live.json and sim_<tier>.json.",
+   "B-7 pilot logging. Per session with logged step boundaries, record: the gap between consecutive reads of an unchanged display value (settle_s); the share of display reads at a step that show the previous step's value (stale re-read rate); label reads of the previous step's item within 30 s after each 'next' (late-resync false positives); the longest run of missed tip-over-well reads (well_max_skip); and which reading kinds belong to the step left after a label-driven move (provisional_checks, work_checks). Acceptance: every record in data/live-attribution-ii.yaml#live-attributor-ii-policy gets a MEASURED or URL src.",
+   "build/lofi owner: the runtime (build/lofi/runtime/lofi_cue_inputs.py) should take the VLM question and the plate-map cue from AttributedSource.detail_question() and expected_well(). Label the cue 'next well by count', because after a missed dispense it shows the already-filled well. Acceptance: a runtime test shows the cue's well equals the attributor's.",
+   "Add a per-design ai.policy.resync key only if pilot data show the two tiers need different settings. Acceptance: live_run reads the design's value and reports the 300-run sweeps per setting."
+  ]
+ },
+ {
+  "id": "replay-r-ai-7",
+  "role": "engineer",
+  "title": "P16-1: fail-closed CaptainCook4D replay value for R-AI-7 with a pinned sha256 manifest",
+  "status": "done",
+  "report": "cycles/c004/replay-r-ai-7.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 17,
+   "refuted": 5,
+   "unverifiable": 0
+  },
+  "summary": "P16-1 is fixed and verified. --score-json reproduces the judge's values at HEAD designs (LoFi 13.89/h [13.38, 14.32], HiFi 11.50/h [11.07, 11.89], S 2432, R 20.78) and fails closed, now also removing a stale file when it refuses a seed. No score moves (LoFi 62.6/88.9/48.5%, HiFi 60.8/91.6/47.4%), and the full test suite is green in the snapshot, in the patched snapshot and in the shared tree. Five refuted points are fixed: the stale file on seed refusal, the brittle scorer test, the hidden rule-iii step-delay fallback, the README commit claim, and the wrong shared-tree explanation (LoFi is now 12.99/h there because of lofi-rev1-3's delay_s). The fixer also re-tightened the import guard, stopped --code-state from replacing the git state, and added a design fingerprint so the scorecard line never prints a stale value; three rulings for the judge are recorded.",
+  "rule_changes": [
+   "P16-1 (replay-r-ai-7), CYCLE.md Rule 3(4) path assistant/replay/.\n- captaincook.py adds --score-json (P16 items 1-2), a hashing corpus loader, a design fingerprint, a step-delay-rule field and a code-state rule that the git state cannot be overridden.\n- New rule input: assistant/replay/corpus_manifest.json, the sha256 of the 29 parsed files at a8a920a3293c4db27099a20ddbe3a3a9be1283e3.\n- Unchanged: CORPUS_COMMIT, SEED 7, SETTING (lab_bench, ASSUMED), SEVERITY 3, the tie and seen-at rules, and the false-ASK definition. No engine, procedure, simulator or scorer file was changed by this item.\n- No score moves. Private snapshot (git archive of HEAD 1eccb8a, 100 runs, seed 7), before and after: LoFi 62.6 / 88.9 / 48.5%, HiFi 60.8 / 91.6 / 47.4%; sim JSONs and scorecard identical.\n- Replay value (DRYRUN, unscored) at HEAD designs: LoFi 13.89/h [13.38, 14.32], HiFi 11.50/h [11.07, 11.89]. Missing Step before-commit (D, n 283): LoFi 0.477 (f 1.96) / 0.502 (f 0); HiFi 0.611 (f 0.064) / 0.615 (f 0).\n- Shared tree on 2026-12-05 (not a HEAD state): LoFi 12.99/h [12.34, 13.53], moved by lofi-rev1-3's designs/lofi/params.yaml ai.channels.step.delay_s (rule-iii ASSUMED stand-in 15.5 s -> declared 4.07 s); HiFi unchanged. The concurrent edits to engine.py, procedure.py, sim/perception.py and guard.py do not move either value.\n- Source: this item's runs and cycles/c004/rule-review/P16.md."
+  ],
+  "issues_left": [
+   "Integrator and orchestrator: put the eval/score.py patch (inline in cycles/c004/replay-r-ai-7.md) under cycles/c004/patches/ and apply it. In cycle/integrate.workflow.js step 2, run `python3 -m assistant.replay.captaincook --score-json --tier <t>` for both tiers after assistant.sim.run and before eval.score; today the replay runs after eval.score. Acceptance: the R-AI-7 rows of eval/scorecard.md end with 'CaptainCook4D replay (DRYRUN, unscored): <v>/h [<lo>, <hi>]' at the integrated designs, and score, claimed and evidence equal the run without the patch.",
+   "Judge, then the LoFi designer and the module owner (cycle 5, before P16-2): rule whether P16 item 2's 'design key the replay reads is missing' covers a step delay resolved by perception.step_delay() rule iii. If it does, add ai.channels.step.delay_s to DESIGN_KEYS once both tiers declare it. Acceptance: test_p16_a_missing_design_key_is_refused is parametrized over that key and passes, and both tiers' replay_<t>.json read delay_rule 'i: ...'.",
+   "Judge (before P16-2): rule whether DESIGN_KEYS requires the voice and step channel keys of a design that has no such channel. Today such a design is refused, and after the switch it would stop the scorer. Acceptance: a test with a design lacking ai.channels.step refuses or runs, as ruled, and the README open question is closed.",
+   "Judge: name the Missing Step before-commit field that P16 item 8's paired guard compares: by_f['0'], at_binding_f, or the design f. Acceptance: the P16 text and assistant/replay/README.md agree, and the integrity red team checks that field.",
+   "P16-2 analyst: the design fingerprint does not cover code (assistant/engine.py, assistant/sim/perception.py, assistant/procedure.py, assistant/procedures/). Before the switch, write a code fingerprint into replay_<t>.json and make the scorer compare it. Acceptance: a test where editing engine.py after --score-json makes the scorer print 'replay not run' (before the switch) or exit non-zero (after it).",
+   "Integrity red team or integrator (cycle 4 integration): run the item-8 paired guard for lofi-rev1-3's ai.channels.step.delay_s. The LoFi value goes 13.89 -> 12.99/h, a drop of 0.90, more than the half-width of 0.47. Before-commit (D) goes 0.502 -> 0.498 at f 0 and stays 0.477 at f 1.96, a fall of 0.004 against the 0.05 limit, and the change replaces an ASSUMED stand-in with a derived source. Acceptance: the cycle log records before and after and 'item 8: passes'."
+  ],
+  "followups": [
+   "Integrator (cycle 4): put the eval/score.py replay-line patch from this report under cycles/c004/patches/ and apply it; after the simulator, run `python3 -m assistant.replay.captaincook --score-json --tier lofi` and `--tier hifi` into eval/. Acceptance: eval/scorecard.md's R-AI-7 rows read 'CaptainCook4D replay (DRYRUN, unscored): 13.89/h [13.38, 14.32]' (LoFi) and '11.50/h [11.07, 11.89]' (HiFi) at unchanged designs, and score, claimed and evidence are unchanged.",
+   "Integrator: after merging the cycle-4 design items, rerun `--all --results assistant/replay/RESULTS.md` and `--score-json` for both tiers. Acceptance: the RESULTS.md header names the integrated commit with 'dirty: no', and any change in replay value is attributed to a named params leaf in the cycle log.",
+   "P16-2 (cycle 5, analyst): switch R-AI-7 to max(asks_per_hour[_worst], replay_asks_per_hour) by reading replay_<tier>.json, with a binding field, a fail-closed scorer and --no-replay refusing --log. Acceptance: calc/test_replay_metric.py passes, and the judge's estimate holds at unchanged designs (LoFi 62.6 -> 62.3, HiFi 60.8 -> 60.3).",
+   "B-81 remainder (not done here): the seed-to-seed SD over 20 seeds of design false ASKs/h and recall per tier x variant; a sourced domestic-kitchen dBA record to replace the ASSUMED SETTING (a P16 rule input, so a Rule-changes entry is needed); and the EgoOops second replay. Acceptance: the RESULTS.md SD column exists, and a SETTING change carries before/after replay values for both tiers.",
+   "Rule 5(b) path: a test that A_f does not fall as f rises over {0.1, 0.5, 1.96, 8}, with common random numbers and fixed recall, on the real corpus. Today it fails (LoFi 34.26 -> 1.22), so the f = 0 floor stays until the issue-2 fix makes spurious recognitions stop confirming steps.",
+   "Integrator (cycle 4): after merging the design items, rerun `--score-json` for both tiers into eval/, then eval.score, then `--all --results assistant/replay/RESULTS.md` in the integrated tree. Acceptance: the RESULTS.md header names the integrated commit with 'dirty: no', and each change in replay value is attributed in the cycle log to a named params leaf (expected: LoFi ai.channels.step.delay_s).",
+   "P16-2 (cycle 5, analyst): R-AI-7 = max(asks_per_hour[_worst], replay_asks_per_hour), read from replay_<tier>.json, with a binding field, a fail-closed scorer, and --no-replay refusing --log. Acceptance: calc/test_replay_metric.py passes, and the judge's estimate holds at unchanged designs (LoFi 62.6 -> 62.3, HiFi 60.8 -> 60.3); recompute LoFi if lofi-rev1-3 is integrated.",
+   "B-81 remainder: (a) seed-to-seed SD over 20 seeds of design false ASKs/h and recall, per tier x variant; (b) a sourced dBA record for a domestic kitchen to replace the ASSUMED SETTING, which is a P16 rule input and so needs a Rule-changes entry with before/after for both tiers; (c) an EgoOops second replay through its own entry. Acceptance: RESULTS.md has an SD column, and the SETTING change carries before/after values.",
+   "Rule 5(b): a real-corpus test that A_f does not fall as f rises over {0.1, 0.5, 1.96, 8}, with common random numbers and fixed recall. It fails today (LoFi 34.26 -> 1.22), so the f = 0 floor stays until the issue-2 fix lands.",
+   "If a concurrent item adds a data or manifest file to assistant/replay/ (EgoOops), its owner or the integrator widens test_no_corpus_file_is_kept_in_the_package, which today allows only corpus_manifest.json."
+  ]
+ },
+ {
+  "id": "engine-real-timeline-gates",
+  "role": "engineer",
+  "title": "Engine gates for real timelines (B-80): opt-in deferred step-only ASKs, a DAG gate",
+  "status": "done",
+  "report": "cycles/c004/engine-real-timeline-gates.md",
+  "done": true,
+  "quality": 4,
+  "counts": {
+   "confirmed": 57,
+   "refuted": 3,
+   "unverifiable": 2
+  },
+  "summary": "Fixer pass on B-80 engine gates. I checked all three lenses' points and fixed them in the owned files.\n\n- LoFi deferral re-derived for rev 1.3: 7.586 s, UNVERIFIED; the base value 19.016 s is kept.\n- Withdrew the refuted \"dag is not lost detection\" narrative and added a leak-free L baseline: dag \u2265 L but < D.\n- Disclosed that the replay deferral cut is a constant-delay upper bound, with a published-delay sensitivity. At 22.4 s, HiFi defer is 6.58 rather than 4.31.\n- Added the deferral's Order Error cost and its simulator null effect (WL-1 seal 0.739->0).\n- Re-cited the DAG scope to the DTGL primary.\n- Tagged code-only srcs ASSUMED.\n- dag_gate now fails closed on the corpus manifest; the engine refuses preds without dag mode.\n\nDefaults stay byte-identical in the simulator and the replay. No opt-in passes P16 5(a) and item 8; the report states this.",
+  "rule_changes": [
+   "B-80 engine rule input, opt-in only and not adopted. Paths: assistant/engine.py (GateOptions defaults step_ask_defer_s=None, gate_mode='list', end_gate=False; kw-only opts/preds, preds without dag refused; finish(), confirm(); defaults reproduce 1eccb8a), assistant/replay/dag_gate.py (new, unscored, DRYRUN), data/engine-gates.yaml (new, 3 records).\n\nSim (Rule 3(1)), 100 runs, seed 7:\n- Defaults byte-identical: LoFi 62.6/88.9 and HiFi 60.8/91.6 at 1eccb8a; current HEAD snapshot hashes LoFi 350828a21e111cd2 and HiFi 1a794cc182e1e967 with either engine.\n- defer: LoFi identical. HiFi 60.7/91.3; holds 32, drops 0; R-AI-7 3.67 unchanged; WL-1 omit_seal protected 0.739->0.\n- dag: scores unchanged.\n- end: HiFi 60.9/91.7 (R-AI-4 0.868->0.875).\n- all: HiFi 60.7/91.4.\n\nReplay, value / Missing Step before / Order Error before:\n- LoFi, integration tree with rev 1.3: D 12.99/0.477/0.324; D-own 10.43; L 13.88/0.247/0.256; dag 13.02/0.258/0.294; defer 10.94/0/0; end 14.41/0.477; dag+defer 10.96/0; all 12.37/0.\n- LoFi, base 1eccb8a: D 13.89; dag 13.90/0.258; defer 10.94/0; end 15.31; all 12.37.\n- HiFi: D 11.50/0.611/0.446; D-own 11.14; L 12.92/0.449; dag 11.53/0.523/0.397; defer 4.31/0/0; end 11.80; all 4.67/0.\n\nThe deferral value is an upper bound under constant-delay feeds: HiFi 6.58 at a 22.4 s true delay."
+  ],
+  "issues_left": [
+   "Every opt-in fails a P16 check. dag (13.02 > 12.99 LoFi, 11.53 > 11.50 HiFi) and end fail 5(a). defer, dag+defer and all fail the oracle band (and fall below D-own in HiFi). Every mode except end fails item 8. Acceptance for any adoption proposal: dag_gate_<tier>.json p16_5a.<mode>.fails is empty and before_commit_tradeoff.<mode>.within_tol is true in both tiers at the integration code state.",
+   "The replay deferral benefit is an upper bound, because the constant-delay feed cancels the deferral exactly. Acceptance: a design-feed variant with a delay spread from a non-corpus source (bench logs M25/FM-17, or a published per-step delay distribution); dag_gate reports the defer value and before-commit under it next to the constant case.",
+   "The deferral hold starts at gate time, so at a gate two or more steps after the verified step it is pure delay (HiFi sim WL-1 seal 0.739->0). Acceptance: hold due = max(gate_t, t_pass + defer), with t_pass the first confirming signal of a later step or DAG descendant; the HiFi sim keeps WL-1 omit_seal protected at 0.739, and replay defer values are unchanged within 0.01.",
+   "fp-sweep monotonicity fails in every mode (D and L included). Acceptance: an evidence-window rule for step recognitions with a non-corpus source; then dag_gate fp_sweep_check.<mode>.non_decreasing is true over {0.1, 0.5, 1.96} for D, dag and defer in LoFi.",
+   "lofi_defer_s depends on LoFi rev 1.3 being integrated. Acceptance: after integration, `python3 -m assistant.replay.dag_gate --tier lofi` writes step_ask_defer_s.matches_record true; if rev 1.3 is reverted, swap lofi_defer_s and lofi_defer_s_base_1eccb8a.",
+   "End gate not wired into the simulator (run.py never calls finish()). Acceptance: run.py calls Engine.finish(t_end); the default sim stays byte-identical; the end mode reproduces HiFi R-AI-4 0.875 at 100 runs, seed 7."
+  ],
+  "followups": [
+   "Cycle 5: propose promoting any adopted GateOptions field into engine.Policy and reads.py, with a Rule-changes entry. Acceptance: calc/test_read_sets is green and the default sim stays byte-identical.",
+   "Add a procedure DAG field (e.g. `after`) owned by procedure.py (P3), so the sim can use dag mode on real graphs. Acceptance: load_all() still validates, and preds=None stays equal to list order.",
+   "Make assistant/sim/run.py call Engine.finish(t_end) when end_gate is set. Acceptance: the default sim is byte-identical, and the end mode reproduces HiFi R-AI-4 0.875 at 100 runs, seed 7.",
+   "Add an evidence-window rule for step recognitions, so a spurious recognition does not satisfy a gate. This addresses the fp-sweep artefact and the zero WL-1 seal ASKs in LoFi. Acceptance: dag_gate fp_sweep_check is non-decreasing over {0.1, 0.5, 1.96}.",
+   "captaincook owner: report Missing Step before-commit under an any-descendant window next to the direct-successor one. Acceptance: both appear in the replay summary.",
+   "Evaluate a bounded deferral \u2264 commit_grace (\u2264 5 s). Acceptance: dag_gate reports before-commit within 0.05 of D and states the false-ASK reduction, or states that it is ineffective.",
+   "Re-derive engine-gates.yaml lofi_defer_s if LoFi rev 1.3 merges. Acceptance: dag_gate_lofi.json step_ask_defer_s.matches_record is true.",
+   "Cycle 5, reads.py owner: propose promoting any adopted GateOptions field into engine.Policy and reads.py, with a Rule-changes entry. Acceptance: calc/test_read_sets green and the default sim byte-identical.",
+   "Procedure owner (P3): a DAG field (e.g. `after`) so the sim can run dag mode on real graphs. Acceptance: load_all() validates, and preds=None stays equal to list order.",
+   "Simulator owner: run.py calls Engine.finish(t_end) when end_gate is set.",
+   "Engine: an anchored deferral hold, and a bounded deferral <= commit_grace (<= 5 s). Acceptance: Missing Step and Order Error before-commit within 0.05 of D, with the false-ASK change stated or the option declared ineffective.",
+   "Engine/perception: an evidence-window rule for step recognitions, so a spurious recognition does not satisfy a gate.",
+   "captaincook owner: keep the P16 direct-successor window as the metric; the any-descendant window stays a diagnostic.",
+   "Bench M25/FM-17: a step-recogniser delay-spread input, and a measured LoFi ai.channels.step.delay_s to replace the UNVERIFIED 4.07 s.",
+   "Integrator: the owned-file edits were swept into other lanes' commits (d40861e, 8803d49, 23f7c31); only the report file is untracked."
+  ]
+ }
+]

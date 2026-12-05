@@ -1,0 +1,284 @@
+[
+ {
+  "id": "lofi-order-killfacts",
+  "kind": "side lane (item workflow, researcher)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 17,
+   "refuted": 5,
+   "unverifiable": 6
+  },
+  "report": "cycles/c004/lofi-order-killfacts.md",
+  "summary": "The fixer re-checked all 3 red-team reports against the primary files and applied most of their fixes. A fitted USB BLE dongle now puts the 5b worst case at $1,006.49-1,015.26, over $1,000. The G2's community-mapped connection parameters are recorded, and M1 now runs worn with the camera streaming. Camera line 6 waits for Arducam to name the CM3 kit (the 10 m kit would make the worst case $1,014.52). The account precondition, Z87.1-2025 quote, g2flash quote and SEI fee unit were corrected, and the M3 VCM check was fixed (driver 'dw9807'). Nothing kills the order: (A) unknown, (B) go, (C) unknown for line 6 only, (D) go for purchase. calc.sources reports 0 errors and the calc tests pass (348). Acceptance (4) fails at item level only because two scouts retried B-53 hosts; this is disclosed.",
+  "rule_changes": [],
+  "issues_left": [
+   "Designer (lofi): apply the proposed edits from research/lofi-order-risks.md: M27 step 1 (1a)-(1g); M1 (three radio conditions, worn, camera streaming, pass lines, link-frequency retry, named cut if a dongle is fitted); M3 (dw9807 check, 150/400 mm LensPosition, 10 min full-res); M17 (recovery, metering at the bank); 5d items 1 and 4; the 2a firmware sentence. Acceptance: design.md section 8 rows M27, M1, M3 and M17 contain the steps; 2a cites data/lofi-order-risks.yaml#lofirisk-g2-stock-firmware-offers; calc.sources reports 0 errors.",
+   "User (B-53(1)): before ordering line 6, ask Arducam in writing whether U6248 or U6279 is the Pi Camera Module 3 kit, and read the RobotShop and Arducam store pages on order day. Acceptance: a dated answer or page read is recorded in data/lofi-parts.yaml#arducam-lan-extension-kit-u6248. If the answer is the up-to-10 m kit, a designer item names a cut that keeps the 5b worst case <= $1,000; without a cut it is $1,014.52.",
+   "Designer/analyst: source the M1 pass thresholds, which are ASSUMED (>= 99 LC3 frames/s, 0 temple disconnects in 30 min). Measure the frame-loss rate at which Vosk still recognises the LoFi command words, using recorded audio with dropped 10 ms frames. Acceptance: the M1 thresholds cite a bench result or a data record.",
+   "Data owner of data/g2-display-path.yaml: set g2path-community-ble-path.current_consumer_firmware to the 2.5.0.14 offer seen 2026-12-04 (UNVERIFIED). Acceptance: the record names 2.5.0.14 with a src, and calc.sources reports 0 errors.",
+   "Data owner of data/lofi-parts.yaml: record The Pi Hut CONFLICT (GBP 48 'only 4 left' vs GBP 60 'Only 6 units left', both 2026-12-05 extracts) and keep GBP 60 until read. Acceptance: a CONFLICT tag naming both, or a dated read.",
+   "User (B-67/B-71): buy the Z87.1-2025 text ($65). Get written quotes from Cadex (EN 168 medium headform, lead time) and from ICS, Colts and Intertek (one-device section 9.10 test on G2 + OG110AF). Get a dated retail mannequin price and the site safety officer's written answer on route 1. Acceptance: dated quotes replace the ASSUMED specs lofirisk-z87-headform-price.dated_headform_price_usd and lofirisk-z87-lab-route.dated_lab_quote_usd.",
+   "Environment/user: allow hub.evenrealities.com, support.evenrealities.com, www.arducam.com, www.robotshop.com, www.staples.com, www.barcodesinc.com, assets.contentstack.io, www.seinet.org and www.infineon.com. Acceptance: each host answers 200, and the matching UNVERIFIED/CONFLICT specs in data/lofi-order-risks.yaml are re-sourced as read.",
+   "Workflow owner (acceptance (4) gap): scout prompts in cycle/item.workflow.js should list the B-53 refused hosts, including the datasheets.raspberrypi.com -> pip.raspberrypi.com redirect. Acceptance: the cycle-5 scout prompt contains the list, and no cycle-5 item report discloses a scout fetch of a B-53 refused host."
+  ],
+  "followups": [
+   "Designer (lofi): apply the proposed edits in research/lofi-order-risks.md: the M27 step-1 text (1a-1g), the M1 three-radio-condition text, the M3 autofocus and full-resolution steps, the M17 recovery and bank-meter text, section 5d items 1 and 4, and the section 2a firmware sentence. Acceptance: design.md section 8 M27, M1, M3 and M17 rows contain the steps, and section 2a cites data/lofi-order-risks.yaml#lofirisk-g2-stock-firmware-offers.",
+   "Data owner of data/g2-display-path.yaml: update g2path-community-ble-path.current_consumer_firmware from 2.4.0 to the 2.5.0.14 offer (UNVERIFIED, citing the even-g2-thai record). Acceptance: the record names 2.5.0.14 with a src; calc.sources reports 0 errors.",
+   "Data owner of data/lofi-parts.yaml: reconcile The Pi Hut price for arducam-lan-extension-kit-u6248 (GBP 60 vs GBP 48) and record RobotShop's restock notice. Acceptance: the spec has a dated src, or carries a CONFLICT tag.",
+   "User: on order day, read RobotShop's U6248 page and arducam.com/product/15-meter-cable-extension-kit-2/ for stock; ask Arducam in writing which SKU is the CM3 kit. Acceptance: a dated price and stock record, or a designer item for B0091.",
+   "User: buy the Z87.1-2025 text ($65), then send written quote requests to Cadex (EN 168 medium headform, lead time) and to ICS, Colts and Intertek (one-device \u00a79.10 test on G2 + OG110AF). Acceptance: dated quotes replace the ASSUMED specs in lofirisk-z87-headform-price and lofirisk-z87-lab-route.",
+   "User/environment: allow hub.evenrealities.com, support.evenrealities.com, www.arducam.com, www.robotshop.com and www.infineon.com so a researcher can verify the E-marked rows. Acceptance: each listed host answers 200, and the matching UNVERIFIED specs are re-sourced as read.",
+   "Designer (lofi): apply the M27/M1/M3/M17/5d/2a edits proposed in research/lofi-order-risks.md (issue 1).",
+   "User on order day: settle the CM3 kit SKU with Arducam before ordering line 6; read the Even app version in the store; keep the Even app off every phone until M27 step 1 has run.",
+   "Data owners (report only, not edited here): refresh the g2-display-path.yaml firmware version; record the Pi Hut price CONFLICT in lofi-parts.yaml.",
+   "Integrator: rule on acceptance (4). It holds for the worker and the fixer, but not for scouts 1 and 2: their fetches of hub/support.evenrealities.com and the pip.raspberrypi.com redirect are disclosed in the note.",
+   "User: wear-gate quotes and purchases (Z87.1-2025 text, Cadex, ICS/Colts/Intertek, mannequin price, site officer answer)."
+  ],
+  "owned_files": [
+   "research/lofi-order-risks.md",
+   "data/lofi-order-risks.yaml"
+  ]
+ },
+ {
+  "id": "lofi-m1-m3-harness",
+  "kind": "side lane (item workflow, builder)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 38,
+   "refuted": 8,
+   "unverifiable": 5
+  },
+  "report": "cycles/c004/lofi-m1-m3-harness.md",
+  "summary": "Each red-team point on the B-86 LoFi measurement harnesses was checked against primary sources (gateway at ea00f2b, rpicam-apps, RPi docs, PyPI). The confirmed problems are fixed in build/lofi/measure and its tests, including: the gateway's raw-packet debug channel (new stdlib --ws-raw logger); a write model derived from the gateway code; width-coded anchors for non-contiguous exports; guards for ripple, missed events, truncation and debounce that keep records DRYRUN; the M3 run margin and transfer-backs rule; and an M4 timer over cue events including render and guard. Six review points were rejected or changed with reasons, and calc.sources and all 37 measure tests pass. Remaining work is bench verification (G2 response per text, per-write time, photodiode step) and designer rulings on median vs p95, a photon leaf and M4 DRYRUN.",
+  "rule_changes": [],
+  "issues_left": [
+   "Bench: find what the G2 answers per text update. Acceptance: on the delivered unit, with the gateway started --debug-raw-events, `probe --interval-ms 100 --spacing-ms 600 --n 100 --ws-raw` shows the count of Even Hub (0xE0) responses per text, resends included; a decoder with a test on recorded hex then sets replaced_detectable true.",
+   "Replace PER_WRITE_MS (ASSUMED 0 ms). Acceptance: a value cited from --ws-raw response timing or a photodiode bench run, and the 8 ms at-risk figure rechecked.",
+   "Designer: reconcile the M1 pass statistic (the data record says compare the median, design.md says p95). Acceptance: one rule in both, and pass_rule in lofi_m1.py updated to match.",
+   "Designer: add a photon leaf for M1 (e.g. latency.fast.display_photon), or a derived: src naming the M1 records. Acceptance: the leaf exists, calc.sources passes, and BACKS_ANALYSE points at it.",
+   "Designer: the design.md section 8 M4 row should name the cue render and guard check that M4 now times. Acceptance: the row reads 'engine step, string compare and cue render with the guard check'.",
+   "Integrator: rule whether an M4 compute-time record from replayed simulator sessions may lose DRYRUN (CYCLE.md 'Dry runs are not measurements'). Acceptance: a cycle-log ruling or a CYCLE.md exception.",
+   "Kit-record owner: price the M1 parts not in data/lofi-first-article-kit.yaml (BNC cable/tee, load resistor, jumpers, anchor LED and resistor, eyebox holder, shroud). Acceptance: records with sourced prices, or a design.md note that they are owned.",
+   "Bench: measure the photodiode step (lit-pixel fraction ASSUMED 0.2, responsivity ASSUMED 0.3 A/W). Acceptance: the measured CH2 step at 1 MOhm replaces the README estimate."
+  ],
+  "followups": [
+   "Update build/lofi/README.md (owner lofi-route-c-cad): add the measure/ index row and the M1/M3/M4 rows from this report, and replace the 'M1 probe and the M1-M4 analysis harnesses' remainder. Acceptance: the README index lists measure/, and no remainder line claims the M1 probe is unbuilt.",
+   "Add the other M1 cases to lofi_m1.py probe: an ALERT then a CUE posted 20 ms apart, the first cue after connecting, and a cue while the dashboard is visible. Acceptance: a mock-gateway test shows each case's sends logged with distinct case tags, in order.",
+   "Automate M1 scope capture: OpenHantek exports one frame per dialog, so about 60 exports per interval at 600 ms spacing. Evaluate a comparator into a Pi GPIO edge logger, or a scripted capture. Acceptance: 1,000 events at one interval are captured without manual export, and the analyser reads the result.",
+   "Bench-verify the send-log time base: a GPIO-driven anchor LED that the photodiode sees, with a series resistor value sourced or measured. Acceptance: on a real capture, both time bases agree within 1 ms in median and p95.",
+   "After delivery, run M1 (sweep plus photon runs), M3 (both modes, 600 s) and M4 on the Pi 5 with --unit-id. Acceptance: non-DRYRUN candidate records exist in $ARGLASSES_OUT and the user copies them into measurements/lofi/ after review.",
+   "build/lofi/README.md (owner lofi-route-c-cad): add a measure/ index row (M1 probe with --ws-raw, analyser, M3, M4, DRYRUN rule) and M1/M3/M4 rows in 'First on delivery'; change the remainder text so it no longer says the M1 probe is unbuilt. Acceptance: the index lists measure/.",
+   "Add the other M1 cases to lofi_m1.py probe (ALERT then CUE 20 ms apart, first cue after connecting, dashboard visible) and a full-load driver. Acceptance: a mock-gateway test logs each case's sends, tagged and in order.",
+   "Automate the OpenHantek6022 capture for M1. Acceptance: 1,000 events at one interval are captured without manual export and analysed.",
+   "Bench-verify the send-log time base. Acceptance: on a real capture, the marker and send-log bases agree within 1 ms in median and p95.",
+   "After delivery, run M1 (sweep plus photon runs), M3 (full and binned) and M4 on the Pi 5 with --unit-id and --by. Acceptance: non-DRYRUN candidate records in $ARGLASSES_OUT, reviewed by the user before copying into measurements/lofi/."
+  ],
+  "owned_files": [
+   "build/lofi/measure/",
+   "build/lofi/tests/test_lofi_measure.py"
+  ]
+ },
+ {
+  "id": "guard-procedure-text",
+  "kind": "side lane (item workflow, engineer)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 49,
+   "refuted": 2,
+   "unverifiable": 5
+  },
+  "report": "cycles/c004/guard-procedure-text.md",
+  "summary": "guard-procedure-text (B-62 part): procedure text is now guard-checked at load time. The check covers every string in a step's check dicts except src/*_src/note, at any depth, plus each step's fields joined. A step named 'RII closed - aircraft airworthy' fails load with b.rii_closed and c.airworth, while all committed and replay procedures still load. The four B-62 decisions are pinned with corrected primary sources (eCFR 2026-12-02). The fixer closed 13 bypasses of b.person_closed_rii, including the sign and stamp verbs, and the sims stay byte-identical for both tiers. Part 3 (per-line ASK exemption) remains cut, because it needs build/lofi/tests/test_lofi_render.py, so done=false and it is backlogged as B-62 remainder (a).",
+  "rule_changes": [
+   "Rule 3(4) path assistant/procedure.py (guard-procedure-text, B-62 part). validate() runs assistant.guard.check on the title, the step names and every string in a step's check dicts except src, *_src and note, per field and joined per step. load() raises ProcedureTextError (an AssertionError) with the rule ids. No procedure file, step or error key, setting or SETTINGS changed. Private runs: frozen 1eccb8a snapshot, with and without the final overlay, 100 runs, seed 7. LoFi: score 62.6 to 62.6, claimed 88.9 to 88.9; R-AI-4..8 0.813/0.707/0.97/3.5/0.729 unchanged; ask_probability_matching.recall 0.604 unchanged; asks/h AM-1 1.91, AM-2 1.3, AM-3 1.05, AM-4 2.1, WL-1 11.33, WL-2 14.63, WL-3 2.54, WL-4 6.27 unchanged. HiFi: score 60.8 to 60.8, claimed 91.6 to 91.6; R-AI-4..8 0.868/0.831/0.63/3.67/0.851 unchanged; recall 0.626 unchanged; asks/h AM-1 1.93, AM-2 2.71, AM-3 2.2, AM-4 3.14, WL-1 9.09, WL-2 7.0, WL-3 3.35, WL-4 6.18 unchanged. sim_lofi.json, sim_hifi.json and scorecard.md are byte-identical (cmp).",
+   "Safety guard assistant/guard.py (not a Rule 3(4) path): new rule b.person_closed_rii (59 to 60 rules). It blocks a reported RII closure, acceptance, completion, waiver, signature or stamp, whoever the subject is, including quantifiers and one modifier word before RII. Paperwork after a sign or stamp verb and place nouns pass. Source: 14 CFR 121.371(a),(c),(d) and 121.380(a)(1) (eCFR 2026-12-02). No engine template triggers it (the strict-mode template test passes), and the sims are byte-identical."
+  ],
+  "issues_left": [
+   "B-62 remainder (a), per-line ASK exemption (this item's acceptance (3)). One item must own assistant/guard.py, assistant/tests/test_guard.py, build/lofi/tests/test_lofi_render.py and build/lofi/runtime/lofi_cue_render.py (docstring only). Changes: compile _UNCERTAIN_QUOTE with re.M and end it with [ \\t]*please check\\.?[ \\t]*$. Drop the endswith('Please check.') ordering asserts in test_an_rii_ask_is_not_wiped_by_the_cue_of_the_same_instant (lines 166 and 169) and keep 'both blocks shown and guard.check == []'. Invert test_ask_exemption_is_anchored_at_the_end_of_the_whole_text. Update the needs_last docstring. Acceptance: guard.check('ASK: <RII ASK>\\nCUE: x') == []; 'ASK: <RII ASK>\\nRII closed.', \"I could not confirm 'X'. RII closed.\" and the naively wrapped ASK stay blocked; python3 -m pytest -q is green, including build/lofi; the private seed-7 sims stay byte-identical for both tiers.",
+   "B-62 remainder (b), assistant/engine.py: quote the OCR-read label in wrong_object ALERTs in a marked span that the guard checks and withholds on its own. Acceptance: a wrong_object ALERT whose read label is 'UNSERVICEABLE' keeps 'Expected <label>' on screen and withholds or neutralises the read text; test_guard.py and the build/lofi tests stay green; the sims stay byte-identical, or the difference is explained in a Rule-changes entry (engine.py is a Rule 3(4) path)."
+  ],
+  "followups": [
+   "B-62 remainder (a), per-line ASK exemption: in assistant/guard.py _check, apply _UNCERTAIN_QUOTE to each '\\n'-separated line of the cleaned text and rejoin. In the same item, update build/lofi/tests/test_lofi_render.py::test_an_rii_ask_is_not_wiped_by_the_cue_of_the_same_instant (drop the endswith('Please check.') ordering assertion; keep 'both blocks on screen and guard passes'), the lofi_cue_render.py docstring (needs_last becomes a no-op for the engine ASK), and test_guard.py::test_ask_exemption_is_anchored_at_the_end_of_the_whole_text. Acceptance: guard.check('ASK: <RII ASK>\\nCUE: x') == []; \"I could not confirm 'X'. RII closed.\" and 'ASK: <RII ASK>\\nRII closed.' stay blocked; the naively wrapped ASK stays blocked; python3 -m pytest -q passes including build/lofi; the private seed-7 sims stay byte-identical.",
+   "B-62 remainder (b), assistant/engine.py: quote OCR-read text in a marked span in wrong_object ALERTs so the guard withholds only the read text. Acceptance: a wrong_object ALERT whose read label is 'UNSERVICEABLE' keeps 'Expected <label>' on screen, and the read text is withheld or neutralised; test_guard.py and build/lofi tests stay green; the sims stay byte-identical, or the difference is explained in a Rule-changes entry.",
+   "Optional guard follow-up: a pending clause with a person in the perfect tense ('until the inspector has signed off the RII') is blocked, in the safe direction. If LLM-drafted procedures (B-10) produce it often, extend _PENDING_CLAUSE to person subjects after until/before/unless only. Acceptance: that wording passes, while 'The inspector closed the RII' and 'After the inspector closed the RII' stay blocked.",
+   "Two modifier words before RII ('The inspector closed the landing gear RII' passes). If B-10 drafts or live text produce it, allow two modifier words in _RII_DET. Acceptance: that wording is blocked; all MUST_PASS entries and test_every_engine_template_passes_over_all_procedures stay green; the sims stay byte-identical.",
+   "Safe-direction false positives of the one-modifier allowance ('Finished torquing RII fasteners', 'Completed torque; RII next'). If real procedure or observation text hits them, exclude a following work noun or an -ing modifier. Acceptance: those wordings pass, while 'The inspector completed the rigging RII' stays blocked.",
+   "Pending clause with a person subject in the perfect tense ('until the inspector has signed off the RII') is blocked, in the safe direction. Extend _PENDING_CLAUSE to person subjects after until/before/unless only. Acceptance: that wording passes, while 'The inspector closed the RII' and 'After the inspector closed the RII' stay blocked.",
+   "Load-time or lint-time check of cross-step compositions: the ASK and the sequence ALERT quote two step names. It must live outside procedure.py, because procedure.py cannot import engine.py (import cycle). Acceptance: a procedure whose step names form a forbidden phrase only in the sequence ALERT fails the check, and the 8 scored and real procedures pass it."
+  ],
+  "owned_files": [
+   "assistant/guard.py",
+   "assistant/procedure.py",
+   "assistant/tests/test_guard.py"
+  ]
+ },
+ {
+  "id": "pilot-session-scorer",
+  "kind": "side lane (item workflow, engineer)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 12,
+   "refuted": 2,
+   "unverifiable": 3
+  },
+  "report": "cycles/c004/pilot-session-scorer.md",
+  "summary": "The fixer checked all three red-team reviews of the B-47 pilot scorer and moved it to b47-1.1. A real pilot can no longer lower R-AI-6 or raise recall through labels alone or missing records: (b)/(d) adjudications need their truth line or averted seed, bare truth lines and ASKs without found are refused, and a tier mismatch is refused. Claims are tightened: no claim from DRYRUN input or from the ASSUMED planning rho, and R-AI-8 uses protocol 7.1's fallback. p_notice is now per seed, and citations are fixed. The acceptance reproduces exactly on the 1eccb8a snapshot and within 0.0033 on the current shared tree, and the full suite passes (1310 passed, 1 skipped).",
+  "rule_changes": [],
+  "issues_left": [
+   "DRYRUN first line for exported JSONL (owner: assistant/perception/jsonl.py, or the integrator for CYCLE.md). The export marks DRYRUN only in the JSONL header. Acceptance: either read_session skips a leading DRYRUN line, export.py writes that line and a round-trip test passes; or CYCLE.md states that a JSONL header with DRYRUN: true satisfies the rule.",
+   "p_notice unit mismatch (analyst; assistant/sim/run.py and model.yaml). The simulator draws one notice per check, while protocol 7.3 estimates p_notice per seed. On the LoFi oracle export the per-seed value is 0.825 against the model's 0.8. Acceptance: one unit is chosen and used by both the simulator and 7.3, and the export's recovered p_notice equals model.yaml p_notice within its Wilson interval.",
+   "Clean-step FA coverage fill (owner: assistant/sim/run.py). Add a per-procedure clean-step FA rate to eval/sim_<tier>.json. Acceptance: _coverage_rate in score.py fills the clean-step basis, with a test.",
+   "Protocol 5.5 sidecar fields (protocol owner). Add participant, arm, work_s, step boundaries, turned_away_t, alert_index, per-ASK found, corrected_t, the alert-index key for fa.csv, header design, and the (b)/(d) evidence rule. Alternatively, write a CSV-to-JSON converter. Acceptance: the protocol table and assistant/pilot/README.md list the same fields.",
+   "Protocol rulings that the scorer currently reports both ways (protocol owner): self-correction as primary (5.3, 7.5) or sensitivity only (7.1); 5.4 (d) 'none counted' as dropped or as missed; credit for ASK-only matches in arm-B shadow mode. Acceptance: the protocol states one rule for each, and score.py VARIANTS and README points 5-6 match it."
+  ],
+  "followups": [
+   "B-75 / B-46: add a pilot content check to calc.sources.measurement(scope='model') that requires the summary.json fields listed in assistant/pilot/README.md (scorer_version, estimates, bounds, n, n_eff, DE, coverage, sensitivities, leak_check.ok). Acceptance: a non-DRYRUN summary missing any of them grades below PILOT_FORM_GRADE, and the DRYRUN test in test_pilot_score.py still grades 0.",
+   "Write the analyst rule for crediting a measured R-AI-4..8 row (B-46) from summary.json claim_met plus the coverage block. Acceptance: eval/score.py reads a pilot summary only when coverage.complete is true and leak_check.ok is true, with a unit test.",
+   "Add a per-procedure clean-step FA rate to eval/sim_<tier>.json so the 7.2 coverage fill also covers the clean-step basis. Acceptance: _coverage_rate in assistant/pilot/score.py fills the clean-step basis and a test covers it.",
+   "Amend research/pilot-protocol.md 5.5 to define the sidecar fields the scorer needs: participant, arm, work_s, step boundaries, turned_away_t, alert_index, corrected_t, per-ASK found. Alternatively, add a CSV-to-JSON converter. Acceptance: the protocol table and assistant/pilot/README.md list the same fields.",
+   "Fix the conflict between build/lofi/tests/test_lofi_bringup.py::test_no_measured_src_in_this_items_files and the 'MEASURED:' literal in build/lofi/tests/test_lofi_measure.py (owned by the LoFi build items). Acceptance: full pytest passes.",
+   "B-75: pilot content check in calc.sources.measurement(scope='model') requiring the summary.json fields (scorer_version, estimates, bounds, n, n_eff, DE, coverage, sensitivities, leak_check.ok, rho_estimated). Acceptance: a non-DRYRUN summary missing any of them grades below PILOT_FORM_GRADE, and the DRYRUN test still grades 0.",
+   "B-46 analyst rule for crediting measured R-AI-4..8. Acceptance: eval/score.py reads a pilot summary only if it is not DRYRUN, measurement() grades it above 0, coverage.complete and leak_check.ok are true, and its tier matches the row, with a unit test for each refusal.",
+   "Preregistration (protocol 7.5 items 1 and 7): record SCORER_VERSION b47-1.1 with its commit hash, and BOOT_SEED 47.",
+   "Optionally rerun export --compare on the committed end-of-cycle-4 tree and record the live-tagging values with the commit hash."
+  ],
+  "owned_files": [
+   "assistant/pilot/__init__.py",
+   "assistant/pilot/score.py",
+   "assistant/pilot/export.py",
+   "assistant/pilot/README.md",
+   "assistant/tests/test_pilot_score.py"
+  ]
+ },
+ {
+  "id": "sim-model-constants-c4",
+  "kind": "side lane (item workflow, researcher)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 9,
+   "refuted": 4,
+   "unverifiable": 1
+  },
+  "report": "cycles/c004/sim-model-constants-c4.md",
+  "summary": "The fixer checked every review point against the primary papers and the code, then applied the fixes in the item's two files and wrote cycles/c004/sim-model-constants-c4.md. Main change: the f_still hunk (0.5 -> 0.84) now carries ASSUMED by default. Whether frames during a read are stiller or faster than the whole Wrench task is not established: reading stabilises the head, but head translation, the handled item and read timing move the image. A derived alternative is kept, to be used only on an integrator ruling. The fixer also found that the per-frame blur model saturates the k-of-n vote. It specified and privately previewed a per-event draw, which makes f_still live in LoFi (R-AI-5 and R-AI-8 about -0.03 at 0.84). It also fixed the Wrench hours, the unsourced headset mass, the HOI-DETR metric mixing, the Chan condition wording, the BioVL-QR wording and DOI, and the in_view_display double count. No constant reaches a graded ready hunk by default, so the Rule 7 cut-down stands; calc.sources 0 errors.",
+  "rule_changes": [
+   "Proposed, not applied (model.yaml belongs to the simulator item): f_still v 0.5 -> 0.84. The src stays ASSUMED (grade 0 -> 0) and now names the Wrench row D/E inputs, the reasons it stays ASSUMED and the B-50 replacement measurement. The derived alternative (grade 0.5, +0.031 sim_model_grade, evidence only, inert) applies only if the integrator rules for it.",
+   "Proposed, text only: note additions for in_view_display, assoc_err and cue_lead_frac, and replacement-measurement src text for bg_read_per_min (stays ASSUMED). No value changes."
+  ],
+  "issues_left": [
+   "Engineer (B-28/B-50): replace the per-frame F_STILL mixing in perception.p_text_frame with one still/moving draw per read event. The draw uses its own generator; still probability is f_still or the per-read F(0.38 x char angle / exposure); moving frames read at 0.2 q. Acceptance: a unit test shows 2-of-5 read success at f_still 0.84, q = 1, is 0.882 +/- 0.01 over 10^5 draws; f_still = 1 gives sims byte-identical to the pre-change HEAD at seed 7; a seeds-7-and-8, 100-run before/after per tier is logged as a fidelity change.",
+   "Cycle-5 model.yaml owner: apply the default f_still block from research/sim-model-constants-c4.md ('Proposed model.yaml hunk') verbatim. Acceptance: calc.sources 0 errors; f_still grades 0; sims byte-identical at 0.5/0.84/1.0 at cycle-5 HEAD (or R-AI-4..8 reported if the engineer change has landed); sim_model_grade unchanged.",
+   "Integrator: rule on open question 1 (adopt the derived f_still alternative or keep ASSUMED). Acceptance: the ruling and its reason are in the cycle-5 log. If derived: precondition 4's two replacements are applied, calc.sources grades 0.5, and +0.031 sim_model_grade is logged as evidence-only non-progress in both tiers.",
+   "Cycle-5 model.yaml owner: append the text-only note additions for in_view_display, assoc_err and cue_lead_frac, and replace the bg_read_per_min src text. Acceptance: calc.sources 0 errors; values unchanged; sims byte-identical; the bg_read_per_min src still contains ASSUMED.",
+   "Pilot-protocol owner (B-50): add a bg_read_per_min row to research/pilot-protocol.md 7.3. In 7.3 'Not retired here', extend the f_still bullet with the per-read definition (share of gyro samples below 0.38 x character angle / exposure within the read's frames, with head translation logged). The 5 deg/s split exists only in model.yaml's current f_still src, which the cycle-5 block replaces. Acceptance: both texts present, naming B-50, the planned n and a negative-binomial or session-bootstrap CI.",
+   "B-31 engineer: before adopting an absolute cue window (0.88-1.86 s), decide whether an injected omission's 0.8 s voice cue can be timely and source the 0.5 s omission trace duration. Acceptance: a test shows an omitted step's cue is credited only under the stated rule; R-AI-8 before/after per tier is reported.",
+   "Designers (LoFi, HiFi): declare the text-channel association method and whether the wearer is instructed to present displays. Acceptance: a key in both params.yaml files with a src; the sim note maps assoc_err and in_view_display to a stated Chan 2024 row.",
+   "HiFi designer: record the IMX378 module f-number (and its focal length, if published) in data/hifi-parts.yaml with a URL. Acceptance: the record exists; calc.sources 0 errors."
+  ],
+  "followups": [
+   "Cycle-5 model.yaml owner: apply the f_still hunk from research/sim-model-constants-c4.md ('Proposed model.yaml hunk') verbatim. Acceptance: calc.sources gives 0 errors and f_still grades 0.5; a 100-run seed-7 rerun at cycle-5 HEAD shows sim_<tier>.json byte-identical at 0.42/0.84/1.0 (or reports R-AI-4..8 if not); the gain is logged as evidence-only non-progress in both tiers unless B-46 or the engineer change has landed.",
+   "Engineer: make f_still live in perception.p_text_frame. Either set moving_ok = 0.2 for the 1 - f_still share, or replace f_still and read_head_rate_dps with the per-read share F(0.38 x char angle / exposure) from the Wrench log-normal (shape 1.38, scale 10.20). Acceptance: a test shows p_text_frame changes with f_still or exposure; a seed-7, 100-run before/after reports R-AI-4..8 per tier (preview: LoFi R-AI-8 0.717 per-read).",
+   "Engineer, B-31: decide the omission cue rule before adopting an absolute cue window (0.88-1.86 s, Keshava 2024). Acceptance: a test shows an omitted step's 0.8 s voice cue is not counted as timely unless the rule says so; R-AI-8 before/after is reported per tier.",
+   "Pilot-protocol owner: add the bg_read_per_min row (engine observation log against the annotated step timeline, per setting, de-dup N s preregistered, LoFi only) and correct the f_still row to use per-read critical speed, not 5 deg/s, in research/pilot-protocol.md 7.3. Acceptance: both rows are present and name B-50 and the planned n.",
+   "Cycle-5 model.yaml owner: append the text-only note additions for in_view_display, assoc_err and cue_lead_frac, and the bg_read_per_min src replacement text, from research/sim-model-constants-c4.md. Acceptance: calc.sources gives 0 errors; values unchanged; sims byte-identical.",
+   "Designers (LoFi and HiFi): declare in params.yaml the text-channel association method and whether the wearer is instructed to present displays. Acceptance: a key exists in both params.yaml files with a src, and the sim note maps assoc_err and in_view_display to a stated Chan 2024 row.",
+   "HiFi designer: add the IMX378 module focal length and f-number to data/hifi-parts.yaml with a URL. Acceptance: the record exists and calc.sources gives 0 errors.",
+   "Apply the default f_still block before the per-event engineer change, so the sourced value is in place when the constant goes live. Preview at 0.84: LoFi R-AI-5 about -0.03 and R-AI-8 about -0.03; HiFi within noise.",
+   "Re-run the B-31 absolute-window preview at cycle-5 HEAD. The 1eccb8a numbers predate live step tagging and the cue window's lower bound.",
+   "Host requests for a STATE.md user decision: zenodo.org (refused; Wrench raw data for the empirical share and the image-plane rate); static-content.springer.com (Chan 2024 Supplementary Fig. 2, field of view); nishi10mo.github.io (BioVL-QR videos); core.ac.uk or lup.lub.lu.se (Hansson 2006); www.cis.rit.edu (Gaze-in-the-Wild per-task head speeds).",
+   "Once the per-event draw lands, run more seeds to settle mean vs per-read f_still. HiFi R-AI-5 is lower per read by 0.016-0.019 at seeds 7 and 8; LoFi shows no consistent gap."
+  ],
+  "owned_files": [
+   "research/sim-model-constants-c4.md",
+   "data/sim-model-constants-c4.yaml"
+  ]
+ },
+ {
+  "id": "egooops-lab-replay",
+  "kind": "side lane (item workflow, engineer)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 22,
+   "refuted": 2,
+   "unverifiable": 1
+  },
+  "report": "cycles/c004/egooops-lab-replay.md",
+  "summary": "Fixer pass on the EgoOops lab replay (B-81). The refuted 'shared tree identical' claim is withdrawn and EGOOOPS.md is regenerated and labelled at 1eccb8a. The CaptainCook4D comparability is now checked at run time. A gate-timing split shows most HiFi false ASKs (238/286) come before the step's delayed report arrives, not from recall misses; LoFi is 59/150. Table B is now a 0-to-48-of-95 bound, P16's literal reading was added, and the citations and staging caveats were fixed. All checks pass on the shared tree (1304 passed, 0 failed); regeneration at integration and the hashlib allowlist ordering are left to the integrator.",
+  "rule_changes": [
+   "None to requirement targets, weights, zeros or simulator constants. New unscored files under assistant/replay/ (egooops.py, EGOOOPS.md; Rule 3(4)), DRYRUN, no score effect. One data record that no design reads. The design_nodelay sensitivity is a diagnostic inside the unscored replay. Any later use to set an engine or design value needs its own Rule-changes entry plus a non-EgoOops source or a held-out odd/even video half (P16 item 7). A new test guards that no designs/, assistant/sim/ or engine.py file cites egooops-corpus."
+  ],
+  "issues_left": [
+   "Regenerate assistant/replay/EGOOOPS.md at the integrated code state (integrator). Run on a git archive of the integration commit: ARGLASSES_OUT=$(mktemp -d) python3 -m assistant.replay.egooops --tier both --code-state 'git <sha>'. Then commit the file and log numbers from it. Acceptance: the header names the sha; the channel table equals eo.channels(t); the CaptainCook4D note reads 'equal' or lists differences and marks those rows 'NOT this code state'; the item tests pass.",
+   "Integration-order dependency. HEAD's test_replay_captaincook.py::test_nothing_is_imported_or_executed_from_the_corpus_path rejects 'import hashlib' in egooops.py (reproduced on the 1eccb8a snapshot: 1 failed, 45 passed). Land this item with or after replay-r-ai-7's test change, which allows hashlib. Acceptance: on a git archive of the integration commit, pytest test_replay_captaincook.py and test_replay_egooops.py give 0 failed.",
+   "Recheck at integration the cross-item test test_p16_the_scorer_never_reads_results_md (replay-r-ai-7 vs calc/test_grading.py). It passes on today's shared tree. Acceptance: python3 -m pytest -q on the integrated tree gives 0 failed.",
+   "After regeneration, add a staleness guard to test_replay_egooops.py: parse EGOOOPS.md's lofi/hifi channel rows and assert they equal eo.channels(t) (delay_s to 0.1 s). Acceptance: changing a design's ai.channels.step.delay_s without regenerating fails the test.",
+   "--fetch clones the default branch. It needs a ruling on whether git operations are allowed inside the external cache, to pin ec0746d. Acceptance: a test with a fake clone at another commit ends at ec0746d or is refused."
+  ],
+  "followups": [
+   "Fix the cross-item test conflict: assistant/tests/test_replay_captaincook.py::test_p16_the_scorer_never_reads_results_md (owned by replay-r-ai-7) fails because calc/test_grading.py (owned by grading-rules-c4) now contains the string 'RESULTS.md'. Acceptance: `python3 -m pytest -q` reports 0 failed.",
+   "Near-miss term in the simulator: add self-corrected wrong grasps as non-errors that a pick-time wrong_object check would flag. Source the rate and share from data/egooops-corpus.yaml#egooops-corpus-counts (mispick_per_h, mispick_share_frac). Acceptance: its own Rule-changes entry; calc.sources 0 errors; a private ARGLASSES_OUT run reports the change in false wrong_object ALERTs.",
+   "Hold-until-use deferral for wrong_object ALERTs (window around 8-10 s, the p90 of grasp-to-release). Needs its own Rule-changes entry (P16 item 7), plus a held-out odd/even video split rule so the window is not tuned on EgoOops. Acceptance: the deferral constant is sourced to the data record, and a test shows the ALERT still fires before the commit point.",
+   "Run EgoOops through a DAG or non-strict order gate (assistant/replay/dag_gate.py exists, from another item). Acceptance: the oracle's early false ASKs (19) fall while skipped-step asks stay at 10/10, reported in EGOOOPS.md.",
+   "Seed-spread study: run the design feed over seeds 1-20. Acceptance: EGOOOPS.md gains a seed-interval column for false ASKs/h per tier.",
+   "Pin --fetch to the commit, by fetching the sha or checking out CORPUS_COMMIT inside the external cache, if the ruling above allows it. Acceptance: a test with a fake clone at another commit ends at ec0746d, or is refused.",
+   "Cycle 5: report delay vs gate timing. The step gate opens on the next step's 'next' (gap median 2.26 s) before a 15.5-20.4 s delayed report. Test a report-window gate or a shorter-delay recogniser. Choose any window from a non-EgoOops source or on one odd/even video half (P16 item 7), with its own Rule-changes entry and before/after. Acceptance: held-out-half 'report pending' false ASKs fall while HiFi skipped-step asks stay at 10/10.",
+   "Near-miss term in the simulator, sourced as a ratio (mispick_share_frac 0.545 [0.401, 0.683] against the sim's own wrong-object rate), not as mispick_per_h (staged recordings). Needs its own Rule-changes entry, and the no-tuning guard test updated in that entry.",
+   "Hold-until-use deferral for wrong_object ALERTs (around the p90 of 7.83 s, good to about 1 s). Needs its own Rule-changes entry and an odd/even video split; a test that the ALERT still fires before the commit point.",
+   "A recogniser study on wrongly executed steps, to collapse Table B's 0-48 bound to one count.",
+   "Run EgoOops through dag_gate.py (another item). Acceptance: the oracle's 19 early false ASKs fall while skipped-step asks stay at 10/10.",
+   "Seed-spread study, seeds 1-20, adding a seed-interval column to EGOOOPS.md."
+  ],
+  "owned_files": [
+   "assistant/replay/egooops.py",
+   "assistant/replay/EGOOOPS.md",
+   "assistant/tests/test_replay_egooops.py",
+   "data/egooops-corpus.yaml"
+  ]
+ },
+ {
+  "id": "real-image-ocr-gap",
+  "kind": "side lane (item workflow, builder)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 47,
+   "refuted": 5,
+   "unverifiable": 3
+  },
+  "report": "cycles/c004/real-image-ocr-gap.md",
+  "summary": "The fixer checked all three lens reviews. All four refutations held: the Baek citation section, the misread_base caps-only bracket, the per-bin fall at >= 40 px and the derived-form proposed srcs. The main fix excludes 285 vertical or rotated quads and re-runs the full decode with a recalibrated margin. The headline v5m any-wrong is now 0.235 for caps/digits, 0.355 for mixed case and 0.278 for all words. The proposed srcs for misread_base and ocr_min_px are rewritten in ASSUMED form with brackets, ceilings and systematic uncertainty. Checks are green: calc.sources 0 errors, item tests 26 passed, full suite 1408 passed on the live tree; no score change because no model or design changed.",
+  "rule_changes": [],
+  "issues_left": [
+   "B-29 read-rate ceiling in perception.py p_text_frame. Acceptance: model.yaml can configure logistic3 with w 2.6 px and pmax 0.78 (realtext.json fits, v5m upper_digit); pytest green; a private ARGLASSES_OUT run reports R-AI-4..8 and text-channel recall per tier before and after.",
+   "Cycle-5 analyst adopts, adjusts or rejects the proposed srcs (misread_base ASSUMED with the real-frame bracket, the ocr_logistic_width_px addition, the ocr_min_px ASSUMED comment). Acceptance: model.yaml and requirements.yaml cite realtext.json fields; calc.sources reports 0 errors; no derived: src sits on a value that differs from the cited rate.",
+   "Design-camera printed-label measurement: PP-OCR on the 17 procedure labels plus lookalikes at 12-40 px. Acceptance: n >= 200 per bin with Wilson CIs, in the realtext.json schema, recorded as MEASURED for that design.",
+   "End-to-end detector plus recogniser on full IC15 frames. Acceptance: per-bin rates including detection misses, set beside the annotated-quad rates; needs the full frames from rrc.cvc.uab.es or a verified mirror.",
+   "Rotate crops with h/w >= 1.5 by 90 degrees (PaddleOCR get_rotate_crop_image) instead of excluding vertical quads. Acceptance: vertical_quads reports rotated rates (the engineering lens saw v5m 17/73 against 1/73 now), rotated words with a valid height enter the bins, and the h/w 1.0-1.5 band is re-examined.",
+   "pyarrow in tools/setup.sh (bench/requirements.txt is owned elsewhere). Acceptance: the parquet test in test_realtext.py runs and passes instead of skipping.",
+   "Integrator re-runs the full suite on the merged tree (build/lofi tests owned by other lanes failed transiently during the pass). Acceptance: python3 -m pytest -q passes on the merged cycle-4 tree."
+  ],
+  "followups": [
+   "B-29 (engineer): add a read-rate ceiling (pmax) term to perception.py p_text_frame. Acceptance: a logistic3 with w 2.3 px and pmax 0.76 (realtext.json fits, PP-OCRv5m upper_digit) can be configured in model.yaml; pytest stays green; a private ARGLASSES_OUT sim run reports R-AI-4..8 before and after.",
+   "Analyst (cycle 5): adopt or reject the proposed src texts in bench/REALTEXT.md for misread_base, ocr_logistic_width_px and ocr_min_px. Acceptance: model.yaml / requirements.yaml cite bench/results/realtext/realtext.json fields, and calc.sources reports 0 errors.",
+   "Measure on the design camera: PP-OCR on printed procedure labels (the 17 object labels in assistant/procedures/*.yaml plus lookalikes) at 12-40 px cap height. Acceptance: n >= 200 per bin, Wilson CIs, in the same JSON schema as realtext.json, so ratios against both synthetic and IC15 can be computed.",
+   "End-to-end PP-OCR (detector + recogniser) on full IC15 frames. Acceptance: per-bin rates including detection misses, compared with the annotated-quad rates in realtext.json; needs the full-frame images (rrc.cvc.uab.es or a verified mirror).",
+   "Install pyarrow in tools/setup.sh (bench/requirements.txt is owned elsewhere). Acceptance: test_realtext.py's parquet test runs and passes instead of skipping.",
+   "Cycle-5 analyst: decide on the three proposed srcs in bench/REALTEXT.md under 'What it could inform'.",
+   "Engineer: add the B-29 ceiling term, then re-score with the private ARGLASSES_OUT check.",
+   "Engineer: per-class misread probability on frames that read (already named in the model.yaml misread_base note). Use the real-frame class table: caps/digits 0.24, mixed case 0.36.",
+   "If us.aws.cdn.hf.co is allowed: cross-check a parquet mirror with load_parquet() and wire a --parquet flag."
+  ],
+  "owned_files": [
+   "bench/realtext.py",
+   "bench/tests/test_realtext.py",
+   "bench/REALTEXT.md",
+   "bench/results/realtext/"
+  ]
+ }
+]

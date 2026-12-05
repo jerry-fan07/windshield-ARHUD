@@ -53,3 +53,13 @@
     it in the cycle log's open issues and as a B-76(1) acceptance for the cycle-5 LoFi designer: raise the ASSUMED leaf
     to at least the drawn estimate (an honest R-WER-1 regression, reported with its before/after) or land a carrier
     whose drawn estimate is at most the leaf. Do not change the leaf yourself (designs/ belongs to the designer).
+14. **Planner decisions from live-attribution-ii** (record in the backlog for the cycle-5 planner, not decided here):
+    keep or restrict rule (b), the display-history time-gap inference (its stale-display false-alarm cost is not
+    modelled; the private sensitivity is +0.10 / +0.15 FA/h), and keep the deferred `late` resync default or switch to
+    the literal `next` (HiFi background-0 R-AI-4 0.862 at seed 7).
+15. **Concurrent work during this integration.** The cycle-5 rule review (P17-P24, `cycles/c005/rule-review/`, on a
+    frozen copy of 810be0e) and the program critique (`cycles/c005/critique.md`) are running. Do not edit anything
+    under `cycles/c005/`. Commit only the files you change (`git add` named paths), never `git add -A`, so their
+    files are not swept into your commit half-written.
+16. **Item commits.** The orchestrator snapshotted lane work as WIP commits while items ran, so one item's files may
+    sit in another lane's commit. Diff each item by its owned files against base_ref 804270f, not by commit.

@@ -1,0 +1,47 @@
+{
+ "id": "live-attribution-ii",
+ "role": "engineer",
+ "title": "Live attribution II: attributor-only fixes that recover live catches",
+ "status": "done",
+ "report": "cycles/c004/live-attribution-ii.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 18,
+  "refuted": 0,
+  "unverifiable": 2
+ },
+ "summary": "Fixer pass on live-attribution-ii (B-83). All three lenses confirmed the worker's numbers. The fixer verified and fixed these: the 'late' resync guard missing neighbour-lookalike pairs; the plate-map counter desyncing for good after a far wrong well (fixed with a confirmed-jump rule, since the lens's literal rule breaks LoFi's counter); detail answers with 'what' going to a confirmed step; srcs that called assumptions 'derived'; and rule (b)'s stale-display false alarms, now documented, pinned in tests, and costed at +0.10/+0.15 FA/h under an ASSUMED re-read rate. Final, 300 runs, seed 7: HiFi wrong_object lost 307 -> 175 of 1,044, bg-0 floors held, sweeps monotone; scored at 100 runs, LoFi 60.3 -> 60.7 and HiFi 57.9 -> 58.8. Planner decisions are still open on keeping rule (b) and on 'late' versus the literal 'next' for (a).",
+ "rule_changes": [
+  "Live attributor (assistant/live/attribute.py, glasses code, scored after the P4b switch; global, both tiers): resync 'late' with the fixer's guard (any read of q's item or lookalike decides, except p's own item); display history with settle_s 10 s ASSUMED; plate-map counter of its own, with WELL_MAX_SKIP 1 ASSUMED and two-dispense confirmation of far jumps; detail answers routed by 'what', unconfirmed steps first; a reported-bad detail answer settles its step.",
+  "Scored, private copy (1eccb8a plus switch patch), 100 runs, seed 7, before -> final: LoFi score/claimed 60.3/84.8 -> 60.7/85.6, R-AI-4 0.672 -> 0.687, R-AI-5 0.537 -> 0.554, R-AI-6 1.31 -> 1.28, R-AI-7 3.53 -> 3.43, R-AI-8 0.58 -> 0.593. HiFi 57.9/86.3 -> 58.8/88.0, R-AI-4 0.742 -> 0.785, R-AI-5 0.68 -> 0.725, R-AI-6 1.07 -> 0.97, R-AI-7 4.88 -> 4.41, R-AI-8 0.741 -> 0.773.",
+  "Live, 300 runs, seed 7, bg 0.5: LoFi FA/h 1.26 -> 1.22, asks/h 3.58 -> 3.43; HiFi FA/h 0.94 -> 0.89, asks/h 4.79 -> 4.38. bg 0 R-AI-4/5/8: LoFi 0.704/0.550/0.576 -> 0.707/0.553/0.579; HiFi 0.863/0.801/0.824 -> 0.867/0.804/0.827. bg_include_current R-AI-4: LoFi 0.648 -> 0.659, HiFi 0.752 -> 0.776.",
+  "Lost/gained against oracle (300 runs, bg 0.5), main moves: wrong_object lost LoFi 242 -> 206 and HiFi 307 -> 175; count lost LoFi 57 -> 28 and HiFi 21 -> 7; HiFi wrong_value 80 -> 66. Costs: omission lost LoFi 52 -> 55 and HiFi 33 -> 35; LoFi detail 96 -> 98. HiFi wrong_well gained 1 -> 7 comes from gate ASKs, not detections.",
+  "AM-1 per mode (300 runs): LoFi final_torque_wrong 0.571 -> 0.623, seat_torque_wrong 0.744 -> 0.733, seat_skipped 0.58 -> 0.551. HiFi final_torque_wrong 0.785 -> 0.86 with median latency 36.7 -> 69.3 s, seat_skipped 0.831 -> 0.797, no_cotter 0.827 -> 0.80, wrong_wheel 0.212 -> 0.624. The (b) gain depends on the simulator emitting no stale reads. Its FA cost is not modelled, so the FA acceptance bound is met only vacuously for (b). Private sensitivity: +0.10 FA/h LoFi and +0.15 HiFi at an ASSUMED re-read probability of 0.5.",
+  "New constants in data/live-attribution-ii.yaml#live-attributor-ii-policy, all ASSUMED: settle_s 10, resync_default late, provisional_checks [value, count, wells], work_checks [value, count, detail, wells], well_max_skip 1."
+ ],
+ "issues_left": [
+  "Rule (b) stale-display cost. The assistant/sim owner should model re-reads of a display still showing the previous value step's value, at an ASSUMED rate per value kind that B-7 later replaces. The live report then shows FA/h for settle_s 10 and for inf. Acceptance: keep the time-gap inference only if LoFi live FA/h at bg 0.5 (300 runs) rises no more than 0.02 against settle_s = inf. Otherwise restrict it to tool readings, or to camera reads after a different number was seen, and report AM-1 final_torque_wrong recall.",
+  "Settle half of cycle-3 follow-up 6. Acceptance: the replay AM-1 nav(4), values(150,10), nxt(15), values(0,25) gives no ALERT; test_am1_final_torque_set_to_the_seat_value_alerts still alerts; no live summary falls at 300 runs seed 7; test_idle_display_at_a_step_without_a_value_check_alerts_documented_limit is updated in the same change.",
+  "(d) 'due' for camera reads, gated (for example by the display history). Acceptance: test_camera_value_equal_to_a_later_spec_jumps_documented_limit raises wrong_value after its owner's rule review, and live FA/h at bg 0.5 rises no more than 0.02 on either tier at 300 runs.",
+  "In-hand cue for R2 lookalikes, which needs an assistant/sim generator change. Acceptance: HiFi wrong_object lost at bg 0.5 (300 runs, seed 7) falls below 175 of 1,044, with background-0 R-AI-4/5 not below LoFi 0.707/0.553 and HiFi 0.867/0.804.",
+  "Simulator residue: untagged.convert still passes well 'expected' and detail 'ok' from the true step. Acceptance: well Reads carry no 'expected' key; detail answers are computed for the step that AttributedSource.detail_question() names; test_live_attribution_ii.py stays green.",
+  "Route dispenses that arrive after a plate map is used up to the next wells step ahead (well:drop_map_done is 1,458 LoFi and 4,707 HiFi at 300 runs, bg 0.5). Acceptance: drop_map_done falls, with no background-0 R-AI-4/5 loss on either tier.",
+  "Add far-wrong-well and plate-offset error types to the simulator. Acceptance: live recall is reported beside oracle recall for each type.",
+  "Planner ruling on spec (a): keep the deferred 'late' default or switch to the literal 'next'. Acceptance: the ruling is recorded in the cycle log. If 'next', flip DEFAULT_RESYNC and log the background-0 shortfall: HiFi R-AI-4 0.862 at seed 7 and 0.854 at seed 11."
+ ],
+ "followups": [
+  "In-hand cue for R2 lookalikes. Needs a sim change (assistant/sim/untagged.py and perception.py owners) so label Reads say whether the item is in hand or only in view; the attributor then lets in-hand reads take precedence. Acceptance: HiFi wrong_object lost at background 0.5, 300 runs seed 7, below 177 of 1,044, with both tiers' background-0 R-AI-4/5 not below 0.707/0.553 (LoFi) and 0.866/0.804 (HiFi).",
+  "Sim residue: untagged.convert still passes well 'expected' and detail 'ok' from the true step, and its docstring residue note (lines 37-42) is stale. Its owner should drop 'expected' from well Reads and compute each detail answer for the step that AttributedSource.detail_question() names. Acceptance: no 'expected' key in well Reads, and test_live_attribution_ii.py stays green.",
+  "Dispenses after a plate map is used up are dropped (well:drop_map_done 1,741 LoFi and 4,978 HiFi at 300 runs, background 0.5). Route them to the next wells step ahead, moving the position, as for values. Acceptance: drop_map_done falls, with no background-0 R-AI-4/5 loss on either tier.",
+  "Measure settle_s from the B-7 pilot logs: the 95th-percentile gap between consecutive reads of an unchanged display value at one step, plus the rate of stale peak-hold reads after a step change. Acceptance: data/live-attribution-ii.yaml#live-attributor-ii-policy.settle_s gets a MEASURED or URL source.",
+  "Camera 'due' rule (item (d)): try a due rule gated by the display history (a new showing while p's value is still due). Acceptance: LoFi live FA/h rises at most 0.02 at 300 runs, and the owner updates the pinned test through a rule review.",
+  "The LoFi runtime (build/lofi/runtime/lofi_cue_inputs.py) should take the VLM detail question and the plate-map cue from AttributedSource.detail_question() and expected_well(). Acceptance: a runtime test shows the cue's expected well equals the attributor's.",
+  "Add a per-design ai.policy.resync key (as for hold) if pilot data show the tiers need different settings. Acceptance: live_run reads the design's value and the 300-run sweeps are reported per setting.",
+  "Report to the build/lofi owner: build/lofi/tests/test_lofi_cad.py::test_without_build123d fails in the main tree. Acceptance: it passes in the full suite.",
+  "assistant/sim owner: write resync (attribute.DEFAULT_RESYNC) and settle_s (attribute.DEFAULT_SETTLE_S) beside hold and due in the live report and the scored brief. Acceptance: both keys appear in sim_<tier>_live.json and sim_<tier>.json.",
+  "B-7 pilot logging. Per session with logged step boundaries, record: the gap between consecutive reads of an unchanged display value (settle_s); the share of display reads at a step that show the previous step's value (stale re-read rate); label reads of the previous step's item within 30 s after each 'next' (late-resync false positives); the longest run of missed tip-over-well reads (well_max_skip); and which reading kinds belong to the step left after a label-driven move (provisional_checks, work_checks). Acceptance: every record in data/live-attribution-ii.yaml#live-attributor-ii-policy gets a MEASURED or URL src.",
+  "build/lofi owner: the runtime (build/lofi/runtime/lofi_cue_inputs.py) should take the VLM question and the plate-map cue from AttributedSource.detail_question() and expected_well(). Label the cue 'next well by count', because after a missed dispense it shows the already-filled well. Acceptance: a runtime test shows the cue's well equals the attributor's.",
+  "Add a per-design ai.policy.resync key only if pilot data show the two tiers need different settings. Acceptance: live_run reads the design's value and reports the 300-run sweeps per setting."
+ ]
+}
