@@ -1,6 +1,8 @@
 # HiFi rev 2 options (cycle 2, item hifi-rev2-research; B-44, B-53). Research note: research/hifi-rev2-trades.md.
 # Every record id starts with rev2-. Values read 2026-12-04 unless the src says otherwise. Derived values name their
-# inputs; a derivation that rests on an ASSUMED input is tagged ASSUMED.
+# inputs; a derivation that rests on an ASSUMED input is tagged ASSUMED, and every other derived spec without a URL is
+# tagged UNVERIFIED (the same 0.5 grade an untagged derived src gets). Fixer pass 2026-12-05: numbers rebased on the
+# HiFi rev 1.1 tree (designs/hifi/params.yaml sha256 4d43e37c..., designs/hifi/bom.csv b418b145..., BOM $9,403.07).
 
 # ------------------------------------------------------------------------------ Part A: display chain (R-DSP-7, a6)
 - id: rev2-displaymodule-dm-adttr-028
@@ -23,13 +25,18 @@
     per_eye_mode: {v: "not published: neither the page nor the PDF says whether the two LVDS outputs carry the left and right halves of one input frame, mirror one image, or drive one dual-link panel", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (all 5 pages read 2026-12-04)", tag: null}
     frame_buffering: {v: "not published (no latency, line-buffer or frame-buffer statement)", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (all 5 pages read 2026-12-04)", tag: null}
     mass_g: {v: "not published (store JSON grams field 0)", src: "https://www.displaymodule.com/products.json?limit=250 (variant grams 0 for both variants)", tag: null}
+    listed_panel_lvds_lanes: {v: "1 clock + 4 data pairs per screen (single-link LVDS)", src: "https://www.displaymodule.com/products.json?limit=250&page=1 (handle 0-7-inch-micro-oled-high-brightness-display-1920x1080-3000nits-with-lvds, SKU DM-OLEDC070-661 $399, body: '4-Lane Data RXIN0± to RXIN3± 1-Lane Clock CLKIN±'; re-read 2026-12-05)", tag: null}
+    interface_match_dmgtx0068wuna: {v: "no as listed: the outputs are sized for single-link 1 clock + 4 data 1920 x 1080 panels; the DMGTX0068WUNA needs 2 clock + 10 data pairs at 1.8 V and 1920 x 1200; only a custom build could drive it (B-53 quote)", src: "derived: listed_panel_lvds_lanes above against data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface.lvds_clock_pairs and .lvds_data_pairs", tag: UNVERIFIED}
+    per_eye_res_if_split: {v: "at most 960 x 1080 per eye if a 1920 x 1080 input were split side by side; mirroring would give both eyes the same image", src: "derived: listed resolution 1920 x 1080 (resolution spec above); the split mode itself is not published", tag: UNVERIFIED}
+    external_5v_needed: {v: "5 V supply of at least 800 mA when the source's HDMI 5 V cannot deliver it (the J401's HDMI 5 V current is not published)", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-028.pdf (sec. 1.1 / electrical table: 5 V supply capacity more than 800 mA)", tag: null}
   notes: >-
     The only DisplayModule store item that goes straight from HDMI (the J401's only video output) to LVDS (the
-    DMGTX0068WUNA input), so it would remove the DM-ADTTR-019 HDMI-to-USB-C stage and the quote-only USB-C binocular
-    board. Not confirmed for the DMGTX0068WUNA: the listed panel is 1920 x 1080, the DMGTX panel is 1920 x 1200 and its
-    FPC pin table has 2 LVDS clock and 10 data pairs (data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface). A
-    scout extract says the listed ECX335-class panel uses 2 clock + 8 data pairs (UNVERIFIED, not read here). Ask in the
-    B-53 quote. Price saving against rev 1 (driver proxy $701 + DM-ADTTR-019 $99): $651.
+    DMGTX0068WUNA input). As listed it does not fit the DMGTX0068WUNA: its listed panel DM-OLEDC070-661 is a single-link
+    1 clock + 4 data LVDS panel at 1920 x 1080, while the DMGTX panel is 1920 x 1200 with 2 LVDS clock and 10 data pairs at
+    1.8 V (data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface). It is a candidate only as a custom dual-link build
+    (B-53 quote; price unknown). A chain built on it would also need a 2 m HDMI-to-Micro-HDMI cable and a 5 V >= 0.8 A
+    lead (prices not read). The $651 saving against rev 1 (driver proxy $701 + DM-ADTTR-019 $99 - $149) holds only if a
+    custom build sells at the listed price.
 
 - id: rev2-displaymodule-dm-adttr-016
   category: other
@@ -59,13 +66,13 @@
   name: DisplayModule DM-ADTTR-041 USB-C (DP Alt) to MIPI adapter for micro-OLED, 2D/3D switching
   vendor: DisplayModule
   price_usd: 299
-  price_src: "https://www.displaymodule.com/products/type-c-to-mipi-adapter-for-micro-oled (store catalogue products.json?limit=250: variants DM-ADTTR-037/039/041/046 $299.00 each; sister handle type-c-to-mipi-adapter-for-micro-oled-one DM-ADTTR-038/040/042/045 $299.00; read 2026-12-04)"
+  price_src: "https://www.displaymodule.com/products/type-c-to-mipi-adapter-for-micro-oled (store catalogue products.json?limit=250: variants DM-ADTTR-037/039/041/046 $299.00 each, DM-ADTTR-041 = 'for 0.5 in Micro Display'; sister handle type-c-to-mipi-adapter-for-micro-oled-one DM-ADTTR-038/040/042/045 $299.00; read 2026-12-04, re-read 2026-12-05)"
   seen: 2026-12-04
   availability: shipping
   specs:
     per_eye_mode: {v: "3D mode: the input frame is divided into left and right parts, one per panel", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table: 2D/3D switching; '3D mode: Input content is divided into left and right parts')", tag: null}
-    max_input_2d: {v: "1600 x 1200 at 60 Hz", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table)", tag: null}
-    max_input_3d: {v: "3200 x 1200 at 60 Hz", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table)", tag: null}
+    max_input_2d: {v: "1600 x 1200 at 60 Hz", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table); the store page body (products.json, handle type-c-to-mipi-adapter-for-micro-oled, re-read 2026-12-05) says 'Maximum Resolution in 2D Mode Up to 2560x2560 at 60Hz'", tag: CONFLICT}
+    max_input_3d: {v: "3200 x 1200 at 60 Hz (1600 x 1200 per eye, below the 1920 x 1200 panel)", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (mode table); the store page body (same handle, re-read 2026-12-05) says 'Maximum Resolution in 3D Mode Up to 3840x1920 at 75Hz' (1920 x 1920 per eye)", tag: CONFLICT}
     output: {v: MIPI, src: "https://www.displaymodule.com/products/type-c-to-mipi-adapter-for-micro-oled (title and body: Type-C to MIPI)", tag: null}
     interface_match_dmgtx0068wuna: {v: "no: MIPI out and USB-C DP Alt in (the J401 has HDMI only, so DM-ADTTR-019 would also be needed)", src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: Display 1* HDMI 2.1)", tag: null}
     frame_buffering: {v: "not published", src: "https://www.displaymodule.com/cdn/shop/files/ADTTR-041.pdf (all 6 pages read 2026-12-04)", tag: null}
@@ -137,21 +144,24 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    mtp_ms_60hz_0buf: {v: 30.0, src: "derived: 5 ms IMU period + 16.7 ms render + 8.3 ms half scan-out (designs/hifi/params.yaml tracking.motion_to_photon_ms itemisation)", tag: null}
-    mtp_ms_60hz_1buf: {v: 46.7, src: "derived: 30.0 ms floor + 16.7 ms for one buffered frame", tag: null}
-    mtp_ms_60hz_2buf: {v: 63.4, src: "derived: 30.0 ms floor + 2 x 16.7 ms buffered frames", tag: null}
-    err_deg_60hz_0buf: {v: 0.312, src: "derived: calc.metrics.registration_err with pose 0.20, calib 0.16, 30 deg/s, MTP 30.0 ms, residual 0.133 x 30.0 / 20 = 0.199 (design.md sec. 6 constant-rate scaling)", tag: null}
-    err_deg_60hz_1buf: {v: 0.504, src: "derived: as err_deg_60hz_0buf at MTP 46.7 ms, residual 0.310 (rev 1 value)", tag: null}
-    err_deg_60hz_2buf: {v: 0.840, src: "derived: as err_deg_60hz_0buf at MTP 63.4 ms, residual 0.420", tag: null}
+    mtp_ms_60hz_0buf: {v: 30.0, src: "derived: 5 ms IMU period + 16.7 ms render + 8.3 ms half scan-out (designs/hifi/params.yaml tracking.motion_to_photon_ms itemisation); ASSUMED: the floor with zero converter, VIO and compositor time (designs/hifi/params.yaml tracking.motion_to_photon_ms note) and zero bridge buffering, which no vendor publishes; a direct-HDMI Oculus DK2 chain measured 44.6-47.05 ms (PMC5470788, cited in that note); B-53 quote and FM-5 measure it", tag: ASSUMED}
+    mtp_ms_60hz_1buf: {v: 46.7, src: "derived: 30.0 ms floor (zero converter, VIO and compositor time) + 16.7 ms for one buffered frame", tag: UNVERIFIED}
+    mtp_ms_60hz_2buf: {v: 63.4, src: "derived: 30.0 ms floor + 2 x 16.7 ms buffered frames", tag: UNVERIFIED}
+    err_deg_60hz_0buf: {v: 0.312, src: "derived: calc.metrics.registration_err with pose 0.20, calib 0.16, 30 deg/s, MTP 30.0 ms (ASSUMED floor, mtp_ms_60hz_0buf), residual 0.133 x 30.0 / 20 = 0.199 (design.md sec. 6 constant-rate scaling; residual constants data/hifi-parts.yaml#lavalle-2014-head-prediction, UNVERIFIED)", tag: ASSUMED}
+    err_deg_60hz_1buf: {v: 0.504, src: "derived: as err_deg_60hz_0buf at MTP 46.7 ms, residual 0.310 (rev 1 value; LaValle constants UNVERIFIED)", tag: UNVERIFIED}
+    err_deg_60hz_2buf: {v: 0.840, src: "derived: as err_deg_60hz_0buf at MTP 63.4 ms, residual 0.420 (LaValle constants UNVERIFIED)", tag: UNVERIFIED}
     err_deg_latewarp_0buf: {v: 0.262, src: "derived: MTP 5 + 3 (late warp, ASSUMED) + 8.3 = 16.3 ms, residual 0.108, same formula", tag: ASSUMED}
     err_deg_latewarp_1buf: {v: 0.335, src: "derived: MTP 16.3 + 16.7 = 33.0 ms (late warp 3 ms ASSUMED), residual 0.219", tag: ASSUMED}
     err_deg_120hz_1buf: {v: 0.288, src: "derived: MTP 5 + 8.33 + 8.33 + 4.17 = 25.8 ms at a 120 Hz drive that no driver is shown to support, residual 0.171", tag: UNVERIFIED}
     err_deg_60hz_1buf_constant_ratio: {v: 0.316, src: "derived: MTP 46.7 ms with a constant residual 0.133 (linear error growth, https://arxiv.org/pdf/2007.14084 p.7 Fig. 9)", tag: CONFLICT}
-    breakeven_mtp_ms_constant_rate: {v: 28.0, src: "derived: MTP at which registration_err reaches 0.3 deg with the constant-rate residual", tag: null}
-    breakeven_mtp_ms_constant_accel: {v: 34.2, src: "derived: MTP at which registration_err reaches 0.3 deg with the constant-acceleration residual 0.052 x (MTP/20)^2 (design.md sec. 6)", tag: null}
-    err_floor_deg: {v: 0.256, src: "derived: rss(0.20, 0.16) with zero lag", tag: null}
+    breakeven_mtp_ms_constant_rate: {v: 28.0, src: "derived: MTP at which registration_err reaches 0.3 deg with the constant-rate residual (LaValle constants UNVERIFIED)", tag: UNVERIFIED}
+    breakeven_mtp_ms_constant_accel: {v: 34.2, src: "derived: MTP at which registration_err reaches 0.3 deg with the constant-acceleration residual 0.052 x (MTP/20)^2 (design.md sec. 6; LaValle constants UNVERIFIED)", tag: UNVERIFIED}
+    breakeven_mtp_ms_constant_ratio: {v: 39.2, src: "derived: MTP at which registration_err reaches 0.3 deg with a constant residual 0.133 (linear error growth, https://arxiv.org/pdf/2007.14084 p.7 Fig. 9)", tag: CONFLICT}
+    err_floor_deg: {v: 0.256, src: "derived: rss(data/hifi-parts.yaml#topotag-apriltag-pose-benchmark.pose_err_deg_at_400mm 0.20, data/hifi-parts.yaml#rcicp-ost-calibration-benchmark.calib_err_deg_spaam_stylus 0.16) with zero lag", tag: UNVERIFIED}
   notes: >-
-    Computed with calc.metrics.registration_err from the working tree 2026-12-04. The residual constants 0.194 / 1.463
+    Computed with calc.metrics.registration_err from the working tree 2026-12-04. The 30.0 ms 0-buffer MTP is the
+    design's own floor (zero converter, VIO and compositor time), so it and its error are tagged ASSUMED: a vendor answer
+    on buffering cannot establish them, only FM-5 can. The residual constants 0.194 / 1.463
     (constant-rate) and 0.076 / 1.463 (constant-acceleration) are the design's own (data/hifi-parts.yaml#lavalle-2014-head-prediction,
     UNVERIFIED there). With the design's constant-rate scaling no 60 Hz chain reaches 0.3 deg without a late warp: even
     zero buffering gives 0.312. A late warp with zero buffering (0.262) or a 120 Hz drive with at most one buffered
@@ -422,72 +432,99 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    gpu_mhz_maxn: {v: 918, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 1, Orin NX 16GB original: 1024 CUDA cores, 918 MHz; read 2026-12-04); also https://raw.githubusercontent.com/ultralytics/ultralytics/main/docs/en/guides/nvidia-jetson.md (spec table: GPU Max Frequency 918 MHz)", tag: null}
-    gpu_mhz_maxn_super: {v: 1173, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 1, Orin NX 16GB Super: 1173 MHz)", tag: null}
-    gpu_mhz_25w: {v: 408, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (third-party copy of an NVIDIA 2024 nvpmodel file: POWER_MODEL ID=3 NAME=25W, GPU MAX_FREQ 408000000, TPC_PG_MASK 240)", tag: UNVERIFIED}
-    gpu_mhz_15w: {v: 612, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (POWER_MODEL ID=2 NAME=15W: GPU MAX_FREQ 612000000, TPC_PG_MASK 252, 4 CPU cores online, EMC uncapped)", tag: UNVERIFIED}
-    gpu_mhz_10w: {v: 612, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (POWER_MODEL ID=1 NAME=10W: GPU MAX_FREQ 612000000, TPC_PG_MASK 252, EMC MAX_FREQ 2133000000)", tag: UNVERIFIED}
-    tpc_active_25w: {v: 4, src: "derived: TPC_PG_MASK 240 gates bits 4-7 only, so all 4 TPCs of the 1024-core GPU stay on (nvpmodel.conf above)", tag: UNVERIFIED}
-    tpc_active_15w: {v: 2, src: "derived: TPC_PG_MASK 252 gates bits 2-7, leaving 2 of 4 TPCs (nvpmodel.conf above)", tag: UNVERIFIED}
-    emc_mhz_10w: {v: 2133, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (10W: EMC MAX_FREQ 2133000000)", tag: UNVERIFIED}
+    gpu_mhz_maxn: {v: 918, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 2, Orin NX 16GB original: 1024 CUDA cores, 918 MHz; read 2026-12-04, table number re-checked 2026-12-05); also https://raw.githubusercontent.com/ultralytics/ultralytics/main/docs/en/guides/nvidia-jetson.md (spec table: GPU Max Frequency 918 MHz)", tag: null}
+    gpu_mhz_maxn_super: {v: 1173, src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 2, Orin NX 16GB Super: 1173 MHz)", tag: null}
+    orin_nano_8gb_gpu_mhz: {v: [625, 1020], src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 2, Orin Nano 8GB: 1024 CUDA cores, 625 MHz original, 1020 MHz Super; DRAM 68 / 102 GB/s; re-read 2026-12-05)", tag: null}
+    vit_gain_super_orin_nx_16gb: {v: [1.10, 1.25], src: "https://developer.nvidia.com/blog/nvidia-jetpack-6-2-brings-super-mode-to-nvidia-jetson-orin-nano-and-jetson-orin-nx-modules/ (Table 14, Orin NX 16GB original vs Super Mode, seven ViTs: perf gain 1.10-1.25x for a 918 -> 1173 MHz (1.278x) GPU clock; re-read 2026-12-05)", tag: null}
+    gpu_mhz_25w: {v: 408, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (third-party copy of an NVIDIA 2024 nvpmodel file: POWER_MODEL ID=3 NAME=25W, GPU MAX_FREQ 408000000, TPC_PG_MASK 240); the file is NVIDIA's MAXN SUPER flashing config (ID 0 MAXN_SUPER, ID 4 40W at 1173 MHz) edited by a third party with non-NVIDIA modes ID 5 30W_MAX_CPU, ID 6 30W_MAX_PVA, ID 7 35W_MAX_DLA (PM_CONFIG DEFAULT=5); Seeed says the J401 must not run the Super configs, and the non-Super config in Seeed's J401 image was not read (re-read 2026-12-05)", tag: UNVERIFIED}
+    gpu_mhz_15w: {v: 612, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (POWER_MODEL ID=2 NAME=15W: GPU MAX_FREQ 612000000, TPC_PG_MASK 252, 4 CPU cores online, EMC uncapped); the file is NVIDIA's MAXN SUPER flashing config (ID 0 MAXN_SUPER, ID 4 40W at 1173 MHz) edited by a third party with non-NVIDIA modes ID 5 30W_MAX_CPU, ID 6 30W_MAX_PVA, ID 7 35W_MAX_DLA (PM_CONFIG DEFAULT=5); Seeed says the J401 must not run the Super configs, and the non-Super config in Seeed's J401 image was not read (re-read 2026-12-05)", tag: UNVERIFIED}
+    gpu_mhz_10w: {v: 612, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (POWER_MODEL ID=1 NAME=10W: GPU MAX_FREQ 612000000, TPC_PG_MASK 252, EMC MAX_FREQ 2133000000); the file is NVIDIA's MAXN SUPER flashing config (ID 0 MAXN_SUPER, ID 4 40W at 1173 MHz) edited by a third party with non-NVIDIA modes ID 5 30W_MAX_CPU, ID 6 30W_MAX_PVA, ID 7 35W_MAX_DLA (PM_CONFIG DEFAULT=5); Seeed says the J401 must not run the Super configs, and the non-Super config in Seeed's J401 image was not read (re-read 2026-12-05)", tag: UNVERIFIED}
+    tpc_active_25w: {v: 4, src: "derived: TPC_PG_MASK 240 gates bits 4-7 only, so all 4 TPCs of the 1024-core GPU stay on (nvpmodel.conf above); the file is NVIDIA's MAXN SUPER flashing config (ID 0 MAXN_SUPER, ID 4 40W at 1173 MHz) edited by a third party with non-NVIDIA modes ID 5 30W_MAX_CPU, ID 6 30W_MAX_PVA, ID 7 35W_MAX_DLA (PM_CONFIG DEFAULT=5); Seeed says the J401 must not run the Super configs, and the non-Super config in Seeed's J401 image was not read (re-read 2026-12-05)", tag: UNVERIFIED}
+    tpc_active_15w: {v: 2, src: "derived: TPC_PG_MASK 252 gates bits 2-7, leaving 2 of 4 TPCs (nvpmodel.conf above); the file is NVIDIA's MAXN SUPER flashing config (ID 0 MAXN_SUPER, ID 4 40W at 1173 MHz) edited by a third party with non-NVIDIA modes ID 5 30W_MAX_CPU, ID 6 30W_MAX_PVA, ID 7 35W_MAX_DLA (PM_CONFIG DEFAULT=5); Seeed says the J401 must not run the Super configs, and the non-Super config in Seeed's J401 image was not read (re-read 2026-12-05)", tag: UNVERIFIED}
+    emc_mhz_10w: {v: 2133, src: "https://raw.githubusercontent.com/limshoonkit/handheld_mapper/main/scripts/nvpmodel.conf (10W: EMC MAX_FREQ 2133000000); the file is NVIDIA's MAXN SUPER flashing config (ID 0 MAXN_SUPER, ID 4 40W at 1173 MHz) edited by a third party with non-NVIDIA modes ID 5 30W_MAX_CPU, ID 6 30W_MAX_PVA, ID 7 35W_MAX_DLA (PM_CONFIG DEFAULT=5); Seeed says the J401 must not run the Super configs, and the non-Super config in Seeed's J401 image was not read (re-read 2026-12-05)", tag: UNVERIFIED}
     mem_bw_gbps: {v: 102.4, src: "https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/ (spec table: 16GB 128-bit LPDDR5 102.4GB/s)", tag: null}
     vlm_power_w_15w_mode: {v: [14.1, 14.8], src: "https://arxiv.org/pdf/2607.09520 (Jetson Orin NX in 15 W mode: average VLM inference power 14.1-14.8 W across InternVL3-1B and Qwen2.5-VL-3B and both prompts, Sec. 4 / Fig. 4; read 2026-12-04)", tag: null}
-    llm_gen_latency_s_maxn: {v: 32.704, src: "https://arxiv.org/pdf/2412.15352 (Table III, Orin NX 16GB, Pythia-1.4b, median generation latency MAXN 32.704 s; read 2026-12-04)", tag: null}
-    llm_gen_latency_s_25w: {v: 51.132, src: "https://arxiv.org/pdf/2412.15352 (Table III: 25W 51.132 s, 1.56x MAXN)", tag: null}
-    llm_gen_latency_s_15w: {v: 62.216, src: "https://arxiv.org/pdf/2412.15352 (Table III: 15W 62.216 s, 1.90x MAXN)", tag: null}
-    llm_gen_latency_s_10w: {v: 62.81, src: "https://arxiv.org/pdf/2412.15352 (Table III: 10W 62.810 s)", tag: null}
+    llm_gen_latency_s_maxn: {v: 32.704, src: "https://arxiv.org/pdf/2412.15352 (Table III, Orin NX 16GB, Pythia-1.4b, 4-bit quantization column, median total token generation latency MAXN 32.704 s; read 2026-12-04)", tag: null}
+    llm_gen_latency_s_25w: {v: 51.132, src: "https://arxiv.org/pdf/2412.15352 (Table III, Pythia-1.4b, 4-bit quantization column: 25W 51.132 s, 1.56x MAXN)", tag: null}
+    llm_gen_latency_s_15w: {v: 62.216, src: "https://arxiv.org/pdf/2412.15352 (Table III, Pythia-1.4b, 4-bit quantization column: 15W 62.216 s, 1.90x MAXN)", tag: null}
+    llm_gen_latency_s_10w: {v: 62.81, src: "https://arxiv.org/pdf/2412.15352 (Table III, Pythia-1.4b, 4-bit quantization column: 10W 62.810 s, 1.92x MAXN)", tag: null}
+    llm_gen_latency_s_maxn_noquant: {v: 46.23, src: "https://arxiv.org/pdf/2412.15352 (Table III, Orin NX 16GB, Pythia-1.4b, no-quantization column: MAXN 46.230 s; re-read 2026-12-05)", tag: null}
+    llm_gen_latency_s_25w_noquant: {v: 98.056, src: "https://arxiv.org/pdf/2412.15352 (Table III, Pythia-1.4b, no quantization: 25W 98.056 s, 2.12x MAXN)", tag: null}
+    llm_gen_latency_s_15w_noquant: {v: 106.109, src: "https://arxiv.org/pdf/2412.15352 (Table III, Pythia-1.4b, no quantization: 15W 106.109 s, 2.30x MAXN)", tag: null}
+    llm_gen_latency_s_10w_noquant: {v: 112.441, src: "https://arxiv.org/pdf/2412.15352 (Table III, Pythia-1.4b, no quantization: 10W 112.441 s, 2.43x MAXN)", tag: null}
   notes: >-
-    The nvpmodel copy is third-party (UNVERIFIED); NVIDIA's own module power-mode table was not read. Seeed's wiki says
+    The nvpmodel copy is third-party (UNVERIFIED) and user-edited: it is the MAXN SUPER flashing config with three
+    non-NVIDIA modes added (30W_MAX_CPU, 30W_MAX_PVA, 35W_MAX_DLA; default ID 5), so it does not show the caps of the
+    non-Super config in Seeed's J401 image; NVIDIA's own module power-mode table was not read (docs.nvidia.com refused). Seeed's wiki says
     MAXN SUPER must not be enabled on the J401. arXiv 2607.09520 also finds output tokens dominate VLM latency and energy
     (each output token costs 11-39x an input token), which backs a short-answer cap.
 
 - id: rev2-vlm-latency-per-power-mode
   category: statistic
-  name: R-AI-2 VLM check latency per Orin NX power mode (derived)
+  name: R-AI-2 VLM check latency per Orin NX power mode (derived; rebased on HiFi rev 1.1 leaves)
   vendor: derived (this note)
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
   specs:
-    vit_ms_15w_maxn_basis: {v: 232.2, src: "derived: 77.4 ms (Edge-LLM Orin NX benchmark) x (4 TPC x 918 MHz) / (2 TPC x 612 MHz) = x3.000, assuming the benchmark ran at MAXN (918 MHz) and the 15 W caps of rev2-orin-nx-power-modes (UNVERIFIED)", tag: UNVERIFIED}
-    prefill_ms_15w_maxn_basis: {v: 651.6, src: "derived: 217.2 ms x 3.000 (same scaling)", tag: UNVERIFIED}
-    vit_ms_15w_super_basis: {v: 296.7, src: "derived: 77.4 ms x (4 x 1173) / (2 x 612) = x3.833, if the benchmark ran at MAXN SUPER", tag: UNVERIFIED}
-    prefill_ms_15w_super_basis: {v: 832.6, src: "derived: 217.2 ms x 3.833", tag: UNVERIFIED}
-    decode_ms_5_tokens: {v: 157.7, src: "derived: 5 tokens / 31.7 tok/s (Edge-LLM Orin NX Qwen3-VL-4B decode); EMC is uncapped at 15 W, so decode is not scaled", tag: UNVERIFIED}
-    total_ms_25w_maxn_basis: {v: 1441.5, src: "derived: 111.1 capture + 20 transfer + 16.7 render + (77.4 + 217.2) x (918 / 408) + 630.9 decode (20 tokens)", tag: UNVERIFIED}
-    total_ms_25w_super_basis: {v: 1625.7, src: "derived: as above with x (1173 / 408)", tag: UNVERIFIED}
-    total_ms_15w_maxn_basis: {v: 1662.5, src: "derived: 147.8 + 294.6 x 3.000 + 630.9", tag: UNVERIFIED}
-    total_ms_15w_super_basis: {v: 1908.0, src: "derived: 147.8 + 294.6 x 3.833 + 630.9", tag: UNVERIFIED}
-    total_ms_10w_maxn_basis: {v: 1978.1, src: "derived: 147.8 + 294.6 x 3.000 + 630.9 x 3200 / 2133 (EMC cap; 3200 MHz = 102.4 GB/s / 16 B / 2)", tag: UNVERIFIED}
-    total_ms_15w_5tok_maxn_basis: {v: 1189.3, src: "derived: 147.8 + 883.8 + 157.7", tag: UNVERIFIED}
-    total_ms_15w_5tok_super_basis: {v: 1434.8, src: "derived: 147.8 + 1129.3 + 157.7", tag: UNVERIFIED}
+    vit_ms_15w_maxn_basis: {v: 232.2, src: "derived: 77.4 ms (Edge-LLM Orin NX benchmark) x (4 TPC x 918 MHz) / (2 TPC x 612 MHz) = x3.000, if the benchmark ran at MAXN (918 MHz) and the 15 W caps of rev2-orin-nx-power-modes (UNVERIFIED); ASSUMED model (upper bound on the slowdown): ViT and prefill time linear in 1 / (active TPCs x GPU MHz); NVIDIA's Super-mode Table 14 shows Orin NX 16GB ViT gains of only 1.10-1.25x for a 1.278x clock (rev2-orin-nx-power-modes.vit_gain_super_orin_nx_16gb), and arXiv 2412.15352 Table III measured 1.56x (25 W) and 1.90x (15 W) on LLM generation where this model predicts 2.25x and 3.0x", tag: ASSUMED}
+    prefill_ms_15w_maxn_basis: {v: 651.6, src: "derived: 217.2 ms x 3.000 (same scaling); ASSUMED model (upper bound on the slowdown): ViT and prefill time linear in 1 / (active TPCs x GPU MHz); NVIDIA's Super-mode Table 14 shows Orin NX 16GB ViT gains of only 1.10-1.25x for a 1.278x clock (rev2-orin-nx-power-modes.vit_gain_super_orin_nx_16gb), and arXiv 2412.15352 Table III measured 1.56x (25 W) and 1.90x (15 W) on LLM generation where this model predicts 2.25x and 3.0x", tag: ASSUMED}
+    vit_ms_15w_super_basis: {v: 296.7, src: "derived: 77.4 ms x (4 x 1173) / (2 x 612) = x3.833, if the benchmark ran at MAXN SUPER; ASSUMED model (upper bound on the slowdown): ViT and prefill time linear in 1 / (active TPCs x GPU MHz); NVIDIA's Super-mode Table 14 shows Orin NX 16GB ViT gains of only 1.10-1.25x for a 1.278x clock (rev2-orin-nx-power-modes.vit_gain_super_orin_nx_16gb), and arXiv 2412.15352 Table III measured 1.56x (25 W) and 1.90x (15 W) on LLM generation where this model predicts 2.25x and 3.0x", tag: ASSUMED}
+    prefill_ms_15w_super_basis: {v: 832.6, src: "derived: 217.2 ms x 3.833; ASSUMED model (upper bound on the slowdown): ViT and prefill time linear in 1 / (active TPCs x GPU MHz); NVIDIA's Super-mode Table 14 shows Orin NX 16GB ViT gains of only 1.10-1.25x for a 1.278x clock (rev2-orin-nx-power-modes.vit_gain_super_orin_nx_16gb), and arXiv 2412.15352 Table III measured 1.56x (25 W) and 1.90x (15 W) on LLM generation where this model predicts 2.25x and 3.0x", tag: ASSUMED}
+    decode_ms_5_tokens: {v: 157.7, src: "derived: 5 tokens / 31.7 tok/s (Edge-LLM Orin NX Qwen3-VL-4B decode), unscaled: a lower bound at 15 W, since decode is memory-bound and EMC is uncapped at 15 W, but arXiv 2412.15352 Table III measured 1.90x slower 4-bit generation at 15 W than MAXN (2.30x unquantized)", tag: CONFLICT}
+    decode_ms_5_tokens_15w_scaled: {v: 300.0, src: "derived: 157.7 ms x 1.902 (arXiv 2412.15352 Table III, Orin NX 16GB, Pythia-1.4b 4-bit, 15W 62.216 / MAXN 32.704 s); 362.0 ms at the unquantized 2.295x", tag: UNVERIFIED}
+    non_model_ms_rev1_1: {v: 258.0, src: "derived: designs/hifi/params.yaml (sha256 4d43e37c...) latency.vlm capture 111.1 + transfer 130.2 + render 16.7", tag: UNVERIFIED}
+    total_ms_rev1_1_leaves: {v: 1183.5, src: "derived: designs/hifi/params.yaml rev 1.1 latency.vlm sum 111.1 + 130.2 + 77.4 + 217.2 + 630.9 + 16.7 (benchmark clocks, 20-token answer)", tag: UNVERIFIED}
+    total_ms_25w_maxn_basis: {v: 1551.7, src: "derived: 258.0 non-model (designs/hifi/params.yaml rev 1.1 latency.vlm: capture 111.1 + transfer 130.2 + render 16.7) + (77.4 + 217.2) x (918 / 408) + 630.9 decode (20 tokens); ASSUMED model (upper bound on the slowdown): ViT and prefill time linear in 1 / (active TPCs x GPU MHz); NVIDIA's Super-mode Table 14 shows Orin NX 16GB ViT gains of only 1.10-1.25x for a 1.278x clock (rev2-orin-nx-power-modes.vit_gain_super_orin_nx_16gb), and arXiv 2412.15352 Table III measured 1.56x (25 W) and 1.90x (15 W) on LLM generation where this model predicts 2.25x and 3.0x", tag: ASSUMED}
+    total_ms_25w_super_basis: {v: 1735.9, src: "derived: as above with x (1173 / 408)", tag: ASSUMED}
+    total_ms_15w_maxn_basis: {v: 1772.7, src: "derived: 258.0 + 294.6 x 3.000 + 630.9 (same ASSUMED model)", tag: ASSUMED}
+    total_ms_15w_super_basis: {v: 2018.2, src: "derived: 258.0 + 294.6 x 3.833 + 630.9 (same ASSUMED model)", tag: ASSUMED}
+    total_ms_10w_maxn_basis: {v: 2088.3, src: "derived: 258.0 + 294.6 x 3.000 + 630.9 x 3200 / 2133 (EMC cap; 3200 MHz = 102.4 GB/s / 16 B / 2) (same ASSUMED model)", tag: ASSUMED}
+    total_ms_15w_5tok_maxn_basis: {v: 1299.5, src: "derived: 258.0 + 883.8 + 157.7 (decode unscaled; same ASSUMED model)", tag: ASSUMED}
+    total_ms_15w_5tok_super_basis: {v: 1545.0, src: "derived: 258.0 + 1129.3 + 157.7 (decode unscaled; same ASSUMED model); fails R-AI-2 (<= 1500 ms) by 45 ms", tag: ASSUMED}
+    total_ms_15w_5tok_maxn_basis_decode_scaled: {v: 1441.9, src: "derived: 258.0 + 883.8 + 300.0 (decode x 1.902)", tag: ASSUMED}
+    total_ms_15w_5tok_super_basis_decode_scaled: {v: 1687.4, src: "derived: 258.0 + 1129.3 + 300.0 (decode x 1.902)", tag: ASSUMED}
+    total_ms_15w_5tok_uniform_1_90x: {v: 1118.5, src: "derived: 258.0 + (294.6 + 157.7) x 1.902, i.e. if ViT and prefill slowed only as much as LLM generation did in arXiv 2412.15352 Table III (15W vs MAXN, 4-bit)", tag: ASSUMED}
+    total_ms_15w_5tok_super_basis_m3_capture: {v: 1467.2, src: "derived: total_ms_15w_5tok_super_basis - 77.8 ms (capture 111.1 -> 33.3 ms at 30 fps, which a USB 3.1 Gen 1 link is not shown to carry at 12 MP: rev2-luxonis-oak-ffc-4p.usb_full_res_fps_gen1); transfer 130.2 kept", tag: ASSUMED}
+    model_ms_15w_5tok_maxn_basis: {v: 1041.5, src: "derived: 883.8 + 157.7 (ViT + prefill + decode only)", tag: ASSUMED}
+    model_ms_15w_5tok_super_basis: {v: 1287.0, src: "derived: 1129.3 + 157.7 (ViT + prefill + decode only)", tag: ASSUMED}
   notes: >-
-    The design's 1,073 ms uses benchmark clocks while claiming the 25 W mode, whose GPU cap (408 MHz) is far below
-    either benchmark clock; in the same table Orin Nano 8GB (1024 cores, 625 MHz or more) is 1.79x slower than Orin NX on
-    Qwen3-VL-2B prefill, so the NX benchmark ran well above 408 MHz. arXiv 2412.15352 measured 1.90x slower generation
-    at 15 W than MAXN, so decode may also slow at 15 W; FM-20 measures it.
+    Rebased 2026-12-05 on the HiFi rev 1.1 leaves (VLM transfer 130.2 ms, so today's R-AI-2 is 1,183.5 ms, not the
+    rev 1 1,073 ms). The design uses benchmark clocks while claiming the 25 W mode, whose GPU cap (408 MHz in the
+    third-party nvpmodel copy) is far below either benchmark clock. Which clock the Edge-LLM benchmark ran at is not
+    published. The Orin Nano 8GB / Orin NX ratios in the same table (Qwen3-VL-2B ViT 141.3 / 77.1 = 1.83x, prefill
+    167.2 / 93.5 = 1.79x, decode 1.62x) lie above NVIDIA's own measured ViT ratios for Nano-original vs NX-original
+    (1.41-1.72x over seven ViTs) and inside Nano-original vs NX-Super (1.66-2.13x) (Super-mode post Tables 12 and 14),
+    so they favour the Super basis, which is also the conservative design value. The linear TPC x MHz scaling is an upper bound and decode-unscaled a lower bound, so
+    the 15 W, 5-token VLM path lies somewhere from about 1,118 ms to 1,687 ms. FM-20 decides.
 
 - id: rev2-runtime-options
   category: statistic
-  name: R-WER-2 runtime per 99.75 Wh bank for rev 2 power options (derived)
+  name: R-WER-2 runtime per 99.75 Wh bank for rev 2 power options (derived; rebased on HiFi rev 1.1 power items)
   vendor: derived (this note)
   price_usd: null
   price_src: null
   seen: 2026-12-04
   availability: unknown
   specs:
-    load_w_max_for_3h: {v: 28.26, src: "derived: 99.75 Wh x 0.85 / 3 h (design battery and conversion efficiency)", tag: null}
-    runtime_h_25w_depth_off: {v: 2.531, src: "derived: 84.79 Wh / 33.5 W (tracker 3.5 -> 3.0 W: OAK-D SR base 2.5-3 W, stereo depth subsystem up to 0.5 W, https://docs.luxonis.com/hardware/products/OAK-D%20SR.md)", tag: null}
-    runtime_h_15w: {v: 3.533, src: "derived: 84.79 Wh / 24.0 W (compute 25 -> 15 W, data/sensing-compute-power.yaml#seeed-recomputer-j4012.power_modes_w)", tag: null}
-    runtime_h_15w_depth_off: {v: 3.608, src: "derived: 84.79 Wh / 23.5 W", tag: null}
-    runtime_h_10w: {v: 4.462, src: "derived: 84.79 Wh / 19.0 W", tag: null}
-    runtime_h_15w_oak_d_pro: {v: 3.391, src: "derived: 84.79 Wh / 25.0 W (OAK-D Pro AF 6 W typ, datasheet, replacing tracker 3.5 W + camera 1.5 W)", tag: null}
-    runtime_h_max_at_34w_faa: {v: 2.50, src: "derived: 100 Wh FAA carry-on cap (data/sensing-compute-power.yaml#faa-lithium-battery-carry-on) x 0.85 / 34 W", tag: null}
+    load_w_max_for_3h: {v: 28.26, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 3 h", tag: ASSUMED}
+    load_w_rev1_1: {v: 38.2, src: "derived: designs/hifi/params.yaml rev 1.1 power.items compute 25 + displays_and_driver 6.2 + radios_and_carrier 2.0 + tracker_oak_d_sr 3.5 + world_camera_and_extension 1.5", tag: UNVERIFIED}
+    runtime_h_rev1_1: {v: 2.220, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 38.2 W", tag: ASSUMED}
+    runtime_h_25w_depth_off: {v: 2.249, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 37.7 W (tracker 3.5 -> 3.0 W: OAK-D SR base 2.5-3 W, stereo depth subsystem up to 0.5 W, https://docs.luxonis.com/hardware/products/OAK-D%20SR.md)", tag: ASSUMED}
+    runtime_h_15w: {v: 3.007, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 28.2 W (compute 25 -> 15 W, data/sensing-compute-power.yaml#seeed-recomputer-j4012.power_modes_w)", tag: ASSUMED}
+    runtime_h_15w_depth_off: {v: 3.061, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 27.7 W (15 W mode and OAK-D SR depth off)", tag: ASSUMED}
+    runtime_h_10w: {v: 3.655, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 23.2 W (compute 10 W)", tag: ASSUMED}
+    runtime_h_15w_oak_d_pro: {v: 2.904, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 29.2 W (15 W mode; OAK-D Pro AF 6 W typ, datasheet, replacing tracker 3.5 W + camera 1.5 W)", tag: ASSUMED}
+    runtime_h_15w_m3: {v: 3.236, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 26.2 W (15 W mode; OAK-FFC 4P set 3.0 W docs basis, data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-4p.power_w, replacing tracker 3.5 W + camera 1.5 W)", tag: ASSUMED}
+    runtime_h_15w_m3_d1: {v: 3.578, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 23.7 W (as runtime_h_15w_m3, and displays_and_driver 6.2 -> 3.7 W if a custom DM-ADTTR-028 build removes the DM-ADTTR-019 2.5 W proxy)", tag: ASSUMED}
+    runtime_h_25w_d1: {v: 2.375, src: "derived: 84.79 Wh (99.75 Wh x conversion_eff 0.85, ASSUMED: FM-8, designs/hifi/params.yaml power.conversion_eff) / 35.7 W (displays_and_driver 6.2 -> 3.7 W only)", tag: ASSUMED}
+    runtime_h_max_at_38_2w_faa: {v: 2.225, src: "derived: 100 Wh FAA carry-on cap (data/sensing-compute-power.yaml#faa-lithium-battery-carry-on) x 0.85 (ASSUMED: FM-8) / 38.2 W", tag: ASSUMED}
   notes: >-
-    The 15 W items are a module power cap, not a measured draw; arXiv 2607.09520 measured 14.1-14.8 W during VLM
-    inference in that mode (rev2-orin-nx-power-modes.vlm_power_w_15w_mode). No bank under the 100 Wh cap reaches 3 h
-    at 34 W.
+    Rebased 2026-12-05 on rev 1.1, whose displays_and_driver item rose from 2.0 to 6.2 W, so today's R-WER-2 is 2.22 h,
+    not 2.49 h. The 15 W items are a module power cap, not a measured draw; arXiv 2607.09520 measured 14.1-14.8 W during
+    VLM inference in that mode (rev2-orin-nx-power-modes.vlm_power_w_15w_mode). No bank under the 100 Wh cap reaches 3 h
+    at 38.2 W. Every runtime rests on conversion_eff 0.85 (ASSUMED: FM-8), hence the ASSUMED tags.
 
 # ------------------------------------------------------------------------------ Part D: R-AI-5 / R-AI-8 options
 - id: rev2-sartorius-picus-2-lh-747041

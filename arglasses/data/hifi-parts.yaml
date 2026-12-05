@@ -94,6 +94,26 @@
     percent higher. Two are bought: (1) DFR0884 USB-A 5 V output to the DM-ADTTR-019 USB-C power input; (2) the
     Sartorius balance's USB-C port to the J4012 (the fallback to its RS232 port).
 
+- id: seeed-flat-hdmi-1m-109990056
+  category: other
+  name: Seeed Flat HDMI Male to Male Cable 1 m (SKU 109990056), J4012 HDMI to DM-ADTTR-019
+  vendor: Seeed Studio
+  price_usd: 3.95
+  price_src: "https://www.seeedstudio.com/Flat-HDMI-Male-to-Male-Cable-1M-Support-3D-For-HDTV-computer-tablets-cable-p-2142.html (read with WebFetch 2026-12-04: 'USD$2.77' with original price '$3.95'; the higher original price is used; no stock wording; curl gets a Cloudflare challenge)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    length_m: {v: 1, src: "https://www.seeedstudio.com/Flat-HDMI-Male-to-Male-Cable-1M-Support-3D-For-HDTV-computer-tablets-cable-p-2142.html ('Cable length: 1meters')"}
+    max_mode: {v: "4096 x 2160 at 30 Hz; HDMI 1.4 devices; 'High Speed HDMI Cable'", src: "https://www.seeedstudio.com/Flat-HDMI-Male-to-Male-Cable-1M-Support-3D-For-HDTV-computer-tablets-cable-p-2142.html ('Supports up to 4096 x 2160 30Hz display', 'all HDMI devices including 1.4', 'The High Speed HDMI Cable')"}
+  notes: >-
+    Added by the cycle-2 fixer (engineering red team): the display chain is J4012 HDMI -> DM-ADTTR-019, and the 019
+    store page (read 2026-12-04) lists no included cable and tells the buyer to 'Use HDMI and USB-C cables that match
+    the required video, data and power functions'; it does not name its HDMI connector type (full size, mini or micro),
+    so a Type-A-to-Type-A cable fitting it is a check on arrival (an adapter if not). Bandwidth: 3840x1200 at 60 Hz
+    needs a pixel clock of about 296 MHz with reduced blanking (4000 x 1235 x 60, derived), the same as the cable's
+    stated 4096x2160 at 30 Hz (about 297 MHz), so the cable is at its stated limit: a Premium High Speed (HDMI 2.0)
+    cable is the fallback if the link drops out (not priced). Both ends sit on the belt, so 1 m is enough.
+
 # ------------------------------------------------------------------------------------------------ near-focus lenses
 - id: lensabl-sv-cr39-ar-pair
   category: other
@@ -142,7 +162,7 @@
 
 - id: ar-coating-reflectance-spectacle-lens
   category: statistic
-  name: Per-surface luminous reflectance of anti-reflection coatings on lenses (published values)
+  name: Per-surface reflectance of anti-reflection coatings on eyeglass lenses (Revak) and on lab sol-gel glass samples (PMC9716534)
   vendor: Revak 1979 (Radiology 131:793, PMID 441392); J Sol-Gel Sci Technol 2022 (PMC9716534)
   price_usd: null
   price_src: not sold
@@ -152,10 +172,14 @@
     reflectance_uncoated_per_surface: {v: 0.0425, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=441392 (abstract: 'reduced from 4.25% for uncoated lenses to 0.5% for multi-layer coated lenses')"}
     reflectance_multilayer_per_surface: {v: 0.005, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=441392 (abstract, eyeglass lenses)"}
     reflectance_three_layer_per_surface_max: {v: 0.0060, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9716534&metadataPrefix=pmc (Table: three-layer AR 1 and 2, single side R 0.60 and 0.59 %)"}
-    reflectance_two_layer_per_surface_max: {v: 0.0098, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9716534&metadataPrefix=pmc (Table: two-layer AR 1 and 2, single side R 0.95 and 0.98 %)"}
-    lens_t_two_surfaces_at_two_layer_max: {v: 0.9805, src: "derived: (1 - 0.0098)^2 = 0.98050, both faces of one lens at the worst published two-layer value above; bulk absorption not included"}
+    reflectance_two_layer_per_surface_max: {v: 0.0098, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9716534&metadataPrefix=pmc (Table 2: two-layer AR 1 and 2, single side R 0.95 and 0.98 %; lab sol-gel coatings spin-coated on one side of glass, not spectacle-lens coatings; the paper does not say whether R is luminous/photopic)"}
+    lens_t_two_surfaces_at_two_layer_max: {v: 0.9805, src: "derived: (1 - 0.0098)^2 = 0.98050, both faces of one lens at the higher of the two PMC9716534 two-layer sol-gel samples (reflectance_two_layer_per_surface_max above); bulk absorption not included"}
   notes: >-
     Both sources were read on 2026-12-04 (Revak through the PubMed eutils API; PMC9716534 through the PMC OAI API).
+    Cycle-2 fixer (red team, sources and integrity lenses): PMC9716534 is a review of industrial sol-gel coatings; its
+    0.95-0.98 % are two lab two-layer sol-gel samples on glass, not a survey of published spectacle AR coatings, so
+    0.98 % is "the higher of two lab samples", not "the worst published" value. Revak's 0.5 % is the eyeglass-lens
+    multilayer figure. Lensabl's own per-surface reflectance is an order condition (written figure, <= 1.246 % needed).
     PMC9716534 measured sol-gel AR on glass with the back face blacked out (single-side R; uncoated glass 4.23-4.24 %,
     T 91.83-91.88 %); its hard coat is described on a CR-39 substrate. Neither is Lensabl's coating, whose reflectance is
     not published: FM-6 measures the delivered lenses. A Hoya white-paper extract (not read) says ISO 8980-4 caps an AR
@@ -219,6 +243,9 @@
     The Jetson driver is verified by Arducam on L4T 35.x (JetPack 5); the VLM runtime in
     data/hifi-parts.yaml#tensorrt-edge-llm-orin-nx-qwen3-vl-4b needs JetPack 7.2 (open question). The generic record
     data/sensing-compute-power.yaml#arducam-imx519-16mp-af has no price or FOV; this record is the specific SKU.
+    Rev 1.1 stock (scout 1 extracts): DigiKey US out of stock; The Pi Hut GBP 24.10 with 4 left. No stocked US listing
+    at $24.99 was found; design.md section 1 carries The Pi Hut's price converted at 1.35 USD/GBP (recall, UNVERIFIED)
+    as the high value.
 
 - id: arducam-lan-extension-orin
   category: other
@@ -237,10 +264,30 @@
     boards instead of third-party carrier boards'; the J4012's J401 carrier is Seeed's (2x 15-pin CSI), so support on the
     J4012 is a first measurement (design.md build step 4), and the docs give 'up to 15 meters' against the blog's 10 m (CONFLICT,
     not used by the design). The included LAN cable is 1 m; whether 1 m reaches from the head to the belt is checked at
-    fit (a longer Cat6 cable is not priced). Cycle-1 notes follow.
+    fit. Cycle-2 fixer: the 1 m cable is the same length as the OAK-D SR cable the design judges too short for the
+    head-to-belt run, so a 7 ft (2.13 m) Cat6 patch cable is now a BOM line (record monoprice-cat6-patch-7ft); the docs
+    page (read with curl 2026-12-04) says the kit puts a camera 'up to 15 meters away', so 2.13 m is inside the claimed
+    range (its '3 meter ... works normally' sentence is about the multi-camera kit, not the U6279). Cycle-1 notes follow.
     Carries the IMX519 CSI-2 link from the head to the belt over an Ethernet cable. The extract says a longer 15-22 pin
     FPC is needed on Orin Nano/NX. Whether the Ethernet cable is included, and IMX519 compatibility at 4656x3496, are
     not confirmed (first measurement).
+
+- id: monoprice-cat6-patch-7ft
+  category: other
+  name: Monoprice Cat6 Ethernet patch cable, 7 ft (2.13 m), head-to-belt run of the Arducam U6279 LAN kit
+  vendor: Monoprice
+  price_usd: 7.33
+  price_src: "UNVERIFIED: search extract of https://www.walmart.com/ip/48605240 (2026-12-04: Monoprice Cat6 7 ft patch cable, black and white listed at $7.32 and $7.33; the higher is used; no 2 m Monoprice length was found, 7 ft is the nearest; walmart.com is not an allowed host)"
+  seen: 2026-12-04
+  availability: unknown
+  specs:
+    length_m: {v: 2.13, src: "derived: 7 ft x 0.3048 m/ft = 2.13 m (length from the search extract of https://www.walmart.com/ip/48605240)"}
+  notes: >-
+    Added by the cycle-2 fixer (engineering and integrity red team): the U6279 kit includes a 1 m LAN cable (RobotShop
+    extract), the same length as the OAK-D SR's own cable that the design judges too short for the head-to-belt run.
+    Seeed's only Cat6 cable is 1 m ($0.90, https://www.seeedstudio.com/Cat6-Ethernet-Cable-1-Meter-p-4086.html, read with
+    WebFetch 2026-12-04). The Arducam docs (read) claim the kit reaches 'up to 15 meters'. The included 1 m cable is the
+    spare. Stock not shown.
 
 # ------------------------------------------------------------------------------------------------ eye protection
 - id: uvex-stealth-otg-s3970hs
@@ -273,6 +320,17 @@
     (record eyepro-ansi-isea-z87-1-2020-text of this cycle's eye-protection-integration side item, from the standard
     text at law.resource.org), which would give display.transmittance 0.654 (fails R-DSP-5), so FM-6 measures the
     goggle lens.
+    Cycle-2 fixer (red-team extracts, 2026-12-04): DK Hardware lists the S3970HS at $47.14 each, in stock, under a URL
+    marked product-discontinued (https://www.dkhardware.com/honeywell-safety-s3970hs-uvex-stealth-otg-product-discontinued-3634113.html);
+    Zoro $25.89 (also flagged discontinued); Airgas HONS3970HS $22.22. Two retailers flag the SKU discontinued, so
+    availability is not settled: the in-stock fallbacks are Uline S-20753 and Airgas HONS3970HS / HONS3970HSF. The
+    design carries DK Hardware's $47.14 as the high-value sensitivity (design.md section 1). Break-even for R-DSP-5:
+    the goggle must transmit >= 0.910 (0.70 / (0.80 x 0.9805^2)); the lens is polycarbonate, whose bare Fresnel
+    transmittance is at most 0.901 (n 1.590 at 546 nm, Sultanova 2009 dispersion fit in the refractiveindex.info
+    database, https://raw.githubusercontent.com/polyanskiy/refractiveindex.info-database/master/database/data/organic/(C16H14O3)n%20-%20polycarbonate/nk/Sultanova.yml,
+    read 2026-12-04; R 5.19 % per face), so 0.92 rests on the lens coatings (R.S. Hughes lists VLT 92 % for the
+    sibling S3970DF, engineering-lens search extract). Vent type (indirect or non-vented) is not in any source read;
+    the D3 claim (Honeywell page extract, not confirmed for this SKU) would rule out direct vents.
 
 - id: uvex-stealth-otg-s3971hs
   category: other
@@ -424,7 +482,9 @@
     micro-OLEDs, listed for the 0.71 in 1920x1080 OLED); variants Double Screen $149 (DM-ADTTR-028) and Single Screen
     $99. Its 2 W is the proxy for the driver board's power until the B-53 quote gives the real figure. Whether 2 W
     includes a panel is not stated; the design adds the DMGTX panels' own 0.85 W each on top, so the proxy errs high
-    if it does.
+    if it does, and low if the one 2 W figure on a page selling both the Single ($99) and Double Screen ($149) variants
+    is the single-screen board's (store products.json read 2026-12-04 by the cycle-2 fixer: 'for Double Screen' 149.00,
+    'for Single Screen' 99.00, one power figure).
 
 - id: displaymodule-dm-adttr-016-power-proxy
   category: other
@@ -441,7 +501,9 @@
   notes: >-
     Not bought. The DM-ADTTR-019 page lists only the 5 V / 3 A it passes to the head, not its own draw; this is the
     nearest DisplayModule HDMI-input bridge board with a published current, used as the 019's proxy (2.5 W, above the
-    028's 2 W, so the higher of the two vendor bridge figures).
+    028's 2 W, so the higher of the two vendor bridge figures). The page sells Double Screen ($109) and Single Screen
+    ($99) variants under one 500 mA figure (store products.json read 2026-12-04, cycle-2 fixer), so it may be the
+    single-screen figure.
 
 # ------------------------------------------------------------------------------------------------ connected tools
 - id: norbar-nortronic-43536
@@ -473,6 +535,11 @@
     Norbar's data software). The #43513 adapter has no price anywhere found, so rev 1.1 takes the live link direct over
     BLE from the AX210, with Norbar's GATT/ASCII profile requested with the order; #43513 is the fallback, quoted with
     the wrench, and is not a BOM line.
+    Cycle-2 fixer (red team): the #43513 adapter is the only documented live-data path (handbook 34472, extract), and
+    direct BLE rests on one extract saying Norbar gives the GATT profile on request. So the live torque link is an
+    order condition, not a settled part: Norbar's BLE data profile in writing, or a written #43513 price. Without one,
+    R-SNS-5's torque tool and connected_tools[0] are not buildable live, and the #43513 cost is not in any total. A
+    reviewer search for a #43513 price also found none.
 
 - id: mettler-toledo-me203e
   category: connected_tool
@@ -499,7 +566,7 @@
   name: Sartorius Entris II Essential BCE323I-1S milligram balance, 320 g x 1 mg, internal isoCAL adjustment, RS232 9-pin + USB-C
   vendor: Sartorius
   price_usd: 1920
-  price_src: "https://www.sartorius.com/resource/blob/1589380/93cc5d27f85aa4979a91cd58f3c8c479/link-promo-entris-ii-pricing-data.pdf (US list price table 'BCE323I-1S Entris II Essential Balance int cal 320g, 1mg $1,920.00', special $1,344.00 'valid only for the US until December 31st, 2024'; PDF dated 2024-06-14; read with WebFetch and pdftotext 2026-12-04, curl got an Akamai 403)"
+  price_src: "UNVERIFIED: June 2024 US list, not a current price: 'BCE323I-1S Entris II Essential Balance int cal 320g, 1mg $1,920.00' (special $1,344.00 'valid only for the US until December 31st, 2024') in the Sartorius Entris II promo price list dated 2024-06-14, https://www.sartorius.com/resource/blob/1589380/93cc5d27f85aa4979a91cd58f3c8c479/link-promo-entris-ii-pricing-data.pdf, read with WebFetch and pdftotext 2026-12-04 (curl got an Akamai 403); the current price is not readable (shop.sartorius.com refused); 2026-12-04 search extracts for the same SKU: labfilterz.com original $1,940, Krackeler $2,157.80, Weber Scientific $1,640.72, Rice Lake 2026 sheet part 197396 'Consult' (one reviewer extract quotes $2,650; www.ricelake.com does not resolve here)"
   seen: 2026-12-04
   availability: unknown
   specs:
@@ -519,6 +586,18 @@
     so the order confirms the current price; stock and lead time are not shown. That the BCE323I speaks SBI is read
     from the line brochure and a sibling-model manual, so the kinds leaf stays UNVERIFIED and FM-12 sends an SBI print
     command on arrival.
+    Cycle-2 fixer: the red team (all three lenses) showed the $1,920 is a 30-month-old promotional-list price whose
+    special offer expired 2024-12-31, so price_src now starts UNVERIFIED (grade 0.5, not 1.0 as a current read price).
+    Same-SKU prices in search extracts of 2026-12-04: labfilterz.com 'original price' $1,940
+    (https://labfilterz.com/products/sartorius-bce323i-1s-entris-ii-precision-balance-with-internal-calibration-320-g-x-1-mg),
+    Krackeler $2,157.80 (fixer's search-result summary of https://krackeler.com/catalog/product/11036/Sartorius-Entris-174-II-Balances;
+    model attribution not confirmed), Weber Scientific SARBCE323I-1S $1,640.72
+    (https://www.weberscientific.com/sartorius-entris-ii-essential-precision-balances), and one $1,239 street price;
+    Rice Lake part 197396 is the BCE323I-1S: the fixer's and one reviewer's extracts of
+    https://www.ricelake.com/media/nvblbztg/2026_entrisii_essen_precision.pdf show 'Consult', another reviewer extract
+    quotes a $2,650.00 list (disputed; host not reachable). design.md section 1 carries Krackeler's $2,157.80 as the
+    high value and Rice Lake's $2,650 as an unconfirmed risk row. The 'Entris is $205.30 cheaper than the ME203E'
+    comparison sets a 2024 list against a 2026 web promotional price.
 
 - id: seeed-usb-rs232-isolated-103990383
   category: other
@@ -601,6 +680,10 @@
     The headset pairs with the AX210 over Bluetooth, so the dongle of the UC version is not needed. The design's 35 g
     mass leaf cites the OpenComm2 product page extract; the 2025 Upgrade's own mass was not read. Parent record:
     data/sensing-compute-power.yaml#shokz-opencomm2 (recall $199).
+    Cycle-2 fixer (engineering red team): the Bluetooth-only headset moves the ASR microphone path to BlueZ HFP on L4T
+    over the AX210, which also carries the NorTronic BLE link; the parent record notes that the UC version's USB dongle
+    'avoids BlueZ HFP' and that HFP gives 16 kHz wideband at best. The HFP path is checked at build step 4 and FM-11;
+    the fallback is the OpenComm2 UC 2025 Upgrade with dongle at $199.95 (price_src above), +$40.
 
 # ------------------------------------------------------------------------------------------------ evidence (benchmarks)
 - id: tensorrt-edge-llm-orin-nx-qwen3-vl-4b
