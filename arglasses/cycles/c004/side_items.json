@@ -1,0 +1,268 @@
+{
+ "rationale": "Cycle-4 side lanes: deferred candidates from the cycle-4 lens planners (cycles/c004/plan.json \"deferred\"), run outside the 8-item cap with files disjoint from every plan item and from each other. Unscored lanes; the integrator folds each in.",
+ "items": [
+  {
+   "id": "lofi-order-killfacts",
+   "role": "researcher",
+   "title": "LoFi order-week kill-fact check: G2 onboarding and firmware against the community BLE hosts, the shared Pi 5 radio, U6248 autofocus and supply, and a priced Z87.1 \u00a79.10 wear-gate route",
+   "owned_files": [
+    "research/lofi-order-risks.md",
+    "data/lofi-order-risks.yaml"
+   ],
+   "read_first": [
+    "research/README.md",
+    "data/README.md",
+    "research/g2-display-path.md",
+    "research/eye-protection-integration.md",
+    "research/lofi-first-article-kit.md",
+    "designs/lofi/design.md",
+    "backlog.md"
+   ],
+   "scouts": [
+    "Even Realities G2 A first setup and firmware: does a new unit need the Even app and an account before any BLE host can drive it? Does first pairing push a firmware update, and can it be declined? What is the newest G2 firmware and its date? Which firmware versions do men-g2-ble-gateway (commit ea00f2b56754368946d7cb53ff4f8c43b17745c8), even-g2-rs, even-g2-js and the MentraOS G2 code state or show support for (READMEs, changelogs, protocol constants on raw.githubusercontent.com)? Is there any published text-display run from Linux/BlueZ, in particular a Raspberry Pi, on stock firmware? `gh api` to these repositories is not enabled here: use raw.githubusercontent.com, www.evenrealities.com and docs.mentra.glass (allowed).",
+    "Raspberry Pi 5 on-board radio (CYW43455, shared BLE and Wi-Fi): is a continuous BLE audio-notification stream (LC3, about 100 packets/s) plus BLE writes, alongside 2.4 GHz Wi-Fi uploads, documented to work or to degrade (throughput, latency, dropouts)? What mitigations exist: 5 GHz Wi-Fi, a USB BLE dongle and its current draw against the Pi 5's 600 mA USB limit at 5 V 3 A? Sources: raspberrypi/documentation, kernel or BlueZ notes, community reports (mark them UNVERIFIED).",
+    "Arducam U6248 LAN-cable CSI extension kit with a Raspberry Pi 5 and Camera Module 3: does it pass the CM3's autofocus control (I2C to the VCM)? Does it run 4608x2592 at about 14 fps? How are the Tx and Rx boards powered, at what draw? Is hot-unplugging the LAN cable tolerated? Which US sellers stock it now, and which equivalent Arducam kits exist? Sources: docs.arducam.com and www.arducam.com (allowed), search extracts.",
+    "Z87.1-2020 \u00a79.10 lateral coverage test route for a smart-glasses-under-OTG-protector assembly: a priced EN 168:2001 or ISO 18526-4 medium headform (Cadex, Humanetics or others), or a per-test price from a Z87.1 test lab (ICS Laboratories, Intertek, SEI, Colts). Does SEI or ISEA guidance address electronic eyewear worn under an OTG protector? Sources: safetyequipment.org and law.resource.org (allowed), lab pages and search extracts (UNVERIFIED)."
+   ],
+   "instructions": "This is an order-week kill-fact check for LoFi rev 1.2, done before the user decides to order. The decision is backlog B-53(1), and the G2 A offer carries priceValidUntil 2026-12-31.\n\nWrite two files:\n- `research/lofi-order-risks.md`, in the format of research/README.md: summary, findings tables with date seen and confidence tags, numbered sources;\n- `data/lofi-order-risks.yaml`: records per data/README.md, every spec `{v, src}`. Search-engine extracts are UNVERIFIED. Unknowns are `ASSUMED: <what replaces it>`, naming the M-test.\n\nDo not edit designs/, any other data file, any other research note, or research/INDEX.md (the integrator regenerates it).\n\nHosts:\n- Do not retry hosts that backlog B-53 lists as refused (MCR, Arbill, PiShop, Adafruit, RobotShop, Newegg, pip.raspberrypi.com and the rest).\n- Use the BRIEF's allowed hosts and raw.githubusercontent.com. `gh api` to third-party repositories is not enabled in this sandbox.\n- List every host you tried and its answer.\n\nOne section per question. Each section ends with a go, hold or unknown line for the order decision and names the M-test that settles it on delivery.\n\n- **A. Display path (kill fact a; design.md \u00a72a, M27).** G2 onboarding: does it need the app and an account? Is the firmware update forced? What is the newest version? Which versions each community host supports, and is there any Linux/BlueZ text-display run on stock firmware? Compare with research/g2-display-path.md (read 2026-12-04) and say what is new. Propose exact edits to the M27 step-1 procedure, written in the note; the designer applies them later.\n- **B. Shared radio (kill fact d; design.md M1 \"full load\").** BLE mic stream plus text writes plus Wi-Fi on the Pi 5's single CYW43455. Cover the risk and the mitigations, with the cost and the USB current-limit effect of a dongle.\n- **C. Camera link (kill facts b and c; M3, M10, M17).** U6248 autofocus passthrough, full-resolution frame rate, power, hot-unplug tolerance, US availability and equivalents.\n- **D. Wear-gate route** (B-67 remainder; design.md M12-HF and \u00a76a). A dated headform price or a lab per-test price, and any SEI or ISEA guidance on electronic eyewear under OTG protectors.\n\nEnd with a table with the columns: kill fact | finding | source | effect on ordering (go / hold / unknown) | settling M-test.\n\nChecks: the YAML loads (`python3 -c \"import yaml,sys; yaml.safe_load(open(sys.argv[1]))\" data/lofi-order-risks.yaml`), and `python3 -m calc.sources` reports 0 errors (your file adds no lint errors).\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "(1) Both files exist. The data file has at least 12 records, and every spec is `{v, src}` with a URL, UNVERIFIED (search extract) or ASSUMED src naming its replacement. (2) Each of sections A-D ends with a go, hold or unknown line that cites its sources and names the settling M-test. (3) The final kill-fact table covers kill facts (a), (b), (c), (d) and the wear-gate route. (4) No refused host from B-53 was retried, and the report lists every host tried with its answer. (5) `python3 -m calc.sources` reports 0 errors. (6) `git status --short` shows only the two owned files.",
+   "expected_effect": "No direct score change. It retires or narrows the LoFi kill facts still open before ordering: (a) firmware and onboarding, (d) the shared radio, and (b)/(c) extender autofocus and supply. It prices the wear-gate route (B-67) that must be settled before anyone wears the build. It also gives the user a go/hold table for an order this month.",
+   "targets": [
+    "LoFi kill facts (a), (b), (c), (d)",
+    "wear gate M12-HF route (B-67)",
+    "B-53(1) order decision"
+   ],
+   "backlog_ids": [
+    "B-67",
+    "B-53"
+   ]
+  },
+  {
+   "id": "lofi-m1-m3-harness",
+   "role": "builder",
+   "title": "LoFi measurement harnesses (B-86): M1 gateway probe and photodiode/scope latency analyser, M3 frame-drop counter, M4 engine-step timer, all DRYRUN-safe",
+   "owned_files": [
+    "build/lofi/measure/",
+    "build/lofi/tests/test_lofi_measure.py"
+   ],
+   "read_first": [
+    "CYCLE.md",
+    "designs/lofi/design.md",
+    "designs/README.md",
+    "build/lofi/README.md",
+    "build/lofi/runtime/lofi_dryrun_io.py",
+    "build/lofi/runtime/lofi_mock_gateway.py",
+    "build/lofi/runtime/lofi_g2_gateway.py",
+    "build/lofi/bringup/lofi_bringup.py",
+    "data/lofi-first-article-kit.yaml"
+   ],
+   "scouts": [
+    "OpenHantek6022 (the open-source Hantek 6022 scope software): the exact CSV export format (header lines, column names and units, time base, how two channels are laid out). Read it from its source on raw.githubusercontent.com (the exporter code and docs), and give a minimal example file.",
+    "Raspberry Pi camera frame timestamps for drop counting: the rpicam-vid `--save-pts` output file format, and Picamera2 per-frame metadata keys (SensorTimestamp, FrameDuration, any frame sequence counter), with units. Sources: raspberrypi/documentation and raspberrypi/picamera2 on raw.githubusercontent.com.",
+    "Toggling a GPIO from Python on a Raspberry Pi 5 with low jitter: the libgpiod v2 Python API (gpiod.request_lines, set_value), the Pi 5 gpiochip naming (RP1 gpiochip4 versus gpiochip0 after the kernel change), the typical toggle latency, and a photodiode front end suitable for timing a microLED/waveguide flash on a Hantek 6022 (sourced circuit). Sources: raspberrypi/documentation, libgpiod docs on raw.githubusercontent.com or kernel.org mirrors, sensor datasheets on allowed hosts.",
+    "men-g2-ble-gateway at commit ea00f2b56754368946d7cb53ff4f8c43b17745c8 (raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway): does any endpoint or WebSocket event let a client learn that a fast-text POST was replaced before it was sent, or was displayed (queue state, ack, status fields)? Quote the API.md lines and the client.py functions."
+   ],
+   "instructions": "A second LoFi builder item (backlog B-86). It retires the STATE.md \"Not ready\" entry \"M1/M3 timing harnesses\" and makes R-AI-1 (583 ms against 600 ms, 17 ms of headroom) testable on delivery day. You own only `build/lofi/measure/` and `build/lofi/tests/test_lofi_measure.py`. Import `build/lofi/runtime/lofi_dryrun_io.py` (DRYRUN writers and out-dir rules), `runtime/lofi_mock_gateway.py` and `bringup/lofi_bringup.py` (Pi 5 detection, record writer), but never modify them. If a helper you need is private, copy it into `measure/` with a comment naming its origin.\n\n1. **M1 probe** (`build/lofi/measure/lofi_m1.py probe`).\n   - POST cue-size texts (the renderer's line and byte limits, `runtime/lofi_cue_render.py`) to `POST /api/display` at queue intervals 100, 50, 20 and 8 ms (design.md M1), 1,000 sends per interval.\n   - Each text carries a sequence id. Space non-ALERT sends at 2 x the interval, as the runtime does.\n   - Record the host monotonic and unix times of each send and reply, and the reply body.\n   - Flag reorders and replaced sends where the gateway API allows it (scout 4). If it cannot be detected, say so and count only HTTP-level failures.\n   - Optional: a GPIO marker high at each send, through a libgpiod v2 backend with a mock backend for tests (scout 3).\n   - Output is DRYRUN unless `--unit-id` is given AND the host is a Pi 5 (the lofi_bringup rule).\n2. **M1 analyser** (`lofi_m1.py analyse --csv FILE`).\n   - Read an OpenHantek6022 CSV export (scout 1) with the GPIO marker on one channel and a photodiode on the other.\n   - Find each marker edge and the first photodiode threshold crossing after it. Threshold and debounce are CLI options, with documented defaults.\n   - Report per-event latency, median and p95 (numpy linear interpolation, as `calc.sources` uses), and a bootstrap 95% CI.\n   - Report pass or fail against 260 ms (Pi host) and 250 ms (phone branches) from design.md \u00a72a.\n   - Also support a second time base: the probe's host-clock send log aligned to the scope trace when no marker channel is present.\n3. **M3 counter** (`lofi_m3.py`).\n   - Read `rpicam-vid --save-pts` files or a Picamera2 per-frame metadata JSONL (scout 2).\n   - Modes: 4608x2592 at 14.35 fps (`data/sensing-compute-power.yaml#rpi-camera-module-3.camera_fps_full_res`) and 2304x1296 at 56.03 fps (design.md kill fact b), over 10-minute runs.\n   - A drop is a gap of more than 1.5 nominal frame periods. Report achieved fps.\n   - `--run` shells out to rpicam-vid only when it is installed.\n4. **M4 timer** (`lofi_m4.py`). Time the assistant engine step plus the string compare over at least 10,000 events from an exported session (for example `python3 -m assistant.session --export WL-1 --design lofi --out ...`, replayed through `assistant.session`). Report median and p95 in ms. DRYRUN off a Pi 5.\n5. **Records.** Each tool writes one record in the measurement form of designs/README.md (lines 85-140): id, value, unit, stat, readings (or a readings file), n, method (the M-id), unit_id, date, by, instrument, plus `backs:`, the one params leaf it would back (P15(c)).\n   - Write only to `--out` or `$ARGLASSES_OUT`, never to `measurements/`.\n   - The first line is DRYRUN unless the real-unit conditions hold. Even then the user reviews the record and copies it into `measurements/` (CYCLE.md \"Dry runs are not measurements\").\n6. **`build/lofi/measure/README.md`.** How to run each tool in the STATE.md \"First on delivery\" order; the photodiode and GPIO wiring with named pins; the pass lines.\n\n**Tests** (pytest, no hardware):\n- a synthetic scope CSV with 200 events at known offsets gives median and p95 within 1 ms of truth, on both time bases, and marker edges are found under added noise;\n- the probe against `lofi_mock_gateway` on loopback sends 1,000 posts in order, none reordered or dropped; a run spaced below the interval reports the replaced sends, or the documented limitation;\n- a synthetic pts file with 7 injected gaps gives exactly 7 drops in both modes;\n- every record written in a test begins with DRYRUN and has the measurement-form fields, including `backs`;\n- nothing is written outside `tmp_path`;\n- the mock GPIO records one marker per send.\n\n**Rules.** Own only these paths. No MEASURED src. Never write under `build/lofi/safety/`. Edit nothing under `assistant/` or `designs/`. Run `python3 -m pytest -q build/lofi`, then `python3 -m pytest -q`. build/lofi/README.md belongs to lofi-route-c-cad this cycle: put your usage notes in build/lofi/measure/README.md and give the README line you want added in your report.\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "(1) `python3 -m pytest -q` passes, and `python3 -m pytest -q build/lofi/tests/test_lofi_measure.py` has at least 10 passing tests, none needing hardware. (2) The analyser recovers the synthetic fixture's median and p95 within 1 ms on both time bases. (3) The probe against the mock gateway logs 1,000 ordered sends per interval with host send and reply times. (4) M3 counts exactly the injected gaps. (5) Every written record's first line is DRYRUN, it carries the designs/README.md fields plus `backs:`, and it lands only under the out dir. (6) `build/lofi/measure/README.md` gives the delivery-day procedure and the pass lines (260 / 250 ms). (7) `git status --short` shows changes only under the owned paths.",
+   "expected_effect": "No score change. Retires the \"Not ready: M1/M3 timing harnesses\" entry, so on delivery M1 decides R-AI-1 (17 ms of headroom) and M3 decides `camera.fps` and `latency.fast.transfer` (ASSUMED) through the LAN extender. These are the first measurements that can raise LoFi's evidence above the assumption-capped grades.",
+   "targets": [
+    "STATE.md Build status: Not ready - M1/M3 timing harnesses",
+    "R-AI-1 (M1)",
+    "latency.fast.transfer, camera.fps (M3)",
+    "latency.fast.decide (M4)"
+   ],
+   "backlog_ids": [
+    "B-86"
+   ]
+  },
+  {
+   "id": "guard-procedure-text",
+   "role": "engineer",
+   "title": "Safety invariant: guard-check procedure text at load time and record the open guard decisions (B-62 part, no engine.py change)",
+   "owned_files": [
+    "assistant/guard.py",
+    "assistant/procedure.py",
+    "assistant/tests/test_guard.py"
+   ],
+   "read_first": [
+    "CYCLE.md",
+    "assistant/guard.py",
+    "assistant/procedure.py",
+    "assistant/tests/test_guard.py",
+    "assistant/tests/test_procedure_rules.py",
+    "assistant/procedures/real/README.md",
+    "build/lofi/runtime/lofi_cue_render.py",
+    "backlog.md"
+   ],
+   "scouts": [],
+   "instructions": "CYCLE.md Rule 5 says the assistant never signs off, never closes an RII and never says a step is airworthy. Today `assistant.guard.check` runs on rendered alerts (`build/lofi/runtime/lofi_cue_render.py`), but procedure text is never checked. A step named \"RII closed - aircraft airworthy\" loads. This item lands part of backlog B-62.\n\nYou own `assistant/guard.py`, `assistant/procedure.py` and `assistant/tests/test_guard.py`.\n\n1. **Load-time check.** `procedure.validate()` runs `guard.check` on every procedure text that can reach the display: title, step names, labels, detail and count \"what\" fields, and any alert or cue text fields. `load()` then fails with the rule ids.\n   - The 8 procedures in `assistant/procedures/*.yaml` and `assistant/procedures/real/*.yaml` must still load.\n   - If one fails, fix the guard rule and add a MUST_PASS entry for that wording, or report it. Do not edit procedure files: they are Rule 3 inputs, owned elsewhere.\n2. **Decisions.** Record a decision, as one MUST_PASS or ADVERSARIAL entry each, on:\n   - the safe-direction false positives \"Safe to use this pipette\", \"... conforms to approved data\" and \"Calibration certification complete\";\n   - reporting a person's RII act.\n3. **Per-line ASK exemption.** Read the ASK uncertainty exemption per line or per block, so that `guard.check('ASK: <RII ASK>\\nCUE: x') == []` while \"...'X'. RII closed.\" is still blocked.\n4. **Kept wordings.** Keep the routing wording (\"Only the inspector may close the RII\") and the pending wording (\"until the RII is complete\") as passing test step names.\n\nThe marked-span quote of OCR text in wrong_object ALERTs needs `assistant/engine.py`. It is NOT in this item: list it as the remainder.\n\n`assistant/procedure.py` is a Rule 3(4) audit path. Your report must give the Rules-changes entry: private before/after at 100 runs, seed 7, for both tiers (`export ARGLASSES_OUT=$(mktemp -d) && python3 -m assistant.sim.run --tier lofi --runs 100 && python3 -m eval.score --quiet`, then hifi). Report score, claimed, R-AI-4..8, `sensitivity.ask_probability_matching.recall` and per-procedure asks/h. The sim JSON should be byte-identical; if it is not, explain why.\n\nIf the merged plan gives `assistant/procedure.py` to another item (for example B-80's DAG field), this item yields that file and does only the `guard.py` parts.\n\nRun `python3 -m pytest -q` (build/lofi uses the guard, so its tests must stay green). assistant/procedure.py is a Rule 3(4) path: log the change as a Rule-changes entry and show the private seed-7 sims are byte-identical for both tiers.\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "(1) A procedure with a step named \"RII closed - aircraft airworthy\" fails `procedure.load()` with the guard rule ids. (2) All 8 procedures and `assistant/procedures/real/*.yaml` still load. (3) The new MUST_PASS and ADVERSARIAL entries in `test_guard.py` cover each decision, and `guard.check('ASK: <RII ASK>\\nCUE: x') == []` while the closed-RII sentence is blocked. (4) `python3 -m pytest -q` passes, including build/lofi. (5) The report has the Rules-changes entry with the before/after for both tiers, and the sim JSON is byte-identical or the difference is explained. (6) `git status --short` shows only the three owned files.",
+   "expected_effect": "No score change; the simulator output should be byte-identical. It closes a gap in the CYCLE.md Rule 5 safety invariant: forbidden sign-off or airworthy wording can no longer enter through procedure text. This matters more once procedures are drafted by an LLM (B-10).",
+   "targets": [
+    "CYCLE.md Rule 5 safety invariant (sign-off / RII / airworthy wording)",
+    "B-62"
+   ],
+   "backlog_ids": [
+    "B-62"
+   ]
+  },
+  {
+   "id": "pilot-session-scorer",
+   "role": "engineer",
+   "title": "Pilot labelled-session scorer: reproduces the simulator on simulated exports, implements the protocol's estimators and bounds (B-47)",
+   "owned_files": [
+    "assistant/pilot/__init__.py",
+    "assistant/pilot/score.py",
+    "assistant/pilot/export.py",
+    "assistant/pilot/README.md",
+    "assistant/tests/test_pilot_score.py"
+   ],
+   "read_first": [
+    "research/pilot-protocol.md",
+    "assistant/perception/jsonl.py",
+    "assistant/session.py",
+    "assistant/sim/run.py",
+    "assistant/sim/trace.py",
+    "calc/sources.py",
+    "designs/README.md"
+   ],
+   "scouts": [
+    "Repo read: from research/pilot-protocol.md sections 5.2-5.5, 6.1, 6.5 and 7.1-7.2, plus assistant/perception/jsonl.py, extract a numbered checklist (with line numbers) of every field, matching rule, adjudication class, estimator, bound, sensitivity analysis and coverage rule the scorer must implement. Include the sidecar fields (delivery, converted, averted_after_alert, reach_t, onset_action_t, self_corrected_t, found, dismissals) and the card-text / tag-ID leak checks, and name any rule the protocol leaves underspecified."
+   ],
+   "instructions": "Backlog B-47: build the scorer that turns recorded pilot sessions into R-AI-4..8 estimates, in a new package assistant/pilot/. Do not edit assistant/sim/, assistant/session.py, assistant/perception/ or calc/; import them read-only.\n\n1. **Inputs.**\n   - Session JSONL exactly as assistant/perception/jsonl.py write_session / read_session define it: header, obs, alert and truth lines.\n   - A sidecar JSON per session, holding the fields in research/pilot-protocol.md 5.3-5.5: participant, arm, delivery E/S/natural, converted, averted_after_alert with reach_t, onset_action_t, self_corrected_t, found (for ASKs on E seeds), dismissals, and false-alarm adjudication class (a)-(d).\n2. **Matching** must be identical to assistant/sim/run.py: COMPAT imported from it; alert.t >= t; the earliest match is the catch; before commit if alert.t <= deadline. Then apply 5.3 item 5 (self-correction: primary rule plus both sensitivities) and 5.4(d) (averted_after_alert, primary plus sensitivities).\n3. **Estimators** (7.1):\n   - severity-weighted recall and before-commit, with ASK-only matches credited by 'found' (E seeds) or p\u0302_notice (S seeds);\n   - R-AI-8 protected with p\u0302_prev and u_i;\n   - FA/h as K/T over all hours and over clean steps;\n   - ASKs/h and ASK precision;\n   - per-procedure rates.\n4. **Bounds:**\n   - one-sided 95% Clopper-Pearson on effective counts with DE = DE_cluster (ICC from a one-way ANOVA over participants) x Kish DE_w;\n   - Garwood upper bound for FA/h and ASK/h;\n   - a negative-binomial overdispersion LR check with a session-cluster bootstrap fallback;\n   - participant-cluster percentile bootstrap for R-AI-8.\n   Use scipy if installed; otherwise skip those tests cleanly.\n5. **Coverage rule** (7.2): never credit a subset. Modes or procedures not measured are filled from eval/sim_<tier>.json, weighted by severity share and hours share.\n6. **Leak checks:** no alert message contains a seed card text or tag ID listed in the sidecar.\n7. **Output.** summary.json holds estimates, bounds, n, n_eff, DE, coverage, sensitivities and the scorer version. A summary computed from a simulated export must start with the line DRYRUN; calc.sources.measurement() must then grade it 0. Show this in a test.\n   CLI: `python3 -m assistant.pilot.score --sessions DIR --tier lofi --out FILE`. It writes only where told. Tests use tmp_path; never write under measurements/.\n8. **export.py.** Write N simulated sessions plus sidecars per procedure from the simulator's own path: make_trace, Perception, Engine, score_run, all imported. Record which ASKs were heeded from score_run's own notice draws, so the comparison is exact.\n   - Call run_once with an explicit step tagging that matches the simulate() call you compare against: another item switches the default to live this cycle.\n   - Mark everything DRYRUN.\n9. **README.md:** formats, CLI, and what is still underspecified in the protocol.\n\nChecks: `python3 -m pytest -q`.\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "- On a simulated export of the same runs as `assistant.sim.run` (LoFi and HiFi, 100 runs per procedure, seed 7, same step tagging), the scorer's recall, before-commit, FA/h and ASKs/h match the simulator's summary within 0.01.\n- Unit tests cover:\n  - 5.4(d) averted_after_alert, primary and both sensitivities;\n  - self-correction, primary and both sensitivities;\n  - the 7.2 coverage rule (a subset is never credited alone);\n  - the Garwood bound against scipy.stats.chi2 values;\n  - Kish DE_w = 1 for balanced counts;\n  - an alert leaking a card text failing the leak check;\n  - a summary from a simulated export starting with DRYRUN and grading 0 under calc.sources.measurement().\n- `python3 -m pytest -q` passes.\n- No file outside assistant/pilot/ and the new test changes.",
+   "expected_effect": "No score change.\n- It retires the 'no scorer for measured R-AI rows' blocker. The R-AI rows' model grade is 0.267 (STATE.md), and only measurement can raise it (B-50..52).\n- It is a prerequisite for B-75's pilot content check (replacing PILOT_FORM_GRADE), for B-46's rule on crediting MEASURED R-AI rows, and for preregistering the pilot.",
+   "targets": [
+    "B-47",
+    "R-AI-4",
+    "R-AI-5",
+    "R-AI-6",
+    "R-AI-7",
+    "R-AI-8",
+    "PILOT_FORM_GRADE"
+   ],
+   "backlog_ids": [
+    "B-47"
+   ]
+  },
+  {
+   "id": "sim-model-constants-c4",
+   "role": "researcher",
+   "title": "Model-gap research: sourced derivations for the ASSUMED simulator constants, with a ready model.yaml patch for cycle 5",
+   "owned_files": [
+    "research/sim-model-constants-c4.md",
+    "data/sim-model-constants-c4.yaml"
+   ],
+   "read_first": [
+    "assistant/sim/model.yaml",
+    "research/sim-live-constants.md",
+    "cycles/c003/sim-live-constants.md",
+    "assistant/sim/perception.py",
+    "assistant/sim/run.py",
+    "research/pilot-protocol.md",
+    "research/perception-channels.md",
+    "data/README.md",
+    "research/README.md",
+    "CYCLE.md"
+   ],
+   "scouts": [
+    "f_still (model.yaml, ASSUMED 0.5): what share of frames during label reading or close manual work have head angular speed below the speed at which motion blur stays under the OCR limit? With exposure 4 ms, about 58-70 px/deg and blur_frac_max 0.38 of a 17-20 px character, that speed is about 23-30 dps. Find head angular-velocity distributions (CDFs, medians, percentiles) during manual tasks or reading from datasets or papers: Gaze-in-the-Wild (Kothari et al. 2020, www.nature.com), Sidenmark and Gellersen 2019, Ego4D or EPIC IMU statistics, HoloLens head-tracking studies. Give the numbers and URLs.",
+    "cue_lead_frac (ASSUMED 0.25) and the timely-cue window: find the time from intention to action selection in natural manual tasks (Keshava et al. 2024 'just-in-time' action planning, selection about 0.9-1.9 s into a unit; Loft 2013 prospective-memory cue timing; other eye-hand coordination lead times such as Land and Hayhoe 2001). State each number, its task and its URL, so an absolute cue window can replace the fractional one.",
+    "in_view_display (ASSUMED 0.6) and assoc_err (ASSUMED 0.03): find published rates at which a handheld instrument or its display is inside a head-mounted camera's field of view during use (egocentric hand-object visibility: EPIC-KITCHENS, Ego4D, HOI4D, 100DOH, EgoHOS statistics), and per-frame hand-object association or contact-state error rates of egocentric hand-object detectors. Numbers and URLs, with the setting.",
+    "bg_read_per_min (new ASSUMED 0.5/min at the P4b switch): find the density of incidental readable text or labels in egocentric video (text-spotting datasets on egocentric or first-person footage such as EgoTextVQA, ICDAR incidental scene text, text instances per frame or per minute), and any lab or workshop video statistics, to bound how often a head camera reads another item's label per minute of work."
+   ],
+   "targets": [
+    "model gap: sim_model_grade 0.267 (7 of 15 ASSUMED; 8 of 16 after P4b)",
+    "f_still",
+    "cue_lead_frac",
+    "in_view_display",
+    "assoc_err",
+    "bg_read_per_min"
+   ],
+   "backlog_ids": [
+    "B-28",
+    "B-50",
+    "B-31"
+   ],
+   "instructions": "The simulated rows R-AI-4..8 carry weight 29 of 93 (LoFi) and 29 of 121 (HiFi). Half of their grade is sim_model_grade = the mean grade of assistant/sim/model.yaml constants, today 0.267. After the P4b switch adds ASSUMED bg_read_per_min, 8 of 16 constants are ASSUMED. Each ASSUMED constant that gets an honest derived src is worth about +0.3 LoFi and +0.2 HiFi.\n\nmodel.yaml belongs to the simulator item this cycle. Your output is research for the cycle-5 model.yaml owner: research/sim-model-constants-c4.md and new records in data/sim-model-constants-c4.yaml. Never edit model.yaml or assistant/.\n\nFor each target constant (f_still, cue_lead_frac, in_view_display, assoc_err, bg_read_per_min), and defocus_px_factor if time allows (a thin-lens blur-circle replacement specification for the engineer), produce exactly one of:\n(a) A record with {v, src}. src is a read URL that states the simulator's own quantity, or 'derived: ...' naming data records or URLs that hold every input, with the mapping from the study's setting to the simulator's quantity written out. Add a ready model.yaml hunk (key, v, src, note) in the note. Add a private sensitivity run: copy the repo to mktemp with `git archive`, patch model.yaml there only, then `ARGLASSES_OUT=$(mktemp -d) python3 -m assistant.sim.run --runs 100` and `python3 -m eval.score --quiet`. Report R-AI-4..8, score and claimed before and after for both tiers. Say whether the constant is live in each tier (a byte-identical sim means it earns that tier nothing under a future B-46 sensitivity weighting).\n(b) A documented null result naming the measurement that replaces it (B-50, B-51 or B-52 rows, research/pilot-protocol.md 7.3).\n\nRules:\n- A value picked inside a bracket is ASSUMED.\n- Never use CaptainCook4D replay output to choose a value (P16 rule 7).\n- Tag search-extract-only numbers UNVERIFIED. Per P15(a), an UNVERIFIED src grades min(0.5, its lowest named input), so name its input.\n- Read primaries with curl on the allowed hosts in the BRIEF (arxiv.org, www.nature.com, pmc via the NCBI API, dl.acm.org, jov via search extracts).\n- Web searches: at most 15.\n- If fewer than 2 constants reach (a), cut the item down under Rule 7 and say so.\n- Run `python3 research/make_index.py` only if research/README.md says workers do; otherwise leave INDEX.md to the integrator.\n- Check the YAML; `python3 -m calc.sources` must stay at 0 errors.\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "- research/sim-model-constants-c4.md and data/sim-model-constants-c4.yaml exist. Every record value is {v, src}, with a URL or named data-record inputs, and the mapping is written out.\n- Each of the 5 target constants has either a ready model.yaml hunk with a private 100-run, seed 7 before/after for both tiers (R-AI-4..8, score, claimed, and whether the sim changed in each tier), or a documented null result naming its replacing measurement.\n- At least 2 constants reach the ready-hunk state, or the report records the Rule 7 cut-down.\n- No repo file outside the two owned files changes.\n- YAML parses; `python3 -m calc.sources` gives 0 errors.",
+   "expected_effect": "No score change in cycle 4. It sets up about +0.3 LoFi and +0.2 HiFi per constant applied by the cycle-5 model.yaml owner (sim_model_grade 0.281 -> about 0.34 with two more derived constants). It also names the measurements that retire the rest, which feeds the pilot and bench plan (B-50 to B-52)."
+  },
+  {
+   "id": "egooops-lab-replay",
+   "role": "engineer",
+   "title": "Second real-timeline corpus with real mistakes in a lab-like domain: EgoOops replay, self-corrected wrong grasps and false ASKs (B-81 EgoOops part)",
+   "owned_files": [
+    "assistant/replay/egooops.py",
+    "assistant/replay/EGOOOPS.md",
+    "assistant/tests/test_replay_egooops.py",
+    "data/egooops-corpus.yaml"
+   ],
+   "read_first": [
+    "assistant/replay/captaincook.py",
+    "assistant/replay/README.md",
+    "cycles/c003/captaincook4d-replay.md",
+    "cycles/c004/rule-review/P16.md",
+    "assistant/engine.py",
+    "assistant/sim/perception.py",
+    "data/README.md",
+    "research/procedural-error-detection-ai.md"
+   ],
+   "scouts": [
+    "Read the EgoOops annotations at commit ec0746d4dd71efad43437235a6e04ebf6f1ccf8e via raw.githubusercontent.com/Y-Haneji/EgoOops-annotations/<commit>/. Report: README; meta/metadata.json schema; meta/mistake_classes.json; meta/microqr/*.json and what the QR numbers identify; the licence text. Give counts per task and per mistake class, and the instruction lists for the chemistry tasks 'blacklight' and 'ion'. Say whether segments cover the whole video, and how a skipped instruction would appear.",
+    "Read the EgoOops paper (openaccess.thecvf.com, ICCV 2025 Workshops, Haneji et al., the PDF linked from the annotations README). Report: the definition of each mistake class, in particular 'grasping wrong objects and releasing them without using' and 'correction of mistake actions'; the recording setup (head-mounted camera model, frame rate); the participants and the annotation protocol; any agreement statistics. Give page numbers."
+   ],
+   "instructions": "Backlog B-81 names a second replay on EgoOops: CC BY-SA 4.0, Y-Haneji/EgoOops-annotations, pinned commit ec0746d4dd71efad43437235a6e04ebf6f1ccf8e.\n\nWhy it matters:\n- It is real egocentric work with real mistakes, and 20 of its 50 videos are wet-chemistry 'ionic reaction experiments' (tasks blacklight and ion).\n- Planner count from meta/metadata.json at that commit: 50 videos, 538 segments, 95 mistake segments, about 6.6 h (sum of the last segment end per video).\n- Mistake-class counts, by index of mistake_classes.json:\n  - wrong objects 20;\n  - grasp wrong object and release without using 24;\n  - correction 7;\n  - unintended 11;\n  - wrong way 21;\n  - others 12.\n- The simulator's traces never contain a wrong grasp that the person corrects. The engine raises a wrong_object ALERT the moment a wrong label is read.\n\nBuild assistant/replay/egooops.py, modelled on captaincook.py. You may import its helpers read-only; do NOT edit captaincook.py, which another item owns.\n\n1. **Fetching.** `--fetch` clones the annotations into $ARGLASSES_CACHE/egooops (default ~/.cache/arglasses/egooops).\n   - Refuse a cache inside the repository.\n   - Refuse any commit other than the pinned one.\n   - Fail closed: non-zero exit and no output when a parsed file's sha256 differs from a manifest embedded in the module.\n   - Parse JSON only; never import or execute anything from the cache.\n2. **Procedures.** One in-memory Procedure per task: one step per instruction, checks 'step' only, a linear verify chain. Document this as a structural choice, not a tuned one.\n3. **Replay.**\n   - Oracle feed: a step_start at each segment start.\n   - Design feed, per tier, from designs/<tier>/params.yaml through assistant/sim/perception, read-only, exactly as captaincook.py's design_feed does: voice compliance x asr_ok, step recall / delay / fp_per_min.\n   - Seed 7.\n4. **Report**, unscored and DRYRUN:\n   - (a) ASKs/h about steps that have a correctly performed segment (false ASKs), per tier and feed, with Garwood bounds;\n   - (b) per mistake class, how many segments the engine's structure (step gates) could see, against those that need an object, value or technique check;\n   - (c) self-corrected wrong grasps (class 'grasping wrong objects and releasing them without using'): count per hour of video, the share among all wrong-object events (class 0 plus class 1) with a Wilson interval, and the distribution of segment durations (median, p90). These estimate how often a pick-time wrong_object ALERT would fire on a grasp the person fixes unprompted, and how long a hold-until-use deferral would need to be;\n   - (d) the chemistry tasks (blacklight + ion) reported separately from the rest.\n5. **Data records.** Write the corpus counts and the derived rates to data/egooops-corpus.yaml. Each spec is {v, src}: src is the raw URL of the file at the pinned commit, or 'derived: <file> + <counting rule>'.\n6. **EGOOOPS.md.** First line DRYRUN; then the corpus commit and code state, results tables and caveats (small n, non-wet-lab tasks, no severities, no commit points).\n\nLicence (CC BY-SA 4.0): commit no annotation text or data. Tests use synthetic fixtures written inside the test file.\n\nNo tuning: nothing in the engine or designs may be set from this corpus. State in EGOOOPS.md that any later use needs its own Rule-changes entry, as P16 item 7 requires for CaptainCook4D.\n\nRule-changes entry: a new file under assistant/replay/ (Rule 3(4)), unscored, no score effect.\n\nChecks: `python3 -m pytest -q`; `python3 -m calc.sources` with 0 errors; yaml.safe_load on the data file. assistant/replay/captaincook.py (replay-r-ai-7) and assistant/engine.py (engine-real-timeline-gates) are being edited this cycle by other items: import only their existing public functions, keep any shared logic you need inside egooops.py, and do not rely on their new APIs. Cache the corpus outside the repository ($ARGLASSES_CACHE/egooops or ~/.cache/arglasses/egooops), as captaincook.py does.\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "- `python3 -m assistant.replay.egooops --fetch` followed by a run for both tiers writes $ARGLASSES_OUT/egooops_<tier>.json and assistant/replay/EGOOOPS.md, both starting with DRYRUN and naming commit ec0746d.\n- Parsed counts equal 50 videos, 538 segments, 95 mistake segments and class counts {0:20, 1:24, 2:7, 3:11, 4:21, 5:12}, or the report explains the difference.\n- Results give false ASKs/h per tier and feed with intervals; the class-visibility table; the self-corrected-grasp share with a Wilson interval and the duration median and p90; and the chemistry tasks separately.\n- data/egooops-corpus.yaml passes `python3 -m calc.sources` with 0 errors.\n- Offline tests on synthetic fixtures cover: the parser; the linear procedure build; the false-ASK definition; grasp-release counting; fail-closed on a manifest mismatch and on an in-repo cache; and that the module imports nothing from the cache.\n- `python3 -m pytest -q` passes, and no annotation content is committed.",
+   "expected_effect": "No score change; this is unscored evidence.\n- It adds the first lab-like corpus with real mistakes.\n- It tests whether CaptainCook4D's 20-31 false ASKs/h finding transfers to lab work.\n- It gives sourced inputs for two cycle-5 changes: a near-miss (self-corrected wrong grasp) term in the simulator, and a hold-until-use rule for wrong_object ALERTs.\n- It retires the 'single cooking corpus' and 'no self-correction data' blind spots.",
+   "targets": [
+    "B-81",
+    "R-AI-6",
+    "R-AI-7",
+    "wrong_object ALERT timing",
+    "bg_read_per_min (context)"
+   ],
+   "backlog_ids": [
+    "B-81"
+   ]
+  },
+  {
+   "id": "real-image-ocr-gap",
+   "role": "builder",
+   "title": "Perception bench on real head-worn camera frames: synthetic-to-real gap of small-text OCR (ICDAR 2015 Google Glass word crops)",
+   "owned_files": [
+    "bench/realtext.py",
+    "bench/tests/test_realtext.py",
+    "bench/REALTEXT.md",
+    "bench/results/realtext/"
+   ],
+   "read_first": [
+    "bench/README.md",
+    "bench/decode.py",
+    "bench/run_bench.py",
+    "bench/stats.py",
+    "bench/LOOKALIKE.md",
+    "assistant/sim/model.yaml",
+    "assistant/sim/perception.py"
+   ],
+   "scouts": [
+    "Hugging Face (huggingface.co is allowed): describe the mirrors of ICDAR 2015 Incidental Scene Text, whose images were captured with Google Glass. Candidates seen by the planner: MiXaiLL76/ICDAR2015_OCR (parquet: train, test, train_numbers, test_numbers; tagged MIT by the uploader) and dlxjj/ICDAR2015. For each: file format, number of word crops, columns (image bytes, text, size), how '###' don't-care regions are handled, exact download URLs, and licence or provenance against the original Robust Reading Competition terms (mark UNVERIFIED if those terms cannot be read).",
+    "Repo read: how bench/run_bench.py, bench/decode.py and bench/stats.py compute the OCR curves in bench/results/ocr_main.json and ocr_degrade.json. Cover: configs (adapt-stock, adapt-format, ...), the height unit (cap height in real px), the success and any-wrong definitions, Wilson CIs and n per cell. Then say how real word crops would have to be binned so the results are comparable."
+   ],
+   "instructions": "Every OCR number behind the text channel is an ideal-optics limit measured on synthetic renders:\n- ocr_logistic_width_px, blur_frac_max and ocr_min_px in assistant/sim/model.yaml and requirements;\n- misread_base is ASSUMED.\nThe text channel carries most simulated catches (LoFi wrong_object recall 0.947, per_channel text 1,364 true ALERTs in eval/sim_lofi.json). Nothing yet compares these curves with real head-worn camera frames.\n\nBuild a small bench on real frames: ICDAR 2015 Incidental Scene Text, captured with Google Glass, using a Hugging Face mirror found by the scout.\n\nFiles and ownership:\n- Only the owned bench/ files. Do NOT touch the side-lane files (bench/ppocr.py, bench/tests/test_ppocr.py, bench/PPOCR.md, bench/results/ppocr/, bench/requirements.txt) or any other bench file.\n- If parquet reading needs pyarrow, pip-install it into the environment only, and make the test skip when it is missing.\n- Download into a `mktemp -d` directory, never into the repo. Treat the data as untrusted; run Python on it with -I.\n\nMethod:\n1. Run Tesseract 5.3.4 (installed at /usr/bin/tesseract), through bench/decode.py's own functions imported read-only, on word crops with the bench's configs (at least adapt-stock and adapt-format, or their equivalents).\n2. Bin by estimated character height in real pixels (e.g. 12-16, 16-20, 20-28, 28-40 px), defined to match the bench's height unit. Exclude don't-care regions.\n3. Report per bin, with Wilson 95% CIs and n >= 200 where the data allow:\n   - exact match after the bench's normalisation;\n   - any-wrong (a non-empty wrong string, the simulator's misread quantity);\n   - empty rate.\n4. Compare each bin with the synthetic bench curve at the same height, and give a synthetic-to-real ratio for success and for any-wrong.\n\nOutputs:\n- bench/results/realtext/realtext.json: aggregates only, never images or text strings.\n- bench/REALTEXT.md, with caveats: city scene text, not tube labels; Google Glass optics, not the designs' cameras; the licence and provenance status; the result is derived evidence, never MEASURED for a design.\n- State which model.yaml constants or requirement sources it could inform (misread_base, ocr_logistic_width_px, ocr_min_px). Write the proposed src text for each, but do not edit model.yaml (another item owns it this cycle).\n\nTests (bench/tests/test_realtext.py): run offline on a tiny synthetic fixture generated in the test; cover binning, Wilson CIs and metric definitions; skip cleanly without Tesseract or pyarrow.\n\nChecks: `python3 -m pytest -q` (the bench tests may not be in the default testpaths; also run `python3 -m pytest -q bench/tests/test_realtext.py`). Cache every downloaded dataset file outside the repository ($ARGLASSES_CACHE/realtext or ~/.cache/arglasses/realtext); commit no image, parquet or text string. PP-OCR is the designs' OCR family (bench/PPOCR.md): run its v5m and v6t recognisers through bench/ppocr.py (read-only import) next to Tesseract, and compare with the synthetic PP-OCR curves in bench/results/ppocr/.\n\nSide-lane notes (orchestrator, cycle 4): you run concurrently with the 8 cycle-4 plan items (cycles/c004/plan.json) and the other side lanes; edit only your owned files. bench/tests is now in pyproject testpaths (863 passed at the base). Measure any before/after on a frozen `git archive HEAD` snapshot with your files overlaid, not on the shared tree.",
+   "acceptance": "- bench/results/realtext/realtext.json gives, per height bin and config: n, exact-match, any-wrong and empty rates with Wilson CIs (n >= 200 per bin where the dataset allows, else the shortfall is stated), and the synthetic-to-real ratios against ocr_main.json at the same heights.\n- bench/REALTEXT.md names the mirror, its revision, the licence status (UNVERIFIED if the original terms could not be read) and the caveats, and gives a proposed src for misread_base and ocr_logistic_width_px.\n- No image or text content is committed.\n- Tests pass offline and skip without Tesseract or pyarrow.\n- `python3 -m pytest -q` passes.",
+   "expected_effect": "No score change.\n- It is the first real-frame evidence on the text channel. It shows whether the simulator's text recall, built on synthetic-render OCR curves, is optimistic for head-worn frames, and by how much per height bin.\n- It gives a derived candidate source for misread_base (ASSUMED today) and a correction for ocr_logistic_width_px, to apply in cycle 5.",
+   "targets": [
+    "model.yaml misread_base",
+    "model.yaml ocr_logistic_width_px",
+    "R-SNS-1",
+    "R-AI-4",
+    "B-52 (real frames)"
+   ],
+   "backlog_ids": [
+    "B-52",
+    "B-64"
+   ]
+  }
+ ]
+}

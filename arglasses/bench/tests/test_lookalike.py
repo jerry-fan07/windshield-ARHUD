@@ -156,7 +156,8 @@ def test_procedure_inputs():
             assert 5 < p["sizes"][tier] < 100
     gap = next(p for p in pairs if p["expected"] == "GAPDH-R 10uM")
     assert abs(gap["sizes"]["lofi"] - 20.0) < 0.2     # 2.0 mm at 400 mm x 69.8 px/deg
-    assert abs(gap["sizes"]["stream"] - 7.39) < 0.05  # bench/README.md: 7.4 px from a 1920 px stream
+    # One "stream" key when both designs share an HFOV; "stream_lofi" / "stream_hifi" otherwise (HiFi rev 2: 69 deg).
+    assert abs(gap["sizes"].get("stream", gap["sizes"].get("stream_lofi")) - 7.39) < 0.05  # bench/README.md: 7.4 px, 1920 px stream
 
 
 def test_seeds_are_per_cell_and_index():
