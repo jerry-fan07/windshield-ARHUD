@@ -9,6 +9,8 @@ oracle_feed, design_feed, channels, rec_rng, replay, score_recording, garwood, w
 participant_folds, OwnGateEngine, SEED, CORPUS_COMMIT). Modes, each on the variant D list of every recording:
   D          Engine without options (captaincook variant D: the upper bound of a DAG-aware gate on the design feed)
   D-own      captaincook.OwnGateEngine without options (the lower bound)
+  L          Engine without options on captaincook variant L's list (the canonical order): a list gate without the
+             true-order leak of variant D, reported as the baseline a DAG gate must not fall below (not a P16 bound)
   defer      Engine, step_ask_defer_s = the tier's value (below), list gates
   dag        Engine, gate_mode 'dag' with preds = the activity graph's inner edges (each replay step's verify list)
   end        Engine, end_gate
@@ -18,6 +20,8 @@ The observations are fed in time order with tick(o.t) before each and tick + fin
 options tick() and finish() emit nothing here (no replay step has a timer), so D and D-own are captaincook.replay()
 exactly; every run checks that alert for alert. Feeds: the oracle feed, and the design feed (seed 7, common random
 numbers: one generator per recording) at the design's ai.channels.step.fp_per_min, at 0 and over the sweep FP_SWEEP.
+The corpus must match assistant/replay/corpus_manifest.json (captaincook.corpus_problems) or no file is written, unless
+--allow-other-commit; the JSON records corpus.manifest_verified and the code state captaincook.recorded_code_state().
 
 Free choices and their sources (P16 item 7: none is chosen from replay output; data/engine-gates.yaml):
   - step_ask_defer_s per tier = the recogniser's completion-to-report delay the design resolves (Channels.delay_s,
@@ -34,7 +38,16 @@ max over f in {design, 0} of (A_f / S) x R, R from assistant.procedure.load_all(
 fold; Missing Step before-commit (score_recording, n 283) and Order Error recall; Missing Step tags by what can reach
 them (a performed direct successor, a performed later descendant, END only, none performed), each caught by a step
 gate or by the end gate, the end gate apart from before-commit; the P16 5(a) check (value within [D-own, D] and oracle
-false ASKs/h within ORACLE_BAND); the fp_per_min sweep check; the before-commit trade-off against D (P16 item 8).
+false ASKs/h within ORACLE_BAND); the fp_per_min sweep check; the before-commit trade-off against D (P16 item 8), for
+Missing Step and Order Error.
+Diagnostic only: missing_any_descendant_window_diagnostic scores a Missing Step ASK from the first start of any
+performed descendant (not only a direct successor). It was defined after dag mode's results were seen, so it is not a
+P16 metric and is never used for 5(a) or item 8 (P16 item 7).
+Deferral caveat: the design feed (captaincook.design_feed) reports every recalled step at exactly step end + the
+design's delay + latency x U(0.8, 1.25), with no spread in the delay, and the deferral is that same delay + the nominal
+latency; so nearly every true report arrives before a held ASK is due and the replay's deferral benefit is an upper
+bound. defer_delay_sensitivity holds the deferral fixed and rebuilds the design feed at every published recogniser delay
+in data/perception-channels.yaml (each record's psr_delay_s; no value chosen here) to show how the benefit moves.
 Nothing here is scored, and no number here may be cited as MEASURED.
 """
 from __future__ import annotations
@@ -61,9 +74,12 @@ ORACLE_BAND = (2.18, 4.74)  # P16 5(a): the cycle-3 oracle-D participant bootstr
 FP_SWEEP = (0.1, 0.5, 1.96, 8.0)  # P16 5(b): the grid over which A must not fall as fp_per_min rises
 MONO_FS = (0.1, 0.5, 1.96)  # the item's acceptance grid (cycles/c003/captaincook4d-replay.md issue 2)
 BEFORE_TOL = 0.05  # P16 item 8: Missing Step before-commit may not fall by more than this
-MODES = ("D", "D-own", "defer", "dag", "end", "dag+defer", "all")
+MODES = ("D", "D-own", "L", "defer", "dag", "end", "dag+defer", "all")
 NEW_MODES = ("defer", "dag", "end", "dag+defer", "all")
 REACH = ("direct", "descendant", "end_only", "none_performed")
+SENS_MODES = ("D", "defer")  # defer_delay_sensitivity: the deferral against the engine without options
+ANY_WINDOW_NOTE = ("diagnostic, not a P16 metric: window defined after viewing replay output (P16 item 7); never use it "
+                   "for 5(a) or item 8")
 
 
 def options(mode: str, defer: float) -> tuple[type[Engine], GateOptions]:
@@ -71,6 +87,7 @@ def options(mode: str, defer: float) -> tuple[type[Engine], GateOptions]:
         raise ValueError(f"mode {mode!r}: one of {MODES}")
     return {"D": (Engine, GateOptions()),
             "D-own": (cc.OwnGateEngine, GateOptions()),
+            "L": (Engine, GateOptions()),
             "defer": (Engine, GateOptions(step_ask_defer_s=defer)),
             "dag": (Engine, GateOptions(gate_mode="dag")),
             "end": (Engine, GateOptions(end_gate=True)),
@@ -118,6 +135,7 @@ class Case:
     rec: object
     g: object
     proc: object
+    lproc: object  # variant L (canonical list): mode "L" only
     ids: dict
     preds: dict
     succs: dict
@@ -149,7 +167,7 @@ def prepare(corpus) -> list[Case]:
                     seen.add(s)
                     todo += succs[s]
             desc[k] = seen
-        out.append(Case(rec, g, proc, ids, preds, succs, desc, len(rec.timeline())))
+        out.append(Case(rec, g, proc, cc.procedure_for(g, rec, "L"), ids, preds, succs, desc, len(rec.timeline())))
     return out
 
 
@@ -203,9 +221,10 @@ def run_mode(cases: list[Case], mode: str, obs_of: dict, policy, defer: float, R
     mismatches = 0
     for c in cases:
         obs = obs_of[c.rec.id]
-        alerts, eng = feed(c.proc, obs, policy, engine_cls, opts, c.preds if opts.gate_mode == "dag" else None,
+        proc = c.lproc if mode == "L" else c.proc
+        alerts, eng = feed(proc, obs, policy, engine_cls, opts, c.preds if opts.gate_mode == "dag" else None,
                            session_end(c.rec, obs))
-        if check_replay and alerts != cc.replay(c.proc, obs, policy, engine_cls):
+        if check_replay and alerts != cc.replay(proc, obs, policy, engine_cls):
             mismatches += 1
         res = cc.score_recording(c.rec, c.g, alerts)
         for k, v in eng.deferral.items():
@@ -260,8 +279,10 @@ def run_mode(cases: list[Case], mode: str, obs_of: dict, policy, defer: float, R
                         recall=t["caught"] / n if n else math.nan, before_frac=t["before"] / n if n else math.nan,
                         before_ci=list(cc.wilson(t["before"], n)))
     out["missing_reach"] = {r: dict(reach[r]) for r in REACH}
-    out["missing_any_descendant_window"] = dict(anyw, before_frac_of_283=anyw["before_gate"] / sum(
-        reach[r]["n"] for r in REACH) if any(reach[r]["n"] for r in REACH) else math.nan)
+    n_ms = sum(reach[r]["n"] for r in REACH)
+    out["missing_any_descendant_window_diagnostic"] = dict(
+        anyw, before_frac_of_all=anyw["before_gate"] / n_ms if n_ms else math.nan,
+        caught_frac_of_all=anyw["caught_gate"] / n_ms if n_ms else math.nan, n_all=n_ms, note=ANY_WINDOW_NOTE)
     if check_replay:
         out["captaincook_replay_mismatches"] = mismatches
     return out
@@ -285,12 +306,30 @@ def record_defer(tier: str):
     return spec.get("v") if isinstance(spec, dict) else None
 
 
+def record_defer_others(tier: str) -> dict:
+    """Other values of the rule kept in the record for this tier ({tier}_defer_s_<code state>), e.g. the cycle-4 base."""
+    specs = records().get(DEFER_REC, {}).get("specs") or {}
+    return {k: v.get("v") for k, v in specs.items()
+            if k.startswith(f"{tier}_defer_s_") and isinstance(v, dict) and isinstance(v.get("v"), (int, float))}
+
+
+def published_delays() -> dict:
+    """Every published completion-to-report delay in data/perception-channels.yaml (records with psr_delay_s)."""
+    out = {}
+    for k, r in records().items():
+        sp = (r.get("specs") or {}).get("psr_delay_s") if k.startswith("perception-channels.yaml#") else None
+        if isinstance(sp, dict) and isinstance(sp.get("v"), (int, float)) and not isinstance(sp.get("v"), bool):
+            out[k] = float(sp["v"])
+    return dict(sorted(out.items(), key=lambda kv: (kv[1], kv[0])))
+
+
 def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) -> dict:
     params = params if params is not None else load_params(tier)
     policy = policy_for(params)
     ch = cc.channels(tier, params)
     defer = ch.delay_s + ch.lat_s
     rec_v = record_defer(tier)
+    rec_others = record_defer_others(tier)
     R, R_steps, R_secs = step_rate(procs)
     cases = prepare(corpus)
     folds = tuple({r.id for r in fold} for fold in cc.participant_folds(corpus))
@@ -362,11 +401,31 @@ def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) ->
                             [a[_fk(f)] for f in FP_SWEEP], [a[_fk(f)] for f in FP_SWEEP][1:])))
     fd = _fk(f_design)
     base_before = runs[("D", fd)]["Missing Step"]["before_frac"]
+    base_oe = runs[("D", fd)]["Order Error"]["before_frac"]
     tradeoff = {m: dict(missing_before_frac=runs[(m, fd)]["Missing Step"]["before_frac"],
                         delta_vs_D=runs[(m, fd)]["Missing Step"]["before_frac"] - base_before,
                         within_tol=runs[(m, fd)]["Missing Step"]["before_frac"] >= base_before - BEFORE_TOL - 1e-12,
+                        order_error_before_frac=runs[(m, fd)]["Order Error"]["before_frac"],
+                        order_error_delta_vs_D=runs[(m, fd)]["Order Error"]["before_frac"] - base_oe,
                         asks_per_h=runs[(m, fd)]["asks_per_h"])
                 for m in MODES}
+    # the deferral held fixed, the design feed's report delay set to every published recogniser delay (caveat above)
+    sens = {}
+    for rid, dly in published_delays().items():
+        chd = dataclasses.replace(ch, delay_s=dly)
+        row = dict(feed_delay_s=dly, deferral_s=defer)
+        for m in SENS_MODES:
+            by_f = {}
+            for f in f_value:
+                obs_of = {c.rec.id: cc.design_feed(c.rec, dataclasses.replace(chd, fp_per_min=f),
+                                                   cc.rec_rng(seed, c.rec)) for c in cases}
+                r = run_mode(cases, m, obs_of, policy, defer, R)
+                by_f[_fk(f)] = dict(value=r["per_step_value"], asks_per_h=r["asks_per_h"],
+                                    missing_before_frac=r["Missing Step"]["before_frac"])
+            b = max(by_f, key=lambda k: by_f[k]["value"])
+            row[m] = dict(value=by_f[b]["value"], binding_f=b, design_asks_per_h=by_f[_fk(f_design)]["asks_per_h"],
+                          design_missing_before_frac=by_f[_fk(f_design)]["missing_before_frac"])
+        sens[f"data/{rid}.psr_delay_s"] = row
     slim = {}
     for (m, fk), r in runs.items():
         slim.setdefault(m, {})["oracle" if fk == "oracle" else f"design f={fk}"] = {
@@ -378,11 +437,18 @@ def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) ->
                     path=ch.src.get("path"), policy=dataclasses.asdict(policy)),
         step_ask_defer_s=dict(value=defer, rule=f"data/{DEFER_REC}.rule", record=f"data/{DEFER_REC}.{tier}_defer_s",
                               record_value=rec_v,
-                              matches_record=rec_v is not None and abs(rec_v - defer) < 5e-6),
+                              matches_record=rec_v is not None and abs(rec_v - defer) < 5e-6,
+                              other_record_values=rec_others,
+                              matches_other_records=sorted(k for k, v in rec_others.items() if abs(v - defer) < 5e-6)),
         R=R, R_steps=R_steps, R_seconds=R_secs, S=runs[("D", fd)]["S"], normal_recordings=runs[("D", fd)]["normal_n"],
         normal_hours=runs[("D", fd)]["normal_h"], fp_value_runs=[_fk(f) for f in f_value], fp_sweep=list(FP_SWEEP),
         values=values, p16_5a=p16, fp_sweep_check=sweep, before_commit_tradeoff=tradeoff,
         list_order_invariance=inv, runs=slim,
+        defer_delay_sensitivity=dict(
+            note=("defer value is an upper bound: the design feed's report delay has no spread and equals the "
+                  "deferral's delay term; here the deferral is held at the tier's value and the feed's delay is set to "
+                  "each published recogniser delay (data/perception-channels.yaml psr_delay_s), none chosen here"),
+            rows=sens),
         checks=dict(D_and_D_own_equal_captaincook_replay=True, oracle_band=list(ORACLE_BAND), before_tol=BEFORE_TOL),
     )
 
@@ -407,14 +473,26 @@ def summary(res: dict) -> str:
     for m in MODES:
         r, o = res["runs"][m][fd], res["runs"][m]["oracle"]
         ms = r["Missing Step"]
+        aw = r["missing_any_descendant_window_diagnostic"]
         lines.append(f"  {m:9s} value {v[m]['value']:6.2f} (f {v[m]['binding_f']}; odd {v[m]['folds']['odd']['value']:.2f}"
                      f" / even {v[m]['folds']['even']['value']:.2f}); design {r['asks_per_h']:6.2f}/h "
                      f"(end {r['split']['end_gate']}, deferred {r['split']['deferred']}); oracle {o['asks_per_h']:.2f}/h; "
-                     f"Missing before {ms['before_frac']:.3f} (oracle {o['Missing Step']['before_frac']:.3f}); "
+                     f"Missing before {ms['before_frac']:.3f} recall {ms['recall']:.3f} "
+                     f"(oracle {o['Missing Step']['before_frac']:.3f}; any-descendant diagnostic "
+                     f"{aw['before_frac_of_all']:.3f}); Order Error before {r['Order Error']['before_frac']:.3f}; "
                      f"fp sweep {res['fp_sweep_check'][m]['asks']} non-decreasing "
                      f"{res['fp_sweep_check'][m]['non_decreasing']}")
     for m, p in res["p16_5a"].items():
         lines.append(f"  P16 5(a) {m}: {'pass' if not p['fails'] else '; '.join(p['fails'])}")
+    for m, tr in res["before_commit_tradeoff"].items():
+        if not tr["within_tol"]:
+            lines.append(f"  P16 item 8 {m}: Missing Step before-commit {tr['missing_before_frac']:.3f} "
+                         f"({tr['delta_vs_D']:+.3f} vs D, tolerance {BEFORE_TOL})")
+    lines.append(f"  {res['defer_delay_sensitivity']['note']}:")
+    for rid, row in res["defer_delay_sensitivity"]["rows"].items():
+        lines.append(f"    feed delay {row['feed_delay_s']:.1f} s ({rid}): D value {row['D']['value']:.2f} "
+                     f"({row['D']['design_asks_per_h']:.2f}/h), defer value {row['defer']['value']:.2f} "
+                     f"({row['defer']['design_asks_per_h']:.2f}/h)")
     return "\n".join(lines)
 
 
@@ -424,19 +502,21 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=cc.SEED)
     ap.add_argument("--cache", type=Path, default=None, help="corpus directory (default: captaincook.cache_dir())")
     ap.add_argument("--out", type=Path, default=None, help="output directory (default: $ARGLASSES_OUT, else eval/)")
-    ap.add_argument("--code-state", default=None, help="text recorded as the code state")
+    ap.add_argument("--code-state", default=None,
+                    help="a note appended to the code state (inside git the commit and dirty flag are always recorded)")
     ap.add_argument("--allow-other-commit", action="store_true",
-                    help="run even if the cache is not at captaincook.CORPUS_COMMIT (the file records the commit)")
+                    help="run even if the corpus differs from corpus_manifest.json (the file records the problems)")
     a = ap.parse_args(argv)
     corpus = cc.load_corpus(a.cache)
-    if corpus.commit != cc.CORPUS_COMMIT and not a.allow_other_commit:
-        raise SystemExit(f"cache HEAD {corpus.commit} is not the pinned {cc.CORPUS_COMMIT}; no file written")
-    code_state = a.code_state if a.code_state is not None else (getattr(cc, "_code_state", lambda: "")()
-                                                                 or "not recorded")
+    problems = cc.corpus_problems(corpus)  # HEAD and every parsed file against corpus_manifest.json
+    if problems and not a.allow_other_commit:
+        raise SystemExit("; ".join(problems) + "; no file written (pass --allow-other-commit to override)")
+    code_state = cc.recorded_code_state(a.code_state)
     for tier in (cc.TIERS if a.tier == "all" else (a.tier,)):
         res = evaluate(corpus, tier, a.seed)
         res.update(generated=date.today().isoformat(), code_state=code_state,
-                   corpus=dict(url=cc.CORPUS_URL, commit=corpus.commit, pinned=cc.CORPUS_COMMIT))
+                   corpus=dict(url=cc.CORPUS_URL, commit=corpus.commit, pinned=cc.CORPUS_COMMIT,
+                               manifest_verified=not problems, manifest_problems=problems))
         path = write(res, a.out)
         print(summary(res))
         print(f"wrote {path}")

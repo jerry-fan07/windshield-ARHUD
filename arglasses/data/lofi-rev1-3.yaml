@@ -1,6 +1,7 @@
 # New records for LoFi rev 1.3 (cycle 4, item lofi-rev1-3, 2026-12-05). Design: designs/lofi/design.md.
 # - sigmacollab-end-state-delay-image: a published completion-to-decision delay for zero-shot VLMs polling single
-#   egocentric images at a fixed cadence (backs ai.channels.step.delay_s, B-57 read-set leaf).
+#   egocentric images, with the task and dialog context, at a fixed cadence (backs ai.channels.step.delay_s, B-57
+#   read-set leaf).
 # - vosk-model-small-en-us-0-15: the LoFi speech recogniser (backs audio.asr_engine). It sits here, not in
 #   data/software-platforms.yaml, because this item owns only this file; moving it there (so that
 #   assistant/sim/egress.py can see the recogniser) is a cycle-5 follow-up.
@@ -26,14 +27,18 @@
     delta_tp_mean_s_median3_cadence3: {v: 3.068, src: "derived: median of the three proprietary models' Cadence3 true-positive mean Delta, Gemini 3.1 Pro 2.947, GPT-5.1 3.068, GPT-5.4 5.183 (the three specs above, from the StepMetrics files at https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/)", tag: null}
     delta_tp_mean_s_gpt51_default: {v: 2.365, src: "derived: mean of Delta over the 279 TruePositive records of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.GPT_51_2025_11_13_GlobalBatch.Default.StepMetrics.json (read 2026-12-05; context: the 1 s cadence)", tag: null}
     delta_tp_mean_s_gpt51_cadence2: {v: 2.644, src: "derived: mean of Delta over the 276 TruePositive records of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.GPT_51_2025_11_13_GlobalBatch.Cadence2.StepMetrics.json (read 2026-12-05; context: the 2 s cadence)", tag: null}
-    step_delay_s_lofi_5s_poll: {v: 4.07, src: "derived: 3.068 + (5 - 3) / 2 = 4.068 s. 3.068 s is the median proprietary-model true-positive mean Delta at the 3 s Cadence3 period (delta_tp_mean_s_median3_cadence3 above, from https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/); the LoFi polls one crop every 5 s, and a poll phase uniform over the period adds half the extra period, (5 - 3) / 2 = 1.0 s, of sampling wait. Delta excludes the model's response time: 'All queries were run offline' (https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md)", tag: UNVERIFIED}
+    step_delay_s_lofi_5s_poll: {v: 4.07, src: "derived: 3.068 + (5 - 3) / 2 = 4.068 s. 3.068 s is the median proprietary-model true-positive mean Delta at the 3 s Cadence3 period (delta_tp_mean_s_median3_cadence3 above, from https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/); the LoFi polls one image every 5 s (designs/lofi/design.md section 11: \"planned 0.2 fps (one crop every 5 s while a procedure runs)\"; data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min), and a poll phase uniform over the period adds half the extra period, (5 - 3) / 2 = 1.0 s, of sampling wait. Delta excludes the model's response time: 'All queries were run offline' (https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md)", tag: UNVERIFIED}
   notes: >-
     Delta (README, StepMetrics fields): "Signed time (s) from the start of the correct end state interval matched to
     the decision point, to the decision point. Negative values mean the decision came before that interval started."
     A decision point is the first query answered "Yes" in a sub-step; TruePositive.OnTime and TruePositive.Late are
     decisions inside a correct end-state interval (up to 0.5 s early counts as inside). So the true-positive mean of
     Delta is a completion-to-report delay over true positives, the same statistic as the PSR psr_delay_s records in
-    data/perception-channels.yaml, measured on a zero-shot VLM polling single egocentric images: 85 SigmaCollab
+    data/perception-channels.yaml, measured on a zero-shot VLM polling single egocentric images with the A2ImageV3
+    prompt's Subdialog context: the task, the current sub-step, the status of the instruction utterance, the time
+    elapsed and the transcript of the dialog so far in the sub-step (README Prompts table, "Subdialog context + the
+    current egocentric image"; prompt_templates.json A2ImageV3, read 2026-12-05), context the LoFi poll does not
+    send, so the delay may not transfer to it: 85 SigmaCollab
     sessions with untrained participants guided by the Sigma mixed-reality assistant, 1,179 sub-steps, 1,087
     with a correct interval; the query images are HoloLens 2 right-front grayscale camera frames, 480 x 640 (README
     file table), not the LoFi's colour crops. Licence CDLA-Permissive-2.0 (README). Every model was queried offline, so no response time is inside Delta; the
