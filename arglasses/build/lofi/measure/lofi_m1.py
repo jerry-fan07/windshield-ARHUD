@@ -106,7 +106,8 @@ FILL = "#" * (CHARS_PER_LINE - 1)  # one wrapped line per word with one characte
 # pins on RP1 products', read 2026-12-05), so 1.65 V sits at least 1.25 V from either level
 MARKER_THRESHOLD_V = 1.65
 MARKER_HYSTERESIS_V = 0.3  # tool setting: band around the threshold an edge must cross
-PD_HYSTERESIS_FRAC = 0.2  # tool setting: band = 0.2 x (p95 - p5) of the photodiode channel in each file
+PD_LEVEL_PCT = (1.0, 99.0)  # tool setting: the dark and bright levels of the photodiode channel, per file
+PD_HYSTERESIS_FRAC = 0.2  # tool setting: band = 0.2 x (p99 - p1) of the photodiode channel in each file
 DEBOUNCE_MS = 20.0  # derived: at least one G2 frame, 1000 / 60 Hz = 16.7 ms (data/cots-display-glasses.yaml#even-realities-g2.refresh_hz)
 MAX_LATENCY_MS = 1000.0  # tool setting: a crossing later than this after its start is not paired to it
 # tool settings for the anchor pulse search: the widest coded pulse (9.5 ms) plus margin, under one 16.7 ms G2 frame
@@ -594,8 +595,12 @@ def pair_events(starts: list[dict], pd: list[tuple[float, int]], polarity: str, 
 
 
 def pd_threshold(v: np.ndarray, thr, frac: float) -> tuple[float, float]:
+    """Threshold (auto: midpoint of the channel's PD_LEVEL_PCT percentiles) and hysteresis band (frac x their span).
+    p1 / p99 rather than p5 / p95, so a file where one level holds under 5% of the samples (a short last file) still
+    finds both levels."""
     x = v[np.isfinite(v)]
-    lo, hi = (float(np.percentile(x, 5)), float(np.percentile(x, 95))) if len(x) else (0.0, 0.0)
+    lo, hi = (float(np.percentile(x, PD_LEVEL_PCT[0])), float(np.percentile(x, PD_LEVEL_PCT[1]))) if len(x) else (0.0,
+                                                                                                              0.0)
     span = hi - lo
     t = (lo + hi) / 2 if thr in (None, "auto") else float(thr)
     return t, max(frac * span, 1e-9)
@@ -1053,8 +1058,8 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--marker-threshold-v", type=float, default=MARKER_THRESHOLD_V)
     q.add_argument("--marker-hysteresis-v", type=float, default=MARKER_HYSTERESIS_V)
     q.add_argument("--marker-edge", choices=["both", "rising", "falling"], default="both")
-    q.add_argument("--pd-threshold", default="auto", help="volts, or auto (midpoint of the channel's p5 and p95)")
-    q.add_argument("--pd-hysteresis", type=float, default=PD_HYSTERESIS_FRAC, help="band as a fraction of p95 - p5")
+    q.add_argument("--pd-threshold", default="auto", help="volts, or auto (midpoint of the channel's p1 and p99)")
+    q.add_argument("--pd-hysteresis", type=float, default=PD_HYSTERESIS_FRAC, help="band as a fraction of p99 - p1")
     q.add_argument("--pd-polarity", choices=["same", "opposite", "any"], default="same",
                    help="photodiode edge direction relative to the start's (same: rising light on a dense screen)")
     q.add_argument("--debounce-ms", type=float, default=DEBOUNCE_MS,

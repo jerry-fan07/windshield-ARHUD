@@ -249,8 +249,8 @@ Analyser defaults (all CLI options):
 |---|---|---|
 | `--marker-threshold-v` | 1.65 V | derived: midpoint of the 0-3.3 V GPIO swing |
 | `--marker-hysteresis-v` | 0.3 V | tool setting |
-| `--pd-threshold` | auto: midpoint of the channel's p5 and p95, per file | tool setting |
-| `--pd-hysteresis` | 0.2 x (p95 - p5) | tool setting |
+| `--pd-threshold` | auto: midpoint of the channel's p1 and p99, per file (each level needs about 1% of the samples) | tool setting |
+| `--pd-hysteresis` | 0.2 x (p99 - p1) | tool setting |
 | `--debounce-ms` | 20 ms | derived: at least one 16.7 ms G2 frame (60 Hz); use 5 ms for the sweep (section 1a) |
 | `--pd-smooth-ms` | 0 (off) | tool setting; for ripple or PWM on the photodiode |
 | `--max-latency-ms` | 1,000 ms | tool setting; lower keeps the record DRYRUN |
