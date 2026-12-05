@@ -1,0 +1,38 @@
+{
+ "id": "silent-confirm-bench",
+ "role": "builder",
+ "title": "Silent-confirm bench: how often OCR accepts a procedure's lookalike label or a wrong instrument value as the expected one",
+ "status": "done",
+ "report": "cycles/c002/silent-confirm-bench.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 14,
+  "refuted": 9,
+  "unverifiable": 3
+ },
+ "summary": "The three lenses all confirmed the bench's central result: a one-edit (lev1) matcher accepts the procedures' one-edit lookalikes in 94.9 % of design-size frames and 93.5 % at the stream, and a digits-only parser accepts the Research plus counter collisions 100 % of the time. The fixer corrected the analysis bug the lenses found: 5 pairs' 20.0 px cells were counted twice, so the overall counts, the all-sizes false alarm, the correlated-frame figures and the no-read count are now recomputed on distinct cells. Several overstated conclusions were rewritten:\n- correlated frames: the pooled rate overstates 2-of-3 within d=1;\n- 100/10 uL collides on only 7 of 12 pipette model pairs;\n- false alarm is keyed by the expected label's string class;\n- simulator impact narrowed: barcode share, error-bearing steps, separator detector, HiFi tool channel;\n- the seven-segment balance claim downgraded to ASSUMED.\n\nThe value curves were extended to n >= 204 per point with a new --extend mode, and 3 tests were added; all checks are green.",
+ "rule_changes": [],
+ "issues_left": [
+  "Bench (builder): render the Research plus counter as on the device (four stacked digits, white separator, light-on-dark), add 100 vs 10 uL on one 10-100 uL pipette (100.0/010.0) and an inverted NorTronic OLED, then rerun Part B with --extend. Acceptance: lookalike.json adds these cases at both designs' sizes and the stream with n >= 200 per cell; B0/B1 and the LOOKALIKE.md displays caveat are updated.",
+  "Bench (builder): benchmark a separator detector, or a model classifier using the pipette colour code, on the rendered counter. Acceptance: P(correct decimal position) and P(correct model) per size, n >= 200, Wilson CIs; LOOKALIKE.md simulator point 4 states which value parser a design can claim.",
+  "Bench (builder): replace the renderer's true cap height with one estimated from a text-detector box in adapt/fitbin. Acceptance: 7seg-fitbin and adapt-format rerun at the design and stream sizes, n >= 200 per cell, with the change against the oracle reported.",
+  "B-29 (engineer): add ai.policy.label_matcher and a lookalike_ocr block to model.yaml/perception.py; apply the silent confirm only to the text share. Acceptance:\n- with 'exact', seed-7 300-run outputs are unchanged;\n- with 'lev1', text-channel wrong_object recall on AM-1:install, WL-1:mm_primer_r and WL-2:t1/t2 falls to about 0, and WL-1:mm_mix keeps its barcode detections;\n- with 'aware', the rate applies only to object.lookalike;\n- a GAPDH-R/GAPDH-F test and a Rules-changes entry with R-AI-4..8 before/after for both tiers.",
+  "B-29 (engineer): add ai.policy.value_parser (strict | fit) and a per-step digit_collision flag computed from the (expected model, wrong model) pair, as bench/lookalike.py digit_collision does. Acceptance:\n- with 'fit', text-channel wrong_value detection is 0 on WL-1:mm_water and mm_primer_f;\n- on WL-2:t1/t3 it is 0 only when the step's wrong volume is flagged as set on a colliding model;\n- with 'strict', outputs are unchanged;\n- HiFi tool-channel reads are unaffected;\n- a test and a Rules-changes entry.",
+  "Designs (LoFi/HiFi owners): declare the label matcher, the value parser, and how a pipette's model or separator is read. Acceptance: params.yaml cites bench/LOOKALIKE.md and the sim uses the declared choices.",
+  "B-52 (builder): photograph the printed 17 label pairs (including handwritten S1/S2/S3), a Research plus counter, a balance display and a torque OLED over consecutive frames with a design camera. Acceptance: MEASURED per-pair silent-confirm, false-alarm and same-wrong-string repeat rates, n >= 200 frames per pair, Wilson or triplet-cluster CIs, under bench/results.",
+  "Environment: install ssocr (apt, GPL-3+) and add it as a seven-segment decoder. Acceptance: Part B tables gain an ssocr column for seven-segment cells at both designs' sizes, n >= 200 per cell."
+ ],
+ "followups": [
+  "B-29 (engineer): add ai.policy.label_matcher and a lookalike_ocr block (p_false_confirm and p_false_alarm per matcher, normalised edit distance and size class; rate drawn per label) to model.yaml and perception.py, using the values in bench/LOOKALIKE.md 'What this implies for the simulator'. Acceptance: with label_matcher 'exact' the 300-run seed-7 outputs are unchanged; with 'lev1' the wrong_object recall on the 7 one-edit steps falls to about 0; a test covers GAPDH-R/GAPDH-F; Rule-changes entry with before/after R-AI-4..8 for both tiers.",
+  "B-29 (engineer): add ai.policy.value_parser (strict | fit) and a per-step digit_collision flag computed from the display string (bench/lookalike.py counter_string). Acceptance: with 'fit', wrong_value detection on WL-1:mm_water, mm_primer_f, mm_primer_r and WL-2:t1-t3 is 0 from the text channel; with 'strict' the outputs are unchanged; test plus Rule-changes entry.",
+  "Designs (LoFi and HiFi owners): declare the label matcher and value parser in params.yaml, and say how a pipette volume's model or separator is read. Acceptance: params.yaml cites bench/LOOKALIKE.md and the sim uses the declared matcher.",
+  "B-52 (builder): printed-chart and real-display check. Print the 17 label pairs, including handwritten S1/S2/S3 tubes, and photograph a Research plus counter, a balance LCD and a torque OLED with a design camera at the procedures' distances; run the bench's matchers on the design's OCR. Acceptance: MEASURED per-pair silent-confirm and false-alarm rates with n >= 200 frames per pair and Wilson CIs under bench/results.",
+  "Bench (builder): render the Research plus counter vertically with a separator bar and light-on-dark, and the OLED inverted, then rerun Part B. Acceptance: bench/results JSON adds the cases with n >= 200 per cell; LOOKALIKE.md caveat updated.",
+  "Environment: install ssocr (apt) and add it as a seven-segment decoder in bench/lookalike.py. Acceptance: Part B tables include an ssocr column for the seven-segment cells at both designs' sizes, n >= 200 per cell.",
+  "B-29/B-15: use LOOKALIKE.md 'What this implies for the simulator' points 1-5 (string-class false alarm, per-cell rates, aware scope, text share only, digit_collision from model pairs, fit as pipette default until a separator reader is declared).",
+  "Integrator: replace any quoted worker figures with the corrected ones:\n- 4/8/14 of 94,872 -> 2/6/12 of 86,832;\n- 20.0 % -> 21.3 % d=1 false alarm;\n- 39.2/40.2/34.1 -> 38.3/39.3/32.8;\n- 581/200,196 -> 395/158,388;\n- '6 of 19 steps' -> 3 structural + 3 conditional;\n- 'seven-segment confirmed for balances' -> ASSUMED.",
+  "Network: www.norbar.com answered 403 to curl, although the BRIEF allows it, so the NorTronic handbook (display type, digit height) is unread.",
+  "Bench extension items: real counter geometry, separator/model-cue detector, estimated cap height (issues 1-3)."
+ ]
+}

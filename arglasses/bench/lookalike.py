@@ -107,7 +107,7 @@ VALUE_CONFIGS = {   # name: (traineddata, pipeline)
 }
 # the configuration each display style is headlined with (fixed before the published run, from a 60-render pilot
 # with seed 2: at a 71 px seven-segment digit, 7seg read 0.68-0.70 with adaptbin and 1.00 with fitbin; eng read
-# DejaVu digits at 1.00 either way)
+# DejaVu digits at 1.00 either way; pilot data not stored, so not reproducible from the repo)
 HEADLINE_VALUE_CONFIG = {"sans": "eng-adaptbin", "lcd7": "7seg-fitbin"}
 FIT_CAP_PX = 32.0
 MATCHERS = ("exact", "norm", "lev1", "aware")
@@ -1105,7 +1105,8 @@ def _dump(path: Path, obj):
 def _meta(args, cfg, ssd, configs, runtimes, n_cells, n_renders, n_ocr) -> dict:
     return {
         "generated": date.today().isoformat(), "base_seed": BASE_SEED, "sizes": cfg,
-        "python": platform.python_version(), "cpus": os.cpu_count(), "workers": runtimes.get("collect_workers") or runtimes.get("first_collect_workers") or args.workers,
+        "python": platform.python_version(), "cpus": os.cpu_count(),
+        "workers": runtimes.get("collect_workers") or runtimes.get("first_collect_workers") or args.workers,
         "versions": D.decoder_versions(),
         "seven_segment_model": {k: v for k, v in ssd.items() if k != "dir"} | {
             "file": "7seg.traineddata", "repo": "https://github.com/Shreeshrii/tessdata_ssd",
@@ -1156,7 +1157,7 @@ def report(res: dict) -> str:
         lines += ["### A0. Totals over distinct frames", "",
                   "| quantity | k / n | % [95 % CI] |", "|---|---|---|"]
         for m, r in ov["confirm_lookalike"].items():
-            lines.append(f"| silent confirm, `{m}`, every non-alias cell of the 17 pairs (all sizes, fonts, "
+            lines.append(f"| silent confirm, `{m}`, every non-alias cell of the procedures' pairs (all sizes, fonts, "
                          f"conditions) | {r['k']} / {r['n']} | {f(r)} |")
         r = ov["noread_images"]
         lines.append(f"| no read, distinct label images | {r['k']} / {r['n']} | {f(r)} |")
@@ -1443,7 +1444,7 @@ def main(argv=None):
     cells = build_cells(cfg, pairs, cases)
     raw_path = out / "raw" / "lookalike.csv.gz"
     runtimes = {}
-    t0 = time.time()
+    t0 = time.monotonic()
     if args.analyse_only:
         recs = read_raw(raw_path)
         prev = out / "lookalike.json"
@@ -1486,23 +1487,23 @@ def main(argv=None):
                 recs.extend(r)
                 if fh:
                     fh.write(json.dumps({"job": [_key(job["cond"]), job["i0"]], "recs": r}) + "\n")
-                    fh.write(json.dumps({"elapsed_s": prior_s + time.time() - t0}) + "\n")
+                    fh.write(json.dumps({"elapsed_s": prior_s + time.monotonic() - t0}) + "\n")
                     fh.flush()
                 if done % max(1, len(todo) // 20) == 0 or done == len(todo):
-                    print(f"  {done}/{len(todo)} jobs, {time.time() - t0:.0f} s", flush=True)
+                    print(f"  {done}/{len(todo)} jobs, {time.monotonic() - t0:.0f} s", flush=True)
         if fh:
             fh.close()
         t0 -= prior_s                   # collection time includes the interrupted part
         write_raw(raw_path, recs)
         recs = read_raw(raw_path)
-        runtimes["extend_s" if args.extend else "collect_s"] = round(time.time() - t0, 1)
+        runtimes["extend_s" if args.extend else "collect_s"] = round(time.monotonic() - t0, 1)
         runtimes["extend_workers" if args.extend else "collect_workers"] = args.workers
         if args.extend:
             runtimes["extend_jobs"] = len(jobs)
-    t1 = time.time()
+    t1 = time.monotonic()
     idx = index(recs)
     res = {"labels": analyse_labels(pairs, idx, cfg["deg_sizes"]), "values": analyse_values(cases, idx, configs, cfg["curve_px"], cfg["n_curve"])}
-    runtimes["analyse_s"] = round(time.time() - t1, 1)
+    runtimes["analyse_s"] = round(time.monotonic() - t1, 1)
     n_renders = sum(n for _, n in cells.values())
     res = {"meta": _meta(args, cfg, ssd, configs, runtimes, len(cells), n_renders, len(recs)), **res}
     _dump(out / "lookalike.json", res)

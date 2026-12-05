@@ -52,7 +52,7 @@
   "cells": 1474,
   "renders": 219474,
   "ocr_calls": 341646,
-  "runtime_s": {"first_collect_s": 1575.2, "first_collect_workers": 3, "extend_s": 161.3, "extend_workers": 3, "extend_jobs": 512, "reanalysed": true, "analyse_s": 1.9}
+  "runtime_s": {"first_collect_s": 1575.2, "first_collect_workers": 3, "extend_s": 161.3, "extend_workers": 3, "extend_jobs": 512, "reanalysed": true, "analyse_s": 2.2}
  },
  "labels": {
   "pairs": [
