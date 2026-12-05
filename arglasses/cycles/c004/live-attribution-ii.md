@@ -38,8 +38,8 @@ patch:
 - LoFi live FA/h: 1.26 -> 1.22.
 - Scored, 100 runs, seed 7 (score/claimed): LoFi 60.3/84.8 -> **60.7/85.6**, HiFi 57.9/86.3 -> **58.8/88.0**.
 
-**Main caveat for the integrator.** Rule (b)'s AM-1 gain and its "FA/h down" result exist only because the
-simulator never re-reads a display that has not been re-set yet.
+**Main caveat for the integrator.** Rule (b)'s AM-1 gain, and its apparent zero FA/h cost, hold only because the
+simulator never re-reads a display that has not been re-set yet (the FA/h fall itself comes from the resync).
 - With an ASSUMED 0.5 re-read probability, rule (b) costs +0.10 (LoFi) and +0.15 (HiFi) FA/h against the cycle-3
   repeat rule.
 - The acceptance bound "FA/h up by no more than 0.02" is therefore met only vacuously for (b).
