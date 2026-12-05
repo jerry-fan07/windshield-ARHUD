@@ -52,7 +52,7 @@ simulator never re-reads a display that has not been re-set yet.
 | `assistant/live/attribute.py` | modified | Worker: resync (never/next/late, provisional entries), display history (settle_s), plate-map counter, detail_question()/expected_well(), what-routing, bad detail settles. Fixer: late-resync guard -> `rule != "R1"`; plate-map far-skip with two-dispense confirmation (WELL_MAX_SKIP, stats well:far_unconfirmed / jump_confirmed / behind); `_detail_step(what)` prefers unconfirmed steps; docstrings (Resync why/limits, Value history limits, Due, Well reads, Detail reads) corrected with final numbers. |
 | `assistant/live/source.py` | modified (worker) | AttributedSource.detail_question(), expected_well(); docstring. Fixer: unchanged. |
 | `assistant/live/match.py` | unchanged | |
-| `assistant/tests/test_live_attribution_ii.py` | new (worker), extended (fixer) | Worker 23 tests; fixer adds 12 (36 collected incl. parametrized): two neighbour-lookalike resync tests, item-just-used documented limit, three stale-display documented limits, idle-0 documented limit, far wrong well, run of missed dispenses, plate-shift/misread documented limits, detail-what preference, data-record checks for work_checks / well_max_skip and ASSUMED srcs. |
+| `assistant/tests/test_live_attribution_ii.py` | new (worker), extended (fixer) | Worker 23 collected tests; fixer adds 8 test functions (11 collected with parametrization; 34 in total): two neighbour-lookalike resync tests, item-just-used documented limit, three stale-display documented limits, idle-0 documented limit, far wrong well, run of missed dispenses, plate-shift/misread documented limits, detail-what preference, data-record checks for work_checks / well_max_skip and ASSUMED srcs. |
 | `data/live-attribution-ii.yaml` | new (worker), revised (fixer) | Record live-attributor-ii-policy: settle_s, resync_default, provisional_checks (ASSUMED now), work_checks and well_max_skip (new, ASSUMED); notes rewritten. |
 | `cycles/c004/live-attribution-ii.md` | new (fixer) | This report. |
 
@@ -396,8 +396,9 @@ an extrapolation, not a run. At P = 0.5 rule (b) even lowers HiFi AM-1 final_tor
    - Does the planner accept "late" as satisfying (a)?
 2. **Rule (b).** Should rule (b)'s time-gap inference stay on before the simulator models stale re-reads?
    - At an ASSUMED 0.5 re-read probability it costs +0.10/+0.15 FA/h (LoFi/HiFi) against the cycle-3 repeat rule.
-   - Restricting it to tool readings would drop the LoFi AM-1 gain (0.623 -> about 0.57). The acceptance bullet
-     would then be reported unmet.
+   - Restricting it to tool readings would remove most of the LoFi AM-1 gain, since LoFi reads the wrench display by
+     camera. With settle_s = inf, LoFi final_torque_wrong falls 0.719 -> 0.656 at 100 runs; the cycle-3 value at
+     300 runs is 0.571. The acceptance bullet would then be reported unmet.
 3. **Plate-map counter.** It changes HiFi WL-1 asks/h (10.19 -> 10.40) and the wrong_well "gains" (lost 5 -> 0,
    gained 1 -> 7) only through the wells_ok gate, since well_alerts is false in both designs. Is that acceptable as
    an honest effect of removing the residue?
