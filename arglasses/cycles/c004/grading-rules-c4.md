@@ -24,8 +24,8 @@ Honest scores, 100 runs, seed 7, base designs:
   `sim_model_grade` excludes that leaf.
 
 Three red-team lenses reviewed the work. They found two majors, both closed:
-- The P12 chain check read only whitespace tokens, so four natural spellings of a log path passed. Example:
-  `log=build/<tier>/safety/m26.log`.
+- The P12 chain check read only whitespace tokens, so several natural spellings of a log path passed. Examples:
+  `log=build/<tier>/safety/m26.log`, a path in backticks, `./build/...`, and a hop written before a full stop.
 - P15(b)(3) and (4) were checked only at the site that cites the record. So an `ai.policy.*` true/false leaf could
   reach a 0/1 record through a data spec.
 
@@ -469,6 +469,9 @@ there fresh (timestamps show none existed before), then moved out. Nothing of th
 - **Integrator.** B-48 drops M26 from "MEASURED logs replace". Add the P12 user decision (the z87 grade rises only
   through a maker page read on a host the user allows) to STATE.md / B-53.
 - **Orchestrator.** CYCLE.md: add P15(e) and `backs:` ("Dry runs are not measurements" and Rule 2), as P15.md asks.
+- **Owner of `bench/realtext.py` (not this item).** `bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported`
+  fails in the shared tree with `KeyError: 'w_quad'` at `bench/realtext.py:783`. Acceptance: that test passes in the
+  shared tree.
 - **Designer-lofi (text only, P12).** In `designs/lofi/design.md`:
   - the M26 target becomes "wear gate (user record)";
   - the R-SAF-1 rows name "maker page (user host decision)" in place of M26.
