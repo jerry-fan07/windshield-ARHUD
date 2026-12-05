@@ -1,7 +1,93 @@
-{"base_commit": "810be0e", "source": "cycles/c005/proposals.md", "out_dir": "cycles/c005/rule-review",
+{
+ "base_commit": "810be0e",
+ "source": "cycles/c005/proposals.md",
+ "out_dir": "cycles/c005/rule-review",
  "runs": [
-  {"ids": ["P17", "P20"], "task": "wazj4n8cn", "run": "wf_f2a67275-cb5"},
-  {"ids": ["P18", "P21"], "task": "w44ofmvss", "run": "wf_1da47d54-4cf"},
-  {"ids": ["P19", "P22"], "task": "wxnuzkhdt", "run": "wf_61c177c4-262"},
-  {"ids": ["P23", "P24"], "task": "wa7wnmtmo", "run": "wf_e4a72fcc-388"}
- ]}
+  {
+   "ids": [
+    "P17",
+    "P20"
+   ],
+   "task": "wazj4n8cn",
+   "run": "wf_f2a67275-cb5"
+  },
+  {
+   "ids": [
+    "P18",
+    "P21"
+   ],
+   "task": "w44ofmvss",
+   "run": "wf_1da47d54-4cf"
+  },
+  {
+   "ids": [
+    "P19",
+    "P22"
+   ],
+   "task": "wxnuzkhdt",
+   "run": "wf_61c177c4-262"
+  },
+  {
+   "ids": [
+    "P23",
+    "P24"
+   ],
+   "task": "wa7wnmtmo",
+   "run": "wf_e4a72fcc-388"
+  },
+  {
+   "ids": [
+    "P25",
+    "P26"
+   ],
+   "task": "wumd2x71k",
+   "run": "wf_c5e5e86b-d0a",
+   "source": "cycles/c005/proposals_critique.md"
+  },
+  {
+   "ids": [
+    "P27",
+    "P28"
+   ],
+   "task": "wl2wt4wts",
+   "run": "wf_b99df6f8-a33",
+   "source": "cycles/c005/proposals_critique.md"
+  },
+  {
+   "ids": [
+    "P29",
+    "P30"
+   ],
+   "task": "wvsx13lm6",
+   "run": "wf_20ece9eb-a2c",
+   "source": "cycles/c005/proposals_critique.md"
+  },
+  {
+   "ids": [
+    "P31",
+    "P32"
+   ],
+   "task": "wdbxu5w4m",
+   "run": "wf_bd68a9a5-7b9",
+   "source": "cycles/c005/proposals_critique.md"
+  },
+  {
+   "ids": [
+    "P33",
+    "P34"
+   ],
+   "task": "wvit9e12k",
+   "run": "wf_0bc94c7a-c27",
+   "source": "cycles/c005/proposals_critique.md"
+  },
+  {
+   "ids": [
+    "P35",
+    "P36"
+   ],
+   "task": "w1avijuye",
+   "run": "wf_896073ad-52c",
+   "source": "cycles/c005/proposals_critique.md"
+  }
+ ]
+}
