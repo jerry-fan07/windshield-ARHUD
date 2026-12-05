@@ -1,0 +1,84 @@
+{
+ "cycle": 2,
+ "integ": {
+  "tests_pass": true,
+  "score_before": {
+   "lofi": {
+    "score": 65.1,
+    "claimed": 93.3,
+    "evidence": 50
+   },
+   "hifi": {
+    "score": 58.3,
+    "claimed": 92.2,
+    "evidence": 46.2
+   }
+  },
+  "score_after": {
+   "lofi": {
+    "score": 65.5,
+    "claimed": 92.1,
+    "evidence": 53.7
+   },
+   "hifi": {
+    "score": 59.6,
+    "claimed": 89.4,
+    "evidence": 50.6
+   }
+  },
+  "summary": "Both rev 1.1 designs landed. LoFi now uses a Pi 5 2 GB at $941.32 and is order-safe under the narrowed same-SKU worst-case rule I ruled on ($970.15 against the $975 margin; $980.89 under the literal rule). HiFi is $9,414.35 and orderable except the DisplayModule driver-board quote; its evidence reached 50.6% and its AR-coated lenses now pass R-DSP-5. I attributed the score moves one step at a time in a scratch tree (300 runs, seed 7), and the last step reproduces eval/ exactly. LoFi rose +0.4 net: +0.8 came from bench-to-model, but only as evidence weight on model constants that are inert at today's designs (the B-46 loophole, now first among the grader items). Against that, LoFi lost \u22120.4 in honest regressions: re-tagging search-extract prices as UNVERIFIED cost R-BUD-1 \u22121.35, retention became ASSUMED until M23 (\u22120.4), and R-SNS-4 lost \u22121.59 of claimed score. HiFi rose +1.3: sim-honesty-2 took \u22120.6 (an honest regression: no early step credit, tool ranges enforced), bench-to-model added +0.5, and rev 1.1 added +1.4, even though R-SAF-2 turned from a claimed pass into a sourced fail. No requirement target, weight or zero changed. Tests were green (314 passed) with nothing reverted, calc.sources reported 0 errors, and the silent-confirm-bench side lane is still in progress.",
+  "reverted": [],
+  "next_focus": [
+   "B-44 HiFi rev 2: apply the researched package (voice95 + Picus 2 + no balance + OAK-FFC 4P), about +1.6 score / +2.9 claimed at ~$8,624, with old-simulator notes and the FM-1 protocol fixed",
+   "Grader integrity, red team first (B-46, B-26, B-25): weight the model grade by sensitivity and per tier, add connected_tools to SIM_INPUTS, set a measured-row rule, grade derived-from-ASSUMED at 0, check nested prices",
+   "B-4 requirements audit as the cycle-3 red-team-heavy item: ocr_min_px from the bench, R-DSP-5 source, R-SAF-2 scope, shipping and phone in R-BUD-1, R-AI-6 basis, AM-4 relabel",
+   "LoFi rev 1.2 (B-57) and Pi re-price (B-56): fix the startOta / M27 text, add the Pi-hosted BLE path, move M12 to a headform and name the attachment route, state the BSL-2 protocol, re-cite step.fp_per_min 1.96, add the OCR crop rule and a sixth sourced leaf",
+   "Simulator structure before alert policy: B-29 per-class OCR and correlated frames, B-58 real pixels, B-33 count resolved-but-wrong branch, B-59 trust_sequence and R-AI-7 noise levers; then B-60 sourced base rates and B-27",
+   "B-7 measurement plan merged with the pilot protocol; user decisions in B-53 (order the LoFi kit or rent the G2, DisplayModule quote, host allowlist, ML2 before 2026-12-31) and vendor answers in B-71"
+  ],
+  "commit_message": "arglasses: cycle 2 - rev 1.1 designs (LoFi 65.5, HiFi 59.6), simulator honesty part 2, bench-sourced model constants, safety guard, Z87.1 and G2 path research"
+ },
+ "audit": {
+  "problems_found": [
+   "backlog.md was missing several Issues-left and Follow-ups entries from the item reports. error-base-rates-mix issues 5-6: measurements for the 8 ASSUMED modes (trypsin, BSC breaches, pH, hangar audits) and the value-setting logs (pipette >= 1,000 transfers, torque >= 200 jobs, Terkola CONFLICT).",
+   "Missing from backlog: eye-protection-integration follow-up to re-sum the LoFi BOM if a D3 goggle is added (the S3970HSF puts the worst case at about $997.74).",
+   "Missing from backlog: two g2-display-path entries. Follow-up: decide whether the calc attenuates display luminance by the protector (5.90 / 1.153). Issue 5: Frame new_stock and the ENGO 3 transmittance.",
+   "Missing from backlog: hifi-rev1-1 follow-up to source the 1080p60 / ROI mode-switch latency for R-AI-1.",
+   "Missing from backlog: three hifi-rev2-research entries. Issue 7: the IMX378 AF, LH-747101 and GoggleGear 500 Z87.1 sources. Issue 9: the planner acceptance template should accept ASSUMED (no backlog id). Follow-up: FM-12 Picus latency, API manual and user-set volume reporting.",
+   "Missing from backlog: real-sop-task-graphs issue 7 (Textron AMM 27-30-02 and NTSB appendix D) and its follow-up to keep the gate-open-by-deadline diagnostic as code.",
+   "Missing from backlog: three sim-honesty-2 follow-ups (the events.py step_seen comment, trace.py inj.t for wrong_order, and the conditional ME203E mass_g_range).",
+   "Missing from backlog: assistant-safety-guard follow-up to keep the routing and pending RII wordings as passing test step names.",
+   "Missing from backlog: bench-to-model issues 6-7 for the HiFi design (OCR detector input size, LCD / digit-display recogniser; only LoFi had them in B-57) and issue 9 (source the live constants with a written mapping).",
+   "Missing from backlog: two lofi-rev1-1-order-safe entries, the order-day checklist (issue 7) and the option B2 datasheet specs (issue 8, only the mass was listed).",
+   "cycle-002.md said B-46 'moves to the top of Ready', but backlog.md and STATE.md put B-44 first and B-46 second.",
+   "cycle-002.md said 'All hosts still wanted are merged into one B-53 line'. B-53 left out about 9 hosts named by items and most of the verification lanes' hosts_wanted lists.",
+   "cycle-002.md Rule changes 2 left out two minor sim-honesty-2 rules with no score effect: notice draws are made once per check, and tool-range srcs keep the record's tag.",
+   "Checked and correct: every score, claimed, evidence, gap and BOM figure in cycle-002.md and STATE.md matches eval/scorecard.md and the last history.jsonl line, and 'before' matches the cycle-1 line. Unrounded LoFi 65.463 and HiFi 59.586 reproduce the attribution. Simulated-row evidence 0.559 / 0.574 / 0.267 and the R-BUD-1 -1.35 were re-derived.",
+   "Checked and correct: all 12 item reports are summarised with verdict counts matching results.json. The new ids B-56..B-71 are unique and never used before.",
+   "Checked and correct: git diff 84e4053 on the rule files shows only model.yaml changing, three values (blur_frac_max, misread_base, ocr_logistic_width_px) plus notes, all listed under Rule changes. STATE.md is 103 lines and says what each track can order today. calc.sources reports 0 errors over 641 records."
+  ],
+  "fixes_made": [
+   "backlog.md B-7: added the error-rate measurement protocols (8 ASSUMED modes, value-setting logs, Terkola CONFLICT) and an acceptance line requiring test-plan ids in the rate-* srcs.",
+   "backlog.md B-44: added the OCR detector input size, the LCD / digit recogniser (bench-to-model issues 6-7) and the 1080p60 / ROI mode-switch latency for R-AI-1.",
+   "backlog.md B-4: added whether R-DSP-3/4 attenuate display luminance by the protector (G2 5.90 / 1.153 vs 6.45 / 1.17).",
+   "backlog.md B-57: added point (8), re-sum the BOM if a D3 goggle is added (about $997.74 against $975 / $1,000).",
+   "backlog.md B-59: added the events.py step_seen comment and trace.py inj.t for wrong_order, with a test acceptance.",
+   "backlog.md B-66: added Frame new_stock and the ENGO 3 transmittance, the rev-2 option prices (IMX378 AF, LH-747101, GoggleGear 500 marking) and the conditional ME203E mass_g_range.",
+   "backlog.md B-62: added the routing and pending RII wordings as passing test step names.",
+   "backlog.md B-63: added keeping the gate-open-by-deadline diagnostic as code.",
+   "backlog.md B-49: FM-12 now covers Picus 2 latency, the API manual and user-set volume reporting.",
+   "backlog.md B-70: added Textron AMM 27-30-02 and NTSB AAR-04/01 appendix D.",
+   "backlog.md B-48: option B2 (B0290) datasheet specs added next to its mass.",
+   "backlog.md B-28: added sourcing the live constants with a written mapping (bench-to-model issue 9).",
+   "backlog.md B-53: added the order-day \u00a75d checklist, the 9 item-named hosts that were missing, and a pointer to the lanes' hosts_wanted lists in side_lanes.json.",
+   "backlog.md: new B-72 (engineer), the planner acceptance template in cycle/plan.workflow.js should accept ASSUMED (hifi-rev2-research issue 9).",
+   "cycles/cycle-002.md: the B-46 ruling now says 'moves up to second in Ready, behind B-44, first among the grader items'.",
+   "cycles/cycle-002.md: the network paragraph now says the item hosts are merged into B-53 and the lanes' longer lists stay in side_lanes.json.",
+   "cycles/cycle-002.md: Rule changes 2 now includes 'notice draws are made once per check; tool-range srcs keep the record's tag (no score effect)'.",
+   "cycles/cycle-002.md: the Process issue now cites B-72.",
+   "Note: an orchestrator WIP commit (71a9a3e) taken during the audit already includes these edits. git status is clean and HEAD contains them."
+  ],
+  "tests_pass": true,
+  "ok": true
+ }
+}

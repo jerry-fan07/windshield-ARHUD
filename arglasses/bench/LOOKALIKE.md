@@ -18,8 +18,12 @@ measurement of a head camera or of the designs' PP-OCR. See [Caveats](#caveats).
 
 ## Results (full run, `BASE_SEED` 20261207, 2026-12-05)
 
-* 1,474 cells, 204,114 renders, 295,566 Tesseract reads.
+* 1,474 cells, 219,474 renders, 341,646 Tesseract reads (the value curves were extended from 21 to 51 renders per
+  case and height after review; [Runtime](#runtime)).
 * Every label cell and every value cell at the design and stream sizes has n = 201 renders, with a Wilson 95 % interval.
+  Every value-curve point pools at least 204 renders per outcome (4 cases x 51).
+* Where a pair's LoFi size equals a fixed size (20.0 px for the five 2.0 mm labels at 400 mm), the two are the same
+  images. Such a cell is marked `alias_of` and counted once in every all-sizes pool and total.
 * Data: `bench/results/lookalike.json`, `bench/results/raw/lookalike.csv.gz` and `bench/results/lookalike.png`.
 * In the tables, d = Levenshtein distance between the normalised strings.
 
@@ -31,10 +35,16 @@ Pooled over the procedures' pairs (the derived AN3 variant excluded), clean rend
 
 | matcher | silent confirm, d = 1, design | silent confirm, d = 1, stream | silent confirm, d >= 2, any size | false alarm, d = 1, design | false alarm, d = 1, stream | false alarm, d >= 3, all sizes |
 |---|---|---|---|---|---|---|
-| `exact` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 (upper CI <= 0.9) | 16.5 [15.6, 17.5] | 22.9 [21.3, 24.4] | 1.6 [1.4, 1.7] |
-| `norm` (O=0, I=l=1) | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 (upper CI <= 0.9) | 12.3 [11.4, 13.1] | 13.4 [12.2, 14.7] | 1.5 [1.3, 1.6] |
-| `lev1` (<= 1 edit) | **94.9 [94.3, 95.4]** | **93.5 [92.6, 94.4]** | 0.0 (upper CI <= 0.9) | 0.1 [0.0, 0.2] | 1.7 [1.3, 2.3] | 0.14 [0.10, 0.19] |
-| `aware` (closer to expected than to lookalike) | 0.0 [0.0, 0.1] | 0.1 [0.0, 0.3] | 0.0 (upper CI <= 0.9) | 4.5 [4.0, 5.1] | 7.2 [6.3, 8.2] | 0.14 [0.10, 0.19] |
+| `exact` | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 (upper CI <= 0.9) | 16.5 [15.6, 17.5] | 22.9 [21.3, 24.4] | 1.6 [1.5, 1.8] |
+| `norm` (O=0, I=l=1) | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 (upper CI <= 0.9) | 12.3 [11.4, 13.1] | 13.4 [12.2, 14.7] | 1.5 [1.4, 1.7] |
+| `lev1` (<= 1 edit) | **94.9 [94.3, 95.4]** | **93.5 [92.6, 94.4]** | 0.0 (upper CI <= 0.9) | 0.1 [0.0, 0.2] | 1.7 [1.3, 2.3] | 0.14 [0.10, 0.20] |
+| `aware` (closer to expected than to lookalike) | 0.0 [0.0, 0.1] | 0.1 [0.0, 0.3] | 0.0 (upper CI <= 0.9) | 4.5 [4.0, 5.1] | 7.2 [6.3, 8.2] | 0.14 [0.10, 0.20] |
+
+The d >= 2 column has one pair at d = 2 (`CH48110-1` / `CH48108-1`, 0 / 804 design and 0 / 402 stream frames) and 9
+pairs at d 4-14. The false-alarm columns are pooled by the lookalike's edit distance for comparison with the rest of
+the table, but false alarm is a property of how the **expected** string reads: the d = 1 pool is driven by the short
+codes `S1` and `S2` (`exact` 79.4 % and 32.5 % at the design sizes), while the other five d = 1 expected labels are
+0.0-3.7 % (`A3c`, finding 3).
 
 Value checks, pooled over the 15 value cases, read with each display style's headline decoder
 (`values.by_display_type`, `<style> | <config> | design | <group>`):
@@ -45,8 +55,19 @@ Value checks, pooled over the 15 value cases, read with each display style's hea
 | `fit` (digits only, decimal re-inserted) | **100.0 [99.7, 100.0]** | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
 
 The two display styles give identical rows: DejaVu digits read with `eng-adaptbin`, and seven-segment read with
-`7seg-fitbin`. The 3 collision cases (pipette volumes 422/42.2, 84.5/8.45 and 100/10) cover 6 of the 19 value steps.
-The numbers above are for the design sizes; the stream rows are the same within their CIs.
+`7seg-fitbin`. The numbers above are for the design sizes; the stream rows are the same within their CIs.
+
+* **Which steps collide (`B0`).** 422/42.2 and 84.5/8.45 collide on every Research plus model that can set them,
+  since no single model sets both values (`structural`: WL-1:mm_water, mm_primer_f, mm_primer_r). 100/10 collides
+  only on some model pairs (`conditional`: WL-2:t1, t2, t3): 7 of the 12 pairs, e.g. 100 uL on a 10-100 uL pipette
+  and the wrong 10 uL on a 0.5-10 or 2-20 uL one (`100.0` / `10.00`), or 100 uL on a 100-1000 uL pipette and 10 uL
+  on a 10-100 uL one (`0100` / `010.0`). On one 10-100 uL pipette set to either volume the strings are `100.0` /
+  `010.0` and do not collide (manual 174967 p. 34 increments). The rendered case uses the smallest model for each
+  volume (ASSUMED), which is a colliding pair.
+* **The strict row assumes the separator is read.** The bench draws a `.`; the real counter marks the decimal place
+  with a white separator and stacks the digits (finding 7). A strict parser on the real counter needs a separator
+  detector, which was not benched. Without one it reads `084.5` as 845 and false-alarms on every correct volume, so a
+  working design falls back to `fit` or to identifying the pipette model.
 
 ### Findings
 
@@ -56,27 +77,33 @@ The numbers above are for the design sizes; the stream rows are the same within 
    stream.
    * The design-size rate is 100.0 % [99.1, 100.0] at the LoFi size for P/N 5011625-1/-2, 2x qPCR/PCR, GAPDH-R/F,
      Stock 1/10 mg/mL, Trypsin 0.25/0.05 % and AN3-5A/4A. It is 94.5 % for S1/S2 and 72.6 % for S2/S3.
-   * Degradations lower the rate only by spoiling the read: smear 0.3 h gives 75.7 %, stream defocus 54.5 % and JPEG 30
-     at design 98.3 % (`A2`).
+   * At the LoFi size (the only design size the degradations were rendered at), defocus (95.5 %) and JPEG 30
+     (98.3 %) leave the rate at or above clean (95.3 %); smear 0.3 h lowers it to 75.7 %. At the stream size,
+     defocus (54.5 %), smear (72.4 %) and JPEG 30 (77.3 %) lower it from 93.5 %, by spoiling the read (`A2`).
    * The rate is highest where the reader is best (px8 98.3 % because of the upscaling; 93.1-96.2 % at 12-20 px). A
      better OCR makes `lev1` worse, since it accepts a perfectly read lookalike by definition (test
      `test_gapdh_pair_distance_and_matchers`).
    * No pair at d >= 2 was ever confirmed: `CH48110-1` / `CH48108-1` (d 2) and the 9 pairs at d 4-14 had 0 / 201 in
      every cell, under every matcher and degradation.
-2. **`exact`, `norm` and `aware` almost never confirm a lookalike.** Over every label cell (all sizes, fonts and
-   degradations; 94,872 lookalike frames), they accepted 4, 8 and 14 frames respectively. The worst cell under all three
-   is `Stock 10 mg/mL` read as `Stock 1 mg/mL` (LoFi size, Sans Mono, smear): 1.0 % [0.3, 3.6]. Folding O/0 and I/l/1
-   (`norm`) adds no silent confirm for these 17 pairs, because no pair differs only in a folded character. The
-   folding risk the B-14 bench found for lot numbers (finding 1) does not arise in the current procedures.
+2. **`exact`, `norm` and `aware` almost never confirm a lookalike.** Over every distinct label cell (all sizes, fonts
+   and degradations, the px20 cells that repeat the LoFi images counted once; 86,832 lookalike frames), they accepted
+   2, 6 and 12 frames respectively (`labels.overall`, `A0`).
+   * The worst cells are 2 / 201 = 1.0 % [0.3, 3.6]: `Stock 10 mg/mL` read as `Stock 1 mg/mL` (Sans Mono, smear;
+     LoFi size for all three matchers, and stream size for `norm` and `aware` through the case-folded read
+     `Stock 1 mg/ml`), and, under `aware` only, `S3` read as `S2` (stream Sans Mono and px8 Sans, clean).
+   * Folding (`norm`) adds few: 2 of its 6 frames are `S2` read as `Si`, which folds to the expected `S1` (WL-2:t2,
+     px12 Sans and px16 Sans Mono, 1 / 201 each), and 2 are the case-folded Stock read. No pair differs only in a
+     folded character, so no cell approaches 1 %. The folding risk the B-14 bench found for lot numbers (finding 1)
+     does not arise in the current procedures.
 3. **The price of strictness is false alarms on the right item, and they cluster in two places.** Pooled over all
-   sizes, the false-alarm rates per frame for the d = 1 pairs are:
+   sizes (distinct cells, n 18,492), the false-alarm rates per frame for the d = 1 pairs are:
 
    | matcher | false alarm, d = 1 pairs, all sizes, clean |
    |---|---|
-   | `exact` | 20.0 % [19.5, 20.6] |
-   | `norm` | 12.7 % [12.2, 13.1] |
-   | `aware` | 6.4 % [6.1, 6.8] |
-   | `lev1` | 1.2 % [1.0, 1.3] |
+   | `exact` | 21.3 % [20.7, 21.9] |
+   | `norm` | 13.5 % [13.0, 14.0] |
+   | `aware` | 6.8 % [6.5, 7.2] |
+   | `lev1` | 1.2 % [1.1, 1.4] |
 
    * **Short codes.** `S1` is read as `Sil`, `Sl` or `Sul`, and `S2` as `SZ` or `Sz`: Tesseract's single-line LSTM
      handles two-character strings poorly. `aware` rejects `S2` in 26.6 % [22.5, 31.1] of frames at the LoFi size.
@@ -84,18 +111,31 @@ The numbers above are for the design sizes; the stream rows are the same within 
      `2x PCR`, a tie that `aware` rejects. It happens in 28.1 % [23.9, 32.7] of frames at the stream size and 1.5 % at
      LoFi.
 
-   At d >= 3 the false-alarm rates fall to 1.6 % (`exact`), 1.5 % (`norm`) and 0.14 % (`lev1`, `aware`).
-4. **The frames are correlated through the label, not frame to frame.** Under `lev1`, the pooled per-frame silent
-   confirm is 39.2 % [38.8, 39.6] and the measured 2-of-3 rate is 40.2 % [39.4, 40.9].
-   * Independent frames at the pooled rate predict a 2-of-3 rate of 34.1 %. Independent frames at each label's own
-     rate predict 40.1 %. The label rates are bimodal: about 0 for d >= 2 and 65-100 % per cell for d = 1.
+   At d >= 3 the false-alarm rates fall to 1.6 % (`exact`), 1.5 % (`norm`) and 0.14 % (`lev1`, `aware`). The split
+   by edit distance is incidental: false alarm follows the expected string. At the design sizes `exact` rejects
+   `S1` in 79.4 % and `S2` in 32.5 % of frames, the other five d = 1 expected labels in 0.0-3.7 %, and the d = 14
+   AM-2 label `NAS1149F0363P / AN3-5A` in 5.7 %. Pooled by the expected label's class (`A3c`), `exact` rejects the
+   short codes in 55.9 % [53.5, 58.3] of design frames and the 15 longer labels in 0.6 % [0.5, 0.8].
+4. **The frames are correlated through the cell (label x font x size), not frame to frame.** Under `lev1`, pooled
+   over all pairs and sizes (distinct cells), the per-frame silent confirm is 38.3 % [37.9, 38.7] and the measured
+   2-of-3 rate is 39.3 % [38.5, 40.1]; independent frames at the pooled rate predict 32.8 %, at each cell's own rate
+   39.3 % (`A4`).
+   * That 6-point gap comes from mixing d = 1 pairs (about 95 %) with d >= 2 pairs (0 %). Within d = 1, the bucket
+     the proposed simulator keys on, a pooled rate **overstates** the 2-of-3 confirm. Design sizes: per frame
+     94.9 %, 2-of-3 measured 96.9 % [96.0, 97.6], predicted 99.2 % from the pooled rate and 96.6 % from each cell's
+     own rate. Stream: 93.5 %, 97.3 % [96.1, 98.2], 98.8 % and 97.3 %. The S2/S3 cells (65-77 % per cell at the design sizes)
+     pull the pooled rate's prediction off; per-cell rates predict within 0.3 points.
    * The same holds for repeated wrong strings. The identical wrong string recurs in another frame of the same label
-     in 9.6 % [8.8, 10.5] of cases when the lookalike is shown and 27.3 % [26.4, 28.3] when the expected label is shown.
-     Independent frames with each cell's own distribution of wrong strings predict 9.6 % and 27.4 % (`A5`).
-   * So, given the label, frames behave as independent. The B-14 finding 4 (failures are per string) is the same
-     effect seen from the other side.
-5. **No read is rare.** 581 of 200,196 label frames (0.29 %) gave no read. They are almost all in one corner:
-   `GAPDH-R/F 10uM` at 7.4 px in Sans Mono under defocus, at 92-96 % no read.
+     in 9.6 % [8.3, 10.9] of cases when the lookalike is shown and 27.3 % [25.6, 29.0] when the expected label is
+     shown (intervals with each triplet as a cluster). Independent frames with each cell's own distribution of wrong
+     strings predict 9.6 % and 27.4 % (`A5`).
+   * So, given the cell, frames behave as independent **in this renderer**, whose frames differ only in sub-pixel
+     phase and 2 DN noise. Real consecutive frames share pose, blur and glare, so this is an upper bound on
+     independence (Caveats). The B-14 finding 4 (failures are per string) is the same effect seen from the other
+     side.
+5. **No read is rare.** 395 of 158,388 distinct label images (0.25 %) gave no read (`labels.overall.noread_images`).
+   They are almost all in one corner: `GAPDH-R 10uM` (192 / 201) and `GAPDH-F 10uM` (184 / 201) at 7.4 px in Sans
+   Mono under defocus, 91.5-95.5 % no read.
 6. **Values under a strict parser have no silent confirm at the procedures' sizes.**
    * Every headline cell gave 0 / 201 (upper CI 1.9 %) for all 15 cases, at both designs' sizes (24-72 px) and the
      stream (8.9-26.3 px). False alarms, missing numbers and decimal-point loss were also 0, except the seeding volume
