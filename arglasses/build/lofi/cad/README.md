@@ -53,8 +53,10 @@ Head mass), so the scored leaf `mass.head.carrier` is optimistic while it stays 
 this folder's). The infill factor of 1.0 is an upper bound on printed / solid mass, and these thin parts print nearly
 solid at 4 perimeters anyway. The density is not bounded: the slicer default 1.27 g/cm³ sits below Polymaker PETG's
 1.3 (UNVERIFIED extract) and the 1.334 ± 0.012 g/cm³ PETG filament measured in PMC13667183, so the solid-mass
-ceiling is 27.28 g (`head_worn_mass_g_estimate_ceiling` in the manifest). The carrier is 124.8 mm across because the RJ45 plug (22.5 mm, UNVERIFIED), 10 mm of room for a boot
-(ASSUMED) and the saddle run on past the Tx board's jack. The lighter carrier waits for cycle 5 (B-76(1)); this
+ceiling is 27.28 g (`head_worn_mass_g_estimate_ceiling` in the manifest). The cycle-4 fixer's changes (more room
+behind the CM3 board for its rear connector, and the ribbon guard) added 801 mm³ (1.02 g) to the worker's carrier.
+The carrier is 124.8 mm across because the RJ45 plug (22.5 mm, UNVERIFIED), 10 mm of room for a boot (ASSUMED) and
+the saddle run on past the Tx board's jack. The lighter carrier waits for cycle 5 (B-76(1)); this
 cycle does not redesign for mass.
 
 ## Print settings (PETG, 0.4 mm nozzle)

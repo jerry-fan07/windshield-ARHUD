@@ -8,7 +8,7 @@ Backlog B-86. Three tools for the first methods after delivery, in the designs/l
 | `lofi_m1.py analyse` | M1 | Reads OpenHantek6022 CSV exports. Finds each marker edge, or maps the probe's send log onto the trace when there is no marker channel. Takes the first photodiode threshold crossing after each start. Reports median, p95 (numpy linear) and bootstrap 95% CIs, with pass/fail at 260 ms (Pi host) and 250 ms (phone). |
 | `lofi_m1.py synth` | - | A DRYRUN fixture of scope CSVs and a send log with known latencies, for rehearsal and the tests. |
 | `lofi_m3.py` | M3 | Counts dropped frames and the achieved fps from `rpicam-vid --save-pts` files, rpicam `--metadata` JSON or a Picamera2 JSONL log. Modes: 4608 x 2592 at 14.35 fps and 2304 x 1296 at 56.03 fps, 10 min each. |
-| `lofi_m4.py` | M4 | Times the decide step: the label matcher's string compare plus `Engine.observe`, over at least 10,000 events from an exported session. |
+| `lofi_m4.py` | M4 | Times the decide step: the label matcher's string compare, `Engine.observe` and the render of each cue with the guard check, over at least 10,000 cue events from 10 exported sessions. |
 | `lofi_measure_common.py`, `lofi_measure_gpio.py`, `lofi_measure_ws.py` | - | The record writer, statistics, the DRYRUN rule, the GPIO marker backends (`none`, `mock`, libgpiod v2), and the standard-library WebSocket logger behind `probe --ws-raw`. |
 
 Tests: `build/lofi/tests/test_lofi_measure.py`. They need no hardware: they use synthetic CSV and pts files, the loopback mock gateway, a mock GPIO, and a fake libgpiod and Picamera2.
@@ -72,7 +72,7 @@ Look at the lens for HELLO. Record the firmware version by hand. M1 is meaningle
 
 Run one gateway restart per interval:
 1. Set `ble.text_queue_interval_ms` in `<gateway dir>/config/gateway.yaml`.
-2. Restart `gateway_server.py --no-gui --host 127.0.0.1 --debug-raw-events` (the last flag feeds `--ws-raw`).
+2. Restart `gateway_server.py --no-gui --host 127.0.0.1 --debug-raw-events` (the last flag feeds `--ws-raw`; it adds WebSocket traffic, so leave it off for the photon runs in 1b).
 3. Run:
 
 ```bash

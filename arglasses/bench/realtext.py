@@ -17,8 +17,9 @@ ch4_test_word_images_gt: 2,077 crops + coords.txt, with Challenge4_Test_Task3_GT
 pinned by commit (SOURCE). The Hugging Face mirrors the scouts found (MiXaiLL76/ICDAR2015_OCR, Bekhouche/IC15_STR,
 dlxjj/ICDAR2015) keep their files on the Xet CDN (us.aws.cdn.hf.co), which this sandbox's proxy refuses; a parquet
 mirror can be loaded with load_parquet() (not wired to the command line; needs pyarrow; no quadrilaterals, so the
-height falls back to the crop height). Files are cached outside the repository ($ARGLASSES_CACHE/realtext or ~/.cache/arglasses/realtext); nothing
-from the dataset (image, transcription or read string) is written to the repository, only aggregates.
+height falls back to the crop height). Files are cached outside the repository ($ARGLASSES_CACHE/realtext or
+~/.cache/arglasses/realtext); nothing from the dataset (image, transcription or read string) is written to the
+repository, only aggregates.
 
 Height. The bench's x axis is the cap height (the ink height of a flat 'H') in pixels of the image the decoder
 receives (bench/render.py). For a real word:
@@ -187,6 +188,7 @@ B_RATIO = 2000
 B_FIT = 400
 MARGIN_BANDS = ((0, 16), (16, 24), (24, 40), (40, 80), (80, None))   # h_quad bands of the margin calibration
 MARGIN_MIN_QUAD_PX = 12.0
+VERTICAL_ASPECT_BINS = ((1.0, 1.2), (1.2, 1.5), (1.5, None))   # h_quad / w_quad of the excluded words (> 1)
 SYN_STYLE, SYN_CLASSES = "sans", ("lot", "pn")
 SEED = 20261205
 
@@ -777,8 +779,14 @@ def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dic
             hv = np.array([W[(r["split"], r["idx"])]["h_cap"] for r in rv])
             ov = {m: np.array([r[m] for r in rv]) for m in ("read", "misread", "noread", "read_casefold",
                                                             "read_alnum_casefold") if m in rv[0]}
+            # by quad aspect h_quad / w_quad: the 1.0-1.2 band also holds some narrow horizontal words
+            asp = np.array([float(W[(r["split"], r["idx"])]["h_quad"]) / float(W[(r["split"], r["idx"])]["w_quad"])
+                            for r in rv])
             res["vertical_quads"].append({"decoder": dec, "config": cfg, "prep": prep, "split": vsplit,
-                                          "series": "all", "all_heights": bin_cell(hv, ov, 0, None, None, seed)})
+                                          "series": "all", "all_heights": bin_cell(hv, ov, 0, None, None, seed),
+                                          "by_aspect_h_over_w": [
+                                              bin_cell(asp, ov, lo, hi, None, seed)
+                                              for lo, hi in VERTICAL_ASPECT_BINS]})
         for split in splits:
             sel_rows = [r for r in rr if split == "pooled" or r["split"] == split]
             for series in SERIES:
@@ -875,7 +883,8 @@ def word_table(words: list[Word], calib: dict) -> tuple[list[dict], dict]:
         m = margin_for(hq, calib, "otsu")
         h_cap = cap_estimate(hq, w.text, m)
         table.append({"split": w.split, "idx": w.idx, "series": series_of(w.text), "h_quad": round(hq, 3),
-                      "w_quad": round(quad_width(q), 3), "vertical": int(is_vertical(q)), "r": round(r, 4), "margin": m, "h_cap": round(h_cap, 3),
+                      "w_quad": round(quad_width(q), 3), "vertical": int(is_vertical(q)), "r": round(r, 4),
+                      "margin": m, "h_cap": round(h_cap, 3),
                       "h_cap_tight": round(cap_estimate(hq, w.text, 1.0), 3),
                       "h_cap_cov": round(cap_estimate(hq, w.text, margin_for(hq, calib, "coverage")), 3),
                       "crop_h": int(img.shape[0]), "crop_w": int(img.shape[1]), "text": w.text})

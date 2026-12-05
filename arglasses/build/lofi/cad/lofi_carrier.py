@@ -111,8 +111,8 @@ def layout() -> Layout:
     y_f = y_b + p("tx_t")
     y_lip = y_f + clr + wmin
     tz = p("tx_w") / 2 + clr
-    # 2-prong tab: the lens axis sits cam_x_from_pivot from the pivot (0: on the strap's centre line, as the
-    # design's coverage math assumes); the Tx tray and the saddle then hang to the wearer's right
+    # 2-prong tab: the lens axis sits cam_x_from_pivot from the pivot (0: on the strap's centre line; the design's
+    # coverage math takes only a vertical camera offset); the Tx tray and the saddle then hang to the wearer's right
     x_lens = -lens[0]                        # board u = carrier -X; the board origin is at X 0
     x_tab = x_lens - p("cam_x_from_pivot")
     ft = p("gp_slot_w") - 2 * p("clr_pivot")
@@ -681,8 +681,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{r['part']:18s} {r['volume_mm3']:9.1f} mm3  est {r['mass_g_estimate']:5.2f} g  "
               f"bbox {r['bbox_mm']['size']}  -> {', '.join(r['files'])}")
     t = man["totals"]
-    print(f"head-worn printed parts: est {t['head_worn_mass_g_estimate']} g (high {t['head_worn_mass_g_estimate_high']} g)"
-          f"; design.md ASSUMED 8 g (M9 weighs the parts)")
+    print(f"head-worn printed parts: est {t['head_worn_mass_g_estimate']} g (high {t['head_worn_mass_g_estimate_high']} g, "
+          f"ceiling {t['head_worn_mass_g_estimate_ceiling']} g); design.md ASSUMED 8 g (M9 weighs the parts)")
     print(f"wrote {out}/manifest.json (DRYRUN)")
     return 0
 

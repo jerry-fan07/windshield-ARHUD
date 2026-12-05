@@ -179,6 +179,9 @@ DEFAULT_SETTLE_S = 10.0
 SETTLE_CHECKS = ("object", "value", "count", "detail")
 WORK_CHECKS = ("value", "count", "detail", "wells")  # readings from the work itself (they end a resync window)
 PROVISIONAL_CHECKS = ("value", "count", "wells")  # readings a provisional entry's left step takes first (Resync)
+# plate-map counter: the most places a dispense may land ahead of the counter and still move it there on its own
+# (module docstring, Well reads; data/live-attribution-ii.yaml#live-attributor-ii-policy.well_max_skip, ASSUMED)
+WELL_MAX_SKIP = 1
 READ_KINDS = ("start", "next", "label", "value", "well", "count", "detail", "zone_breach")
 # channels whose reading is one decided event, not a camera frame (module docstring, votes)
 EVENT_CHANNELS = frozenset({"tool", "count", "detail", "zone"})
@@ -245,6 +248,7 @@ class Attributor:
         self._runs = 0
         self.conf_run: dict = {}
         self.well_next: dict = {}  # wells step -> its dispense counter (the next place in its plate map)
+        self.well_last: dict = {}  # wells step -> map place of its last emitted dispense (at/after the counter, or None)
         st = proc.steps
         self.obj = [j for j in range(self.n) if st[j].object and st[j].object.get("label")]
         self.E = {j: str(st[j].object["label"]) for j in self.obj}
@@ -430,7 +434,9 @@ class Attributor:
         text = str(r.payload.get("text", ""))
         verdict, j, rule = self.classify_label(text)
         q = self.pending
-        if q is not None and q == self.pos - 1 and q in self.E and (verdict == "drop" or j == q):
+        # any read of q's item or lookalike decides the resync, unless it is p's own item (R1: the person at p); also
+        # when that string is p's lookalike (R2) or a step ahead's item (R3), as in WL-1 GAPDH-F and WL-2 S2 (Resync)
+        if q is not None and q == self.pos - 1 and q in self.E and rule != "R1":
             m = self.matcher
             hit = "ok" if match(text, self.E[q], self.L[q], m) else \
                 "wrong" if self.L[q] and match(text, self.L[q], self.E[q], m) else None
@@ -567,10 +573,18 @@ class Attributor:
         if c >= len(pm):
             self.stats["well:drop_map_done"] += 1
             return
+        q = pm.index(w, c) if w in pm[c:] else None  # the dispense's place in the map, at or after the counter
+        last = self.well_last.get(j)
+        if q is not None and q - c > WELL_MAX_SKIP and last is not None and 0 < q - last <= WELL_MAX_SKIP + 1:
+            c = q  # two dispenses in a row agree on a place far ahead: the camera missed the ones between (Well reads)
+            self.stats["well:jump_confirmed"] += 1
         data = {"well": w, "expected": pm[c]}
-        q = pm.index(w, c) if w in pm[c:] else None
-        if q is not None:  # at or after the counter: resync to just after it (dispenses between were not seen)
+        if q is not None and q - c <= WELL_MAX_SKIP:  # near: resync to just after it (dispenses between not seen)
             self.well_next[j] = q + 1
+        elif q is not None:  # far ahead and unconfirmed: taken as place c's dispense into a wrong well
+            self.well_next[j] = c + 1
+            self.stats["well:far_unconfirmed"] += 1
+        self.well_last[j] = q
         out.append(self._obs(r, "well", j, data))
         self.confirmed.add(("wells", j))
         if j == self.pos:
@@ -587,7 +601,8 @@ class Attributor:
             cands = [j for j in range(max(p - 1, 0), min(p + self.max_jump, self.n - 1) + 1)
                      if self._has(j, "detail") and self.p.steps[j].detail.get("what") == what]
             if cands:
-                return min(cands, key=lambda j: (abs(j - p), j < p))  # p, then the nearest, ahead before behind
+                # unconfirmed first (as the no-'what' path and detail_question()), then p, the nearest, ahead first
+                return min(cands, key=lambda j: (("detail", j) in self.confirmed, abs(j - p), j < p))
             if any(self._has(j, "detail") and self.p.steps[j].detail.get("what") == what for j in range(self.n)):
                 return None  # it answers a step out of reach: not another step's answer
         if self._has(p, "detail") and ("detail", p) not in self.confirmed:

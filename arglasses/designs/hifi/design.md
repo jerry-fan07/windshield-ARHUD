@@ -175,7 +175,7 @@ Order conditions that gate a function:
 |---|---|
 | R-DSP-1/-2: 45° FOV and 35 ppd | The DMGTX0068WUNA is the 50°, 1920 px engine found in the DisplayModule store. The DMHYX0060FHNA ($1,099) publishes no optics type, see-through T or eye luminance. The 40° ARM-105 that `stack-hifi-a-2x-arm-105` relied on is no longer in the 278-product store listing (read 2026-12-04). |
 | R-DSP-6: near focus | A push-pull pair moves the overlay to about 0.44 m without changing the world. |
-| R-DSP-7: registration | AprilTags on the plate or fixture are tracked by two OV9282 global-shutter modules on the OAK-FFC 4P (rev 2; BNO086 IMU on the board), and a stylus SPAAM calibration is done per user. Rev 2.1: a late GPU warp at Monado's default schedule and a constant-acceleration predictor bring the budget to **0.297°** (section 6; rev 2: 0.504°, a miss). It passes by 0.003° on comparables from other systems, keeps one buffered frame, and fails with a second buffered frame, a constant-rate predictor or the worst-case predictor ratio; FM-3 and FM-5 decide. |
+| R-DSP-7: registration | AprilTags on the plate or fixture are tracked by two OV9282 global-shutter modules on the OAK-FFC 4P (rev 2; BNO086 IMU on the board), and a stylus SPAAM calibration is done per user. Rev 2.1: a late GPU warp at Monado's default schedule and a constant-acceleration predictor bring the budget to **0.301°** (section 6; rev 2: 0.504°, a miss; the cycle-4 worker's draft had 0.297° before the lateral pose lever was added). It misses by 0.001° on comparables from other systems with two ASSUMED terms (one buffered frame kept, the J4012 meeting the warp lead), passes with overlays within 50 mm of a tag centre (0.298°), and fails with a second buffered frame, a constant-rate predictor (Monado's stock one) or the worst-case predictor ratio; FM-3 and FM-5 decide. |
 | R-SNS-1/-2: label pixels and focus | Rev 2: the OAK-FFC-IMX378 AF gives 4056 px over 69° H, **16.8 px** per 2 mm character at 40 cm (target 16; the IMX519's 20.2 is given up), and focuses from 10 cm (Luxonis focus-type page, read). It moves the world camera from CSI to USB, which removes the CSI-on-JetPack-7 risk (g2b) and the LAN kit. |
 | R-AI-3: offline | An on-device VLM is benchmarked by NVIDIA on exactly this module. |
 | R-AI-4/-5/-8: catches | Rev 2: the UI requires a spoken step confirmation before it advances (voice compliance 0.95, section 17), and the Picus 2 takes the WL-1 primer and WL-2 transfer volumes off the camera. |
@@ -278,7 +278,7 @@ S = sourced (link or record). FM = first measurement, with its procedure in sect
 | c3 | display.dimming_min_transmittance | 0.80 x 0.9805 x 0.9805 x 0.18 = **0.138** | derived |
 | c4 | display.transmittance (clear product) | 0.80 waveguide x 0.9805 AR PC lens x 0.9805 AR CR-39 lens x 0.92 goggle = **0.708**: passes R-DSP-5's 0.70 by 0.008, on three values that are not per-SKU (lab AR samples, a generic goggle figure). It passes only while each delivered AR surface reflects ≤ **1.246%** and the goggle transmits ≥ 0.910; at multilayer 0.5% it is 0.721; at the 2.5% ISO 8980-4 cap (Hoya white-paper extract, not read) it is 0.665. Bulk absorption of the lens materials is not sourced and is left out. | derived (UNVERIFIED goggle T); FM-6 measures each lens and the stack |
 | c5 | Ramp contrast | L at the eye = 700 x 0.9805 = 686 nit. CR = 1 + 686 / (8000 x 0.138) = **1.62** ≥ 1.4. It is 1.74 at 15%, 1.48 at 23%, and **1.26 (fail)** if the S3971HS were category 2 (T up to 0.43). Lab bench CR = 1 + 686 / (250 x 0.708) = 4.88. | derived; FM-7 with a luminance meter on the ramp |
-| d | Registration | Budget in section 6 (rev 2.1): **0.297°, passes** 0.3 by 0.003° with a late GPU warp (MTP 33.3 ms, one buffered frame kept) and a constant-acceleration predictor (residual 0.144), pose 0.205° (worst case 0-100 mm off the tag plane). Break-even MTP 33.7 ms (27.4 ms with constant-rate prediction). Rev 2: 0.504°, a miss. | all 4 inputs at grade 0.5 (derived or a derived record; the residual from UNVERIFIED values); not shown to pass until FM-3 and FM-5 |
+| d | Registration | Budget in section 6 (rev 2.1, cycle-4 fixer): **0.301°, over** 0.3 by 0.001° with a late GPU warp (MTP 33.3 ms, one buffered frame kept) and a constant-acceleration predictor (residual 0.144), pose 0.210° (worst case 0-100 mm off the tag plane and 0-100 mm lateral of its centre). Break-even MTP 33.2 ms (26.8 ms with constant-rate prediction). Rev 2: 0.504°, a miss. | pose and calibration at grade 0.5 (derived records); MTP and residual at grade 0 (MTP carries two ASSUMED terms, the residual names it); not shown to pass until FM-3 and FM-5 |
 | e | IEC 62471 | No head-worn IR illuminator. Corneal IR irradiance from illuminators = 0 W/m² vs the 100 W/m² Exempt limit. | S: OAK-FFC 4P docs ('Dot projector \| No', 'Infrared \| No', read with curl 2026-12-05; `data/hifi-parts.yaml#luxonis-oak-ffc-4p.ir_emitter`); the OV9282 and IMX378 modules carry no emitter; PMC13196475 (section 8) |
 | f1 | Z87.1 protector | Uvex Stealth OTG S3970HS (PIP, formerly Honeywell): ANSI Z87.1+ (2015 edition) and CSA Z94.3, D3 at line level (PIP and Honeywell spec-sheet search extracts; `data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.z87`, `.z87_marking`, UNVERIFIED). Rev 2: **no maker or reseller page could be read**; the refusing hosts are named in the record and in section 8. T 0.92, mass 96 g (CONFLICT: 68 g in another listing). Availability: Motion lists it **In Stock** at $30.38 (extract), but Zoro ($25.89) and DK Hardware ($47.14, in stock, URL marked discontinued) flag the SKU discontinued; the **S3970HSF** (same goggle, fabric band; Z87+ and D3 per extracts, `data/eye-protection-integration.yaml#eyepro-uvex-stealth-otg-s3970hsf`) is the named substitute, and Uline S-20753 ($27, in stock) another fallback. Vent type is not in any source read. Clearance is not published. The goggle's rating does **not** cover the rigid and glass parts inside it (section 8). | S (extracts, UNVERIFIED); FM-1 reads the marking on the delivered goggle (its GOGGLE-MARK step, section 8) and runs the Rx-lens-carrier impact screen with the head unit installed |
 | f2 | IP54 (R-SAF-3) | Not rated, and not derivable: the OAK-FFC 4P is a bare board in the printed frame, the FFC modules publish no IP rating, and a cable grommet's rating holds only in its own tested frame. The head unit sits under the goggle with gasketed cable exits. The J4012 has a fan; it rides in a Condor MA8-008 pouch as a splash cover with the fan side open, which is not part of the head-worn code. | ASSUMED: FM-14 (IEC 60529 IP5X + IPX4); no derivation exists, so the value stays ASSUMED |
@@ -902,21 +902,23 @@ Sources: `data/hifi-rev2-1.yaml#hifi-rev2-1-ocr-orin-mapping`, `#hifi-rev2-1-pad
 
 ### Before / after
 
-Private runs, `--tier hifi --runs 100 --seed 7`, on `git archive HEAD arglasses` copies (HEAD 1eccb8a); "after" overlays this item's five files.
+Private runs by the cycle-4 fixer, `--tier hifi --runs 100 --seed 7`, on `git archive HEAD arglasses` copies of HEAD b379848 (the scorer and simulator as of the fixer pass; the worker's runs were on 1eccb8a, whose scorer gave 60.8 / 91.6 → 61.7 / 92.9 and has since changed). "Rev 2" overlays the rev 2 files (d6d261f); "rev 2 labelled" is the same with P15(e)'s labels applied to what rev 2 already assumed without the word (the buffered frame in `tracking.motion_to_photon_ms`, the scale 1.0 in `latency.fast.ocr`), the like-for-like base; "worker draft" overlays the worker's five files; "rev 2.1" is this item as fixed.
 
-| | Before (rev 2) | After (rev 2.1) |
-|---|---:|---:|
-| Score | 60.8 | **61.7** |
-| Claimed | 91.6 | **92.9** |
-| Evidence | 47.4% (8/78 sourced) | 47.4% (8/78 sourced) |
-| BOM | $8,624 | $8,619 |
+| | Rev 2 | Rev 2 labelled | Worker draft | **Rev 2.1 (fixed)** |
+|---|---:|---:|---:|---:|
+| Score | 58.8 | 58.0 | 59.6 | **58.1** |
+| Claimed | 87.7 | 87.7 | 89.0 | **89.0** |
+| Evidence | 49.2% (8/56 sourced) | 48.1% | 49.2% | **47.2%** (8/56) |
+| BOM | $8,624 | $8,624 | $8,619 | $8,619 |
 
-| Req | Value: before / after | Credit | Evidence | Why |
+| Req | Value: rev 2 / labelled / worker / **2.1** | Credit | Evidence | Why |
 |---|---|---|---|---|
-| R-DSP-7 | 0.504 / **0.297** | 0.80 / 1.00 | 0.50 / 0.50 | rss(pose 0.2 → 0.205, calib 0.16, lag 30 dps x 46.7 → 33.3 ms x 0.31 → 0.144) |
-| R-BUD-1 (hard) | 8,624 / 8,619 | 1.00 / 1.00 | 0.69 / 0.70 | IMX378 ASSUMED → extract |
+| R-DSP-7 | 0.504 / 0.504 / 0.297 / **0.301** | 0.80 / 0.80 / 1.00 / 1.00 (0.9993) | 0.50 / 0.38 / 0.50 / **0.25** | rss(pose 0.2 → 0.21, calib 0.16, lag 30 dps x 46.7 → 33.3 ms x 0.31 → 0.144); MTP ASSUMED (buffered frame, warp lead) and the residual named on it, grade 0 |
+| R-AI-1 | 413 / 413 / 413 / **413** | 0.78 | 0.48 / 0.33 / 0.48 / **0.33** | `latency.fast.ocr` ASSUMED (scale 1.0) |
+| R-BUD-1 (hard) | 8,624 / 8,624 / 8,619 / **8,619** | 1.00 | 0.69 / 0.69 / 0.70 / **0.70** | IMX378 ASSUMED → extract; landed $9,273.28 → $9,267.90 |
+| R-WER-2 | 2.34 (all four) | 0.67 | 0.39 | unchanged |
 
-Every other HiFi row is unchanged (R-AI-1 413, R-AI-2 1,155, R-WER-1 358, R-WER-2 2.34). The largest gap R-DSP-7 4.0 (performance) becomes 3.0 (evidence).
+R-AI-2 1,155, R-WER-1 358, R-SNS-1 16.8 and every other HiFi row are unchanged. Against the like-for-like base the item gives +0.1 score and +1.3 claimed; against rev 2 as committed, -0.7 score, because labelling the two assumptions lowers evidence more than R-DSP-7's credit gain adds. The plan's expected +0.6 to +0.83 score is not reached: the per-layout pose offset it foresaw is taken (0.210), and the two ASSUMED labels it did not foresee cost R-DSP-7 and R-AI-1 evidence. The HiFi weighted gap of R-DSP-7 is 4.0 (rev 2), 3.0 (worker draft) and 4.5 (rev 2.1; 4.6 for rev 2 labelled).
 
 ### Budget and build trigger
 
@@ -927,33 +929,34 @@ Every other HiFi row is unchanged (R-AI-1 413, R-AI-2 1,155, R-WER-1 358, R-WER-
 
 ### Plan O (orderable without a quote): recommendation, not adopted
 
-**Chain.** The DisplayModule DM-ARM-101-K binocular development kit (two ARM-101 LCoS waveguide engines and one driver board, $2,699, store JSON) fed by the DM-ADTTR-019 already in the BOM (J4012 HDMI to USB-C DP Alt Mode; the kit FAQ says any USB-C DP Alt host drives it, plug-and-play). It replaces the two DMGTX0068WUNA ($899 each) and the quote-only board ($701 proxy). Facts: `data/optics-components-diy.yaml#displaymodule-arm-101`, `data/hifi-rev2-1.yaml#hifi-rev2-1-arm-101-datasheet`.
+**Chain.** The DisplayModule DM-ARM-101-K binocular development kit (two ARM-101 LCoS waveguide engines and one driver board, $2,699, store JSON) fed by the DM-ADTTR-019 already in the BOM (J4012 HDMI to USB-C DP Alt Mode; the kit FAQ says any USB-C host with DP Alt Mode 'should be able to drive' it and that it is 'designed to be plug-and-play', vendor wording that the integrity lens noted is softer than 'drives it'; check it on the J4012 and DM-ADTTR-019 before ordering, risk 4). It replaces the two DMGTX0068WUNA ($899 each) and the quote-only board ($701 proxy). Facts: `data/optics-components-diy.yaml#displaymodule-arm-101`, `data/hifi-rev2-1.yaml#hifi-rev2-1-arm-101-datasheet`.
 
 **BOM.** +$200: nominal $8,818.90, conflicts high (worst case) $9,809.46 ≤ $10,000; landed $9,482.96 ($10,548.11 with conflicts high, over the cap as now).
 
-**Snapshot.** A scratch copy of the "after" tree with fallback params: display 1280 x 720; FOV 26.16 x 14.71° x 0.971 spectacle magnification = 25.4 x 14.3°, diagonal 28.9°; luminance 800 x 0.9805 = 784 nit; T 0.85 x 0.9805^2 x 0.92 = 0.752; dimmed 0.85 x 0.9805^2 x 0.18 = 0.147; image at optical infinity through the -2.00 D lens = 0.515 m; engines 2 x 10.9 g; kit board 20 g (ASSUMED, as now); display chain 2 x 0.86 W (800 nit, interpolated on the datasheet's 0.83 W at 740 and 0.95 W at 980) + 2.0 W kit-board proxy + 2.5 W DM-ADTTR-019 proxy = 6.2 W. Tracking leaves unchanged (60 Hz as the DMGTX). `calc.sources`: 0 errors on the scratch copy.
+**Snapshot.** A scratch copy of the "after" tree with fallback params: display 1280 x 720; FOV 26.16 x 14.71° x 0.971 spectacle magnification = 25.4 x 14.3°, diagonal 28.9°; luminance 800 x 0.9805 = 784 nit; T 0.85 x 0.9805^2 x 0.92 = 0.752; dimmed 0.85 x 0.9805^2 x 0.18 = 0.147; image at 3 m (datasheet p.2 table, 'Virtual screen 55 inch@ 3M'; `data/hifi-rev2-1.yaml#hifi-rev2-1-arm-101-datasheet.virtual_image_m`; the worker's draft had optical infinity, 0.515 m, corrected by the cycle-4 fixer) through the -2.00 D lens at 15 mm, 1/(2.00 + 0.333) + 0.015 = 0.444 m; engines 2 x 10.9 g; kit board 20 g (ASSUMED, as now); display chain 2 x 0.86 W (800 nit, interpolated on the datasheet's 0.83 W at 740 and 0.95 W at 980) + 2.0 W kit-board proxy + 2.5 W DM-ADTTR-019 proxy = 6.2 W. Tracking leaves unchanged (60 Hz as the DMGTX). A second copy, Plan O colour-sequential, also sets MTP 41.7 ms and residual 0.226 (the section 6 global-emission row; risk 2). Both runs on HEAD b379848, 100 runs, seed 7. `calc.sources`: 0 errors on the scratch copy.
 
-| Req | Rev 2.1 | Plan O | Credit: 2.1 / O |
-|---|---:|---:|---|
-| R-DSP-1 diagonal FOV (≥ 45, zero 25) | 47.6 | **28.9** | 1.00 / **0.20** |
-| R-DSP-2 ppd (≥ 35) | 46.5 | 50.4 | 1.00 / 1.00 |
-| R-DSP-3 lab CR (≥ 2) | 4.88 | 5.17 | 1.00 / 1.00 |
-| R-DSP-4 ramp CR (≥ 1.4) | 1.62 | 1.67 | 1.00 / 1.00 |
-| R-DSP-5 transmittance (≥ 0.70) | 0.708 | 0.752 | 1.00 / 1.00 |
-| R-DSP-7 registration (≤ 0.3) | 0.297 | 0.297 | 1.00 / 1.00 (see risk 2) |
-| R-WER-1 head mass (≤ 200) | 358 | 330 | 0.21 / 0.35 |
-| R-WER-2 runtime (≥ 3 h) | 2.34 | 2.34 | 0.67 / 0.67 |
-| R-BUD-1 | 8,619 | 8,819 | 1.00 / 1.00 (evidence 0.70 / 0.74) |
-| **Total** | **61.7 / 92.9 / 47.4%** | **59.7 / 89.4 / 47.4%** | score / claimed / evidence |
+| Req | Rev 2.1 | Plan O (rolling, as the DMGTX) | Plan O (colour-sequential) | Credit: 2.1 / O / O colour-seq. |
+|---|---:|---:|---:|---|
+| R-DSP-1 diagonal FOV (≥ 45, zero 25) | 47.6 | **28.9** | **28.9** | 1.00 / **0.20** / **0.20** |
+| R-DSP-2 ppd (≥ 35) | 46.5 | 50.4 | 50.4 | 1.00 / 1.00 / 1.00 |
+| R-DSP-3 lab CR (≥ 2) | 4.88 | 5.17 | 5.17 | 1.00 / 1.00 / 1.00 |
+| R-DSP-4 ramp CR (≥ 1.4) | 1.62 | 1.67 | 1.67 | 1.00 / 1.00 / 1.00 |
+| R-DSP-5 transmittance (≥ 0.70) | 0.708 | 0.752 | 0.752 | 1.00 / 1.00 / 1.00 |
+| R-DSP-6 focus mismatch (≤ 0.548 D) | 0.0505 | 0.03 | 0.03 | 1.00 / 1.00 / 1.00 |
+| R-DSP-7 registration (≤ 0.3) | 0.301 | 0.301 | **0.387** (0.386 unrounded) | 1.00 / 1.00 / **0.91** |
+| R-WER-1 head mass (≤ 200) | 358 | 330 | 330 | 0.21 / 0.35 / 0.35 |
+| R-WER-2 runtime (≥ 3 h) | 2.34 | 2.34 | 2.34 | 0.67 / 0.67 / 0.67 |
+| R-BUD-1 | 8,619 | 8,819 | 8,819 | 1.00 (evidence 0.70 / 0.74 / 0.74) |
+| **Total** | **58.1 / 89.0 / 47.2%** | **56.2 / 85.5 / 47.2%** | **55.9 / 84.9 / 47.2%** | score / claimed / evidence |
 
-R-DSP-6 moves 0.0505 → 0.28 D (pass). R-DSP-1 becomes the largest gap (5.3).
+R-DSP-6 moves 0.0505 → 0.03 D (pass; the worker's draft had 0.28 D from the infinity reading). R-DSP-1 becomes the largest HiFi gap (5.3). The colour-sequential column is the more likely one (risk 2), so Plan O costs about -2.2 score and -4.1 claimed (-1.9 and -3.5 if the engine emitted like a rolling panel).
 
-**Build trigger under Plan O.** (a) holds: no `QUOTE` or `proxy` line, no grade-0 line, no source error. (b) holds: DisplayModule named, worst case $9,809.46. Plan O is the only path found to a HiFi build trigger without a quote, at -2.0 score and -3.5 claimed.
+**Build trigger under Plan O.** (a) holds: no `QUOTE` or `proxy` line, no grade-0 line, no source error. (b) holds: DisplayModule named, worst case $9,809.46. Plan O is the only path found to a HiFi build trigger without a quote, at about -2.2 score and -4.1 claimed (colour-sequential case).
 
 **Risks that the snapshot does not score.**
 
-1. **Fit:** the sheet asks for at most 18 mm from eye to LOE (`#hifi-rev2-1-arm-101-datasheet.eye_to_loe_max_mm`); the design's -2.00 D eye-side lens sits at 15 mm, which leaves about 3 mm for a 2 mm lens and its mount. Without the eye-side lens the image stays at infinity and R-DSP-6 is 2.22 D, a fail.
-2. **Emission timing:** an LCoS engine shows each frame for the whole frame time. The section 6 global-emission row (0.384°, fail) is the risk until FM-5 measures. OmniVision's OVP921 shows a frame buffer (search extract, UNVERIFIED), which matches the one buffered frame already in the budget.
+1. **Fit:** the sheet asks for at most 18 mm from eye to LOE (`#hifi-rev2-1-arm-101-datasheet.eye_to_loe_max_mm`); the design's -2.00 D eye-side lens sits at 15 mm, which leaves about 3 mm for a 2 mm lens and its mount. Without the eye-side lens the image stays at 3 m and R-DSP-6 is |1/3 - 1/0.45| = 1.89 D, a fail.
+2. **Emission timing (scored in the colour-sequential column):** the datasheet's block diagram shows one OVP2200 LCoS panel per eye lit by RGB LEDs on the OVP921's 'RGB PWM' channels (`data/hifi-rev2-1.yaml#hifi-rev2-1-arm-101-datasheet.illumination`, UNVERIFIED reading of the diagram): colour-sequential emission of a whole buffered frame, not a rolling scan, so Monado's ROLLING scan-out compensation does not apply and the section 6 global-emission row (0.386°, credit 0.91) is the expected case until FM-5 measures. Colour break-up at 30 °/s is a further risk the metric does not see. OmniVision's OVP921 shows a frame buffer (search extract, UNVERIFIED), which matches the one buffered frame already in the budget.
 3. **Brightness CONFLICT:** the page says 800 nit and the datasheet 500-1500 nit.
 4. **Kit board unknowns:** the input mode (per-eye or mirrored, the same question as kill fact a6), mass and power are not published.
 
@@ -988,3 +991,20 @@ The following were not reachable, so their facts are search extracts marked UNVE
 - www.ovt.com (not allowed; OVP921 frame buffer);
 - forums.developer.nvidia.com (not allowed; PaddleOCR on Orin NX);
 - www.arducam.com product pages (Cloudflare 403; B0414).
+
+### Cycle-4 fixer changes (red-team findings)
+
+Three lenses (sources, engineering, integrity) reviewed the worker's draft; the full table is in `cycles/c004/hifi-rev2-1.md`. Changes, all inside this item's five files:
+
+- **Prediction target (sources 1, engineering 1).** Build step 4 now predicts each row to its photon time (present + 16.67 ms with ROLLING scan-out compensation, or 25 ms mid-frame without it), not to scan-out start; Monado's 4.0 ms default offset gives 0.49-0.69°. New specs `display_time_rule`, `scanout_compensation_span`, `present_to_photon_ms_this_chain` (ASSUMED) in `#hifi-rev2-1-monado-frame-pacing`.
+- **Stock predictor (engineering 2).** Monado's predictor is constant angular velocity (`stock_pose_predictor`); the 0.144 residual needs a custom constant-acceleration predictor, and the stock one gives 0.344°.
+- **Vblank lock, GPU contention, emission duty, IMU transport (engineering 3, 7, 8).** Stated in section 6 with their sensitivities (0.386°, 0.554°, duty in Q1 item 3, 0.308°); FM-5 runs under the FM-20 load and logs each.
+- **Lateral pose lever (engineering 4).** `tracking.pose_err_deg` 0.205 → 0.210; R-DSP-7 0.297 → 0.301, a miss by 0.001°; FM-3 adds lateral points.
+- **P15(e) labels (integrity 1-2, sources 7, engineering 6).** `tracking.motion_to_photon_ms`, `one_frame_buffer_kept` and `latency.fast.ocr` / `scale_used_in_design` are tagged ASSUMED; values unchanged. R-DSP-7 evidence 0.50 → 0.25, R-AI-1 0.48 → 0.33.
+- **Named inputs (engineering 5, integrity 6).** Every derived spec in `#hifi-rev2-1-registration-budget` names its inputs; the only grade-0 specs in `data/hifi-rev2-1.yaml` are the six ASSUMED ones.
+- **Before/after restated (integrity 3)** on HEAD b379848 with a labelled rev 2 base.
+- **Plan O (sources 2-3, engineering 10, integrity 4).** Image at 3 m (0.444 m, R-DSP-6 0.03 D; 1.89 D without the lens); R-DSP-7 scored colour-sequential (0.387, credit 0.91); new specs `virtual_image_m`, `illumination`; kit input in the vendor's own softer words.
+- **GOGGLE-MARK wording (integrity 5):** P12's Downward-only path (section 8, FM-1).
+- **Sources wording (sources 4-6, 8; engineering 9).** The NVIDIA forum report is multi-stream throughput (about 9-11 ms per frame in aggregate), not 75-85 ms; the DMGTX datasheet §3.6 has '60Hz Drive' and '120Hz Drive' columns, so the ECX343E 120 Hz is UNVERIFIED (corroborated), not a CONFLICT, and Q1 item 9 asks for the mode; the 4P's 4-lane sockets are not named in the docs (silkscreen check at step 4); the PaddleOCR T4 detection times are per benchmark image, not per crop (keys renamed `ocr_image_det_plus_line_rec_ms_orin_est_hp` / `_fp32`).
+- **R-SNS-1 at the image centre (engineering 11).** Catch 15: rectilinear geometry gives about 14.8 px at the centre against the scorer's 16.8 px average; the metric is an analyst item, not changed here.
+- **Not applied:** the sources lens's Monado line renumbering (lines 36 and 37 are right as served on 2026-12-05).

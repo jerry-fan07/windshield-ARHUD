@@ -1,0 +1,52 @@
+{
+ "id": "sim-p4b-switch-c4",
+ "role": "engineer",
+ "title": "Simulator: P14(b)/(a) tool ranges and summand predicate, the P4b live-attribution switch with the pre-cue bound, the asr_ok_over_spec patch",
+ "status": "done",
+ "report": "cycles/c004/sim-p4b-switch-c4.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 53,
+  "refuted": 1,
+  "unverifiable": 5
+ },
+ "summary": "The fixer verified all 15 red-team problems and the one refuted claim. 13 were fixed in the owned files: the asr_ok_in_spec premise; the asr_ok_over_spec disclosure (live +/-50 %, ASK-rule split, claimed effect, per-procedure values, scenario-input setting); an oracle-headline write lever in run.simulate; the unnamed ASSUMED 0/h scored false-accept rate; a dead bg-rate fallback; and stale docstrings. All are grade-neutral, and the scored outputs are unchanged. The worker's acceptance figures were corrected: oracle R-AI-8 is 0.719/0.859 at S2b but 0.753/0.859 in the final state, and final live R-AI-8 is 0.582/0.706. The P14(a) latency floor is valid but amends adopted rule text, so it goes to rule review with an exact patch; the remaining items belong to other owners.",
+ "rule_changes": [
+  "Rule 3 (1) P14(b)/(a): perception.py builds tool kinds and ranges only from the entries calc.metrics.connected_tools counts, for their covering kinds; _sum_ms uses calc.metrics.is_summand. Honest sims are byte-identical (S0/S1).",
+  "Rule 3 (2) P4b 6 switch: run.STEP_TAG = 'live' is scored, and oracle is asked for by name. sim_<tier>.json carries step_tag, both modes and the bg sweep. The 4-file patch adds the ai.policy.label_matcher read. Honest regression at 300 runs: LoFi 62.6 -> 59.9, HiFi 61.0 -> 58.0 (with (3)).",
+  "Model constant added: bg_read_per_min {lab_bench, bsc, hangar, ramp: 0.5}/min, ASSUMED (P4b 3; critique #2 exp2). sim_model_grade 4/15 -> 4/16.",
+  "Rule 3 (3): score_run counts a pre-cue only if s.start <= a.t <= lead. Oracle R-AI-8 is unchanged by it: 0.719/0.859 at S2b, and 0.753/0.859 in the final state with asr 0.75, where oracle cued_only_before_step_start is 0. Live 0.565/0.750 -> 0.541/0.706 at S2b; 0.582/0.706 final.",
+  "Model constant changed: asr_ok_over_spec 0.5 (ASSUMED) -> 0.75 (derived), grade 0 -> 0.5, sim_model_grade 4.5/16. LoFi 60.2/84.5 -> 61.3/86.1 at 100 runs; HiFi's sim is byte-identical (evidence-only +0.2, B-28). apm recall .471 -> .478 vs current_rule .673 -> .704. Live +/-50 %: R-AI-4 .644/.702/.719, R-AI-8 .532/.589/.628.",
+  "Text only: the in_view_display, assoc_err, cue_lead_frac and p_notice blocks. in_view_display's replacement measurement now labels the value set/read frames as well as the plunger-press frame, counts an event when both conditions hold in at least k_confirm of the n frames, and is per tier; assoc_err's is per tier.",
+  "Rule 3(4), sim code, no numeric change: run.out_name. Only the scored step tag at the model's background rate writes sim_<tier>.json; other writes go to sim_<tier>_<tag>[_bg].json.",
+  "Rule 3(4), named scored default: voice false 'next' accepts in scored live mode = 0/h, ASSUMED (live_run.SCORED_FALSE_ACCEPT_PER_HOUR; data/live-attribution.yaml#live-attribution-sweeps.voice_false_accept_per_hour_default). It entered the headline with the switch and is now named in sim_<tier>.json. Cycle 3 at 10/h: LoFi R-AI-4 .667 -> .579, HiFi .759 -> .514.",
+  "Sim code, no numeric change: live_run.constants() reads bg_read_per_min only from model.yaml; the data-record fallback is removed.",
+  "Text only (per-constant grades unchanged under both graders): the asr_ok_in_spec src recogniser premise; the asr_ok_over_spec src curve-choice and scenario-input wording; the asr_ok_over_spec note additions."
+ ],
+ "issues_left": [
+  "P14(a) amendment, latency fallback floor (rule review, then engineer, perception.py). A quoted or bool leaf under latency.vlm makes _lat('vlm') 1000 ms, faster than honest LoFi 3516 ms and HiFi 1155 ms. Patch: self.lat_floor = sum of the summand leaves per subtree, and base = self.lat.get(path) or max(1000.0, self.lat_floor[path]). Acceptance: honest sim json byte-identical; a test with a quoted pad under latency.vlm shows _lat never below the summable part; a 20-run CRN simulate never raises recall, before-commit or protected; logged under Rule 3.",
+  "Calc guard on the scored step tag (calc owner). calc/metrics.py sim_metric should return (None, reason) when sim_<tier>.json step_tag != 'live', and eval/score should print the step tag. Acceptance: a test writing an oracle-tagged sim_<tier>.json gets no R-AI-4..8 credit.",
+  "Live truth residue (live-attribution-ii / B-83). The detail 'ok' and well 'expected' are computed from the true step (perception.py:398, 427). Acceptance: test_d also replaces Obs.data['expected'] and the detail truth with bogus values, and live alerts are unchanged; or the detail verdict is computed against the attributed step.",
+  "data/live-attribution.yaml upkeep (data owner; also assistant/live/attribute.py docstring lines 46 and 96). Mark live-bg-read-rate superseded or retire it, and note in hold_default that all four holds are now monotone. Acceptance: calc.sources 0 errors and test_bg_rate_is_read_only_from_model_yaml green.",
+  "Voice false accepts per design (B-51). The scored live mode assumes 0 false 'next' per hour. Acceptance: sim_<tier>.json false_accept_per_hour.src cites a measurement at 65/85 dBA with two people talking, declared in SIM_READS, and the false-accept sweep is re-run.",
+  "Per-procedure ASR success from the L\u00f3pez-Espejo curve: LoFi 0.694 hangar, 0.954 bsc. Acceptance: HiFi output changes only if its limit falls below a setting; a test checks the per-procedure P against the curve; logged under Rule 3.",
+  "Cycle 5: ai.policy.attrib_hold (LoFi skip/strict, HiFi never: .833/.776/.790 vs skip .759/.691/.706 at 300 runs). Acceptance: SIM_READS declares it, calc/test_read_sets.py is green, and hold_sensitivity is monotone for each chosen hold.",
+  "Replace the ASSUMED bg_read_per_min 0.5/min with a bench log (B-7). Acceptance: model.yaml src is MEASURED or a URL with grade > 0, and the bg sweep stays monotone.",
+  "Add trace.commit_grace's 5 s cap to run.py's pre-cue window. Acceptance: score_run and precue_check use the same window, and the oracle R-AI-8 change is logged under Rule 3.",
+  "LoFi runtime should send Read('next') through AttributedSource instead of building Obs(step=engine.cur+1) (build/lofi owner). Acceptance: one position tracker, tested in build/lofi."
+ ],
+ "followups": [
+  "Cycle 5: add ai.policy.attrib_hold (LoFi skip, or strict, within 0.004 on R-AI-4/5/8 at bg 0.5; HiFi never: .833/.776/.790 vs skip .759/.691/.706 at 300 runs, seed 7). Acceptance: SIM_READS declares the read, calc/test_read_sets.py stays green, and live_run hold_sensitivity is monotone for each chosen hold.",
+  "Replace bg_read_per_min (ASSUMED 0.5/min per setting) with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7). Acceptance: model.yaml src is MEASURED or a URL with grade > 0, and the bg sweep stays monotone.",
+  "Compute ASR success per design and procedure from the SNR at the mic, using the L\u00f3pez-Espejo curve, instead of the binary asr_ok_in_spec / asr_ok_over_spec pair. Acceptance: HiFi output changes only if its limit falls below a setting, and a test checks that the per-procedure P matches the curve.",
+  "Add the 5 s cap that trace.commit_grace has to run.py's pre-cue window (the cue_lead_frac note's engineer followup). Acceptance: score_run and precue_check use the same window, and oracle R-AI-8 changes are logged under Rule 3.",
+  "LoFi runtime: send Read('next') through assistant/live/source.py AttributedSource. Acceptance: one position tracker on the glasses, with a test in build/lofi.",
+  "Retire or mark superseded data/live-attribution.yaml#live-bg-read-rate (data owner). Acceptance: calc.sources reports 0 errors and live_run.constants() still reads model.yaml.",
+  "Integrator: log the Rule-changes entries. For (2)+(3), cite oracle R-AI-8 0.719/0.859 at S2b and 0.753/0.859 at the final state; oracle cued_only_before_step_start is 0 in both. The planner's acceptance text should say 'oracle R-AI-8 unchanged by (3)'.",
+  "Integrator: the cycle log must say that the scored headline assumes 0 voice false accepts per hour (sim_<tier>.json false_accept_per_hour), and that about 3/4 of LoFi's asr gain rides on the ASK-compliance rule (B-28/P4c).",
+  "P15 owner: decide whether a model.yaml constant derived conditional on the simulator's ASSUMED SETTINGS (asr_ok_over_spec at hangar 85 dBA) grades 0.5 or 0. This is about +0.2 per tier through sim_model_grade.",
+  "P15 owner: inject_p WARNs and grades 0 under STRICT_DERIVED. It is excluded from sim_model_grade; give it a non-derived form.",
+  "Build/lofi owner: the build/lofi/tests failures (test_lofi_cad KeyError 'cm3_overall_t'; test_lofi_measure latency.fast note checks) come from that item's uncommitted concurrent edits."
+ ]
+}
