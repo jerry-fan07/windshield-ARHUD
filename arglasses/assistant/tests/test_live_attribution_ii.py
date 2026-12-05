@@ -92,6 +92,10 @@ def test_data_record_matches_the_code():
     assert s["settle_s"]["v"] == A.DEFAULT_SETTLE_S and s["settle_s"]["src"].startswith("ASSUMED")
     assert s["resync_default"]["v"] == A.DEFAULT_RESYNC
     assert s["provisional_checks"]["v"] == list(A.PROVISIONAL_CHECKS)
+    assert s["work_checks"]["v"] == list(A.WORK_CHECKS)
+    assert s["well_max_skip"]["v"] == A.WELL_MAX_SKIP
+    for key in ("settle_s", "resync_default", "provisional_checks", "work_checks", "well_max_skip"):
+        assert s[key]["src"].startswith("ASSUMED") and s[key]["tag"] == "ASSUMED"
 
 
 # ---------------------------------------------------------------------------------------------- (a) resync
@@ -143,6 +147,37 @@ def test_resync_late_stands_once_p_has_a_reading():
     step's item are a completed step's item, not a resync."""
     p, att, out = resync_run("late", labels("GAPDH-F 10uM", 30) + labels(MIX, 40))
     assert att.stats["next:resync_late"] == 0 and att.pos == p.index("mm_primer_f") and alerts(out) == []
+
+
+def test_late_resync_on_the_left_steps_item_that_is_ps_lookalike():
+    """WL-1: mm_primer_f's item GAPDH-F is mm_primer_r's declared lookalike. A background GAPDH-F read at mm_mix
+    moves p to mm_primer_f; the person's 'next' (mm_mix -> mm_primer_f) moves p on to mm_primer_r; the person then
+    picks up the right GAPDH-F. That is q's own item (resync back, no ALERT), not a wrong item at mm_primer_r."""
+    p = proc("WL-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(2) + labels("GAPDH-F 10uM", 10) + nxt(20) + labels("GAPDH-F 10uM", 30))
+    assert alerts(out) == [] and att.pos == p.index("mm_primer_f") and att.stats["next:resync_late"] == 1
+
+
+def test_late_resync_on_the_left_steps_lookalike_that_is_a_later_item():
+    """WL-2: t2's lookalike S2 is t3's item. A background S1 read at mix1 moves p to t2; the person's 'next'
+    (mix1 -> t2) moves p on to mix2; the person then picks up the WRONG tube S2 at t2: wrong_object for t2, and t3's
+    object is not confirmed."""
+    p = proc("WL-2")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(p.index("mix1")) + labels("S1", 10) + nxt(20) + labels("S2", 30))
+    assert alerts(out) == [("wrong_object", "t2")] and att.pos == p.index("t2")
+    assert "object" not in eng.s["t3"].ok
+
+
+def test_item_just_used_still_in_view_after_a_genuine_next_resyncs_documented_limit():
+    """What 'late' cannot tell (module docstring, Resync): the person really picked up the mix at mm_water's place
+    (a missed 'next', mm_water's checks unread), says 'next' for mm_mix -> mm_primer_f, and the mix tube, just used,
+    is still in view: k reads of it move p back to mm_mix, one step behind the person."""
+    p = proc("WL-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(1) + labels(MIX, 10) + nxt(20) + labels(MIX, 30))
+    assert alerts(out) == [] and att.pos == p.index("mm_mix") and att.stats["next:resync_late"] == 1
 
 
 def test_work_at_p_ends_the_provisional_entry():
@@ -238,6 +273,40 @@ def test_without_a_settle_window_the_cycle3_rule_holds():
     assert alerts(out) == [] and att.stats["value:new_setting"] == 0
 
 
+STALE = [
+    # (procedure, 'next's from start, kind, value, first read t, 'next' t, re-read t, ALERT step at the default
+    # settle_s, p after it, p after it with settle_s = inf)
+    ("WL-1", 1, "pipette_volume", 422, 10, 20, 35, "mm_mix", "mm_mix", "mm_mix"),  # mm_water's 422 uL still dialled
+    ("WL-1", 2, "pipette_volume", 1056, 10, 15, 45, "mm_primer_f", "mm_primer_f", "mm_primer_f"),  # mm_mix's 1056 uL
+    ("AM-1", 4, "torque_ftlb", 150, 10, 15, 45, "torque_final", "torque_final", "back_off"),  # 150 read at back_off
+]
+
+
+@pytest.mark.parametrize("pid,n,kind,v,t1,tn,t2,alert_step,pos_after,pos_inf", STALE)
+def test_stale_display_after_the_settle_window_alerts_documented_limit(pid, n, kind, v, t1, tn, t2, alert_step,
+                                                                       pos_after, pos_inf):
+    """What the display history cannot tell (module docstring, Value and count reads): a display not yet re-set for
+    the next step (a pipette's volume dial, a click wrench's setting, a peak-hold display), read again more than
+    settle_s after its last reading, is taken as a new setting and raises wrong_value for the step that takes it
+    (the cycle-3 rule dropped it as a repeat; settle_s = inf restores that). The simulator emits no such stale
+    reads, so this false-alarm cost is not in the scored numbers."""
+    p = proc(pid)
+    reads = nav(n) + values(v, t1, kind=kind) + nxt(tn) + values(v, t2, kind=kind)
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    assert alerts(feed(att, eng, reads)) == [("wrong_value", alert_step)] and att.pos == p.index(pos_after)
+    att, eng = Attributor(p, k_confirm=K, settle_s=math.inf), Engine(p)
+    assert alerts(feed(att, eng, reads)) == [] and att.pos == p.index(pos_inf)
+
+
+def test_idle_display_at_a_step_without_a_value_check_alerts_documented_limit():
+    """Not done (cycle-3 follow-up 6, settle half): an idle 0 ft-lb read at back_off (no value check) is blamed on
+    torque_final ahead (rule 'ahead') and moves p there. The cycle-3 acceptance wanted none."""
+    p = proc("AM-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(4) + values(150, 10) + nxt(15) + values(0, 25))
+    assert alerts(out) == [("wrong_value", "torque_final")] and att.pos == p.index("torque_final")
+
+
 def test_display_history_does_not_touch_the_current_step():
     """A new 150 at a confirmed torque_seat (still p) stays a repeat: as likely a re-seat at that step."""
     p = proc("AM-1")
@@ -265,6 +334,49 @@ def test_expected_well_comes_from_the_plate_map_and_own_counter():
     att.well_next[j] = 96
     assert att.expected_well() is None and [o for r in wells(5, 20) for o in att.feed(r)] == []
     assert att.stats["well:drop_map_done"] == 1
+
+
+def dispense(att, seq, t0=10):
+    return [o.data["expected"] for i, w in enumerate(seq) for r in wells(w, t0 + i) for o in att.feed(r)]
+
+
+def at_dispense_mm():
+    p = proc("WL-1")
+    att = Attributor(p, k_confirm=K)
+    for r in nav(7):
+        att.feed(r)
+    return p, att
+
+
+def test_a_far_wrong_well_costs_one_mismatch_not_every_later_well():
+    """A dispense far ahead of the counter (more than WELL_MAX_SKIP places) that the next dispense does not follow
+    is place c's dispense into a wrong well: only it mismatches, and the cue stays on the plate map."""
+    p, att = at_dispense_mm()
+    assert A.WELL_MAX_SKIP == 1
+    assert dispense(att, (0, 1, 50, 3, 4)) == [0, 1, 2, 3, 4]
+    assert att.expected_well() == ("dispense_mm", 5) and att.stats["well:far_unconfirmed"] == 1
+
+
+def test_a_run_of_missed_dispenses_is_confirmed_by_the_next_dispense():
+    """Two dispenses in a row near each other far ahead of the counter: the camera missed the ones between. The
+    first mismatches, the second moves the counter there and matches (as the cycle-4 worker's counter did)."""
+    p, att = at_dispense_mm()
+    assert dispense(att, (0, 3, 4, 6, 7)) == [0, 1, 4, 5, 7]
+    assert att.stats["well:jump_confirmed"] == 1 and att.expected_well() == ("dispense_mm", 8)
+
+
+def test_plate_shift_and_misread_limits_documented():
+    """What the counter cannot tell (module docstring, Well reads): a plate shifted by one well (wells 1..95, then
+    0) costs one mismatch, then matches, so add_template counts as verified (wells_ok 94 >= 0.9 x 96) and the seal
+    gate does not ask; a misread one well ahead costs two mismatches."""
+    p = proc("WL-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    reads = nav(8) + [r for i, w in enumerate(list(range(1, 96)) + [0]) for r in wells(w, 10 + i)]
+    feed(att, eng, reads)
+    assert att.stats["well:emit_wrong"] == 1 and att.stats["well:emit_ok"] == 94
+    assert att.stats["well:drop_map_done"] == 1 and eng.s["add_template"].wells_ok == 94
+    p, att = at_dispense_mm()
+    assert dispense(att, (0, 2, 2, 3)) == [0, 1, 3, 3]  # true 0, 1, 2, 3 with 1 misread as 2
 
 
 def test_plate_map_order_is_used():
@@ -356,6 +468,19 @@ def test_detail_answer_goes_to_the_step_its_question_names():
     what = p.steps[p.index("gasket_check")].detail["what"]
     assert att.feed(Read(30, "detail", {"ok": False, "what": what}, "detail")) == []
     assert att.stats["detail:drop_what"] == 1
+
+
+def test_detail_answer_with_what_prefers_the_unconfirmed_step_the_question_names():
+    """WL-2 mix1, mix2 and mix3 all ask 'plunger mixing'. At a confirmed mix2, detail_question() names mix3, and an
+    answer naming that question goes to mix3, not back to the confirmed mix2."""
+    p = proc("WL-2")
+    att = Attributor(p, k_confirm=K)
+    for r in nav(p.index("mix2")):
+        att.feed(r)
+    att.feed(Read(10, "detail", {"ok": True}, "detail"))
+    assert ("detail", p.index("mix2")) in att.confirmed
+    assert att.detail_question() == {"step": "mix3", "what": "plunger mixing"}
+    assert [o.step for o in att.feed(Read(20, "detail", {"ok": True, "what": "plunger mixing"}, "detail"))] == ["mix3"]
 
 
 def test_a_bad_detail_answer_settles_its_step():

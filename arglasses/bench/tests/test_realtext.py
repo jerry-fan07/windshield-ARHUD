@@ -301,8 +301,9 @@ def test_analyse_structure_without_ocr():
 def test_vertical_quads_are_excluded_and_reported():
     assert RT.is_vertical(np.array([[0, 0], [19, 0], [19, 79], [0, 79]], float))       # 20 wide, 80 tall
     assert not RT.is_vertical(np.array([[0, 0], [79, 0], [79, 19], [0, 19]], float))
-    words = [{"split": "test", "idx": i, "series": "mixed" if i % 3 == 0 else "upper_digit", "h_quad": h, "h_cap": h,
-              "h_cap_tight": h, "h_cap_cov": h, "vertical": int(i > 30)}
+    words = [{"split": "test", "idx": i, "series": "mixed" if i % 3 == 0 else "upper_digit", "h_quad": h,
+              "w_quad": h / 2 if i > 35 else (h / 1.1 if i > 30 else 4 * h), "h_cap": h, "h_cap_tight": h,
+              "h_cap_cov": h, "vertical": int(i > 30)}
              for i, h in enumerate(np.linspace(9, 45, 40), 1)]
     rows = [{"split": "test", "idx": w["idx"], "decoder": "tesseract", "config": cfg, "prep": "rect",
              "read": 1 - w["vertical"], "noread": w["vertical"], "misread": 0, "read_casefold": 1 - w["vertical"]}
@@ -315,6 +316,7 @@ def test_vertical_quads_are_excluded_and_reported():
     assert all(b["empty"]["k"] == 0 for b in c["main"] if b["n"])              # the vertical words are not binned
     v = [e for e in res["vertical_quads"] if e["config"] == "adapt-stock"]
     assert len(v) == 1 and v[0]["all_heights"]["n"] == 10 and v[0]["all_heights"]["empty"]["k"] == 10
+    assert [b["n"] for b in v[0]["by_aspect_h_over_w"]] == [5, 0, 5]          # h/w 1.1 and 2.0
     ov = res["overall"][0]
     assert ov["all_heights"]["n"] == 30 and ov["all_heights_incl_vertical"]["n"] == 40
     assert {h["series"] for h in res["headline"]} == set(RT.SERIES)            # mixed has a procedure-band cell

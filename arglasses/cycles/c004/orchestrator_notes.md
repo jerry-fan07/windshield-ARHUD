@@ -46,3 +46,10 @@
     literal in `build/lofi/tests/test_lofi_measure.py` (lofi-m1-m3-harness lane); if that lane has not fixed it, scope
     the bring-up test to its own item's files, not the whole directory, and say so. (b) egooops-lab-replay needs
     replay-r-ai-7's hashlib allowance (both landed). Acceptance: `python3 -m pytest -q` 0 failed on the integrated tree.
+13. **Known optimistic scored leaf (lofi-route-c-cad).** `designs/lofi/params.yaml` `mass.head.carrier` is ASSUMED 8 g,
+    but the drawn route-C carrier, lid and two strap clips estimate 25.97 g (DRYRUN, `build/lofi/cad/` manifest). The
+    leaf may not cite `build/` (P1), so the drawing cannot change the grade, but CYCLE.md Rule 4 forbids keeping a
+    value the program knows is optimistic. If lofi-rev1-3 did not already raise it or land a lighter carrier, record
+    it in the cycle log's open issues and as a B-76(1) acceptance for the cycle-5 LoFi designer: raise the ASSUMED leaf
+    to at least the drawn estimate (an honest R-WER-1 regression, reported with its before/after) or land a carrier
+    whose drawn estimate is at most the leaf. Do not change the leaf yourself (designs/ belongs to the designer).

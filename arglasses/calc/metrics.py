@@ -500,10 +500,11 @@ def connected_tool_count(p: Params, bom: list[BomLine]):
 
 _MEASURED = re.compile(r"(?:^MEASURED\b\s*:?|MEASURED\s*:)\s*(\S*)", re.I)  # a src starting MEASURED, or MEASURED: anywhere
 _URL_TEXT = re.compile(r"https?://\S+")  # a URL is never a log path, whatever its path holds (P12 acceptance 3)
-# P12: a path that begins measurements/ or build/, wherever it starts in the text (as calc.sources finds named paths):
-# after a space, a quote, a backtick, '(', '<' or '=', after './' or '../', or after 'arglasses/'; not inside another
-# path ('bench/build/', 'rebuild/'). The rule text's whitespace token with ()[],;'" stripped is one case of it.
-_LOG_TOKEN = re.compile(r"(?:(?<![\w/.@:#-])|(?<=\./)|(?<=arglasses/))((?:measurements|build)/\S*)")
+# P12: a path that begins measurements/ or build/, wherever it starts in the text: after a space, a quote, a backtick,
+# '(', '<', '=' or ':', after './' or '../', or after 'arglasses/'; not inside another path or word ('bench/build/',
+# 'rebuild/', 'a-build/', 'x.build/'). URLs are blanked first. The rule text's whitespace token with ()[],;'" stripped is
+# one case of it.
+_LOG_TOKEN = re.compile(r"(?:(?<![\w/.-])|(?<=\./)|(?<=arglasses/))((?:measurements|build)/\S*)")
 _TOKEN_STRIP = "()[],;'\""
 Z87_P12 = ("safety.z87 is never backed by a measurement record or log; the marking read is the user's wear-gate test "
            "M26 / GOGGLE-MARK (P12)")

@@ -35,21 +35,32 @@ wrong_object losses (cycles/c003/live-step-attribution.md, Where live mode loses
            the provisional step q's own item (or its listed lookalike) arrive after the 'next', before p moves again
            and before any reading is attributed to p, the person was still at q, so the 'next' was q's own. p moves
            back to q (no step_start; next:resync_late) and the reads are q's: its item agreed, or its lookalike a
-           wrong_object (once per step).
+           wrong_object (once per step). This holds whatever the string is at p, except p's own item (R1: the
+           person at p): also when it is p's lookalike (R2; WL-1 GAPDH-F, mm_primer_f's item and mm_primer_r's
+           lookalike) or a step ahead's item (R3; WL-2 S2, t2's lookalike and t3's item).
            A 'next' whose step's item is not read again stands; that is the missed-'next' case "next" gets wrong.
-  Why "late" (assistant/sim/live_run.py live mode, 300 runs seed 7, both tiers, display history and plate-map
-  counter on; background 0 / 0.5 / 2 reads per minute): R-AI-4 LoFi "never" 0.706 / 0.668 / 0.603, "next" 0.704 /
-  0.680 / 0.616, "late" 0.707 / 0.681 / 0.614; HiFi "never" 0.865 / 0.762 / 0.647, "next" 0.862 / 0.798 / 0.692,
-  "late" 0.866 / 0.801 / 0.690. R-AI-5 at background 0: LoFi 0.552 / 0.550 / 0.553, HiFi 0.804 / 0.799 / 0.804.
-  HiFi wrong_object catches lost against oracle at 0.5/min: 307 / 174 / 177 of 1,044. Criterion: a resync must not
-  lose at background 0 (no background reads, nothing to resync) against "never" on either tier, R-AI-4 or R-AI-5;
-  among those, the highest worst-tier R-AI-4 at the ASSUMED 0.5/min (data/live-attribution.yaml#live-bg-read-rate),
-  sweeps monotone. "next" loses at background 0 on both tiers; "late" does not, and it has the higher worst-tier
-  (LoFi) R-AI-4 at 0.5/min. Record: data/live-attribution-ii.yaml#live-attributor-ii-policy.resync_default.
+  Why "late" (private scratch runs, script not in the repo: assistant.sim.live_run.simulate_mode with
+  DEFAULT_RESYNC set to "never" / "next" / "late", in a copy of the switched tree, 300 runs, both tiers, the final
+  cycle-4 rules otherwise; background 0 / 0.5 / 2 reads per minute; seed 7, the scored seed): R-AI-4 LoFi "never"
+  0.706 / 0.668 / 0.603, "next" 0.704 / 0.680 / 0.616, "late" 0.707 / 0.682 / 0.615; HiFi "never" 0.865 / 0.762 /
+  0.647, "next" 0.862 / 0.798 / 0.692, "late" 0.867 / 0.802 / 0.691. R-AI-5 at background 0: LoFi 0.552 / 0.550 /
+  0.553, HiFi 0.804 / 0.799 / 0.804. wrong_object catches lost against oracle at 0.5/min: LoFi 242 / 206 / 206 of
+  1,021, HiFi 307 / 174 / 175 of 1,044. Held-out seed 11 (same runs at background 0 / 0.5): SEED11_NOTE. Criterion:
+  a resync must not lose at background 0 (no background reads, nothing to resync) against "never" on either tier,
+  R-AI-4 or R-AI-5; among those, the highest worst-tier R-AI-4 at the ASSUMED 0.5/min
+  (data/live-attribution.yaml#live-bg-read-rate), sweeps monotone. "next" loses at background 0 on both tiers;
+  "late" does not, and it has the higher worst-tier (LoFi) R-AI-4 at 0.5/min. The margins are 0.001-0.003, within
+  run-to-run noise, and rest on the ASSUMED background model. Record:
+  data/live-attribution-ii.yaml#live-attributor-ii-policy.resync_default.
 What resync cannot tell: a person who picks the next item while the previous step's checks are still unread, and
 whose 'next' for that transition is then missed, looks like a background read; the following 'next' is then taken
 as the confirming one under "next" (p one step behind, until that step's work readings or label move it on: an
 undershoot, which later readings repair), and under "late" only if that step's item is read again right after it.
+The item just used is the one most likely still in view after a genuine 'next': under "late", k reads of it while
+the step it belongs to was entered provisionally move p back one step (a documented limit pinned in
+assistant/tests/test_live_attribution_ii.py). The simulator's background pool is uniform over the other steps'
+labels and never favours the item just used, so it under-samples this false resync: the measured gain is an upper
+bound.
 
 Votes. Every check read casts a vote for a key (kind, step, verdict). When a key reaches k_confirm votes the
 attributor emits one Obs and clears the key, so k_confirm further votes emit again. Camera frame reads (label text,
@@ -107,9 +118,16 @@ confirmed at torque_seat, 'next' to back_off, the 'next' to torque_final missed,
 is torque_final set to torque_seat's value (final_torque_wrong), not a repeat, and it raises wrong_value for
 torque_final under the "ahead" rule. The same 150 read again within the settle window of the last 150 (a lingering
 display) stays a repeat. A step that is still p keeps the plain repeat rule below: a new 150 at a confirmed
-torque_seat is as likely a re-seat at that step. What the history cannot tell: a peak-hold display that still shows
-the old value and is read again after the settle window into the next step is taken as a new setting (a false
-wrong_value for the next step that takes it); the simulator emits no such stale reads, so that cost is unmeasured.
+torque_seat is as likely a re-seat at that step. What the history cannot tell: a display not yet re-set for the next
+step (an adjustable pipette's volume dial, a click wrench's setting, a peak-hold display), read more than settle_s
+after its last reading, is taken as a new setting. If it equals a confirmed earlier step's spec, it raises
+wrong_value for the step that takes it: WL-1 mm_water's 422 uL still dialled at mm_mix, mm_mix's 1056 uL still
+dialled at mm_primer_f; AM-1 150 ft-lb still set and read at back_off, which also moves p to torque_final. The
+cycle-3 rule dropped these as repeats (settle_s = inf restores it); documented limits pinned in
+assistant/tests/test_live_attribution_ii.py. The simulator emits one value reading per value step, of the value set
+there, and none before a re-set, so this false-alarm cost is not in the scored numbers, and the FA/h before/after
+does not test this rule. A private sensitivity run that re-reads the display still showing the previous step's
+value (item report cycles/c004/live-attribution-ii.md, Checks) gives its size under an ASSUMED re-read rate.
 Then, in order:
   - agrees with p, p not yet confirmed: agrees with p;
   - agrees with p, p already confirmed: dropped as a repeat (the display or tool still showing p's value). It never
@@ -131,25 +149,44 @@ step's right value (p's own reading missed and 'next' not said). With due "tool"
 the first meaning (wrong_value for p, no move; unless the reading also agrees with an unconfirmed p-1, a late
 reading): it is a decided event tied to the action in hand. A camera reading takes the second (agrees with j, p moves,
 no ALERT): what a camera value read cannot tell (test_camera_value_equal_to_a_later_spec_jumps_documented_limit).
-"always" applies the first to every channel ("never" to none). In the simulator, which never injects a wrong value
-equal to another step's spec, "tool" gives the same summary as "never" (300 runs seed 7, bg 0.5/min, both tiers; it
-fires 3 times in HiFi, 0 in LoFi), and "always" costs FA/h (LoFi 1.26 -> 1.33, HiFi 0.94 -> 0.96) and LoFi recall
-(0.667 -> 0.664).
+"always" applies the first to every channel ("never" to none). The simulator never injects a wrong value equal to a
+later step's spec (the one wrong value equal to another step's spec, AM-1 final_torque_wrong's 150, is the earlier
+torque_seat's: see the display history above). With the cycle-4 rules, "tool" fires DUE_HIFI times in HiFi and
+DUE_LOFI in LoFi (300 runs seed 7, bg 0.5/min, value:emit_wrong_due), and "always" costs LoFi FA/h 1.03 -> 1.09 at
+background 0 and 1.28 -> 1.33 at 0.5/min, with LoFi R-AI-4 at 0.5/min 0.688 -> 0.685 (100 runs seed 7, resync
+"late", the cycle-4 worker's pre-final rules; HiFi the same at 0.5 and 2/min, FA/h 0.59 -> 0.60 at background 0).
+Cycle 3 measured "always" against "tool" at FA/h LoFi 1.26 -> 1.33, HiFi 0.94 -> 0.96 (300 runs, cycle-3 rules).
 Well reads ({well}): to p if p has wells, else the nearest wells step ahead (p moves), else p-1. The plate-map index
 the engine compares with (Obs data 'expected') is the attributor's own (cycle 4; a Read's 'expected', if any, is
 ignored): the attributed step's plate map (`wells.map`, a list of well indices in dispense order, else 0..n-1 in
-order) at that step's dispense counter. The counter starts at 0 and, after each emitted dispense, moves to just after
-the dispensed well's place in the map when that place is at or after it; a well behind the counter (a second dispense
-into a well, a misread) leaves it. So a dispense the camera missed costs one mismatch, not every later well. A
-dispense once the map is used up is dropped (well:drop_map_done). expected_well() gives the cue for the current
-attributed step.
+order) at that step's dispense counter c. The counter starts at 0. An emitted dispense whose well sits at place q >= c
+in the map moves it to q + 1 when q - c <= WELL_MAX_SKIP (dispenses between not seen); further ahead, it moves only
+when the previous emitted dispense of that step sat at most WELL_MAX_SKIP + 1 places before q (two dispenses in a row
+agree on the new place: the camera missed the ones between, and this dispense is compared at q, a match;
+well:jump_confirmed); otherwise the dispense is place c's, into a wrong well (a mismatch), and the counter moves to
+c + 1 (well:far_unconfirmed). A well behind the counter (a second dispense into a well, a misread one behind) leaves
+it. So a single wrong well far ahead costs one mismatch (WL-1 dispense_mm wells 0, 1, 50, 3, 4: only 50), and a run
+of missed dispenses costs one mismatch, not every later well. A dispense once the map is used up is dropped
+(well:drop_map_done). expected_well() gives the cue for the current attributed step: after a missed dispense it
+still shows the missed (already filled) well until the next seen dispense moves the counter.
+What the counter cannot tell (documented limits pinned in assistant/tests/test_live_attribution_ii.py): a plate
+shifted by one well (every dispense one place late: wells 1..95, then 0) costs one mismatch and then matches, so
+add_template's wells_ok reaches 94 >= well_evidence_frac x 96 and the gate does not ask; a misread one well ahead
+costs two mismatches. Most mismatches in live mode come from missed dispenses: the next seen dispense is compared
+with the missed well (counts in the item report, cycles/c004/live-attribution-ii.md). The simulator injects only
+single wrong wells one place off and misreads one place off (assistant/sim/trace.py, perception.py), so neither a
+far wrong well nor a plate shift is measured; with well_alerts false in both designs, mismatches only lower the
+wells_ok gate's evidence (more ASKs), they raise no ALERT.
 Detail reads ({ok}, optionally {what}): the glasses ask the VLM about the step detail_question() names, the step the
 attributor would attribute an answer to now. An answer that names its question's 'what' goes to the step in
-[p-1, p+max_jump] whose detail check asks it (nearest p, ahead before behind); if only steps out of that reach ask
-it, it is dropped (detail:drop_what), never filed under another step. One without 'what' (or with a 'what' no step
-asks) goes to p if p has an unconfirmed detail check, else the nearest unconfirmed one ahead (p moves), else an
-unconfirmed p-1, else p again. The simulator's detail answers carry no 'what' (assistant/sim/untagged.py), so the
-'what' path is covered by unit tests only.
+[p-1, p+max_jump] whose detail check asks it (unconfirmed first, as the path below and detail_question(); then p, the
+nearest, ahead before behind: WL-2 mix1, mix2 and mix3 all ask 'plunger mixing'); if only steps out of that reach
+ask it, it is dropped (detail:drop_what), never filed under another step. One without 'what' (or with a 'what' no
+step asks) goes to p if p has an unconfirmed detail check, else the nearest unconfirmed one ahead (p moves), else an
+unconfirmed p-1, else p again. The simulator's detail answers carry no 'what' (assistant/sim/untagged.py), and
+their 'ok' is computed from the true step (untagged.py, Residue), so scored live detail catches still carry that
+residue until the simulator answers the question detail_question() names; the 'what' path and detail_question()
+are covered by unit tests only and do not move the scored numbers.
 Zone breaches: to p if p is a zone step, else the nearest zone step in [p-1, p+max_jump]; they never move p.
 
 Every decision is counted in `stats` ("<kind>:<outcome>") for the simulator report.
@@ -584,6 +621,8 @@ class Attributor:
         elif q is not None:  # far ahead and unconfirmed: taken as place c's dispense into a wrong well
             self.well_next[j] = c + 1
             self.stats["well:far_unconfirmed"] += 1
+        else:
+            self.stats["well:behind"] += 1  # behind the counter: the counter stays
         self.well_last[j] = q
         out.append(self._obs(r, "well", j, data))
         self.confirmed.add(("wells", j))

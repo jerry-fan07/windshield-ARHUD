@@ -35,10 +35,7 @@ optimistic. That is a designer follow-up, since this item may not edit params.
 
 ## Files
 
-The item's owned paths only. Most of the fixer's edits were swept into commit `262a201` ("engine-real-timeline-gates
-landed"), which another lane committed while this pass was running; this item did not commit. Diff the item paths
-against `6e0486d` to see the whole fixer change. One line (the CLI's mass printout) is still uncommitted in
-`build/lofi/cad/lofi_carrier.py`.
+The item's owned paths only. Other lanes' commits swept in all of the fixer's edits while this pass was running: `262a201` (engine-real-timeline-gates) and `47f4d23` (sim-p4b-switch-c4), which also holds an early draft of this report. This item did not commit. Diff the item paths against `6e0486d` to see the whole fixer change. Only the final edit of this report is uncommitted.
 
 | File | Change |
 |---|---|
@@ -196,14 +193,14 @@ none
 | `python3 -m calc.sources` | 0 source errors; 1 warning (`assistant/sim/model.yaml inject_p`, not owned); 749 data records |
 | `python3 -m pytest -q build/lofi/tests/test_lofi_cad.py build/lofi/tests/test_lofi_wiring.py` | 32 passed (24 CAD + 8 wiring), about 26-47 s |
 | No-build123d run, inside `test_without_build123d` | passes: 14 geometry tests skipped by importorskip ("could not import 'build123d'"), pure tests pass |
-| `python3 -m pytest -q` (full suite) | FULL_SUITE_RESULT |
+| `python3 -m pytest -q -p no:cacheprovider` (full suite, from arglasses/) | **1397 passed, 1 skipped in 811.62 s, exit 0**. Two later edits touched only a comment and the CLI's printout, and the item tests were rerun after them: 32 passed. |
 | `python3 build/lofi/cad/lofi_carrier.py --out $(mktemp -d) --step` | 5 STLs (header DRYRUN, valid binary), 5 STEP (line 1 DRYRUN, line 2 ISO-10303-21), manifest line 1 DRYRUN; head-worn est 25.97 g (high 26.58, ceiling 27.28) |
 | `python3 build/lofi/cad/lofi_carrier.py --out build/lofi/cad/x` | refused, exit 2, nothing written |
 | `python3 build/lofi/wiring/lofi_wiring.py --out $(mktemp -d)`; `--out /tmp/measurements/x` | txt, dot, json, each line 1 DRYRUN; measurements path refused, exit 2 |
 | Measurement-token grep over the owned files | none |
 | YAML | none written |
 | Private sim/score check (`ARGLASSES_OUT=$(mktemp -d)`, `assistant.sim.run --tier lofi --runs 100`, `eval.score --quiet`) | lofi **61.2** (claimed 85.9, evidence 52.5%, 10/46 sourced, no hard fails, BOM $952); hifi 48.1 (claimed 70.2) in the same private scorecard; 37 s. No design, params, BOM or sim file changed, so no score effect is expected: the builder slot sits outside the score ranking |
-| `git status --short` | Owned-path edits are in commit `262a201` (swept in by another lane) plus one uncommitted line in `build/lofi/cad/lofi_carrier.py`. Other modified paths belong to other items. |
+| `git status --short` | No uncommitted change on the owned paths: the edits are in commits `262a201` and `47f4d23`, which other lanes swept in. This report's last edit is uncommitted. Other modified paths belong to other items. |
 
 Graphviz is not installed, so the DOT was not rendered (unchanged from the worker).
 
@@ -267,8 +264,8 @@ Searches used: 2 of 4. Hosts that did not answer:
   - Acceptance: STATE.md no longer lists the route-C CAD, STL notes or wiring diagram as Not ready.
 - **Integrator:** put Issues left 1 under B-76(1) in backlog.md and in the cycle log's open issues. It is a known
   optimistic scored leaf (CYCLE.md rule 4: correcting it is an honest regression).
-- **Integrator:** diff this item against `6e0486d`, because commit `262a201` (another lane) swept in most of the
-  fixer's edits. Commit the remaining one-line change in `build/lofi/cad/lofi_carrier.py`.
+- **Integrator:** diff this item against `6e0486d`, because commits `262a201` and `47f4d23` (other lanes) swept in
+  the fixer's edits.
 - **M9:** weigh the carrier, lid and strap clips; compare with 25.97 g to get the real infill factor.
 
 ## Open questions

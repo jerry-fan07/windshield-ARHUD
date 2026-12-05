@@ -41,7 +41,7 @@ All under `arglasses/` and owned by this item:
 
 Nothing outside these paths was touched. An orchestrator snapshot commit (b379848, "WIP cycle 4: snapshot of the LoFi
 measurement-harness lane in progress") already contains the edits, so `git status` shows no pending change in the owned
-paths. `git diff 48cbf40 -- build/lofi/measure build/lofi/tests/test_lofi_measure.py` gives 8 files, +1095 / -237.
+paths. `git diff 48cbf40 -- build/lofi/measure build/lofi/tests/test_lofi_measure.py` gives 8 files, +1096 / -238.
 
 ## Claims
 
@@ -217,7 +217,7 @@ Other:
   parse every one after the DRYRUN line (`check_record`).
 - Private sim/score check: **not applicable**. No design, params, procedure or sim model file changed; the score effect
   is none, as the item spec expects.
-- README rehearsal, run in the scratchpad with `ARGLASSES_OUT`, every output file's first line DRYRUN (52 of 52):
+- README rehearsal, run in the scratchpad with `ARGLASSES_OUT`; every output file's first line is DRYRUN (82 of 82 over two runs: the first, 52 files, did all steps; the second, 30 files, re-ran synth and analyse after the p1/p99 fix):
   - probe `--mock` at 4 intervals x 1,000 sends: all accepted, in order;
   - synth: 200 events in 12 file pairs, truth 227.281 / 292.240 ms;
   - analyse: marker base 227.503 / 292.487 ms; send-log base 227.565 / 292.575 ms; 200/200 paired in both;

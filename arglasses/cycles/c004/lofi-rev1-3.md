@@ -271,7 +271,15 @@ No review point was judged factually wrong. Every refutation (X1, X2, X4) held w
 | `yaml.safe_load` of designs/lofi/params.yaml, data/lofi-rev1-3.yaml, data/lofi-parts.yaml | ok |
 | Frozen check against 1eccb8a | design.md §3b, §4 Cable list and §6 step 5 byte-identical. bom.csv differs only in line 9's notes. data/lofi-parts.yaml identical. |
 | Leaf grades (calc.metrics on the working tree) | offline_capable 0.5, step.delay_s 0.5, zone.fp_per_min 0, zone.recall 0, crop_localise 0, ocr_detect 0, ocr_recognize 0.75, label_matcher 0.5, max_jump 0, well_evidence_frac 0, safety.retained 0.5, safety.z87 0.5, audio.asr_engine 1.0 |
-| `python3 -m pytest -q` | PYTEST_RESULT |
+| `python3 -m pytest -q` | see below |
+
+**pytest.** Three runs:
+
+- **Snapshot, whole suite.** HEAD 8803d49 + this item's final files: 3 failed, 1379 passed, 1 skipped. All three failures are in `build/lofi/tests/test_lofi_measure.py` (`test_probe_mock_1000_ordered_sends_per_interval`, `test_probe_below_interval_reports_the_replacement_limitation`, `test_m3_jsonl_metadata_formats_and_transfer_record`). They are not this item's: the same three fail on a 6e0486d copy with rev 1.2's owned files (G12) and with the fixer's files (GF). Their `backs` strings start with "none:", which the committed test (WIP commit b379848, LoFi measurement-harness lane) does not yet accept. build/ is not owned, so the files were left alone.
+- **Working tree, stop at first failure (`-x`).** 1 failed, 1243 passed. The failure is in the same file, while that lane was mid-edit.
+- **Working tree, that file alone, rerun afterwards.** `build/lofi/tests/test_lofi_measure.py`: 37 passed.
+
+WT_FULL
 
 ### Private score check
 

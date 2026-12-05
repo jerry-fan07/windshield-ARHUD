@@ -397,7 +397,7 @@
    "model": "stats.bootstrap_logistic, logistic2 and logistic3 on fine bins (>= 5 words each)",
    "B": 400
   },
-  "runtime_s": 118.4,
+  "runtime_s": 170.8,
   "decode_timing_s": {
    "tesseract": 256.3,
    "ppocr": 351.3
@@ -70948,6 +70948,1248 @@
      }
     }
    ]
+  }
+ ],
+ "sensitivity_fits": [
+  {
+   "height": "h_cap_tight",
+   "decoder": "ppocr",
+   "config": "ppocrv5_mobile",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "all",
+   "exact": {
+    "x_range": [
+     8.585,
+     43.755
+    ],
+    "n": 1721,
+    "bins": 20,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 51.9664,
+     "df": 18,
+     "gof_p": 0.0,
+     "x50": {
+      "v": -5.2384,
+      "ci95": [
+       -15.3903,
+       4.2044
+      ]
+     },
+     "w": {
+      "v": 39.3043,
+      "ci95": [
+       26.9033,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -5.2384,
+      "ci95": [
+       -15.3903,
+       4.2044
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 81.122,
+      "ci95": [
+       62.5668,
+       99.944
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 175.3696,
+      "ci95": [
+       128.0092,
+       219.4451
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 26.7122,
+     "df": 17,
+     "gof_p": 0.0624,
+     "x50": {
+      "v": 9.2915,
+      "ci95": [
+       6.764,
+       10.8606
+      ]
+     },
+     "w": {
+      "v": 3.6671,
+      "ci95": [
+       1.8596,
+       5.703
+      ]
+     },
+     "pmax": {
+      "v": 0.7314,
+      "ci95": [
+       0.6985,
+       0.7666
+      ]
+     },
+     "x0.5": {
+      "v": 12.1167,
+      "ci95": [
+       10.3362,
+       13.4102
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_cov",
+   "decoder": "ppocr",
+   "config": "ppocrv5_mobile",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "all",
+   "exact": {
+    "x_range": [
+     6.561,
+     43.674
+    ],
+    "n": 1812,
+    "bins": 22,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 58.4314,
+     "df": 20,
+     "gof_p": 0.0,
+     "x50": {
+      "v": -16.3622,
+      "ci95": [
+       -20.2731,
+       -2.7297
+      ]
+     },
+     "w": {
+      "v": 49.427,
+      "ci95": [
+       31.8296,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -16.3622,
+      "ci95": [
+       -20.2731,
+       -2.7297
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 92.24,
+      "ci95": [
+       66.0463,
+       96.9748
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 210.7606,
+      "ci95": [
+       143.7429,
+       216.8695
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 27.2036,
+     "df": 19,
+     "gof_p": 0.1,
+     "x50": {
+      "v": 7.1097,
+      "ci95": [
+       4.7015,
+       8.4001
+      ]
+     },
+     "w": {
+      "v": 2.8157,
+      "ci95": [
+       1.4904,
+       4.2004
+      ]
+     },
+     "pmax": {
+      "v": 0.728,
+      "ci95": [
+       0.6981,
+       0.7551
+      ]
+     },
+     "x0.5": {
+      "v": 9.3213,
+      "ci95": [
+       7.6217,
+       10.2785
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_tight",
+   "decoder": "ppocr",
+   "config": "ppocrv5_mobile",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "upper_digit",
+   "exact": {
+    "x_range": [
+     9.535,
+     43.852
+    ],
+    "n": 1082,
+    "bins": 19,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 37.3575,
+     "df": 17,
+     "gof_p": 0.003,
+     "x50": {
+      "v": -4.9158,
+      "ci95": [
+       -22.7546,
+       5.1285
+      ]
+     },
+     "w": {
+      "v": 30.4791,
+      "ci95": [
+       20.0416,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -4.9158,
+      "ci95": [
+       -22.7546,
+       5.1285
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 62.0535,
+      "ci95": [
+       48.2671,
+       88.1775
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 135.1391,
+      "ci95": [
+       96.7591,
+       207.9241
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 20.0591,
+     "df": 16,
+     "gof_p": 0.2176,
+     "x50": {
+      "v": 10.129,
+      "ci95": [
+       7.1493,
+       11.7981
+      ]
+     },
+     "w": {
+      "v": 3.4268,
+      "ci95": [
+       1.6847,
+       5.7022
+      ]
+     },
+     "pmax": {
+      "v": 0.7789,
+      "ci95": [
+       0.7413,
+       0.8185
+      ]
+     },
+     "x0.5": {
+      "v": 12.1299,
+      "ci95": [
+       10.0622,
+       13.5443
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_cov",
+   "decoder": "ppocr",
+   "config": "ppocrv5_mobile",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "upper_digit",
+   "exact": {
+    "x_range": [
+     7.388,
+     43.774
+    ],
+    "n": 1146,
+    "bins": 21,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 38.406,
+     "df": 19,
+     "gof_p": 0.0053,
+     "x50": {
+      "v": -15.4961,
+      "ci95": [
+       -31.7575,
+       -1.377
+      ]
+     },
+     "w": {
+      "v": 37.6627,
+      "ci95": [
+       23.476,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -15.4961,
+      "ci95": [
+       -31.7575,
+       -1.377
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 67.2573,
+      "ci95": [
+       49.3587,
+       87.1236
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 157.5685,
+      "ci95": [
+       105.6088,
+       206.5943
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 15.333,
+     "df": 18,
+     "gof_p": 0.639,
+     "x50": {
+      "v": 7.9019,
+      "ci95": [
+       5.327,
+       9.2316
+      ]
+     },
+     "w": {
+      "v": 2.5436,
+      "ci95": [
+       1.2948,
+       4.6319
+      ]
+     },
+     "pmax": {
+      "v": 0.7761,
+      "ci95": [
+       0.7434,
+       0.8084
+      ]
+     },
+     "x0.5": {
+      "v": 9.4129,
+      "ci95": [
+       7.5322,
+       10.3617
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_tight",
+   "decoder": "ppocr",
+   "config": "ppocrv6_tiny",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "all",
+   "exact": {
+    "x_range": [
+     8.585,
+     43.755
+    ],
+    "n": 1721,
+    "bins": 20,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 56.6907,
+     "df": 18,
+     "gof_p": 0.0,
+     "x50": {
+      "v": -18.1408,
+      "ci95": [
+       -23.1042,
+       -11.7983
+      ]
+     },
+     "w": {
+      "v": 50.0,
+      "ci95": [
+       43.9682,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -18.1408,
+      "ci95": [
+       -23.1042,
+       -11.7983
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 91.7204,
+      "ci95": [
+       83.5255,
+       96.3632
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 211.6152,
+      "ci95": [
+       188.3689,
+       216.258
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 32.6826,
+     "df": 17,
+     "gof_p": 0.0124,
+     "x50": {
+      "v": 9.6201,
+      "ci95": [
+       6.7592,
+       10.6561
+      ]
+     },
+     "w": {
+      "v": 1.6597,
+      "ci95": [
+       0.7806,
+       4.1313
+      ]
+     },
+     "pmax": {
+      "v": 0.7192,
+      "ci95": [
+       0.6964,
+       0.7492
+      ]
+     },
+     "x0.5": {
+      "v": 10.989,
+      "ci95": [
+       9.7372,
+       11.8186
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_cov",
+   "decoder": "ppocr",
+   "config": "ppocrv6_tiny",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "all",
+   "exact": {
+    "x_range": [
+     6.561,
+     43.674
+    ],
+    "n": 1812,
+    "bins": 22,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 74.0191,
+     "df": 20,
+     "gof_p": 0.0,
+     "x50": {
+      "v": -21.8524,
+      "ci95": [
+       -27.129,
+       -16.1508
+      ]
+     },
+     "w": {
+      "v": 50.0,
+      "ci95": [
+       48.5789,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -21.8524,
+      "ci95": [
+       -27.129,
+       -16.1508
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 88.0089,
+      "ci95": [
+       81.1999,
+       92.9468
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 207.9036,
+      "ci95": [
+       200.3912,
+       212.8416
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 48.3652,
+     "df": 19,
+     "gof_p": 0.0002,
+     "x50": {
+      "v": 7.0981,
+      "ci95": [
+       4.4164,
+       8.0868
+      ]
+     },
+     "w": {
+      "v": 1.5392,
+      "ci95": [
+       0.6641,
+       3.2042
+      ]
+     },
+     "pmax": {
+      "v": 0.7215,
+      "ci95": [
+       0.6976,
+       0.7487
+      ]
+     },
+     "x0.5": {
+      "v": 8.3509,
+      "ci95": [
+       6.8762,
+       9.145
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_tight",
+   "decoder": "ppocr",
+   "config": "ppocrv6_tiny",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "upper_digit",
+   "exact": {
+    "x_range": [
+     9.535,
+     43.852
+    ],
+    "n": 1082,
+    "bins": 19,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 41.1672,
+     "df": 17,
+     "gof_p": 0.0009,
+     "x50": {
+      "v": -26.3446,
+      "ci95": [
+       -32.7233,
+       -8.0149
+      ]
+     },
+     "w": {
+      "v": 50.0,
+      "ci95": [
+       30.3019,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -26.3446,
+      "ci95": [
+       -32.7233,
+       -8.0149
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 83.5166,
+      "ci95": [
+       59.6171,
+       89.0875
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 203.4114,
+      "ci95": [
+       131.8039,
+       208.9823
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 22.169,
+     "df": 16,
+     "gof_p": 0.1378,
+     "x50": {
+      "v": 10.5981,
+      "ci95": [
+       7.9632,
+       11.638
+      ]
+     },
+     "w": {
+      "v": 1.5053,
+      "ci95": [
+       0.543,
+       3.2973
+      ]
+     },
+     "pmax": {
+      "v": 0.7567,
+      "ci95": [
+       0.7294,
+       0.7906
+      ]
+     },
+     "x0.5": {
+      "v": 11.6018,
+      "ci95": [
+       9.9787,
+       12.4655
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
+  },
+  {
+   "height": "h_cap_cov",
+   "decoder": "ppocr",
+   "config": "ppocrv6_tiny",
+   "prep": "rect_tight",
+   "split": "test",
+   "series": "upper_digit",
+   "exact": {
+    "x_range": [
+     7.388,
+     43.774
+    ],
+    "n": 1146,
+    "bins": 21,
+    "edges": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     22,
+     24,
+     26,
+     28,
+     32,
+     36,
+     40,
+     48
+    ],
+    "logistic2": {
+     "model": "logistic2",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 46.2288,
+     "df": 19,
+     "gof_p": 0.0005,
+     "x50": {
+      "v": -29.7141,
+      "ci95": [
+       -36.2085,
+       -17.7683
+      ]
+     },
+     "w": {
+      "v": 50.0,
+      "ci95": [
+       39.3201,
+       50.0
+      ]
+     },
+     "pmax": {
+      "v": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "x0.5": {
+      "v": -29.7141,
+      "ci95": [
+       -36.2085,
+       -17.7683
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.9": {
+      "v": 80.1471,
+      "ci95": [
+       66.2152,
+       86.2739
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     },
+     "x0.99": {
+      "v": 200.0418,
+      "ci95": [
+       161.4992,
+       206.1687
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": true
+     }
+    },
+    "logistic3": {
+     "model": "logistic3",
+     "decreasing": false,
+     "B": 400,
+     "deviance": 25.4109,
+     "df": 18,
+     "gof_p": 0.114,
+     "x50": {
+      "v": 8.1104,
+      "ci95": [
+       5.6407,
+       8.9163
+      ]
+     },
+     "w": {
+      "v": 1.181,
+      "ci95": [
+       0.4555,
+       3.1679
+      ]
+     },
+     "pmax": {
+      "v": 0.7554,
+      "ci95": [
+       0.7306,
+       0.7866
+      ]
+     },
+     "x0.5": {
+      "v": 8.9038,
+      "ci95": [
+       7.3436,
+       9.6254
+      ],
+      "share_of_resamples_reached": 1.0,
+      "extrapolated": false
+     },
+     "x0.9": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     },
+     "x0.99": {
+      "v": null,
+      "ci95": [
+       null,
+       null
+      ],
+      "share_of_resamples_reached": 0.0,
+      "extrapolated": false
+     }
+    }
+   }
   }
  ]
 }

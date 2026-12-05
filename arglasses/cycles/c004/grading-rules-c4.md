@@ -246,7 +246,7 @@ Each fix was verified by me before it was applied. Tests are named after the fix
 1. **P12 chain bypass (integrity major; engineering minor), `calc/metrics.py`.**
    - Before: `_barred_token` only tested whitespace tokens, and `z87_chain_hit` only followed whole-token data/ hops.
      These forms all passed z87 at 0.5 with no (P12) fail, in both tiers:
-     - `log=build/...`
+     - `log=build/...` (and `log:build/...`)
      - a path in backticks
      - `<build/...>`
      - `./build/...`
@@ -258,7 +258,7 @@ Each fix was verified by me before it was applied. Tests are named after the fix
    - A `.price_usd` hop now follows the record's `price_src`.
    - Scored before/after (W -> F): each bypass form went from LoFi 63.0, HiFi 60.7, z87 True, to 29.8 / 29.1 with
      R-SAF-1 hard (P12).
-   - No false positives over all 5,250 data, params and model srcs: 0 new hits and 0 lost hits.
+   - No false positives over all 5,265 data, params and model srcs: 0 new hits and 0 lost hits.
    - Tests:
      - `test_p12_no_log_in_z87_chain` now has 9 forms × 5 places × 2 tiers (new forms, and a "wrapped hop" place).
      - New `test_p12_hops_and_log_paths_found_wherever_they_sit`.
@@ -347,7 +347,9 @@ the reason is below.
   - "unverified" and "conflict" cannot change a cell that is already capped at 0.5.
   - Calling them "not a tag" would misstate the grade.
 - **Integrity, the regex `(?<![\w/.@:#-])(?:\./)?(...)`.** It misses `../build/` and `arglasses/build/` (the
-  engineering form). I added `(?<=\./)` and `(?<=arglasses/)` alternatives.
+  engineering form), and it lets `log:build/...` and `derived:build/...` through, because `:` is in its lookbehind. URLs
+  are blanked first, so `:`, `@` and `#` need no exclusion. I used `(?<![\w/.-])` plus `(?<=\./)` and `(?<=arglasses/)`
+  alternatives. That still gives 0 new hits over the 5,265 data, params and model srcs.
 - **Engineering, P14(b) None entries "now if the integrator approves".** Not applied. The plan scopes P14(b) out of
   this item. The ruling also ties the switch to the engineer's `tool_ranges` change landing in the same integration.
   If it is applied without that change, uncounted entries that the old simulator still reads would escape their 0.

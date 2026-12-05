@@ -156,8 +156,9 @@ def test_p12_hops_and_log_paths_found_wherever_they_sit():
                 "see=data/a.yaml#b.z87_hop;", "derived: as data/a.yaml#b.z87_hop says"):
         assert M._chain_hops(src) == [hop], src
     assert M._chain_hops("https://www.vendor-docs.org/data/a.yaml#b.z87_hop") == []
-    for src in ("log=build/x.log", "`build/x.log`", "<build/x.log>", "./build/x.log", "../build/x.log",
-                "arglasses/build/x.log", "(measurements/lofi/m.yaml#r)", '"build/x.log"'):
+    for src in ("log=build/x.log", "log:build/x.log", "derived:build/x.log", "`build/x.log`", "<build/x.log>",
+                "./build/x.log", "../build/x.log", "arglasses/build/x.log", "(measurements/lofi/m.yaml#r)",
+                '"build/x.log"'):
         assert M._barred_token(f"derived: read, {src}"), src
     for src in ("https://www.vendor-docs.org/build/x", "rebuild/x", "prebuild/ok", "bench/build/x", "a-build/x",
                 "no measurements yet", "built/x"):

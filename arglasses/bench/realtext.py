@@ -767,7 +767,7 @@ def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dic
     for r in rows:
         by.setdefault((r["decoder"], r["config"], r["prep"]), []).append(r)
     res = {"headline": [], "overall": [], "tesseract": {}, "ppocr": {}, "fits": [], "sensitivity": {},
-           "ppocr_vs_synthetic": [], "vertical_quads": []}
+           "ppocr_vs_synthetic": [], "vertical_quads": [], "sensitivity_fits": []}
     grids = {c: synth_grid(ocr_main, c) for c in TESS_CONFIGS}
     seed = SEED
     for (dec, cfg, prep), rr_all in sorted(by.items()):
@@ -780,8 +780,8 @@ def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dic
             ov = {m: np.array([r[m] for r in rv]) for m in ("read", "misread", "noread", "read_casefold",
                                                             "read_alnum_casefold") if m in rv[0]}
             # by quad aspect h_quad / w_quad: the 1.0-1.2 band also holds some narrow horizontal words
-            asp = np.array([float(W[(r["split"], r["idx"])]["h_quad"]) / float(W[(r["split"], r["idx"])]["w_quad"])
-                            for r in rv])
+            asp = np.array([float(W[(r["split"], r["idx"])].get("h_quad") or "nan")
+                            / float(W[(r["split"], r["idx"])].get("w_quad") or "nan") for r in rv])
             res["vertical_quads"].append({"decoder": dec, "config": cfg, "prep": prep, "split": vsplit,
                                           "series": "all", "all_heights": bin_cell(hv, ov, 0, None, None, seed),
                                           "by_aspect_h_over_w": [
@@ -826,6 +826,11 @@ def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dic
                         h2 = np.array([W[(r["split"], r["idx"])][hkey] for r in rs])
                         res["sensitivity"].setdefault(hkey, {}).setdefault(dec, {}).setdefault(series, {})[cfg] = \
                             curve(h2, o, grid, seed + 3)["main"]
+                        if fits and dec == "ppocr":
+                            # how far the PP-OCR rise (its 50 % point) moves with the height definition
+                            res["sensitivity_fits"].append({"height": hkey, "decoder": dec, "config": cfg,
+                                                            "prep": prep, "split": split, "series": series,
+                                                            "exact": fit_curve(h2, o["read"], seed=seed)})
                 if dec == "ppocr" and ppocr_json is not None and split == "test":
                     for syn in ppocr_synthetic(ppocr_json, cfg):
                         if PP_SYN_PREP.get(syn["pipe"]) != prep:

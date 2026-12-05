@@ -1,0 +1,37 @@
+{
+ "id": "lofi-route-c-cad",
+ "role": "builder",
+ "title": "Builder slot (LoFi, B-8): route-C carrier, strap-mount tab and cable-clip CAD in build123d with dimension tests",
+ "status": "done",
+ "report": "cycles/c004/lofi-route-c-cad.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 58,
+  "refuted": 2,
+  "unverifiable": 10
+ },
+ "summary": "Fixer pass on lofi-route-c-cad (B-8 CAD part). All 3 major and the minor review problems held and were fixed in the owned files. The lens axis now sits on the pivot line (it was 22.35 mm off). The CM3 rear relief now covers the 3.76 mm connector projection. A printed guard covers the ribbon's U-turn. The clip and tab-root values are ASSUMED. The Cat6 OD CONFLICT is recorded, the pivot clearance is 0.10, the print settings name the BOM's filament, and the tests are stronger. Head-worn printed parts now estimate 25.97 g (DRYRUN) against design.md's ASSUMED 8 g, a designer follow-up. calc.sources reports 0 errors, the 32 item tests pass, and the full suite gives 1397 passed, 1 skipped.",
+ "rule_changes": [],
+ "issues_left": [
+  "Designer (next LoFi designer item, with B-76(1)): designs/lofi/params.yaml mass.head.carrier is ASSUMED 8 g, but the drawn carrier, lid and 2 strap clips estimate 25.97 g (DRYRUN; ceiling 27.28 g). Either raise the ASSUMED leaf (no build/ citation) and log the honest R-WER-1 regression, or land a lighter carrier. Acceptance: leaf v >= the current drawn estimate, or the lighter carrier's head_worn_mass_g_estimate <= v; calc.sources 0 errors.",
+  "Cycle-5 lighter carrier (B-76(1)): cut the mass, the lateral centroid offset (21.91 mm right of the pivot) and the depth below the pivot (16.84 mm), e.g. Tx tray below or behind the camera, ribbon exiting through the housing back, right-angle plug. Acceptance: head_worn_mass_g_estimate, |carrier_centroid_from_pivot_mm[0]| and carrier_below_pivot_mm all drop in the manifest, and test_lofi_cad.py passes (pocket, pins, seat angle, tab clearance, single bore, lens axis, ribbon guard and route).",
+  "Designer: rerun the crop coverage in design.md section 6 step 4 and kill fact f with the drawn camera offsets. The lens tip is 34.0 mm ahead of and 3.8 mm below the pivot, and the pivot is >= 7.75 mm ahead of the mount's slot floor; the text assumes about 20 mm ahead of the eyes. Acceptance: section 6 step 4 states the forward and vertical offsets it uses (ASSUMED, M20/M29) and the window margin at 280 and 430 mm.",
+  "Planner and designer: should the cable clips grip by interference (bore < Cat6 OD)? The current acceptance test (bore >= OD) forbids it, and the clips now only locate the cable with zero preload. Acceptance: a design.md section 4 / M10 row states the intended grip and the breakaway-order test, and test_cable_bores_take_the_cat6 matches it.",
+  "Designer: widen the M8 row in design.md section 8. Acceptance: the row names the TELESIN 3-prong mount (with a gauge print of the 2-prong tab), the thumbscrew knob, the kit ribbon width and its U-turn in the guard, and a carrier fit print.",
+  "Builder, after STATE.md records delivery and M8: add the measurement-record form to SRC_PREFIXES in build/lofi/cad/lofi_params.py (CAD provenance only), then replace the ASSUMED and UNVERIFIED CM3, Tx, mount, knob, ribbon and Cat6 constants. Acceptance: provenance_errors() == [] with the new form, the README ASSUMED table shrinks, and all geometry tests pass.",
+  "Render the wiring DOT where Graphviz is installed. Acceptance: `tail -n +2 lofi_wiring.dot | dot -Tsvg` exits 0.",
+  "User decision on hosts that would verify UNVERIFIED values: wiki.polymaker.com, polymaker.gitbook.io and polymaker.com (PETG fan, bed, density, drying; HTTP 000 here); downloads.monoprice.com (Cat6 OD); pip-assets.raspberrypi.com (CM3 drawing); www.arducam.com images (Tx jack position; proxy 403); bhphotovideo.com or telesinstore.com (TELESIN mount and thumbscrew). Acceptance: each host is allowed or refused in STATE.md."
+ ],
+ "followups": [
+  "Cycle-5 lighter carrier (B-76(1)): cut the head-worn printed mass from the 24.95 g estimate toward the design's 8 g (a window behind the Tx board, a thinner back plate, a shorter saddle arm or a right-angle plug). Acceptance: the manifest's head_worn_mass_g_estimate drops, and test_lofi_cad.py still passes with unchanged pocket, pin, seat-angle, tab-clearance and single-bore checks.",
+  "After M8: replace the ASSUMED and UNVERIFIED CM3, Tx, mount and ribbon constants in build/lofi/cad/lofi_params.py with the reviewed M8 record ids and regenerate the README ASSUMED table. Acceptance: provenance_errors() == [], the ASSUMED table shrinks, and all geometry tests pass.",
+  "After M9: replace mass.head.carrier (ASSUMED 8 g) with the weighed carrier, lid and strap clips, and report the real infill factor against the 24.95 g DRYRUN estimate. Acceptance: the params leaf cites the M9 record, and calc.sources passes.",
+  "Render the wiring DOT where Graphviz is installed. Acceptance: `tail -n +2 lofi_wiring.dot | dot -Tsvg` exits 0.",
+  "Integrator: update STATE.md 'Build status' with the proposed lines, and tick B-8's CAD part in backlog.md; the phone leg stays with B-11. Acceptance: STATE.md no longer lists the route-C CAD, STL notes or wiring diagram as Not ready.",
+  "Integrator: STATE.md 'Build status' -> Ready now (hardware-free tests): 'route-C carrier, strap-mount tab and cable-clip CAD (build123d, dimension tests), STL notes and the wiring list and diagram (build/lofi/cad/, build/lofi/wiring/; B-8 CAD part)'. Not ready keeps 'the phone leg of B-8's bring-up (stays with B-11)'. Tick B-8's CAD/STL/wiring part in backlog.md.",
+  "Integrator: put the mass.head.carrier issue (8 g ASSUMED vs 25.97 g drawn) under B-76(1) in backlog.md and in the cycle log's open issues, as a known optimistic scored leaf (CYCLE.md rule 4).",
+  "Integrator: diff this item against commit 6e0486d. Commits 262a201 and 47f4d23 (other lanes) swept in the fixer's edits; this item made no commit.",
+  "M9 on delivery: weigh the carrier, lid and strap clips and compare with the 25.97 g DRYRUN estimate to get the real infill factor."
+ ]
+}

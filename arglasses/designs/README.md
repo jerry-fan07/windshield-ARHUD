@@ -261,11 +261,11 @@ In force (`calc/metrics.py` `z87()`); R-SAF-1 stays one hard row. `z87` is true 
    record hops (one more than P12 names, so no chain the old P5 check covered is dropped). No `MEASURED` token (also
    inside a `derived:` or `UNVERIFIED:` text), and no path that begins `measurements/` or `build/`, may appear
    anywhere in it, whatever grade `measurement()` would give it. A path counts wherever it starts in the text: after a
-   space, a quote, a backtick, `(`, `<` or `=`, after `./`, or after `arglasses/` (the rule text's whitespace token
-   with `()[],;'"` stripped is one case). If one does, `z87` is false and R-SAF-1 hard-fails with the reason ending
-   `(P12)`; `python3 -m calc.sources` reports the same reason as an ERROR on `safety.z87`. A URL that contains
-   `/build/`, and a path inside another path (`bench/build/`, `rebuild/`), is not such a path. This check runs before
-   conditions 1 and 2. The `build/<tier>/safety/` exemption of the old condition 3 is deleted.
+   space, a quote, a backtick, `(`, `<`, `=` or `:`, after `./`, or after `arglasses/` (the rule text's whitespace
+   token with `()[],;'"` stripped is one case). If one does, `z87` is false and R-SAF-1 hard-fails with the reason
+   ending `(P12)`; `python3 -m calc.sources` reports the same reason as an ERROR on `safety.z87`. A URL that contains
+   `/build/`, and a path inside another path or word (`bench/build/`, `rebuild/`), is not such a path. This check runs
+   before conditions 1 and 2. The `build/<tier>/safety/` exemption of the old condition 3 is deleted.
 
 The marking read on the delivered protector (LoFi M26; HiFi GOGGLE-MARK, the marking step of FM-1) is the user's own
 wear-gate record in `build/<tier>/safety/wear-gate.yaml` only. It never enters a src, grade, score, claimed value or
