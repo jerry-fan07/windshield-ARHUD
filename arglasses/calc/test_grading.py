@@ -512,6 +512,9 @@ def test_p15_b_ai_policy_through_a_data_hop(tmp_path, monkeypatch):
     g, err = leaf_grade(Leaf("ai.policy.trust_sequence", True, hop, None), root=tmp_path)
     assert g == 0.0 and "MEASURED (b) site" in err and "ai.policy.trust_sequence" in err, err
     assert leaf_grade(Leaf("safety.retained", True, hop, None), root=tmp_path) == (1.0, None)
+    # named inside a derived: text the spec is an input, not the leaf's citation: graded as the spec, capped at 0.5
+    assert leaf_grade(Leaf("ai.policy.trust_sequence", True, f"derived: as {hop} records", None),
+                      root=tmp_path) == (0.5, None)
     # the record alone, as lint checks the data spec (no params leaf): a line naming M23 and the spec suffices
     assert measurement(RET, True, root=tmp_path, site=hop) == (1.0, None)
     # a line naming M23 and the spec but not the leaf: the leaf grades 0 ((b)4 names the leaf's dotted path)

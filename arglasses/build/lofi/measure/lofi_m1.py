@@ -109,7 +109,8 @@ MARKER_HYSTERESIS_V = 0.3  # tool setting: band around the threshold an edge mus
 PD_HYSTERESIS_FRAC = 0.2  # tool setting: band = 0.2 x (p95 - p5) of the photodiode channel in each file
 DEBOUNCE_MS = 20.0  # derived: at least one G2 frame, 1000 / 60 Hz = 16.7 ms (data/cots-display-glasses.yaml#even-realities-g2.refresh_hz)
 MAX_LATENCY_MS = 1000.0  # tool setting: a crossing later than this after its start is not paired to it
-ANCHOR_MIN_MS, ANCHOR_MAX_MS, ANCHOR_QUIET_MS = 2.0, 10.0, 200.0  # tool settings for the anchor pulse search
+# tool settings for the anchor pulse search: the widest coded pulse (9.5 ms) plus margin, under one 16.7 ms G2 frame
+ANCHOR_MIN_MS, ANCHOR_MAX_MS, ANCHOR_QUIET_MS = 2.0, 12.0, 200.0
 # tool settings: anchor k is pulsed for ANCHOR_PULSE_MS + ANCHOR_CODE_STEP_MS x (k % ANCHOR_CODES), 5 / 6.5 / 8 / 9.5 ms,
 # so a scope file is tied to its host anchor even when exports are not contiguous (3 samples per step at 2 kS/s)
 ANCHOR_CODES, ANCHOR_CODE_STEP_MS = 4, 1.5
@@ -311,7 +312,6 @@ def _local_date(t_unix: float | None) -> str | None:
 
 
 def cmd_probe(a) -> int:
-    out = resolve_out(a.out)
     intervals = a.interval_ms or [100]
     marker_mode = a.marker_mode if a.gpio != "none" else "none"
     if a.anchor_every and marker_mode != "none":
@@ -322,6 +322,7 @@ def cmd_probe(a) -> int:
                            "the log would hold anchors that never pulsed")
     if a.ws_raw and a.mock:
         raise HarnessError("--ws-raw needs the real gateway's /ws (started with --debug-raw-events); the mock has none")
+    out = resolve_out(a.out)  # after the argument checks: a refused run writes nothing
     cfg_qi = read_queue_interval(a.gateway_config)
     pi5 = host_is_pi5()
     rc = 0

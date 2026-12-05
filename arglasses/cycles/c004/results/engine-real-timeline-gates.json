@@ -1,0 +1,43 @@
+{
+ "id": "engine-real-timeline-gates",
+ "role": "engineer",
+ "title": "Engine gates for real timelines (B-80): opt-in deferred step-only ASKs, a DAG gate",
+ "status": "done",
+ "report": "cycles/c004/engine-real-timeline-gates.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 57,
+  "refuted": 3,
+  "unverifiable": 2
+ },
+ "summary": "Fixer pass on B-80 engine gates. I checked all three lenses' points and fixed them in the owned files.\n\n- LoFi deferral re-derived for rev 1.3: 7.586 s, UNVERIFIED; the base value 19.016 s is kept.\n- Withdrew the refuted \"dag is not lost detection\" narrative and added a leak-free L baseline: dag \u2265 L but < D.\n- Disclosed that the replay deferral cut is a constant-delay upper bound, with a published-delay sensitivity. At 22.4 s, HiFi defer is 6.58 rather than 4.31.\n- Added the deferral's Order Error cost and its simulator null effect (WL-1 seal 0.739->0).\n- Re-cited the DAG scope to the DTGL primary.\n- Tagged code-only srcs ASSUMED.\n- dag_gate now fails closed on the corpus manifest; the engine refuses preds without dag mode.\n\nDefaults stay byte-identical in the simulator and the replay. No opt-in passes P16 5(a) and item 8; the report states this.",
+ "rule_changes": [
+  "B-80 engine rule input, opt-in only and not adopted. Paths: assistant/engine.py (GateOptions defaults step_ask_defer_s=None, gate_mode='list', end_gate=False; kw-only opts/preds, preds without dag refused; finish(), confirm(); defaults reproduce 1eccb8a), assistant/replay/dag_gate.py (new, unscored, DRYRUN), data/engine-gates.yaml (new, 3 records).\n\nSim (Rule 3(1)), 100 runs, seed 7:\n- Defaults byte-identical: LoFi 62.6/88.9 and HiFi 60.8/91.6 at 1eccb8a; current HEAD snapshot hashes LoFi 350828a21e111cd2 and HiFi 1a794cc182e1e967 with either engine.\n- defer: LoFi identical. HiFi 60.7/91.3; holds 32, drops 0; R-AI-7 3.67 unchanged; WL-1 omit_seal protected 0.739->0.\n- dag: scores unchanged.\n- end: HiFi 60.9/91.7 (R-AI-4 0.868->0.875).\n- all: HiFi 60.7/91.4.\n\nReplay, value / Missing Step before / Order Error before:\n- LoFi, integration tree with rev 1.3: D 12.99/0.477/0.324; D-own 10.43; L 13.88/0.247/0.256; dag 13.02/0.258/0.294; defer 10.94/0/0; end 14.41/0.477; dag+defer 10.96/0; all 12.37/0.\n- LoFi, base 1eccb8a: D 13.89; dag 13.90/0.258; defer 10.94/0; end 15.31; all 12.37.\n- HiFi: D 11.50/0.611/0.446; D-own 11.14; L 12.92/0.449; dag 11.53/0.523/0.397; defer 4.31/0/0; end 11.80; all 4.67/0.\n\nThe deferral value is an upper bound under constant-delay feeds: HiFi 6.58 at a 22.4 s true delay."
+ ],
+ "issues_left": [
+  "Every opt-in fails a P16 check. dag (13.02 > 12.99 LoFi, 11.53 > 11.50 HiFi) and end fail 5(a). defer, dag+defer and all fail the oracle band (and fall below D-own in HiFi). Every mode except end fails item 8. Acceptance for any adoption proposal: dag_gate_<tier>.json p16_5a.<mode>.fails is empty and before_commit_tradeoff.<mode>.within_tol is true in both tiers at the integration code state.",
+  "The replay deferral benefit is an upper bound, because the constant-delay feed cancels the deferral exactly. Acceptance: a design-feed variant with a delay spread from a non-corpus source (bench logs M25/FM-17, or a published per-step delay distribution); dag_gate reports the defer value and before-commit under it next to the constant case.",
+  "The deferral hold starts at gate time, so at a gate two or more steps after the verified step it is pure delay (HiFi sim WL-1 seal 0.739->0). Acceptance: hold due = max(gate_t, t_pass + defer), with t_pass the first confirming signal of a later step or DAG descendant; the HiFi sim keeps WL-1 omit_seal protected at 0.739, and replay defer values are unchanged within 0.01.",
+  "fp-sweep monotonicity fails in every mode (D and L included). Acceptance: an evidence-window rule for step recognitions with a non-corpus source; then dag_gate fp_sweep_check.<mode>.non_decreasing is true over {0.1, 0.5, 1.96} for D, dag and defer in LoFi.",
+  "lofi_defer_s depends on LoFi rev 1.3 being integrated. Acceptance: after integration, `python3 -m assistant.replay.dag_gate --tier lofi` writes step_ask_defer_s.matches_record true; if rev 1.3 is reverted, swap lofi_defer_s and lofi_defer_s_base_1eccb8a.",
+  "End gate not wired into the simulator (run.py never calls finish()). Acceptance: run.py calls Engine.finish(t_end); the default sim stays byte-identical; the end mode reproduces HiFi R-AI-4 0.875 at 100 runs, seed 7."
+ ],
+ "followups": [
+  "Cycle 5: propose promoting any adopted GateOptions field into engine.Policy and reads.py, with a Rule-changes entry. Acceptance: calc/test_read_sets is green and the default sim stays byte-identical.",
+  "Add a procedure DAG field (e.g. `after`) owned by procedure.py (P3), so the sim can use dag mode on real graphs. Acceptance: load_all() still validates, and preds=None stays equal to list order.",
+  "Make assistant/sim/run.py call Engine.finish(t_end) when end_gate is set. Acceptance: the default sim is byte-identical, and the end mode reproduces HiFi R-AI-4 0.875 at 100 runs, seed 7.",
+  "Add an evidence-window rule for step recognitions, so a spurious recognition does not satisfy a gate. This addresses the fp-sweep artefact and the zero WL-1 seal ASKs in LoFi. Acceptance: dag_gate fp_sweep_check is non-decreasing over {0.1, 0.5, 1.96}.",
+  "captaincook owner: report Missing Step before-commit under an any-descendant window next to the direct-successor one. Acceptance: both appear in the replay summary.",
+  "Evaluate a bounded deferral \u2264 commit_grace (\u2264 5 s). Acceptance: dag_gate reports before-commit within 0.05 of D and states the false-ASK reduction, or states that it is ineffective.",
+  "Re-derive engine-gates.yaml lofi_defer_s if LoFi rev 1.3 merges. Acceptance: dag_gate_lofi.json step_ask_defer_s.matches_record is true.",
+  "Cycle 5, reads.py owner: propose promoting any adopted GateOptions field into engine.Policy and reads.py, with a Rule-changes entry. Acceptance: calc/test_read_sets green and the default sim byte-identical.",
+  "Procedure owner (P3): a DAG field (e.g. `after`) so the sim can run dag mode on real graphs. Acceptance: load_all() validates, and preds=None stays equal to list order.",
+  "Simulator owner: run.py calls Engine.finish(t_end) when end_gate is set.",
+  "Engine: an anchored deferral hold, and a bounded deferral <= commit_grace (<= 5 s). Acceptance: Missing Step and Order Error before-commit within 0.05 of D, with the false-ASK change stated or the option declared ineffective.",
+  "Engine/perception: an evidence-window rule for step recognitions, so a spurious recognition does not satisfy a gate.",
+  "captaincook owner: keep the P16 direct-successor window as the metric; the any-descendant window stays a diagnostic.",
+  "Bench M25/FM-17: a step-recogniser delay-spread input, and a measured LoFi ai.channels.step.delay_s to replace the UNVERIFIED 4.07 s.",
+  "Integrator: the owned-file edits were swept into other lanes' commits (d40861e, 8803d49, 23f7c31); only the report file is untracked."
+ ]
+}

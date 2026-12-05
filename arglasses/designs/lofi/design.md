@@ -394,15 +394,15 @@ MemTotal on the board is lower (firmware and kernel reservations, not published)
 
 | Option | Display | Camera at 2 mm / 40 cm | Compute and text path | Vendor cloud in display path | BOM (excl. phone) | Verdict |
 |---|---|---|---|---|---|---|
-| **A. Chosen:** G2 A + CM3 on a strap carrier over the LAN extender + Pi 5 2 GB CPU + **Pi-hosted gateway** + Haiku crops | 576 x 288 canvas, 27.5°, 1,200 nits, T 0.88 with protector, 36 g | 20.0 px full-res, autofocus 10 cm, 14.35 fps | Pi 5 CPU OCR 250 ms; gateway on the Pi → BLE | No (no app, no cloud) | **$952.44** (worst $984.27) | Meets budget, label_px and the mean latency. Head mass 218.8 g (target 130). Not ethanol-cleanable. No hot swap. Depends on the gateway working on the delivered firmware (M27 step 1) and on M28 (RAM). |
-| A-co (co-primary): as A, text through an Android app on the Even enterprise SDK | same | as A | Pi → Wi-Fi socket → app → BLE; 543 ms | No (first-party statement); the phone is in the path | as A ($0 SDK, three free licences) | Vendor-supported. Needs Even's approval and Enterprise-enabled firmware on the unit, which Even supplies by an unpublished route (`startOta` cannot install it). Used if the gateway fails M27 step 1 or M1. |
-| A-fallback (third): as A with an Even Hub app | same; Even Hub canvas 576 x 288 (`data/cots-display-glasses.yaml#even-hub-sdk`) | as A | app inside the Even consumer app on the phone; 450 ms call-time proxy | Even app in the runtime path; cloud open (Q1) | as A | Only if both branches above fail. |
+| **A. Chosen:** G2 A + CM3 on a strap carrier over the LAN extender + Pi 5 2 GB CPU + **Pi-hosted gateway** + Haiku crops | 576 x 288 canvas, 27.5°, 1,200 nits, T 0.88 with protector, 36 g | 20.0 px full-res, autofocus 10 cm, 14.35 fps | Pi 5 CPU OCR 250 ms on the README figures (331 ms at the ASSUMED 264 ms detect); gateway on the Pi → BLE | No (no app, no cloud) | **$952.44** (worst $984.27) | Meets budget and label_px; meets the mean latency only on the README's detect figure (664 ms at the ASSUMED detect, section 2a). Head mass 218.8 g (target 130). Not ethanol-cleanable. No hot swap. Depends on the gateway working on the delivered firmware (M27 step 1) and on M28 (RAM). |
+| A-co (co-primary): as A, text through an Android app on the Even enterprise SDK | same | as A | Pi → Wi-Fi socket → app → BLE; 543 ms (624 at the ASSUMED detect) | No (first-party statement); the phone is in the path | as A ($0 SDK, three free licences) | Vendor-supported. Needs Even's approval and Enterprise-enabled firmware on the unit, which Even supplies by an unpublished route (`startOta` cannot install it). Used if the gateway fails M27 step 1 or M1. |
+| A-fallback (third): as A with an Even Hub app | same; Even Hub canvas 576 x 288 (`data/cots-display-glasses.yaml#even-hub-sdk`) | as A | app inside the Even consumer app on the phone; 450 ms call-time proxy (531 at the ASSUMED detect) | Even app in the runtime path; cloud open (Q1) | as A | Only if both branches above fail. |
 | **B. G2 A + Arducam B0471 16 MP IMX519 USB 3 UVC camera** | as A | 20.5 px full-res; 9 fps (docs; product page 8, CONFLICT), capture ≥ 111 ms | USB 3: 296 mA + fan within 600 mA | No | $129.99 (extract) replaces CM3 + U6248 + camera cable + Cat6 cable ($94.48 order, $99.22 worst): BOM **$987.95**, worst **$1,015.04** ($1,030.04 at the struck-through $144.99) | **Not adopted:** worst case over $1,000; module mass not published; a USB 3 cable from the forehead to the belt is a new risk. `data/lofi-parts.yaml#arducam-b0471-imx519-usb3`; [Arducam USB3 UVC docs](https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/) (read). |
 | B2. Arducam B0290 16 MP IMX298 USB 2 | as A | 22.2 px and 10 fps only in an HTML-commented block of the selection guide | 200 mA + fan | No | $49.99-89.99 (extracts); worst **$975.04** | **Not adopted:** resolution and field not on any rendered page; mass not published. |
 | B3. Arducam B0474 12 MP IMX708 USB 3 | as A | 20.0 px if its full mode is 4608 px wide (extract) | 272 mA + fan | No | $144.99 (extract): BOM **$1,002.95**, worst **$1,030.04** | **Not adopted:** over $1,000 at order prices and at the worst case; mass not published. |
 | C. Rokid Glasses all-in-one | green mono 480 x 398, 23° (UNVERIFIED), 49 g | 12 MP, 109° (UNVERIFIED): about 10-11 px if the sensor is about 4,000 px wide (ASSUMED) | apps on the phone (CXR-M SDK) | Not documented | $599 + protector $7 + retainer $9.99 ≈ $616 | Fails label_px. |
 | D. Brilliant Labs Frame + Linux host | monocular, 640 x 400, 20° | 720p camera: too few pixels at 40 cm | Python BLE host, no phone | No | $349 + Pi + bank | Monocular; camera far short of label_px. |
-| E. Option A + Raspberry Pi AI HAT+ 13 TOPS | as A | as A | Hailo-8L local detection | No | $952.44 + $70 (UNVERIFIED launch price) = **$1,022.44** | Over budget. CPU OCR already meets R-AI-1 on paper. |
+| E. Option A + Raspberry Pi AI HAT+ 13 TOPS | as A | as A | Hailo-8L local detection | No | $952.44 + $70 (UNVERIFIED launch price) = **$1,022.44** | Over budget. CPU OCR meets R-AI-1 on paper only on the README's detect figure (section 2a); the HAT stays out on budget. |
 
 Sources: `data/cots-display-glasses.yaml#rokid-glasses`, `#brilliant-labs-frame`, `#even-realities-g2`;
 `data/sensing-compute-power.yaml#rpi-ai-hat-plus-13`; `data/lofi-parts.yaml#arducam-b0471-imx519-usb3`,
@@ -439,27 +439,31 @@ camera band worn with earmuffs or a bump cap. The strap sits above the earmuff c
 
 Rev 1.3 replaces the TELESIN only with a strap that has the same 3-prong mount (so the carrier's 2-prong tab fits
 unchanged), a band about 38 mm wide per its own source, a published mass clearly under 80 g at grade 0.5 or better,
-and a named US seller with a price. A cycle-4 scout spent 15 web searches (2026-12-05). Nothing met all four, so the
+and a named US seller with a price. A cycle-4 scout spent 15 web searches (2026-12-05), and the cycle-4 red team
+added two light candidates (Sabrent GP-HDST, HUMBLE), neither of which publishes its band width. Nothing met all four, so the
 TELESIN GP-HMS-T04 stays (`data/lofi-parts.yaml#telesin-gp-hms-t04-head-strap`, 80 g, 38 mm, $7.34; record and the
 carrier drawing unchanged), and `mass.head.strap` and R-WER-1 do not move. Every entry below is a search extract
-(UNVERIFIED).
+(UNVERIFIED). The scout kept no extract URLs, so each row says where its extract came from, or that the URL was not
+recorded.
 
-| Candidate | Mount | Band | Mass | US seller, price | Fails on |
-|---|---|---|---|---|---|
-| Intova HEL-MT2N (B&H 1053381-REG) | 3-prong thumbscrew | 1.6 in / 4 cm | 3.3 oz / 93.6 g | B&H | mass |
-| GoPro Head Strap + QuickClip ACHOM-001 | GoPro | 1.5 in (Crutchfield, Pack4Back) | 150 g (GoPro datasheet via rs-online), 100 g (Bike24), about 91 g (Pack4Back): CONFLICT, all over 80 g; B&H "Not Specified by Manufacturer" | B&H | mass |
-| DigitalFoto OA-H01 (B&H 1490055-REG) | 3-prong | not given | 3.5 oz / 100 g | B&H | mass, width |
-| TELESIN GP-HMS-T06 dual mount (B&H 1652537-REG) | 2 x 3-prong | — | 5.5 oz / 157 g | B&H | mass |
-| Hama 00004359 | GoPro | — | 84 g | no US seller seen | mass |
-| Sametop head strap | GoPro | — | 85 g (review roundup, no URL) | — | mass, source |
-| Ulanzi Go-Quick II CM027 / C020GBB1 | quick-release | — | 109 g ± 10 g | B&H | mass |
-| Sony BLT-HB1, BLT-UHM1 | Sony, not 3-prong | — | 91 g; 85 / 75 g | B&H | mount |
-| Neewer GP-71 | 3-prong | not published | not published | neewer.com $15.99 | mass, width |
-| MaxxMove MXM-W-HSTR24 | — | not published | package 0.3 lb (136 g with packing) only | B&H $15.00, special order | mass, width |
-| Xventure XV1-566-2 | — | not published | package 0.35 lb (159 g) only | B&H | mass, width |
-| Insta360 CINSTAV/D | two 2-prong mounts | not published | "0.33 oz" (Shopabunda; implausible) | B&H, out of stock | mount (a 2-prong mount does not take the 2-prong tab) |
-| Smatree, SUREWO, YI 88114 | — | not found | not found | — | mass, width |
-| "Action Pro Head Strap Mount" | "works with GoPro models" | not published | 30 g | desertcart.com.ar only (cross-border reseller), brand not identified | no named US seller |
+| Candidate | Mount | Band | Mass | US seller, price | Fails on | Extract |
+|---|---|---|---|---|---|---|
+| Intova HEL-MT2N (B&H 1053381-REG) | 3-prong thumbscrew | 1.6 in / 4 cm | 3.3 oz / 93.6 g | B&H | mass | scout, URL not recorded, 2026-12-05 |
+| GoPro Head Strap + QuickClip ACHOM-001 | GoPro | 1.5 in (Crutchfield, Pack4Back) | 150 g (GoPro datasheet via rs-online), 100 g (Bike24), about 91 g (Pack4Back): CONFLICT, all over 80 g; B&H "Not Specified by Manufacturer" | B&H | mass | scout, URL not recorded, 2026-12-05 |
+| DigitalFoto OA-H01 (B&H 1490055-REG) | 3-prong | not given | 3.5 oz / 100 g | B&H | mass, width | scout, URL not recorded, 2026-12-05 |
+| TELESIN GP-HMS-T06 dual mount (B&H 1652537-REG) | 2 x 3-prong | — | 5.5 oz / 157 g | B&H | mass | scout, URL not recorded, 2026-12-05 |
+| Hama 00004359 | GoPro | — | 84 g | no US seller seen | mass | scout, URL not recorded, 2026-12-05 |
+| Sametop head strap | GoPro | — | 85 g (review roundup, no URL) | — | mass, source | scout, URL not recorded, 2026-12-05 |
+| Ulanzi Go-Quick II CM027 / C020GBB1 | quick-release | — | 109 g ± 10 g | B&H | mass | scout, URL not recorded, 2026-12-05 |
+| Sony BLT-HB1, BLT-UHM1 | Sony, not 3-prong | — | 91 g; 85 / 75 g | B&H | mount | scout, URL not recorded, 2026-12-05 |
+| Neewer GP-71 | 3-prong | not published | not published | neewer.com $15.99 | mass, width | scout, URL not recorded, 2026-12-05 |
+| MaxxMove MXM-W-HSTR24 | — | not published | package 0.3 lb (136 g with packing) only | B&H $15.00, special order | mass, width | scout, URL not recorded, 2026-12-05 |
+| Xventure XV1-566-2 | — | not published | package 0.35 lb (159 g) only | B&H | mass, width | scout, URL not recorded, 2026-12-05 |
+| Insta360 CINSTAV/D | two 2-prong mounts | not published | "0.33 oz" (Shopabunda; implausible) | B&H, out of stock | mount (a 2-prong mount does not take the 2-prong tab) | scout, URL not recorded, 2026-12-05 |
+| Smatree, SUREWO, YI 88114 | — | not found | not found | — | mass, width | scout, URL not recorded, 2026-12-05 |
+| "Action Pro Head Strap Mount" | "works with GoPro models" | not published | 30 g | desertcart.com.ar only (cross-border reseller), brand not identified | no named US seller | scout, URL not recorded, 2026-12-05 |
+| Sabrent GP-HDST | GoPro thumb-screw mount (a review says an adapter is needed) | not published | about 2 oz (57 g); package about 0.09 kg | sabrent.com/products/gp-hdst | width, mount | red team, sabrent.com/products/gp-hdst and retailer extracts, 2026-12-05 |
+| HUMBLE head strap mount | GoPro | not published | 60 g | desertcart only (cross-border) | width, seller | red team, URL not recorded, 2026-12-05 |
 
 A package weight is only an upper bound and cannot show a mass under 80 g. The earlier exclusions in section 3b
 (GoPro Head Strap 2.0, Revo AC-AHSM-2, SmallRig 5724, Ulanzi C098, Fenix) still stand. A strap that would qualify
@@ -528,8 +532,10 @@ instead of passing on an ASSUMED true.
 accessory (§2.3.2 covers accessories installed by the maker; whether a boxed cord the user fits counts as installed is
 for the maker's leaflet to say). The one candidate that meets the three tests on paper is the **Bollé Safety Override
 OTG, clear anti-fog, part 40054**. Every fact below is a search extract (UNVERIFIED); no maker or retailer page was read.
+The scout kept no extract URLs: each cell names the sellers whose extracts it quotes, and reads "UNVERIFIED: search
+extract, URL not recorded, seen 2026-12-05".
 
-| Test | Override OTG 40054 (extracts, cycle-4 scout) | Holds? |
+| Test | Override OTG 40054 (extracts, cycle-4 scout, URLs not recorded, seen 2026-12-05) | Holds? |
 |---|---|---|
 | Retainer in the same SKU | "Neck cord included", "adjustable cord" (Fisher, GovEts); "Supplied With: CORD" | on paper |
 | Marking | frame Z87+, lens Z87+ U6; edition given as ANSI Z87.1-2010 with CSA Z94.3 | on paper (2010 edition) |
@@ -1043,57 +1049,71 @@ Protocol:
 ### Rev 1.3 before and after (cycle 4)
 
 Private runs, never in `eval/`. **Before** is a fresh `git archive HEAD` copy of `arglasses/` at commit 1eccb8a (rev
-1.2 as integrated). After each point of the item, a new `git archive HEAD` copy got this item's owned files as they
-stood at that point (S1-S6). Each copy ran `python3 -m assistant.sim.run --tier lofi --runs 100 --seed 7` and
-`python3 -m eval.score --quiet` with its own `ARGLASSES_OUT=$(mktemp -d)`. Simulated rows: value, then credit /
-evidence.
+1.2 as integrated). After each point of the item, a new `git archive` copy of 1eccb8a got this item's owned files as
+they stood at that point (S1-S6, the worker; F1-F4, the cycle-4 fixer pass, after each fix). Each copy ran
+`python3 -m assistant.sim.run --tier lofi --runs 100 --seed 7` and `python3 -m eval.score --quiet` with its own
+`ARGLASSES_OUT=$(mktemp -d)`. Simulated rows: value, then credit / evidence.
 
 | Copy | Score | Claimed | Evidence | R-SAF-4 | R-AI-1 | R-AI-4 | R-AI-5 | R-AI-6 | R-AI-8 | R-AI-7 | Sim evidence |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Before (rev 1.2) | 62.6 | 88.9 | 48.5% (10/66) | yes, 1.00 / 0.00 | 583 ms, 1.00 / 0.44 | 0.813 | 0.707 | 0.97 | 0.729 | 3.5 | 0.35 |
 | S1: P12 wording | 62.6 | 88.9 | 48.5% | yes, 1.00 / 0.00 | 583 | same | same | same | same | same | 0.35 |
 | S2: `safety.retained` false (Q4) | **62.3** | **87.9** | 49.2% | **no, 0.00 / 0.50** | 583 | same | same | same | same | same | 0.35 |
-| S3: crop rule, `crop_localise` 0 ms | 62.3 | 87.9 | 49.2% | no | **583**, 1.00 / 0.44 | same | same | same | same | same | 0.35 |
+| S3: crop rule, `crop_localise` 0 ms (derived) | 62.3 | 87.9 | 49.2% | no | 583, 1.00 / 0.44 | same | same | same | same | same | 0.35 |
 | S4: strap kept (section 3d) | 62.3 | 87.9 | 49.2% | no | 583 | same | same | same | same | same | 0.35 |
-| S5: `step.delay_s`, zone src, policy leaves | **62.5** | 87.9 | 50.0% | no | 583 | 0.813 | 0.707 | 0.97 | 0.729 | 3.5 | **0.36** |
-| **S6 = after (rev 1.3)** | **62.5** | **87.9** | **50.0%** (10/66) | **no, 0.00 / 0.50** | **583, 1.00 / 0.44** | **0.813** | **0.707** | **0.97** | **0.729** | **3.5** | **0.36** |
+| S5: `step.delay_s`, zone src, policy leaves | 62.5 | 87.9 | 50.0% | no | 583 | 0.813 | 0.707 | 0.97 | 0.729 | 3.5 | 0.36 |
+| S6: the worker's rev 1.3 | 62.5 | 87.9 | 50.0% (10/66) | no, 0.00 / 0.50 | 583, 1.00 / 0.44 | 0.813 | 0.707 | 0.97 | 0.729 | 3.5 | 0.36 |
+| F1: `zone.fp_per_min` ASSUMED | **62.3** | 87.9 | 49.2% | no | 583, 1.00 / 0.44 | same | same | same | same | same | **0.35** |
+| F2: `crop_localise` ASSUMED | **62.1** | 87.9 | 48.5% (10/67) | no | 583, 1.00 / **0.39** | same | same | same | same | same | 0.35 |
+| F3: `ocr_detect` 264 ms ASSUMED | **61.6** | **87.7** | 47.4% (10/67) | no | **664, 0.95 / 0.31** | 0.813 | 0.707 | 0.97 | **0.728** | 3.5 | **0.34** |
+| **F4 = after (rev 1.3 with the fixer's text-only edits)** | **61.6** | **87.7** | **47.4%** (10/67) | **no, 0.00 / 0.50** | **664, 0.95 / 0.31** | **0.813** | **0.707** | **0.97** | **0.728** | **3.5** | **0.34** |
 
 R-WER-1 (219 g, 0.26 / 0.38), R-SAF-1 (yes, 1.00 / 0.50), R-AI-2 (3,516 ms) and R-BUD-1 ($952, 1.00 / 0.86) are the
-same in every copy.
+same in every copy. On the current HEAD (8803d49, which carries other cycle-4 grader and simulator changes; rev 1.2's
+owned files from 1eccb8a, the worker's from 65b92c3) the same three states give 62.3 / 87.2 (rev 1.2), 62.2 / 86.1
+(the worker's rev 1.3) and **61.2 / 85.9** (with the fixer pass), with R-AI-1 664 ms at 0.95 / 0.28.
 
 | Req | W | Value | Credit | Evidence | Points | Why |
 |---|---|---|---|---|---|---|
 | R-SAF-4 | 1 | yes → **no** | 1.00 → **0.00** | 0.00 → 0.50 | **−0.269** | ruling Q4, route (b): the protector is not retained (section 4); honest. Claimed −1.075 (weight 1 of 93) |
-| R-AI-4 | 8 | 0.813 | 1.00 | 0.3513 → 0.3577 | +0.041 | `step.delay_s` sourced (0 → 0.5) |
-| R-AI-5 | 8 | 0.707 | 1.00 | same | +0.041 | same |
-| R-AI-6 | 6 | 0.97 | 1.00 | same | +0.031 | same |
-| R-AI-8 | 4 | 0.729 | 1.00 | same | +0.021 | same |
-| R-AI-7 | 3 | 3.5 | 1.00 | same | +0.015 | same |
-| R-AI-1 | 3 | 583 ms | 1.00 | 0.44 | 0 | `crop_localise` is a sourced 0 summand, which P13 skips; the sum is unchanged |
-| **Sum** | | | | | **−0.119** | score 62.6 → 62.5, claimed 88.9 → 87.9 |
+| R-AI-1 | 3 | 583 → **664** ms | 1.00 → **0.954** | 0.4375 → 0.3056 | **−0.390** | fixer: `ocr_detect` 183 → 264 ms ASSUMED (the README's figure states no input size, section 2a) and `crop_localise` ASSUMED (hand-off untimed); honest. Claimed −0.148 |
+| R-AI-4 | 8 | 0.813 | 1.00 | 0.3513 → 0.3365 | −0.096 | `step.delay_s` sourced (+), `zone.fp_per_min` and the two latency leaves to ASSUMED (−) |
+| R-AI-5 | 8 | 0.707 | 1.00 | same | −0.096 | same |
+| R-AI-6 | 6 | 0.97 | 1.00 | same | −0.072 | same |
+| R-AI-8 | 4 | 0.729 → 0.728 | 1.00 | same | −0.048 | same; the 81 ms slower fast path moves one simulated catch |
+| R-AI-7 | 3 | 3.5 | 1.00 | same | −0.036 | same |
+| **Sum** | | | | | **−1.005** | score 62.6 → 61.6, claimed 88.9 → 87.7 |
 
-"Points" is 100 x W x Δ[credit x (0.25 + 0.75 x evidence)] / 93.
+"Points" is 100 x W x Δ[credit x (0.25 + 0.75 x evidence)] / 93, from the scorer's unrounded rows. Of the −1.005,
+the worker's points give −0.119 (R-SAF-4 −0.269; R-AI-4..8 +0.150 from `step.delay_s`) and the fixer pass −0.886
+(F1 −0.150, F2 −0.245, F3 −0.492).
 
 **Why R-AI-4..8 do not move with the delay.** `step.delay_s` went from the simulator's 15.5 s stand-in to 4.07 s, and
 the two 100-run outputs differ only in `step_delay_s` and its src. In the engine a step report is unconfirmed evidence:
 it marks the step seen and moves the furthest-recognised index used by the `max_jump` filter, and with
 `trust_sequence` false it never moves the current step, opens a gate or raises an alert (assistant/engine.py module
-docstring). So its timing reaches no scored row in this design. The read set's grade rises from 0.4359 to 0.4487
-(`delay_s` 0 → 0.5; `max_jump`, `well_evidence_frac` and `zone.recall` stay 0 as declared ASSUMED leaves), and the
-simulated rows' evidence from 0.3513 to 0.3577 (half that grade plus half the model grade, 0.2667).
+docstring). So its timing reaches no scored row in this design. Read-set grade (`calc.metrics.set_grade` over the
+simulator read set, 1eccb8a): 0.4359 before; 0.4487 after the worker (`delay_s` 0 → 0.5); 0.4359 after F1
+(`zone.fp_per_min` 0.5 → 0); 0.4250 after F2 (`crop_localise` enters at 0, 40 entries); 0.4062 after F3 (`ocr_detect`
+0.75 → 0). `max_jump`, `well_evidence_frac` and `zone.recall` stay 0 as declared ASSUMED leaves. The simulated rows'
+evidence is half that grade plus half the model grade (0.2667): 0.3513 → 0.3577 → **0.3365**.
 
-**Egress (unscored, P6; 100 runs, seed 7; before and after identical).** As designed: recall 0.813, before-commit 0.707,
-protected 0.729. Egress off (count, detail and step removed): 0.672 / 0.551 / 0.593, FA/h 0.59, asks/h 4.81. With the
-zone check also off-site, as section 2a now states it is: **0.646 / 0.525 / 0.569**, FA/h 0.11, asks/h 4.77, so with no
-internet R-AI-4, R-AI-5 and R-AI-8 all fail (0.75 / 0.6 / 0.7). Cycle 3's 0.537 before-commit was a 300-run figure.
-The voice what-if (0.489 / 0.412 / 0.412) does not apply: Vosk runs on the Pi. The report still counts zone and voice
-as on-site, because its rule reads only `latency.vlm.*` keys and `audio.*` leaves that cite
-`data/software-platforms.yaml` (section 2a; cycle-5 follow-ups).
+**Egress (unscored, P6; 100 runs, seed 7; the after copy F4).** As designed: recall 0.813, before-commit 0.707,
+protected 0.728. Egress off (count, detail and step removed): 0.672 / 0.548 / 0.591, FA/h 0.59, asks/h 4.81. With the
+zone check also off-site, as section 2a now states it is: **0.646 / 0.523 / 0.567**, FA/h 0.11, asks/h 4.77, so with no
+internet R-AI-4, R-AI-5 and R-AI-8 all fail (0.75 / 0.6 / 0.7). Zone false alarms are about 0.48 of the 0.59 FA/h
+with egress off. The worker's copy gave 0.551 / 0.593 and 0.525 / 0.569; the 81 ms slower fast path moves a few
+before-commit catches. Cycle 3's 0.537 before-commit was a 300-run figure. The voice what-if (0.489 / 0.412 / 0.412,
+the worker's run) does not apply: Vosk runs on the Pi. The report still counts zone and voice as on-site, because its
+rule reads only `latency.vlm.*` keys and `audio.*` leaves that cite `data/software-platforms.yaml` (section 2a;
+cycle-5 follow-ups).
 
-**Not achieved in rev 1.3.** R-SAF-4 now fails, by the ruling. No strap gain (section 3d). R-SAF-1 evidence stays 0.5:
-no maker page for the OG110AF marking was reachable. The optional G2 A offer re-read failed: on 2026-12-05 curl of
-https://www.evenrealities.com/products/g2-a returned HTTP 403 with a Cloudflare challenge (`cf-mitigated: challenge`),
-so line 1 keeps its rev 1.2 reading. No U6248 substitute was looked for.
+**Not achieved in rev 1.3.** R-SAF-4 now fails, by the ruling. R-AI-1 now misses, at 664 ms on the ASSUMED detect time
+(section 2a). No strap gain (section 3d). R-SAF-1 evidence stays 0.5: no maker page for the OG110AF marking was
+reachable. The G2 A offer was re-read on 2026-12-05 (curl, HTTP 200, by the fixer; the worker's earlier attempt that
+day met a Cloudflare challenge, `cf-mitigated: challenge`): schema.org Offer 599 USD, InStock, priceValidUntil
+2026-12-31, unchanged from line 1 and section 5d (the $758, $828 and $948 offers are bundles). No U6248 substitute was
+looked for.
 
 ### Leaves changed in rev 1.3
 
@@ -1102,14 +1122,17 @@ so line 1 keeps its rev 1.2 reading. No U6248 substitute was looked for.
 | `name`, `revision` | rev 1.2 | — | rev 1.3 | — | text |
 | `safety.z87` | true, OG110AF record | 0.5 | same src; note says M26 is the user's record and can only lower it | 0.5 | P12 |
 | `safety.retained` | true, ASSUMED | 0 | **false**, derived | 0.5 | ruling Q4; section 4 |
-| `latency.fast.crop_localise` | — | — | **0 ms**, derived | 0.5 (a sourced 0 summand, skipped by P13) | numpy basic-slice views; the Qengineering detector timer (main.cpp) |
-| `latency.fast.ocr_detect` | 183, note | 0.75 | same value; note names the port and DB setting | 0.75 | Qengineering README config.txt |
-| `ai.channels.step.delay_s` | — (simulator stand-in 15.5 s, ASSUMED) | 0 | **4.07 s**, derived | 0.5 | `data/lofi-rev1-3.yaml#sigmacollab-end-state-delay-image.step_delay_s_lofi_5s_poll` |
+| `latency.fast.crop_localise` | — | — | **0 ms, ASSUMED** (the worker's derived 0; fixer) | 0 (P13: at least 5% of `latency.fast`) | locating the window is a numpy view; the hand-off to the resident detector process is untimed (M5) |
+| `latency.fast.ocr_detect` | 183 ms, README | 0.75 | **264 ms, ASSUMED** (fixer); note names the port (ncnn fp16) and DB setting | 0 | README 183 ms on an unstated input, scaled x 1.44 by detector input pixels from its system example (section 2a) |
+| `latency.fast.ocr_recognize` | 67 ms, note "one line per check assumed" | 0.75 | same value; note: one recognised box per pass, nearest the window centre first | 0.75 | section 6 step 4 |
+| `ai.channels.step.delay_s` | — (simulator stand-in 15.5 s, ASSUMED) | 0 | **4.07 s**, derived; src names the benchmark's dialog context | 0.5 | `data/lofi-rev1-3.yaml#sigmacollab-end-state-delay-image.step_delay_s_lofi_5s_poll` |
 | `ai.channels.step.fp_per_min` | 1.96 | 0.5 | same; note updated | 0.5 | — |
 | `ai.channels.zone.recall` | 0.5, ASSUMED | 0 | 0.5, ASSUMED; src gives why no record applies | 0 | `data/perception-gaps.yaml#gap-zone-interaction-headworn-enigma51` is the HiFi class; F1 null result |
-| `ai.policy.max_jump` | — (engine default 3) | 0 | 3, ASSUMED with the reason | 0 | no source outside code or the replay corpus (P16 item 7) |
+| `ai.channels.zone.fp_per_min` | 0.32, `chan-zone-fixed-depth` record | 0.5 | 0.32, **ASSUMED** (fixer) | 0 | the record is fixed overhead Kinect cameras, not this design's cloud-VLM zone check; research/perception-gaps.md F1: no egocentric rate |
+| `ai.policy.max_jump` | — (engine default 3) | 0 | 3, ASSUMED with the reason | 0 | not searched in cycle 4; code and the replay corpus are barred (P16 item 7) |
 | `ai.policy.well_evidence_frac` | — (engine default 0.9) | 0 | 0.9, ASSUMED with the reason | 0 | same |
-| `ai.policy.label_matcher` | src named a code file (lint WARN, P15(d)) | 0.5 | code path dropped from the src | 0.5 | bench/LOOKALIKE.md |
+| `ai.policy.label_matcher` | src named a code file (lint WARN, P15(d)) | 0.5 | the engine claim moved from the src to the note (fixer; code is not an input) | 0.5 | bench/LOOKALIKE.md |
+| `ai.offline_capable` | false, derived | 0.5 | same; src adds the zone check (fixer) | 0.5 | section 2a |
 | `audio.asr_engine` | — | — | `vosk-model-small-en-us-0.15` | 1.0 (no metric reads it) | `data/lofi-rev1-3.yaml#vosk-model-small-en-us-0-15.model` |
 
 No BOM price, part or drawing value changed. bom.csv line 9 (OG110AF) keeps its place and price; only its note changed
@@ -1219,14 +1242,14 @@ that still exist gives five. Which count B-57(6) means is the integrator's call.
 | R-SNS-3 | Blur | 0.14 | ≤ 0.3 | 1.00 | 0.83 | |
 | R-SNS-4 | ASR noise | 63.8 dBA | ≥ 75 | 0.25 | 0.50 | derived (M19) |
 | R-SNS-5 | Connected tools | 0 | ≥ 1 | 0.00 | 0.00 | |
-| R-AI-1 | Fast latency | 583 ms mean (633 at the longest queue wait) | ≤ 600 | 1.00 | 0.44 | section 2a (crop 0 ms, section 6 step 4); M1, M5 |
+| R-AI-1 | Fast latency | **664 ms** mean (714 at the longest queue wait) on the ASSUMED 264 ms detect; 583 ms on the README's 183 ms; up to 938 ms at the det-example scaling | ≤ 600 | 0.95 | 0.31 | section 2a; honest miss; M5, M1 |
 | R-AI-2 | VLM latency | 3,516 ms | ≤ 4,000 | 1.00 | 0.50 | |
 | R-AI-3 | Offline | no | no (LoFi) | 1.00 | 0.50 | |
-| R-AI-4 | Sim recall | 0.813 | ≥ 0.75 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
-| R-AI-5 | Caught before commit | 0.707 | ≥ 0.6 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
-| R-AI-6 | FA/h | 0.97 | ≤ 2 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
-| R-AI-7 | Asks/h | 3.50 | ≤ 10 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
-| R-AI-8 | Protected | 0.729 | ≥ 0.7 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
+| R-AI-4 | Sim recall | 0.813 | ≥ 0.75 | 1.00 | 0.34 | simulator (read-set grade 0.4062) |
+| R-AI-5 | Caught before commit | 0.707 | ≥ 0.6 | 1.00 | 0.34 | simulator |
+| R-AI-6 | FA/h | 0.97 | ≤ 2 | 1.00 | 0.34 | simulator |
+| R-AI-7 | Asks/h | 3.50 | ≤ 10 | 1.00 | 0.34 | simulator |
+| R-AI-8 | Protected | 0.728 | ≥ 0.7 | 1.00 | 0.34 | simulator |
 | R-WER-1 | Head mass | 218.8 g | ≤ 130 | 0.26 | 0.38 | section 4 |
 | R-WER-2 | Runtime | 9.03 h (≥ 3.9 h floor) | ≥ 3 | 1.00 | 0.42 | |
 | R-WER-3 | Hot swap | no | yes | 0.00 | 0.50 | $1,005.76 > $1,000 |
@@ -1266,8 +1289,9 @@ that still exist gives five. Which count B-57(6) means is the integrator's call.
 11. **Shipping and tax.** Eleven vendors; only the G2's $15 is known.
 12. **Arducam kit.** The U6248 box contents (FPC, screws), the Tx board outline and holes (M8), the Rx feed and
     hot-unplug tolerance (M17).
-13. **OCR crop localisation** (B-57(5)): answered in rev 1.3, a fixed central 768 px crop on the cue
-    (`latency.fast.crop_localise` = 0 ms; section 6 step 4). Left open: the detector time on a 768 px window (M5) and
+13. **OCR crop localisation** (B-57(5)): answered in rev 1.3, a fixed 768 px crop on the cue, 115 px below the frame
+    centre (`latency.fast.crop_localise` = 0 ms, ASSUMED; section 6 step 4). Left open: the detector time on a 768 px
+    window (M5; ASSUMED 264 ms, R-AI-1 664 ms, section 2a), the hand-off to the resident detector process, and
     whether head-pointed labels land in the window (M20).
 14. **Hosts to allow** (each would turn extracts into reads): shop.mcrsafety.com, mcrsafety.com, www.mcrsafety.com
     and connect.mcrsafety.com (OG110AF marking, VLT, price, the cord 222 statement), my.arbill.com (marking), www.pishop.us (lines 2-4, B-56), www.adafruit.com (lines 5 and 7),
@@ -1303,14 +1327,16 @@ Not in the $952.44 total. Track them in the next budget review.
     `medium`.
   - The figures below hold only with thinking off.
 - Inputs, all from `data/software-platforms.yaml#anthropic-claude-haiku-5-5`: $0.10 per million input tokens and $0.50
-  per million output tokens (prompts up to 100k tokens); a 1000 x 1000 crop is 1,296 tokens.
-- Per call, with an ASSUMED 300-token text prompt and 50-token answer: (1,296 + 300) x $0.10/M + 50 x $0.50/M =
-  **$0.000185**.
-- At the planned 0.2 fps (one crop every 5 s while a procedure runs): 720 calls/h = **$0.133/h**. Over 168 h a month
-  (8 h x 21 days, ASSUMED), that is **≈ $22/month**.
+  per million output tokens (prompts up to 100k tokens); a 1000 x 1000 crop is 1,296 tokens, and the step and zone
+  polls' 1000 x 563 frame (section 2a) is 36 x 21 = 756 tokens by the record notes' ceil(w/28) x ceil(h/28) rule.
+- Per call, with an ASSUMED 300-token text prompt and 50-token answer: a crop call costs (1,296 + 300) x $0.10/M + 50 x
+  $0.50/M = **$0.000185**, the upper bound used below; a frame call costs (756 + 300) x $0.10/M + 50 x $0.50/M =
+  $0.000131.
+- At the planned 0.2 fps (one crop every 5 s while a procedure runs): 720 calls/h = **$0.133/h** with every call at
+  the crop bound. Over 168 h a month (8 h x 21 days, ASSUMED), that is **≈ $22/month** at most.
 - At 1 fps: $0.66/h, ≈ $112/month.
 - If thinking stays on: each 500 thinking tokens add $0.00025 per call, about +$30/month at 0.2 fps. M6 reports the real
   tokens per call.
 
-**Out of scope for this item, remaining:** B-57(5) (the OCR crop rule and its latency leaf), B-57(7), and anything under
+**Out of scope for this item, remaining:** B-57(7), and anything under
 build/, assistant/, calc/, eval/ or requirements/, designs/README.md and the procedure files.

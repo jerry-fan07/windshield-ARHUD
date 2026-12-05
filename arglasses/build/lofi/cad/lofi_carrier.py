@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """LoFi route-C printed parts in build123d: the camera carrier (with its snap lid), two strap cable clips and one
-collar cable clip (designs/lofi/design.md rev 1.2, sections 1a, 3b option A, 4 and 6 step 5; backlog B-8).
+collar cable clip (designs/lofi/design.md rev 1.2, drawing values unchanged in rev 1.3; sections 1a, 3b option A, 4
+and 6 step 5; backlog B-8).
 
     python3 build/lofi/cad/lofi_carrier.py --out DIR [--step]   # STL (+ STEP) per part and manifest.json
 
 Output goes to --out or $ARGLASSES_OUT and never into the repository or a measurements/ folder. Every file begins with
-DRYRUN: the binary STL's free-text header, and the first line of the manifest and of any STEP file. The manifest's masses are ESTIMATES (volume x PETG density x an ASSUMED infill factor) for the report and the
-cycle-5 designer, never a src. mass.head.carrier stays ASSUMED until M9 weighs the printed parts.
+DRYRUN: the binary STL's free-text header, and the first line of the manifest and of any STEP file. The manifest's
+masses are ESTIMATES (volume x PETG density x an ASSUMED infill factor) for the report and the cycle-5 designer, never a
+src. mass.head.carrier stays ASSUMED until M9 weighs the printed parts.
 
 Route C: every part attaches to the TELESIN strap's 3-prong mount, its band or the wearer's collar; nothing attaches to
 the OG110AF protector, the G2 or a goggle. The only through-bore in any part is the thumbscrew bore of the 2-prong tab;
@@ -44,6 +46,7 @@ class Layout:
     hu: float; hv: float                     # camera housing outer half sizes
     tb: float                                # CM3 board thickness
     relief: float                            # room behind the CM3 board
+    fpc_depth: float                         # largest rear-connector projection behind the board the readings imply
     w_back: float; w_rim: float; w_bead: float
     y0: float                                # board-frame origin Y (X 0, Z 0)
     holes_uv: tuple                          # pin centres (u, v)
@@ -62,6 +65,8 @@ class Layout:
     y_roof_front: float; z_roof_bot: float; z_top: float
     z_trough_top: float
     w_tip: float
+    y_exit: float; z_exit: float             # front-bottom edge of the ribbon exit slot (carrier frame)
+    z_guard: float                           # top of the ribbon guard floor
 
 
 def _uv_from_drawing(xd: float, yd: float) -> tuple[float, float]:
@@ -76,7 +81,11 @@ def layout() -> Layout:
     pu, pv = p("cm3_w") + 2 * clr, p("cm3_h") + 2 * clr
     hu, hv = pu / 2 + wall, pv / 2 + wall
     tb = p("cm3_board_t")
-    relief = p("cm3_fpc_back") + p("cm3_relief_margin")
+    # rear connector: the larger of arbi's 2.75 mm and what the overall height implies with the thinner board
+    # (max(11.3 drawing, 11.5 record) - 6.98 lens - 0.757 STEP board = 3.76 mm); conservative until M8
+    fpc_depth = max(p("cm3_fpc_back"),
+                    max(p("cm3_overall_t"), p("cm3_envelope_h")) - p("cm3_lens_h") - p("cm3_board_t_min"))
+    relief = fpc_depth + p("cm3_relief_margin")
     w_back = -(relief + wmin)
     w_rim = tb + p("lid_gap")
     w_bead = w_rim - p("flap_reach")
@@ -102,21 +111,26 @@ def layout() -> Layout:
     y_f = y_b + p("tx_t")
     y_lip = y_f + clr + wmin
     tz = p("tx_w") / 2 + clr
-    # 2-prong tab, centred on the back plate
-    x_tab = (-hu + x1 + wall) / 2
+    # 2-prong tab: the lens axis sits cam_x_from_pivot from the pivot (0: on the strap's centre line, as the
+    # design's coverage math assumes); the Tx tray and the saddle then hang to the wearer's right
+    x_lens = -lens[0]                        # board u = carrier -X; the board origin is at X 0
+    x_tab = x_lens - p("cam_x_from_pivot")
     ft = p("gp_slot_w") - 2 * p("clr_pivot")
     fgap = p("gp_finger_t") + 2 * p("clr_pivot")
     # cable saddle past the RJ45 jack, plug and boot
     l_sad = p("strap_clip_len")
     x_sad = x1 + p("jack_overhang") + p("rj45_plug_len") + p("rj45_boot_len") + l_sad / 2
     y_cab = y_f + p("jack_h") / 2
-    r_bore = p("cat6_od") / 2
+    r_bore = p("cat6_od") / 2 + p("clr_cable")
     # datum roof: from the back plate's back face to just behind the lid's top edge
     top_front_y = y0 + hv * s + w_rim * c
     top_front_z = hv * c - w_rim * s
     top_back_z = hv * c - w_back * s
+    # ribbon exit: the slot through the housing's bottom wall, behind the board (w -relief..0); its front-bottom edge
+    y_exit, z_exit = y0 - hv * s, -hv * c
     return Layout(
-        s=s, c=c, pu=pu, pv=pv, hu=hu, hv=hv, tb=tb, relief=relief, w_back=w_back, w_rim=w_rim, w_bead=w_bead,
+        s=s, c=c, pu=pu, pv=pv, hu=hu, hv=hv, tb=tb, relief=relief, fpc_depth=fpc_depth, w_back=w_back, w_rim=w_rim,
+        w_bead=w_bead,
         y0=y0, holes_uv=holes, lens_uv=lens, module_uv=(mu[0], mv[0], mu[1], mv[1]),
         tail_uv=(-p("cm3_tail_w") / 2, tail_v[0], p("cm3_tail_w") / 2, tail_v[1]),
         fpc_uv=(fu[0], fv[0], fu[1], fv[1]), zc=0.0,
@@ -127,6 +141,7 @@ def layout() -> Layout:
         y_roof_front=top_front_y - p("roof_lid_gap"), z_roof_bot=top_front_z - p("roof_lid_gap"),
         z_top=top_back_z + p("roof_t"), z_trough_top=p("ffc_w") / 2 + p("ffc_slot_margin"),
         w_tip=tb + p("cm3_lens_h"),
+        y_exit=y_exit, z_exit=z_exit, z_guard=z_exit - p("ffc_fold_gap"),
     )
 
 
@@ -168,10 +183,13 @@ def board_location(bd, L: Layout):
     return bd.Location(bd.Plane(origin=o, x_dir=u, z_dir=w))
 
 
-def _c_clip(bd, r_bore, r_out, opening, length, axis="z"):
-    """A friction C-clip along +Z (or X): a tube of r_out with an r_bore bore and a snap opening facing +Y."""
+def _c_clip(bd, r_bore, r_out, opening, length, axis="z", open_dir="+Y"):
+    """A friction C-clip along +Z (or X): a tube of r_out with an r_bore bore and a snap opening facing open_dir."""
+    if open_dir not in ("+Y", "-Y"):
+        raise ValueError(f"C-clip opening {open_dir!r}: only +Y or -Y is drawn")
+    y0, y1 = (0.0, r_out + 1) if open_dir == "+Y" else (-r_out - 1, 0.0)
     tube = _cyl_z(bd, r_out, -length / 2, length / 2) - _cyl_z(bd, r_bore, -length / 2 - 1, length / 2 + 1)
-    tube = tube - _box(bd, -opening / 2, opening / 2, 0.0, r_out + 1, -length / 2 - 1, length / 2 + 1)
+    tube = tube - _box(bd, -opening / 2, opening / 2, y0, y1, -length / 2 - 1, length / 2 + 1)
     if axis == "x":
         tube = bd.Rot(0, 90, 0) * tube         # +Z -> +X; the opening stays toward +Y
     return tube
@@ -218,14 +236,25 @@ def build_carrier_and_lid(L: Layout | None = None):
     web = p("saddle_web_t")
     arm = _box(bd, x_end - 0.2, L.x_sad + L.l_sad / 2, 0.0, arm_t, L.zc - arm_h / 2, L.zc + arm_h / 2)
     post = _box(bd, L.x_sad - L.l_sad / 2, L.x_sad + L.l_sad / 2, 0.0, L.y_cab, L.zc - web / 2, L.zc + web / 2)
-    saddle = bd.Pos(L.x_sad, L.y_cab, L.zc) * _c_clip(bd, L.r_bore_cable, L.r_clip, L.opening, L.l_sad, axis="x")
+    if p("saddle_opening_dir") != "+Y":
+        raise ValueError("the saddle's web is on its -Y side, so only a +Y opening is drawn")
+    saddle = bd.Pos(L.x_sad, L.y_cab, L.zc) * _c_clip(bd, L.r_bore_cable, L.r_clip, L.opening, L.l_sad, axis="x",
+                                                      open_dir=p("saddle_opening_dir"))
     post = post - _cyl_x(bd, L.r_bore_cable, L.x_sad - L.l_sad, L.x_sad + L.l_sad, L.y_cab, L.zc)
 
-    body = back + housing + wedge + roof + tray + tab + arm + post + saddle
+    # --- ribbon guard: a floor under the ribbon's U-turn from the housing's exit slot into the trough, joined to the
+    #     back plate and, by a front wall, to the housing bottom; open at both sides (+/-X) for threading the ribbon
+    rib = p("ffc_w") / 2 + p("ffc_slot_margin")
+    gx = rib + wmin
+    z_gb = L.z_guard - wmin
+    guard = _box(bd, -gx, gx, 0.0, L.y_exit + wmin, z_gb, L.z_guard)                     # floor
+    guard = guard + _box(bd, -gx, gx, 0.0, back_t, z_gb, z_lo + 0.1)                       # back plate, extended
+    guard = guard + _box(bd, -gx, gx, L.y_exit, L.y_exit + wmin, z_gb, L.z_exit + 0.5)     # front wall
+
+    body = back + housing + wedge + roof + tray + tab + arm + post + saddle + guard
 
     # --- cavities: CM3 pocket, back relief, ribbon exit (board frame)
     cam_cut = _box(bd, -L.pu / 2, L.pu / 2, -L.pv / 2, L.pv / 2, -L.relief, L.w_rim + 1.0)
-    rib = p("ffc_w") / 2 + p("ffc_slot_margin")
     cam_cut = cam_cut + _box(bd, -rib, rib, -L.hv - 1.0, -L.pv / 2 + 0.01, -L.relief, 0.0)
     body = body - loc * cam_cut
 
@@ -291,7 +320,7 @@ def build_strap_clip():
     st = p("band_t") + 2 * clr
     ln = p("strap_clip_len")
     loop = _box(bd, -sw / 2 - wall, sw / 2 + wall, -wmin, st + wall, 0.0, ln)
-    r_b = p("cat6_od") / 2
+    r_b = p("cat6_od") / 2 + p("clr_cable")
     r_o = r_b + p("clip_wall")
     yc = st + wall + r_b                       # the bore sits on the outer wall: one wall between band and cable
     clip = bd.Pos(0, yc, ln / 2) * _c_clip(bd, r_b, r_o, p("snap_ratio") * p("cat6_od"), ln)
@@ -307,11 +336,11 @@ def build_collar_clip():
     wall = p("wall")
     g = p("collar_gap")
     ll = p("collar_leg_len")
-    wd = 2 * (p("cat6_od") / 2 + p("clip_wall"))     # leg width = the C-clip's outer diameter
+    wd = 2 * (p("cat6_od") / 2 + p("clr_cable") + p("clip_wall"))   # leg width = the C-clip's outer diameter
     legs = _box(bd, -wd / 2, wd / 2, -g / 2 - wall, -g / 2, 0.0, ll)
     legs = legs + _box(bd, -wd / 2, wd / 2, g / 2, g / 2 + wall, 0.0, ll)
     legs = legs + _box(bd, -wd / 2, wd / 2, -g / 2 - wall, g / 2 + wall, ll, ll + wall)
-    r_b = p("cat6_od") / 2
+    r_b = p("cat6_od") / 2 + p("clr_cable")
     r_o = r_b + p("clip_wall")
     yc = g / 2 + wall + r_b
     ln = p("strap_clip_len")
@@ -339,7 +368,8 @@ def build_parts() -> dict:
 
 def reference_solids(L: Layout | None = None) -> dict:
     """Bodies the parts must clear or hold (carrier frame): the CM3 board with its holes, its lens module and tail,
-    its rear connector, the Tx board, the RJ45 jack and the plug-and-boot path, and the camera's field of view."""
+    its rear connector, the Tx board, the RJ45 jack and the plug-and-boot path, the camera's field of view, the
+    ribbon's U-turn under the housing and the thumbscrew knob on either side of the 3-prong mount."""
     bd = _bd()
     L = L or layout()
     loc = board_location(bd, L)
@@ -353,7 +383,7 @@ def reference_solids(L: Layout | None = None) -> dict:
     t0, tv0, t1, tv1 = L.tail_uv
     module = module + _box(bd, t0, t1, tv0, tv1, L.tb, L.tb + mod_h)
     f0, fv0, f1, fv1 = L.fpc_uv
-    fpc = _box(bd, f0, f1, fv0, fv1, -p("cm3_fpc_back"), -0.001)
+    fpc = _box(bd, f0, f1, fv0, fv1, -L.fpc_depth, -0.001)
     # field of view from the front element (lens-tip plane), 150 mm deep
     a0 = p("cm3_lens_tip_d") / 2
     depth = 150.0
@@ -369,9 +399,17 @@ def reference_solids(L: Layout | None = None) -> dict:
                 L.zc - p("jack_w") / 2, L.zc + p("jack_w") / 2)
     plug = _box(bd, L.x1 + p("jack_overhang"), L.x_sad - L.l_sad / 2, L.y_cab - p("rj45_plug_h") / 2,
                 L.y_cab + p("rj45_plug_h") / 2, L.zc - p("rj45_plug_w") / 2, L.zc + p("rj45_plug_w") / 2)
+    rib = p("ffc_w") / 2
+    fold = _box(bd, -rib, rib, p("back_t") + 0.01, L.y_exit - 0.01, L.z_guard + 0.01, L.z_exit - 0.01)
+    knobs = {}
+    for side, sx in (("left", -1), ("right", 1)):
+        x_in = L.x_tab + sx * p("gp_stack_w") / 2
+        x_out = x_in + sx * p("gp_knob_len")
+        knobs[f"thumbscrew_knob_{side}"] = _cyl_x(bd, p("gp_knob_r"), min(x_in, x_out), max(x_in, x_out),
+                                                   L.y_pivot, L.zc)
     return {
         "cm3_board": loc * board, "cm3_module": loc * module, "cm3_fpc": loc * fpc, "fov": loc * fov,
-        "tx_board": tx, "tx_jack": jack, "rj45_plug_path": plug,
+        "tx_board": tx, "tx_jack": jack, "rj45_plug_path": plug, "ribbon_fold": fold, **knobs,
     }
 
 
@@ -529,19 +567,27 @@ def manifest(parts: dict, files: dict | None = None) -> dict:
             "files": (files or {}).get(name, []),
         })
     head = [r for r in rows if r["head_worn"]]
+    rho_max = max(p("petg_density"), p("petg_density_high"), p("petg_density_lit"))
+    head_vol = sum(r["volume_mm3"] * P.PART_SPECS[r["part"]]["qty"] for r in head)
+    cog = parts["carrier"].center(_bd().CenterOf.MASS)
     return {
         "DRYRUN": True,
-        "what": "LoFi route-C printed parts (design.md rev 1.2 section 6 step 5); CAD export, not a measurement",
+        "what": "LoFi route-C printed parts (design.md rev 1.2 section 6 step 5, drawing values unchanged in rev "
+                "1.3); CAD export, not a measurement",
         "mass_basis": {
             "formula": "volume x petg_density x infill_factor (ESTIMATE; mass.head.carrier stays ASSUMED until M9)",
             "petg_density_g_cm3": {"v": p("petg_density"), "src": P.PARAMS["petg_density"].src},
             "petg_density_high_g_cm3": {"v": p("petg_density_high"), "src": P.PARAMS["petg_density_high"].src},
             "infill_factor": {"v": p("infill_factor"), "src": P.PARAMS["infill_factor"].src},
+            "petg_density_lit_g_cm3": {"v": p("petg_density_lit"), "src": P.PARAMS["petg_density_lit"].src},
+            "note": "infill_factor 1.0 bounds printed/solid mass, not the mass: the density is not bounded, so the "
+                    "solid-mass ceiling uses the highest density read",
         },
         "parts": rows,
         "totals": {
             "head_worn_mass_g_estimate": round(sum(r["mass_g_estimate"] for r in head), 2),
             "head_worn_mass_g_estimate_high": round(sum(r["mass_g_estimate_high"] for r in head), 2),
+            "head_worn_mass_g_estimate_ceiling": round(mass_estimate_g(head_vol, rho_max), 2),
             "head_worn_parts": [r["part"] for r in head],
             "design_md_mass_head_carrier_g": {"v": 8, "src": "designs/lofi/design.md section 4 'Head mass (R-WER-1)' "
                                               "row `carrier` (PETG carrier and 2 strap clips, ASSUMED: M9); for "
@@ -554,8 +600,17 @@ def manifest(parts: dict, files: dict | None = None) -> dict:
                                                               (L.x_tab, L.y_pivot, L.zc))],
             "carrier_below_pivot_mm": round(L.zc - _bbox(parts["carrier"])["min"][2], 2),
             "carrier_width_mm": _bbox(parts["carrier"])["size"][0],
-            "note": "carrier_below_pivot_mm is for M29 (the carrier's lower edge must sit wholly above a D3 "
-                    "goggle's top frame); pivot_to_lens_axis_mm (X, Y, Z) is for M20 parallax",
+            "carrier_centroid_from_pivot_mm": [round(v, 2) for v in _sub((cog.X, cog.Y, cog.Z),
+                                                                         (L.x_tab, L.y_pivot, L.zc))],
+            "pivot_ahead_of_mount_slot_floor_mm": p("gp_slot_floor_r"),
+            "knob_to_back_plate_mm": round(-L.y_pivot - p("gp_knob_r"), 2),
+            "note": "carrier_below_pivot_mm is for M29 (the carrier's lower edge, the ribbon guard included, must "
+                    "sit wholly above a D3 goggle's top frame); pivot_to_lens_axis_mm (X, Y, Z) is for M20 parallax "
+                    "and the crop coverage of design.md section 6 step 4 (which takes the optical centre about "
+                    "20 mm ahead of the eyes and only a vertical offset); the pivot itself sits at least "
+                    "pivot_ahead_of_mount_slot_floor_mm ahead of the mount's slot floor; "
+                    "carrier_centroid_from_pivot_mm is the printed carrier alone (no boards or cable), for the M29 "
+                    "roll check",
         },
         "layout": {k: (list(v) if isinstance(v, tuple) else round(v, 4)) for k, v in asdict(L).items()},
     }

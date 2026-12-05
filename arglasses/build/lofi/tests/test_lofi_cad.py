@@ -7,9 +7,11 @@ parameters that made them.
 """
 from __future__ import annotations
 
+import inspect
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -95,6 +97,24 @@ def test_cad_readme_lists_every_assumed_constant():
             assert m in row, f"{name}: README row lacks {m}"
 
 
+def test_ribbon_route_fits_the_8_cm_ribbon():
+    """Pure layout check (no build123d): the C1 route as a polyline, from the CM3 connector behind the board's lower
+    edge, out of the exit slot, round the U-turn in the guard, up the trough and across to the Tx tray's inner -X face,
+    is shorter than the 80 mm kit ribbon (design.md section 4 C1). The rest reaches the Tx board's ribbon socket,
+    whose position is an M8 check."""
+    import lofi_carrier as C
+    L = C.layout()
+    yt = p("back_t") + p("ffc_channel_t") / 2
+    pts = [C.board_point(L, 0.0, -p("cm3_h_drawing") / 2, -L.fpc_depth / 2),
+           C.board_point(L, 0.0, -L.hv, -L.relief / 2),
+           (0.0, (yt + L.y_exit) / 2, L.z_guard),
+           (0.0, yt, L.z_exit),
+           (0.0, yt, L.zc),
+           (L.x0, yt, L.zc)]
+    route = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    assert route <= p("ffc_len") - 20.0, route   # ASSUMED margin: 20 mm left for the Tx socket and slack (M8)
+
+
 def test_cli_refuses_repository_and_measurements_paths(tmp_path):
     for bad in (ARGLASSES / "eval", tmp_path / "measurements" / "lofi"):
         r = subprocess.run([sys.executable, str(SCRIPT), "--out", str(bad)], capture_output=True, text=True,
@@ -106,7 +126,8 @@ def test_cli_refuses_repository_and_measurements_paths(tmp_path):
 
 def test_without_build123d(tmp_path):
     """With build123d hidden (a shim module on PYTHONPATH that raises ModuleNotFoundError, as an uninstalled
-    build123d does), the geometry tests skip and the pure-Python tests pass."""
+    build123d does), the geometry tests skip and the pure-Python tests pass. The skips must come from the failed
+    import itself (importorskip's reason), one for every test that uses the `cad` fixture."""
     if os.environ.get(NO_CAD_ENV):
         pytest.skip("inner run")
     shim = tmp_path / "shim"
@@ -119,7 +140,10 @@ def test_without_build123d(tmp_path):
     out = r.stdout + r.stderr
     assert r.returncode == 0, out
     assert "failed" not in out and " passed" in out and " skipped" in out, out
-    assert "build123d hidden" in out, out
+    n_geometry = sum(1 for name, fn in globals().items()
+                     if name.startswith("test_") and callable(fn) and "cad" in inspect.signature(fn).parameters)
+    skipped = sum(int(n) for n in re.findall(r"SKIPPED \[(\d+)\] [^\n]*could not import 'build123d'", out))
+    assert n_geometry >= 13 and skipped == n_geometry, (n_geometry, skipped, out)
 
 
 # ------------------------------------------------------------------------------------------------- geometry
@@ -127,8 +151,6 @@ def test_without_build123d(tmp_path):
 @pytest.fixture(scope="module")
 def cad():
     pytest.importorskip("build123d")
-    if os.environ.get(NO_CAD_ENV):
-        pytest.skip("build123d hidden")
     import lofi_carrier as C
     L = C.layout()
     parts = C.build_parts()
@@ -294,14 +316,15 @@ def test_cable_bores_take_the_cat6(cad):
                 continue
             bores.append(r)
         assert bores, f"{name}: no open cable bore (a closed one has no snap opening)"
-        assert min(bores) * 2 >= p("cat6_od") - 1e-9, (name, bores)
+        assert min(bores) * 2 >= p("cat6_od") + 2 * p("clr_cable") - 1e-9, (name, bores)
     assert p("snap_ratio") * p("cat6_od") < p("cat6_od")
 
 
 def test_boards_fit_and_nothing_blocks_the_view(cad):
-    """The CM3 board (with its holes over the pins), its lens module and flex tail, its rear connector, the Tx board,
-    its RJ45 jack, the plug-and-boot path and the camera's field of view (66 x 41 deg from the front element) clear
-    the carrier and the lid; the lid clears the carrier when snapped on."""
+    """The CM3 board (with its holes over the pins), its lens module and flex tail, its rear connector (to the
+    largest projection the readings imply), the Tx board, its RJ45 jack, the plug-and-boot path, the camera's field of
+    view (66 x 41 deg from the front element), the ribbon's U-turn under the housing and a thumbscrew knob on either
+    side of the mount clear the carrier and the lid; the lid clears the carrier when snapped on."""
     C = cad["C"]
     body, lid = cad["parts"]["carrier"], cad["parts"]["carrier_lid"]
     for name, solid in cad["ref"].items():
@@ -315,6 +338,47 @@ def test_boards_fit_and_nothing_blocks_the_view(cad):
     board = cad["ref"]["cm3_board"]
     assert C.inter_volume(lid, bd.Pos(*(x * 0.05 for x in w)) * board) > 0.0, "lid pads do not reach the board"
     assert C.inter_volume(body, bd.Pos(*(-x * 0.05 for x in w)) * board) > 0.0, "board does not sit on the seats"
+
+
+def test_lens_axis_sits_on_the_pivot_line(cad):
+    """The lens axis is cam_x_from_pivot (0: the strap's centre line) from the pivot across the head: the pocket's
+    centre, measured from its walls, plus the drawing's lens offset, against the middle of the thumbscrew bore's run
+    through the two tab fingers."""
+    C, L = cad["C"], cad["L"]
+    solid = cad["parts"]["carrier"].solids()[0]
+    u, _, _, _ = C.board_axes(L)
+    mid = C.board_point(L, 0.0, 0.0, L.tb / 2)
+    d_pos = C.wall_distance(solid, mid, u, 20)
+    d_neg = C.wall_distance(solid, mid, tuple(-x for x in u), 20)
+    pocket_u = (d_pos - d_neg) / 2                     # pocket centre along u, relative to the board origin
+    x_lens = mid[0] + u[0] * (pocket_u + L.lens_uv[0])
+    xs = []                                            # X extent of the bore's faces through both tab fingers
+    for f in cad["parts"]["carrier"].faces():
+        info = C._cylinder(f)
+        if info is not None and abs(info[0] - p("gp_bore_d") / 2) < 1e-6:
+            xs += [f.position_at(a, b).X for a in (0.0, 0.5, 1.0) for b in (0.0, 0.5, 1.0)]
+    assert xs, "no thumbscrew bore"
+    x_pivot = (min(xs) + max(xs)) / 2
+    assert abs((x_lens - x_pivot) - p("cam_x_from_pivot")) < 0.01, (x_lens, x_pivot)
+
+
+def test_ribbon_u_turn_is_guarded(cad):
+    """The ribbon leaves the housing's bottom wall and turns into the trough behind it. That U-turn has
+    ffc_fold_gap of room and a printed floor under it, so the carrier's lowest point is the guard, not the ribbon;
+    the guard is open at both sides for threading."""
+    C, L = cad["C"], cad["L"]
+    body = cad["parts"]["carrier"]
+    solid = body.solids()[0]
+    fold = cad["ref"]["ribbon_fold"]
+    assert C.inter_volume(body, fold) < 1e-6
+    fb = fold.bounding_box()
+    assert fb.max.Z - fb.min.Z >= p("ffc_fold_gap") - 0.05
+    assert fb.min.Z > body.bounding_box().min.Z + p("wall_min") - 0.05
+    y_mid = (fb.min.Y + fb.max.Y) / 2
+    assert solid.is_inside((0.0, y_mid, fb.min.Z - p("wall_min") / 2)), "no floor under the ribbon's U-turn"
+    z_mid = (fb.min.Z + fb.max.Z) / 2
+    side = p("ffc_w") / 2 + p("ffc_slot_margin") + p("wall_min") + 0.5
+    assert not solid.is_inside((side, y_mid, z_mid)) and not solid.is_inside((-side, y_mid, z_mid))
 
 
 def test_tx_pocket_holds_the_extract_envelope(cad):

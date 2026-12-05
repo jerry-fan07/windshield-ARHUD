@@ -26,8 +26,8 @@
     skipped"). Why this value: at the gate of the next step a true report of the verified step has not arrived yet;
     the IndustReal-trained recognisers report a step on average psr_delay_s after it is complete (STORM-PSR 15.5 s,
     B3 20.4-22.4 s; STORM-PSR on MECCANO 88.6 s, https://arxiv.org/pdf/2510.12385v1#page=14 Table 1), and the report
-    reaches the engine one path latency later. That holds only when the gate directly follows the verified step (every
-    replay step); at a later gate the true report has usually arrived, so a held ASK is about a missed or omitted step
+    reaches the engine one path latency later. That holds only when the gate directly follows the verified step (in the
+    replay every gate verifies its direct graph predecessors); at a later gate the true report has usually arrived, so a held ASK is about a missed or omitted step
     and the hold is pure delay.
     VALUES. lofi_defer_s is the rule on the LoFi design in the cycle-4 integration tree, which carries LoFi rev 1.3
     (designs/lofi/params.yaml ai.channels.step.delay_s 4.07 s, an UNVERIFIED input). At the cycle-4 base (git 1eccb8a)

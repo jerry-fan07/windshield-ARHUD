@@ -107,7 +107,7 @@ def _record_identity(ref_id: str, recs: dict) -> dict:
     r = recs[hits[0]]
     specs = r.get("specs") or {}
     z87 = {k: (v.get("v") if isinstance(v, dict) else v) for k, v in sorted(specs.items()) if str(k).startswith(SPEC_PREFIX)}
-    return {**{k: r.get(k) for k in RECORD_KEYS}, "file": hits[0].split("#", 1)[0], SPEC_PREFIX: z87}
+    return {**{k: r.get(k) for k in RECORD_KEYS}, SPEC_PREFIX: z87}  # exactly P14(d) (2): no file name
 
 
 def config_sha256(tier: str, root: Path = ROOT) -> str:

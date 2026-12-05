@@ -29,9 +29,10 @@ leaf_grade() then applies the tag rules and the integration ladder):
                                                 form check and grades PILOT_FORM_GRADE (0.5) until B-46 / B-47 add
                                                 its content check. P15(c): the record's `backs:` must name
                                                 the citing site (the leaf's dotted path, or data/<file>.yaml#<id>.
-                                                <spec_key> for a record spec). P15(b): a true/false value passes
-                                                only through the boolean form (measurement() docstring); never at
-                                                ai.policy.*, safety.z87 or a z87* data spec
+                                                <spec_key> for a record spec; a bom.csv cell is a site no record
+                                                backs). P15(b): a true/false value passes only through the boolean
+                                                form (measurement() docstring); never at ai.policy.*, safety.z87 or a
+                                                z87* data spec, nor for an ai.policy.* leaf through a data spec
   derived: <how>                                min(0.5, the lowest grade of the inputs it names); 0 if its text
                                                 contains "ASSUMED". Naming no input: 0 and a lint WARN
                                                 (STRICT_DERIVED is True from cycle 4; P11(c)4, P15)
@@ -636,6 +637,7 @@ def _inputs(s: str, ctx: _Ctx) -> tuple[list[tuple[str, float]], str | None]:
     """The named inputs of a derived: or UNVERIFIED: text: ([(input, grade)], error). error only for an invalid
     MEASURED citation, which fails the whole src (P2(a): any other MEASURED src grades 0)."""
     inputs, text = [], s
+    ictx = replace(ctx, origin=None)  # a named input is graded as an input, not as the leaf's own citation (P15(b))
     for m in MEAS_MENTION.finditer(s):
         tok = m.group(1).rstrip(TRAIL)
         g, err = _measured(f"MEASURED: {tok}", None, replace(ctx, tier=None), cite=False)  # derived caps it at 0.5
@@ -645,7 +647,7 @@ def _inputs(s: str, ctx: _Ctx) -> tuple[list[tuple[str, float]], str | None]:
         text = _blank(text, m.span())
     for m in URL_MENTION.finditer(text):
         tok = m.group(0).rstrip(TRAIL)
-        g, err = _check(tok, None, 0, frozenset(), ctx)
+        g, err = _check(tok, None, 0, frozenset(), ictx)
         if err:
             ctx.warn(f"names {tok[:80]!r}, which is not an input: {err}")
         else:
@@ -653,7 +655,7 @@ def _inputs(s: str, ctx: _Ctx) -> tuple[list[tuple[str, float]], str | None]:
         text = _blank(text, m.span())
     for m in DATA_MENTION.finditer(text):
         tok = m.group(0).rstrip(TRAIL)
-        g, err = _check(tok, None, 0, frozenset(), ctx)
+        g, err = _check(tok, None, 0, frozenset(), ictx)
         if err:
             ctx.warn(f"names {tok}, which is not an input: {err}")
         else:

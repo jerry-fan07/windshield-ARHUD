@@ -356,6 +356,13 @@ def test_p14_d_hash_binds_the_record_identity_not_its_price(tier, tmp_path, monk
     assert with_record(vendor="another vendor") != sha0
     assert with_record(**{f"spec_{key}": {"v": False, "src": "https://www.vendor-docs.org/p"}}) != sha0
     assert with_record(**{"spec_z87_lens_marking": {"v": "Z87+", "src": "https://www.vendor-docs.org/p"}}) != sha0
+    # P14(d) (2) binds id, name, vendor and the z87* values only: the record's data file name is not bound, so the same
+    # record (ids are unique across data/) read from a renamed data file leaves the hash equal
+    recs = copy.deepcopy(real)
+    recs[f"renamed-{f}#{rid}"] = recs.pop(f"{f}#{rid}")
+    monkeypatch.setattr(sources, "records", lambda: recs)
+    if "#" not in _protector_row(_rows(tmp_path, tier)[1], tier)["ref_id"]:  # a HiFi ref_id names no file
+        assert weargate.config_sha256(tier, tmp_path) == sha0
     monkeypatch.setattr(sources, "records", lambda: real)
     bom, rows = _rows(tmp_path, tier)
     new = dict(_protector_row(rows, tier), item="a second protector", qty="1")

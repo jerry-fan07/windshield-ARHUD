@@ -1,6 +1,6 @@
 """Every dimension of the LoFi route-C printed parts, each with its provenance (backlog B-8, cycle 4).
 
-The drawing is designs/lofi/design.md rev 1.2: section 1a (route C), section 3b option A (TELESIN strap + printed PETG
+The drawing is designs/lofi/design.md rev 1.2 (drawing values unchanged in rev 1.3): section 1a (route C), section 3b option A (TELESIN strap + printed PETG
 carrier), section 4 (cable list, strain relief, breakaway), section 6 step 5 (drawing values) and section 8 (M8, M9,
 M10, M20, M29). Pure Python (stdlib + pyyaml): the tests check the provenance strings without build123d.
 
@@ -61,6 +61,9 @@ U_SNAPFIT = "https://raw.githubusercontent.com/CameronBrooks11/snapfit-scad/main
 U_POROSITY = ("https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:"
               "13667183&metadataPrefix=pmc")
 U_MONOPRICE_SHEET = "https://downloads.monoprice.com/files/specsheets/CAT6_24AWG_UTP_Specsheet_190402.pdf"
+U_MONOPRICE_2375 = "https://downloads.monoprice.com/files/diagrams/2375-2388_Diagram_260204.pdf"
+U_MONOPRICE_LINECARD = ("https://downloads.monoprice.com/files/manuals/"
+                        "44641-44658_ComponentLevelPatchCable_LineCard_260729.pdf")
 U_POLYMAKER_SHOP = "https://shop.polymaker.com/products/petg?variant=39574344695865"
 U_POLYMAKER_WIKI = "https://wiki.polymaker.com/polymaker-products/polymaker-filaments/prime-materials/petg/polymaker-tm-petg-new"
 
@@ -133,7 +136,14 @@ PARAMS: dict[str, Param] = {
     "cm3_land_d": Param(4.75, f"UNVERIFIED: {U_FPGAS} (keepout_dia 4.75 copper land round each hole; read "
                               "2026-12-05)"),
     "cm3_board_t": Param(1.12, f"UNVERIFIED: {U_FPGAS} (Outline thickness 1.12 from the PDF; read 2026-12-05). "
-                               f"CONFLICT: {U_ARBI} reads the STEP carrier as 0.757; M8 calipers decide"),
+                               f"CONFLICT: {U_ARBI} reads the same PDF as 1.12 but the STEP carrier (RP-008154-DS-1) "
+                               "as 0.75692 ('these are not interchangeable tolerances'); M8 calipers decide"),
+    "cm3_board_t_min": Param(0.757, f"UNVERIFIED: {U_ARBI} (STEP carrier thickness 0.75692, the thinner of the two "
+                                    "readings; read 2026-12-05); M8 calipers",
+                             note="used only for the conservative room behind the board"),
+    "cm3_overall_t": Param(11.3, f"UNVERIFIED: {U_FPGAS} (notes: 'Overall thickness printed 11.3 standard, 12 wide, "
+                                 "lens tip to connector back'; read 2026-12-05); M8",
+                           note="with cm3_lens_h it sets how far the rear connector reaches behind the board"),
     "cm3_lens_xy_d": Param((12.50, 14.40), f"UNVERIFIED: {U_FPGAS} (optical axis at X 12.50, Y 14.40, the centre "
                                            "of feature 1; read 2026-12-05); M8 sets it from calipers",
                            note="drawing frame; lens axis 9.462 mm from the FPC edge"),
@@ -164,10 +174,13 @@ PARAMS: dict[str, Param] = {
     "cm3_fpc_edge_down": Param(True, "ASSUMED: the FPC edge faces down so the ribbon leaves under the camera and "
                                      "the datum face stays on top; the image is turned 180 deg in software; M20",
                                unit="flag"),
-    "cm3_relief_margin": Param(0.5, "ASSUMED: room behind the board beyond the 2.75 mm connector projection; "
-                                    "replace from M8 calipers on the delivered board's back"),
+    "cm3_relief_margin": Param(0.5, "ASSUMED: room behind the board beyond the largest rear-connector projection "
+                                    "the readings imply (3.76 mm: the 11.5 mm record envelope less the 6.98 mm lens "
+                                    "and the 0.757 mm STEP board; arbi's own 2.75 mm is smaller); replace from M8 "
+                                    "calipers on the delivered board's back"),
     "cm3_pin_proud": Param(0.4, "ASSUMED: locating-pin height above the board's front face, so the pin still "
-                                "engages a 0.757 mm board; the lid pads have blind recesses for the tips; M8"),
+                                "engages a 0.757 mm board (which would then rattle 0.36 mm between the seat and the "
+                                "lid pads until M8 sets cm3_board_t); the lid pads have blind recesses for the tips; M8"),
     "lid_gap": Param(2.0, "ASSUMED: lid inner face this far in front of the board's front face (front parts "
                           "other than the lens module are not dimensioned on any drawing read); M8"),
     "lens_keepout": Param(1.0, "ASSUMED: margin round the lens module and its flex tail in the lid aperture, "
@@ -180,9 +193,12 @@ PARAMS: dict[str, Param] = {
     "clr_pin": Param(0.15, "ASSUMED: radial clearance of the printed pins in the 2.2 mm holes (small features "
                            "print off-size); M8 checks the pins in the delivered board (basis: " + U_BOSL2 +
                      " example '$slop = 0.15', read 2026-12-05)"),
-    "clr_pivot": Param(0.15, "ASSUMED: per-side clearance of the 2-prong tab in the 3-prong mount, between "
-                             "MoonCactus/weygoldt 0.05 and ridercz 0.25 (cycle-4 scout 1; " + U_WEYGOLDT + " and "
-                             + U_RIDERCZ + ", read 2026-12-05); M8 calipers on the delivered TELESIN mount"),
+    "clr_pivot": Param(0.10, "ASSUMED: per-side clearance of the 2-prong tab in the 3-prong mount; M8 gauge print "
+                             "of the tab in the delivered TELESIN mount (basis: weygoldt uses 0.05 per side, 2.90 "
+                             "fingers in 3.00 slots, and warns that too much clearance stops the thumbscrew clamping: "
+                             "'0.10 is deliberately tight because the failure being fixed was too much clearance', "
+                             + U_WEYGOLDT + "; ridercz uses 0.25, a 3.5 slit for a 3.0 leg, " + U_RIDERCZ +
+                             "; both read 2026-12-05)"),
     "clr_band": Param(1.0, "ASSUMED: per-side clearance of the band in the strap clips; the 38 mm is a 1.5 in "
                            "conversion and the band edge tolerance is not published; M29"),
     "wall_min": Param(1.2, "ASSUMED: thinnest structural wall, 3 x 0.4 mm nozzle; M9 weighs and M8 checks the "
@@ -204,9 +220,18 @@ PARAMS: dict[str, Param] = {
                            "print"),
     "pin_tip_relief": Param(0.3, "ASSUMED: extra radius and depth of the lid-pad recesses round the pin tips; M8"),
     "roof_lid_gap": Param(0.3, "ASSUMED: gap between the datum roof's front edge and the lid; M8 fit print"),
-    "clip_wall": Param(2.6, U_PIPECLIP + " (clip_wall 2.6 mm, 'tuned for PETG'; read 2026-12-05)"),
-    "snap_ratio": Param(0.87, U_PIPECLIP + " (snap_ratio 0.87 = clip opening / pipe diameter; read 2026-12-05)",
-                        unit="ratio"),
+    "clip_wall": Param(2.6, "ASSUMED: C-clip wall of the Cat6 clips (saddle, strap and collar clips); M10 pull and "
+                            "breakaway test (basis: " + U_PIPECLIP + " clip_wall 2.6 mm 'tuned for PETG' on 15-22 mm "
+                            "copper-pipe clips, only the 18 mm clip fit-checked; read 2026-12-05)"),
+    "snap_ratio": Param(0.87, "ASSUMED: C-clip opening / Cat6 OD; M10 pull and breakaway test (basis: " + U_PIPECLIP +
+                              " snap_ratio 0.87 on 15-22 mm copper-pipe clips with 0.3 mm radial clearance, only the "
+                              "18 mm clip fit-checked; read 2026-12-05)", unit="ratio"),
+    "clr_cable": Param(0.0, "ASSUMED: radial play of the Cat6 in the C-clips (0: the bore equals cat6_od, so the clip "
+                            "locates the cable with no radial preload); M10 pull and breakaway test sets it (basis: "
+                            + U_PIPECLIP + " uses 0.3 mm radial play round a pipe; read 2026-12-05)"),
+    "saddle_opening_dir": Param("+Y", "ASSUMED: the saddle C-clip opens forward (+Y, away from the head); a pull "
+                                      "toward the temple then seats the cable in the closed side, so the plug leaves "
+                                      "the jack only by axial slip; M10 pull test", unit="dir"),
 
     # ---- GoPro-style 2-prong / 3-prong interface (cycle-4 scout 1) ------------------------------------------
     "gp_finger_t": Param(3.0, U_WEYGOLDT + " ('GoPro nominal' 3-prong fingers 3.00; read 2026-12-05). "
@@ -218,11 +243,25 @@ PARAMS: dict[str, Param] = {
     "gp_slot_floor_r": Param(7.75, U_WEYGOLDT + " ('our 2-prong fingers have to enter a real GoPro's R7.75 "
                                    "pocket'; read 2026-12-05); M8"),
     "gp_screw_d": Param(5.0, U_RIDERCZ + " ('__gopro_hole_diameter = 5; // M5'; read 2026-12-05). The TELESIN "
-                             "thumbscrew's thread is not published: M8"),
+                             "thumbscrew's thread is not published: M8. The mount ships 'with Screw' (UNVERIFIED: "
+                             "search extract of the B&H 1652536-REG specs page, seen 2026-12-05; bhphotovideo.com is "
+                             "refused)"),
     "gp_bore_d": Param(5.5, U_RIDERCZ + " (hole 5 + 0.5 print tolerance; read 2026-12-05; MoonCactus uses 5.5 on "
-                            "its 3-prong part, cycle-4 scout 1)"),
-    "gp_root": Param(12.5, U_RIDERCZ + " (gopro_mount_m: leg_height 17 + base 3 - 15/2 = 12.5 from the pivot to "
-                           "the base bottom; read 2026-12-05); tab root this far from the pivot"),
+                            "its 3-prong part, cycle-4 scout 1 report, not re-read)"),
+    "gp_root": Param(12.5, "ASSUMED: tab root this far from the pivot, so the carrier's back plate clears the mount "
+                           "over the pitch range; M8 fit print in the delivered TELESIN mount (basis: " + U_RIDERCZ +
+                           " gopro_mount_m default leg_height 17 + base_height 3 - 15/2 = 12.5, a library default, "
+                           "not a standard; read 2026-12-05)"),
+    "gp_knob_r": Param(8.75, "ASSUMED: thumbscrew knob radius, not TELESIN's; M8 on the delivered thumbscrew (basis: "
+                             + U_RIDERCZ + " gopro_screw_handle: head 9.5 / 2 + wall 3 + knurl offset -1 + knurl "
+                             "radius 2 = 8.75; read 2026-12-05)"),
+    "gp_knob_len": Param(10.5, "ASSUMED: thumbscrew knob length beyond the outer finger; M8 (basis: " + U_RIDERCZ +
+                               " gopro_screw_handle handle_length = 3 x head height 3.5 = 10.5 with its defaults; "
+                               "read 2026-12-05)"),
+    "cam_x_from_pivot": Param(0.0, "ASSUMED: lens axis on the pivot, i.e. on the strap's centre line (the 3-prong "
+                                   "mount at the forehead midline, M29); design.md section 6 step 4 coverage and kill "
+                                   "fact f take only a vertical camera offset, so no lateral one is drawn; M20 records "
+                                   "where labels fall in the frame, M29 the roll of the carrier on the strap"),
     "gp_axis_lateral": Param(True, "ASSUMED: the TELESIN 3-prong pivot axis runs left-right across the forehead, "
                                    "so the joint sets pitch; M29 try-on", unit="flag"),
 
@@ -233,10 +272,15 @@ PARAMS: dict[str, Param] = {
 
     # ---- LAN cable (Monoprice 2306) and RJ45 ---------------------------------------------------------------------
     "cat6_od": Param(5.8, f"UNVERIFIED: search extract of {U_MONOPRICE_SHEET} (jacket OD 5.8 +/- 0.3 mm in one "
-                          "extract, an unlabelled 5.8 in another: CONFLICT; seen 2026-12-05). The clip bore equals "
-                          "this so it grips; M10 calipers the delivered cable"),
-    "cat6_od_max": Param(6.1, f"UNVERIFIED: search extract of {U_MONOPRICE_SHEET} (5.8 + 0.3 mm upper tolerance; "
-                              "seen 2026-12-05); M10"),
+                          "extract, an unlabelled 5.8 in another; seen 2026-12-05). CONFLICT: search extracts of "
+                          f"{U_MONOPRICE_2375} (Monoprice 24 AWG Cat6 patch family 2375-2388: OD 6.0 +/- 0.3 mm, PVC "
+                          f"jacket) and {U_MONOPRICE_LINECARD} ('Cable Diameter 6.00mm', other SKUs) give 6.0 mm, and "
+                          "Monoprice's cable-diameter guide says 6.0-7.0 mm for standard Cat6 UTP (extracts seen "
+                          "2026-12-05; downloads.monoprice.com does not answer here). The clip bore equals this, so "
+                          "the clip locates the cable with no radial preload; axial grip, strain relief and the "
+                          "breakaway order are M10 checks on the delivered cable"),
+    "cat6_od_max": Param(6.3, f"UNVERIFIED: search extract of {U_MONOPRICE_2375} (6.0 + 0.3 mm upper tolerance of a "
+                              "sibling 24 AWG Cat6 family, not product 2306; seen 2026-12-05); M10"),
     "rj45_plug_len": Param(22.5, "UNVERIFIED: search extracts of https://media.distrelec.com/Web/Downloads/_t/ds/"
                                  "7918504_eng_tds.pdf and https://uk.rs-online.com/web/p/ethernet-connectors/"
                                  "2662640 (generic 8P8C Cat6 plug 22.5 mm long; seen 2026-12-05); M10"),
@@ -245,8 +289,10 @@ PARAMS: dict[str, Param] = {
     "rj45_plug_h": Param(8.5, "UNVERIFIED: search extract of https://assets.cef.co.uk/downloads/pdg/"
                               "emitex_em06-015_datasheet/emitex_em06-015_datasheet.pdf (height 8.5 mm; seen "
                               "2026-12-05); M10"),
-    "rj45_boot_len": Param(10.0, "ASSUMED: room behind the plug for any moulded boot of product 2306 (not "
-                                 "published; the snagless SKU is 50524, data/lofi-parts.yaml record notes); M10"),
+    "rj45_boot_len": Param(10.0, "ASSUMED: room behind the plug for the moulded boot of product 2306, whose length "
+                                 "is not published (2306 is listed as 'Snagless RJ45': UNVERIFIED search extract of "
+                                 "https://www.monoprice.com/product?p_id=2306 seen by the cycle-4 integrity reviewer; "
+                                 "www.monoprice.com is refused); M10"),
 
     # ---- Arducam U6248 Tx board --------------------------------------------------------------------------------
     "tx_w": Param(25.0, f"ASSUMED: Tx board width, from RobotShop's 'Board: 25 x 38 mm' ({DESIGN} section 6 step "
@@ -256,8 +302,11 @@ PARAMS: dict[str, Param] = {
     "tx_t": Param(1.6, "ASSUMED: Tx board thickness, not published; M8 calipers"),
     "tx_back_relief": Param(2.0, "ASSUMED: room behind the Tx board for through-hole leads; M8"),
     "tx_ledge": Param(1.5, "ASSUMED: width of the Tx tray ledges the board's back edges rest on; M8"),
-    "jack_overhang": Param(10.0, "ASSUMED: RJ45 jack overhang past the 38 mm envelope (the Arducam drawing shows a "
-                                 "right-angle jack at one short end, on the camera-facing side; not dimensioned); M8"),
+    "jack_overhang": Param(10.0, "ASSUMED: RJ45 jack overhang past the 38 mm envelope, with the jack at one short "
+                                 "end; no Tx board drawing is published (https://docs.arducam.com/Camera-Extension-"
+                                 "Solution/Ethernet-Extension-Kit/ shows product photos only, read 2026-12-05; "
+                                 "data/lofi-parts.yaml#arducam-lan-extension-kit-u6248 notes: 'no board outline is "
+                                 "published'); M8"),
     "jack_h": Param(14.0, "ASSUMED: RJ45 jack height above the Tx board's front face; M8"),
     "jack_w": Param(16.0, "ASSUMED: RJ45 jack width across the Tx board, centred on it; M8"),
     "jack_on_board": Param(16.0, "ASSUMED: RJ45 jack length on the Tx board, from its +X end; M8"),
@@ -268,6 +317,9 @@ PARAMS: dict[str, Param] = {
     "saddle_web_t": Param(4.0, "ASSUMED: web under the saddle's C-clip; M10 pull test"),
     "ffc_len": Param(80.0, f"{DESIGN} section 4 cable list C1 (8 cm ribbon, kit)"),
     "ffc_channel_t": Param(3.0, "ASSUMED: ribbon trough depth, room for the 45 deg fold; M8"),
+    "ffc_fold_gap": Param(2.0, "ASSUMED: room under the housing's ribbon exit, inside the printed ribbon guard, for "
+                               "the ribbon's U-turn into the trough (a flattened fold); M8 fit print with the kit "
+                               "ribbon"),
     "carrier_gap": Param(3.0, "ASSUMED: gap between the camera housing and the Tx tray for the lid flaps; M8"),
 
     # ---- collar clip --------------------------------------------------------------------------------------------
@@ -284,26 +336,38 @@ PARAMS: dict[str, Param] = {
                                 "it; read 2026-12-05)", unit="g/cm3"),
     "petg_density_high": Param(1.30, f"UNVERIFIED: search extract of {U_POLYMAKER_SHOP} (1.3 g/cm3, ISO 1183, "
                                      "CONFLICT with PolyLite PETG 1.25; seen 2026-12-05)", unit="g/cm3"),
-    "infill_factor": Param(1.0, "ASSUMED: printed mass / solid mass; 1.0 is an upper bound (PETG printed at 100% "
-                                "infill showed 6.37% porosity, " + U_POROSITY + "); M9 weighs the parts",
-                           unit="ratio"),
+    "petg_density_lit": Param(1.334, U_POROSITY + " (PETG filament grade CPT-3912 measured 1.334 +/- 0.012 g/cm3; "
+                                     "not the BOM's Polymaker PETG; read 2026-12-05)", unit="g/cm3",
+                              note="the highest density read: the report's solid-mass ceiling"),
+    "infill_factor": Param(1.0, "ASSUMED: printed mass / solid mass; 1.0 is an upper bound on that ratio (PETG "
+                                "printed at 100% infill showed 6.37% porosity, " + U_POROSITY + "), not on the mass, "
+                                "since the density is not bounded; M9 weighs the parts", unit="ratio"),
 
     # ---- print settings (README) ----------------------------------------------------------------------------------
-    "print_nozzle_c": Param(255, U_ORCA_PET + " (nozzle_temperature 255, range 220-260; read 2026-12-05)",
-                            unit="C"),
-    "print_bed_c": Param(70, U_ORCA_POLYLITE + " (hot_plate_temp 70 for Polymaker PolyLite PETG; read "
-                             "2026-12-05)", unit="C"),
-    "print_flow": Param(0.95, U_ORCA_POLYLITE + " (filament_flow_ratio 0.95; read 2026-12-05)", unit="ratio"),
-    "print_fan_pct": Param((40, 90), U_ORCA_POLYLITE + " (fan_min_speed 40, fan_max_speed 90; read 2026-12-05)",
-                           unit="%"),
+    "print_nozzle_c": Param(255, U_ORCA_PET + " (nozzle_temperature 255, range 220-260; read 2026-12-05); inside "
+                                 f"the 240-260 C of the Polymaker PETG wiki (UNVERIFIED: search extract of "
+                                 f"{U_POLYMAKER_WIKI}, seen 2026-12-05)", unit="C"),
+    "print_bed_c": Param(70, U_ORCA_POLYLITE + " (hot_plate_temp 70; read 2026-12-05). PolyLite PETG (PB01003) is "
+                             "not the BOM's Polymaker PETG (PB05003, data/lofi-parts.yaml#polymaker-petg-1kg notes); "
+                             "70 C is the top of the 60-70 C in the Polymaker PETG wiki (UNVERIFIED: search extract of "
+                             + U_POLYMAKER_WIKI + ", seen 2026-12-05); the M8 fit print confirms", unit="C"),
+    "print_flow": Param(0.95, U_ORCA_POLYLITE + " (filament_flow_ratio 0.95; read 2026-12-05); a starting value from "
+                              "the PolyLite PETG profile, not the BOM's Polymaker PETG; the M8 fit print confirms",
+                        unit="ratio"),
+    "print_fan_pct": Param((20, 60), f"UNVERIFIED: search extract of {U_POLYMAKER_WIKI} (Polymaker PETG [new], the "
+                                     "BOM's filament: cooling fan 20-60 %; seen 2026-12-05; the wiki does not answer "
+                                     f"here). CONFLICT: {U_ORCA_POLYLITE} (PolyLite PETG, a different SKU) has "
+                                     "fan_min_speed 40, fan_max_speed 90 (read 2026-12-05)", unit="%"),
     "print_max_vol": Param(10, U_ORCA_PET + " (filament_max_volumetric_speed 10; read 2026-12-05)",
                            unit="mm3/s"),
     "print_layer_h": Param(0.2, "ASSUMED: layer height for a 0.4 mm nozzle (snapfit-scad printed its PLA snap at "
                                 "0.05 mm, " + U_SNAPFIT + ", read 2026-12-05); drop to 0.1 mm if the M8 fit print "
                                 "shows rough pins or snaps"),
-    "print_perimeters": Param(4, "ASSUMED: 4 perimeters, so the 1.6 mm walls print solid in 0.4 mm lines "
-                                 "(snapfit-scad used 3 in PLA, " + U_SNAPFIT + ", read 2026-12-05); M9 weighs the "
-                                 "result", unit="count"),
+    "print_perimeters": Param(4, U_PIPECLIP + " ('Material: PETG ...', 'Perimeters: 4 walls for strong clip arms'; "
+                                 "read 2026-12-05); the 1.6 mm walls then print solid in 0.4 mm lines (snapfit-scad "
+                                 "used 3 in PLA, " + U_SNAPFIT + ")", unit="count"),
+    "print_brim": Param(5.0, "ASSUMED: brim on the strap and collar clips, which print standing on end; M8 fit print "
+                             "(basis: " + U_SNAPFIT + " 5 mm brim on its PLA snap part; read 2026-12-05)"),
     "print_infill_pct": Param(25, "ASSUMED: 25 % gyroid as snapfit-scad's PLA snap part (" + U_SNAPFIT + ", read "
                                   "2026-12-05), not tested in PETG; the thin parts print near-solid anyway; M9",
                               unit="%"),

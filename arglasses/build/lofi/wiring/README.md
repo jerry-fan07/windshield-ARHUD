@@ -1,6 +1,6 @@
 # LoFi wiring: connection list and diagram (B-8)
 
-The cable list of `designs/lofi/design.md` rev 1.2 section 4 (C1-C5), the G2-Pi BLE link and the G2's Chums cord.
+The cable list of `designs/lofi/design.md` rev 1.2 section 4 (C1-C5, unchanged in rev 1.3), the G2-Pi BLE link and the G2's Chums cord.
 It is machine-readable, in `lofi_wiring.py` (`CONNECTIONS`). Each entry gives:
 
 - both endpoints and their connector types;
@@ -10,7 +10,8 @@ It is machine-readable, in `lofi_wiring.py` (`CONNECTIONS`). Each entry gives:
 - a source.
 
 Lengths that a data record gives are read from that record. C2 is
-`data/lofi-parts.yaml#monoprice-cat6-patch-7ft-2306.length_m` (2.13 m), and C3 is
+`data/lofi-parts.yaml#monoprice-cat6-patch-7ft-2306.length_m` (2.13 m, derived from the 7 ft listing title,
+UNVERIFIED in the record), and C3 is
 `data/lofi-parts.yaml#rpi-5-camera-cable-200mm.length_mm` (200 mm, UNVERIFIED in the record). Nothing here is a
 measurement. M10 checks the C2 and C4 reach, the slack and the breakaway.
 
@@ -70,7 +71,8 @@ pouch, with no ties.
 - **Head-worn signal lines.** Every `bom.csv` line marked `head_worn` true that carries a signal appears in the
   list. Those are the G2 (BLE), the Camera Module 3 (C1), the U6248 kit (C1, C2) and the Cat6 cable (C2). The
   head-worn lines with no signal are passive by their item text: the OG110AF spectacles, the Chums retainer, the
-  TELESIN strap and the PETG filament. A test checks this against `bom.csv`.
+  TELESIN strap and the PETG filament. A replacement protector, goggle, eyewear, cord or retainer line also counts
+  as passive (`PASSIVE_RE`). A test checks this against `bom.csv` and keeps the four known signal lines as signal.
 - **Flex runs.** The two CSI flex runs are C1 (80 mm, on the head) and C3 (200 mm, in the pouch); the LAN extender
   carries the link between them. A test holds every flex run to 500 mm or less.
 - **Breakaway (section 4, M10).** The Tx-end RJ45 plug has its latch tab cut off, and every clip holds by friction

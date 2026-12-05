@@ -140,8 +140,8 @@ with a `serial` and an `acquired` that reads as above; **the reading date not be
 after delivery); `bom_ref` on the tier's BOM; **the citing value within 2% of value** (a params leaf's `v`, or a data
 spec's `v`); **`backs:` names the citing site** (P15(c): the params leaf's dotted path, or
 `data/<file>.yaml#<id>.<spec_key>` when a data spec's src cites the record). A record cited from any other site grades
-0 (`MEASURED (a) backs`). A `MEASURED:` named inside a `derived:` or `UNVERIFIED:` text is not bound (it is capped at
-0.5 anyway).
+0 (`MEASURED (a) backs`). A bom.csv source cell is such another site: no record backs a BOM line, so a `MEASURED` cell
+grades 0. A `MEASURED:` named inside a `derived:` or `UNVERIFIED:` text is not bound (it is capped at 0.5 anyway).
 
 Not checked by the grader, so the integrity red team checks every new record: that the record file was first
 committed after STATE.md "Build status" records delivery of the measured part (order id and date), and that the
@@ -153,8 +153,11 @@ only if all hold: (1) every P2(a) and P1 check passes, with `value` 1 or 0 (numb
 (pass) or 0 (fail) (YAML `true`/`false` fail) and `n` = the number of readings; (2) `v` is true exactly when `value`
 is 1; (3) the leaf is not under `ai.policy.` (a configuration choice, not a test outcome) and is not `safety.z87`, and
 a data spec whose key starts with `z87` never cites one (P12); (4) one line of `designs/<tier>/design.md` contains both
-the record's method id and the leaf's dotted path (LoFi M23 does; HiFi must write `FM-15`, not `15`, first). The
-record's `backs:` names the leaf (P15(c)). `check()` called without a citing site never accepts a true/false value.
+the record's method id and the leaf's dotted path (LoFi M23 does; HiFi FM-15 does once the FM table writes `FM-15`,
+not `15`, which the cycle-4 HiFi designer item does). The record's `backs:` names the leaf (P15(c)). When the leaf
+cites a data spec whose own src is the record, (3) still holds for the leaf (an `ai.policy.` leaf grades 0 through
+any data spec), `backs:` names the spec, and the (4) line names the method, the spec and the leaf. `check()` called
+without a citing site never accepts a true/false value.
 The integrity red team checks that `n` is at least the trial count in the method row (M23: 20 shakes + 20 bends = 40).
 
 **Dry runs are not measurements** (CYCLE.md, P1). Every file a dry run, mock or replay writes begins with the line
@@ -253,13 +256,16 @@ In force (`calc/metrics.py` `z87()`); R-SAF-1 stays one hard row. `z87` is true 
    `head_worn: true` line of the tier's `bom.csv` (the marking of a protector that is actually bought). A
    standard-text record (`eyepro-ansi-*`), a part not on the BOM, a URL or a `MEASURED:` src cited directly fails.
 3. **No log backs `safety.z87` (P12, `cycles/c004/rule-review/P12.md`).** The chain is the `safety.z87` src, the src
-   of every `data/<f>.yaml#<id>.<key>` it names, and theirs in turn, up to `calc.sources.MAX_HOPS` record hops. No
-   `MEASURED` token (also inside a `derived:` or `UNVERIFIED:` text), and no whitespace token that begins
-   `measurements/` or `build/` once `()[],;'"` are stripped, may appear anywhere in it, whatever grade
-   `measurement()` would give it. If one does, `z87` is false and R-SAF-1 hard-fails with the reason ending `(P12)`;
-   `python3 -m calc.sources` reports the same reason as an ERROR on `safety.z87`. A URL that contains `/build/` is
-   not such a token. This check runs before conditions 1 and 2. The `build/<tier>/safety/` exemption of the old
-   condition 3 is deleted.
+   of every `data/<f>.yaml#<id>.<key>` it names (wherever the reference sits in the text, as `calc.sources` finds
+   named inputs: in backticks, after `=`, before a full stop), and theirs in turn, up to `calc.sources.MAX_HOPS` + 1
+   record hops (one more than P12 names, so no chain the old P5 check covered is dropped). No `MEASURED` token (also
+   inside a `derived:` or `UNVERIFIED:` text), and no path that begins `measurements/` or `build/`, may appear
+   anywhere in it, whatever grade `measurement()` would give it. A path counts wherever it starts in the text: after a
+   space, a quote, a backtick, `(`, `<` or `=`, after `./`, or after `arglasses/` (the rule text's whitespace token
+   with `()[],;'"` stripped is one case). If one does, `z87` is false and R-SAF-1 hard-fails with the reason ending
+   `(P12)`; `python3 -m calc.sources` reports the same reason as an ERROR on `safety.z87`. A URL that contains
+   `/build/`, and a path inside another path (`bench/build/`, `rebuild/`), is not such a path. This check runs before
+   conditions 1 and 2. The `build/<tier>/safety/` exemption of the old condition 3 is deleted.
 
 The marking read on the delivered protector (LoFi M26; HiFi GOGGLE-MARK, the marking step of FM-1) is the user's own
 wear-gate record in `build/<tier>/safety/wear-gate.yaml` only. It never enters a src, grade, score, claimed value or
@@ -278,8 +284,10 @@ first committed `wear-gate.yaml`.
 
 A bom.csv line has no tag column, so a tag later in the source cell is the line's tag, but only as an upper-case whole
 word: `ASSUMED` grades the line 0, `UNVERIFIED` or `CONFLICT` caps it at 0.5. Prose such as "no price conflict" or
-"was unverified" is not a tag; the lint WARNs on a lower-case tag word. A cell that starts `UNVERIFIED` or `derived` is
-graded whole, by its named inputs.
+"was unverified" is not a tag, and neither is a word that only contains one ("conflicts", "ASSUMEDLY",
+"ASSUMED_shipping"); the lint WARNs on each such word, so a tag never vanishes silently. A cell that starts
+`UNVERIFIED` or `derived` is graded whole, by its named inputs, and grades 0 if it contains `assumed` in any case
+(P15(a)); the lint does not WARN on its words.
 
 ### bom.csv `kind` column (P10)
 

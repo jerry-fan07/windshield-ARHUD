@@ -309,9 +309,11 @@
     data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-imx378 and re-read with curl 2026-12-05. Rev 2.1 (cycle 4): the
     price is the AF product's $79.99 search extract (UNVERIFIED, grade 0.5), no longer the FF product's $84.99 carried
     as ASSUMED; it is still not read on a vendor page (hosts in price_src). The docs catalog says the module fits 'any of
-    the RVC2 OAK-FFC baseboards (OAK-FFC 3P, OAK-FFC 4P, ...)' and the 4P has two 4-lane MIPI ports (A and D) for colour
-    cameras (https://docs.luxonis.com/hardware/products/OAK-FFC-IMX378 page HTML and
-    https://docs.luxonis.com/hardware/products/oak-ffc-4p.md, read with curl 2026-12-05 by the cycle-4 scout); the
+    the RVC2 OAK-FFC baseboards (OAK-FFC 3P, OAK-FFC 4P, ...)' (https://docs.luxonis.com/hardware/products/OAK-FFC-IMX378
+    page HTML, read with curl 2026-12-05 by the cycle-4 scout), and the 4P has 'Up to 4 cameras: two 2-lane MIPI and two
+    4-lane MIPI' (https://docs.luxonis.com/hardware/products/oak-ffc-4p.md, re-read with curl by the cycle-4 fixer);
+    which sockets are 4-lane is not stated on the pages read (the worker's 'ports A and D' was not on the page), so the
+    board silkscreen is checked at build step 4 and the IMX378 goes on a 4-lane socket; the
     Arducam B0414 alternative is data/hifi-rev2-1.yaml#hifi-rev2-1-arducam-b0414. Runs at the 15 fps design setting over USB (see
     luxonis-oak-ffc-4p.usb_bandwidth_rev2_gbps). Light check: the Raspberry Pi libcamera tuning file for this sensor,
     https://raw.githubusercontent.com/raspberrypi/libcamera/main/src/ipa/rpi/pisp/data/imx378.json (read with curl
@@ -973,4 +975,9 @@
     (data/hifi-rev2-1.yaml#hifi-rev2-1-registration-budget.prediction_residual_constant_accel_33ms); the 46.7 ms spec
     above is kept as the rev 2 history. A cycle-4 scout could not open a primary copy either (msl.cs.illinois.edu,
     lavalle.pl, IEEE, ResearchGate and the Oculus blog hosts refused the proxy), so the three 20 ms values stay
-    UNVERIFIED.
+    UNVERIFIED. A cycle-4 red-team search extract of the paper text (typeset.io / scribd copies, 2026-12-05) gives
+    average errors 1.46302 / 0.19395 / 0.07596 deg at 20 ms for no prediction / constant rate / constant
+    acceleration, matching the values above; still an extract, still UNVERIFIED. LaValle's IMU ran at 1 kHz; the
+    HiFi's BNO086 runs at 200 Hz (400 Hz is the stable maximum, data/hifi-rev2-1.yaml#hifi-rev2-1-registration-budget
+    registration_err_deg_imu_options), and Monado ships only a constant-rate predictor because angular acceleration is
+    'way too noisy' (data/hifi-rev2-1.yaml#hifi-rev2-1-monado-frame-pacing.stock_pose_predictor).

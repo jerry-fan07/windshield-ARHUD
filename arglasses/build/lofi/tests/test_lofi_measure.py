@@ -78,7 +78,9 @@ def check_record(path: Path) -> dict:
     assert f"| {rec['method']} |" in (ARGLASSES / "designs" / "lofi" / "design.md").read_text()
     assert rec["instrument"] == C.DRY and rec["unit_id"] == C.DRY
     b = rec["backs"]
-    if b.startswith("data/"):
+    if b.startswith("none:"):
+        pass  # backs no site on purpose: graded 0 if cited as a MEASURED src anywhere (P15(c))
+    elif b.startswith("data/"):
         f, _, rest = b[len("data/"):].partition("#")
         rid, _, key = rest.partition(".")
         recs = {r["id"]: r for r in yaml.safe_load((ARGLASSES / "data" / f).read_text())}
@@ -181,6 +183,164 @@ def test_missed_photon_is_reported_not_paired_to_the_next_send(tmp_path):
     assert res["events"][0]["latency_ms"] == pytest.approx(250.0, abs=1.0)
 
 
+def test_sendlog_base_maps_non_contiguous_exports_by_anchor_width_code(fixture_m1):
+    """Exports with dead time between them (here every other file is missing): each file is tied to its own host anchor
+    through the pulse-width code, not to the next anchor in sequence."""
+    fx = fixture_m1
+    keep = fx["pd_csv"][::2]
+    traces = [M1.read_openhantek_csv(p) for p in keep]
+    res = M1.analyse_traces(traces, M1.AnalyseConfig(time_base="sendlog"), M1.read_send_log(fx["send_log"]))
+    assert [f["anchor_index"] for f in res["per_file"]] == [[2 * i] for i in range(len(keep))]
+    truth = np.asarray(fx["latency_ms"])
+    ok = [e for e in res["events"] if e["status"] == "ok"]
+    assert ok and res["n_missed"] == 0
+    assert max(abs(e["latency_ms"] - truth[e["k"]]) for e in ok) < 1.0  # each event has its own seq
+    widths = [f["anchor_width_ms"][0] for f in res["per_file"]]
+    assert widths == pytest.approx([M1.anchor_width_ms(2 * i) for i in range(len(keep))], abs=1.0)
+    over = M1.analyse_traces(traces[:2], M1.AnalyseConfig(time_base="sendlog", anchor_start=[0, 2]),
+                             M1.read_send_log(fx["send_log"]))  # manual override, one index per file
+    assert [f["anchor_index"] for f in over["per_file"]] == [[0], [2]]
+
+
+def test_anchor_every_needs_a_gpio_line(tmp_path, capsys):
+    rc = M1.main(["probe", "--mock", "--gpio", "none", "--anchor-every", "8", "--n", "4", "--out", str(tmp_path / "a")])
+    assert rc == 2 and "needs a GPIO line" in capsys.readouterr().err and not (tmp_path / "a").exists()
+
+
+def test_photodiode_ripple_keeps_the_record_dryrun_and_smoothing_recovers(tmp_path, capsys):
+    """PWM on the bright level (here 480 Hz, 50% duty, aliased at 2 kS/s; the G2's is unpublished) pairs early
+    crossings, about 145 ms against a true 250 ms: the analyser counts the surplus crossings and keeps the record
+    DRYRUN; --pd-smooth-ms 5 recovers the true 250 ms."""
+    t = np.arange(0, 9.0, 0.0005)
+    starts = np.arange(0.3, 7.5, 0.6)
+    mk = (np.searchsorted(starts, t, side="right") % 2) * 3.3
+    lit = (np.searchsorted(starts + 0.25, t, side="right") % 2).astype(float)
+    pd = 0.02 + 0.20 * lit * ((t * 480.0) % 1.0 < 0.5)
+    csv = tmp_path / "pwm.csv"
+    M1._write_scope_csv(csv, t, {"CH1": mk, "CH2": pd})
+    out = tmp_path / "a"
+    M1.main(["analyse", "--csv", str(csv), "--out", str(out), "--bootstrap", "100"])
+    text = capsys.readouterr().out
+    rec = check_record(out / "m1_record.yaml")
+    assert "WARNING" in text and any("photodiode crossings for" in w for w in rec["dryrun_reason"])
+    assert rec["report"]["median_ms"] < 200  # optimistic without smoothing
+    out2 = tmp_path / "b"
+    M1.main(["analyse", "--csv", str(csv), "--out", str(out2), "--bootstrap", "100", "--pd-smooth-ms", "5"])
+    capsys.readouterr()
+    rec2 = check_record(out2 / "m1_record.yaml")
+    assert not any("photodiode crossings for" in w for w in rec2["dryrun_reason"])
+    assert rec2["report"]["median_ms"] == pytest.approx(250.0, abs=3.0)
+
+
+def test_missed_events_and_a_short_window_keep_the_record_dryrun(tmp_path, capsys):
+    """A missed event, or --max-latency-ms below the default (it turns slow events into misses), keeps the record
+    DRYRUN and fails every branch verdict: the paired p95 alone would be optimistic."""
+    fx = M1.synth(tmp_path / "fx", n_events=40, seed=5)
+    out = tmp_path / "a"
+    M1.main(["analyse", "--csv", *fx["marker_csv"], "--out", str(out), "--bootstrap", "100", "--max-latency-ms", "255",
+             "--unit-id", "x", "--by", "t"])
+    capsys.readouterr()
+    rec = check_record(out / "m1_record.yaml")
+    rep = rec["report"]
+    assert rep["missed_events"] > 0 and rep["p95_ms"] <= 255
+    assert not rep["pass_pi_host_260"] and not rep["pass_phone_250"] and not rep["pass"]
+    assert not rep["pass_median_pi_host_260"]
+    assert any("missed events" in w for w in rec["dryrun_reason"])
+    assert any("--max-latency-ms 255" in w for w in rec["dryrun_reason"])
+    assert any("no --send-log" in w for w in rec["dryrun_reason"])
+
+
+def test_a_start_whose_window_runs_past_the_file_end_is_truncated_even_if_it_drew():
+    """Keeping the fast events at a file's edge and dropping the slow ones would bias the latencies low."""
+    starts = [{"file": "f", "k": 0, "t": 5.0, "dir": 1}, {"file": "f", "k": 1, "t": 9.9, "dir": -1}]
+    pd = [(5.2, 1), (9.95, -1)]
+    ev = M1.pair_events(starts, pd, "same", 0.0, 1.0, t_end=10.0)
+    assert [e["status"] for e in ev] == ["ok", "truncated"] and ev[1]["latency_ms"] is None
+
+
+def test_a_frame_exported_twice_is_refused(tmp_path, capsys):
+    fx = M1.synth(tmp_path / "fx", n_events=20, seed=2)
+    dup = tmp_path / "dup.csv"
+    dup.write_text(Path(fx["marker_csv"][0]).read_text())
+    rc = M1.main(["analyse", "--csv", fx["marker_csv"][0], str(dup), "--out", str(tmp_path / "a")])
+    assert rc == 2 and "exported twice" in capsys.readouterr().err
+
+
+def test_debounce_over_half_the_spacing_is_flagged():
+    """The 8 ms sweep (16 ms spacing): the 20 ms default merges successive photodiode steps; 5 ms keeps them."""
+    t = np.arange(0, 2.0, 0.0005)
+    st = np.arange(0.1, 1.5, 0.016)
+    mk = (np.searchsorted(st, t, side="right") % 2) * 3.3
+    pd = 0.02 + 0.08 * (np.searchsorted(st + 0.05, t, side="right") % 2)
+    tr = M1.Trace("x.csv", t, 0.0005, {"CH1": mk, "CH2": pd}, ",", True, ["CH1", "CH2"])
+    r20 = M1.analyse_traces([tr], M1.AnalyseConfig())
+    r5 = M1.analyse_traces([tr], M1.AnalyseConfig(debounce_ms=5))
+    assert r20["debounce_warning"] and not r5["debounce_warning"]
+    assert r5["n_pd_crossings"] == len(st) > r20["n_pd_crossings"]
+
+
+def test_ws_raw_logger_logs_raw_packets_from_a_websocket(tmp_path):
+    """The stdlib WebSocket client against a loopback server speaking RFC 6455: upgrade, a ping (answered), a
+    status.snapshot, two glasses.raw_packet events (one Even Hub, service byte 0xE0), then close."""
+    import base64
+    import hashlib
+    import socket
+    import struct
+    import threading
+    import lofi_measure_ws as W
+    from lofi_dryrun_io import LineWriter
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    port = srv.getsockname()[1]
+    got = {}
+
+    def frame(op, data):
+        n = len(data)
+        return bytes([0x80 | op]) + (bytes([n]) if n < 126 else bytes([126]) + struct.pack(">H", n)) + data
+
+    def serve():
+        c, _ = srv.accept()
+        req = b""
+        while b"\r\n\r\n" not in req:
+            req += c.recv(4096)
+        key = [ln.split(":", 1)[1].strip() for ln in req.decode().split("\r\n") if ln.lower().startswith(
+            "sec-websocket-key")][0]
+        acc = base64.b64encode(hashlib.sha1((key + W.WS_GUID).encode()).digest()).decode()
+        c.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                   f"Sec-WebSocket-Accept: {acc}\r\n\r\n").encode())
+        c.sendall(frame(0x9, b"hb"))
+        evs = [{"seq": 1, "kind": "status.snapshot", "data": {}},
+               {"seq": 2, "kind": "glasses.raw_packet", "data": {"source": "R", "size": 10,
+                                                                  "hex": "aa12010401" + "01e0" + "00" + "0a0b"}},
+               {"seq": 3, "kind": "glasses.raw_packet", "data": {"source": "L", "size": 9,
+                                                                  "hex": "aa12010201" + "0180" + "00" + "0c"}}]
+        for e in evs:
+            c.sendall(frame(0x1, json.dumps(e).encode()))
+        c.settimeout(2.0)
+        buf = c.recv(64)  # the pong (masked)
+        got["pong_opcode"] = buf[0] & 0x0F if buf else None
+        c.sendall(frame(0x8, struct.pack(">H", 1000)))
+        c.close()
+
+    th = threading.Thread(target=serve, daemon=True)
+    th.start()
+    w = LineWriter(tmp_path / "raw.jsonl", True)
+    lg = W.WsRawLogger(f"http://127.0.0.1:{port}", w)
+    th.join(timeout=5)
+    lg.stop(drain_s=0.2)
+    w.close()
+    srv.close()
+    sm = W.raw_summary(lg.records)
+    assert got.get("pong_opcode") == 0xA and lg.error is None
+    assert sm["n_raw_packets"] == 2 and sm["n_raw_evenhub"] == 1 and sm["n_raw_evenhub_by_source"] == {"R": 1}
+    rows = read_jsonl(tmp_path / "raw.jsonl")
+    assert first_line(tmp_path / "raw.jsonl") == DRYRUN and [r["service"] for r in rows if r["record"] ==
+                                                                 "raw_packet"] == [0xE0, 0x80]
+    assert W.packet_service("zz") is None and W.packet_service("bb0000000000e0") is None
+
+
 # ================================================================================================ M1 probe
 def test_probe_mock_1000_ordered_sends_per_interval(tmp_path, capsys):
     """Acceptance (3): 1,000 sends per interval (100/50/20/8 ms) against the loopback mock, in order, with host
@@ -202,29 +362,46 @@ def test_probe_mock_1000_ordered_sends_per_interval(tmp_path, capsys):
         rec = check_record(out / f"m1_probe_i{i}.yaml")
         sm = rec["summary"]
         assert sm["n_sent"] == 1000 and sm["http_failures"] == 0 and sm["log_order_ok"] is True
-        assert sm["server_order_ok"] is True and rec["backs"] == "latency.fast.gateway_queue"
+        assert sm["server_order_ok"] is True and rec["backs"].startswith("none:")
+        assert rec["date_kind"].startswith("capture") and sm["ws_raw"] is None
         mock_log = read_jsonl(out / f"m1_probe_i{i}_mock_gateway.jsonl")
         seqs = [r["cue_seq"] for r in mock_log if r.get("cue_seq") is not None]
         assert seqs == [str(k) for k in range(1000)]
 
 
 def test_probe_below_interval_reports_the_replacement_limitation(tmp_path, capsys):
-    """Spaced below the queue interval: the probe cannot see replacements through the API, says so, and flags every
-    send at risk; at the runtime's 2 x interval spacing none is at risk."""
+    """Spaced below the queue interval: the probe claims no replacement count, says why (and names the raw-packet
+    channel), and flags every send at risk. At the runtime's 2 x interval spacing (16 ms at 8 ms) the modelled drain of
+    a dense text is 8 + 8 ms, so none is at risk with the ASSUMED 0 ms per write, and every one with any write time
+    on top."""
     out = tmp_path / "p"
     rc = M1.main(["probe", "--mock", "--interval-ms", "8", "--n", "40", "--spacing-ms", "1", "--out", str(out),
                   "--warmup-gap-ms", "0"])
     text = capsys.readouterr().out
-    assert rc == 0 and "not detectable through the gateway API" in text
+    assert rc == 0 and "replaced sends: not counted" in text and "glasses.raw_packet" in text
     sm = C.read_record(out / "m1_probe_i8.yaml")["summary"]
-    assert sm["replaced_detectable"] is False and "not detectable" in sm["replaced_limitation"]
+    assert sm["replaced_detectable"] is False and "--debug-raw-events" in sm["replaced_limitation"]
     assert sm["at_risk_of_replacement"] == 39 and sm["expected_replaced_model"] > 30
     out2 = tmp_path / "p2"
-    M1.main(["probe", "--mock", "--interval-ms", "8", "--n", "20", "--out", str(out2), "--warmup-gap-ms", "0",
-             "--write-ms", "0"])
+    M1.main(["probe", "--mock", "--interval-ms", "8", "--n", "20", "--out", str(out2), "--warmup-gap-ms", "0"])
+    out3 = tmp_path / "p3"
+    M1.main(["probe", "--mock", "--interval-ms", "8", "--n", "20", "--out", str(out3), "--warmup-gap-ms", "0",
+             "--write-ms", "50"])
     capsys.readouterr()
     sm2 = C.read_record(out2 / "m1_probe_i8.yaml")["summary"]
-    assert sm2["spacing_ms"] == pytest.approx(16.0) and sm2["at_risk_of_replacement"] == 0
+    assert sm2["spacing_ms"] == pytest.approx(16.0) and sm2["write_estimate_ms"] == pytest.approx(8.0)
+    assert sm2["drain_period_model_ms"] == pytest.approx(16.0) and sm2["at_risk_of_replacement"] == 0
+    assert C.read_record(out3 / "m1_probe_i8.yaml")["summary"]["at_risk_of_replacement"] == 19
+
+
+def test_write_model_follows_the_gateway_framing():
+    """ea00f2b: 17 B of Even Hub protobuf around a 128 B+ text (14 B under 128), 236 B packets plus a CRC-only packet
+    when the last chunk is exactly 236 B, and the 8 ms gap only between packets."""
+    assert M1.even_hub_text_bytes(293) == 310 and M1.even_hub_text_bytes(14) == 28
+    assert [M1.ble_packets(n) for n in (0, 1, 235, 236, 237, 472, 473)] == [1, 1, 1, 2, 2, 3, 3]
+    dense = len(M1.probe_text(0, 100, True).encode())
+    assert dense == 293 and M1.write_estimate_ms(dense) == pytest.approx(8.0)
+    assert M1.write_estimate_ms(len(M1.probe_text(1, 100, False).encode())) == 0.0
 
 
 def test_probe_counts_http_failures(tmp_path, capsys):
@@ -365,7 +542,24 @@ def test_m3_jsonl_metadata_formats_and_transfer_record(tmp_path, capsys):
     assert M3.main(["--mode", "binned", "--input", str(jl), "--out", str(out)]) == 0
     capsys.readouterr()
     rec = check_record(out / "m3_binned_transfer_record.yaml")
-    assert rec["backs"] == "latency.fast.transfer" and rec["value"] == pytest.approx(9.0, abs=1e-3)
+    assert rec["backs"].startswith("none:") and rec["value"] == pytest.approx(9.0, abs=1e-3)  # binned: not the leaf
+    # full mode at the nominal rate: the hand-off record backs latency.fast.transfer; ExposureTime is also subtracted
+    f = M3.MODES["full"]
+    pf = int(1e9 / f.fps)
+    rows_f = [{"seq": k, "SensorTimestamp": 10**12 + k * pf, "FrameDuration": int(1e6 / f.fps), "ExposureTime": 4000,
+               "t_arrival_boottime_ns": 10**12 + k * pf + pf + 12_000_000} for k in range(60)]
+    jf = tmp_path / "full.jsonl"
+    jf.write_text(DRYRUN + "\n" + "\n".join(json.dumps(r) for r in rows_f) + "\n")
+    outf = tmp_path / "of"
+    assert M3.main(["--mode", "full", "--input", str(jf), "--out", str(outf)]) == 0
+    assert M3.main(["--mode", "full", "--fps", "15", "--input", str(jf), "--out", str(tmp_path / "ofps")]) == 0
+    capsys.readouterr()
+    rf = check_record(outf / "m3_full_transfer_record.yaml")
+    assert rf["backs"] == "latency.fast.transfer" and rf["value"] == pytest.approx(12.0, abs=1e-3)
+    assert rf["minus_exposure_ms"]["median"] == pytest.approx(8.0, abs=1e-3)
+    rfps = check_record(tmp_path / "ofps" / "m3_full_transfer_record.yaml")
+    assert rfps["backs"].startswith("none:")
+    assert any("nominal fps overridden" in w for w in rfps["dryrun_reason"])
 
 
 def test_m3_run_without_rpicam_writes_nothing(tmp_path, monkeypatch, capsys):
@@ -373,6 +567,41 @@ def test_m3_run_without_rpicam_writes_nothing(tmp_path, monkeypatch, capsys):
     out = tmp_path / "none"
     assert M3.main(["--mode", "full", "--run", "--out", str(out)]) == 2
     assert "rpicam-vid is not installed" in capsys.readouterr().err and not out.exists()
+
+
+def test_m3_run_asks_rpicam_for_the_margin_so_a_full_run_is_not_short(tmp_path, monkeypatch, capsys):
+    """rpicam-vid counts -t from StartCamera (rpicam-apps apps/rpicam_vid.cpp), so the frame span is shorter than -t:
+    --run asks for 600 + 5 s, and a camera whose first frame lands 150 ms after start still gives a span >= 600 s."""
+    seen = {}
+
+    def fake_run(cmd, capture_output, text, timeout):
+        t_ms = int(cmd[cmd.index("-t") + 1])
+        seen["t"], seen["timeout"] = t_ms, timeout
+        per_us = 1e6 / M3.MODES["full"].fps
+        ts = np.arange(150_000.0, t_ms * 1000.0, per_us).astype(np.int64)
+        Path(cmd[cmd.index("--save-pts") + 1]).write_text(
+            M3.PTS_HEADER + "\n" + "\n".join(f"{x // 1000}.{x % 1000:03d}" for x in ts) + "\n")
+        return types.SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(M3.shutil, "which", lambda name: "/usr/bin/rpicam-vid")
+    monkeypatch.setattr(M3.subprocess, "run", fake_run)
+    monkeypatch.setattr(M3, "host_is_pi5", lambda: True)
+    out = tmp_path / "run"
+    assert M3.main(["--mode", "full", "--run", "--dry-run", "--unit-id", "pi-x", "--by", "t", "--out", str(out)]) == 0
+    capsys.readouterr()
+    assert seen["t"] == 605000 and seen["timeout"] >= 605
+    rec = check_record(out / "m3_full_record.yaml")
+    assert rec["duration_s"] >= 600 and rec["date_kind"].startswith("capture")
+    assert not any(w.startswith("not the protocol: run of") for w in rec["dryrun_reason"])
+    assert first_line(out / "m3_full.pts") == DRYRUN
+
+
+def test_m3_overrides_keep_the_record_dryrun(tmp_path, capsys):
+    out = tmp_path / "g"
+    assert M3.main(["--mode", "full", "--synth", "7", "--gap-factor", "10", "--out", str(out)]) == 0
+    capsys.readouterr()
+    rec = check_record(out / "m3_full_record.yaml")
+    assert rec["drops"] == 0 and any("drop rule changed" in w for w in rec["dryrun_reason"])
 
 
 def test_m3_picamera2_logger_with_a_fake_camera(tmp_path, capsys):
@@ -409,7 +638,7 @@ def test_m3_picamera2_logger_with_a_fake_camera(tmp_path, capsys):
             pass
 
     p = tmp_path / "pc.jsonl"
-    n = M3.log_picamera2(p, m, 0.0, dry=True, factory=Cam)
+    n = M3.log_picamera2(p, m, 0.0, dry=True, factory=Cam, margin_s=0.0)
     assert n == 30 and first_line(p) == DRYRUN
     rows = read_jsonl(p)
     assert [r["seq"] for r in rows] == list(range(30)) and all("t_arrival_boottime_ns" in r for r in rows)
@@ -417,7 +646,9 @@ def test_m3_picamera2_logger_with_a_fake_camera(tmp_path, capsys):
 
 
 # ================================================================================================ M4
-def test_m4_times_10000_events_from_an_exported_session(tmp_path, capsys):
+def test_m4_times_10000_cue_events_from_exported_sessions(tmp_path, capsys):
+    """Readings are cue events (observations that returned an alert), timed with the label compare, Engine.observe and
+    the render with the guard check; 10 distinct exported sessions; every observation is reported apart."""
     out = tmp_path / "m4"
     assert M4.main(["--out", str(out)]) == 0
     text = capsys.readouterr().out
@@ -425,8 +656,28 @@ def test_m4_times_10000_events_from_an_exported_session(tmp_path, capsys):
     rec = check_record(out / "m4_record.yaml")
     assert rec["method"] == "M4" and rec["backs"] == "latency.fast.decide" and rec["n"] >= 10000
     assert rec["matcher"] == "exact" and rec["summary_ms"]["p95"] >= rec["summary_ms"]["median"]
-    assert rec["sessions"][0]["procedure"] == "WL-1" and rec["sessions"][0]["compares"] > 0
+    assert len(rec["sessions"]) == M4.DEFAULT_SEEDS and all(x["procedure"] == "WL-1" for x in rec["sessions"])
+    assert sum(x["compares"] for x in rec["sessions"]) > 0 and sum(x["cue_events"] for x in rec["sessions"]) >= 10000
+    assert rec["all_events_ms"]["n"] > rec["n"] and rec["object_events_ms"]["n"] > 0
+    assert all(x["input_provenance"].startswith("simulated") for x in rec["sessions"])
+    assert rec["passes"] >= 1 and rec["distinct_observations"] > 0
     assert first_line(out / "m4_session_WL-1_s3.jsonl") == DRYRUN  # simulator output is marked too
+
+
+def test_m4_renders_each_alert_inside_the_timed_window(tmp_path):
+    from assistant.procedure import load_all
+    procs = {p.id: p for p in load_all()}
+    policy, _ = M4.lofi_policy_and_matcher()
+    calls = []
+
+    class Rend:
+        def render(self, alert):
+            calls.append(alert)
+
+    header, obs = M4.read_session(M4.export_session(tmp_path, "WL-1", 3, []))
+    r = M4.time_decide([(procs[header["procedure"]], obs)], policy, min_events=1, renderer_factory=Rend)
+    assert r["passes"] == 1 and len(r["cue_ms"]) == r["per_session"][0]["cue_events"] > 0
+    assert len(calls) == r["per_session"][0]["alerts"] >= len(r["cue_ms"])
 
 
 # ================================================================================================ rules

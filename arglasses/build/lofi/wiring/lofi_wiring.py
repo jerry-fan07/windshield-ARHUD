@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""LoFi connection list and wiring diagram (designs/lofi/design.md rev 1.2 section 4 cable list C1-C5, the G2-Pi BLE
-link and the G2's Chums cord; backlog B-8).
+"""LoFi connection list and wiring diagram (designs/lofi/design.md rev 1.2 section 4 cable list C1-C5, unchanged in
+rev 1.3, the G2-Pi BLE link and the G2's Chums cord; backlog B-8).
 
     python3 build/lofi/wiring/lofi_wiring.py --out DIR    # lofi_wiring.txt, .dot and .json, each starting DRYRUN
 
@@ -154,8 +154,11 @@ CONNECTIONS: tuple[Connection, ...] = (
         notes="retention only, no signal; the grip on the G2 temple tip is M12, M23"),
 )
 
-# Head-worn BOM lines that carry no signal or power, by what the item text says they are.
-PASSIVE_RE = re.compile(r"\b(retainer|strap|filament|spectacles|goggle|pouch)\b", re.I)
+# Head-worn BOM lines that carry no signal or power, by what the item text says they are. The concurrent designer may
+# replace the protector or add a retainer line (Q4), so eyewear, protector and cord words count as passive too;
+# "safety glasses" does not match the G2's "smart glasses".
+PASSIVE_RE = re.compile(r"\b(retainer|strap|filament|spectacles|goggles?|pouch|cord|protector|safety glasses|eyewear)\b",
+                        re.I)
 
 
 def bom_rows() -> list[dict]:
