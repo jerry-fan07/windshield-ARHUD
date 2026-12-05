@@ -45,5 +45,5 @@ class CodeReader:
             import cv2
             img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         res = self._z.read_barcodes(np.ascontiguousarray(img), formats=self.formats)
-        return [Code(text=r.text, format=str(r.format).split(".")[-1], position=str(r.position),
+        return [Code(text=r.text, format=getattr(r.format, "name", str(r.format)), position=str(r.position),
                      valid=bool(getattr(r, "valid", True))) for r in res if r.text]

@@ -19,6 +19,8 @@ INTERFERENCE (< 0), TIGHT (< the ASSUMED margin) or OK. It also checks the parts
 gives the minimum interior each sub-assembly needs. The go/no-go here is a screen before printing: FM-1 with the
 printed head unit inside a delivered goggle decides.
 
+Exit status: 0 GO, 1 NO-GO (the files are still written), 2 refused (bad output directory or input file).
+
 Output goes to --out or $ARGLASSES_OUT and never into the repository or a measurements/ folder. Every file begins
 with DRYRUN (the binary STL's free-text header; the first line of the JSON and STEP files). Masses are ESTIMATES
 (volume x PA12 density), never a src.
@@ -57,6 +59,8 @@ STATION_KEYS = ("pupil_half_separation", "temporal_station_x", "top_station_z")
 READING_KEYS = ("G1_pupil_mark_separation", "G2_inner_width_hinge", "G3_pupil_mark_to_inner_top",
                 "G4_pupil_mark_to_inner_bottom", "G5_seal_line_to_lens_at_pupil", "G6_seal_line_to_lens_temporal",
                 "G7_seal_line_to_lens_top", "G7_station_above_pupil_mark", "G8_cornea_behind_seal_line")
+H_CHECK_KEY = "H_inner_height_at_pupil"    # optional direct calliper height, a cross-check of G3 + G4
+H_CHECK_MAX = 2.0                          # derived: the template tolerances of G3 and G4 (1.0 mm each) added
 
 
 # ------------------------------------------------------------------------------------------------- boxes (pure)
@@ -260,7 +264,11 @@ def layout(ipd_set: float | None = None, user_ipd: float | None = None,
         put(f"chassis.post_lower_{side}", Box(x0, x1, low_y0, low_y1, p("post_bottom_z"), s_z0 + 1.0), "display",
             True, "printed")
     put("driver_board", Box(-p("drv_l") / 2, p("drv_l") / 2, d["y_mid"] - p("drv_w") / 2,
-                            d["y_mid"] + p("drv_w") / 2, d["rail_z1"], d["drv_z1"]), "driver", True, "bought")
+                            d["y_mid"] + p("drv_w") / 2, d["drv_z0"], d["drv_z1"]), "driver", True, "bought")
+    db = B["driver_board"]
+    so = p("standoff_inset")
+    put("chassis.standoffs", Box(db.x0 + so, db.x1 - so, max(db.y0 + so, s_y0), min(db.y1 - so, s_y1), d["rail_z1"],
+                                 d["drv_z0"]), "driver", True, "printed")
     put("brow_bar", Box(-xp1, xp1, min(d["brow_y0"], s_y0), d["brow_y1"], d["rail_z1"],
                         d["brow_z1"] + p("pocket_wall_h")), "brow", True, "printed")
     fz = d["brow_z1"]
@@ -322,12 +330,20 @@ def envelope_errors(doc) -> list[str]:
 
 
 def load_envelope(path: str | os.PathLike | None = None) -> dict:
-    """The envelope document at `path` (default goggle_envelope.yaml). Raises ValueError on schema errors."""
-    doc = yaml.safe_load(Path(path or ENVELOPE_PATH).read_text(encoding="utf-8"))
+    """The envelope document at `path` (default goggle_envelope.yaml), or a goggle_envelope_from_readings.json this
+    tool wrote (its DRYRUN first line is skipped). Raises ValueError on schema errors."""
+    text = Path(path or ENVELOPE_PATH).read_text(encoding="utf-8")
+    if text.startswith(DRYRUN + "\n"):
+        text = text[len(DRYRUN) + 1:]
+    doc = yaml.safe_load(text)
     errs = envelope_errors(doc)
     if errs:
         raise ValueError("; ".join(errs))
     return doc
+
+
+def _assumed_stations() -> dict:
+    return yaml.safe_load(ENVELOPE_PATH.read_text(encoding="utf-8"))["stations"]
 
 
 def readings_errors(doc) -> list[str]:
@@ -351,6 +367,15 @@ def readings_errors(doc) -> list[str]:
         for k in READING_KEYS:
             if k != "G8_cornea_behind_seal_line" and r[k]["v"] <= 0:
                 errs.append(f"readings.{k}: must be positive")
+        h = r.get(H_CHECK_KEY)
+        if isinstance(h, dict) and h.get("v") is not None:
+            if not _num(h["v"]):
+                errs.append(f"readings.{H_CHECK_KEY}: a number or null")
+            else:
+                s34 = r["G3_pupil_mark_to_inner_top"]["v"] + r["G4_pupil_mark_to_inner_bottom"]["v"]
+                if abs(h["v"] - s34) > H_CHECK_MAX:
+                    errs.append(f"readings.{H_CHECK_KEY} {h['v']} and G3 + G4 = {s34} differ by more than "
+                                f"{H_CHECK_MAX} mm: repeat G3, G4 and H (measure_goggle.md)")
     text = json.dumps(doc, default=str)
     if P._MEAS_TOKEN in text:
         errs.append("the readings sheet carries a measurement token; a raw sheet is not a reviewed record")
@@ -381,7 +406,8 @@ def readings_to_envelope(doc) -> dict:
             "pupil_half_separation": {"v": r["G1_pupil_mark_separation"][0] / 2,
                                       "tol": r["G1_pupil_mark_separation"][1] / 2, "unit": "mm",
                                       "src": f"{tag}: G1 / 2"},
-            "temporal_station_x": {"v": 60.0, "unit": "mm", "src": "measure_goggle.md G6 station"},
+            "temporal_station_x": {"v": float(_assumed_stations()["temporal_station_x"]["v"]), "unit": "mm",
+                                   "src": "measure_goggle.md G6 station (goggle_envelope.yaml stations)"},
             "top_station_z": {"v": r["G7_station_above_pupil_mark"][0], "unit": "mm", "src": f"{tag}: G7 station"},
         },
         "params": {
@@ -716,15 +742,13 @@ def build_chassis(L: Layout):
             ch = ch - _cyl_x(bd, r, x0 - 1, x1 + 1, y, 0.0)
         # Brow bar leg hole (vertical) through the rail end into the upper post block.
         ch = ch - _cyl_z(bd, r, d["sled_z0"] + 2, d["rail_z1"] + 1, sgn * (xp0 + xp1) / 2, d["y_mid"])
-    # Driver board standoffs at its corners, inset 3 mm.
-    db = L.boxes["driver_board"]
-    s = 3.0
-    for x in (db.x0 + 3, db.x1 - 3 - s):
-        for y in (db.y0 + 3, db.y1 - 3 - s):
-            y0 = max(y, d["sled_y0"])
-            y1 = min(y + s, d["sled_y1"])
-            if y1 > y0:
-                ch = ch + _box(bd, None, x, x + s, y0, y1, d["rail_z1"], d["drv_z0"])
+    # Driver board standoffs: square posts at the corners of the chassis.standoffs box (the board outline inset by
+    # standoff_inset, clipped to the rail).
+    sb = L.boxes["chassis.standoffs"]
+    s = p("standoff_w")
+    for x in (sb.x0, sb.x1 - s):
+        for y in (sb.y0, sb.y1 - s):
+            ch = ch + _box(bd, None, x, x + s, y, y + s, sb.z0, sb.z1)
     return ch
 
 
@@ -1075,7 +1099,7 @@ def main(argv: list[str] | None = None) -> int:
         write_dryrun_json(out / "fit_report.json", rep)
         _print_fit(rep)
         print(f"wrote {out}/fit_report.json (DRYRUN)")
-        return 0
+        return 0 if rep["go"] else 1
     man = export_all(out, L, env, step=args.step)
     for r in man["parts"]:
         print(f"{r['part']:20s} {r['volume_mm3']:10.1f} mm3  est {r['mass_g_estimate']:6.2f} g  "
@@ -1084,8 +1108,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"printed parts: est {t['printed_mass_g_estimate']} g (high {t['printed_mass_g_estimate_high']} g) vs the "
           f"{t['frame_mass_cap_g']['v']} g cap (ASSUMED, FM-2 weighs the print)")
     _print_fit(man["fit"])
+    if man["solid_interferences"]:
+        print("solid interferences: " + "; ".join(f"{i['pair']} {i['volume_mm3']} mm3"
+                                                 for i in man["solid_interferences"]))
     print(f"wrote {out}/manifest.json (DRYRUN)")
-    return 0
+    return 0 if man["fit"]["go"] else 1
 
 
 if __name__ == "__main__":

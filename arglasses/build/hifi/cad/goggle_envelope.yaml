@@ -9,8 +9,8 @@
 # measure_goggle.md replaces them on a delivered goggle: the user fills in goggle_readings_template.yaml (a copy
 # kept outside the repository), and `python3 build/hifi/cad/hifi_frame.py --readings FILE --fit-only --out DIR`
 # turns the readings into an envelope of this form and runs the fit check. This file changes only through a later
-# builder item, after STATE.md records the goggle's delivery and the readings are a reviewed record (B-25 log);
-# nothing under build/ is ever a src.
+# builder item, after STATE.md records the goggle's delivery and the readings are reviewed records under
+# measurements/hifi/ (designs/README.md record form); nothing under build/ is ever a src.
 #
 # tol is the half-range trusted for the value; the fit check uses the conservative end (each wall moved inward by
 # tol, each lens depth reduced by tol). The ASSUMED tolerances are the procedure's expected tolerances.

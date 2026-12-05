@@ -248,6 +248,10 @@ PARAMS: dict[str, Param] = {
                         f"({U_ADTTR034} PDF p.5 sec. 3.3); replace with the quoted board's drawing (B-53)"),
     "drv_standoff": Param(3.0, "ASSUMED: standoff under the driver board for its back-side parts; replace with the "
                                "quoted board's drawing (B-53)"),
+    "standoff_inset": Param(3.0, "ASSUMED: driver-board standoffs inset from the board outline; replace with the "
+                                 "quoted board's mounting holes (B-53)"),
+    "standoff_w": Param(3.0, "ASSUMED: square standoff post side; replace with the quoted board's mounting holes "
+                             "(B-53)"),
     # ---- printed frame: MJF PA12 (data/hifi-parts.yaml#hifi-frame-mjf-pa12) ------------------------------------
     "pa12_density": Param(1.01, f"{U_PA12_PMC} (Table 2, HP Jet Fusion 4200 PA12: 'Density of parts [g/cm3]: "
                                 "1.01'; read via the PMC OAI API 2026-12-05)", unit="g/cm3"),

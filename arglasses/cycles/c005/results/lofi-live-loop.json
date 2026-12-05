@@ -1,0 +1,26 @@
+{
+ "id": "lofi-live-loop",
+ "role": "builder",
+ "title": "Side lane (LoFi builder slot, critique c005 #1, B-11 re-scoped): the live catch loop",
+ "status": "fixer_failed",
+ "report": "cycles/c005/lofi-live-loop.md",
+ "done": false,
+ "quality": null,
+ "counts": null,
+ "summary": "I built the first live catch loop under build/lofi/live/ and it catches the wrong stock label on recorded WL-2 frames. Two things in the acceptance are not met as written. First, a repository-wide grep still finds model ids, in files I don't own. Second, the cloud 'done' answers advance attribution only when a config switch (default off) is on.\n\n**The catch.**\n- Frames: recorded 768 px WL-2 frames, rendered with bench/render.py. The t1 frame shows 'Stock 10 mg/mL' at t=10 and 11 s.\n- OCR: PP-OCRv5 mobile on onnxruntime, through bench/ppocr.py. It reads 'Stock 10 mg/mL' (confidence 0.991) and 'S1' (0.967).\n- Result: the attributor emits a wrong_object, and the engine raises ALERT \"Expected Stock 1 mg/mL, saw Stock 10 mg/mL\" at t=11 s. The ALERT reaches the mock gateway before the mix1 step starts at 14 s.\n- This passes with the real OCR adapter (the model files are present here) and with the recorded-OCR fixture.\n\n**Cloud step answers.**\n- By default a step answer goes to the engine only as a step_seen observation. It does not move the position. This follows the design, which keeps step reports as silent evidence (designs/lofi/design.md:1092, trust_sequence false).\n- With `cloud.step_done_next: true`, two 'done' answers in a row for the current step become a 'next' and move attribution from t1 to mix1. The acceptance test for \"step answers advance attribution\" runs with this switch on.\n- Detail answers move the position without the switch, through the attributor's own rule.\n\n**Timeouts.** A fake client that raises TimeoutError leaves the loop running. The cloud channel reports off, the status line reads \"NO CLOUD: step zone count detail\", and the ALERT is still posted.\n\n**Status line.** Every screen starts with the health token and the heartbeat glyph. The loop uses the other lane's lofi_health and its dispatcher hooks when they are present. Otherwise it falls back to its own backend wrapper, or to a do-nothing stand-in when health=None.\n\n**Camera.**\n- Picamera2: imported only when the camera opens; full-resolution still taken on demand, 4 ms exposure, two buffers, 1.5 s capture timeout.\n- A timeout shows \"NO CAM\". After 2 timeouts in a row the camera is restarted with lofi_health.CameraRestart. When it recovers, the display shows a screen asking about the steps passed while the camera was out.\n\n**Egress gate (P34(a)).** build/lofi/live/egress.py is off by default with an empty allow-list. It is the only module that imports the anthropic SDK or calls messages.create. It logs one line per request to `<session>.vlm.jsonl`, with DRYRUN first in tests. Tests (1)-(6) all pass. When I flipped the default to true, 3 tests failed; when I removed the gated-client check, 1 test failed.\n\n**CLI.** lofi_runtime.py now has `--replay | --live` as a required either-or pair, plus `--config` and `--frames`. Replay behaves as before. A live session file can be re-run with `--replay`.\n\n**Checks.**\n- build/lofi: 240 passed, 3 skipped.\n- Full suite: 1583 passed, 4 skipped.\n- calc.sources: 0 errors.\n- The example YAML parses.\n- No model id appears anywhere under build/lofi.\n\nExpected effect: no score change (build readiness). This retires the STATE.md 'live input loop' Not-ready entry.",
+ "rule_changes": [],
+ "issues_left": [
+  "rerun this lens next cycle",
+  "rerun this lens next cycle",
+  "rerun this lens next cycle"
+ ],
+ "followups": [
+  "Update build/lofi/README.md (not owned) with an index entry for build/lofi/live/ and the --live CLI. Acceptance: the README names live/loop.py, live/egress.py, config.example.yaml and `lofi_runtime.py --live --config`.",
+  "Wire live voice (lofi_cue_inputs Recognizer / Vosk) and the HID foot switch into LiveLoop in place of scripted inputs only. Acceptance: a test with FakeRecognizer utterances moves att.pos through Read('next', channel 'voice') with no inputs file.",
+  "Use lofi_health's EngineCheckpointer, restore_engine and sd_notify watchdog in LiveLoop (config keys checkpoint and watchdog). Acceptance: a test kills the loop mid-run, restarts it from the checkpoint and gets the same engine.cur; with NOTIFY_SOCKET set, a WATCHDOG=1 datagram goes out per loop cycle.",
+  "Run the loop on the delivered Pi 5 with Camera Module 3 (M17/M21 rows). Acceptance: a non-DRYRUN session.jsonl from a picamera2 + gateway run that contains the WL-2 wrong-stock ALERT, with capture and OCR latencies logged in reads.jsonl.",
+  "Decide how bench/ppocr.py reaches the Pi, or vendor the DB post-process into build/lofi/live. Acceptance: live/ocr.py imports nothing from bench/ and test_real_ocr_reads_the_fixture still passes.",
+  "Retire the STATE.md Build-status 'live input loop' Not-ready entry (integrator). Acceptance: STATE.md cites build/lofi/live/loop.py and test_lofi_live.py."
+ ],
+ "note": "Weekly usage limit reached 2026-12-05: some red-team lenses and the fixer did not run; issues_left holds the review points that were not applied."
+}

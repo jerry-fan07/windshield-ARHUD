@@ -1,0 +1,68 @@
+# Example run config for the LoFi live catch loop (build/lofi/live/loop.py).
+#   python3 build/lofi/runtime/lofi_runtime.py --live --config build/lofi/live/config.example.yaml --out DIR
+# Every key and default is in build/lofi/live/config.py (DEFAULTS), with its source or its ASSUMED tag.
+# Copy this file outside the repository for a site run and edit the copy.
+
+procedure: WL-2
+design: lofi
+session: null                # output name stem; null: live-<UTC time>
+
+# Egress (rule review P34 clause (a); the P6 site decision). Off, nothing leaves the Pi and the status line reads
+# "NO CLOUD: step zone count detail". A site that allows cloud checks sets egress_enabled to true in its own copy,
+# lists the exact API host below (e.g. the Anthropic API host) and provides a key through ANTHROPIC_API_KEY or
+# cloud.api_key_file. Keep it false in every file under build/lofi/ (a test checks).
+egress_enabled: false
+egress_allow_hosts: []
+
+camera:
+  backend: picamera2         # picamera2 (Pi 5 + Camera Module 3) | recorded (set frames)
+  frames: null               # recorded: a directory holding frames.jsonl and the images
+  capture_timeout_s: 1.5     # ASSUMED (config.py)
+  exposure_us: 4000          # designs/lofi/params.yaml camera.exposure_ms
+  buffer_count: 2
+  max_timeouts: 2            # ASSUMED (config.py)
+  restart_wait_s: 6.0        # lofi_health.RESTART_WAIT_S
+  period_s: 0.0
+
+ocr:
+  enabled: true
+  model: ppocrv5_mobile      # bench/ppocr.py MODELS (onnxruntime; the ncnn port is the later speed path)
+  det_post: qengineering_1.6
+  max_boxes: 4               # ASSUMED (config.py)
+  min_conf: 0.0
+  recorded: null             # a recorded-OCR JSON instead of the models (tests, replays)
+
+codes:
+  enabled: true
+  formats: [QRCode, DataMatrix, Code128]
+
+cloud:
+  model: "<set to a current Claude model id>"   # or the ARGLASSES_CLAUDE_MODEL environment variable
+  poll_s: 5.0                # designs/lofi/design.md section 2a
+  max_tokens: 1024           # ASSUMED (config.py)
+  timeout_s: 10.0            # ASSUMED (config.py)
+  max_retries: 1             # ASSUMED (config.py)
+  jpeg_quality: 90           # ASSUMED (config.py)
+  full_px: [1000, 563]       # designs/lofi/design.md section 2a
+  crop_max_px: 1000          # designs/lofi/design.md section 2a
+  thinking: null             # passed to the API only when set; what is accepted depends on the model
+  effort: null               # output_config.effort, only when set
+  api_key_file: null
+  step_done_next: false      # true: a cloud 'done' answer (k in a row) moves the position like a voice 'next'
+
+gateway:
+  backend: mock              # mock | gateway | console | memory
+  url: http://127.0.0.1:8765
+  config: null               # the gateway's YAML (logs ble.text_queue_interval_ms)
+  min_spacing_ms: null
+
+inputs: null                 # recorded runs: scripted inputs JSONL ({"t": 8.0, "voice": "next"})
+
+loop:
+  tick_s: 0.5
+  max_runtime_s: null
+  max_captures: null
+  tail_s: 30.0
+
+health:
+  stale_s: null              # null: lofi_health.STALE_S

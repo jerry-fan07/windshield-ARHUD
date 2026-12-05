@@ -116,7 +116,7 @@ def edit_text(text: str, pid: str) -> str:
         rest = _KEY_LINE.match(lines[i].rstrip("\r\n")).group(1).split("#", 1)[0].strip()
         if not rest and nxt[:1] in (" ", "\t", "-"):
             raise PickError(f"{PROCEDURE_KEY!r} holds a block, not a scalar; fix the config by hand")
-        comment = re.search(r"\s#.*$", lines[i].rstrip("\r\n"))   # keep an inline comment on the key's line
+        comment = re.search(r"\s+#.*$", lines[i].rstrip("\r\n"))   # keep an inline comment on the key's line
         lines[i] = new_line + (comment.group(0) if comment else "") + "\n"
     else:
         if lines and not lines[-1].endswith("\n"):

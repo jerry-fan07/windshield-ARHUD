@@ -46,6 +46,20 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    `assistant/sim/model.yaml`, you need a source, and the change must be listed in the cycle log under "Rule
    changes". The red team checks every such change first. Editing the simulator or scorer so that it favours one
    design is a refuted claim.
+   **Weight sources** (P36(b), adopted cycle 5, `cycles/c005/rule-review/P36.md`). A weight's `weight_src` takes one
+   form: `user: <README.md section, STATE.md user decision or B-id answer>, <date>`; `moved: <n> from <row id>,
+   cycle <N>, <rule-review file>` or `added: <n>, cycle <N>, <rule-review file>`; or `ASSUMED: replace with the user's
+   ranking (B-53)`. A URL or data/ record never sources a weight (context only); `calc/` and `eval/` never read `weight_src`.
+   A weight changes only with a `user:` source, or as a moved/added entry of a red-teamed Rule 3 change with private
+   before/after for both tiers. The red team refutes a weight change whose reason is a design's current credit or
+   evidence. Rows added or re-weighted from cycle 5 carry a `weight_src` at once; P36's analyst item adds the rest.
+   **Heed stays fixed** (P27(h), `cycles/c005/rule-review/P27.md`). The headline heeds ALERT and CUE at 1.0 and ASK at
+   `p_notice`: "the optimistic end", not an upper bound. No heed-versus-precision function or constant enters
+   model.yaml, or code that feeds a scored metric, until a later Rule-changes entry with its own red team meets
+   P27(h)(i)-(v). R-AI-9 (ALERT precision at sourced base rates) enters at weight 0 and goes to 4 only at P27(f)'s
+   pre-approved switch, after B-60 and with its per-channel silence check. Each `errors[].rate` then equals its
+   `data/error-base-rates.yaml#rate-*` central `per_run_rate`, and under P23(c) a transferred rate moves only to the
+   side that does not raise R-AI-9.
    **Procedures are rule inputs** (adopted cycle 3, `cycles/c003/rule-review/P3.md`). The scored procedure set is
    every file a scored simulator block loads, plus `SETTINGS` in `assistant/procedure.py`. Today that is
    `assistant.procedure.load_all()`, i.e. `assistant/procedures/*.yaml`; it covers `assistant/procedures/real/*.yaml`
@@ -55,7 +69,8 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    before/after (100 runs, seed 7) for both tiers: score, claimed, R-AI-4..8,
    `sensitivity.ask_probability_matching.recall`, and the asks/h of each procedure touched
    (`per_procedure.<id>.asks_per_hour`). A change to comments, `src` or `note` text only is logged as "text only",
-   with no run.
+   with no run. So is an edit to `example`, `source`, `unit`, `review` or `draft` only (P30(e)); it changes P19's
+   `inputs.procedures_sha256`, so the integrator reruns the scored sims.
    (2) *Source world values.* A changed value other than a `verify` list cites a source or says `ASSUMED: <what would
    replace it>`. A source is a `requirements/use-cases.md` row, an SOP page, or a `data/` record. `verify` lists are
    engine configuration: they need the run in (1) but no source.
@@ -65,7 +80,8 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    (4) *Enforcement.* The integration audit's `git diff <base> --` path list includes `assistant/procedures/`,
    `assistant/procedure.py`, `assistant/sim/`, `assistant/replay/` and `assistant/engine.py` (P16). A non-empty diff
    on those paths needs a matching Rule-changes entry. A changed numeric constant or default in `assistant/sim/*.py` counts as a model constant.
-   The list also holds `cycle/refused_hosts.txt` and `calc.sources.Z87_READ_HOSTS` (P24), and `assistant/sim/run.py`'s
+   The list also holds `cycle/refused_hosts.txt` and `calc.sources.Z87_READ_HOSTS` (P24), the `rate-*` records of
+   `data/error-base-rates.yaml` (P27(d)), `assistant/authoring/eval.py` (P31, clause (9)), and `assistant/sim/run.py`'s
    `STEP_TAG`, `SCORED_SEED`, `SCORED_RUNS`, `inputs_fingerprint`, `procedure_files` and `scored_file_problem` with
    their tests (P19): each change needs a Rule-changes entry with private before/after for both tiers.
    (5) *Derived `verify` is separate*: deriving `verify` from `errors[].commit` is a separate engine rule change,
@@ -97,6 +113,30 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    that quantity was seen before its source was found; where sources disagree it takes the one less favourable to the
    score. A change that lowers a tier's replay value by more than half its bootstrap interval while that tier's
    simulator asks/h does not fall is refused.
+   (8) *Real-mix recall is reported, not scored* (P28, adopted cycle 5, `cycles/c005/rule-review/P28.md`). R-AI-4/5/8
+   stay severity-weighted means over the scored modes (the pilot's estimand), with targets, zeros and weights unchanged.
+   `python3 -m assistant.sim.real_mix` reads `sim_<tier>.json` and the pinned mapping `data/error-taxonomy-coverage.yaml`
+   (every class mapping ASSUMED) and writes `real_mix_<tier>.json`: per mix, strict and broad coverage and class-share
+   recall, before-commit and protected; per domain the min and max, min first, never an average. `calc/`,
+   `eval/score.py` and `assistant/pilot/` never read the report or the mapping, and no `CORPUS_TOKENS` record supplies a
+   weight, target or zero. STATE.md quotes each domain's strict min and max beside R-AI-4/5/8. A fall in R-AI-4/5/8
+   from a mode added under (1) is an honest regression, logged with the coverage rise. A scored real-mix row is a new
+   Rule 3 proposal that meets P28 item 6(a)-(e).
+   (9) *Procedure authoring is reported, not scored* (P31, adopted cycle 5, `cycles/c005/rule-review/P31.md`). No row
+   scores SOP-to-procedure authoring. `python3 -m assistant.authoring.eval --runs <dir>` writes `authoring.json` (line 1
+   DRYRUN) against a sha256-pinned projection of `assistant/procedures/real/*.yaml`: missed or wrong gold safety items
+   (the headline), step F1 (name Jaccard >= 0.5, ASSUMED) and error-mode recall. A draft counts only beside its run
+   record (model id, date, code, prompt, schema and SOP sha256, raw response that re-parses to the draft byte for
+   byte); otherwise the report prints "not a run" or "stale run" and no figures. Figures on today's two golds read
+   "dev, in-sample". An edit to `real/*.yaml` that changes the projection needs a Rule-changes entry with the report
+   before and after, and a re-pin. Reviewer time comes only from a record the user writes. The integrator quotes the
+   headline and step F1, or "authoring: not a run", in STATE.md each cycle. A scored row must meet P31(g).
+   (10) *A declared scope never removes scored work* (P35(b), adopted cycle 5, `cycles/c005/rule-review/P35.md`). A
+   declared scope (classified zone, ramp, temperature, fluid) never removes a procedure, step or error mode from the
+   scored set and never changes a `setting`; such a change stays a (1)-(2) change with its own source and run. F10 rule
+   8 (`research/aviation-mx-domain.md`) stays the policy. Until a later Rule 3 review (P33(f), P35(e)), no requirement,
+   metric, READS entry or params leaf scores spectacle wearers, HAZLOC, temperature or fluid scope, and no designer
+   adds a `wear.rx*`, `safety.hazloc*`, `env.*` or `operating_temp*` leaf (P33(a), P35(a); the integration audit checks).
 4. **Honest regressions are progress.** A score that falls because an optimistic number was corrected is a good cycle.
    The cycle log says so.
 5. **Safety invariants.** No design drops ANSI Z87.1 eye protection. The assistant never signs off, never closes an
@@ -105,6 +145,22 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    wear-gate records (`cycles/c003/rule-review/P5.md`): no work item owns them, only the user adds files there, and
    the red team refutes any agent change to them. A wear gate that reads "open" means the user's records are complete
    and bound to the design revision; it is not a safety approval and never changes a score.
+   **Procedure numbers carry their document** (P30, adopted cycle 5, `cycles/c005/rule-review/P30.md`; 14 CFR 43.13(a),
+   21 CFR 211.100(a)). A procedure number is a value's `expected` and `tol`, a count's `expected` or a timer's limits.
+   (a) A procedure file is an example unless it says `example: false`. No committed file says that
+   (`assistant/procedures/**`, `sites/**`); the red team refutes any agent change against this. (b) Every runtime that
+   shows procedure numbers on a worn display, or sends them to a tool, from live input takes `--mode site|bench` (an
+   argument with no default, never an env variable) and calls `procedure.check_live(p, mode)`. Site mode refuses an
+   example procedure, a number whose check has no `source` with `doc` and `revision`, and anything marked `needs
+   review`. At session start the wearer confirms each (doc, revision) as the site's current one, and the log header
+   records the mode, the pairs and the answer; without a yes the session does not start. Bench mode is for unworn rigs,
+   demos, dry runs and water-only tasks, never real work on an aircraft or a lab sample or product. (c) A shown number
+   carries its unit (or word) and its tag: `EXAMPLE`, or `per <doc> rev <revision>`. No tag says approved, current or
+   released. A renderer that shortens a message never shows a number without its whole tag. (d) No code sends a
+   procedure number to a connected tool unless the procedure passed `check_live` in that session; in bench mode the
+   lens shows it with `EXAMPLE` first and the wearer confirms on the tool. (e) `example`, `source`, `unit`, `review`
+   and `draft` never filter, weight or select a scored set; the simulator, replay, `calc/` and `eval/` never call
+   `check_live`.
 6. **Tests stay green.** `python3 -m pytest -q` passes at the end of every cycle.
 7. **Small, finished pieces.** An item a worker cannot finish is cut down to what can be finished. Its remainder goes
    back into the backlog as a new item. Nothing is left half-written.
@@ -145,6 +201,14 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
     `bench/` does not. Waiver: allowed only when the integrator has marked every "Not ready" entry for the track
     "needs hardware or people". The merger then writes `builder slot waived: <backlog id of the blocking user
     decision>` in its rationale, and the integrator lists that decision first among the STATE.md user decisions.
+  - **Off-device egress** (P34(a), `cycles/c005/rule-review/P34.md`). Code that can send a frame, crop, audio or
+    procedure text off the device is built only through a default-deny gate in its own files. Its hardware-free tests
+    show: with `egress_enabled` false or absent, no socket to a non-loopback address; with it true, only hosts on the
+    site allowlist (default empty), and one line per request in `<session>.vlm.jsonl` (t, host, bytes, payload kind,
+    check channel; line 1 `DRYRUN` from a test, mock or replay); a default of true, or a client built outside the gate,
+    turns a test red; a static test lists every `build/lofi/` module that imports a network library; the default config
+    shows `NO CLOUD` naming step, zone, count and detail; every committed yaml sets `egress_enabled` false. Turning
+    egress on needs the site's written approval (B-53(3)) and enters no grade; egress off earns no score.
 - **Dry runs are not measurements.** Every file that a dry run, mock or replay writes begins with the line `DRYRUN`.
   A MEASURED src has the form `MEASURED: measurements/<tier>/<file>.yaml#<id>` (P2(a), `designs/README.md`);
   `calc.sources.measurement()` grades every other form, and any file marked DRYRUN, 0. The grader cannot check two
@@ -164,6 +228,17 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
   **JSONL marker (P22(b)).** A JSON-lines file is DRYRUN if its first line is `DRYRUN` or a JSON object with a truthy
   `DRYRUN` key or `source: "simulator"`, wherever the first-line check runs. Until B-75's pilot content check lands, a
   model.yaml MEASURED src must name a pilot-scorer `summary.json` under `measurements/pilot/<tier>/`.
+  **Built-unit records (P25 clause 5, P26(b); `cycles/c005/rule-review/P25.md`, `P26.md`).** `system.m30.*` (R-SYS-1;
+  this amends P2's deferral of a weighted built-unit row) and `safety.outage_shown` (R-SAF-5) are MEASURED-only sites:
+  any other src grades 0 and lint ERRORs, and no mock, test, replay or design statement sets them. A record's `by:`
+  names the person who ran the trials (the user, or a person the user names in STATE.md), never an agent; an agent may
+  transcribe readings from the captures, never produce them. Each reading has one capture in `inputs:` with its
+  sha256. The trial script was first committed (same sha256; for M30 under `build/<tier>/firstcatch/`) in an earlier
+  cycle than the record; the record is dated after STATE.md "Build status" records delivery, and its units.yaml entry
+  lists in `parts:` the serials of every head-worn and compute line used. Input is a live camera on physical fixtures:
+  M30 never joins `REPLAY_TIMED`, and runs on the recorded-image backend are DRYRUN. Only table-top stage A scores;
+  worn stage B (`M30-B`) prints unscored, so the wear gate never moves a score. The red team refutes a record that
+  breaks any of this.
   **No log backs `safety.z87` (P12).** No `MEASURED` token, and no token beginning `measurements/` or `build/`, may
   appear anywhere in the safety.z87 src chain (hops through `data/` records included); if one does, R-SAF-1
   hard-fails with the reason "(P12)". The marking read on the delivered protector (LoFi M26, HiFi GOGGLE-MARK) is the
@@ -200,6 +275,12 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
   leaf or a summand carrying 25% or more of its subtree, plus at least 5 others; it refutes a src whose page was not
   read here or does not state the value, and the src returns to its base form. The integration audit lists the rises
   against the cycle base.
+  *Declared values (P36(c), from the integration that lands P36's analyst item).* A `calc.metrics.DECLARED` metric (it
+  returns one params leaf as is) whose read-set grade is 0 gets confidence 0, not the 0.25 floor. `calc.sources` WARNs
+  on a DECLARED true leaf whose derived:/UNVERIFIED: src names neither a sourced bool data spec nor a P15(b) record; the
+  integration audit lists the WARNs, and the red team reads each listed src under P15. *R-DSP-7 inputs (P36(a)).* The
+  pose and calibration srcs name `registration_region`, the tag positions and the statistic their source reports; the
+  red team refutes a src computed over another region or from a lower statistic.
 - **Summed subtrees (P13).** latency.fast, latency.vlm, mass.head and power.items each enter every read set once,
   value-weighted (a grade-0 summand weighs at least 5% of the subtree total); a negative summand zeroes the subtree.
   The integrity red team opens the src of every summand carrying 25% or more of its subtree's weight and flags any
@@ -219,10 +300,23 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
   whatever its src kind, unless a valid MEASURED record backs the leaf. The file never enters a grade or a score; no
   `build/` path or DRYRUN file is ever a src input. An open leaf ERROR at cycle end puts a designer item first in the
   next plan (raise v to at least E, src stays ASSUMED naming the weighing test, logged as an honest regression). E falls
-  only when the drawing changes.
+  only when the drawing changes and the file is regenerated; lowering a covered leaf to no less than the new E is then
+  no P13 flag, and the red team refutes an E drop from anything but geometry (P17 clause 8).
+  *Worn cells (P32, `cycles/c005/rule-review/P32.md`).* R-WER-2 is min(belt term, `power.worn.<record id>.runtime_h` of
+  every cell in `calc.metrics.WORN_CELLS`). A worn leaf is one leaf, not a summand (missing or not a number above 0:
+  FAIL0); R-WER-2's grade is the minimum over its terms; a src reaching a refused spec ERRORs. The red team refutes
+  raising a `power.worn` value without a new MEASURED or same-load source; the integration audit lists `power.worn` diffs.
   *Latency fallback earns nothing (P20, amends P14(a); P23(a)4 governs where they differ).* A scored simulator file
   whose design has a latency.fast or latency.vlm subtree that does not sum to a positive number, or a step path that is
   neither fast nor vlm, is refused (P19 clause (f)): R-AI-4..8 get credit 0 and `eval.score --log` exits non-zero.
+- **Response, vote and poll time (P29, `cycles/c005/rule-review/P29.md`; each part lands whole, code, leaves and
+  checks at one integration).** (a) model.yaml gets one key, `alert_response_s` (render to stop, per modality: glance
+  5.12 s cv 0.26, speech and tone 5.10 s cv 0.41, an ASSUMED transfer), and `commit_grace` moves into model.yaml. Only a
+  source that measures this quantity with a head-worn presentation may lower a part, never a transfer or the user's
+  M30 timing; neither key changes without P29(a)4's sweep. (b) A tier with `k_confirm` >= 2 holds a `latency.fast.vote`
+  of at least (k - 1) x max(capture, S), S being the per-pass stages its `derived:` src names as `params:` leaves. A missing or
+  short vote, or `k_confirm` < 2, is a `calc.sources` ERROR (P29); the vote is charged once, through latency.fast.
+  (c) Polled VLM channels (`{v, src}` path leaves, `ai.vlm_poll_s`, poll sampling) land with B-84.
 
 Run at least one red-team-heavy item every third cycle: an audit of the requirements, the simulator or a design
 against new research.

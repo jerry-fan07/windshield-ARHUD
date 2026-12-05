@@ -1,0 +1,42 @@
+[
+ {
+  "id": "lofi-live-loop",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "lofi-health",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "lofi-provision",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "lofi-firstcatch-kit",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "site-sop-authoring",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "human-subjects-data-sheet",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "rx-wearers",
+  "status": "fixer_failed",
+  "done": false
+ },
+ {
+  "id": "hifi-goggle-fit-cad",
+  "status": "worker_failed",
+  "done": null
+ }
+]

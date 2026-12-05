@@ -230,13 +230,16 @@ def frame_rows(obs, started_unix: float, end_t: float, fps: float = FRAME_LOG_FP
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="LoFi runtime: replay a session through the engine to a G2 display "
-                                             "backend (every output file begins with DRYRUN)")
+                                             "backend (every output file begins with DRYRUN), or run the live "
+                                             "catch loop (--live; only a run on the camera and the real gateway "
+                                             "writes files without DRYRUN)")
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--replay", help="session JSONL (python3 -m assistant.session --export ...)")
     mode.add_argument("--live", action="store_true", help="run the live catch loop (build/lofi/live/loop.py)")
     ap.add_argument("--config", help="--live: run config YAML (build/lofi/live/config.example.yaml)")
     ap.add_argument("--frames", help="--live: recorded frames directory (frames.jsonl) instead of the camera")
-    ap.add_argument("--backend", choices=["mock", "gateway", "console"], default="mock")
+    ap.add_argument("--backend", choices=["mock", "gateway", "console"], default="mock",
+                    help="--replay display backend (--live reads gateway.backend from --config)")
     ap.add_argument("--gateway-url", default=DEFAULT_URL)
     ap.add_argument("--gateway-config", help="the gateway's config YAML, to log ble.text_queue_interval_ms")
     ap.add_argument("--min-spacing-ms", type=float, help="override the POST spacing (gateway default: 2 x interval)")

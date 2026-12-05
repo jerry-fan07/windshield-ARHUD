@@ -412,6 +412,9 @@ class LiveLoop:
         except LiveAbort as e:
             status = f"abort: {e}"
             self._event({"event": "abort", "error": str(e)})
+        except KeyboardInterrupt:  # the normal way to stop a live run
+            status = "interrupted"
+            self._event({"event": "interrupted"})
         finally:
             if heartbeat is not None:
                 heartbeat.stop()
@@ -753,7 +756,7 @@ def run_from_args(a) -> int:
           f"posts ({s['accepted']} accepted); cloud {'on' if s['cloud']['enabled'] else 'off: ' + str(s['cloud']['off_reason'])}, "
           f"{s['cloud']['calls']} calls; status {s['token'] or '-'}; {s['status']}")
     print(f"wrote {', '.join(s['files'])} in {s['out']}")
-    if s["status"] != "ok":
+    if s["status"].startswith("abort"):
         return 3
     return 0 if s["sender_finished"] and s["accepted"] == s["posts"] else 1
 
