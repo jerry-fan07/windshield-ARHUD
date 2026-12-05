@@ -231,9 +231,11 @@ none
 - Full suite on a frozen `git archive HEAD` snapshot with the final owned files overlaid:
   - `python3 -m pytest -q -p no:cacheprovider`: **1397 passed, 1 skipped**, exit 0 (830.7 s).
   - `pytest bench/tests` on the same snapshot with the final files: 91 passed, 1 skipped.
-- Full suite on the live shared tree: 4 failed and 13 errors, all in `build/lofi/tests/test_lofi_cad.py` and
-  `test_lofi_measure.py`. Those files and `build/lofi/cad` were being edited concurrently by other lanes; this item
-  does not own them, and they do not import the bench. Everything else passed: 1362.
+- Full suite on the live shared tree, final: `python3 -m pytest -q -p no:cacheprovider` gave **1408 passed, 1
+  skipped**, exit 0 (344.8 s). The run logs a BrokenPipeError traceback from `build/lofi/runtime/lofi_mock_gateway.py`,
+  which is server-side log noise, not a test failure. An earlier live-tree run during the pass had 4 failed and 13
+  errors, all in `build/lofi/tests/test_lofi_cad.py` and `test_lofi_measure.py`. Other lanes were editing those files
+  at the time; this item does not own them, and they do not import the bench. They pass now.
 - Full decode re-run: `python3 -m bench.realtext`. 6,545 words, 51,732 decodes, decode 256.3 s Tesseract + 351.3 s
   PP-OCR, 740.9 s total.
 - `--analyse-only`: reproduces every non-meta section of the full run exactly.
@@ -276,9 +278,9 @@ none
      - the 1.0-1.5 aspect band is re-examined.
 6. **pyarrow in tools/setup.sh.** bench/requirements.txt is owned by another lane.
    - Acceptance: the parquet test in test_realtext.py runs and passes instead of skipping.
-7. **build/lofi test failures on the live tree** (not this item): 4 failed and 13 errors in
-   build/lofi/tests/test_lofi_cad.py and test_lofi_measure.py, while other lanes edit those files.
-   - Acceptance: the integrator's full `python3 -m pytest -q` on the merged tree passes.
+7. **Integrator: re-run the full suite on the merged tree.** Other lanes' build/lofi tests failed transiently
+   during this pass while those files were being edited. The final live-tree run passed (1408 passed, 1 skipped).
+   - Acceptance: `python3 -m pytest -q` passes on the merged cycle-4 tree.
 
 ## Follow-ups
 

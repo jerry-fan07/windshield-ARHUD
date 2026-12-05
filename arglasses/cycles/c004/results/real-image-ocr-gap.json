@@ -1,0 +1,36 @@
+{
+ "id": "real-image-ocr-gap",
+ "role": "builder",
+ "title": "Perception bench on real head-worn camera frames: synthetic-to-real OCR gap (ICDAR 2015 Glass crops)",
+ "status": "done",
+ "report": "cycles/c004/real-image-ocr-gap.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 47,
+  "refuted": 5,
+  "unverifiable": 3
+ },
+ "summary": "The fixer checked all three lens reviews. All four refutations held: the Baek citation section, the misread_base caps-only bracket, the per-bin fall at >= 40 px and the derived-form proposed srcs. The main fix excludes 285 vertical or rotated quads and re-runs the full decode with a recalibrated margin. The headline v5m any-wrong is now 0.235 for caps/digits, 0.355 for mixed case and 0.278 for all words. The proposed srcs for misread_base and ocr_min_px are rewritten in ASSUMED form with brackets, ceilings and systematic uncertainty. Checks are green: calc.sources 0 errors, item tests 26 passed, full suite 1408 passed on the live tree; no score change because no model or design changed.",
+ "rule_changes": [],
+ "issues_left": [
+  "B-29 read-rate ceiling in perception.py p_text_frame. Acceptance: model.yaml can configure logistic3 with w 2.6 px and pmax 0.78 (realtext.json fits, v5m upper_digit); pytest green; a private ARGLASSES_OUT run reports R-AI-4..8 and text-channel recall per tier before and after.",
+  "Cycle-5 analyst adopts, adjusts or rejects the proposed srcs (misread_base ASSUMED with the real-frame bracket, the ocr_logistic_width_px addition, the ocr_min_px ASSUMED comment). Acceptance: model.yaml and requirements.yaml cite realtext.json fields; calc.sources reports 0 errors; no derived: src sits on a value that differs from the cited rate.",
+  "Design-camera printed-label measurement: PP-OCR on the 17 procedure labels plus lookalikes at 12-40 px. Acceptance: n >= 200 per bin with Wilson CIs, in the realtext.json schema, recorded as MEASURED for that design.",
+  "End-to-end detector plus recogniser on full IC15 frames. Acceptance: per-bin rates including detection misses, set beside the annotated-quad rates; needs the full frames from rrc.cvc.uab.es or a verified mirror.",
+  "Rotate crops with h/w >= 1.5 by 90 degrees (PaddleOCR get_rotate_crop_image) instead of excluding vertical quads. Acceptance: vertical_quads reports rotated rates (the engineering lens saw v5m 17/73 against 1/73 now), rotated words with a valid height enter the bins, and the h/w 1.0-1.5 band is re-examined.",
+  "pyarrow in tools/setup.sh (bench/requirements.txt is owned elsewhere). Acceptance: the parquet test in test_realtext.py runs and passes instead of skipping.",
+  "Integrator re-runs the full suite on the merged tree (build/lofi tests owned by other lanes failed transiently during the pass). Acceptance: python3 -m pytest -q passes on the merged cycle-4 tree."
+ ],
+ "followups": [
+  "B-29 (engineer): add a read-rate ceiling (pmax) term to perception.py p_text_frame. Acceptance: a logistic3 with w 2.3 px and pmax 0.76 (realtext.json fits, PP-OCRv5m upper_digit) can be configured in model.yaml; pytest stays green; a private ARGLASSES_OUT sim run reports R-AI-4..8 before and after.",
+  "Analyst (cycle 5): adopt or reject the proposed src texts in bench/REALTEXT.md for misread_base, ocr_logistic_width_px and ocr_min_px. Acceptance: model.yaml / requirements.yaml cite bench/results/realtext/realtext.json fields, and calc.sources reports 0 errors.",
+  "Measure on the design camera: PP-OCR on printed procedure labels (the 17 object labels in assistant/procedures/*.yaml plus lookalikes) at 12-40 px cap height. Acceptance: n >= 200 per bin, Wilson CIs, in the same JSON schema as realtext.json, so ratios against both synthetic and IC15 can be computed.",
+  "End-to-end PP-OCR (detector + recogniser) on full IC15 frames. Acceptance: per-bin rates including detection misses, compared with the annotated-quad rates in realtext.json; needs the full-frame images (rrc.cvc.uab.es or a verified mirror).",
+  "Install pyarrow in tools/setup.sh (bench/requirements.txt is owned elsewhere). Acceptance: test_realtext.py's parquet test runs and passes instead of skipping.",
+  "Cycle-5 analyst: decide on the three proposed srcs in bench/REALTEXT.md under 'What it could inform'.",
+  "Engineer: add the B-29 ceiling term, then re-score with the private ARGLASSES_OUT check.",
+  "Engineer: per-class misread probability on frames that read (already named in the model.yaml misread_base note). Use the real-frame class table: caps/digits 0.24, mixed case 0.36.",
+  "If us.aws.cdn.hf.co is allowed: cross-check a parquet mirror with load_parquet() and wire a --parquet flag."
+ ]
+}
