@@ -176,10 +176,10 @@ unreachable; audit = sampled checks upheld):
 | [seeded-error-pilot-protocol](c002/seeded-error-pilot-protocol.md) (B-7, B-47, B-50) | researcher | 4, 67 / 11 / 5 | 414 seeds, 46 participants, n_eff 171. If the simulator is right, LoFi R-AI-8 (0.725) cannot be shown >= 0.70 at any feasible n (2,104 converted seeds); R-AI-4 power 0.70. FAA Order 8900.2C and AC 21-38 are cancelled |
 | [real-sop-task-graphs](c002/real-sop-task-graphs.md) (B-10, B-34) | engineer | 4, 21 / 6 / 2 | CDC-RTPCR (25 steps, 16 modes) and AC43-CABLE (18, 12), not in `load_all()` (score unchanged); 18 format gaps G1-G18; private sim LoFi CDC 0.914 / 0.710, AC43 0.710 / 0.457; CDC asks/h 13.84 (LoFi) and 10.97 (HiFi) exceed R-AI-7 |
 
-**Late side lane: silent-confirm-bench** (builder, inputs to B-29 and B-52; spec in `side_items.json`): done, quality 4,
-verdicts 14 / 9 / 3. It was in red-team review at this integration (WIP snapshot `2784c98`) and landed on 2026-12-05
-(`2a0f1a6`); this entry was added afterwards. Report: [cycles/c002/silent-confirm-bench.md](c002/silent-confirm-bench.md);
-write-up `bench/LOOKALIKE.md`.
+**Late side lane: silent-confirm-bench** (builder, inputs to B-29 and B-52; spec in `side_items.json`): done, quality
+4, verdicts 14 / 9 / 3. It was in red-team review at this integration (WIP snapshot `2784c98`) and landed on
+2026-12-05 (`2a0f1a6`); this entry was added afterwards. Report:
+[cycles/c002/silent-confirm-bench.md](c002/silent-confirm-bench.md); write-up `bench/LOOKALIKE.md`.
 
 - **What it built:** `bench/lookalike.py`, `bench/tests/test_lookalike.py` (15 tests, the OCR ones skip without
   Tesseract), `bench/results/lookalike.{json,png}`, `bench/results/raw/lookalike.csv.gz`, `bench/LOOKALIKE.md`; no
