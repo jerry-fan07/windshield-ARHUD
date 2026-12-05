@@ -1,0 +1,472 @@
+"""Live (untagged) mode of the simulator, reported next to oracle mode (rule P4b, cycles/c003/rule-review/P4.md;
+critique #2 and #8). Unscored: the scored output stays assistant/sim/run.py's oracle mode until the P4b 6 switch.
+
+    python3 -m assistant.sim.live_run --tier lofi --runs 300 --seed 7           # both modes and the sweeps
+    python3 -m assistant.sim.live_run --tier both --runs 100 --mode live --no-sweeps
+    python3 -m assistant.sim.live_run --report                                  # Markdown from sim_<tier>_live.json
+
+Writes out_dir()/sim_<tier>_live.json (eval/, or $ARGLASSES_OUT for a private run) with:
+  modes.oracle / modes.live   the same blocks as sim_<tier>.json (summary: recall, caught_before_commit, protected,
+                              fa_per_hour, asks_per_hour, ask_precision_at_base_rates, ...; by_type; per_procedure;
+                              asks; per_channel; sensitivity), live with an `attribution` block (attributor decisions);
+  bg_sweep                    live mode at bg_read_per_min 0 / 0.5 / 2 reads/min in every setting (rule P4b 4), with
+                              a monotonicity check (P4b 5);
+  false_accept_sweep          live mode with 0 / 10 / 30 voice false accepts per hour (critique #8; reported, unscored);
+  matcher_sensitivity         live mode with each of the four matchers (assistant/live/match.py);
+  hold_sensitivity            live mode with each attributor hold (none / skip / strict / never, attribute.py
+                              docstring, Hold) at each bg sweep point, with the monotonicity check per hold;
+  lost_by_type                per injected error, oracle vs live on common random numbers: caught / before commit
+                              lost and gained, by error type;
+  hooks_for_cycle4            what run.py lacks for this to be a mode of run.simulate (the cycle-4 merge).
+
+Modes. oracle: Perception(...).observe(tr) goes to the engine as run.run_once does it (a test checks the per-run
+alert lists are equal). live: the same Obs list goes through assistant/sim/untagged.py (no step, real strings,
+background reads, optional false 'next') and assistant/live/attribute.py (the module the glasses run) before the
+engine; recognitions (step_seen) go to the engine directly. Neither mode draws from the oracle generator beyond what
+run.run_once draws, so with the same seed both modes see the same traces, injections and notice draws.
+
+run.py is used read-only by import (make_trace via run, Perception, Engine, policy_for, _tag, score_run, _Instrument,
+_split, the constants). run.simulate has no hook for another run_once, so simulate_mode() below repeats its loop and
+summary maths line for line around run_once_mode(); a test checks that oracle mode reproduces run.simulate's summary.
+Constants: data/live-attribution.yaml (bg_read_per_min per setting, ASSUMED, until the P4b 6 switch moves it to
+assistant/sim/model.yaml, which constants() then reads; the sweeps; max_jump; hold); k_confirm is the design's
+ai.policy.k_confirm; max_jump the engine policy's (Policy default 3, which neither design sets).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter, defaultdict
+
+import numpy as np
+import yaml
+
+from calc.params import ROOT, load_params, load_requirements, out_dir
+
+from ..engine import Engine
+from ..live.attribute import DEFAULT_HOLD, HOLDS, Attributor, Read
+from ..live.match import DEFAULT_MATCHER, MATCHERS
+from ..procedure import SETTINGS, load_all
+from . import run as R
+from .perception import Perception, step_delay, tool_ranges
+from .untagged import SENTINELS, convert
+
+DATA = ROOT / "data" / "live-attribution.yaml"
+MODEL_SRC = yaml.safe_load((ROOT / "assistant" / "sim" / "model.yaml").read_text())  # read-only ({k: {v, src}})
+HOLD = DEFAULT_HOLD
+MODES = ("oracle", "live")
+SUMMARY_KEYS = ("recall", "caught_before_commit", "protected", "fa_per_hour", "asks_per_hour",
+                "ask_precision_at_base_rates")
+HOOKS_FOR_CYCLE4 = [
+    "run.run_once(proc, params, ref, rng, inject) has no step_tag: the switch adds step_tag (default STEP_TAG) and "
+    "keyword seed / run / bg_per_min, and delegates step_tag 'live' to run_once_mode here (the side streams are "
+    "seeded from (seed, procedure, run index), so run_once needs the run index).",
+    "run.simulate loops over run_once with the run index discarded ('for _ in range(runs)') and has no step_tag: the "
+    "switch names the index, passes step_tag through, and adds out['step_tag'].",
+    "sim_<tier>.json has one mode: P4b 4 wants both modes and the bg sweep in it; the switch's write path adds "
+    "modes_block() from here (the other mode's brief, bg_sweep 0 / 0.5 / 2 with its monotonicity check).",
+    "bg_read_per_min lives in data/live-attribution.yaml#live-bg-read-rate: P4b 3 needs it in "
+    "assistant/sim/model.yaml as {v: {lab_bench, bsc, hangar, ramp}, src: ASSUMED ...}; perception.py exposes it as "
+    "BG_READ_PER_MIN and constants() here reads model.yaml first, so this file needs no edit at the switch.",
+    "perception.py keeps its sentinels ('NEIGHBOUR ITEM', 'MISREAD'): untagged.convert replaces them with real "
+    "strings from the trace on its own generator, so the switch need not touch observe(); moving the substitution "
+    "into perception.py would need its own generator there to keep oracle draws unchanged.",
+    "assistant/modality.py knows the physical channels only; live reads keep them (background reads 'text', false "
+    "accepts 'voice'), so test_modality's channel check holds in live mode.",
+]
+
+
+# ---------------------------------------------------------------------------------------------- constants
+def constants() -> dict:
+    """The live-mode constants from data/live-attribution.yaml, each with its src. bg_read_per_min comes from
+    assistant/sim/model.yaml instead once the P4b 6 switch puts it there (key bg_read_per_min, v a {setting: rate}
+    map; perception.MODEL), so the switch item need not edit this file."""
+    recs = {r["id"]: r for r in yaml.safe_load(DATA.read_text())}
+    rate = recs["live-bg-read-rate"]["specs"]
+    sw = recs["live-attribution-sweeps"]["specs"]
+    pol = recs["live-attributor-policy"]["specs"]
+    if "bg_read_per_min" in MODEL_SRC:
+        m = MODEL_SRC["bg_read_per_min"]
+        bg = {s: dict(v=float(m["v"][s]), src=m["src"], where="assistant/sim/model.yaml") for s in SETTINGS}
+    else:
+        bg = {s: dict(v=float(rate[f"bg_read_per_min_{s}"]["v"]), src=rate[f"bg_read_per_min_{s}"]["src"],
+                      where="data/live-attribution.yaml#live-bg-read-rate") for s in SETTINGS}
+    return dict(
+        bg_read_per_min=bg,
+        bg_sweep=[float(x) for x in sw["bg_read_sweep_per_min"]["v"]],
+        bg_sweep_src=sw["bg_read_sweep_per_min"]["src"],
+        false_accept_sweep=[float(x) for x in sw["voice_false_accept_sweep_per_hour"]["v"]],
+        false_accept_sweep_src=sw["voice_false_accept_sweep_per_hour"]["src"],
+        false_accept_per_hour=float(sw["voice_false_accept_per_hour_default"]["v"]),
+        false_accept_per_hour_src=sw["voice_false_accept_per_hour_default"]["src"],
+        max_jump=int(pol["max_jump"]["v"]), max_jump_src=pol["max_jump"]["src"],
+        matcher=str(pol["matcher_default"]["v"]), matcher_src=pol["matcher_default"]["src"],
+        hold=str(pol["hold_default"]["v"]), hold_src=pol["hold_default"]["src"],
+        data="data/live-attribution.yaml")
+
+
+def bg_default() -> dict:
+    return {s: c["v"] for s, c in constants()["bg_read_per_min"].items()}
+
+
+# ---------------------------------------------------------------------------------------------- one run
+def run_once_mode(proc, params, ref, rng, inject, mode: str = "oracle", *, seed: int = 0, run: int = 0,
+                  bg_per_min=0.0, false_accept_per_hour: float = 0.0, matcher: str = DEFAULT_MATCHER,
+                  max_jump: int | None = None, hold: str = HOLD, info: dict | None = None):
+    """run.run_once in either mode (module docstring). Returns (trace, alerts). `info`, if given, receives the
+    attributor's decision counts and the sentinel counts of the oracle Obs and of the Reads (live mode)."""
+    if mode not in MODES:
+        raise ValueError(f"mode {mode!r}: one of {MODES}")
+    tr = R.make_trace(proc, rng, inject)
+    perc = Perception(params, ref, proc, rng)
+    obs = perc.observe(tr)
+    pol = R.policy_for(params)
+    eng = Engine(proc, pol)
+    att = None
+    if mode == "oracle":
+        items = obs
+    else:
+        reads, direct = convert(obs, tr, proc, perc, seed=seed, run=run, bg_per_min=bg_per_min,
+                                false_accept_per_hour=false_accept_per_hour, k=perc.k)
+        att = Attributor(proc, matcher, k_confirm=perc.k, max_jump=max_jump if max_jump is not None else pol.max_jump,
+                         hold=hold)
+        items = sorted(reads + direct, key=lambda x: x.t)  # stable: ties keep reads before recognitions
+        if info is not None:
+            info.setdefault("sentinels_in_obs", 0)
+            info.setdefault("sentinels_in_reads", 0)
+            info["sentinels_in_obs"] += sum(o.kind == "object" and o.data.get("label") in SENTINELS for o in obs)
+            info["sentinels_in_reads"] += sum(any(s in str(v) for s in SENTINELS for v in r.payload.values())
+                                              for r in reads)
+    alerts = []
+    oi = 0
+    t = 0.0
+    end = tr.duration + 30
+    while t <= end:
+        while oi < len(items) and items[oi].t <= t:
+            x = items[oi]
+            if isinstance(x, Read):
+                for o in att.feed(x):
+                    alerts += R._tag(eng.observe(o), o.channel)
+            else:
+                alerts += R._tag(eng.observe(x), x.channel)
+            oi += 1
+        alerts += R._tag(eng.tick(t), "timer")
+        t += 0.5
+    if info is not None and att is not None:
+        info.setdefault("attribution", Counter()).update(att.stats)
+    return tr, alerts
+
+
+# ---------------------------------------------------------------------------------------------- Monte Carlo
+def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_per_min=None,
+                  false_accept_per_hour: float = 0.0, matcher: str = DEFAULT_MATCHER, max_jump: int | None = None,
+                  hold: str = HOLD, params=None, pairs: list | None = None) -> dict:
+    """run.simulate's loop and summary around run_once_mode (run.py has no hook; module docstring). Writes nothing.
+    bg_per_min: {setting: reads/min} or one number; None = data/live-attribution.yaml. `pairs`, if given, receives one
+    (procedure, run, error, type, caught, before) per injection in order, for the oracle/live comparison."""
+    params = params if params is not None else load_params(tier)
+    bg = bg_default() if bg_per_min is None else bg_per_min
+    ref = load_requirements()["reference"]
+    rng = np.random.default_rng(seed)
+    procs = load_all()
+    ins = R._Instrument(R.SPEAK_MIN_SEVERITY)
+    per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, prevented=0.0, protected=0.0, lat=[]))
+    per_proc = {}
+    tot_hours = tot_fa = tot_asks = 0.0
+    tot_alerts = 0
+    fa_types = defaultdict(int)
+    early = dict(refused=0, by_level=defaultdict(int), by_type=defaultdict(int), injections_only_early=0)
+    info: dict = {}
+    for proc in procs:
+        hours = fa = asks = 0.0
+        for ri in range(runs):
+            inject, used_steps = [], set()
+            for e in proc.errors:
+                if e.step not in used_steps and rng.random() < R.INJECT_P:
+                    inject.append(e)
+                    used_steps.add(e.step)
+            tr, alerts = run_once_mode(proc, params, ref, rng, inject, mode, seed=seed, run=ri, bg_per_min=bg,
+                                       false_accept_per_hour=false_accept_per_hour, matcher=matcher,
+                                       max_jump=max_jump, hold=hold, info=info)
+            res, f, a = R.score_run(tr, alerts, rng)
+            ins.add(proc, tr, alerts, res)
+            tot_alerts += sum(x.level == "ALERT" for x in alerts)
+            hours += tr.duration / 3600
+            fa += len(f)
+            asks += len(a)
+            for x in f:
+                fa_types[f"{proc.id}:{x.type}:{x.step}"] += 1
+            for r in res:
+                if pairs is not None:
+                    pairs.append((proc.id, ri, r["error"], r["type"], bool(r["caught"]), bool(r["before"])))
+                if r["early_refused"]:
+                    early["refused"] += len(r["early_refused"])
+                    for ai in r["early_refused"]:
+                        early["by_level"][alerts[ai].level] += 1
+                    early["by_type"][r["type"]] += len(r["early_refused"])
+                    early["injections_only_early"] += not r["matched"]
+                m = per_mode[(proc.id, r["error"])]
+                m["n"] += 1
+                m["caught"] += r["caught"]
+                m["before"] += r["before"]
+                m["prevented"] += r["p_prevented"]
+                m["protected"] += r["protected"]
+                m["type"], m["severity"] = r["type"], r["severity"]
+                if r["latency"] is not None:
+                    m["lat"].append(r["latency"])
+        per_proc[proc.id] = dict(title=proc.title, hours=round(hours, 2), fa_per_hour=round(fa / hours, 2),
+                                 asks_per_hour=round(asks / hours, 2))
+        tot_hours += hours
+        tot_fa += fa
+        tot_asks += asks
+    modes = []
+    wsum = rsum = bsum = psum = qsum = 0.0
+    for (pid, eid), m in sorted(per_mode.items()):
+        rec, bef = m["caught"] / m["n"], m["before"] / m["n"]
+        prev, prot = m["prevented"] / m["n"], m["protected"] / m["n"]
+        w = m["severity"]
+        wsum += w
+        rsum += w * rec
+        bsum += w * bef
+        psum += w * prev
+        qsum += w * prot
+        modes.append(dict(proc=pid, error=eid, type=m["type"], severity=w, n=m["n"], recall=round(rec, 3),
+                          before_commit=round(bef, 3), prevented=round(prev, 3), protected=round(prot, 3),
+                          median_latency_s=round(float(np.median(m["lat"])), 2) if m["lat"] else None))
+        per_proc[pid].setdefault("modes", []).append(modes[-1])
+    by_type = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for m in modes:
+        bt = by_type[m["type"]]
+        bt[0] += m["severity"]
+        bt[1] += m["severity"] * m["recall"]
+        bt[2] += m["severity"] * m["before_commit"]
+    summary = dict(runs=runs, procedures=len(procs), hours=round(tot_hours, 1),
+                   recall=round(rsum / wsum, 3) if wsum else None,
+                   caught_before_commit=round(bsum / wsum, 3) if wsum else None,
+                   prevented=round(psum / wsum, 3) if wsum else None,
+                   protected=round(qsum / wsum, 3) if wsum else None,
+                   fa_per_hour=round(tot_fa / tot_hours, 2), asks_per_hour=round(tot_asks / tot_hours, 2))
+    per_channel, asks_prec, mod, clean_tier = ins.report(per_mode, runs, tot_hours)
+    split = R._split(tot_fa / tot_hours, {k: ins.fa_tier.get(k, 0) / tot_hours for k in ("speech", "glance")})
+    clean = R._split(sum(clean_tier.values()), clean_tier)
+    summary.update(alerts=tot_alerts, early_alerts_refused=early["refused"],
+                   spoken_fa_per_hour=split["speech"], glance_fa_per_hour=split["glance"],
+                   ask_precision_at_base_rates=asks_prec["precision_at_base_rates"],
+                   fa_per_hour_clean_steps=round(sum(clean_tier.values()), 2),
+                   spoken_fa_per_hour_clean_steps=clean["speech"], glance_fa_per_hour_clean_steps=clean["glance"])
+    delay_s, delay_src = step_delay(params)
+    out = dict(tier=tier, seed=seed, mode=mode, summary=summary, step_delay_s=delay_s, step_delay_src=delay_src,
+               tool_ranges=tool_ranges(params),
+               early_alerts=dict(refused=early["refused"], by_level=dict(sorted(early["by_level"].items())),
+                                 by_error_type=dict(sorted(early["by_type"].items())),
+                                 injections_with_only_early_alerts=early["injections_only_early"]),
+               by_type={k: dict(recall=round(v[1] / v[0], 3), before_commit=round(v[2] / v[0], 3))
+                        for k, v in sorted(by_type.items())},
+               per_procedure=per_proc,
+               top_false_alarms=sorted(({"where": k, "per_hour": round(v / tot_hours, 3)} for k, v in fa_types.items()),
+                                       key=lambda x: -x["per_hour"])[:10],
+               per_channel=per_channel, asks=asks_prec, modality=mod,
+               sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel))
+    if mode == "live":
+        out.update(matcher=matcher, hold=hold, bg_read_per_min=bg, false_accept_per_hour=false_accept_per_hour,
+                   attribution=dict(sorted(info.get("attribution", Counter()).items())),
+                   sentinels=dict(in_oracle_obs=info.get("sentinels_in_obs", 0),
+                                  in_reads=info.get("sentinels_in_reads", 0)))
+    return out
+
+
+def brief(out: dict) -> dict:
+    """A sweep point: the summary, by_type and per-procedure FA/h and asks/h (no per-mode detail)."""
+    return dict(summary=out["summary"], by_type=out["by_type"],
+                per_procedure={k: dict(fa_per_hour=v["fa_per_hour"], asks_per_hour=v["asks_per_hour"])
+                               for k, v in out["per_procedure"].items()},
+                ask_precision_at_base_rates=out["asks"]["precision_at_base_rates"],
+                attribution=out.get("attribution"))
+
+
+def compare_pairs(oracle: list, live: list) -> dict:
+    """Per error type: injections, caught and before commit in each mode, and how many each mode lost or gained."""
+    assert [p[:4] for p in oracle] == [p[:4] for p in live], "modes disagree on the injections (common random numbers)"
+    out = defaultdict(Counter)
+    for (pid, ri, eid, typ, c0, b0), (_, _, _, _, c1, b1) in zip(oracle, live):
+        d = out[typ]
+        d["n"] += 1
+        d["oracle_caught"] += c0
+        d["live_caught"] += c1
+        d["lost"] += c0 and not c1
+        d["gained"] += c1 and not c0
+        d["oracle_before"] += b0
+        d["live_before"] += b1
+        d["lost_before"] += b0 and not b1
+        d["gained_before"] += b1 and not b0
+    return {k: dict(v) for k, v in sorted(out.items())}
+
+
+def monotone(points: dict) -> dict:
+    """P4b 5 on a sweep: R-AI-4/5/8 never rise and FA/h never falls as the rate rises."""
+    xs = sorted(points, key=float)
+    rows = [points[x]["summary"] for x in xs]
+    res = {}
+    for k, sign in (("recall", -1), ("caught_before_commit", -1), ("protected", -1), ("fa_per_hour", 1)):
+        vals = [r[k] for r in rows]
+        res[k] = dict(values=vals, ok=all(sign * (b - a) >= 0 for a, b in zip(vals, vals[1:])))
+    res["ok"] = all(v["ok"] for v in res.values() if isinstance(v, dict))
+    return res
+
+
+def live_report(tier: str, runs: int, seed: int, modes=MODES, sweeps: bool = True, matchers: bool = True,
+                holds: bool = True, write: bool = True) -> dict:
+    c = constants()
+    bg = {s: v["v"] for s, v in c["bg_read_per_min"].items()}
+    params = load_params(tier)
+    k = int(Perception(params, load_requirements()["reference"], load_all()[0], None).k)
+    out = dict(tier=tier, seed=seed, runs=runs, scored=False,
+               note="unscored: the scored sim stays sim_<tier>.json (oracle) until the P4b 6 switch "
+                    "(cycles/c003/rule-review/P4.md)",
+               matcher=DEFAULT_MATCHER, hold=HOLD, k_confirm=k, k_confirm_src="design ai.policy.k_confirm",
+               max_jump=R.policy_for(params).max_jump, constants=c, modes={}, hooks_for_cycle4=HOOKS_FOR_CYCLE4)
+    pairs = {}
+    for m in modes:
+        pairs[m] = []
+        out["modes"][m] = simulate_mode(tier, runs, seed, m, bg_per_min=bg, params=params, pairs=pairs[m],
+                                        false_accept_per_hour=c["false_accept_per_hour"])
+    if set(modes) >= set(MODES):
+        out["lost_by_type"] = compare_pairs(pairs["oracle"], pairs["live"])
+    if "live" in modes and sweeps:
+        live = out["modes"]["live"]
+        pts = {}
+        for x in c["bg_sweep"]:
+            same = all(abs(v - x) < 1e-12 for v in bg.values()) and c["false_accept_per_hour"] == 0
+            o = live if same else simulate_mode(tier, runs, seed, "live", bg_per_min=x, params=params)
+            pts[f"{x:g}"] = brief(o)
+        out["bg_sweep"] = dict(points=pts, unit="background label reads per minute, every setting",
+                               false_accept_per_hour=0.0, src=c["bg_sweep_src"], monotone=monotone(pts))
+        pts = {}
+        for x in c["false_accept_sweep"]:
+            o = live if x == c["false_accept_per_hour"] else simulate_mode(
+                tier, runs, seed, "live", bg_per_min=bg, false_accept_per_hour=x, params=params)
+            pts[f"{x:g}"] = brief(o)
+        out["false_accept_sweep"] = dict(points=pts, unit="voice false 'next' per hour", bg_read_per_min=bg,
+                                         scored=False, src=c["false_accept_sweep_src"], monotone=monotone(pts))
+        if matchers:
+            out["matcher_sensitivity"] = {
+                mt: brief(live if mt == DEFAULT_MATCHER else simulate_mode(tier, runs, seed, "live", bg_per_min=bg,
+                                                                            matcher=mt, params=params))
+                for mt in MATCHERS}
+        if holds:
+            hs = {}
+            for h in HOLDS:
+                pts = {x: o for x, o in out["bg_sweep"]["points"].items()} if h == HOLD else {
+                    f"{x:g}": brief(simulate_mode(tier, runs, seed, "live", bg_per_min=x, hold=h, params=params))
+                    for x in c["bg_sweep"]}
+                hs[h] = dict(points=pts, monotone=monotone(pts))
+            out["hold_sensitivity"] = dict(holds=hs, unit="background label reads per minute, every setting",
+                                           default=HOLD, src=c["hold_src"])
+    if write:
+        (out_dir() / f"sim_{tier}_live.json").write_text(json.dumps(out, indent=1, default=_json) + "\n")
+    return out
+
+
+def modes_block(tier: str, runs: int, seed: int, scored_mode: str, params=None) -> dict:
+    """For run.simulate after the P4b 6 switch (the cycle-4 patch, hooks_for_cycle4): the other mode's brief and the
+    live bg sweep (P4b 4), to sit next to the scored summary in sim_<tier>.json."""
+    params = params if params is not None else load_params(tier)
+    other = "live" if scored_mode == "oracle" else "oracle"
+    pts = {f"{x:g}": brief(simulate_mode(tier, runs, seed, "live", bg_per_min=x, params=params))
+           for x in constants()["bg_sweep"]}
+    return dict(step_tag=scored_mode, modes={other: brief(simulate_mode(tier, runs, seed, other, params=params))},
+                bg_sweep=dict(points=pts, unit="background label reads per minute, every setting",
+                              monotone=monotone(pts)))
+
+
+def _json(x):
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, (np.floating,)):
+        return float(x)
+    if isinstance(x, (set, tuple)):
+        return list(x)
+    raise TypeError(type(x))
+
+
+# ---------------------------------------------------------------------------------------------- report
+def _row(cells):
+    return "| " + " | ".join(str(c) for c in cells) + " |"
+
+
+def markdown(rep: dict) -> str:
+    t = rep["tier"]
+    L = [f"### {t}: oracle vs live ({rep['runs']} runs, seed {rep['seed']}, matcher {rep['matcher']}, "
+         f"k_confirm {rep['k_confirm']}, max_jump {rep['max_jump']}, bg {rep['constants']['bg_read_per_min']['lab_bench']['v']:g}/min)",
+         "", _row(["mode", "R-AI-4 recall", "R-AI-5 before commit", "R-AI-6 FA/h", "R-AI-7 asks/h", "R-AI-8 protected",
+                   "ASK precision at base rates"]), _row(["---"] * 7)]
+    for m, o in rep["modes"].items():
+        s = o["summary"]
+        L.append(_row([m, s["recall"], s["caught_before_commit"], s["fa_per_hour"], s["asks_per_hour"], s["protected"],
+                       s["ask_precision_at_base_rates"]]))
+    if len(rep["modes"]) == 2:
+        L += ["", _row(["procedure", "asks/h oracle", "asks/h live", "FA/h oracle", "FA/h live"]), _row(["---"] * 5)]
+        po, pl = rep["modes"]["oracle"]["per_procedure"], rep["modes"]["live"]["per_procedure"]
+        for k in po:
+            L.append(_row([k, po[k]["asks_per_hour"], pl[k]["asks_per_hour"], po[k]["fa_per_hour"],
+                           pl[k]["fa_per_hour"]]))
+    if "lost_by_type" in rep:
+        L += ["", _row(["error type", "n", "caught oracle", "caught live", "lost", "gained", "before oracle",
+                        "before live", "lost before", "gained before"]), _row(["---"] * 10)]
+        for k, d in rep["lost_by_type"].items():
+            L.append(_row([k, d.get("n", 0), d.get("oracle_caught", 0), d.get("live_caught", 0), d.get("lost", 0),
+                           d.get("gained", 0), d.get("oracle_before", 0), d.get("live_before", 0),
+                           d.get("lost_before", 0), d.get("gained_before", 0)]))
+    for name, key in (("bg_read_per_min sweep (P4b 4)", "bg_sweep"),
+                      ("voice false-accept sweep (critique #8, unscored)", "false_accept_sweep"),
+                      ("matcher sensitivity", "matcher_sensitivity")):
+        sw = rep.get(key)
+        if not sw:
+            continue
+        pts = sw.get("points", sw)
+        L += ["", f"{name}" + (f": monotone {sw['monotone']['ok']}" if "monotone" in sw else ""), "",
+              _row(["point", "recall", "before commit", "protected", "FA/h", "asks/h", "ASK precision"]),
+              _row(["---"] * 7)]
+        for x, o in pts.items():
+            s = o["summary"]
+            L.append(_row([x, s["recall"], s["caught_before_commit"], s["protected"], s["fa_per_hour"],
+                           s["asks_per_hour"], s["ask_precision_at_base_rates"]]))
+    hs = rep.get("hold_sensitivity")
+    if hs:
+        L += ["", f"attributor hold x bg_read_per_min (default {hs['default']})", "",
+              _row(["hold", "bg/min", "recall", "before commit", "protected", "FA/h", "asks/h", "monotone"]),
+              _row(["---"] * 8)]
+        for h, d in hs["holds"].items():
+            for x, o in d["points"].items():
+                s = o["summary"]
+                L.append(_row([h, x, s["recall"], s["caught_before_commit"], s["protected"], s["fa_per_hour"],
+                               s["asks_per_hour"], d["monotone"]["ok"]]))
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--tier", choices=["lofi", "hifi", "both"], default="both")
+    ap.add_argument("--runs", type=int, default=300)
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--mode", choices=["oracle", "live", "both"], default="both")
+    ap.add_argument("--no-sweeps", action="store_true")
+    ap.add_argument("--no-matchers", action="store_true")
+    ap.add_argument("--no-holds", action="store_true")
+    ap.add_argument("--report", action="store_true", help="print Markdown from existing sim_<tier>_live.json")
+    a = ap.parse_args(argv)
+    tiers = ["lofi", "hifi"] if a.tier == "both" else [a.tier]
+    for t in tiers:
+        if not (ROOT / "designs" / t / "params.yaml").exists():
+            continue
+        if a.report:
+            print(markdown(json.loads((out_dir() / f"sim_{t}_live.json").read_text())))
+            continue
+        modes = MODES if a.mode == "both" else (a.mode,)
+        rep = live_report(t, a.runs, a.seed, modes, sweeps=not a.no_sweeps, matchers=not a.no_matchers,
+                          holds=not a.no_holds)
+        print(markdown(rep))
+
+
+if __name__ == "__main__":
+    main()

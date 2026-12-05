@@ -100,6 +100,9 @@ class BomLine:
     owned: bool
     head_worn: bool
     notes: str
+    # optional bom.csv column (cycles/c003/rule-review/P10.md §3): part (the default when empty), shipping or tool.
+    # calc.metrics.bom_kind() decides how a line counts; R-BUD-1 counts part lines only.
+    kind: str = "part"
 
     @property
     def total(self) -> float:
@@ -123,6 +126,7 @@ def load_bom(tier: str, path: Path | None = None) -> list[BomLine]:
                 owned=(row.get("owned") or "").strip().lower() in ("1", "true", "yes", "y"),
                 head_worn=(row.get("head_worn") or "").strip().lower() in ("1", "true", "yes", "y"),
                 notes=(row.get("notes") or "").strip(),
+                kind=(row.get("kind") or "").strip().lower() or "part",
             ))
     return lines
 

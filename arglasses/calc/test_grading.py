@@ -1,8 +1,16 @@
-"""A cited record spec or price grades no higher than the record's own source (calc.sources.check)."""
+"""Grading rules in calc.sources: a cited record spec or price grades no higher than the record's own source;
+P2(a) valid measurements and P1's DRYRUN rule; the P2(b) integration ladder; P11(c) named inputs
+(cycles/c003/rule-review/P2.md, P11.md, P1.md). Measurement fixtures live in tmp_path, never in the repo."""
+import datetime as dt
+
 import pytest
+import yaml
 
 from calc import sources
-from calc.sources import check, src_form_grade
+from calc.params import ROOT, Leaf, load_params
+from calc.sources import check, leaf_grade, measurement, src_form_grade
+
+REAL_RECORDS = sources.records  # the repo's data/ records, for the tests that read the real params
 
 F = "t.yaml"
 URL_SRC = "https://www.vendor-docs.org/datasheet.pdf"
@@ -59,6 +67,11 @@ SYNTH = {f"{F}#{r['id']}": r for r in [
     _rec("board-noprice", price_usd=None, price_src=URL_SRC),
     _rec("board-bare", price_usd=10.0, price_src=f"data/{F}#board-url"),
     _rec("stack", price_usd=15.0, price_src="derived: board $5 (ASSUMED) + case $10 from the shop page"),
+    # a measuring instrument (P2(a) instrument field) and data specs whose own src is a measurement
+    _rec("scale", {"resolution_g": {"v": 0.1, "src": URL_SRC, "tag": None}}),
+    _rec("meas", {"mass_g": {"v": 43.0, "src": "MEASURED: measurements/lofi/mass.yaml#m7-protector", "tag": None},
+                  "bad_mass_g": {"v": 43.0, "src": "MEASURED: README.md", "tag": None}}),
+    _rec("meas-hop", {"mass_g": {"v": 43.0, "src": f"data/{F}#meas.mass_g", "tag": None}}),
 ]}
 
 
@@ -167,20 +180,11 @@ def test_broken_record_source_is_reported():
     assert g == 0.0 and "placeholder" in err
 
 
-def test_measured_needs_a_log_file_in_the_repo():
-    assert check("MEASURED: .")[0] == 0.0 and check("MEASURED: .")[1]
-    assert check("MEASURED: /etc/hostname")[0] == 0.0
-    assert check("MEASURED: ../README.md")[0] == 0.0
-    assert check("MEASURED: pyproject.toml") == (1.0, None)
-    assert src_form_grade("MEASURED: /etc/hostname") == 0.0
-    assert src_form_grade("MEASURED: pyproject.toml") == 1.0
-
-
 def test_unchanged_forms():
     assert check(f"data/{F}#cam") == (1.0, None)  # bare record reference with no number
     assert check(f"data/{F}#cam", "Model X") == (1.0, None)
     assert check("derived: sum of the above") == (0.5, None)
-    assert check("UNVERIFIED: forum post") == (0.5, None)
+    assert check("UNVERIFIED: forum post") == (0.0, None)  # P11(c): an UNVERIFIED src naming no input
     assert check("ASSUMED: measure it") == (0.0, None)
     assert check(URL_SRC) == (1.0, None)
     assert check(ref("cam", "url_spec"), 30.0)[1]  # value mismatch over 2% still fails
@@ -204,3 +208,340 @@ def test_src_form_grade_forms():
     assert src_form_grade("MEASURED: no/such/log.csv") == 0.0
     assert src_form_grade("a citation in another form") == 0.5
     assert src_form_grade(f"data/{F}#c.z", depth=3) == 0.0
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# P2(a): a valid measurement (calc.sources.measurement), and P1's DRYRUN rule. Fixtures in tmp_path only.
+
+MEAS = "MEASURED: measurements/lofi/mass.yaml#m7-protector"
+BOM_HEADER = "item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes\n"
+YESTERDAY = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+
+
+def _tree(root, head="", units=None, units_head="", bom_ref="lofi-parts.yaml#mcr-safety-og110af", readings_file=None,
+          **over):
+    """A complete LoFi measurement fixture under root. over replaces record fields; a value None deletes the field."""
+    (root / "designs" / "lofi").mkdir(parents=True, exist_ok=True)
+    (root / "designs" / "lofi" / "design.md").write_text(
+        "## 8. First measurements\n\n- M7: weigh the protector on a 0.1 g scale (replaces mass.head.protector).\n")
+    (root / "designs" / "lofi" / "bom.csv").write_text(
+        BOM_HEADER + "MCR OG110AF,lofi-parts.yaml#mcr-safety-og110af,1,7.0,https://www.vendor.org/a,2026-12-04,"
+                     "false,true,\n")
+    m = root / "measurements" / "lofi"
+    m.mkdir(parents=True, exist_ok=True)
+    if units is None:
+        units = [{"id": "lofi-protector-1", "bom_ref": bom_ref, "acquired": "vendor order 123, 2026-12-01",
+                  "serial": "lot 4471"}]
+    (m / "units.yaml").write_text(units_head + yaml.safe_dump(units, sort_keys=False))
+    rec = dict(id="m7-protector", value=43.0, unit="g", stat="mean", readings=[42.9, 43.0, 43.1], n=3, method="M7",
+               instrument=f"data/{F}#scale", unit_id="lofi-protector-1", date=YESTERDAY, by="builder A")
+    if readings_file is not None:
+        name, text = readings_file
+        (m / name).write_text(text)
+        rec["readings"] = name
+    for k, v in over.items():
+        if v is None:
+            rec.pop(k, None)
+        else:
+            rec[k] = v
+    (m / "mass.yaml").write_text(head + yaml.safe_dump([rec], sort_keys=False))
+    return root
+
+
+def test_complete_measurement_grades_full(tmp_path):
+    _tree(tmp_path)
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)
+    assert check(MEAS, 43.8, root=tmp_path) == (1.0, None)  # the citing value within 2%
+    assert measurement(MEAS, 43.0, root=tmp_path) == (1.0, None)
+    assert measurement(MEAS, root=tmp_path, cite=False) == (1.0, None)  # the record alone
+    assert check(MEAS, 43.0, root=tmp_path, scope="model")[0] == 0.0  # model.yaml uses measurements/pilot/ only
+
+
+@pytest.mark.parametrize("src", ["MEASURED: pyproject.toml", "MEASURED: README.md", "MEASURED: .",
+                                 "MEASURED: ../README.md", "MEASURED: /etc/hostname",
+                                 "MEASURED: eval/score.py ran it in my head"])
+def test_repo_files_are_not_measurements(src):
+    g, err = check(src, 1.0)
+    assert g == 0.0 and "MEASURED (a) form" in err
+    assert src_form_grade(src) == 0.0
+
+
+def test_bench_output_is_not_a_measurement(tmp_path):
+    (tmp_path / "bench" / "results").mkdir(parents=True)
+    (tmp_path / "bench" / "results" / "ocr.json").write_text("{}")
+    g, err = check("MEASURED: bench/results/ocr.json", 1.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) form" in err and "derived:" in err
+
+
+@pytest.mark.parametrize("head", ["DRYRUN\n", "DRYRUN mock backend, 2026-12-05\n", "# DRYRUN\n"])
+def test_dryrun_record_file_grades_zero(tmp_path, head):
+    _tree(tmp_path, head=head)
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "P1 DRYRUN" in err
+
+
+def test_dryrun_readings_or_units_file_grades_zero(tmp_path):
+    _tree(tmp_path, readings_file=("m7.txt", "DRYRUN\n42.9\n43.0\n43.1\n"))
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "P1 DRYRUN" in err
+    _tree(tmp_path, units_head="DRYRUN\n")
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "P1 DRYRUN" in err
+
+
+@pytest.mark.parametrize("field", sources.MEAS_FIELDS)
+def test_missing_field_grades_zero(tmp_path, field):
+    _tree(tmp_path, **{field: None})
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) fields" in err and field in err
+
+
+def test_stat_must_match_value_within_1pct(tmp_path):
+    _tree(tmp_path, value=43.5)  # mean(readings) = 43.0, 1.2% away
+    g, err = check(MEAS, 43.5, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) stat" in err
+    _tree(tmp_path, value=43.3)  # 0.7% away
+    assert check(MEAS, 43.3, root=tmp_path) == (1.0, None)
+
+
+@pytest.mark.parametrize("stat,value", [("median", 43.0), ("min", 42.9), ("max", 43.1), ("p95", 43.08)])
+def test_each_stat(tmp_path, stat, value):
+    _tree(tmp_path, stat=stat, value=value)
+    assert check(MEAS, value, root=tmp_path) == (1.0, None)
+
+
+def test_p95_is_linear_interpolation():
+    assert sources.STATS["p95"]([float(x) for x in range(1, 21)]) == pytest.approx(19.05)  # numpy's default
+
+
+def test_unknown_stat_and_n_mismatch(tmp_path):
+    _tree(tmp_path, stat="mode")
+    assert "MEASURED (a) stat" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, n=4)
+    assert "MEASURED (a) n" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, readings=[42.9, "43"])
+    assert "MEASURED (a) readings" in check(MEAS, 43.0, root=tmp_path)[1]
+
+
+def test_readings_file_in_the_same_directory(tmp_path):
+    _tree(tmp_path, readings_file=("m7.txt", "# scale lot 9\n42.9\n\n43.0\n43.1\n"))
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)
+    _tree(tmp_path, readings_file=("m7.txt", "42.9\nabout 43\n"))
+    assert "MEASURED (a) readings" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, readings="../lofi/m7.txt")
+    assert "MEASURED (a) readings" in check(MEAS, 43.0, root=tmp_path)[1]
+
+
+def test_unit_id_must_be_listed_in_units_yaml(tmp_path):
+    _tree(tmp_path, unit_id="lofi-protector-2")
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) unit_id" in err
+    _tree(tmp_path, units=[{"id": "lofi-protector-1", "bom_ref": "lofi-parts.yaml#mcr-safety-og110af"}])
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) acquired" in err
+
+
+def test_bom_ref_must_be_a_bom_ref_id(tmp_path):
+    _tree(tmp_path, bom_ref="lofi-parts.yaml#some-other-protector")
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) bom_ref" in err
+    _tree(tmp_path, bom_ref="mcr-safety-og110af")  # ids compared after any '<file>.yaml#' prefix
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)
+
+
+def test_citing_value_must_be_within_2pct(tmp_path):
+    _tree(tmp_path)
+    for v in (44.0, 42.0, None, True, "43 g"):
+        g, err = check(MEAS, v, root=tmp_path)
+        assert g == 0.0 and "MEASURED (a) citing value" in err
+
+
+def test_method_instrument_and_date(tmp_path):
+    _tree(tmp_path, method="M99")  # not in design.md
+    assert "MEASURED (a) method" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, method="weighed it")
+    assert "MEASURED (a) method" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, instrument="a kitchen scale")
+    assert "MEASURED (a) instrument" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, instrument="scale")  # a bare record id that resolves
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)
+    _tree(tmp_path, date=(dt.date.today() + dt.timedelta(days=1)).isoformat())
+    assert "MEASURED (a) date" in check(MEAS, 43.0, root=tmp_path)[1]
+    _tree(tmp_path, date="last Tuesday")
+    assert "MEASURED (a) date" in check(MEAS, 43.0, root=tmp_path)[1]
+
+
+def test_form_and_record_lookup(tmp_path):
+    _tree(tmp_path)
+    for src in ("MEASURED: measurements/lofi/mass.yaml", "MEASURED: measurements/lofi/mass.yaml#m7-protector (M7)",
+                "MEASURED: measurements/midfi/mass.yaml#m7-protector", "MEASURED: measurements/lofi/mass.csv#m7"):
+        assert "MEASURED (a) form" in check(src, 43.0, root=tmp_path)[1]
+    assert "MEASURED (a) record" in check("MEASURED: measurements/lofi/mass.yaml#m8", 43.0, root=tmp_path)[1]
+    assert "MEASURED (a) record" in check("MEASURED: measurements/lofi/none.yaml#m7", 43.0, root=tmp_path)[1]
+
+
+def test_data_spec_with_measured_src(tmp_path):
+    _tree(tmp_path)
+    assert check(ref("meas", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
+    assert check(ref("meas-hop", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
+    g, err = check(ref("meas", "bad_mass_g"), 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) form" in err
+
+
+def test_model_yaml_measured_sits_under_pilot(tmp_path):
+    pilot = tmp_path / "measurements" / "pilot" / "lofi"
+    pilot.mkdir(parents=True)
+    (pilot / "summary.json").write_text('{"recall": 0.8}\n')
+    src = "MEASURED: measurements/pilot/lofi/summary.json"
+    assert check(src, 0.8, root=tmp_path, scope="model") == (sources.PILOT_FORM_GRADE, None)
+    assert "MEASURED (a) form" in check(src, 0.8, root=tmp_path)[1]  # never for a design or data value
+    assert "model.yaml clause" in check("MEASURED: measurements/pilot/lofi/none.json", 0.8, root=tmp_path,
+                                        scope="model")[1]
+    assert "model.yaml clause" in check("MEASURED: README.md", 0.8, scope="model")[1]
+    (pilot / "dry.json").write_text("DRYRUN\n{}\n")
+    assert "P1 DRYRUN" in check("MEASURED: measurements/pilot/lofi/dry.json", 0.8, root=tmp_path, scope="model")[1]
+    # leaf_grade grades a top-level model.yaml key in the model scope
+    (tmp_path / "assistant" / "sim").mkdir(parents=True)
+    (tmp_path / "assistant" / "sim" / "model.yaml").write_text(yaml.safe_dump({"f_still": {"v": 0.8, "src": src}}))
+    assert leaf_grade(Leaf("f_still", 0.8, src, None), root=tmp_path) == (sources.PILOT_FORM_GRADE, None)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# P2(b): the integration ladder
+
+
+@pytest.mark.parametrize("path", ["latency.fast.ocr_detect", "latency.vlm.prefill", "tracking.motion_to_photon_ms",
+                                  "mass.head.camera", "power.items.compute", "power.battery_wh",
+                                  "power.conversion_eff", "audio.asr_noise_dba"])
+def test_ladder_caps_url_and_data_chain(path):
+    assert leaf_grade(Leaf(path, 12.0, URL_SRC, None)) == (0.75, None)
+    assert leaf_grade(Leaf(path, 12.0, ref("cam", "url_spec"), None)) == (0.75, None)  # a data/ spec citing a URL
+    assert leaf_grade(Leaf(path, 10, ref("a", "x"), None)) == (0.75, None)  # a 3-record chain ending in a URL
+    assert leaf_grade(Leaf(path, 3.0, ref("cam", "derived_spec"), None)) == (0.5, None)  # derived: unchanged
+    assert leaf_grade(Leaf(path, 3.0, "derived: x from https://www.vendor.org/a", None)) == (0.5, None)
+    assert leaf_grade(Leaf(path, 12.0, URL_SRC, "UNVERIFIED")) == (0.5, None)
+    assert leaf_grade(Leaf(path, 12.0, "ASSUMED: weigh it", None)) == (0.0, None)
+
+
+def test_ladder_lifts_for_a_valid_measurement(tmp_path):
+    _tree(tmp_path)
+    for path in ("mass.head.protector", "power.battery_wh"):
+        assert leaf_grade(Leaf(path, 43.0, MEAS, None), root=tmp_path) == (1.0, None)
+        assert leaf_grade(Leaf(path, 43.0, ref("meas", "mass_g"), None), root=tmp_path) == (1.0, None)
+        assert leaf_grade(Leaf(path, 43.0, ref("meas-hop", "mass_g"), None), root=tmp_path) == (1.0, None)
+    g, err = leaf_grade(Leaf("mass.head.protector", 43.0, "MEASURED: README.md", None))
+    assert g == 0.0 and "MEASURED (a) form" in err
+
+
+@pytest.mark.parametrize("path", ["display.res_h_px", "display.luminance_eye_nits", "camera.fps", "power.hot_swap",
+                                  "tracking.pose_err_deg", "latency_fast", "mass.headroom"])
+def test_off_ladder_leaves_unchanged(path):
+    assert leaf_grade(Leaf(path, 12.0, URL_SRC, None)) == (1.0, None)
+    assert leaf_grade(Leaf(path, 12.0, ref("cam", "url_spec"), None)) == (1.0, None)
+
+
+def test_real_params_off_ladder_grades_unchanged(monkeypatch):
+    """display.res_h_px, display.luminance_eye_nits and camera.fps grade as they did before the ladder."""
+    monkeypatch.setattr(sources, "records", REAL_RECORDS)
+    for tier in ("lofi", "hifi"):
+        p = load_params(tier)
+        for path in ("display.res_h_px", "display.luminance_eye_nits", "camera.fps"):
+            if path not in p.leaves:
+                continue
+            g = leaf_grade(p.leaves[path])
+            monkeypatch.setattr(sources, "LADDER_CAP", 1.0)
+            assert leaf_grade(p.leaves[path]) == g, (tier, path)
+            monkeypatch.setattr(sources, "LADDER_CAP", 0.75)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# P11(c): derived: and UNVERIFIED: srcs must name an input
+
+
+def test_unverified_needs_a_named_input():
+    w = []
+    assert check("UNVERIFIED: forum post", warnings=w) == (0.0, None)
+    assert any("names no input" in x for x in w)
+    assert check("UNVERIFIED: search extract of https://www.vendor.org/a (seen 2026-12-04)") == (0.5, None)
+    assert check(f"UNVERIFIED: proxy from {ref('cam', 'url_spec')}") == (0.5, None)
+    assert check("UNVERIFIED: forum post at https://example.com/thread")[0] == 0.0  # a placeholder is no input
+
+
+def test_derived_with_assumed_text_or_input_is_zero():
+    assert check("derived: 2 W (ASSUMED) + 4 W from https://www.vendor.org/a") == (0.0, None)
+    assert check("derived: 2 W (assumed) + 4 W datasheet") == (0.0, None)
+    assert check(f"derived: 2 x {ref('c0', 'z')}") == (0.0, None)  # names an ASSUMED-tagged spec
+    assert check(f"derived: 2 x {ref('cam', 'assumed_src_spec')}") == (0.0, None)  # a spec whose src is ASSUMED
+    assert check(f"derived: 10 x {ref('cam', 'url_spec')} and {ref('a0', 'x')}") == (0.0, None)  # lowest input
+
+
+def test_derived_takes_min_of_half_and_inputs():
+    w = []
+    assert check("derived: x from https://www.vendor.org/a", warnings=w) == (0.5, None)
+    assert w == []
+    assert check(f"derived: 2 x {ref('cam', 'url_spec')} (a bare value)") == (0.5, None)
+    assert check(f"derived: from data/{F}#cam, the datasheet") == (0.5, None)  # a bare record resolves
+
+
+def test_derived_naming_no_input_warns(monkeypatch):
+    w = []
+    assert check("derived: my guess", warnings=w) == (0.5, None)
+    assert any("names no input" in x and "STRICT_DERIVED" in x for x in w)
+    monkeypatch.setattr(sources, "STRICT_DERIVED", True)
+    w = []
+    assert check("derived: my guess", warnings=w) == (0.0, None)
+    assert any("names no input" in x for x in w)
+    assert check("derived: x from https://www.vendor.org/a") == (0.5, None)  # a named input is unaffected
+
+
+def test_unresolved_references_are_not_inputs():
+    w = []
+    assert check(f"derived: from data/{F}#nope.x", warnings=w) == (0.5, None)  # flag off: no input, so 0.5 + WARN
+    assert any(f"data/{F}#nope.x" in x for x in w) and any("names no input" in x for x in w)
+    w = []
+    assert check("derived: see research/no-such-note.md", warnings=w) == (0.5, None)
+    assert any("does not exist" in x for x in w)
+
+
+def test_research_note_and_repo_file_inputs(tmp_path):
+    (tmp_path / "research").mkdir()
+    (tmp_path / "research" / "note.md").write_text("# note\n")
+    (tmp_path / "bench" / "results").mkdir(parents=True)
+    (tmp_path / "bench" / "results" / "ocr.json").write_text("{}")
+    (tmp_path / "README.md").write_text("# r\n")
+    for text in ("research/note.md#f2-the-ppv-check", "bench/results/ocr.json, curve 3", "README.md"):
+        w = []
+        assert check(f"derived: from {text}", root=tmp_path, warnings=w) == (0.5, None), text
+        assert w == [], text
+        assert check(f"UNVERIFIED: from {text}", root=tmp_path) == (0.5, None), text
+    assert check("UNVERIFIED: 0.98 e.g. design.md", root=tmp_path)[0] == 0.0  # neither a path nor an existing file
+
+
+def test_measured_inputs(tmp_path):
+    _tree(tmp_path)
+    assert check(f"derived: 2 x {MEAS}", root=tmp_path) == (0.5, None)
+    g, err = check("derived: 2 x MEASURED: README.md", root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) form" in err
+
+
+def test_params_inputs_in_the_same_file():
+    leaves = {
+        "latency.fast.capture": Leaf("latency.fast.capture", 70, URL_SRC, None),
+        "latency.fast.decide": Leaf("latency.fast.decide", 5, "ASSUMED: time it", None),
+        "a.x": Leaf("a.x", 1, "derived: params:a.y + 1", None),
+        "a.y": Leaf("a.y", 1, "derived: params:a.x - 1", None),
+    }
+    assert check("derived: 2 x params:latency.fast.capture", params=leaves) == (0.5, None)
+    assert check("derived: params:latency.fast.capture + params:latency.fast.decide", params=leaves) == (0.0, None)
+    w = []
+    assert check("derived: params:latency.fast.nothing", params=leaves, warnings=w) == (0.5, None)
+    assert any("not a leaf of the same file" in x for x in w)
+    w = []
+    assert leaf_grade(leaves["a.x"], params=leaves, warnings=w)[0] in (0.0, 0.5)  # a cycle ends, it does not loop
+    assert any("cycle" in x for x in w)
+
+
+def test_record_srcs_keep_their_rules():
+    """P11(c) is check() only: a data record's own derived src that names no input still caps at 0.5 (B-26)."""
+    assert check(ref("cam", "derived_spec"), 3.0) == (0.5, None)
+    assert src_form_grade("UNVERIFIED: forum post") == 0.5

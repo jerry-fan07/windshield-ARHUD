@@ -114,6 +114,17 @@ def validate(p: Procedure) -> None:
     ids = [s.id for s in p.steps]
     assert len(ids) == len(set(ids)), f"{p.id}: duplicate step ids"
     assert p.setting in SETTINGS, f"{p.id}: unknown setting {p.setting}"
+    # CYCLE.md Rule 3 (3), cycles/c003/rule-review/P3.md: a procedure may not override a simulator model constant, so
+    # no step check-dict key may be a top-level key of assistant/sim/model.yaml (e.g. value.in_view, which
+    # sim/perception.py would read in place of in_view_display). The key set is read from model.yaml on every call.
+    model_keys = set(yaml.load((HERE / "sim" / "model.yaml").read_text(),
+                               Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader)) or {})
+    for s in p.steps:
+        for kind, chk in vars(s).items():
+            if isinstance(chk, dict):
+                bad = sorted(model_keys & set(chk))
+                assert not bad, (f"{p.id}/{s.id}: {kind}.{', '.join(bad)} would override the assistant/sim/model.yaml "
+                                 f"constant of that name (CYCLE.md Rule 3 (3))")
     for s in p.steps:
         assert s.dur_s[0] <= s.dur_s[1], f"{p.id}/{s.id}: dur_s"
         for v in s.verify:

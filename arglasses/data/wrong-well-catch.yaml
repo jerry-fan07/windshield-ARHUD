@@ -1,0 +1,343 @@
+# Wrong-well catch paths and a simulator channel spec for WL-1 wrong_well_mm / wrong_well_tpl.
+# Research note: research/wrong-well-catch.md (cycle 3 side lane, item wrong-well-catch-path-research, 2026-12-05).
+# Targets: R-AI-4, R-AI-5, critique #6 (cycles/c003/critique.md), P9(d) (cycles/c003/rule-review/P9.md).
+# Nothing here is read by the simulator or the scorer yet. The records wwc-sim-channel-fill and wwc-sim-channel-guide
+# are the spec a cycle-4 engineer / designer item would adopt; every planning value there is ASSUMED and names the
+# bench measurement (WWC-B1..B6 in the note) that replaces it.
+# Read-status: every URL src below was read on 2026-12-05 by the worker (arXiv PDFs with pdftotext; PubMed abstracts
+# through eutils; Crossref metadata; the Lange thesis through raw.githubusercontent.com; www.eppendorf.com with curl;
+# www.sartorius.com with WebFetch; the PMC full text of White 2010 through the PMC OAI API). A `derived:` src gives the
+# formula and names its inputs. Context keys are context: only the wwc-sim-channel-* records hold values meant for a
+# design leaf.
+
+# ---------------------------------------------------------------- (1) mechanisms and real rates
+- id: wwc-mechanism-evidence
+  category: statistic
+  name: "How wrong-well errors arise in manual plate pipetting: per-act rates, clustering, interruption effects, operator reports"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    per_step_rate_paper_v2: {v: 0.0048, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_rate_per_step_paper", tag: null}
+    per_transfer_rate_paper_v1: {v: 0.0185, src: "derived: 5 paper-condition errors (data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.pilot_errors_paper_v1) / (9 participants x 30 transfers, data/enterprise-ar-headsets.yaml#wurzburg-ar-pipetting-study.transfer_steps; 9 participants from https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf#page=30) = 5/270", tag: CONFLICT}
+    per_transfer_rate_paper_v1_ci95: {v: [0.0060, 0.0432], src: "derived: exact Poisson 95% interval on 5 events (chi-square 0.025 quantile at 10 df / 2 = 1.62 and 0.975 quantile at 12 df / 2 = 11.67 events) / 270 transfers (inputs as per_transfer_rate_paper_v1)", tag: null}
+    per_run_rate_single_channel_96: {v: 0.37, src: "data/error-base-rates.yaml#rate-wl1-wrong_well_mm.per_run_rate", tag: null}
+    per_run_rate_8_channel_12: {v: 0.056, src: "data/error-base-rates.yaml#rate-wl1-wrong_well_mm.per_run_rate_8_channel", tag: null}
+    wells_moved_per_8_channel_column_error: {v: 8, src: "derived: a 96-well SBS plate is 8 rows x 12 columns at 9 mm pitch (data/wetlab-domain.yaml#ansi-slas-microplate-geometry-checked.pitch_96_mm); one 8-channel column dispense covers the 8 wells of a column", tag: null}
+    sample_mixup_frac_genotyping_plates: {v: 0.182, src: "https://arxiv.org/pdf/1402.2633v3#page=27 ('at least 18% of the samples were involved in sample mix-ups'); 101/554 = 5 duplicates + 84 mislabelled and correctable (PDF p.25) + 12 mislabelled and not correctable (p.27), over 554 DNA samples genotyped", tag: null}
+    genotyping_plates_total: {v: 7, src: "https://arxiv.org/pdf/1402.2633v3#page=26 (Figure 7: 'The DNA sample mix-ups on the seven 96-well plates used for genotyping')", tag: null}
+    genotyping_plates_with_bulk_of_errors: {v: 2, src: "https://arxiv.org/pdf/1402.2633v3#page=25 ('the bulk of the errors occurred on plates 1632 and 1630, with a long series of off-by-one and off-by-two errors indicative of single-channel pipetting mistakes')", tag: null}
+    seq_error_rate_ratio_after_4p4s_interruption: {v: 3, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=23294345 (Altmann, Trafton, Hambrick 2014: 'Interruptions averaging 4.4 s long tripled the rate of sequence errors'; lab sequential task, not pipetting)", tag: null}
+    seq_error_rate_ratio_after_2p8s_interruption: {v: 2, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=23294345 ('Interruptions averaging 2.8 s long ... doubled the rate of sequence errors'; 'Nonsequence errors showed no interruption effects')", tag: null}
+    interview_n: {v: 48, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.participants", tag: null}
+    interview_challenge_track_well_positions_n: {v: 18, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf#page=91 (Table 5.14: 'Finding and keeping track of well positions (18)')", tag: null}
+    interview_cause_monotony_n: {v: 14, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf#page=91 (Table 5.14: 'Monotony (lost position, forgot tip change, redoing steps) (14)')", tag: null}
+    interview_cause_disruptions_n: {v: 13, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf#page=91 (Table 5.14: 'Disruptions by the workplace or colleagues (13)')", tag: null}
+    interview_aid_plate_marks_n: {v: 25, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf#page=91 (Table 5.14: 'Colored markings on the microplate (permanent marker) (25)')", tag: null}
+  notes: >-
+    Lange v2 (48 professionals, 208-step 96-well protocol) pools wrong-well misplacement, skipped steps and
+    unnecessary repetitions with no split by class (thesis PDF p.71), and its participants used single-channel pipettes
+    (p.47), so 0.0048 is neither a misplacement-only nor a multichannel rate. The v1 pilot (9 PhD students, 30
+    transfers) divides by transfers only, hence about 4x higher (CONFLICT with v2: different denominator and
+    population; keep both). Broman 2015 (G3 5(10), observational case study of one lab) shows that plate errors cluster:
+    runs of off-by-one and off-by-two shifts on 2 of 7 plates, plus long-range swaps; sex checks caught 'only a small
+    portion' because neighbours were often the same sex (PDF p.27). A shift run leaves one well without its addition and
+    one well with two, whatever its length, which is what the simulator injects for one act ((w + 1) mod n,
+    assistant/sim/trace.py). Altmann 2014 gives the loss-of-place mechanism (interruptions raise sequence errors, not
+    other errors). Not published (scouts 1 and 3, 2026-12-05, plus PubMed esearch): a measured rate of multichannel
+    column or row offsets, of 180-degree plate rotation, or of 8/12-channel alternate-well errors on 384-well plates.
+    Eppendorf calls 8/12-channel 'alternate well pipetting' on 384-well plates 'error-prone' and says 16/24-channel
+    heads protect 'from accidental well misidentification' (https://www.eppendorf.com/us-en/lab-academy/life-science/cell-biology/pipetting-small-volumes-how-to-tame-the-384-well-beast,
+    read with curl 2026-12-05; vendor essay, no number). Tecan DeckCheck cannot flag plates rotated by 180 degrees
+    (https://arxiv.org/pdf/2610.02668#page=1, citing the Tecan manual; robot deck, not manual work).
+
+# ---------------------------------------------------------------- (2) catch paths
+- id: wwc-path-light-guide
+  category: statistic
+  name: "Light-guided plate maps (tablet or screen under the plate, world-locked AR rings): measured effect is prevention, not detection"
+  vendor: "Lange 2023 thesis (Pipette Show tablet; ARPAS v2 HoloLens 2); CZ Biohub Well-Lit"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    errors_per_run_ratio_tablet: {v: 0.125, src: "derived: data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_tablet (0.125) / data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_paper (1.0); 16 runs each", tag: null}
+    errors_per_run_ratio_tablet_ci95: {v: [0.014, 0.53], src: "derived: conditional binomial, Clopper-Pearson 95% interval on 2 of 18 errors (tablet 2, paper 16, equal runs; data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_tablet and .errors_per_run_paper x 16), ratio = p / (1 - p)", tag: null}
+    errors_per_run_ratio_ar: {v: 0.188, src: "derived: data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_ar (0.188) / .errors_per_run_paper (1.0)", tag: null}
+    errors_per_run_ratio_ar_ci95: {v: [0.035, 0.66], src: "derived: conditional binomial, Clopper-Pearson 95% interval on 3 of 19 errors (AR 3, paper 16; data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_ar x 16), ratio = p / (1 - p)", tag: null}
+    prevention_tablet: {v: 0.88, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_reduction_frac_tablet", tag: null}
+    prevention_tablet_ci95: {v: [0.47, 0.99], src: "derived: 1 - errors_per_run_ratio_tablet_ci95 bounds (data/wrong-well-catch.yaml#wwc-path-light-guide.errors_per_run_ratio_tablet_ci95)", tag: null}
+    prevention_ar: {v: 0.81, src: "data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.error_reduction_frac_ar", tag: null}
+    prevention_ar_ci95: {v: [0.34, 0.96], src: "derived: 1 - errors_per_run_ratio_ar_ci95 bounds (data/wrong-well-catch.yaml#wwc-path-light-guide.errors_per_run_ratio_ar_ci95); 0.345-0.965, which assistant/sim/model.yaml cue_prevention rounds to 0.34-0.97", tag: null}
+    per_run_rate_96_tablet: {v: 0.056, src: "derived: 1 - (1 - 2/3328)^96; 2 errors in 16 tablet runs x 208 steps (data/wetlab-domain.yaml#lange-2023-arpas-v2-pipetting-study.errors_per_run_tablet, .protocol_steps)", tag: null}
+    per_run_rate_96_ar: {v: 0.083, src: "data/error-base-rates.yaml#rate-wl1-wrong_well_mm.per_run_rate_ar_guided", tag: null}
+    time_reduction_frac_tablet: {v: 0.294, src: "data/wetlab-domain.yaml#pipette-show-tablet-guide.time_reduction_frac_vs_paper", tag: null}
+    welllit_build_cost_usd: {v: [550, 600], src: "https://api.crossref.org/works/10.1101/2021.12.17.473010 (abstract: 'The total cost is between approximately US$550 and US$600, depending on the configuration')", tag: null}
+  notes: >-
+    Every measured number for this path is a lower occurrence rate with the target well lit, from one small
+    between-subjects study (16 per arm) on a first-time 208-step protocol with a plate-map lookup per act. No source
+    gives a detection hit rate, a false-alarm rate or a post-commit catch for any light-guided aid (scouts 1 and 4,
+    2026-12-05). The guide prevents before commit (the error is not made); it cannot tell the wearer that an error
+    happened. Well-Lit's abstract names the error classes it targets ('skipping wells, placing two samples in the same
+    well, or swapping sample locations') and reports no error rate; its preprint full text is unreachable here
+    (www.biorxiv.org). Pipette Show software is free (data/wetlab-domain.yaml#pipette-show-tablet-guide; the tablet is
+    extra and unpriced here). Commercial guides publish no error figure: Gilson TRACKMAN (LED panel, about US$1,482-2,120
+    list at US resellers) and TRACKMAN Connected (about EUR 2,031) are search extracts only (gilson.com and the resellers
+    are refused by the proxy), UNVERIFIED, so they are not stored as specs. Transfer to WL-1 dispense_mm (a uniform mix
+    dispense with no lookup per act) and to trained staff on routine plates is unmeasured.
+
+- id: wwc-path-dyed-fill-check
+  category: statistic
+  name: "Camera fill or colour check of a dyed plate: the nearest published camera and colorimetry figures (none head-worn, none manual)"
+  vendor: "AEGIS (arXiv 2607.15620); Berg et al. 2015; ProBio (arXiv 2311.00556)"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    aegis_partial_dispense_recall_dyed_cascade: {v: 0.6, src: "https://arxiv.org/pdf/2607.15620#page=9 (Table 2: partial dispense on red and on yellow dye, cascade 3/5 each, Wilson 95% 0.23-0.88; fixed front-view webcam on an OT-2)", tag: null}
+    aegis_partial_dispense_recall_dyed_always_vlm: {v: 1.0, src: "https://arxiv.org/pdf/2607.15620#page=9 (Table 2: always-VLM 5/5 on red and on yellow, Wilson 95% 0.57-1.00)", tag: null}
+    aegis_partial_dispense_recall_water_cascade: {v: 0.0, src: "https://arxiv.org/pdf/2607.15620#page=9 (Table 2: water, cascade 0/5, Wilson 95% 0.00-0.43, with one false pause on a normal well)", tag: null}
+    aegis_partial_dispense_recall_water_always_vlm: {v: 0.2, src: "https://arxiv.org/pdf/2607.15620#page=9 (Table 2: water, always-VLM 1/5, Wilson 95% 0.04-0.62)", tag: null}
+    aegis_offline_f1: {v: 0.708, src: "https://arxiv.org/pdf/2607.15620#page=7 ('F1 = 0.708 [0.567, 0.824], with precision 0.793 and recall 0.639'; leave-one-plate-out, p1000)", tag: null}
+    aegis_monitor_latency_s: {v: 9.5, src: "https://arxiv.org/pdf/2607.15620#page=9 ('a 4.0 s frame-capture wait plus a 5.5 s VLM call, ~9.5 s')", tag: null}
+    aegis_halt_latency_s: {v: 13.27, src: "https://arxiv.org/pdf/2607.15620#page=9 ('13.27 +/- 0.47 s across 9 paused runs')", tag: null}
+    aegis_vlm_cost_usd_per_plate_cascade: {v: 1.63, src: "https://arxiv.org/pdf/2607.15620#page=9 ('only ~15.7% of wells are routed to the VLM, so a 96-well plate costs ~$1.63'; always-VLM ~$10.33 per plate)", tag: null}
+    aegis_score_drift_factor_between_sessions: {v: 2, src: "https://arxiv.org/pdf/2607.15620#page=8 ('the reconstruction-error scale itself drifts by roughly a factor of two between sessions'; calibrated per run on the first six wells)", tag: null}
+    berg_well_accuracy_min: {v: 0.986, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26159546 (phone microplate reader, LED array through each well and 96 optical fibres; 571 blind samples; accuracy 99.6%, 98.6%, 99.4%, 99.4%: the lowest)", tag: null}
+    berg_well_accuracy_max: {v: 0.996, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=26159546 (mumps IgG, the highest of the four)", tag: null}
+    probio_transparent_status_acc_protocol_guided: {v: 0.6243, src: "https://arxiv.org/pdf/2311.00556#page=7 (Table 3, TransST CLS, SAM + DeAOT protocol-guided, fixed lab cameras)", tag: null}
+    probio_transparent_status_acc_vision_only_best: {v: 0.5722, src: "https://arxiv.org/pdf/2311.00556#page=7 (Table 3, TransST CLS, YOLOv7 + StrongSORT vision-only; SAM + DeAOT vision-only 45.83)", tag: null}
+    wl1_plate_well_colour: {v: "white shell, clear wells", src: "https://raw.githubusercontent.com/Opentrons/opentrons/edge/shared-data/labware/definitions/2/biorad_96_wellplate_200ul_pcr/1.json (brand.links: '...hsp9601-hard-shell-96-well-pcr-plates-low-profile-thin-wall-skirted-white-clear'); the plate of data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate", tag: null}
+  notes: >-
+    No published study measures a head-worn camera detecting well filling or a wrong-well dispense in manual pipetting
+    (scout 2, 2026-12-05; research/procedural-error-detection-ai.md gap line). AEGIS watched liquid left in the tip of a
+    robot pipette from a fixed front-view webcam at 1 fps against a black backdrop (PDF p.4); it is the only measured
+    camera result that compares dyed and clear reagents, and its authors say the water miss 'motivates fusing a top-down
+    plate view for transparent reagents' (p.9). Offline, its scorer was colour-independent (red and water both 8/12),
+    so the live dye effect comes from the cascade band and the VLM (p.7). Berg 2015 is the upper bound for a colour
+    decision per well under controlled transmitted light; it is not ambient reflected light. ProBio shows uncoloured
+    solutions are hard for fixed cameras. Dyed qPCR mixes exist commercially (QuantiNova blue mix + yellow template
+    buffer, PowerTrack, Luminaris Color, Forget-Me-Not, Bio-Rad Precision Blue add-in dye sold as 55 uL for 500 x 20 uL
+    reactions): search extracts only, vendor hosts refused (www.qiagen.com, www.thermofisher.com, biotium.com,
+    www.bio-rad.com), UNVERIFIED, and the claim that the dyes do not change Ct is the vendors' own. No price was found.
+
+- id: wwc-pixel-budget
+  category: statistic
+  name: "What the two designs' head cameras resolve on a plate, and the line of sight into a well"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    px_per_mm_300mm_lofi: {v: 11.83, src: "derived: W / (2 d tan(HFOV / 2)) with W 4608 px (data/sensing-compute-power.yaml#rpi-camera-module-3.res_h_px), HFOV 66 deg (data/sensing-compute-power.yaml#rpi-camera-module-3.camera_hfov_deg), d 300 mm", tag: null}
+    px_per_mm_400mm_lofi: {v: 8.87, src: "derived: as px_per_mm_300mm_lofi at d 400 mm (data/sensing-compute-power.yaml#rpi-camera-module-3.res_h_px, .camera_hfov_deg)", tag: null}
+    px_per_mm_500mm_lofi: {v: 7.10, src: "derived: as px_per_mm_300mm_lofi at d 500 mm (data/sensing-compute-power.yaml#rpi-camera-module-3.res_h_px, .camera_hfov_deg)", tag: null}
+    px_per_mm_300mm_hifi: {v: 11.95, src: "derived: W / (2 d tan(HFOV / 2)) with W 4656 px (data/hifi-parts.yaml#arducam-b0371-imx519-af.res_h_px), HFOV 66 deg (data/hifi-parts.yaml#arducam-b0371-imx519-af.camera_hfov_deg; 67 deg in a product-page extract lowers this by about 2%, CONFLICT noted in designs/hifi/params.yaml), d 300 mm", tag: null}
+    px_per_mm_400mm_hifi: {v: 8.96, src: "derived: as px_per_mm_300mm_hifi at d 400 mm (data/hifi-parts.yaml#arducam-b0371-imx519-af.res_h_px, .camera_hfov_deg)", tag: null}
+    px_per_mm_500mm_hifi: {v: 7.17, src: "derived: as px_per_mm_300mm_hifi at d 500 mm (data/hifi-parts.yaml#arducam-b0371-imx519-af.res_h_px, .camera_hfov_deg)", tag: null}
+    well96_opening_px_500mm_lofi: {v: 39, src: "derived: 5.46 mm (data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate.well_diam_mm) x px_per_mm_500mm_lofi 7.10", tag: null}
+    well96_pitch_px_400mm_lofi: {v: 80, src: "derived: 9 mm (data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate.well_pitch_mm) x px_per_mm_400mm_lofi 8.87", tag: null}
+    well384_side_px_500mm_lofi: {v: 26, src: "derived: 3.63 mm (data/wetlab-domain.yaml#corning-384-wellplate-112ul-flat.well_side_mm) x px_per_mm_500mm_lofi 7.10", tag: null}
+    well384_pitch_px_400mm_lofi: {v: 40, src: "derived: 4.5 mm (data/wetlab-domain.yaml#corning-384-wellplate-112ul-flat.well_pitch_mm) x px_per_mm_400mm_lofi 8.87", tag: null}
+    line_of_sight_deg_96_full_depth: {v: 20.2, src: "derived: atan(D / h) with D 5.46 mm (data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate.well_diam_mm) and h 14.81 mm (data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate.well_depth_mm): the largest angle from vertical at which the bottom of a cylinder of that size is visible through the opening", tag: null}
+    line_of_sight_deg_96_10mm: {v: 28.6, src: "derived: atan(5.46 / 10) with D from data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate.well_diam_mm; 10 mm is an illustrative liquid depth below the rim, not a measured one", tag: null}
+    line_of_sight_deg_384_full_depth: {v: 17.6, src: "derived: atan(3.63 / 11.43) (data/wetlab-domain.yaml#corning-384-wellplate-112ul-flat.well_side_mm, .well_depth_mm)", tag: null}
+  notes: >-
+    Both designs resolve a 96-well opening with at least 39 px and a 384-well well with at least 26 px from 300 to
+    500 mm, about 3.5-6x the program's ASSUMED 2 px/mm (96) and 4 px/mm (384) well-localisation thresholds
+    (data/wetlab-domain.yaml#derived-wetlab-label-reading.px_w_needed_well96_70deg_400mm). Resolution does not limit a
+    fill check; line of sight does. The atan(D / h) bound treats the well as a cylinder; a PCR well tapers, so the real
+    cone for a 15-20 uL fill is unknown (the liquid height of 15 uL in an HSP9601 well is not published in the Opentrons
+    v2 definition read here, which gives only diameter, depth and 200 uL total volume). The WL-1 reference plate has
+    clear wells in a white shell, so the dye may also show through the well wall at larger angles: ASSUMED, measure
+    (WWC-B2). The LoFi camera is aimed 10 deg below the head axis (designs/lofi/params.yaml camera.aim_pitch_deg); head
+    pitch over a bench plate is not published.
+
+- id: wwc-path-tip-tracking
+  category: statistic
+  name: "Tip-over-well localisation (the existing ai.channels.well) applied to WL-1: per-well hit and false wrong-well reads"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    p_ok_per_well_lofi: {v: 0.045, src: "derived: assistant/sim/perception.py well model, pc1 = erf(4.5 / (sigma sqrt 2))^2, 2 of 3 frames, sigma 9.7 mm (designs/lofi/params.yaml ai.channels.well.sigma_mm, from data/perception-channels.yaml#chan-well-handpose-hot3d.mkpe_mm_single_view / 1.596)", tag: null}
+    p_wrong_per_well_lofi: {v: 0.478, src: "derived: 0.5 x P(at least 2 of 3 frames outside the well) at sigma 9.7 mm, as p_ok_per_well_lofi (data/perception-channels.yaml#chan-well-handpose-hot3d.mkpe_mm_single_view)", tag: null}
+    p_ok_per_well_hifi: {v: 0.871, src: "derived: as p_ok_per_well_lofi at sigma 2.89 mm (data/perception-channels.yaml#chan-well-marker-tool.sigma_mm)", tag: null}
+    p_wrong_per_well_hifi: {v: 0.0644, src: "derived: as p_wrong_per_well_lofi at sigma 2.89 mm (data/perception-channels.yaml#chan-well-marker-tool.sigma_mm)", tag: null}
+    false_wrong_well_reads_per_run_hifi: {v: 12.4, src: "derived: 192 correct dispenses per WL-1 run (2 steps x 96, assistant/procedures/wl1_qpcr.yaml) x p_wrong_per_well_hifi 0.0644 (data/perception-channels.yaml#chan-well-marker-tool.sigma_mm)", tag: null}
+    false_wrong_well_reads_per_run_lofi: {v: 91.7, src: "derived: 192 x p_wrong_per_well_lofi 0.478 (data/perception-channels.yaml#chan-well-handpose-hot3d.mkpe_mm_single_view)", tag: null}
+    per_event_sigma_mm_for_p_wrong_0p005: {v: 1.6, src: "derived: solve 0.5 x (1 - erf(4.5 / (sigma sqrt 2))^2) = 0.005 for one per-event draw (9 mm pitch, data/wetlab-domain.yaml#biorad-hsp9601-pcr-plate.well_pitch_mm); matches the bound in data/perception-channels.yaml#chan-well-marker-tool notes", tag: null}
+    robot_tip_to_well_insertion_success: {v: 0.990, src: "https://arxiv.org/pdf/2505.14941#page=6 (RoboCulture Table II: 570 of 576 insertions into randomly placed 96-well plates; perfect rate 0.924; failures 'generally caused by perception errors', p.5; gripper-mounted RealSense D435i, robot-held pipette)", tag: null}
+  notes: >-
+    At today's sigmas the well channel cannot carry alerts: one injected wrong well would be seen with p 0.045 (LoFi)
+    or 0.871 (HiFi), but correct dispenses would raise about 92 (LoFi) or 12 (HiFi) false wrong-well reads per WL-1 run,
+    which is why both designs set well_alerts false (designs/hifi/params.yaml ai.policy.well_alerts). A per-event sigma
+    near 1.6 mm is needed. Tip-over-well accuracy of a hand-held pipette from a head-worn camera is not published
+    anywhere (only patents without figures: US10809275, US12157117); RoboCulture's image-space method has not been tried
+    with a hand-held pipette or a moving head camera. The HiFi FM-18 measurement is the planned replacement.
+
+- id: wwc-path-count-and-tally
+  category: statistic
+  name: "Dispense counting (connected pipette log, per-column voice tally, electronic plate tracker): what a count can and cannot see"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    hit_shift_mode: {v: 0, src: "derived: the simulator's wrong_well injection moves one dispense by one well ((w + 1) mod n in assistant/sim/trace.py), so the dispense count stays 96 (12 columns with an 8-channel pipette, data/error-base-rates.yaml#rate-wl1-wrong_well_mm.per_run_rate_8_channel); a count or tally compares only the number of dispenses", tag: null}
+    hep_omit_long_list_checkoff: {v: 0.003, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_long_list_checkoff", tag: null}
+    hep_omit_long_list_no_checkoff: {v: 0.01, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_omit_long_list_no_checkoff", tag: null}
+    hep_checklist_not_used_properly: {v: 0.5, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_checklist_not_used_properly", tag: null}
+    picus2_plate_tracker: {v: "built-in plate tracker; no error figure", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (read with WebFetch 2026-12-05: 'The built-in plate tracker increases reliability in microwell plate dispensing'; 8- and 12-channel models 0.5-1,200 uL; no error-reduction figure; customer-specific pricing only)", tag: null}
+  notes: >-
+    A count catches an omitted or an extra dispense (11 or 13 columns, 95 or 97 wells) and nothing else: a skipped well
+    plus a doubled neighbour, a shifted run, a swap or a 180-degree plate all keep the count. Critique #6 proposed a
+    per-column confirm and a column-count check at the seal gate; against the injected mode its hit is 0, so any recall
+    it showed in the simulator would come from a verify-gate ASK, not from the count (the lever critique #7 and rule P3
+    guard). The THERP check-off values are nuclear-operator omission HEPs; treating 12 columns as a 'long list' (more
+    than 10 items) is a mapping. The Picus 2 plate tracker and Gilson's PipettePilot (well turns colour once a dispense
+    is logged; search extract, UNVERIFIED) know that a dispense happened, not where.
+
+- id: wwc-path-second-check
+  category: statistic
+  name: "Human re-check of the plate before seal (second person or prompted self-check): detection with and without a named target"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    detect_specific_item_pooled: {v: 0.82, src: "derived: (51 + 48 + 16) / (60 + 60 + 20) = 115/140, the checklist items that said what to look for and where (pump programming 51/60 and 48/60; patient identification with the specific item 16/20) from https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (White et al. 2010, simulated chemotherapy double checks, read through the PMC OAI API)", tag: null}
+    detect_unspecific_item: {v: 0.15, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3002832/ (patient identification with the old, unspecific checklist: 15%, 3/20)", tag: null}
+    detect_independent_double_check: {v: 0.777, src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (Westbrook et al. 2026 abstract: independent double checks 77.7%, 95% CI 72.9-81.9, single checks 66.3%; 82 nurses, 640 detection opportunities)", tag: null}
+    therp_checker_miss: {v: 0.1, src: "data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_checker_misses_routine_written", tag: null}
+    targeted_visual_check_min_deviation_ul: {v: 24, src: "https://raw.githubusercontent.com/saschalange/saschalange.github.io/master/res/Masterthesis_SaschaLange_Evaluating-the-Effect-of-AR-Assistance-on-Task-Performance-in-Manual-Liquid-Handling-Scenarios.pdf#page=63 ('the minimal volume deviation per well to be 24uL. Either missing or added to much, both are visible to the eye when visually inspecting wells labeled as possible errors')", tag: null}
+  notes: >-
+    No source gives a hit rate for a person checking a whole 96-well plate for one misplaced 15 uL dispense. The
+    medication-check studies say the decisive factor is whether the check names what and where (80-90% vs 15%), and
+    Lange's error scoring used exactly that: a plate reader flagged wells (15% deviation) and a person then confirmed
+    them by eye (PDF p.63). The assistant's gate ASK for add_template ('I could not confirm every well') names no well,
+    so the 0.8 the simulator credits to it (assistant/sim/model.yaml p_notice, mapped from White's specific items) is
+    optimistic for this mode; an ASK or ALERT that names the flagged well matches the specific case. A second person
+    costs staff time: the Well-Lit preprint's two-operator manual baseline of at least 2 h per plate is UNVERIFIED
+    (data/wetlab-domain.yaml#czbiohub-welllit.manual_baseline_h_per_plate).
+
+- id: wwc-path-barcode-identity
+  category: statistic
+  name: "Barcode tube or plate tracking: strong identity evidence, no position evidence"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    odds_ratio_specimen_id_errors: {v: 4.39, src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=22750145 (Snyder et al. 2012 meta-analysis, 17 observational studies, barcoding vs none, mean OR 4.39, 95% CI 3.05-6.32)", tag: null}
+    odds_ratio_specimen_id_errors_ci95: {v: [3.05, 6.32], src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=22750145", tag: null}
+    id_error_reduction_frac: {v: 0.77, src: "derived: 1 - 1/OR with OR 4.39 (data/wrong-well-catch.yaml#wwc-path-barcode-identity.odds_ratio_specimen_id_errors), rare-event approximation; 0.67-0.84 over the CI", tag: null}
+    barcode_wrong_item_caught_n: {v: 292, src: "data/error-base-rates.yaml#domrate-reece-2016-iv-compounding-errors.barcode_wrong_item_n", tag: null}
+    hit_position_error: {v: 0, src: "derived: a barcode identifies the tube or plate scanned, not the well a tip enters; Well-Lit pairs the scan with a lit target well (data/wetlab-domain.yaml#czbiohub-welllit notes) and a holder that fits one way", tag: null}
+  notes: >-
+    Barcoding is the best-evidenced identity check (wrong tube, wrong plate, wrong lot) and already maps to the
+    program's barcode channel; it does nothing for WL-1's wrong_well modes, whose error is the tip's position. A keyed
+    plate holder (Well-Lit) or an A1 check prevents a 180-degree plate; no catch rate is published for either.
+
+# ---------------------------------------------------------------- (3) the simulator channel spec
+- id: wwc-sim-channel-fill
+  category: other
+  name: "Proposed ai.channels.fill: a plate snapshot at the end of each wells step classifies every well as expected, wrong or unknown against the plate map (dyed mix)"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    view_ok: {v: 0.85, src: "ASSUMED: P(one snapshot shows all 96 wells unoccluded at a view angle that shows the contents), the same value as assistant/sim/model.yaml in_view (the fixated work object at the moment of use) as a stand-in; replace with bench WWC-B1 (share of usable end-of-step snapshots over >= 20 operators x WL-1 runs, Wilson 95% CI)", tag: ASSUMED}
+    view_ok_range: {v: [0.74, 0.95], src: "derived: compliance with a prompted check action, from data/perception-channels.yaml#chan-voice-checklist-audit.compliance (0.74, UNVERIFIED) to data/perception-channels.yaml#chan-voice-scan-confirmation.compliance (0.95, UNVERIFIED, a workflow that requires the act); a mapping, not a plate measurement", tag: UNVERIFIED}
+    hit_per_well_dyed: {v: 0.6, src: "ASSUMED: the low end of hit_per_well_dyed_range, used until measured; replace with bench WWC-B2 (seeded empty and wrong-colour wells, head camera at 300-500 mm, 500 and 1,000 lx)", tag: ASSUMED}
+    hit_per_well_dyed_range: {v: [0.6, 0.986], src: "derived: from data/wrong-well-catch.yaml#wwc-path-dyed-fill-check.aegis_partial_dispense_recall_dyed_cascade (0.6, a dyed dispense failure seen by a fixed webcam) to data/wrong-well-catch.yaml#wwc-path-dyed-fill-check.berg_well_accuracy_min (0.986, colour per well under controlled light); analogues, not a head-worn plate measurement", tag: UNVERIFIED}
+    hit_per_well_undyed: {v: 0.0, src: "ASSUMED: clear 15 uL mix in clear wells; replace with WWC-B2 run on undyed mix", tag: ASSUMED}
+    hit_per_well_undyed_range: {v: [0.0, 0.2], src: "derived: data/wrong-well-catch.yaml#wwc-path-dyed-fill-check.aegis_partial_dispense_recall_water_cascade (0.0) to .aegis_partial_dispense_recall_water_always_vlm (0.2)", tag: UNVERIFIED}
+    fa_per_well: {v: 0.014, src: "ASSUMED: the high (conservative) end of fa_per_well_range; replace with WWC-B2 (zero false flags in >= 2,400 correct wells shows f <= 0.00125 at 95%, rule of three)", tag: ASSUMED}
+    fa_per_well_range: {v: [0.004, 0.014], src: "derived: 1 - data/wrong-well-catch.yaml#wwc-path-dyed-fill-check.berg_well_accuracy_max (0.996) to 1 - .berg_well_accuracy_min (0.986): per-well misclassification of a controlled-light colour reader, an analogue", tag: UNVERIFIED}
+    fa_per_well_max_wl1_lofi: {v: 0.0030, src: "derived: keeps WL-1's own FA/h at the LoFi R-AI-6 target 2.0 (requirements/requirements.yaml): (2.0 - 0.34 FA/h now, eval/sim_lofi.json per_procedure.WL-1.fa_per_hour) x 0.327 h per WL-1 run / (2 snapshots x view_ok 0.95 x 96 wells)", tag: null}
+    fa_per_well_max_wl1_hifi: {v: 0.0013, src: "derived: (1.0 - 0.30) x 0.327 h / (2 x 0.95 x 96), HiFi R-AI-6 target 1.0 (requirements/requirements.yaml), WL-1 FA/h from eval/sim_hifi.json per_procedure.WL-1.fa_per_hour", tag: null}
+    fa_per_well_max_pooled_lofi: {v: 0.0185, src: "derived: keeps the pooled LoFi FA/h at 2.0: (2.0 - 0.91, eval/sim_lofi.json summary.fa_per_hour) x 927.1 h / 300 WL-1 runs / (2 x 0.95 x 96)", tag: null}
+    fa_per_well_max_pooled_hifi: {v: 0.0068, src: "derived: (1.0 - 0.60, eval/sim_hifi.json summary.fa_per_hour) x 925.6 h / 300 / (2 x 0.95 x 96)", tag: null}
+    snapshots_per_wl1_run: {v: 2, src: "derived: one at the end of each step with wells in assistant/procedures/wl1_qpcr.yaml (dispense_mm, add_template), both before the seal commit", tag: null}
+    wells_per_snapshot: {v: 96, src: "derived: wells n 96 in assistant/procedures/wl1_qpcr.yaml dispense_mm and add_template", tag: null}
+    latency_budget_s: {v: 5, src: "derived: assistant/sim/trace.py commit_grace = min(5, 0.25 x seal duration 20-40 s) from assistant/procedures/wl1_qpcr.yaml; the add_template snapshot (taken when seal starts) must alert within it; a 9.5 s VLM call (data/wrong-well-catch.yaml#wwc-path-dyed-fill-check.aegis_monitor_latency_s) would not, so the path is fast (local CV)", tag: null}
+    expected_recall_mm_alert_low: {v: 0.444, src: "derived: view_ok_range low 0.74 x hit_per_well_dyed_range low 0.6 (data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok_range, .hit_per_well_dyed_range); ALERT route; = before-commit", tag: UNVERIFIED}
+    expected_recall_mm_alert_planning: {v: 0.51, src: "derived: view_ok 0.85 x hit_per_well_dyed 0.6, both ASSUMED (data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok, .hit_per_well_dyed)", tag: ASSUMED}
+    expected_recall_mm_alert_high: {v: 0.937, src: "derived: 0.95 x 0.986 (data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok_range, .hit_per_well_dyed_range)", tag: UNVERIFIED}
+    expected_recall_mm_ask_range: {v: [0.355, 0.749], src: "derived: the ALERT-route range x p_notice 0.8 (assistant/sim/model.yaml p_notice; a well-naming ASK is White's specific case, data/wrong-well-catch.yaml#wwc-path-second-check.detect_specific_item_pooled)", tag: UNVERIFIED}
+    expected_recall_mm_undyed_max: {v: 0.19, src: "derived: 0.95 x 0.2 (data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok_range, .hit_per_well_undyed_range)", tag: UNVERIFIED}
+    expected_before_tpl_alert_lofi: {v: [0.545, 0.956], src: "derived: v h + (1 - v) b0 with (v, h) = (0.74, 0.6) and (0.95, 0.986) (data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok_range, .hit_per_well_dyed_range) and b0 = 0.388, today's wrong_well_tpl before_commit (eval/sim_lofi.json per_procedure.WL-1); mapping M1 (an OK snapshot verifies the wells and stops the seal-gate ASK)", tag: UNVERIFIED}
+    expected_before_tpl_alert_hifi: {v: [0.548, 0.957], src: "derived: as expected_before_tpl_alert_lofi with b0 = 0.400 (eval/sim_hifi.json per_procedure.WL-1; data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok_range, .hit_per_well_dyed_range)", tag: UNVERIFIED}
+    expected_recall_tpl_alert_lofi: {v: [0.642, 0.975], src: "derived: v h + (1 - v) r0, r0 = 0.762 today (eval/sim_lofi.json per_procedure.WL-1; data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok_range, .hit_per_well_dyed_range); below today's 0.762 at the low end, mapping M1", tag: UNVERIFIED}
+    expected_recall_tpl_alert_hifi: {v: [0.644, 0.976], src: "derived: as expected_recall_tpl_alert_lofi with r0 = 0.770 (eval/sim_hifi.json per_procedure.WL-1)", tag: UNVERIFIED}
+    expected_delta_r_ai_4_alert_lofi: {v: [0.0043, 0.0204], src: "derived: (2 x mm recall + 3 x (tpl recall - 0.762)) / 123 (severity-weighted sum over the 48 modes, eval/sim_lofi.json per_procedure; data/wrong-well-catch.yaml#wwc-sim-channel-fill.expected_recall_tpl_alert_lofi)", tag: UNVERIFIED}
+    expected_delta_r_ai_5_alert_lofi: {v: [0.0110, 0.0291], src: "derived: (2 x mm before + 3 x (tpl before - 0.388)) / 123 (eval/sim_lofi.json; data/wrong-well-catch.yaml#wwc-sim-channel-fill.expected_before_tpl_alert_lofi)", tag: UNVERIFIED}
+    expected_delta_r_ai_4_alert_hifi: {v: [0.0042, 0.0202], src: "derived: as the LoFi key with r0 0.770 (eval/sim_hifi.json; data/wrong-well-catch.yaml#wwc-sim-channel-fill.expected_recall_tpl_alert_hifi)", tag: UNVERIFIED}
+    expected_delta_r_ai_5_alert_hifi: {v: [0.0108, 0.0288], src: "derived: as the LoFi key with b0 0.400 (eval/sim_hifi.json; data/wrong-well-catch.yaml#wwc-sim-channel-fill.expected_before_tpl_alert_hifi)", tag: UNVERIFIED}
+    false_flags_per_wl1_run_planning: {v: 2.29, src: "derived: 2 snapshots x view_ok 0.85 x 96 wells x fa_per_well 0.014, all ASSUMED (data/wrong-well-catch.yaml#wwc-sim-channel-fill.view_ok, .fa_per_well)", tag: ASSUMED}
+    delta_fa_per_hour_pooled_planning: {v: 0.74, src: "derived: false_flags_per_wl1_run_planning 2.29 x 300 WL-1 runs / 927.1 h (eval/sim_lofi.json summary.hours; 925.6 h HiFi gives 0.74 too; data/wrong-well-catch.yaml#wwc-sim-channel-fill.false_flags_per_wl1_run_planning); LoFi 0.91 -> 1.65 (target 2.0), HiFi 0.60 -> 1.34 (target 1.0, missed)", tag: ASSUMED}
+  notes: >-
+    Channel `fill` (proposed). Evidence it needs: per-well hit and false-flag rates of a head-worn snapshot on a dyed
+    plate (none published; WWC-B2), the share of usable snapshots (WWC-B1), dye compatibility with the WL-1 probe assay
+    (WWC-B3). Mapping (engine and simulator, a cycle-4 engineer item, rule P3 run required): at the end of dispense_mm
+    and of add_template (the moment the next step starts), draw once whether the snapshot is usable (view_ok); if it is,
+    for each well compare what it holds with the plate map: a well that received no dispense in this step (the
+    (w + 1) mod n injection empties well w; wrong_well_tpl leaves w blue where green is expected) is flagged with
+    hit_per_well_dyed; a correct well (the doubled neighbour included: a 15 vs 30 uL difference is not credited) is
+    flagged with fa_per_well; unflagged wells count as wells evidence. Draw the per-well flags from a generator of
+    their own, seeded by one draw of the main stream, as perception.py does for spurious step recognitions, so the
+    channel changes no other draw. Treat each snapshot as one event: a k-of-n vote over frames of a still plate does
+    not average out glare or a bubble. A flag emits a well observation from channel 'fill' that does not match the
+    plate map. Route A: ALERT wrong_well under a new policy flag ai.policy.fill_alerts, which a design may set true
+    only when fa_per_well is at or below fa_per_well_max_wl1_<tier>. Route B: an ASK naming the well, credited
+    p_notice. Mapping M1 (recommended): OK reads count as wells evidence, so a usable snapshot stops the seal-gate ASK
+    'I could not confirm every well' (White's unspecific case); M2 (sensitivity) keeps that ASK. The procedure needs a
+    sourced dye key on both wells steps (a procedure world value under rule P3), and a mode without dye gets
+    hit_per_well_undyed. The design needs no new hardware; it needs the plate-registration code (plate corners to a
+    96-well template, as RoboCulture does for a robot camera) and a local colour classifier on the fast path.
+
+- id: wwc-sim-channel-guide
+  category: other
+  name: "Proposed ai.channels.guide: a lit-well plate guide driven by the assistant's plate map, credited as prevention of wrong_well, not as recall"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    prevention_planning_tablet: {v: 0.47, src: "derived: lower 95% bound of the tablet light guide's error reduction (data/wrong-well-catch.yaml#wwc-path-light-guide.prevention_tablet_ci95), the same rule assistant/sim/model.yaml cue_prevention follows (set at or below the lower bound because Lange pools wrong-well, skip and repeat errors on a first-time protocol)", tag: null}
+    prevention_planning_world_locked: {v: 0.34, src: "derived: lower 95% bound of the AR well-ring error reduction (data/wrong-well-catch.yaml#wwc-path-light-guide.prevention_ar_ci95)", tag: null}
+    expected_protected_mm_tablet_plus_fill_planning: {v: 0.74, src: "derived: p + (1 - p) a with p 0.47 (data/wrong-well-catch.yaml#wwc-sim-channel-guide.prevention_planning_tablet) and a 0.51 (data/wrong-well-catch.yaml#wwc-sim-channel-fill.expected_recall_mm_alert_planning, ASSUMED inputs)", tag: ASSUMED}
+    expected_protected_mm_tablet_only: {v: 0.47, src: "derived: p + (1 - p) x 0 with today's wrong_well_mm before_commit 0 (eval/sim_lofi.json; data/wrong-well-catch.yaml#wwc-sim-channel-guide.prevention_planning_tablet)", tag: null}
+  notes: >-
+    Mapping (a cycle-4 engineer item; rule 3 run required): when a design declares ai.channels.guide and the procedure
+    step has wells, assistant/sim/run.py gives the wrong_well mode of that step p_prevented = guide.prevention (today
+    PREVENTABLE excludes wrong_well and only a text pre-cue earns cue_prevention). Only R-AI-8 (protected) moves;
+    recall and before-commit do not, because a guide detects nothing. A world-locked HiFi overlay gets the AR value; a
+    tablet or Well-Lit screen under the plate gets the tablet value. Cost class: Pipette Show software 0 plus a tablet
+    (unpriced; ASSUMED: quote), Well-Lit about US$550-600 to build (wwc-path-light-guide.welllit_build_cost_usd),
+    commercial LED or tablet guides about US$1.5-2.1k or EUR 2k (UNVERIFIED search extracts). Whether a bench-side
+    guide counts in R-BUD-1 is the P10 user question (site-owned instruments); the LoFi worst case leaves no room for
+    one inside US$1,000 (cycles/c003/rule-review.md P1: US$970.15).

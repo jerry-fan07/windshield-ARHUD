@@ -1,7 +1,18 @@
-# Parts bought for the LoFi build (designs/lofi/), rev 1.1, and parts evaluated for it (option B camera). Seen 2026-12-04.
+# Parts bought for the LoFi build (designs/lofi/), rev 1.2, and parts evaluated for it (option B camera). Seen 2026-12-04
+# (cycle 2) and re-checked 2026-12-05 (cycle 3, item lofi-rev1-2).
 # Owner: the designer-lofi item. Records here are parts that no other data file covers; existing records are cited, not
 # duplicated (Even G2: data/cots-display-glasses.yaml#even-realities-g2; Camera Module 3:
 # data/sensing-compute-power.yaml#rpi-camera-module-3).
+#
+# REV 1.2 (cycle 3). Route C: nothing is attached to the rated protector (mcr-safety-og110af). New records: the G2's own
+# retainer (chums-universal-fit-3mm) and the camera's head strap (telesin-gp-hms-t04-head-strap). croakies-terra-system
+# is kept for its history but is no longer a BOM line. Re-check of 2026-12-05: curl answered "curl: (56) CONNECT tunnel
+# failed, response 403" for shop.mcrsafety.com, mcrsafety.com, my.arbill.com, www.pishop.us, www.adafruit.com,
+# www.robotshop.com, baseus.com, www.rei.com, www.staples.com, www.evike.com, www.zoro.com, www.hisco.com,
+# www.bhphotovideo.com, www.sportsmans.com, www.campmor.com, www.newegg.com and www.klarna.com; WebFetch answered
+# "getaddrinfo ENOTFOUND <host>" for shop.mcrsafety.com and www.pishop.us. www.seeedstudio.com answers curl with a
+# Cloudflare challenge but WebFetch reads it, and WebFetch read the Raspberry Pi Approved Reseller list
+# (https://www.raspberrypi.com/resellers/?country=United+States, 2026-12-05).
 #
 # EVIDENCE RULE (cycle-1 integrator ruling, applied in cycle 2, item lofi-rev1-1-order-safe). Almost no retailer host is
 # reachable from the sandbox: curl and WebFetch are both refused by adafruit, sparkfun, pishop.us, canakit, microcenter,
@@ -17,42 +28,48 @@
 # SKU. The worst-case BOM takes the highest of them per line from the maker, an authorised reseller or a first-party US
 # retailer. Excluded, each named with its reason: a different SKU (other colour, end size, pack or product line); a
 # third-party marketplace or rebranded listing, whether or not it shows a current price; a listing whose seller is not
-# shown; a non-US price; a bulk minimum order. This is a narrower reading of plan step 2c ("the highest price any of your
-# sources shows") and waits for an integrator ruling; design.md section 5b gives the worst case under both readings.
+# shown; a non-US price; a bulk minimum order. The cycle-2 integrator adopted this rule (cycles/cycle-002.md, integrator
+# rulings); design.md section 5b also gives the worst case with the seller-unknown listings counted.
 - id: rpi-5-2gb
   category: compute
   name: Raspberry Pi 5 (2 GB)
-  vendor: Raspberry Pi (US order source PiShop.us, SKU SC1110; Seeed Studio SKU 102111005 is the stock fallback)
+  vendor: Raspberry Pi (US order source PiShop.us, SKU SC1110, a Raspberry Pi Approved Reseller; Seeed Studio SKU 102111005 is the stock fallback)
   price_usd: 77.5
-  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-5-2gb/ (seen 2026-12-04; SKU SC1110 $77.50, stock not shown; equal to the official list price, specs.list_price_usd, read)"
-  seen: 2026-12-04
+  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-5-2gb/ (seen 2026-12-04 and 2026-12-05; SKU SC1110 $77.50, max 1, stock not shown; equal to the official list price, specs.list_price_usd, read). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' and WebFetch answered 'getaddrinfo ENOTFOUND www.pishop.us'"
+  seen: 2026-12-05
   availability: shipping
-  evidence: extract-2026-12-04 (PiShop order price and other resellers); read-2026-12-04 (Seeed price, WebFetch; official list price, WebFetch of raspberrypi.com)
+  evidence: extract-2026-12-05 (PiShop order price and other resellers); read-2026-12-05 (Seeed price and the Raspberry Pi Approved Reseller list, WebFetch); read-2026-12-04 (official list price, WebFetch of raspberrypi.com)
   specs:
-    ram_gb: {v: 2, src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (product title 'Raspberry Pi 5 2GB'; read via WebFetch 2026-12-04)", tag: null}
+    ram_gb: {v: 2, src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (product title 'Raspberry Pi 5 2GB'; read via WebFetch 2026-12-04 and 2026-12-05)", tag: null}
     list_price_usd: {v: 77.5, src: "https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/ (1 October 2026: 'from today we are increasing the price of the 2GB variants by $12.50, to $67.50 for Raspberry Pi 4 and $77.50 for Raspberry Pi 5'; read via WebFetch 2026-12-04)", tag: null}
+    seeed_price_usd: {v: 85.25, src: "https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html (read via WebFetch 2026-12-05: 'Raspberry Pi 5 2GB', 'SKU 102111005', 'USD$85.25', 'This product now is limited to the purchase of 1 unit per account.', 'Shipping and duties calculated at checkout.'; no stock wording; no statement that Seeed is an approved reseller)", tag: null}
+    pishop_us_approved_reseller: {v: true, src: "https://www.raspberrypi.com/resellers/?country=United+States (read via WebFetch 2026-12-05: 'Raspberry Pi Approved Resellers are an international network of trusted, hand-picked partners'; 'All our Approved Resellers are listed below'; the list names PiShop.us, Adafruit, Canakit, Central Computers, Digi-Key, Microcenter, Mouser, Newark, Sparkfun, TME Electronic Components (USA) and Vilros among 122 entries; Seeed Studio and Newegg do not appear)", tag: null}
   notes: >-
-    Cycle-2 fix: the order line moved from Seeed to PiShop. Plan step 2b asks for the cheapest in-stock Pi 5; no reseller
-    shows stock for certain, PiShop sells at the official list price from a US warehouse, and Seeed adds duties at
-    checkout. US prices seen 2026-12-04 for the Pi 5 2 GB: Seeed $85.25 (https://www.seeedstudio.com/Raspberry-Pi-5-2GB-p-5938.html,
-    read via WebFetch 2026-12-04: title 'Raspberry Pi 5 2GB', SKU 102111005, 'USD$85.25', 'Shipping and duties
-    calculated at checkout', 'This product now is limited to the purchase of 1 unit per account', no stock wording; the
-    worst-case price and the stock fallback, plus any duty shown at checkout); PiShop $77.50, SKU SC1110, stock not shown
-    (UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-5-2gb/; the BOM price);
-    SparkFun $70.00, in stock, limit 25 (UNVERIFIED: search extract of https://www.sparkfun.com/raspberry-pi-5-2gb.html;
-    below the $77.50 list price set on 2026-10-01, so probably a stale listing; order-day substitute S2 if the page
-    confirms it); Adafruit out of stock (search extract). Excluded from the worst case, seller not shown: Newegg $95.99
-    (UNVERIFIED: search extract of a Klarna price-comparison page,
+    B-56 (cycle 3): the order line stays at PiShop.us, an Approved Reseller on the Raspberry Pi list read 2026-12-05
+    (specs.pishop_us_approved_reseller), at the official list price (specs.list_price_usd, read). The BOM cites that
+    list price; PiShop's own page could not be read (price_src). Seeed's page was read again on 2026-12-05 at $85.25
+    (specs.seeed_price_usd), but Seeed is not on the Approved Reseller list, so it is not an authorised-reseller read
+    and B-56 stays open on that point. Seeed is kept as the stock fallback and as the worst-case price: it sells the
+    same SKU first-party from US warehouses ("Ship Tax-Free from Local Warehouses", same WebFetch), so the cycle-2 rule
+    counts it, conservatively. The Newegg $95.99 seller is still not named: www.newegg.com and www.klarna.com refused
+    curl on 2026-12-05 ("curl: (56) CONNECT tunnel failed, response 403"); Newegg is not an Approved Reseller either.
+    US prices seen for the Pi 5 2 GB: Seeed $85.25 (read; the worst-case price and the stock fallback, plus any duty
+    shown at checkout); PiShop $77.50, SKU SC1110, max 1, stock not shown (UNVERIFIED: search extract of
+    https://www.pishop.us/product/raspberry-pi-5-2gb/; the BOM price); SparkFun $70.00, in stock, limit 25
+    (UNVERIFIED: search extract of https://www.sparkfun.com/raspberry-pi-5-2gb.html; below the $77.50 list price set on
+    2026-10-01, so probably a stale listing; order-day substitute S2 if the page confirms it); Adafruit out of stock
+    (search extract). Excluded from the worst case, seller not shown: Newegg $95.99 (UNVERIFIED: search extract of a
+    Klarna price-comparison page,
     https://www.klarna.com/us/shopping/pl/cl10012/3385165016/Single-Board-Computers/Raspberry-Pi-5.2GB-RAM/, which names
     Newegg as the retailer but no seller, undated, seen 2026-12-04) and Newegg $89.99 on a garbled category-page extract
-    (https://www.newegg.com/Raspberry-Pi-Learning-Educational/BrandSubCat/ID-85371-1571); www.newegg.com does not resolve
-    from the sandbox. Counting the $95.99 would add $10.74 to the worst case.
-    Seeed's own FAQ on the same page still says "2GB - USD 65.00", the list price before 2026-10-01, so the FAQ is stale;
-    the displayed $85.25 is 1.1 x $77.50 (derived), the ratio data/sensing-compute-power.yaml#rpi-5-8gb records for
-    Seeed. Highest US price seen from an authorised reseller: $85.25. The power table is per board model, not per RAM size, so the Pi 5 power rows
-    in data/sensing-compute-power.yaml#rpi-5-8gb apply. Whether OCR, camera buffers and the OS fit 2 GB with at least
-    30% free is the RAM budget in designs/lofi/design.md section 2d (sourced items 709-972 MB of 2,147 MB, 55-67% free,
-    with OCR detection on crops of at most 768 px) and first measurement M28.
+    (https://www.newegg.com/Raspberry-Pi-Learning-Educational/BrandSubCat/ID-85371-1571). Counting the $95.99 would add
+    $10.74 to the worst case. Seeed's own FAQ on the same page still says "2GB - USD 65.00", the list price before
+    2026-10-01, so the FAQ is stale; the displayed $85.25 is 1.1 x $77.50 (derived), the ratio
+    data/sensing-compute-power.yaml#rpi-5-8gb records for Seeed. The power table is per board model, not per RAM size,
+    so the Pi 5 power rows in data/sensing-compute-power.yaml#rpi-5-8gb apply. Whether OCR, camera buffers, the display
+    gateway, the LC3 decoder, the voice recogniser and the OS fit 2 GB with at least 30% free is the RAM budget in
+    designs/lofi/design.md section 2d (rev 1.2: sourced items 1,009-1,272 MB of 2,147 MB, 41-53% free) and first
+    measurement M28.
 - id: rpi-5-4gb
   category: compute
   name: Raspberry Pi 5 (4 GB)
@@ -82,22 +99,27 @@
 - id: rpi-active-cooler
   category: other
   name: Raspberry Pi Active Cooler (Pi 5 heatsink and fan), SKU SC1148
-  vendor: Raspberry Pi (US order source PiShop.us)
+  vendor: Raspberry Pi (US order source PiShop.us, an Approved Reseller)
   price_usd: 12.95
-  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-active-cooler/ (seen 2026-12-04; SC1148 $12.95, stock not shown)"
-  seen: 2026-12-04
+  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-active-cooler/ (seen 2026-12-04; SC1148 $12.95, stock not shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' and WebFetch answered 'getaddrinfo ENOTFOUND www.pishop.us'"
+  seen: 2026-12-05
   availability: shipping
-  evidence: extract-2026-12-04 (all retail prices); read-2026-12-04 (2023 launch list price and product specs on raspberrypi.com, WebFetch)
-  specs: {}
+  evidence: extract-2026-12-04 (US retail prices); read-2026-12-05 (Seeed price, WebFetch); read-2026-12-04 (2023 launch list price and product specs on raspberrypi.com, WebFetch)
+  specs:
+    seeed_price_usd: {v: 5.0, src: "https://www.seeedstudio.com/Raspberry-Pi-Active-Cooler-p-5813.html (read via WebFetch 2026-12-05: 'Raspberry Pi Official Active Cooler', 'SKU 114993229', 'USD$5.00', 'Shipping and duties calculated at checkout.'; no minimum-order, tier, purchase-limit or stock wording on the page)", tag: null}
   notes: >-
-    The cycle-1 CONFLICT ($15 vs $5) is settled: $5 is the 2023 launch list price ("have the option of adding a $5 Active
-    Cooler", https://www.raspberrypi.com/news/introducing-raspberry-pi-5/, 28 September 2023, read via WebFetch
-    2026-12-04), not a current US retail price. Current US prices for the same SKU, all search extracts seen 2026-12-04:
-    SparkFun $15.00 (https://www.sparkfun.com/raspberry-pi-active-cooler.html); Adafruit 5815 $13.50
-    (https://www.adafruit.com/product/5815); PiShop $12.95 (the BOM price); CanaKit $11.95
-    (https://www.canakit.com/raspberry-pi-5-active-cooler.html); Micro Center $9.99, in store, Santa Clara. Highest: $15.00
-    (the worst-case price). Excluded: Seeed $5.00 with a 400-unit minimum order (search extract of
-    https://www.seeedstudio.com/Raspberry-Pi-Active-Cooler-p-5813.html), a bulk offer. The product page
+    Correction (cycle 3): the cycle-2 note that Seeed's $5.00 carries a 400-unit minimum order came from a search
+    extract; the page itself, read on 2026-12-05 (specs.seeed_price_usd), shows $5.00 with no minimum-order wording, so
+    Seeed $5.00 is a same-SKU retail price, not a bulk offer. Seeed is not a Raspberry Pi Approved Reseller (list read
+    2026-12-05, data/lofi-parts.yaml#rpi-5-2gb.pishop_us_approved_reseller). The order line stays at PiShop with the Pi
+    and the SD card: a $5 part bought alone from Seeed adds a vendor and its shipping, which may exceed the $7.95 saved
+    (shipping is not in the BOM); Seeed is substitute S6 if Seeed is already in the order (Pi stock fallback). $5 is
+    also the 2023 launch list price ("have the option of adding a $5 Active Cooler",
+    https://www.raspberrypi.com/news/introducing-raspberry-pi-5/, 28 September 2023, read via WebFetch 2026-12-04).
+    Current US prices for the same SKU (search extracts seen 2026-12-04 unless read): SparkFun $15.00
+    (https://www.sparkfun.com/raspberry-pi-active-cooler.html); Adafruit 5815 $13.50 (https://www.adafruit.com/product/5815);
+    PiShop $12.95 (the BOM price); CanaKit $11.95 (https://www.canakit.com/raspberry-pi-5-active-cooler.html); Micro
+    Center $9.99, in store, Santa Clara; Seeed $5.00 (read). Highest: $15.00 (the worst-case price). The product page
     (https://www.raspberrypi.com/products/active-cooler/, read by a cycle-2 scout via WebFetch) gives 5 V from the
     four-pin fan header, PWM with tachometer, 1.09 CFM, 8000 RPM +/- 15%, and no current or price. The fan's own current
     is not published; the Raspberry Pi docs give 60 mA at 5 V for the official case fan and say "The fan connector pulls
@@ -108,7 +130,7 @@
   name: Raspberry Pi A2-Class SD Card 32 GB (official)
   vendor: Raspberry Pi (US order source PiShop.us)
   price_usd: 24.95
-  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-sd-card-32gb/ (seen 2026-12-04; the extract shows $19.95 and $24.95 for this page; the BOM takes the higher, $24.95)"
+  price_src: "UNVERIFIED: search extract of https://www.pishop.us/product/raspberry-pi-sd-card-32gb/ (seen 2026-12-04; the extract shows $19.95 and $24.95 for this page; the BOM takes the higher, $24.95). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' and WebFetch answered 'getaddrinfo ENOTFOUND www.pishop.us'"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04 (prices); read-2026-12-04 (speed class, raspberrypi.com product page via a cycle-2 scout's WebFetch)
@@ -129,7 +151,7 @@
   name: Raspberry Pi 5 camera cable, 22-pin mini to 15-pin standard (Adafruit 5818)
   vendor: Raspberry Pi (US order source Adafruit, product 5818)
   price_usd: 2.70
-  price_src: "UNVERIFIED: search extract of https://www.adafruit.com/products/5818 (seen 2026-12-04; 'Raspberry Pi 5 FPC Camera Cable - 22-pin 0.5mm to 15-pin 1mm', $2.70)"
+  price_src: "UNVERIFIED: search extract of https://www.adafruit.com/products/5818 (seen 2026-12-04; 'Raspberry Pi 5 FPC Camera Cable - 22-pin 0.5mm to 15-pin 1mm', $2.70). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.adafruit.com"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
@@ -148,7 +170,7 @@
   name: Arducam Ethernet (LAN cable) extension kit for Raspberry Pi cameras, U6248 (Rx board, Tx board, 1 m LAN cable)
   vendor: Arducam (US order source RobotShop)
   price_usd: 58.74
-  price_src: "UNVERIFIED: search extract of https://www.robotshop.com/es/products/kit-de-extension-de-cable-arducam-para-modulos-de-camara-rpi-serie-v1-v2-hq-arducam (seen 2026-12-04; $58.74 sale price, US tariffs included)"
+  price_src: "UNVERIFIED: search extract of https://www.robotshop.com/es/products/kit-de-extension-de-cable-arducam-para-modulos-de-camara-rpi-serie-v1-v2-hq-arducam (seen 2026-12-04; $58.74 sale price, US tariffs included; RobotShop RB-Adu-226, $58.74 again in a 2026-12-05 extract, one extract says restocking is pending). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.robotshop.com, and the Arducam store page the docs link to (https://www.arducam.com/product/15-meter-cable-extension-kit-2/) answers 403 to WebFetch and a Cloudflare challenge to curl"
   seen: 2026-12-04
   availability: shipping
   evidence: read-2026-12-04 (compatibility and kit contents, docs.arducam.com); extract-2026-12-04 (prices, board size, weights)
@@ -182,7 +204,7 @@
   name: Baseus EnerFill FC41 power bank, 20,000 mAh, 100 W, two built-in USB-C cables, pass-through charging
   vendor: Baseus (US order source baseus.com)
   price_usd: 79.99
-  price_src: "UNVERIFIED: search extract of https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w (seen 2026-12-04; regular price $79.99, a $59.99 Black Friday sale price also shown)"
+  price_src: "UNVERIFIED: search extract of https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w (seen 2026-12-04; regular price $79.99, a $59.99 Black Friday sale price also shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for baseus.com"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
@@ -207,7 +229,8 @@
     14.6 V / 73 Wh cell rating and 5 V 3 A outputs), so the bank's 5 V conversion efficiency is not published; the design
     uses an UNVERIFIED proxy from other ~74 Wh banks, which are 3.7 V-class packs that step up to 5 V while the FC41 is a
     4S 14.6 V pack that steps down (designs/lofi/params.yaml power.conversion_eff). The length of the built-in USB-C
-    cables is not stated in any source seen; whether it reaches the belt pouch from a pocket is M10. Notebookcheck: about 430 g, 25.9 x 65.0 x 151.9 mm (EU version). Not published: whether the
+    cables is not stated in any source seen; whether it reaches the belt pouch from a pocket is M10. Notebookcheck: about 430 g, 25.9 x 65.0 x 151.9 mm (EU version). Cycle 3 (2026-12-05): baseus.com still refuses curl, so neither the price nor the 73 Wh was read; a cycle-3 scout saw
+    74 Wh in another retailer's extract (CONFLICT with PB Tech's 73 Wh; the design keeps the lower). Not published: whether the
     USB-C output stays up without a dropout when the input is connected or removed under load (M18), and the delivered
     Wh at 5 V (M15).
 - id: mcr-safety-og110af
@@ -215,28 +238,38 @@
   name: MCR Safety Law OTG OG110AF over-the-glasses safety spectacles, clear anti-fog lens
   vendor: MCR Safety (US order source the MCR shop)
   price_usd: 7.00
-  price_src: "UNVERIFIED: search extract of https://shop.mcrsafety.com/products/og110af-law-otg-clear (seen 2026-12-04; 'Regular price $7.00 / Pair')"
+  price_src: "UNVERIFIED: search extract of https://shop.mcrsafety.com/products/og110af-law-otg-clear (seen 2026-12-04; 'Regular price $7.00 / Pair'; a 2026-12-05 extract adds 'In stock, ready to ship'). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' and WebFetch answered 'getaddrinfo ENOTFOUND shop.mcrsafety.com'"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
   specs:
     transmittance: {v: 0.90, src: "UNVERIFIED: search extract of https://mcrsafety.com/safety-equipment/glasses/og110af/specsheet (seen 2026-12-04 via a cycle-1 scout; VLT 90% for the clear lens)", tag: UNVERIFIED}
-    z87_plus: {v: true, src: "UNVERIFIED: search extract of https://my.arbill.com/product/mcr-safety-og110af (seen 2026-12-04; meets ANSI/ISEA Z87.1-2020)", tag: UNVERIFIED}
+    z87_plus: {v: true, src: "UNVERIFIED: search extract of https://my.arbill.com/product/mcr-safety-og110af (seen 2026-12-04; meets ANSI/ISEA Z87.1-2020). Re-tried 2026-12-05 and still not read: curl answered 'curl: (56) CONNECT tunnel failed, response 403' for my.arbill.com, shop.mcrsafety.com, mcrsafety.com, www.zoro.com, www.hisco.com, www.bhid.com, magidglove.com and www.lawsonproducts.com; WebFetch answered 'getaddrinfo ENOTFOUND shop.mcrsafety.com'. Other extracts seen 2026-12-05: BHID 'Standards/Approvals: ANSI Z87+', Magid 'meets the ANSI Z87+ and CSA Z94.3 eyewear standards', Lawson 'Meets ANSI Z87.1+'. Edition CONFLICT: Zoro and Thomas Scientific listings say Z87.1-2020, Hisco and PK Safety listings say Z87.1-2025 (https://www.hisco.com/Product/10326750, https://pksafety.com/products/mcr-law-otg-safety-glasses-uv-af-anti-fog-og1-12-box). The mark on the delivered part is read in M26", tag: UNVERIFIED}
     anti_fog: {v: true, src: "UNVERIFIED: search extract of https://shop.mcrsafety.com/products/og110af-law-otg-clear (seen 2026-12-04)", tag: UNVERIFIED}
   notes: >-
-    US prices seen for this SKU (search extracts, 2026-12-04): MCR shop $7.00 per pair (the BOM price); Zoro $6.55 each
+    Rev 1.2 (route C): nothing is attached to this protector. It carries no camera mount, no tether clip, no cable
+    clip and no retainer cord (designs/lofi/design.md section 1a); a cord on its temples would be an accessory under
+    Z87.1-2020 sec. 3 and sec. 5.6 (data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text), and no MCR
+    statement lists any cord as tested with the OG110AF. US prices seen for this SKU (search extracts, 2026-12-04 and
+    2026-12-05): MCR shop $7.00 per pair (the BOM price; "In stock, ready to ship" in a 2026-12-05 extract); Zoro $6.55
+    each, sold in pairs
     (https://www.zoro.com/mcr-safety-law-otg-safety-glasses-anti-fog-clear-lens-gray-frame-frameless-og110af/i/G5047507);
-    Envirosafety $4.79 sale ($5.25 regular); SafetyGlassesUSA $4.69; Harmony $3.99; Staples $11.19
+    Envirosafety $4.79 sale ($5.25 regular); SafetyGlassesUSA $4.69; safetyvestsandmore $4.18; Harmony $3.99; Staples
+    $11.19, out of stock
     (https://www.staples.com/mcr-safety-law-otg-anti-fog-safety-glasses-clear-lens-135-og110af-xx/product_24564921);
     Quill $18.29 each (https://www.quill.com/mcr-safety-law-otg-anti-fog-safety-glasses-clear-lens-135-og110af-xx/cbs/55478173.html).
-    Highest: Quill $18.29 (the worst-case price). Z87: Arbill lists it as meeting ANSI/ISEA Z87.1-2020; Airgas says
-    "Meets or exceeds ANSI Z87+ Standard" (search extracts; the marking itself is read on the delivered part, M26). No
-    readable primary page states the mass or the Z87+ marking: mcrsafety.com and shop.mcrsafety.com do not resolve from
-    the sandbox and a GitHub code search found no spec sheet (cycle-2 scout). VLT 90% from the MCR spec sheet (search
-    extract); another OG1 page shows 13%, which matches the grey OG112AF variant. NOT published: mass, inner frame width
-    and height, anti-fog test class. Retail listings give "Weight 0.13 lb" (about 59 g) per pair, probably the shipped
-    weight, so the design keeps the mass ASSUMED (M7). For chemical-splash (D3) steps use goggles instead: Uvex Stealth
-    OTG S3970HSF, $27.59 at Zoro (search extract), not in the base BOM.
+    Excluded: Hisco $63.40 per box of 12 (a pack, other SKU). Highest: Quill $18.29 (the worst-case price). Z87: see
+    specs.z87_plus (extracts only; edition CONFLICT 2020 / 2025; the mark itself is read on the delivered part, M26). No
+    readable primary page states the mass, the marking or the VLT: mcrsafety.com and shop.mcrsafety.com refuse both
+    tools (2026-12-05) and a GitHub code search found no spec sheet (cycle-2 scout). VLT 90% from the MCR spec sheet
+    (search extract, "OG110AF Clear UV-AF Anti-Fog 90 Silver"); another OG1 page shows 13%, which matches the grey
+    OG112AF variant. Mass: the only figure for this product is the packaged upper bound 57.3 g from a case weight
+    (data/eye-protection-integration.yaml#eyepro-mcr-og110af, UNVERIFIED), which designs/lofi/params.yaml now cites for
+    mass.head.protector (M7 weighs the bare part). NOT published: inner frame width and height, anti-fog test class.
+    Fit contingency if M12 fails: 3M SecureFit 3700 OTG SF3701
+    (data/eye-protection-integration.yaml#eyepro-3m-securefit-3700-otg, $14.23 at Motion, Z87+ per a 3M spec-sheet
+    extract; designs/lofi/design.md section 5d). For chemical-splash (D3) steps use goggles instead: Uvex Stealth OTG
+    S3970HSF, $27.59 at Zoro (search extract), not in the base BOM.
 - id: croakies-terra-system
   category: other
   name: Croakies Terra System eyewear retainer (adjustable cord)
@@ -252,7 +285,10 @@
       src: "UNVERIFIED: search extract of https://www.rei.com/product/174104/croakies-terra-system-eyewear-retainer (seen 2026-12-04; 0.5 oz = 14.2 g per retainer)"
       tag: CONFLICT
   notes: >-
-    Price: REI $10.00 (the BOM and worst-case price under the design.md section 5b rule). Other Terra listings seen in
+    Not in the rev 1.2 BOM (cycle 3, route C): its only use was a cord on the OG110AF temples, and a cord on the rated
+    protector needs a sec. 5.6 basis that no MCR statement gives (designs/lofi/design.md section 1a). The G2 now has its
+    own retainer (chums-universal-fit-3mm). Kept for its history. Price: REI $10.00 (the rev 1.1 BOM and worst-case
+    price). Other Terra listings seen in
     cycle 2 (all search extracts, 2026-12-04): REI 174104 itself is indexed as "Croakies Terra XL Eyewear Retainer"
     (https://www.rei.com/product/174104), so the BOM line may be the XL-end variant (red team); Zoro "Croakies Terra
     System Extra Large, Assorted" $31.29 per unit
@@ -273,32 +309,88 @@
     by two printed tether clips (designs/lofi/design.md section 4). A lighter alternative was searched for: the Chums
     Orbiter stainless-steel retainer is $11.99 at Best Buy (search extract) with no published mass, so it is neither
     cheaper nor sourced lighter.
+- id: chums-universal-fit-3mm
+  category: other
+  name: Chums Universal Fit 3 mm rope eyewear retainer (black), the Even G2 A's own retainer
+  vendor: Chums (US order source Sportsman's Warehouse, product p262281)
+  price_usd: 8.99
+  price_src: "UNVERIFIED: search extract of https://www.sportsmans.com/clothing-outdoor-casual-men-women-youth/accessories/eyewear/chums-universal-fit-rope-sunglasses-retainer-black/p/p262281 (seen 2026-12-05; 3 mm black $8.99, stock not shown). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.sportsmans.com"
+  seen: 2026-12-05
+  availability: shipping
+  evidence: extract-2026-12-05
+  specs:
+    mass_g: {v: 8.5, src: "UNVERIFIED: search extract of https://www.campmor.com/collections/chums/products/chums-earth-universal-fit-3mm (seen 2026-12-05; '0.3 oz.' without packaging = 8.5 g); Overton's lists 'Unit Weight 0.10 lb' (https://www.overtons.com/chums-universal-fit-3mm-rope-eyewear-retainer-201886.html, search extract), probably a packaged weight", tag: UNVERIFIED}
+  notes: >-
+    Rev 1.2 (cycle 3): the G2 A's own retainer. Its two moulded ends slip over the G2 temple tips; nothing touches the
+    OG110AF (route C, designs/lofi/design.md section 1a). Retailer extracts (2026-12-05) describe "patented molded tips
+    that fit nearly any size of eyewear frame"; the end-size range is not published. Fit risk: the G2 temple tip is the
+    electronics pod ("The temple tip clusters some of the device's most critical components - the antenna, the
+    processor, and the battery", https://www.evenrealities.com/blogs/even-insider/how-we-rebuilt-g2-from-the-inside-out,
+    read with curl 2026-12-05), whose thickness is not published, so whether the ends grip it, cover the antenna or
+    the temple touch area is M12 and M23. US prices seen for the same product (search extracts, 2026-12-05): Sportsman's
+    $8.99 black (the BOM price); North 40 $8.99 (https://north40.com/chums-rope-universal-fit-3mm); Campmor $9.99
+    (https://www.campmor.com/collections/eyewear/products/chums-universal-fit-3mm and the Earth colour page); Herring's
+    $9.99 Earth (https://herringsoutdoorsports.com/products/chums-3mm-rope-universal-retainer-earth); First Stop Board
+    Barn $9.99 Earth; Steep and Cheap $6.49 sale
+    (https://www.steepandcheap.com/chums-universal-fit-3mm-sunglass-retainers); Overton's $6.71 clearance ($8.99 list),
+    unavailable. Worst case $9.99 (Campmor and Herring's), counted although those listings may be another colour.
+    Excluded: Walmart $10.99 for the Royal colour (https://www.walmart.com/ip/104143720), seller not shown (+$1.00 if
+    counted); Tenaquip 12103122, which lists it as a "safety glasses retainer", is a Canadian price. Rejected: Even's
+    own Even G2 Chain, $79, InStock (https://www.evenrealities.com/products/g2-chain, read with curl 2026-12-05,
+    schema.org Offer; "A lightweight stainless steel chain that keeps Even G2 close and easy to put on and take off"),
+    because it alone would take the worst case from $980.48 to $1,049.49 (design.md section 5b) and its mass and
+    attachment are not published.
+- id: telesin-gp-hms-t04-head-strap
+  category: other
+  name: TELESIN GP-HMS-T04 head strap (elastic band with buckles, 3-prong action-camera mount), the camera carrier's strap
+  vendor: TELESIN (US order source B&H Photo, product 1652536-REG)
+  price_usd: 7.34
+  price_src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html (seen 2026-12-05; $7.34, in stock). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.bhphotovideo.com"
+  seen: 2026-12-05
+  availability: shipping
+  evidence: extract-2026-12-05
+  specs:
+    mass_g: {v: 80, src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html/specs (seen 2026-12-05; '2.8 oz / 80 g')", tag: UNVERIFIED}
+    strap_width_mm: {v: 38, src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html/specs (seen 2026-12-05; strap 1.5 in / 3.8 cm)", tag: UNVERIFIED}
+    circumference_range_mm: {v: null, src: "ASSUMED: not published in any extract seen 2026-12-05; replace with M29 (tape at the shortest and longest buckle settings); the design needs 500-640 mm (ANSUR II head circumference range, designs/lofi/design.md section 6 step 5)", tag: ASSUMED}
+  notes: >-
+    Rev 1.2 (cycle 3) camera carrier strap (route C: the camera leaves the protector). The printed PETG carrier
+    (polymaker-petg-1kg) has a 2-prong tab that mates the strap's 3-prong mount, so the camera and Tx board ride on the
+    forehead, not on any PPE. US prices seen for this SKU: B&H $7.34, in stock (the BOM and worst-case price).
+    Excluded: Walmart lists a TELESIN two-buckle headband at $12.59 (was $14.08) with seller and SKU not shown (+$5.25
+    if counted). Other straps seen (search extracts, 2026-12-05): Revo AC-AHSM-2 (B&H, 88 g, price not shown); GoPro Head
+    Strap 2.0 ACHOM-002 $24.99-26.99 (mass CONFLICT 96-136 g); SmallRig 5724 $15.99-19.99 (50-65 cm, about 122 g);
+    Ulanzi C098 (about 220 g); Fenix two-strap 25 mm headband $12.77 sale / $15.96 at BatteryJunction (mass not
+    published). Whether the kit includes the thumbscrew for the prong joint is not shown in any extract (order-day
+    check, design.md section 5d).
 - id: condor-gadget-pouch
   category: other
-  name: Condor Tactical Gadget Pouch MA26 (black), MOLLE / belt
+  name: Condor Tactical Gadget Pouch MA26 (black, MA26-002), MOLLE / belt
   vendor: Condor (US order source Evike, product 27565)
-  price_usd: 19.25
-  price_src: "UNVERIFIED: search extract of https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/ (seen 2026-12-04; $19.25; Evike says the maker enforces a minimum advertised price policy)"
-  seen: 2026-12-04
+  price_usd: 16.95
+  price_src: "UNVERIFIED: search extract of https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/ (seen 2026-12-05; $16.95, 'In Stock limited quantity'; CONFLICT with the $19.25 seen on the same page 2026-12-04, when Evike said the maker enforces a minimum advertised price). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.evike.com"
+  seen: 2026-12-05
   availability: shipping
-  evidence: extract-2026-12-04
+  evidence: extract-2026-12-05
   specs:
     size_mm:
       v: [140, 102, 64]
       src: "derived: 5.5 in H x 4 in W x 2.5 in D x 25.4 mm/in (UNVERIFIED: search extract of https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/, seen 2026-12-04)"
       tag: UNVERIFIED
   notes: >-
-    US prices seen for the black pouch: Evike $19.25 (the BOM and worst-case price); Pyramyd AIR lists the coyote colour at
-    the same $19.25 (search extract). Not counted: Evike Scorpion OCP $23.95 and Multicam/Black $26.75 (sold out), which
-    are different colour SKUs. No cheaper pouch of at least 140 x 102 x 64 mm was found by the cycle-2 scout. Holds the Pi
-    5 with Active Cooler (85 x 56 mm board) and the Arducam Rx board. The Baseus bank (151.9 mm long) does not fit; it rides
-    in a trouser or coat pocket on its built-in USB-C cable.
+    US prices seen for the black pouch MA26-002 (search extracts): Evike $16.95 on 2026-12-05 (the BOM price) and $19.25
+    on 2026-12-04; Zoro $22.25 each (https://www.zoro.com/condor-outdoor-products-gadget-pouch-black-ma26-002/i/G908107099/,
+    seen 2026-12-05; the worst-case price, first-party retailer, same SKU); Pyramyd AIR lists the coyote colour at
+    $19.25. Not counted: Evike Scorpion OCP $23.95 and Multicam/Black $26.75 (sold out), which are different colour
+    SKUs. No cheaper pouch of at least 140 x 102 x 64 mm was found by the cycle-2 scout. Holds the Pi 5 with Active
+    Cooler (85 x 56 mm board) and the Arducam Rx board. The Baseus bank (151.9 mm long) does not fit; it rides in a
+    trouser or coat pocket on its built-in USB-C cable.
 - id: polymaker-petg-1kg
   category: other
-  name: Polymaker PETG filament, 1.75 mm, 1 kg (grey, PB05003), for the printed camera mount, tether clips and cable clips
+  name: Polymaker PETG filament, 1.75 mm, 1 kg (grey, PB05003), for the printed camera carrier and strap cable clips
   vendor: Polymaker (US order source Staples)
   price_usd: 19.99
-  price_src: "UNVERIFIED: search extract of https://www.staples.com/polymaker-petg-filament-1-75mm-1kg-grey-pb05003/product_24795084 (seen 2026-12-04; grey $19.99)"
+  price_src: "UNVERIFIED: search extract of https://www.staples.com/polymaker-petg-filament-1-75mm-1kg-grey-pb05003/product_24795084 (seen 2026-12-04; grey $19.99; a 2026-12-05 extract shows the same price, possibly with only a notify-me option). Not read: on 2026-12-05 curl answered 'curl: (56) CONNECT tunnel failed, response 403' for www.staples.com"
   seen: 2026-12-04
   availability: shipping
   evidence: extract-2026-12-04
@@ -315,7 +407,7 @@
     Clear colour from third-party seller KulievFrame (UNVERIFIED: search extract of https://www.newegg.com/p/298-00MW-003U6
     by the cycle-2 red team, titled "Polymaker PETG Filament 1.75mm 1kg Clear ... PolyLite PETG"), a different colour
     and line from grey PB05003 and a marketplace listing, excluded like the pouch colours. No 250-500 g spool was found, so the whole 1 kg spool is priced as the
-    smallest unit sold; the mount and clips use a few grams. PETG rather than PLA for heat in a parked car or near a
+    smallest unit sold; the rev 1.2 camera carrier and two strap cable clips use a few grams. Nothing printed is attached to the protector (route C). PETG rather than PLA for heat in a parked car or near a
     hangar heater (design choice, no source).
 - id: arducam-b0471-imx519-usb3
   category: camera

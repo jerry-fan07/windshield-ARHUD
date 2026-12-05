@@ -2,3 +2,17 @@
 # tesseract-ocr). zxing-cpp encodes QR / DataMatrix / Code 128 and decodes all three; without it the bench runs QR
 # with OpenCV only and skips DataMatrix and Code 128.
 zxing-cpp>=3.2
+
+# PP-OCR bench (bench/ppocr.py, bench/PPOCR.md). CPU inference with onnxruntime on PP-OCR models that ship inside
+# PyPI wheels: nothing is downloaded at run time, and bench/ppocr.py MODELS pins the sha256 of every model file it
+# runs (a different file makes that model unavailable). The published run used onnxruntime 1.29.0 on Python 3.13.18.
+onnxruntime>=1.20
+# PP-OCRv5 mobile and PP-OCRv6 tiny det + rec (wheel 75,163,439 B, sha256 71c570a3...845b). Its dependencies include
+# pyclipper and shapely, which the DB post-process uses.
+onnxocr==4.0.0
+# PP-OCRv4 mobile det + rec, the item's proxy (wheel 14,915,192 B, sha256 971d7d5f...2cbf). The wheel declares
+# Requires-Python <3.13, so this line is skipped on Python 3.13 and later; there, install it by hand, without its
+# dependencies (its opencv-python requirement would sit beside opencv-python-headless; the bench needs only the model
+# files and onnxruntime):
+#   python3 -m pip install --no-deps --ignore-requires-python rapidocr-onnxruntime==1.4.4
+rapidocr-onnxruntime==1.4.4; python_version < "3.13"

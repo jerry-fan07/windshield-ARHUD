@@ -1,27 +1,68 @@
-"""Derive the scored metrics of a design from its params.yaml and bom.csv.
+"""Derive the scored metrics of a design from its params.yaml and bom.csv, and grade the evidence behind each.
 
-Each function returns (value, how) where `how` is a one-line derivation the scorecard prints next to the number. A
-metric whose inputs are missing returns (None, reason) and scores zero, so a gap in the design shows up as a gap in
+    python3 -m calc.metrics                  # per tier: evidence over the read sets, and the unread leaves
+
+Each metric function returns (value, how) where `how` is a one-line derivation the scorecard prints next to the number.
+A metric whose inputs are missing returns (None, reason) and scores zero, so a gap in the design shows up as a gap in
 the score rather than as a silent default.
 
-params.yaml keys read here (see designs/README.md for the full schema):
-  display.res_h_px, display.fov_h_deg, display.fov_v_deg (or display.fov_diag_deg), display.luminance_eye_nits,
-  display.transmittance, display.dimming_min_transmittance, display.virtual_image_m, display.binocular
-  camera.res_h_px, camera.hfov_deg, camera.af, camera.min_focus_mm, camera.exposure_ms
-  tracking.mode (head_locked | world_3dof | world_6dof), tracking.pose_err_deg, tracking.calib_err_deg,
-  tracking.motion_to_photon_ms, tracking.prediction_residual
-  latency.fast.* and latency.vlm.* (component times in ms, summed)
-  mass.head.* (g, summed), power.items.* (W, summed), power.battery_wh, power.hot_swap
-  audio.asr_noise_dba, connected_tools (list), ai.offline_capable
-  safety.z87, safety.cleanable, safety.ip_code, safety.retained
+Evidence (cycles/c003/rule-review/P11.md (a)). READS gives each calc metric the exact set of dotted params paths its
+code reads; assistant/sim/reads.py SIM_READS gives the one set the simulated metrics share. `.*` (a summed subtree) is
+used only for latency.fast, latency.vlm, mass.head and power.items. A metric's evidence grade is the mean leaf grade
+(calc.sources.leaf_grade) over its set; the scorecard evidence % is the mean over the union of all sets (evidence());
+a string leaf with no src stays out. A leaf in no set changes neither score nor evidence (unread_leaves()). Each entry
+says what the code does when a design omits the path:
+  LIT(x)     the code substitutes the literal x: the omitted path enters at grade 0, as if the design had written the
+             bare number (a string literal stays out, as a string leaf with no src does)
+  MODEL(k)   the code falls back to assistant/sim/model.yaml key k: the omitted path takes that leaf's grade
+  DATA       ai.channels.step.delay_s: the grade of the data record spec step_delay() falls back to (0 for its
+             ASSUMED stand-in)
+  NONE       no substitute (another branch, or the metric is None): an omitted path enters nothing
+  LABEL      read only as a label (a connected tool's ref_id or name): never graded
+A guard limits an entry to designs whose values make the code reach the read (CHANNEL(name): the design has
+ai.channels.<name>; MODE: tracking.mode is world_6dof; UNSET(path): the path is missing or zero). calc/test_read_sets.py
+checks every set against the code both ways with recording proxies.
+
+R-SNS-5 (P11 (b), P10 §6): connected_tools() counts distinct cited records; R-BUD-1 (P10): part lines only, with an
+unscored landed estimate; R-SAF-1 (P5): z87().
+
+params.yaml keys read here (see designs/README.md for the full schema): the READS sets below.
 """
 from __future__ import annotations
 
 import json
 import math
+import sys
+from functools import lru_cache
 from pathlib import Path
 
 from .params import ROOT, BomLine, Params, out_dir
+
+# ---------------------------------------------------------------------------------------------------------------------
+# what the code does when a design omits a declared path (module docstring)
+
+NONE = ("none", None)
+DATA = ("data", None)
+LABEL = ("label", None)
+
+
+def LIT(x):
+    return ("lit", x)
+
+
+def MODEL(key: str):
+    return ("model", key)
+
+
+def CHANNEL(name: str):
+    return ("channel", name)
+
+
+MODE_6DOF = ("mode", "world_6dof")
+
+
+def UNSET(path: str):
+    return ("unset", path)
 
 
 def _num(x):
@@ -29,6 +70,14 @@ def _num(x):
         return float(x)
     except (TypeError, ValueError):
         return None
+
+
+def _v(x):
+    return x["v"] if isinstance(x, dict) and "v" in x else x
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# display, camera, tracking
 
 
 def fov_diag(p: Params):
@@ -179,10 +228,271 @@ def runtime(p):
     return wh * eff / pw, f"{wh:g} Wh x {eff:g} / {pw:.2f} W"
 
 
-def bom_total(bom: list[BomLine]):
-    t = sum(b.total for b in bom)
-    owned = sum(b.total for b in bom if b.owned)
-    return t, f"{len(bom)} lines; {owned:,.0f} of it already owned"
+# ---------------------------------------------------------------------------------------------------------------------
+# BOM (cycles/c003/rule-review/P10.md): R-BUD-1 counts part lines only; landed estimate printed, never scored
+
+BOM_KINDS = ("part", "shipping", "tool")
+
+
+def _bom_id(ref_id: str) -> str:
+    """A bom.csv ref_id names a data record: 'lofi-parts.yaml#mcr-safety-og110af' (LoFi) or 'uvex-stealth-otg-s3970hs'
+    (HiFi). The record id is the part after '#'."""
+    return (ref_id or "").strip().split("#")[-1]
+
+
+def _tool_ids(p: Params | None) -> set[str]:
+    """Record ids a connected_tools entry names (its ref_id and the id its kinds.src cites)."""
+    from .sources import DATA_SPEC
+    out: set[str] = set()
+    if p is None:
+        return out
+    for t in p.raw.get("connected_tools") or []:
+        if not isinstance(t, dict):
+            continue
+        if t.get("ref_id"):
+            out.add(_bom_id(str(t.get("ref_id"))))
+        kl = t.get("kinds")
+        src = str(kl.get("src") or "").strip() if isinstance(kl, dict) else ""
+        m = DATA_SPEC.match(src.split()[0]) if src else None
+        if m:
+            out.add(m.group(2))
+    return out
+
+
+def bom_kind(b: BomLine, tool_ids: set[str] = frozenset()) -> str:
+    """The kind a line counts as. P10 §3: part (an empty kind), shipping or tool. Until calc/sources.py lints kinds
+    (cycle 4, P10 §3 and §5), every line that would be a lint error counts as a part, so no line leaves the budget by a
+    typo or a misfiled kind: an unknown kind, a head-worn shipping or tool line, and a tool line whose record a
+    connected_tools entry names (a connected instrument is a part, P10 §6)."""
+    k = (getattr(b, "kind", "") or "part").strip().lower()
+    if k == "shipping" and not b.head_worn:
+        return "shipping"
+    if k == "tool" and not b.head_worn and _bom_id(b.ref_id) not in tool_ids:
+        return "tool"
+    return "part"
+
+
+def part_lines(bom: list[BomLine], p: Params | None = None) -> list[BomLine]:
+    ids = _tool_ids(p)
+    return [b for b in bom if bom_kind(b, ids) == "part"]
+
+
+def _tax_rate(ref: dict | None):
+    """P10 §4: the only rate is requirements.yaml reference.sales_tax_rate; a rate anywhere in a design is ignored."""
+    r = _num(_v((ref or {}).get("sales_tax_rate")))
+    return r if r is not None and r >= 0 else None
+
+
+def landed(bom: list[BomLine], ref: dict | None = None, p: Params | None = None) -> str:
+    """P10 §4, unscored: landed est. $L = parts $P + shipping $S (k of m lines read) + tax $T at r; tools $X."""
+    ids = _tool_ids(p)
+    kinds = [(b, bom_kind(b, ids)) for b in bom]
+    P = sum(b.total for b, k in kinds if k == "part")
+    ship = [b for b, k in kinds if k == "shipping"]
+    S = sum(b.total for b in ship)
+    read = sum(1 for b in ship if b.source.strip() and not b.source.strip().upper().startswith("ASSUMED"))
+    X = sum(b.total for b, k in kinds if k == "tool")
+    r = _tax_rate(ref)
+    if r is None:
+        tax, T = "tax rate not set", 0.0
+    else:
+        T = r * P  # P10 §4: T = r x P; shipping untaxed (ASSUMED; state rules differ)
+        tax = f"tax ${T:,.2f} at {r:g}"
+    L = P + S + T
+    return (f"landed est. ${L:,.2f} = parts ${P:,.2f} + shipping ${S:,.2f} ({read} of {len(ship)} lines read) + {tax}; "
+            f"tools (not in budget) ${X:,.2f}")
+
+
+def bom_total(bom: list[BomLine], ref: dict | None = None, p: Params | None = None):
+    parts = part_lines(bom, p)
+    t = sum(b.total for b in parts)
+    owned = sum(b.total for b in parts if b.owned)
+    return t, f"{len(parts)} part lines; {owned:,.0f} of it already owned; " + landed(bom, ref, p)
+
+
+def bom_cell_grade(src: str, unit_usd: float) -> float:
+    """Grade of one bom.csv source cell. A cell starting UNVERIFIED or derived is graded whole by calc.sources.check
+    (P11 (c)3: its named inputs decide), any other cell by its first token (a URL or data/ reference may be followed by
+    a note)."""
+    from .sources import check
+    s = (src or "").strip()
+    if not s:
+        return 0.0
+    if s.upper().startswith(("UNVERIFIED", "DERIVED")):
+        return check(s, unit_usd)[0]
+    return check(s.split()[0], unit_usd)[0]
+
+
+def bom_grade(bom: list[BomLine], p: Params | None = None) -> float:
+    """Dollar-weighted grade of the part lines (P10 §3: shipping and tool lines are outside the total and the grade)."""
+    parts = part_lines(bom, p)
+    if not parts:
+        return 0.0
+    tot = sum(b.total for b in parts) or 1.0
+    return sum(bom_cell_grade(b.source, b.unit_usd) * b.total for b in parts) / tot
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# R-SNS-5 connected tools (cycles/c003/rule-review/P11.md (b), P10.md §6)
+
+
+@lru_cache(maxsize=1)
+def _procedure_values() -> dict[str, list[tuple[float, str]]]:
+    """value.kind -> [(value.expected, 'proc/step')] over the scored procedures (assistant.procedure.load_all())."""
+    from assistant.procedure import load_all
+    out: dict[str, list[tuple[float, str]]] = {}
+    for proc in load_all():
+        for st in proc.steps:
+            v = st.value or {}
+            e = _num(v.get("expected"))
+            if v.get("kind") and e is not None:
+                out.setdefault(v["kind"], []).append((e, f"{proc.id}/{st.id}"))
+    return out
+
+
+def _range_grade(p: Params, i: int, t: dict, key: str, kind: str) -> float:
+    """Grade of the range tool_ranges() used for this kind: the record's <kind>_range spec, the entry's range, or the
+    lower of the two when the entry narrows the record's range."""
+    from . import sources
+    from .params import Leaf
+    gs = []
+    spec = ((sources.records().get(key) or {}).get("specs") or {}).get(f"{kind}_range")
+    if _v(spec) is not None:
+        gs.append(sources.check(f"data/{key}.{kind}_range")[0])
+    explicit = _v(t.get("range")) or {}
+    if isinstance(explicit, dict) and kind in explicit:
+        leaf = p.leaves.get(f"connected_tools[{i}].range.{kind}") or p.leaves.get(f"connected_tools[{i}].range")
+        gs.append(sources.leaf_grade(leaf)[0] if isinstance(leaf, Leaf) else 0.0)
+    return min(gs) if gs else 0.0
+
+
+def connected_tools(p: Params, bom: list[BomLine]) -> dict:
+    """P11 (b). An entry counts only if (1) kinds.src is data/<file>.yaml#<id>[...] and <id> is the record id of a
+    same-tier part line with qty x unit_usd > 0 (matched on the kinds.src id, not the entry's ref_id); (2) tool_ranges()
+    gives a non-null range for a listed kind containing value.expected of at least one scored procedure step of that
+    value.kind; (3) the record has a non-null live_interface spec. Distinct records are counted; grades do not gate the
+    count. grade = mean over the counted records of min(kinds leaf grade, range grade, check(record.live_interface));
+    0.0 when nothing counts."""
+    from . import sources
+    from assistant.sim.perception import tool_ranges
+    tools = p.raw.get("connected_tools") or []
+    ids = _tool_ids(p)
+    priced = {_bom_id(b.ref_id) for b in bom if bom_kind(b, ids) == "part" and b.qty * b.unit_usd > 0}
+    pv = _procedure_values()
+    counted: dict[str, float] = {}
+    skipped: list[str] = []
+    for i, t in enumerate(tools):
+        if not isinstance(t, dict):
+            skipped.append(f"entry {i}: not a mapping")
+            continue
+        label = t.get("ref_id") or t.get("name") or f"entry {i}"
+        kl = t.get("kinds")
+        ksrc = str(kl.get("src") or "").strip() if isinstance(kl, dict) else ""
+        m = sources.DATA_SPEC.match(ksrc.split()[0]) if ksrc else None
+        if not m:
+            skipped.append(f"{label}: kinds.src is not data/<file>.yaml#<id>")
+            continue
+        rid, key = m.group(2), f"{m.group(1)}#{m.group(2)}"
+        rec = sources.records().get(key)
+        if rec is None:
+            skipped.append(f"{label}: no record {key}")
+            continue
+        if rid not in priced:
+            skipped.append(f"{label}: no priced part line for {rid} in bom.csv")
+            continue
+        rng = tool_ranges(Params(p.tier, {"connected_tools": [t]}, {}))
+        ok = []
+        for kind in _v(kl) or []:
+            r = (rng.get(kind) or [{}])[0].get("range")
+            if r is not None and any(r[0] <= e <= r[1] for e, _ in pv.get(kind, [])):
+                ok.append(kind)
+        if not ok:
+            skipped.append(f"{label}: no listed kind has a range covering a procedure value")
+            continue
+        if _v(((rec.get("specs") or {}).get("live_interface"))) is None:
+            skipped.append(f"{label}: record {rid} has no live_interface")
+            continue
+        kleaf = p.leaves.get(f"connected_tools[{i}].kinds")
+        kg = sources.leaf_grade(kleaf)[0] if kleaf is not None else 0.0
+        rg = max(_range_grade(p, i, t, key, k) for k in ok)
+        lg = sources.check(f"data/{key}.live_interface")[0]
+        counted[rid] = max(counted.get(rid, 0.0), min(kg, rg, lg))
+    n = len(counted)
+    how = (f"{n} counted (priced part line, range covers a procedure value, live interface)"
+           + (f": {', '.join(counted)}" if counted else "")
+           + (f"; not counted: {'; '.join(skipped)}" if skipped else ""))
+    if not tools:
+        how = "no connected_tools entries"
+    return dict(count=n, grade=(sum(counted.values()) / n if n else 0.0), how=how, counted=counted, skipped=skipped)
+
+
+def connected_tool_count(p: Params, bom: list[BomLine]):
+    c = connected_tools(p, bom)
+    return c["count"], c["how"]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# R-SAF-1 (cycles/c003/rule-review/P5.md)
+
+
+def _measured_outside(tier: str, key: str, spec_key: str) -> str | None:
+    """P5 condition 3: a MEASURED src in the cited spec's chain must lie under build/<tier>/safety/. Returns the first
+    offending path, or None. Follows record-to-record data/ hops as calc.sources does."""
+    from . import sources
+    base = (ROOT / "build" / tier / "safety").resolve()
+    seen = set()
+    for _ in range(sources.MAX_HOPS + 1):
+        spec = ((sources.records().get(key) or {}).get("specs") or {}).get(spec_key)
+        src = str(spec.get("src") or "").strip() if isinstance(spec, dict) else ""
+        if src.upper().startswith("MEASURED"):
+            rest = src.split(":", 1)[1].split() if ":" in src else []
+            path = rest[0] if rest else ""
+            f = (ROOT / path.split("#")[0]).resolve() if path else None
+            return None if f is not None and f.is_relative_to(base) else (path or "(no path)")
+        m = sources.DATA_SPEC.match(src.split()[0]) if src.startswith("data/") else None
+        if not m or not m.group(3) or (key, spec_key) in seen:
+            return None
+        seen.add((key, spec_key))
+        key, spec_key = f"{m.group(1)}#{m.group(2)}", m.group(3)
+    return None
+
+
+def z87(p: Params, bom: list[BomLine]):
+    """P5: z87 is true only if (1) safety.z87.v is true and leaf_grade >= 0.5 (UNVERIFIED: a vendor or reseller page at
+    least); (2) its src is data/<f>.yaml#<id>.<key>, <key> starting 'z87', <id> the record id of a head_worn line of this
+    tier's bom.csv (the marking of a protector that is bought), and that spec's value is not false; (3) a MEASURED src in
+    the cited spec's chain lies under build/<tier>/safety/. R-SAF-1 is a hard row: false hard-fails the tier."""
+    from . import sources
+    v = p.get("safety.z87", False)
+    leaf = p.leaves.get("safety.z87")
+    if v is not True or leaf is None:
+        return False, "safety.z87 is not true"
+    g = sources.leaf_grade(leaf)[0]
+    if g < 0.5:
+        return False, f"safety.z87 evidence grade {g:g} < 0.5: an ASSUMED or missing marking fails (P5 1)"
+    src = str(leaf.src or "").strip()
+    m = sources.DATA_SPEC.match(src.split()[0]) if src else None
+    if not m or not m.group(3) or not m.group(3).startswith("z87"):
+        return False, "safety.z87 src is not data/<file>.yaml#<id>.<z87 key> (P5 2)"
+    f, rid, k = m.group(1), m.group(2), m.group(3)
+    worn = {}
+    for b in bom:
+        if b.head_worn and bom_kind(b) == "part":
+            head = b.ref_id.split("#")[0] if "#" in b.ref_id else None
+            worn[_bom_id(b.ref_id)] = head
+    if rid not in worn or (worn[rid] is not None and worn[rid] != f):
+        return False, f"{rid} is not a head_worn line of bom.csv: cite the marking of the bought protector (P5 2)"
+    spec = ((sources.records().get(f"{f}#{rid}") or {}).get("specs") or {}).get(k)
+    if _v(spec) is False:
+        return False, f"data/{f}#{rid}.{k} says false"
+    bad = _measured_outside(p.tier, f"{f}#{rid}", k)
+    if bad:
+        return False, f"MEASURED {bad} in the cited chain is not under build/{p.tier}/safety/ (P5 3)"
+    return True, f"marking {rid}.{k} of a head-worn BOM line (grade {g:g})"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# simulator results
 
 
 def sim_metric(tier: str, key: str):
@@ -194,107 +504,284 @@ def sim_metric(tier: str, key: str):
     return v, f"simulator, {d.get('summary', {}).get('runs', '?')} runs, seed {d.get('seed')}"
 
 
+SIM_KEYS = ("recall", "caught_before_commit", "fa_per_hour", "asks_per_hour", "prevented", "protected")
+
+METRICS = {  # name -> f(params, bom, reference)
+    "bom_total_usd": lambda p, bom, ref: bom_total(bom, ref, p),
+    "fov_diag_deg": lambda p, bom, ref: fov_diag(p),
+    "display_ppd": lambda p, bom, ref: display_ppd(p),
+    "cr_lab": lambda p, bom, ref: cr_lab(p, ref),
+    "cr_ramp": lambda p, bom, ref: cr_ramp(p, ref),
+    "transmittance": lambda p, bom, ref: transmittance(p),
+    "focus_mismatch_d": lambda p, bom, ref: focus_mismatch(p, ref),
+    "registration_err_deg": lambda p, bom, ref: registration_err(p, ref),
+    "label_px": lambda p, bom, ref: label_px(p, ref),
+    "camera_near_focus_ok": lambda p, bom, ref: camera_near_focus_ok(p, ref),
+    "blur_frac": lambda p, bom, ref: blur_frac(p, ref),
+    "asr_noise_dba": lambda p, bom, ref: (_num(p.get("audio.asr_noise_dba")), "design value"),
+    "connected_tool_count": lambda p, bom, ref: connected_tool_count(p, bom),
+    "latency_fast_ms": lambda p, bom, ref: latency(p, "fast"),
+    "latency_vlm_ms": lambda p, bom, ref: latency(p, "vlm"),
+    "offline_capable": lambda p, bom, ref: (bool(p.get("ai.offline_capable", False)), "design value"),
+    "head_mass_g": lambda p, bom, ref: head_mass(p),
+    "runtime_h": lambda p, bom, ref: runtime(p),
+    "hot_swap": lambda p, bom, ref: (bool(p.get("power.hot_swap", False)), "design value"),
+    "z87": lambda p, bom, ref: z87(p, bom),
+    "cleanable": lambda p, bom, ref: (bool(p.get("safety.cleanable", False)), "design value"),
+    "ip_code": lambda p, bom, ref: (_num(p.get("safety.ip_code")) or 0, "design value"),
+    "retained": lambda p, bom, ref: (bool(p.get("safety.retained", False)), "design value"),
+}
+
+
 def compute_all(p: Params, bom: list[BomLine], ref: dict) -> dict[str, tuple]:
     """All metrics for one design: name -> (value, derivation)."""
-    m = {
-        "bom_total_usd": bom_total(bom),
-        "fov_diag_deg": fov_diag(p),
-        "display_ppd": display_ppd(p),
-        "cr_lab": cr_lab(p, ref),
-        "cr_ramp": cr_ramp(p, ref),
-        "transmittance": transmittance(p),
-        "focus_mismatch_d": focus_mismatch(p, ref),
-        "registration_err_deg": registration_err(p, ref),
-        "label_px": label_px(p, ref),
-        "camera_near_focus_ok": camera_near_focus_ok(p, ref),
-        "blur_frac": blur_frac(p, ref),
-        "asr_noise_dba": (_num(p.get("audio.asr_noise_dba")), "design value"),
-        "connected_tool_count": (len(p.raw.get("connected_tools") or []), "connected_tools list"),
-        "latency_fast_ms": latency(p, "fast"),
-        "latency_vlm_ms": latency(p, "vlm"),
-        "offline_capable": (bool(p.get("ai.offline_capable", False)), "design value"),
-        "head_mass_g": head_mass(p),
-        "runtime_h": runtime(p),
-        "hot_swap": (bool(p.get("power.hot_swap", False)), "design value"),
-        "z87": (bool(p.get("safety.z87", False)), "design value"),
-        "cleanable": (bool(p.get("safety.cleanable", False)), "design value"),
-        "ip_code": (_num(p.get("safety.ip_code")) or 0, "design value"),
-        "retained": (bool(p.get("safety.retained", False)), "design value"),
-    }
-    for k in ("recall", "caught_before_commit", "fa_per_hour", "asks_per_hour", "prevented", "protected"):
+    m = {name: f(p, bom, ref) for name, f in METRICS.items()}
+    for k in SIM_KEYS:
         m[f"sim_{k}"] = sim_metric(p.tier, k)
     return m
 
 
-# Which params feed each metric: the scorer weights a metric's credit by the evidence grade of these inputs.
-INPUTS = {
-    "fov_diag_deg": ["display.fov_"],
-    "display_ppd": ["display.res_h_px", "display.fov_"],
-    "cr_lab": ["display.luminance_eye_nits", "display.transmittance"],
-    "cr_ramp": ["display.luminance_eye_nits", "display.transmittance", "display.dimming_min_transmittance"],
-    "transmittance": ["display.transmittance"],
-    "focus_mismatch_d": ["display.virtual_image_m"],
-    "registration_err_deg": ["tracking."],
-    "label_px": ["camera.res_h_px", "camera.hfov_deg"],
-    "camera_near_focus_ok": ["camera.af", "camera.min_focus_mm"],
-    "blur_frac": ["camera.exposure_ms", "camera.res_h_px", "camera.hfov_deg"],
-    "asr_noise_dba": ["audio.asr_noise_dba"],
-    "connected_tool_count": ["connected_tools"],
-    "latency_fast_ms": ["latency.fast."],
-    "latency_vlm_ms": ["latency.vlm."],
-    "offline_capable": ["ai.offline_capable"],
-    "head_mass_g": ["mass.head."],
-    "runtime_h": ["power."],
-    "hot_swap": ["power.hot_swap"],
-    "z87": ["safety.z87"],
-    "cleanable": ["safety.cleanable"],
-    "ip_code": ["safety.ip_code"],
-    "retained": ["safety.retained"],
+# ---------------------------------------------------------------------------------------------------------------------
+# read sets (P11 (a)): metric -> [(dotted path, fallback when omitted, guard)]
+
+_TOOLS = [
+    ("connected_tools[*].kinds", NONE, None),
+    ("connected_tools[*].range", NONE, None),
+    ("connected_tools[*].range.<kind>", NONE, None),
+    ("connected_tools[*].ref_id", LABEL, None),
+    ("connected_tools[*].name", LABEL, None),
+]
+
+READS: dict[str, list[tuple]] = {
+    # bom_total_usd is graded by bom_grade(); these are the connected_tools reads of the tool-line rule (bom_kind)
+    "bom_total_usd": [("connected_tools[*].ref_id", LABEL, None), ("connected_tools[*].kinds", NONE, None)],
+    "fov_diag_deg": [("display.fov_diag_deg", NONE, None), ("display.fov_h_deg", NONE, None),
+                     ("display.fov_v_deg", NONE, None)],
+    "display_ppd": [("display.res_h_px", NONE, None), ("display.fov_h_deg", NONE, None),
+                    ("display.fov_diag_deg", NONE, UNSET("display.fov_h_deg")),
+                    ("display.res_v_px", NONE, UNSET("display.fov_h_deg"))],
+    "cr_lab": [("display.luminance_eye_nits", NONE, None), ("display.transmittance", NONE, None)],
+    "cr_ramp": [("display.luminance_eye_nits", NONE, None), ("display.transmittance", NONE, None),
+                ("display.dimming_min_transmittance", NONE, None)],
+    "transmittance": [("display.transmittance", NONE, None)],
+    "focus_mismatch_d": [("display.virtual_image_m", NONE, None)],
+    "registration_err_deg": [("tracking.mode", LIT("head_locked"), None),
+                             ("tracking.pose_err_deg", LIT(0.0), MODE_6DOF),
+                             ("tracking.calib_err_deg", LIT(0.0), MODE_6DOF),
+                             ("tracking.motion_to_photon_ms", NONE, MODE_6DOF),
+                             ("tracking.prediction_residual", NONE, MODE_6DOF)],
+    "label_px": [("camera.res_h_px", NONE, None), ("camera.hfov_deg", NONE, None)],
+    "camera_near_focus_ok": [("camera.af", NONE, None), ("camera.min_focus_mm", NONE, None)],
+    "blur_frac": [("camera.exposure_ms", NONE, None), ("camera.res_h_px", NONE, None), ("camera.hfov_deg", NONE, None)],
+    "asr_noise_dba": [("audio.asr_noise_dba", NONE, None)],
+    "connected_tool_count": _TOOLS,  # graded by connected_tools() (P11 (b)), not by the leaf mean
+    "latency_fast_ms": [("latency.fast.*", NONE, None)],
+    "latency_vlm_ms": [("latency.vlm.*", NONE, None)],
+    "offline_capable": [("ai.offline_capable", LIT(False), None)],
+    "head_mass_g": [("mass.head.*", NONE, None)],
+    "runtime_h": [("power.battery_wh", NONE, None), ("power.items.*", NONE, None),
+                  ("power.conversion_eff", LIT(0.85), None)],
+    "hot_swap": [("power.hot_swap", LIT(False), None)],
+    "z87": [("safety.z87", LIT(False), None)],
+    "cleanable": [("safety.cleanable", LIT(False), None)],
+    "ip_code": [("safety.ip_code", LIT(0), None)],
+    "retained": [("safety.retained", LIT(False), None)],
 }
-SIM_INPUTS = ["ai.channels.", "camera.", "latency.", "audio.asr_noise_dba"]
+SUBTREES = ("latency.fast", "latency.vlm", "mass.head", "power.items")  # the only `.*` paths (P11 (a)1)
 CONF_FLOOR = 0.25  # credit multiplier for a metric whose inputs are all ASSUMED
 
 
-def input_grade(p: Params, prefixes: list[str]) -> float | None:
-    from .sources import leaf_grade
-    leaves = [l for k, l in p.leaves.items() if any(k.startswith(x) for x in prefixes)]
-    leaves = [l for l in leaves if not isinstance(l.v, str) or l.src]  # model names etc. are not evidence
-    if not leaves:
-        return None
-    return sum(leaf_grade(l)[0] for l in leaves) / len(leaves)
+def sim_reads() -> list[tuple]:
+    from assistant.sim.reads import SIM_READS
+    return SIM_READS
 
 
-def bom_grade(bom: list[BomLine]) -> float:
-    if not bom:
-        return 0.0
-    tot = sum(b.total for b in bom) or 1.0
+def _guard_ok(p: Params, guard) -> bool:
+    if guard is None:
+        return True
+    kind, arg = guard
+    if kind == "channel":
+        ai = p.raw.get("ai")
+        ch = ai.get("channels") if isinstance(ai, dict) else None
+        return isinstance(ch, dict) and arg in ch
+    if kind == "mode":
+        return p.get("tracking.mode", "head_locked") == arg
+    if kind == "unset":
+        return not _num(p.get(arg))
+    raise ValueError(f"unknown guard {guard!r}")
+
+
+def expand(p: Params, decl: list[tuple]) -> list[tuple[str, tuple]]:
+    """The concrete (path, fallback) pairs of a declared set for this design: guards applied, connected_tools[*]
+    expanded per entry, <kind> per kind the entry lists."""
+    out = []
+    for path, fb, guard in decl:
+        if not _guard_ok(p, guard):
+            continue
+        if "[*]" not in path:
+            out.append((path, fb))
+            continue
+        head, tail = path.split("[*]", 1)
+        for i, t in enumerate(p.raw.get(head) or []):
+            if not isinstance(t, dict):
+                continue
+            if "<kind>" in tail:
+                kinds = _v(t.get("kinds"))
+                for k in kinds if isinstance(kinds, list) else []:
+                    out.append((f"{head}[{i}]{tail.replace('<kind>', str(k))}", fb))
+            else:
+                out.append((f"{head}[{i}]{tail}", fb))
+    return out
+
+
+def _model_leaves() -> dict:
+    import yaml
+    from .params import Leaf
+    d = yaml.safe_load((ROOT / "assistant" / "sim" / "model.yaml").read_text())
+    return {k: Leaf(k, v["v"], v.get("src"), v.get("tag")) for k, v in d.items()}
+
+
+def _step_delay_fallback_grade(p: Params) -> float:
+    """DATA: step_delay() rule (ii), the psr_delay_s spec of the record ai.channels.step.recall cites, graded by check();
+    rule (iii), the STORM-PSR stand-in, is ASSUMED (0)."""
     from .sources import check
-    g = 0.0
-    for b in bom:
-        src = b.source.strip()
-        w, _ = check(src.split()[0] if src else "", b.unit_usd)
-        g += w * b.total
-    return g / tot
+    from assistant.sim.perception import _record_spec
+    ai = p.raw.get("ai")
+    ch = (ai.get("channels") if isinstance(ai, dict) else None) or {}
+    step = ch.get("step") if isinstance(ch, dict) else None
+    rec = step.get("recall") if isinstance(step, dict) else None
+    v, ref = _record_spec(rec.get("src") if isinstance(rec, dict) else None, "psr_delay_s")
+    return 0.0 if v is None else check(ref.split()[0])[0]
+
+
+def _omitted_grade(p: Params, path: str, fb: tuple) -> float | None:
+    from .sources import leaf_grade
+    kind, arg = fb
+    if kind == "lit":
+        return None if isinstance(arg, str) else 0.0
+    if kind == "model":
+        leaf = _model_leaves().get(arg)
+        return leaf_grade(leaf)[0] if leaf is not None else 0.0
+    if kind == "data":
+        return _step_delay_fallback_grade(p)
+    return None  # NONE, LABEL
+
+
+def _leaf_entry(l) -> float | None:
+    from .sources import leaf_grade
+    if isinstance(l.v, str) and not l.src:
+        return None  # model names and other text choices are not evidence
+    return leaf_grade(l)[0]
+
+
+def graded(p: Params, decl: list[tuple]) -> dict[str, float | None]:
+    """Concrete path -> evidence grade (None: stays out) for one declared set (module docstring)."""
+    out: dict[str, float | None] = {}
+    for path, fb in expand(p, decl):
+        if fb[0] == "label":
+            continue
+        if path.endswith(".*"):
+            sub = p.subtree(path[:-2])
+            if sub:
+                for k, l in sub.items():
+                    out[f"{path[:-2]}.{k}"] = _leaf_entry(l)
+                continue
+            out[path] = _omitted_grade(p, path, fb)
+        elif path in p.leaves:
+            out[path] = _leaf_entry(p.leaves[path])
+        else:
+            out[path] = _omitted_grade(p, path, fb)
+    return out
+
+
+def set_grade(p: Params, decl: list[tuple]) -> float | None:
+    gs = [g for g in graded(p, decl).values() if g is not None]
+    return sum(gs) / len(gs) if gs else None
+
+
+def _union(p: Params) -> dict[str, float | None]:
+    allg: dict[str, float | None] = {}
+    for decl in [*READS.values(), sim_reads()]:
+        for path, g in graded(p, decl).items():
+            if path not in allg or allg[path] is None:
+                allg[path] = g
+            elif g is not None:
+                allg[path] = min(allg[path], g)
+    return allg
+
+
+def evidence(p: Params) -> tuple[float, int, int]:
+    """Scorecard evidence: (mean grade over the union of the read sets, entries graded 1.0, entries graded)."""
+    gs = [g for g in _union(p).values() if g is not None]
+    if not gs:
+        return 0.0, 0, 0
+    return sum(gs) / len(gs), sum(1 for g in gs if g == 1.0), len(gs)
+
+
+def evidence_all_leaves(p: Params) -> tuple[float, int, int]:
+    """The pre-cycle-3 evidence definition (every leaf but a string with no src), for the evidence-series break."""
+    from .sources import leaf_grade
+    leaves = [l for l in p.leaves.values() if not isinstance(l.v, str) or l.src]
+    if not leaves:
+        return 0.0, 0, 0
+    gs = [leaf_grade(l)[0] for l in leaves]
+    return sum(gs) / len(gs), sum(1 for g in gs if g == 1.0), len(gs)
+
+
+def unread_leaves(p: Params) -> list[str]:
+    """Leaves no read set covers: they change neither score nor evidence."""
+    covered = set()
+    for decl in [*READS.values(), sim_reads()]:
+        for path, _ in expand(p, decl):
+            if path.endswith(".*"):
+                covered |= {f"{path[:-2]}.{k}" for k in p.subtree(path[:-2])}
+            else:
+                covered.add(path)
+    return [k for k in p.leaves if k not in covered]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# confidence
 
 
 def sim_model_grade() -> float:
-    import yaml
-    d = yaml.safe_load((ROOT / "assistant" / "sim" / "model.yaml").read_text())
-    from .params import Leaf
     from .sources import leaf_grade
-    leaves = [Leaf(k, v["v"], v.get("src"), v.get("tag")) for k, v in d.items() if k != "inject_p"]
+    leaves = [l for k, l in _model_leaves().items() if k != "inject_p"]
     return sum(leaf_grade(l)[0] for l in leaves) / len(leaves)
 
 
 def confidence(metric: str, p: Params, bom: list[BomLine]) -> tuple[float, float]:
     """(multiplier, grade). multiplier = floor + (1 - floor) x grade."""
     if metric == "bom_total_usd":
-        g = bom_grade(bom)
+        g = bom_grade(bom, p)
+    elif metric == "connected_tool_count":
+        g = connected_tools(p, bom)["grade"]
     elif metric.startswith("sim_"):
-        gi = input_grade(p, SIM_INPUTS)
+        gi = set_grade(p, sim_reads())
         g = 0.5 * (gi or 0.0) + 0.5 * sim_model_grade()
     else:
-        g = input_grade(p, INPUTS.get(metric, []))
+        g = set_grade(p, READS.get(metric, []))
         if g is None:
-            g = 1.0 if metric == "connected_tool_count" else 0.0
+            g = 0.0
     return CONF_FLOOR + (1 - CONF_FLOOR) * g, g
+
+
+def main(argv=None):
+    from .params import load_params
+    argv = sys.argv[1:] if argv is None else argv
+    for tier in ("lofi", "hifi"):
+        if not (ROOT / "designs" / tier / "params.yaml").exists():
+            continue
+        p = load_params(tier)
+        ev, n1, n = evidence(p)
+        old, o1, on = evidence_all_leaves(p)
+        un = unread_leaves(p)
+        print(f"{tier}: evidence {100 * ev:.1f}% ({n1}/{n} graded 1.0) over the read sets; "
+              f"all-leaves definition {100 * old:.1f}% ({o1}/{on}); {len(un)} unread leaves")
+        if "--quiet" not in argv:
+            for k in un:
+                print(f"  unread {k}")
+
+
+if __name__ == "__main__":
+    main()

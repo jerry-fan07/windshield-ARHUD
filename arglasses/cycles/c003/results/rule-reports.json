@@ -1,0 +1,36 @@
+{
+ "id": "rule-reports",
+ "role": "engineer",
+ "title": "Adopted rule owner items: P3 procedure validate guard, P6 egress-off report, P9 net-benefit report",
+ "status": "done",
+ "report": "cycles/c003/rule-reports.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 51,
+  "refuted": 1,
+  "unverifiable": 0
+ },
+ "summary": "Fixer for rule-reports. The P3 validate guard, the P6 egress-off report and the P9 net-benefit report all hold: 51 of 52 lens verdicts confirmed, and the score is unchanged at 100 and 300 runs. I fixed the one refuted claim (the THERP docstring) and closed a rule-3 evasion (an extra leaf key hid a cloud citation). egress_off.json now states its on-site assumptions and offers a labelled --also-offsite what-if. P9 flags now carry n and a_threshold, and two tests are less brittle. For B-53, LoFi with egress off misses R-AI-4, R-AI-5 and R-AI-8 (0.695 / 0.566 / 0.609 at 300 runs), or 0.409 before-commit if its unnamed phone ASR turns out to be a cloud service.",
+ "rule_changes": [
+  "P3 (3) enforcement (cycles/c003/rule-review/P3.md item B): procedure.validate rejects any step check-dict key that is a top-level model.yaml key (16 today). Before and after are identical (LoFi 65.5/92.1, HiFi 59.4/89.2 at 100 runs). No-verify baseline: LoFi 65.5 -> 63.2 (claimed 88.1), HiFi 59.4 -> 55.3 (claimed 81.8). R-AI-4..8, the PM recall and asks/h per procedure are in cycles/c003/rule-reports.md.",
+  "P6 rules 2-3 report (cycles/c003/rule-review/P6.md): new unscored egress_off.json from assistant/sim/egress.py, with on_site_assumptions and an optional labelled what_if. Score change 0.0. LoFi egress-off recall, before-commit and protected: 0.672 / 0.551 / 0.593 at 100 runs and 0.695 / 0.566 / 0.609 at 300 runs, below the R-AI-4/5/8 targets 0.75 / 0.6 / 0.7. HiFi is unchanged.",
+  "P9 report (cycles/c003/rule-review/P9.md (b)-(d)): new unscored net_benefit_<tier>.json from assistant/sim/net_benefit.py. Backlog flags carry n and a_threshold 0.2308. No s or c value entered scored code. Score change 0.0."
+ ],
+ "issues_left": [
+  "P9 (d) backlog design item WL-1:wrong_well_mm: a = 0 on both bases in both tiers (n 86 LoFi, 96 HiFi at 300 runs), so c* = 0. Acceptance: after a 300-run sim, python3 -m assistant.sim.net_benefit no longer lists it under backlog_design_items, or the design records why the mode cannot be caught.",
+  "LoFi zone check, on site or cloud (LoFi designer): designs/lofi/design.md Q9 says 'zero-shot VLM at 0.2 fps' and option E says 'Revisit if count or zone must run offline', but 'Cloud dependency' lists only step, count and detail. Acceptance: design.md section 1 / Q9 states where zone runs. If it is cloud, a P6 rule question is opened, and the B-53 line uses --also-offsite zone (before-commit 0.525 at 100 runs, 0.537 at 300).",
+  "Name the phone ASR engine in params (LoFi designer; the same holds for HiFi): add an audio.* leaf whose src cites a data/software-platforms.yaml record for the recogniser. Acceptance: on_site_assumptions in egress_off.json no longer contains 'voice counts as on-site because no audio.* leaf names its speech recogniser'.",
+  "LoFi AM-4:tension_skipped_dn is a marginal P9 flag (a 0.189 at n 90 vs a_threshold 0.2308; 0.393 at n 28 at 100 runs). Acceptance: any backlog item made from the 300-run eval/net_benefit_lofi.json quotes n and says the mode is within about one SE of the threshold.",
+  "Live-tree red test eval/test_sources.py::test_url_and_placeholders (assert 0.0 == 0.5), caused by the concurrent calc/sources.py P11(c) edit (grader-measured-ladder), not this item. Acceptance: full python3 -m pytest -q green on the integrated tree."
+ ],
+ "followups": [
+  "P9 (d) backlog design item: WL-1:wrong_well_mm has a = 0 (no before-commit or protected catch) in both tiers, so c* = 0. At 300 runs LoFi AM-4:tension_skipped_dn is also flagged, with c*(s 0.5) = 0.233 on the protected basis. Acceptance: python3 -m assistant.sim.net_benefit after a 300-run sim lists no mode under backlog_design_items, or the item records why each remaining mode cannot be caught.",
+  "Engineer: extend the egress off-site detection to latency.fast leaves and ai.channels.* leaves whose src cites a cloud-API record, once a rule change adopts it. Acceptance: a test with a fast-path step channel citing data/software-platforms.yaml#openai-* is off-site, and test_egress_off (a) still passes on the committed designs.",
+  "Integrator: run python3 -m assistant.sim.egress (100 or 300 runs) and python3 -m assistant.sim.net_benefit after assistant.sim.run into eval/. Log the P3, P6 and P9 Rule-changes entries with the figures above, and write the STATE.md B-53 line: LoFi with egress off has before-commit 0.551 at 100 runs (0.566 at 300), below the 0.6 target. Acceptance: eval/egress_off.json and eval/net_benefit_{lofi,hifi}.json exist, and eval/scorecard.md is unchanged by them.",
+  "Integrator: after assistant.sim.run into eval/, run python3 -m assistant.sim.egress --runs 300 --also-offsite voice, then python3 -m assistant.sim.net_benefit. Acceptance: eval/egress_off.json and eval/net_benefit_{lofi,hifi}.json exist, and eval/scorecard.md is unchanged by them.",
+  "Integrator STATE.md B-53 line (300 runs): LoFi with egress off misses all three seed-row targets: recall 0.819 -> 0.695 (R-AI-4 0.75, credit 0.878), before-commit 0.700 -> 0.566 (R-AI-5 0.6, credit 0.915), protected 0.725 -> 0.609 (R-AI-8 0.7, credit 0.773). FA/h 0.55 and asks/h 5.11 stay within target. This assumes the ASR and the zone check run on site: with a cloud ASR before-commit is 0.409, with a cloud zone check 0.537. HiFi is unchanged. At 100 runs: 0.672 / 0.551 / 0.593, voice 0.412, zone 0.525.",
+  "Engineer, after a rule change adopts it: extend the off-site detection to latency.fast.* and ai.channels.* srcs and to cloud-relay records (snap-lens-studio-remote-service-gateway). Acceptance: tests that a vlm leaf citing the relay record, and a fast-path step citing an openai-* record, are off-site, while test (a) still passes on the committed designs.",
+  "calc/ owner (optional): calc.sources rejects a {v, src} dict that carries non-schema keys, closing the _walk split at its root. Acceptance: a params leaf with 'seen:' beside v and src is reported as an error."
+ ]
+}

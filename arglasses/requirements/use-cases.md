@@ -112,8 +112,13 @@ check the travel → safety the turnbuckles → independent inspection (RII).
 |---|---|---|---|
 | Tension out of the table range for the measured temperature | tensiometer reading (voice or OCR) + thermometer → table lookup | safety wiring | before safetying |
 | A turnbuckle not safetied | count of the safetied turnbuckles | the RII is requested | before the request |
-| Steps skipped across a shift handover (Air Midwest 5481 pattern) | the step tracker persisted across sessions + the handover summary | return to service | at the handover |
+| Steps skipped without authorization (Air Midwest 5481 pattern: the mechanic skipped nine applicable rigging steps, several with the quality assurance inspector's concurrence, though neither was authorized to skip a step of the maintenance manual; NTSB AAR-04/01 pp. 22-23 and p. 100, https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=34 and #page=112; `data/requirement-sources.yaml#reqsrc-ntsb-aar-04-01-skipped-steps`) | step tracker: every manual step seen done, or marked skipped against a recorded deviation approval | the RII and return to service | before the RII request, so the skip list reaches the inspector |
 | Travel not checked | step tracker | the RII is requested | before the request |
+
+A skip with no recorded approval is reported with its evidence; the assistant never approves a deviation (NTSB p. 100:
+deviations are decided by managers and engineers under the carrier's maintenance manual). Task state lost at a shift
+handover is a separate pattern (Continental Express 2574, `research/aviation-mx-domain.md` F3); the step tracker
+persists across sessions for it.
 
 What the assistant never does: sign off, close an RII, or tell a person a step is airworthy. It reports what it saw and
 what it did not see, with evidence frames, and it leaves the decision to the certificated person.

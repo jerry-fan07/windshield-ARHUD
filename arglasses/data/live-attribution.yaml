@@ -1,0 +1,115 @@
+# Live (untagged) step attribution: the constants assistant/sim/live_run.py and assistant/sim/untagged.py read, and the
+# published anchors around them. Cycle 3 item live-step-attribution (rule P4b, cycles/c003/rule-review/P4.md;
+# critique #2 and #8, cycles/c003/critique.md). Live mode is reported and unscored until the P4b 6 switch item moves
+# bg_read_per_min into assistant/sim/model.yaml (where sim_model_grade counts it as ASSUMED).
+
+- id: live-bg-read-rate
+  category: statistic
+  name: "Background label reads per minute of procedure time: confirmed reads of another step's label that is in view but not being worked on, per setting"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    bg_read_per_min_lab_bench: {v: 0.5, src: "ASSUMED: replace with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7)", tag: ASSUMED}
+    bg_read_per_min_bsc: {v: 0.5, src: "ASSUMED: replace with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7)", tag: ASSUMED}
+    bg_read_per_min_hangar: {v: 0.5, src: "ASSUMED: replace with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7)", tag: ASSUMED}
+    bg_read_per_min_ramp: {v: 0.5, src: "ASSUMED: replace with a bench log of non-step label reads per minute from the LoFi camera at a dressed bench (bench lane / B-7)", tag: ASSUMED}
+  notes: >-
+    One value per SETTING (assistant/procedure.py SETTINGS), the same for both tiers (rule P4b 3). The src text is the
+    one P4b 3 prescribes. 0.5 is the value critique #2's exp2 used (cycles/c003/critique.md line 44, itself ASSUMED);
+    no setting has a source, so all four are equal. Unit, as untagged.py draws it: one background read is a label that
+    passes the camera's k-of-n frame vote (ai.policy.k_confirm of ai.channels.text.frames), i.e. k_confirm agreeing
+    frame reads of one string; its string is the expected label of a procedure step other than the step under way
+    (steps not yet done and steps omitted in the run included). The B-7 log should count distinct non-step label
+    strings that pass the OCR confidence gate and the vote, per minute of procedure time, per setting. Where the
+    scout looked (cycle 3, scout 1): no published per-minute rate of incidental text or label reads by a head-worn
+    camera at bench or maintenance work was found. Closest context, not a rate: EgoTextVQA kept 1,800 of EgoSchema's
+    5,063 three-minute egocentric clips because more than 5 % of their frames held scene text, and describes the clips
+    as 'without the visual focus on scene text' (https://arxiv.org/pdf/2502.07411v2#page=3, read 2026-12-05). A rate
+    measured on another camera would not transfer: it depends on angular resolution, distance and light.
+
+- id: live-attribution-sweeps
+  category: other
+  name: "Sweep points of the live-mode report (assistant/sim/live_run.py): background read rate and voice false accepts"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    bg_read_sweep_per_min: {v: [0, 0.5, 2], src: "derived: simulation design choice, not a physical constant; the points rule P4b 4 sets ('a live sweep at bg_read_per_min 0 / 0.5 / 2', cycles/c003/rule-review/P4.md) for critique #2 (cycles/c003/critique.md)", tag: null}
+    voice_false_accept_sweep_per_hour: {v: [0, 10, 30], src: "derived: simulation design choice, not a physical constant; the two rates critique #8 ran (cycles/c003/critique.md finding 8: 10/h and 30/h) and zero", tag: null}
+    voice_false_accept_per_hour_default: {v: 0, src: "ASSUMED: live mode's headline adds no voice false accepts, so oracle and live differ only by attribution; replace with false 'next' per hour at 65 and 85 dBA with two people talking (critique #8 asks this of B-51)", tag: ASSUMED}
+  notes: >-
+    The voice false-accept sweep is reported and unscored. Published false-accept rates differ by about two orders of
+    magnitude between a bare command spotter amid real sounds and speech and a gated or tuned wake word (records
+    kws-uav-rotor-false-alarms and nasa-clarissa-side-talk-rejection below; scout 2, cycle 3), so 10 and 30 per hour
+    sit inside the measured range of an ungated small spotter and are not an upper bound for a hangar with two people
+    talking.
+
+- id: live-attributor-policy
+  category: software
+  name: "Live step attributor settings as assistant/live/attribute.py uses them"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    k_confirm: {v: 2, src: "research/procedural-error-detection-ai.md#f9-expected-detection-performance-per-error-class-cycle-0-estimate-calibrate-on-our-own-recordings", tag: null}
+    max_jump: {v: 3, src: "ASSUMED: the engine's Policy.max_jump default (assistant/engine.py), which neither design sets in ai.policy; replace with the largest forward jump between consecutive confirmed steps in the B-7 seeded-error pilot logs", tag: ASSUMED}
+    matcher_default: {v: norm, src: "bench/LOOKALIKE.md (headline table and findings 1-3, full run 2026-12-05): silent confirm of the listed one-edit lookalike 0.0 [0.0, 0.1] % at design sizes for exact, norm and aware, 94.9 % for lev1; aware accepts an unlisted one-edit lookalike at the lev1 rate (proposal 3)", tag: null}
+    hold_default: {v: skip, src: "derived: simulation design choice, not a physical constant; assistant/sim/live_run.py live mode, 100 runs seed 7, both tiers, holds none / skip / strict at bg_read_per_min 0 / 0.5 / 2 (assistant/live/attribute.py docstring, Hold; cycle 3 live-step-attribution report)", tag: null}
+  notes: >-
+    k_confirm is the design's ai.policy.k_confirm (both designs set 2 and cite this research note); live_run.py reads
+    the design's value at run time, so this record only documents it. The attributor votes k_confirm camera frame
+    reads; an event channel's reading (connected tool, VLM count or detail answer, zone detection) is one decided
+    reading and counts as k_confirm votes (assistant/live/attribute.py EVENT_CHANNELS). The simulator's perception
+    already ran the k-of-n vote, so assistant/sim/untagged.py turns each camera reading back into k_confirm agreeing
+    frame reads. Why norm and not aware: assistant/live/match.py docstring. hold: may a label read move the position
+    past a step whose own check is still due; skip lets it pass none of the steps between the current one and the
+    label's step (assistant/live/attribute.py docstring, Hold).
+
+- id: kws-uav-rotor-false-alarms
+  category: statistic
+  name: "False alarms per hour of a ten-word on-board keyword spotter on a UAV (single airframe mic; Lin et al., arXiv 2609.31699 Table 2, log-mel front-end, threshold 0.7)"
+  vendor: "Victoria University of Wellington / University of Canterbury"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    fa_per_hour_rotor_noise: {v: 1.1, src: "https://arxiv.org/pdf/2609.31699#page=4 (Table 2, log-mel row, FA/h @0.7 rotor: 4.4 h of speech-free unseen-drone noise)", tag: null}
+    fa_per_hour_env_sounds: {v: 27, src: "https://arxiv.org/pdf/2609.31699#page=4 (Table 2, log-mel row, non-speech interferer column: real drone + non-speech interferer recordings)", tag: null}
+    fa_per_hour_bystander_speech: {v: 143, src: "https://arxiv.org/pdf/2609.31699#page=4 (Table 2, log-mel row, speech column: drone + bystander speech, which contains command words)", tag: null}
+    firings_per_100_noncommand_words: {v: 3.8, src: "https://arxiv.org/pdf/2609.31699#page=4 (Table 2, log-mel row, unk. /100 column)", tag: null}
+  notes: >-
+    Read with curl and pdftotext 2026-12-05. Vocabulary {up, down, left, right, forward, backward, go, stop, on, off}.
+    Section 3.4 (page 5): 'Every front-end fires 25-50 times per hour on real environmental sounds and >100 times per
+    hour on nearby speech', and training negatives 'roughly halves these rates'; the authors conclude the remaining
+    bystander triggers 'argue for a wake word rather than for a better front-end'. Noise is given only as SNR, never in
+    dBA, so these rates cannot be placed on the 60-95 dBA settings; context for the false-accept sweep, not a value
+    the simulator uses.
+
+- id: nasa-clarissa-side-talk-rejection
+  category: statistic
+  name: "Clarissa ISS procedure navigator: share of played conversational speech rejected as not meant for the system"
+  vendor: "NASA Ames"
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: true
+  specs:
+    side_talk_reject_frac: {v: 0.96, src: "https://ntrs.nasa.gov/api/citations/20050009949/downloads/20050009949.pdf#page=4 ('In tests where conversational speech was played to the system, it was rejected 96% of the time')", tag: null}
+  notes: >-
+    Read with curl and pdftotext 2026-12-05 (IAC-04-T.3.07, 6 pages). An open-microphone procedure reader with
+    navigation commands; about 4 % of side-conversation utterances were accepted. A per-utterance rate, not per hour;
+    the same paper's noise tests used recorded ISS noise at 74 dB (Service Module) and 65 dB (US Lab). Context for the
+    false-accept sweep only.

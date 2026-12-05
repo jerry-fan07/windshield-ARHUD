@@ -1,0 +1,129 @@
+"""P10 (cycles/c003/rule-review/P10.md): R-BUD-1 counts part lines only; an unscored landed estimate; the bom.csv kind
+column; whole-cell grading of UNVERIFIED and derived BOM sources (P11 (c)3)."""
+from __future__ import annotations
+
+import copy
+import dataclasses
+
+import pytest
+
+from calc import metrics as M
+from calc import sources
+from calc.params import BomLine, Params, _walk, load_bom, load_params, load_requirements
+
+REF = load_requirements()["reference"]
+URL = "https://www.vendor-docs.org/shipping-and-tax.html"
+TIERS = ("lofi", "hifi")
+
+
+def _line(item, usd, qty=1, **kw):
+    base = dict(item=item, ref_id="", qty=qty, unit_usd=usd, source=URL, seen="2026-12-05", owned=False,
+                head_worn=False, notes="")
+    base.update(kw)
+    return BomLine(**base)
+
+
+def _params(tier, raw):
+    leaves = {}
+    _walk(raw, "", leaves)
+    return Params(tier, raw, leaves)
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_shipping_and_tool_rows_change_neither_total_nor_grade(tier):
+    p, bom = load_params(tier), load_bom(tier)
+    t0, g0 = M.bom_total(bom, REF, p)[0], M.bom_grade(bom, p)
+    extra = [_line("Shipping, vendor A", 40.0, kind="shipping"),  # a URL-sourced line used to lift the grade
+             _line("Sales tax", 70.88, kind="shipping"),
+             _line("Bambu Lab A1 mini printer (fabrication only)", 249.0, kind="tool"),
+             _line("Unread checkout shipping", 15.0, kind="shipping", source="ASSUMED: shown only at checkout")]
+    assert M.bom_total(bom + extra, REF, p)[0] == pytest.approx(t0)
+    assert M.bom_grade(bom + extra, p) == pytest.approx(g0)
+    how = M.bom_total(bom + extra, REF, p)[1]
+    assert "shipping $125.88 (2 of 3 lines read)" in how and "tools (not in budget) $249.00" in how
+
+
+def test_misfiled_lines_still_count_as_parts():
+    """Until the cycle-4 kind lint, a line that would be a lint error stays in the budget (bom_kind docstring)."""
+    base = [_line("board", 100.0)]
+    for b in (_line("typo kind", 50.0, kind="tools"), _line("head-worn tool", 50.0, kind="tool", head_worn=True),
+              _line("head-worn shipping", 50.0, kind="shipping", head_worn=True)):
+        assert M.bom_total(base + [b])[0] == pytest.approx(150.0)
+    # a tool line whose record a connected_tools entry names is a connected instrument: a part (P10 §6)
+    p = _params("hifi", {"connected_tools": [{"name": "w", "ref_id": "norbar-nortronic",
+                                              "kinds": {"v": ["torque_ftlb"],
+                                                        "src": "data/hifi-parts.yaml#norbar-nortronic-43536"}}]})
+    wrench = _line("wrench", 1677.95, kind="tool", ref_id="norbar-nortronic-43536")
+    assert M.bom_total(base + [wrench], REF, p)[0] == pytest.approx(1777.95)
+    assert M.bom_total(base + [wrench], REF, None)[0] == pytest.approx(100.0)
+
+
+def test_kind_column_is_read(tmp_path):
+    f = tmp_path / "bom.csv"
+    f.write_text("item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes,kind\n"
+                 f"a,,1,10,{URL},2026-12-05,false,false,,\n"
+                 f"b,,1,5,{URL},2026-12-05,false,false,,Shipping\n"
+                 f"c,,1,7,{URL},2026-12-05,false,false,,tool\n")
+    bom = load_bom("lofi", f)
+    assert [b.kind for b in bom] == ["part", "shipping", "tool"]
+    assert M.bom_total(bom)[0] == 10.0
+    # a bom.csv without the column reads every line as a part
+    assert all(b.kind == "part" for b in load_bom("lofi"))
+
+
+def test_bom_cell_graded_whole(monkeypatch):
+    """A cell starting UNVERIFIED or derived goes to check() whole; any other cell by its first token."""
+    seen = []
+    real = sources.check
+
+    def spy(src, value=None, **kw):
+        seen.append(src)
+        return real(src, value, **kw)
+
+    monkeypatch.setattr(sources, "check", spy)
+    cells = ["UNVERIFIED: search extract of https://www.adafruit.com/product/5657 (seen 2026-12-04)",
+             "derived: proxy = S3970HS list $32.88 (data/hifi-parts.yaml#uvex-stealth-otg-s3971hs)",
+             "data/lofi-parts.yaml#rpi-5-2gb.price_usd",
+             "https://www.evenrealities.com/products/g2-a (read 2026-12-04)"]
+    for c in cells:
+        M.bom_cell_grade(c, 10.0)
+    assert seen == [cells[0], cells[1], cells[2], "https://www.evenrealities.com/products/g2-a"]
+
+
+def test_unverified_cell_needs_a_named_input():
+    if sources.check("UNVERIFIED: forum post")[0] != 0.0:
+        pytest.skip("calc/sources.py check() does not yet grade an UNVERIFIED src that names no input 0 (P11 (c), "
+                    "grader-measured-ladder item); bom_cell_grade passes the whole cell to it")
+    assert M.bom_cell_grade("UNVERIFIED: forum post", 20.0) == 0.0
+    assert M.bom_cell_grade("UNVERIFIED: search extract of https://www.adafruit.com/product/5657", 20.0) == 0.5
+    bom = [_line("a", 100.0, source="UNVERIFIED: forum post"),
+           _line("b", 100.0, source="UNVERIFIED: search extract of https://www.adafruit.com/product/5657")]
+    assert M.bom_grade(bom) == pytest.approx(0.25)
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_landed_line_for_both_tiers(tier):
+    p, bom = load_params(tier), load_bom(tier)
+    value, how = M.compute_all(p, bom, REF)["bom_total_usd"]
+    assert "landed est. $" in how and f"parts ${value:,.2f}" in how and "tools (not in budget)" in how
+    ref = dict(REF, sales_tax_rate=0.0753)
+    how = M.bom_total(bom, ref, p)[1]
+    tax = 0.0753 * value
+    assert f"tax ${tax:,.2f} at 0.0753" in how
+    assert f"landed est. ${value + tax:,.2f} =" in how  # no shipping lines in either BOM at the cycle-3 base
+    assert M.bom_total(bom, dict(REF, sales_tax_rate=None), p)[1].count("tax rate not set") == 1
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_a_design_set_rate_is_ignored(tier):
+    p, bom = load_params(tier), load_bom(tier)
+    raw = copy.deepcopy(p.raw)
+    raw["sales_tax_rate"] = {"v": 0.0, "src": URL}
+    raw.setdefault("budget", {})["sales_tax_rate"] = {"v": 0.01, "src": URL}
+    q = _params(tier, raw)
+    no_rate = {k: v for k, v in REF.items() if k != "sales_tax_rate"}
+    for ref in (no_rate, dict(REF, sales_tax_rate=0.0753)):
+        assert M.bom_total(bom, ref, q) == M.bom_total(bom, ref, p)
+    assert "tax rate not set" in M.bom_total(bom, no_rate, q)[1]
+    rated = [dataclasses.replace(b) for b in bom] + [_line("tax at 1%", 0.0, kind="shipping", notes="rate 0.01")]
+    assert M.bom_total(rated, no_rate, q)[0] == M.bom_total(bom, no_rate, p)[0]

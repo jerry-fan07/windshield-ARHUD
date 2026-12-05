@@ -1,0 +1,587 @@
+# LoFi first-article kit: instruments and fixtures for the LoFi first-article measurements M1-M28
+# (designs/lofi/design.md section 8), the wear-gate lateral check M12-HF (cycles/c003/rule-review/P5.md (b)) and the
+# B-69 pilot items. Research note: research/lofi-first-article-kit.md (cycle 3 side lane lofi-first-article-kit,
+# researcher, 2026-12-05).
+#
+# Why these records exist: a P2(a) measurement record needs an `instrument` field that is a data/ record id
+# (cycles/c003/rule-review/P2.md), and before this file no instrument record existed. design.md section 6 listed the
+# tools as "not priced"; P10 (cycles/c003/rule-review/P10.md section 5) defines a tool as equipment used only to
+# fabricate or test the unit, kept out of R-BUD-1.
+#
+# Extra fields, beyond data/README.md: `kind` is tool (first-article test equipment, P10 section 5), pilot-equipment
+# (B-69 items for the seeded-error pilot, research/pilot-protocol.md section 7), reference (a document that gives
+# levels) or excluded-phone (the user's phone, excluded from the LoFi BOM). `serves` lists the M-ids (or pilot use)
+# the record is the instrument for.
+#
+# Price rule: price_usd is the lowest price seen at a named US seller listing the item new and not marked out of
+# stock; a marketplace (eBay) price is used only when no retailer price was seen. Higher prices seen are in the notes
+# and in the research note's high case. Almost every vendor and retailer host is refused by this sandbox's proxy
+# (zoro.com, walmart.com, bestbuy.com, staples.com, omega.com, hioki.com, cadexinc.com; WebFetch to www.zoro.com
+# failed ENOTFOUND on 2026-12-05), and www.thorlabs.com is allowed but serves a JavaScript app with no product data in
+# the HTML, so prices are search extracts tagged UNVERIFIED. Specs read on a primary page (law.resource.org, cdc.gov,
+# raw.githubusercontent.com) carry tag null.
+
+# ---------------------------------------------------------------- electrical and timing (M1, M15-M18, M22)
+- id: kit-chargerlab-power-z-km003c
+  category: other
+  name: ChargerLAB POWER-Z KM003C USB-C inline power meter with PC logging
+  vendor: ChargerLAB (sold by Best Buy)
+  price_usd: 109.99
+  price_src: "UNVERIFIED: search extract of https://www.bestbuy.com/product/chargerlab-power-z-km003c-portable-usb-c-fast-charging-tester-pd3-1-qc5-0-digital-voltmeter-ammeter-power-bank-tester-black/CZWLLZRQ7L/sku/10191320 (seen 2026-12-05: $109.99, 'comparable value' $159.99; bestbuy.com is not an allowed host)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M15, M16, M17, M18]
+  specs:
+    voltage_max_v: {v: 50, src: "UNVERIFIED: search extract of https://www.anandtech.com/show/18944/usbc-power-metering-with-the-chargerlab-km003c-a-google-twinkie-alternative/2 (seen 2026-12-05: 0-50 V; anandtech.com fails DNS here)", tag: UNVERIFIED}
+    current_max_a: {v: 6, src: "UNVERIFIED: search extract of https://www.anandtech.com/show/18944/usbc-power-metering-with-the-chargerlab-km003c-a-google-twinkie-alternative/2 (seen 2026-12-05: 0-6 A)", tag: UNVERIFIED}
+    pd_max_w: {v: 240, src: "UNVERIFIED: search extract of https://www.anandtech.com/show/18944/usbc-power-metering-with-the-chargerlab-km003c-a-google-twinkie-alternative/2 (seen 2026-12-05: PD 3.1 EPR to 240 W)", tag: UNVERIFIED}
+    pc_sample_rate_sps: {v: [2, 10, 50, 1000], src: "https://raw.githubusercontent.com/okhsunrog/km003c-rs/main/README.md (read 2026-12-05: 'AdcQueue streaming: High-speed continuous streaming (2, 10, 50, 1000 SPS)')", tag: null}
+    host_energy_integration: {v: "charge and energy integrated on the host, trapezoidal over the meter's millisecond clock, with missing-sample quality data", src: "https://raw.githubusercontent.com/okhsunrog/km003c-rs/main/README.md (read 2026-12-05: 'Host-integrated charge and energy with explicit missing-sample quality data'; 'Charge and energy use trapezoidal integration over the meter's millisecond clock')", tag: null}
+    linux_host: {v: true, src: "https://raw.githubusercontent.com/okhsunrog/km003c-rs/main/README.md (read 2026-12-05: udev rules for Linux; test matrix row 'Linux | Tests, lint, docs, package verification, and real KM003C hardware')", tag: null}
+    resolution_v: {v: 0.00002, src: "UNVERIFIED: search extract of https://www.newegg.com/p/0X6-0FA5-003S0 (seen 2026-12-05: third-party seller listing, '20-bit ADC', 0.00002 V)", tag: UNVERIFIED}
+    resolution_a: {v: 0.00003, src: "UNVERIFIED: search extract of https://www.newegg.com/p/0X6-0FA5-003S0 (seen 2026-12-05: 0.00003 A, seller listing only)", tag: UNVERIFIED}
+    accuracy: {v: "not published", src: "not published: no accuracy figure in the km003c-rs README (read), the AnandTech review extract or the retailer extracts seen 2026-12-05", tag: null}
+    ports: {v: "two USB-C ports for the measured current (in and out) plus a separate USB-C HID port for the PC", src: "UNVERIFIED: search extract of https://www.bestbuy.com/product/chargerlab-power-z-km003c-portable-usb-c-fast-charging-tester-pd3-1-qc5-0-digital-voltmeter-ammeter-power-bank-tester-black/CZWLLZRQ7L (seen 2026-12-05: 'two USB-C ports for current input and output, plus an additional HID port (USB-C) for connecting to a PC'); plug or receptacle on each side not stated", tag: UNVERIFIED}
+  notes: >-
+    Tool for M15 (FC41 Wh at 5 V and conversion efficiency, full discharge into the node), M16 (Pi load power over a
+    30 min OCR plus VLM session), M17 (Pi power with and without the camera extender kit) and M18 (only if a 65 W
+    charger is added). An external meter is required: the Pi 5's own `vcgencmd pmic_read_adc` readings "don't include
+    USB current or anything else connected directly to the 5V supply"
+    (https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/os/graphics-utilities.adoc,
+    read 2026-12-05). The node draws at most 5 V x 3 A (data/lofi-parts.yaml#baseus-enerfill-fc41-20k.usb_c_5v_max_a),
+    inside the meter's range. The meter sits between the FC41's built-in USB-C plug and the Pi: if both measured ports
+    are receptacles, a short 3 A USB-C cable is needed between meter and Pi (not priced, ASSUMED: replace with the
+    delivered unit's connector set). Insertion voltage drop is not published: run M16 once with and once without the
+    meter and compare `vcgencmd get_throttled` bit 0x1 (undervoltage). Higher prices seen: Newegg third-party $208.98
+    (scout extract). Alternative: FNIRSI FNB58 (4-28 V, 0-7 A, fixed 100 sps on the open-source Linux logger, which
+    integrates energy on the host: https://raw.githubusercontent.com/baryluk/fnirsi-usb-power-data-logger/master/README.md,
+    read 2026-12-05); no US retailer price was seen (an eBay listing near $81, extract), so it has no record here.
+
+- id: kit-thorlabs-det36a2
+  category: other
+  name: Thorlabs DET36A2 biased Si photodetector (photon-onset sensor for M1)
+  vendor: Thorlabs
+  price_usd: 140.91
+  price_src: "UNVERIFIED: search extract of https://thorlabs.com/NewGroupPage9_PF.cfm?Category_ID=77&Guide=10&ObjectGroup_ID=1295 (seen 2026-12-05 by the item scout: $140.91, 7-10 days). CONFLICT: $150.77 on https://www.thorlabs.com/thorproduct.cfm?partnumber=DET36A2 in two other extracts; a worker search the same day found no price; www.thorlabs.com is an allowed host but returns a 1.5 kB JavaScript shell with no price (curl 2026-12-05)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M1]
+  specs:
+    wavelength_range_nm: {v: [350, 1100], src: "UNVERIFIED: search extract of https://www.thorlabs.com/thorproduct.cfm?partnumber=DET36A2 (seen 2026-12-05)", tag: UNVERIFIED}
+    rise_time_ns: {v: 14, src: "UNVERIFIED: search extract of https://www.thorlabs.com/thorproduct.cfm?partnumber=DET36A2 (seen 2026-12-05: 14 ns typical at 632 nm)", tag: UNVERIFIED}
+    bandwidth_mhz: {v: 25, src: "UNVERIFIED: search extract of https://www.thorlabs.com/thorproduct.cfm?partnumber=DET36A2 (seen 2026-12-05)", tag: UNVERIFIED}
+    active_area_mm2: {v: 13, src: "UNVERIFIED: search extract of https://www.thorlabs.com/thorproduct.cfm?partnumber=DET36A2 (seen 2026-12-05: 13 mm2, 3.6 x 3.6 mm)", tag: UNVERIFIED}
+    responsivity_peak_a_per_w: {v: 0.65, src: "UNVERIFIED: search extract of https://manualshive.com/en/manual/thorlabs/det36a2/1111061?page=3 (seen 2026-12-05: 0.65 A/W near 970 nm; the value at the G2's green line was not read)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M1. Method (research/lofi-first-article-kit.md, M1): the detector sits at the G2 eyebox behind the lens
+    and sees a full-white canvas patch that `updateText` toggles; scope CH2 records it. The time reference on CH1 is a
+    Pi GPIO line toggled when the Pi writes the cue to the phone socket, so the interval is Pi send -> photon, an upper
+    bound on the ble_display leaf (it also contains the relay one-way time that M2 measures). With the
+    Pi-hosted BLE gateway path the GPIO toggles at the gateway write and the interval is M1 itself, on one clock. The
+    detector's 14 ns rise time is negligible against the 260 ms M1 limit. Signal level at the G2 green microLED is unknown (ASSUMED: size the load on the bench; the G2
+    luminance is unmeasured until M24). Not priced: BNC cable to the scope, a lens-tube or printed holder at the
+    eyebox. The rise time is not the limit; the G2's 60 Hz refresh
+    (data/cots-display-glasses.yaml#even-realities-g2.refresh_hz) adds up to one frame of real, measured jitter.
+
+- id: kit-hantek-6022be
+  category: other
+  name: Hantek 6022BE 2-channel 20 MHz USB oscilloscope (with OpenHantek6022 on Linux or the Pi)
+  vendor: Hantek (eBay US seller)
+  price_usd: 64.84
+  price_src: "UNVERIFIED: search extract of https://www.ebay.com/itm/135371892088 (seen 2026-12-05: new, US $64.84, was $75.39; ebay.com is not an allowed host). No US retailer price seen: Abra Electronics US$129.95 with 2-3 weeks delivery (https://abra-electronics.com/test-equipment-tools/test-instruments/oscilloscopes-pc-based/hantek-dual-channel-20mhz-portable-pc-usb-digital-oscilloscope.html, extract), LCSC about $53.75 with 2 in stock (China distributor, extract)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M1]
+  specs:
+    channels: {v: 2, src: "https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md (read 2026-12-05: 'digital USB 2 channel scopes ... Supported devices: Hantek 6022BE and 6022BL')", tag: null}
+    bandwidth_mhz: {v: 20, src: "UNVERIFIED: search extract of https://www.hantek.com/products/detail/118 (seen 2026-12-05)", tag: UNVERIFIED}
+    sample_rates: {v: "100 S/s to 30 MS/s; 24 and 30 MS/s only in CH1-only mode; 48 MS/s not supported", src: "https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md (read 2026-12-05: 'Sample rates 100, 200, 500 S/s, 1, 2, 5, 10, 20, 50, 100, 200, 500 kS/s, 1, 2, 5, 10, 12, 15, 24, 30 MS/s (24 & 30 MS/s in CH1-only mode, 48 MS/s not supported due to unstable USB data streaming)')", tag: null}
+    two_channel_max_msps: {v: 15, src: "derived: the highest rate in the read list (https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md) below the CH1-only 24 and 30 MS/s", tag: null}
+    vertical_bits: {v: 8, src: "UNVERIFIED: search extract of https://www.hantek.com/products/detail/118 (seen 2026-12-05: 8-bit vertical resolution)", tag: UNVERIFIED}
+    most_sensitive_range_mv: {v: [-500, 500], src: "https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md (read 2026-12-05: '10x (up to +-500 mV for 20 or 50 mV/div)')", tag: null}
+    lsb_mv_at_500mv_range: {v: 3.9, src: "derived: 1000 mV / 256 (8-bit, https://www.hantek.com/products/detail/118 extract) over the +-500 mV range of https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md", tag: UNVERIFIED}
+    timebase: {v: "10 ns/div to 10 s/div; triggers Normal, Auto, Single on CH1, CH2 or MATH; untriggered roll mode at 200 ms/div to 10 s/div", src: "https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md (read 2026-12-05)", tag: null}
+    data_export: {v: "CSV or JSON", src: "https://raw.githubusercontent.com/OpenHantek/OpenHantek6022/main/README.md (read 2026-12-05: 'data export as CSV or JSON')", tag: null}
+  notes: >-
+    Tool for M1: CH1 = Pi GPIO time reference (3.3 V, 1 V/div range), CH2 = kit-thorlabs-det36a2 output. Single
+    trigger on the CH1 edge with a window longer than the 260 ms M1 limit (for example 50 ms/div). Record length at
+    such time bases is not stated in the README (ASSUMED: check on the bench; if too short, run at 100 kS/s or log the
+    photodiode through a comparator into a Pi GPIO instead). OpenHantek6022 ships Raspberry Pi packages (README, read),
+    so the scope can hang off the measuring Pi. A logic analyser (SparkFun TOL-18627, $26.95, extract) is cheaper but
+    has digital inputs only and needs a comparator stage after the photodiode (not designed).
+
+- id: kit-samsung-galaxy-a16-5g
+  category: other
+  name: Samsung Galaxy A16 5G 128 GB (the design's reference Android phone; excluded from the LoFi BOM)
+  vendor: Samsung (sold by Best Buy)
+  price_usd: 169.99
+  price_src: "UNVERIFIED: search extract of https://www.bestbuy.com/product/samsung-galaxy-a16-5g-128gb-unlocked-blue-black/6607858, as cited in designs/lofi/design.md section 11 (seen 2026-12-04 by the designer; not re-read here)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: excluded-phone
+  serves: [M14, M1 (video fallback)]
+  specs:
+    slow_motion_fps: {v: 120, src: "UNVERIFIED: search extract of https://www.samsung.com/hk_en/smartphones/galaxy-a/galaxy-a16-5g-light-gray-128gb-sm-a1660zagtgy (seen 2026-12-05: 'Slow Motion 120fps @HD'; the same on the samsung.com/ae pages; samsung.com is not an allowed host)", tag: UNVERIFIED}
+    video_max: {v: "FHD (1920 x 1080) at 30 fps", src: "UNVERIFIED: search extract of https://www.samsung.com/hk_en/smartphones/galaxy-a/galaxy-a16-5g-light-gray-128gb-sm-a1660zagtgy (seen 2026-12-05: 'Video Recording Resolution FHD (1920 x 1080)@30fps')", tag: UNVERIFIED}
+    slow_motion_frame_interval_ms: {v: 8.33, src: "derived: 1000 / 120 fps (slow_motion_fps above)", tag: UNVERIFIED}
+  notes: >-
+    Not a tool cost: the user's phone is excluded from R-BUD-1 (README.md, Two tracks) and stays excluded until the
+    user answers B-53/P10 (c). The record exists so that M14 (photo of the full canvas against a grid at 2 m) and the
+    M1 video fallback have an instrument id under P2(a). Finding: design.md section 6 asks for "a phone with
+    slow-motion video" for M1, and the 240 fps assumption does not hold for this phone: its slow motion is 120 fps at
+    HD, so each event is timed to one 8.33 ms frame and an onset-to-onset difference carries up to about +-8.3 ms,
+    3.2% of the 260 ms M1 limit (derived). The video fallback films the G2 eyebox and a Pi-driven LED in one frame.
+    Phones with 240 fps slow motion (iPhone 17 1080p, Pixel 10; search extracts, data/sensing-compute-power.yaml#google-pixel-10
+    and data/sensing-compute-power.yaml#apple-iphone-17 hold no video specs) cost $799 (those records).
+
+# ---------------------------------------------------------------- mass, size, force, length (M7-M12, M23)
+- id: kit-aws-100-cal-scale
+  category: other
+  name: American Weigh Scales AWS-100-CAL pocket scale, 100 g x 0.01 g, with 100 g calibration weight
+  vendor: American Weigh Scales (sold by Aztek Computers; Zoro)
+  price_usd: 23.75
+  price_src: "UNVERIFIED: search extract of https://www.aztekcomputers.com/aws100cal-american-weigh-aws-100-cal-digital-pocket-scale-american-weigh-scales/p (seen 2026-12-05 by the item scout: $23.75, special order, ships in 1-2 weeks); also $37.19 at https://www.zoro.com/american-weigh-scales-digital-kitchen-pocket-scale-black-small-aws-100-cal/i/G916317152 (extract); Walmart $17.29 out of stock (extract)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M7, M8, M9, M10, M11]
+  specs:
+    capacity_g: {v: 100, src: "UNVERIFIED: search extract of https://www.zoro.com/american-weigh-scales-digital-kitchen-pocket-scale-black-small-aws-100-cal/i/G916317152 (seen 2026-12-05)", tag: UNVERIFIED}
+    readability_g: {v: 0.01, src: "UNVERIFIED: search extract of https://www.zoro.com/american-weigh-scales-digital-kitchen-pocket-scale-black-small-aws-100-cal/i/G916317152 (seen 2026-12-05)", tag: UNVERIFIED}
+    accuracy_pm_g: {v: 0.01, src: "UNVERIFIED: search extract of https://reach.dog/shop/wild-peaches-wholesale-supplier-showroom/products/aws-100-cal (seen 2026-12-05: readout accuracy +-0.01 g; linearity not published)", tag: UNVERIFIED}
+    calibration_weight_g: {v: 100, src: "UNVERIFIED: search extract of https://www.zoro.com/american-weigh-scales-digital-kitchen-pocket-scale-black-small-aws-100-cal/i/G916317152 (seen 2026-12-05: stainless 100 g calibration weight included; its tolerance not stated)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M7 (OG110AF bare mass), M8 (Tx board), M9 (printed mount and clips), M10 (cable above the collar clip)
+    and M11 (retainer). design.md section 6 asks for 0.1 g; this reads 0.01 g. Capacity 100 g: weigh each head-borne
+    item alone (the protector is ASSUMED 43 g, about 59 g packaged, designs/lofi/params.yaml mass.head.protector; the G2 is
+    data/cots-display-glasses.yaml#even-realities-g2.mass_g 36 g); the whole head-borne set exceeds 100 g. Check the
+    zero and the 100 g weight before and after each session and log both in the measurement record.
+
+- id: kit-mitutoyo-500-196-30-caliper
+  category: other
+  name: Mitutoyo 500-196-30 Absolute Digimatic caliper, 0-150 mm
+  vendor: Mitutoyo (sold by Walmart)
+  price_usd: 129.98
+  price_src: "UNVERIFIED: search extract of https://www.walmart.com/ip/246923693 (seen 2026-12-05 by the item scout: $129.98). CONFLICT: a separate Walmart sale at $48.50 ('was $156', doubtful), Newegg $100.89 shipping from Hong Kong, eBay $149.99, Hisco $202.00 out of stock (https://www.hisco.com/Product/500-196-30-65737), PartsSource $226.87 (https://www.partssource.com/parts/mitutoyo/50019630); all extracts"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M8, M12, M12-HF]
+  specs:
+    range_mm: {v: [0, 150], src: "UNVERIFIED: search extract of https://uk.rs-online.com/web/p/calipers/2455676 (seen 2026-12-05)", tag: UNVERIFIED}
+    resolution_mm: {v: 0.01, src: "UNVERIFIED: search extract of https://uk.rs-online.com/web/p/calipers/2455676 and https://www.generaltechkuwait.com/gtech_cpanel/assets/uploads/product_docs/500-196-30.pdf (seen 2026-12-05)", tag: UNVERIFIED}
+    accuracy_pm_mm: {v: 0.02, src: "UNVERIFIED: search extract of https://uk.rs-online.com/web/p/calipers/2455676 and https://www.generaltechkuwait.com/gtech_cpanel/assets/uploads/product_docs/500-196-30.pdf (seen 2026-12-05: +-0.02 mm)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M8 (Tx board size), M12 (G2 front width, lens height and temple thickness; OG110AF inner width and
+    height) and M12-HF (check each 1.5 mm rod's diameter before use). Range risk: the G2 is 132 mm hinge to hinge
+    (data/eye-protection-integration.yaml#eyepro-dims-even-g2-a, UNVERIFIED), within 150 mm, but the OG110AF outer
+    width is unpublished; if it exceeds 150 mm, the 0-200 mm 500-197-30 is needed (no price seen). One listing calls
+    the 500-196-30 retired (extract).
+
+- id: kit-pesola-41000-medio-1000g
+  category: other
+  name: Pesola 41000 Medio-Line spring scale, 1000 g x 10 g (pull-off force of the tether clips, M23)
+  vendor: Pesola (sold by Global Test Supply)
+  price_usd: 64.24
+  price_src: "UNVERIFIED: search extract of https://www.globaltestsupply.com/product/pesola-medio-line-metric-spring-scales (seen 2026-12-05: 'PESOLA 41000 Medio-Line Metric Spring Scale, 1000 g ... $64.24 USD', was $73.00; globaltestsupply.com is not an allowed host). Avinet (US) $78.00, shown unavailable (https://www.avinet.com/products/pesola-medio-spring-scale-1-000g, extract)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M23]
+  specs:
+    capacity_g: {v: 1000, src: "UNVERIFIED: search extract of https://www.itm.com/product/pesola-41000-medio-line-metric-spring-scale-1000g (seen 2026-12-05: capacity 1000 g, 10 g division)", tag: UNVERIFIED}
+    capacity_n: {v: 9.81, src: "derived: 1.000 kg x 9.81 m/s2 (capacity_g above)", tag: UNVERIFIED}
+    division_g: {v: 10, src: "UNVERIFIED: search extract of https://www.itm.com/product/pesola-41000-medio-line-metric-spring-scale-1000g and https://www.hoffmann-group.com/US/en/hus/Measurement-technology/Weight-draw-bar-pulling-force-gauges/Spring-balances/Spring-balance-Medio-Line/p/479415-1000 (seen 2026-12-05)", tag: UNVERIFIED}
+    accuracy_pct_of_load: {v: 0.3, src: "UNVERIFIED: search extract of https://www.hoffmann-group.com/US/en/hus/Measurement-technology/Weight-draw-bar-pulling-force-gauges/Spring-balances/Spring-balance-Medio-Line/p/479415-1000 (seen 2026-12-05: '+- 0.3% of the load'; ITM and Galaxus give the same)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M23's pull-off force of each tether clip (the site safety officer sets the acceptance force; design.md
+    section 8). No peak hold: film the scale with the phone while pulling and read the last frame before release. If
+    a clip holds more than 1 kg, or the officer wants a peak-hold record, a digital gauge is the step up: Mark-10
+    Series 2 50 N (M2-10) $495, +-0.5%, 500 Hz (search extract of https://mark-10.com/products/force-gauges/series-2/,
+    2026-12-05), or PCE-FM 50N $488.99 at Zoro (extract). No digital peak-hold gauge under $100 with a stated accuracy
+    was found in one search.
+
+- id: kit-stanley-33-425d-tape
+  category: other
+  name: Stanley PowerLock 25 ft tape measure 33-425D (M10 reach; M14 2 m grid distance)
+  vendor: Stanley (sold by The Home Depot)
+  price_usd: 12.97
+  price_src: "UNVERIFIED: search extract of https://www.homedepot.com/p/Stanley-25-ft-PowerLock-Tape-Measure-33-425D/100019154 (seen 2026-12-05: $12.97; another extract of the same item $14.36; homedepot.com is not an allowed host)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M10, M14]
+  specs:
+    length_ft: {v: 25, src: "UNVERIFIED: search extract of https://www.homedepot.com/p/Stanley-25-ft-PowerLock-Tape-Measure-33-425D/100019154 (seen 2026-12-05)", tag: UNVERIFIED}
+    length_m: {v: 7.62, src: "derived: 25 ft x 0.3048 m/ft (length_ft above)", tag: UNVERIFIED}
+    accuracy_class: {v: "not published", src: "not published: no accuracy class in the extract (2026-12-05)", tag: null}
+  notes: >-
+    Tool for M10 (check 1 m of reach when bending at the bench) and M14 (set the grid at 2 m). Neither check needs a
+    classed tape.
+
+# ---------------------------------------------------------------- Z87.1-2020 section 9.10 lateral check (M12-HF)
+- id: kit-cadex-en168-headform-medium
+  category: other
+  name: Cadex EN 168 headform, medium (the Z87.1-2020 Annex B reference headform type) for the section 9.10 lateral check
+  vendor: Cadex Inc. (St-Jean-sur-Richelieu, QC, Canada)
+  price_usd: null
+  price_src: "not published: price on quote only. UNVERIFIED: search extract of https://www.cadexinc.com/equipment/headforms/en168-headform/ (seen 2026-12-05 by the item scout; www.cadexinc.com refused: WebFetch ENOTFOUND, curl CONNECT 403)"
+  seen: 2026-12-05
+  availability: unknown
+  kind: tool
+  serves: [M12-HF]
+  specs:
+    sizes: {v: "small and medium", src: "UNVERIFIED: search extract of https://www.cadexinc.com/equipment/headforms/en168-headform/ (seen 2026-12-05)", tag: UNVERIFIED}
+    construction: {v: "urethane over an internal core; technical data sheet included", src: "UNVERIFIED: search extract of https://www.cadexinc.com/equipment/headforms/en168-headform/ and https://cadexinc.com/wp-content/uploads/2022/05/Headform_EN168.pdf (seen 2026-12-05; a 2011 datasheet names model SB078)", tag: UNVERIFIED}
+    standard_headform: {v: "EN 168:2001 Section 17 headform, Annex B (normative); medium = 50th-percentile adult male, used unless the maker specifies otherwise; 'H'-marked protectors use the small", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=40 (Annex B, Page 33; re-read 2026-12-05) and #page=26 (section 9 intro, Page 19)", tag: null}
+    standard_skin: {v: "internal core covered by a nominal 12 mm layer of polyurethane of hardness (50 +- 5) IRHD", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=40 (Annex B, Page 33; re-read 2026-12-05)", tag: null}
+    standard_medium_dims_mm: {v: "a 218, b 111, c 144, d 178, e 45, f 18, g 60, h 111, radius i 10, j 58, k 156, l 64, m 52, n 134", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=41 (Figure B1 table, Page 34; re-read and figure rendered 2026-12-05: a is head length, k head breadth, l the eye-centre separation, b and h vertex to the eye line, e eye-line to nose-tip depth, read from the drawing)", tag: null}
+    standard_equivalence_clause: {v: "'Other headforms may be used if known or demonstrated to give equivalent results' (Annex B); 'Alternative measurement methods are acceptable if shown to perform equivalently to the reference test methods' (section 9)", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=40 and #page=26 (re-read 2026-12-05)", tag: null}
+    lateral_test_mount: {v: "headform mounted vertically; the section 9.10 text sets no mass or stiffness (the high-mass headform's 30 kg base and 2 mm deflection belong to 9.11)", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=29 (sections 9.10.2 and 9.11.2, Page 22; re-read 2026-12-05)", tag: null}
+  notes: >-
+    Fixture for M12-HF, the P5 wear-gate lateral check: G2 + OG110AF worn on the headform, the probe directed
+    horizontally at six positions, three through a point 10 mm above and three through a point 10 mm below the eye
+    plane at 90 deg temporal to each eye; the probe must not contact the headform inside the section 7.1.3 coverage
+    zone (data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.lateral_opening_max_mm). BLOCKED: no
+    price or lead time is published for any EN 168 headform. Cadex also lists an Alderson headform (100_02_ALDER,
+    extract); Humanetics sells the Eyeglass Headform ATD-3215 tied to Z87.1-1989 (extract), not the EN 168 geometry
+    Z87.1-2020 cites. A retail mannequin head is not a stand-in on any source found: it needs the Annex B equivalence
+    demonstration, which the site safety officer or a lab must accept (research/lofi-first-article-kit.md, headform
+    answer). Borrow route: a Z87.1-2020 lab (data/eye-protection-integration.yaml#eyepro-z87-test-labs) runs the
+    one-device section 9.10 test on its own headform; no lab publishes a price. A vertical head stand is not priced.
+
+- id: kit-uxcell-304-rod-1p5x150
+  category: other
+  name: Uxcell 304 stainless round rod, 1.5 mm x 150 mm, 20-pack (section 9.10 reference probe)
+  vendor: Uxcell (sold by Walmart)
+  price_usd: 8.49
+  price_src: "UNVERIFIED: search extract of https://www.walmart.com/ip/Uxcell-304-Stainless-Steel-Round-Rods-1-5mm-x-150mm-for-DIY-Craft-Model-Car-20-pack/568274817 (seen 2026-12-05 by the item scout: $8.49; walmart.com is not an allowed host). Alternative: 10 x 1.5 x 200 mm 304 rods, US $14.80 on eBay (extract)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M12-HF]
+  specs:
+    diameter_nominal_mm: {v: 1.5, src: "UNVERIFIED: search extract of https://www.walmart.com/ip/Uxcell-304-Stainless-Steel-Round-Rods-1-5mm-x-150mm-for-DIY-Craft-Model-Car-20-pack/568274817 (seen 2026-12-05)", tag: UNVERIFIED}
+    length_mm: {v: 150, src: "UNVERIFIED: search extract of https://www.walmart.com/ip/Uxcell-304-Stainless-Steel-Round-Rods-1-5mm-x-150mm-for-DIY-Craft-Model-Car-20-pack/568274817 (seen 2026-12-05)", tag: UNVERIFIED}
+    diameter_tolerance: {v: "not published", src: "not published: no tolerance in the extract (2026-12-05); measure each rod with kit-mitutoyo-500-196-30-caliper", tag: null}
+    standard_probe: {v: "a rod of 1.5 mm (0.06 in.) diameter, 125 mm (4.9 in.) long; other suitable probes may be used, but this is the reference method", src: "https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=29 (section 9.10.2, Page 22; re-read 2026-12-05)", tag: null}
+  notes: >-
+    Reference probe for M12-HF: cut or hold one rod to the standard's 125 mm working length. Use only rods that read
+    at most 1.50 mm on the calipers: a fatter probe cannot enter an opening just over 1.5 mm and so passes a protector
+    that should fail (derived from the section 7.1.3 limit). Avoid 1/16 in (1.5875 mm) stock and the 1.55 mm drill
+    blanks for the same reason (scout extract of mcmaster.com).
+
+- id: kit-vermont-gage-pin-1p50mm
+  category: other
+  name: Vermont Gage Class ZZ plus pin gauge, 1.50 mm, part 112101500 (exact-diameter probe and caliper check)
+  vendor: Vermont Gage (sold by Zoro, G9974645)
+  price_usd: 4.79
+  price_src: "UNVERIFIED: search extract of https://www.zoro.com/vermont-gage-pin-gage-plus-class-zz-150mm-112101500/i/G9974645/ (seen 2026-12-05 by the item scout: $4.79 each, or 7 for $33.53; zoro.com refused, WebFetch ENOTFOUND 2026-12-05)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M12-HF]
+  specs:
+    diameter_mm: {v: 1.5, src: "UNVERIFIED: search extract of https://www.zoro.com/vermont-gage-pin-gage-plus-class-zz-150mm-112101500/i/G9974645/ (seen 2026-12-05)", tag: UNVERIFIED}
+    tolerance: {v: "+.005 / -.000 (unit not stated in the extract)", src: "UNVERIFIED: search extract of https://www.zoro.com/vermont-gage-pin-gage-plus-class-zz-150mm-112101500/i/G9974645/ (seen 2026-12-05)", tag: UNVERIFIED}
+    length_mm: {v: 50.8, src: "UNVERIFIED: search extract of https://www.zoro.com/vermont-gage-pin-gage-plus-class-zz-150mm-112101500/i/G9974645/ (seen 2026-12-05: 2 in overall length)", tag: UNVERIFIED}
+    material: {v: "tool steel, Rc 60/65", src: "UNVERIFIED: search extract of https://www.zoro.com/vermont-gage-pin-gage-plus-class-zz-150mm-112101500/i/G9974645/ (seen 2026-12-05)", tag: UNVERIFIED}
+  notes: >-
+    Exact 1.50 mm reference: checks the caliper zero at the probe size and, held in a pin vise (not priced), serves as
+    an "other suitable probe" under section 9.10.2. It is a plus pin, so it is at or just over 1.50 mm; the rod above
+    gives the reference 125 mm length.
+
+# ---------------------------------------------------------------- light (M13, M21, M24)
+- id: kit-hioki-ft3424-lux-meter
+  category: other
+  name: Hioki FT3424 lux meter (DIN 5032-7 class B, JIS C 1609-1 general class AA)
+  vendor: Hioki (sold by Test Equipment Depot; Transcat)
+  price_usd: 655.38
+  price_src: "UNVERIFIED: search extract of https://www.testequipmentdepot.com/hioki-ft3424-light-meter-with-broad-coverage-from-low-to-high-illuminance.html (seen 2026-12-05 by the item scout: $655.38, ships to US, Canada and Puerto Rico only). Also Transcat $662.00 (https://www.transcat.com/ft3424-216026) and Global Test Supply $694.45 sale, $731.00 regular (https://www.globaltestsupply.com/product/hioki-ft3424-lux-meter); all extracts"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M13, M21]
+  specs:
+    accuracy_class: {v: "DIN 5032-7:1985 class B; JIS C 1609-1:2006 general class AA", src: "UNVERIFIED: search extract of https://www.hioki.com/in-en/products/field-measuring/light-lux/id_5892 and https://www.globaltestsupply.com/product/hioki-ft3424-lux-meter (seen 2026-12-05; hioki.com not reachable)", tag: UNVERIFIED}
+    range_lx: {v: [20, 200000], src: "UNVERIFIED: search extract of https://valuetronics.com/cdn/shop/files/Hioki_FT3424_FT3425_Manual.pdf (seen 2026-12-05: 20 to 200,000 lx in 5 ranges)", tag: UNVERIFIED}
+    resolution_lx: {v: 0.01, src: "UNVERIFIED: search extract of https://ie.farnell.com/hioki/ft3424/high-reliability-lux-meter-200000lx/dp/3262234 (seen 2026-12-05)", tag: UNVERIFIED}
+    linearity_pct_rdg: {v: 2, src: "UNVERIFIED: search extract of https://www.hioki.com/sites/default/files/2021-03/client_upload_1_1427078642557.pdf (seen 2026-12-05: +-2% rdg, x1.5 above 3,000 lx)", tag: UNVERIFIED}
+    cosine_error_pct: {v: "+-2% at 30 deg, +-7% at 60 deg, +-25% at 80 deg", src: "UNVERIFIED: search extract of https://www.hioki.com/sites/default/files/2021-03/client_upload_1_1427078642557.pdf (seen 2026-12-05)", tag: UNVERIFIED}
+    sensor_extension: {v: "the sensor unit separates from the display on the optional L9820 2 m cable, not included", src: "UNVERIFIED: search extract of https://www.hioki.com/download/32871 and https://shop.hioki.eu/L9820-Connecting-cable-sensor-display-unit-for-FT342x/L9820 (seen 2026-12-05)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M13 (see-through T: lux behind G2 + OG110AF divided by open lux, at 500 lx and in daylight; T is a ratio,
+    so linearity and repeatability matter more than absolute class) and M21 (set 500 lx at the label). The sensor
+    head's own diameter was not found: whether it sits wholly behind the G2 lens (47.7 mm wide,
+    data/eye-protection-integration.yaml#eyepro-dims-even-g2-a) is open; if not, mask it to the lens area. Low-budget
+    alternative with no class found: kit-extech-lt300-light-meter.
+
+- id: kit-extech-lt300-light-meter
+  category: other
+  name: Extech LT300 light meter (no accuracy class found; low-budget alternative for M13 and M21)
+  vendor: Extech (sold by TEquipment)
+  price_usd: 122.38
+  price_src: "UNVERIFIED: search extract of https://www.tequipment.net/Extech/radiometric/light-meters-illuminance-meters/ (seen 2026-12-05 by the item scout: LT300 $122.38; tequipment.net is not an allowed host)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M13, M21]
+  specs:
+    accuracy_pct: {v: 5, src: "UNVERIFIED: search extract of https://www.tequipment.net/Extech/radiometric/light-meters-illuminance-meters/ (seen 2026-12-05: basic accuracy +-5%)", tag: UNVERIFIED}
+    accuracy_class: {v: "none found", src: "UNVERIFIED: search extract of https://www.tequipment.net/Extech/radiometric/light-meters-illuminance-meters/ (seen 2026-12-05: no JIS or DIN class in the extracts)", tag: UNVERIFIED}
+  notes: >-
+    Use only if the FT3424 is not bought. Because M13 is a ratio taken with the same meter in the same light, a +-5%
+    absolute accuracy partly cancels; linearity across the about 10x ratio is not published.
+
+- id: kit-sekonic-l-858d-u
+  category: other
+  name: Sekonic L-858D-U Speedmaster light meter with 1 deg spot viewfinder (optional, M24)
+  vendor: Sekonic (sold by Full Compass; B&H)
+  price_usd: 689.00
+  price_src: "UNVERIFIED: search extract of https://www.fullcompass.com/prod/535860-sekonic-l-858d-u-speedmaster-light-meter (seen 2026-12-05 by the item scout: $689.00; B&H #SEL858DU also $689.00, listing URL not captured; Hot Rod Cameras $985)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M24]
+  specs:
+    spot_angle_deg: {v: 1, src: "UNVERIFIED: search extract of https://www.sekonic.com/exposure-meters/l-858d-u (seen 2026-12-05)", tag: UNVERIFIED}
+    luminance_range_cd_m2: {v: [0.1, 980000], src: "UNVERIFIED: search extract of https://www.sekonic.com/exposure-meters/l-858d-u (seen 2026-12-05); retailers disagree on the low end in fL (0.03 vs 0.3 fL)", tag: CONFLICT}
+    photometric_class: {v: "none stated (a photographic exposure meter)", src: "UNVERIFIED: search extract of https://www.sekonic.com/exposure-meters/l-858d-u (seen 2026-12-05)", tag: UNVERIFIED}
+  notes: >-
+    Optional; M24 is deferred. No luminance meter under $300 with specs was found (cheapest seen: an unnamed-spec
+    Vituord tester $326.93 and a TES-137 $459 on Newegg, listing URLs not captured; Konica Minolta LS-150 quote only).
+    P2(b) keeps display.luminance_eye_nits off the ladder leaves, so M24 changes no score. Validity risk: a near-eye
+    display should be measured through an entrance pupil like the eye's (IEC 63145-20-10 clause 5.2.1, not read); a
+    meter objective larger than the G2 eyebox under-reads by an unknown amount (ASSUMED), so borrow a lab meter or
+    defer. The G2 vendor figure (data/cots-display-glasses.yaml#even-realities-g2.luminance_eye_nits) stays until then.
+
+# ---------------------------------------------------------------- acoustics (M19)
+- id: kit-reed-r8050-sound-level-meter
+  category: other
+  name: REED R8050 Type 2 sound level meter, 30-130 dB, A and C weighting
+  vendor: REED Instruments (sold by Staples; eBay)
+  price_usd: 189.00
+  price_src: "UNVERIFIED: search extracts of https://www.staples.com/reed-instruments-sound-level-meter-type-2-30-to-130-db-r8050/product_2313783 (seen 2026-12-05 by the item scout: about $184-189) and https://www.ebay.com/p/4026869384 ($189.00 new); staples.com and ebay.com are not allowed hosts"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M19, pilot noise log]
+  specs:
+    class: {v: "Type 2, +-1.4 dB; IEC 61672-1 class 2 named only in a retailer extract", src: "UNVERIFIED: search extracts of https://www.transcat.com/media/pdf/ReedR8050Datasheet.pdf ('High accuracy of +-1.4dB meets Type 2 standards') and https://www.staples.com/reed-instruments-sound-level-meter-type-2-30-to-130-db-r8050/product_2313783 ('IEC 61672-1 Class 2') (seen 2026-12-05)", tag: UNVERIFIED}
+    accuracy_pm_db: {v: 1.4, src: "UNVERIFIED: search extract of https://www.transcat.com/media/pdf/ReedR8050Datasheet.pdf (seen 2026-12-05: +-1.4 dB under reference conditions)", tag: UNVERIFIED}
+    frequency_weighting: {v: "A and C", src: "UNVERIFIED: search extract of https://manuals.plus/reed/r8050-dual-range-sound-level-meter-manual (seen 2026-12-05: 'Select A Weighting for a general noise sound level, or C Weighting for measuring high level noise'); an earlier extract attributed A/C to the R8060 sheet", tag: CONFLICT}
+    time_weighting: {v: "fast 125 ms, slow 1 s; max hold and data hold", src: "UNVERIFIED: search extract of https://manuals.plus/reed/r8050-dual-range-sound-level-meter-manual (seen 2026-12-05)", tag: UNVERIFIED}
+    range_db: {v: [30, 130], src: "UNVERIFIED: search extract of https://www.transcat.com/media/pdf/ReedR8050Datasheet.pdf (seen 2026-12-05; ranges LO 30-100 and HI 60-130 dB per manuals.plus; one distributor says 35-135 dB)", tag: CONFLICT}
+    resolution_db: {v: 0.1, src: "UNVERIFIED: search extract of https://manuals.plus/reed/r8050-dual-range-sound-level-meter-manual (seen 2026-12-05: 'Resolution: 0.1 dB')", tag: UNVERIFIED}
+    frequency_range_hz: {v: [31.5, 8000], src: "UNVERIFIED: search extract of https://manuals.plus/reed/r8050-dual-range-sound-level-meter-manual (seen 2026-12-05)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M19: set each noise level (60/65/75/85 dBA, A weighting, slow) with the meter at the wearer's head, so the
+    calibration rests on the meter, not on the noise file. Also the pilot's Type 2 meter (research/pilot-protocol.md
+    section 7 item 18, ASSUMED $250 there). It shows SPL, not Leq; average the slow reading over 30 s by eye or log
+    the max. Confirm A weighting in the manual (cdn.shopify.com, not allowed) before buying. Alternative: Extech
+    407732, $229 at TestEquity, rated 'ANSI and IEC 651 Type 2' (the superseded standard; extract).
+
+- id: kit-reed-r8090-calibrator
+  category: other
+  name: REED R8090 sound level calibrator, 114 dB at 1 kHz (optional field check of the R8050)
+  vendor: REED Instruments (sold by The Home Depot)
+  price_usd: 179.10
+  price_src: "UNVERIFIED: search extract of https://homedepot.com/p/REED-Instruments-Sound-Level-Calibrator-R8090/306221696 (seen 2026-12-05: $179.10); also TestEquipmentUSA $199.00, Zoro $209.99, Global Test Supply $219.00 (extracts)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M19]
+  specs:
+    output_db: {v: 114, src: "UNVERIFIED: search extract (2026-12-05) of R8090 listings, e.g. https://testequipmentusa.com/reed-instruments-r8090-sound-level-calibrator ('Output Sound Pressure 114 dB, Frequency Source 1,000 Hz'); a 94 dB output was not confirmed", tag: UNVERIFIED}
+    frequency_hz: {v: 1000, src: "UNVERIFIED: search extract of https://testequipmentusa.com/reed-instruments-r8090-sound-level-calibrator (seen 2026-12-05)", tag: UNVERIFIED}
+    microphone_size: {v: "1/2 in diameter microphones", src: "UNVERIFIED: search extract of https://www.zoro.com/reed-instruments-sound-level-calibrator-for-12-diameter-microphones-05db-accuracy-r8090/i/G0645053 (seen 2026-12-05: title 'for 1/2 in. diameter microphones, 0.5 dB accuracy')", tag: UNVERIFIED}
+  notes: >-
+    Optional. REED sells it with the R8050 as the R8050-KIT (R8050 + R8090 + case; Staples CA extract), which shows
+    the two fit; the kit costs more than the two bought apart ($381.65-594.99 in extracts, 2026-12-05).
+
+- id: kit-jbl-305p-mkii
+  category: other
+  name: JBL 305P MkII powered studio monitor (M19 noise playback)
+  vendor: JBL Professional (sold by zZounds)
+  price_usd: 129.00
+  price_src: "UNVERIFIED: search extract of https://www.zzounds.com/item--JBLLSR305PMKII (seen 2026-12-05 by the item scout: $129 each on sale, $149 list; zzounds.com is not an allowed host)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M19]
+  specs:
+    max_continuous_spl_db: {v: 94, src: "UNVERIFIED: search extract of https://global.jbl.com/studio-monitors/305PMKII.html and https://jblpro.com/en/products/305p-mkii (seen 2026-12-05); distance and weighting of the figure not stated", tag: UNVERIFIED}
+    max_peak_spl_db: {v: 108, src: "UNVERIFIED: search extract of https://global.jbl.com/studio-monitors/305PMKII.html (seen 2026-12-05)", tag: UNVERIFIED}
+    frequency_response_hz: {v: [49, 20000], src: "UNVERIFIED: search extract of https://global.jbl.com/studio-monitors/305PMKII.html (seen 2026-12-05: 49 Hz-20 kHz +-3 dB; 43 Hz at -10 dB)", tag: UNVERIFIED}
+  notes: >-
+    Tool for M19. If the 94 dB continuous figure is at 1 m (not confirmed), it leaves about 9 dB over the 85 dBA
+    point at 1 m (derived); place the speaker 1 m or less from the wearer and set the level with
+    kit-reed-r8050-sound-level-meter at the head. Low-frequency hangar content below about 49 Hz is not reproduced;
+    its effect on the A-weighted level is unknown without a spectrum. Not priced: a playback device (the user's phone
+    or laptop, excluded) and a 3.5 mm to TRS cable. Cheaper option: PreSonus Eris 3.5 Gen 2, $99.99 a pair (extract),
+    98 dB peak, marginal for 85 dBA continuous.
+
+- id: kit-niosh-heta-2000-0408-hangar-noise
+  category: statistic
+  name: NIOSH HETA 2000-0408-2825 (FAA New England Region), dosimeter noise levels in an aircraft repair hangar and on ramps
+  vendor: NIOSH (US federal report, free PDF)
+  price_usd: 0
+  price_src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (read 2026-12-05; free download)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: reference
+  serves: [M19]
+  specs:
+    hangar_lavg_niosh_rel_dba: {v: 73.2, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Table 1, report page 7: 'Bradley Int. aircraft repair hanger', 01:05, NIOSH-REL LAVG 73.2 dB(A), TWA(8) 64.5 dB(A); read 2026-12-05)", tag: null}
+    hangar_lavg_osha_al_dba: {v: 65.2, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Table 1, page 7: OSHA-AL LAVG 65.2 dB(A); read 2026-12-05)", tag: null}
+    hangar_lavg_osha_pel_dba: {v: 48.7, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Table 1, page 7: OSHA-PEL LAVG 48.7 dB(A); read 2026-12-05)", tag: null}
+    hangar_duration_min: {v: 65, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Table 1, page 7: 01:05 hh:mm; read 2026-12-05)", tag: null}
+    hangar_sources: {v: "power tools, paint spraying, and aircraft taxiing past the hangar", src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Results, page 3: 'the inspector who worked at the aircraft repair hanger was exposed to noise from power tools, paint spraying, and aircraft taxiing past the hanger'; read 2026-12-05)", tag: null}
+    rel_settings: {v: "NIOSH REL: 85 dB(A) criterion, 80 dB(A) threshold, 3 dB exchange rate; values below the threshold are ignored", src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (page 3; read 2026-12-05)", tag: null}
+    hangar_leq_lower_bound_dba: {v: 73.2, src: "derived: LAVG with a 3 dB exchange and an 80 dB(A) threshold drops sub-threshold samples (page 3 of https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf), so the hangar's 1 h 05 min equivalent level was at least the 73.2 dB(A) NIOSH-REL LAVG", tag: null}
+    ramp_lavg_niosh_rel_dba: {v: 90.9, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Table 1: Portland, ME airport a.m., 02:36, NIOSH-REL LAVG 90.9 dB(A); read 2026-12-05)", tag: null}
+    ramp_peaks: {v: "two activities exceeded a 1-min average of 100 dB(A) (APU and GPU operations)", src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (page 3, Figure 1 text; read 2026-12-05)", tag: null}
+    instrument: {v: "Quest Electronics Q-300 dosimeters, microphone midway between ear and shoulder, calibrated before and after", src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (Methods, pages 1-2; read 2026-12-05)", tag: null}
+    spectra_published: {v: false, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (read 2026-12-05: dosimeter levels and time histories only; no octave-band data)", tag: null}
+    audio_recording_published: {v: false, src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (read 2026-12-05: levels only)", tag: null}
+    licence: {v: "no licence statement in the report text", src: "https://www.cdc.gov/niosh/hhe/reports/pdfs/2000-0408-2825.pdf (read 2026-12-05). ASSUMED: public domain as a US federal government work (17 U.S.C. 105, not read); only its levels are used, no audio is copied", tag: ASSUMED}
+  notes: >-
+    The hangar-noise LEVEL source for M19, not a recording. It puts a 2000 repair-hangar inspection at an equivalent
+    level of at least 73.2 dB(A), between M19's 65 and 75 dBA points, and the airport-ramp samples at 76.5-90.9 dB(A)
+    NIOSH-REL LAVG (Table 1), up to and beyond the 85 dBA point. The design's audio.asr_noise_dba of 63.8
+    (designs/lofi/params.yaml) sits below the hangar level. No openly licensed hangar or maintenance recording was found (scout searches 2026-12-05: Freesound 432491 is
+    CC0 but a factory ambience; Freesound 268634 is hangar doors only, attribution, no stock use; AeroSonicDB,
+    arXiv 2311.06368, is outdoor flyovers; BBC Sound Effects RemArc is non-commercial). Proposed source (ASSUMED until
+    the host and safety officer agree in writing): record noise at the host hangar with the user's phone or
+    kit-adafruit-3367-usb-mic while logging kit-reed-r8050-sound-level-meter, then replay it through
+    kit-jbl-305p-mkii and set each level at the wearer's head with the meter.
+
+# ---------------------------------------------------------------- angle and temperature (M20, M22)
+- id: kit-klein-935dag-angle-gauge
+  category: other
+  name: Klein Tools 935DAG digital angle gauge and level
+  vendor: Klein Tools (sold by Zoro)
+  price_usd: 30.59
+  price_src: "UNVERIFIED: search extract of https://zoro.com/klein-tools-digital-angle-gauge-and-level-935dag/i/G0292967 (seen 2026-12-05 by the item scout: $30.59); TestEquity $36.29 (https://testequity.com/product/10034323-935DAG), Crescent Electric $37.92 (extracts)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M20]
+  specs:
+    accuracy_deg: {v: "+-0.1 deg at 0-1, 89-91 and 179-180 deg; +-0.2 deg at all other angles", src: "UNVERIFIED: search extract of https://zoro.com/klein-tools-digital-angle-gauge-and-level-935dag/i/G0292967 (seen 2026-12-05)", tag: UNVERIFIED}
+    accuracy_at_10deg_pm_deg: {v: 0.2, src: "UNVERIFIED: search extract of https://zoro.com/klein-tools-digital-angle-gauge-and-level-935dag/i/G0292967 (seen 2026-12-05: +-0.2 deg at angles other than 0-1, 89-91, 179-180 deg)", tag: UNVERIFIED}
+    resolution_deg: {v: "not confirmed", src: "not published in the extracts seen 2026-12-05", tag: null}
+  notes: >-
+    Tool for M20's check that the printed wedge gives 10 deg +- 2 deg below the protector's temple line (design.md
+    section 6 step 5): zero the gauge on the temple line, then read the camera board face. +-0.2 deg is a tenth of the
+    +-2 deg tolerance. Replaces the phone inclinometer of design.md, whose accuracy is unpublished. The coverage half
+    of M20 uses the pilot capture node (research/lofi-first-article-kit.md, M20).
+
+- id: kit-omega-om-el-usb-tc
+  category: other
+  name: Omega OM-EL-USB-TC USB thermocouple data logger, type K (optional pouch-air log for M22)
+  vendor: Omega Engineering
+  price_usd: 134.43
+  price_src: "UNVERIFIED: search extract of https://omega.com/en-us/p/OM-EL-USB-TC (seen 2026-12-05 by the item scout: $134.43 for quantity 1-4; omega.com is not an allowed host)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: tool
+  serves: [M22]
+  specs:
+    thermocouple_type: {v: "K", src: "UNVERIFIED: search extract of https://omega.com/en-us/p/OM-EL-USB-TC (seen 2026-12-05)", tag: UNVERIFIED}
+    range_c: {v: [-200, 1300], src: "UNVERIFIED: search extract of https://omega.com/en-us/p/OM-EL-USB-TC (seen 2026-12-05: type K -200 to 1300 C)", tag: UNVERIFIED}
+    accuracy_pm_c: {v: 1.0, src: "UNVERIFIED: search extract of https://omega.com/en-us/p/OM-EL-USB-TC (seen 2026-12-05: +-1.0 C; the Lascar EL-USB-TC equivalent states it excludes thermocouple error)", tag: UNVERIFIED}
+  notes: >-
+    Optional. M22's pass criterion uses only the Pi's own readings: `vcgencmd measure_temp` (SoC sensor),
+    `measure_temp pmic`, and `get_throttled` bits 0x1 undervoltage, 0x4 currently throttled, 0x8 soft temperature
+    limit, with 'has occurred' bits 0x10000-0x80000; the Arm cores throttle progressively from 80 to 85 C
+    (https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/computers/os/graphics-utilities.adoc
+    and .../raspberry-pi/frequency-management.adoc, read 2026-12-05). So M22's instrument is
+    data/lofi-parts.yaml#rpi-5-2gb; this logger adds the pouch air temperature over the 2 h run. Whether a probe ships
+    with it is not stated in the extract. An IR thermometer cannot see inside the closed pouch.
+
+# ---------------------------------------------------------------- B-69 pilot items (also M20 and M25)
+- id: kit-adafruit-3367-usb-mic
+  category: audio
+  name: Adafruit Mini USB Microphone (product 3367)
+  vendor: Adafruit (also DigiKey, Mouser)
+  price_usd: 5.95
+  price_src: "UNVERIFIED: search extract of https://www.adafruit.com/product/3367 (seen 2026-12-05 by the item scout: $5.95; $5.36 for 10-99; DigiKey https://www.digikey.com/en/products/detail/adafruit-industries-llc/3367/6623861 and Mouser also $5.95; adafruit.com refused by the proxy)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: pilot-equipment
+  serves: [pilot truth audio, M19 noise recording option]
+  specs:
+    interface: {v: "USB, plug and play, no driver; listed for Raspberry Pi", src: "UNVERIFIED: search extract of https://www.adafruit.com/product/3367 (seen 2026-12-05)", tag: UNVERIFIED}
+    sensitivity: {v: "not published", src: "not published: no sensitivity in the extracts (2026-12-05)", tag: null}
+  notes: >-
+    B-69 pilot item 7 (USB microphone, one per capture node, qty 2; research/pilot-protocol.md section 7, ASSUMED $25
+    there). For truth audio and voice annotation only; not a calibrated measurement microphone (levels come from the
+    sound level meter).
+
+- id: kit-smallrig-4862-clamp-arm
+  category: other
+  name: SmallRig 4862 Super Clamp with Magic Arm kit (overhead reference camera mount)
+  vendor: SmallRig (sold by B&H; Adorama)
+  price_usd: 76.70
+  price_src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1853319-REG/smallrig_4862_super_clamp_with_magic.html (seen 2026-12-05 by the item scout: $76.70 with Holiday Savings; $99.99 list at smallrig.com, Adorama and B&H; $79.99 sale at https://www.adorama.com/sr4862.html)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: pilot-equipment
+  serves: [M20, M25, pilot capture node]
+  specs:
+    clamp_load_kg: {v: 15, src: "UNVERIFIED: search extract of https://www.smallrig.com/Super-Clamp-Magic-Arm-Kit-4862.html (seen 2026-12-05: clamp rated 15 kg / 33 lb)", tag: UNVERIFIED}
+    arm_load_kg: {v: 3, src: "UNVERIFIED: search extract of https://www.smallrig.com/Super-Clamp-Magic-Arm-Kit-4862.html (seen 2026-12-05: magic arm 3 kg / 6.6 lb)", tag: UNVERIFIED}
+    mount_threads: {v: "1/4 in-20 and 3/8 in-16 top screws", src: "UNVERIFIED: search extract of https://www.smallrig.com/Super-Clamp-Magic-Arm-Kit-4862.html (seen 2026-12-05)", tag: UNVERIFIED}
+  notes: >-
+    B-69 pilot item 10 (overhead clamp arm, qty 2, ASSUMED $40 there). Holds the pilot capture node's camera
+    (data/sensing-compute-power.yaml#rpi-camera-module-3-wide on data/lofi-parts.yaml#rpi-5-2gb with
+    data/pilot-protocol.yaml#pilot-eq-rpi-27w-psu) over the bench for M20's coverage count and M25's recorded
+    sessions. The camera needs a case with a 1/4 in-20 thread (pilot item 8, ASSUMED $15, not priced here).
+
+- id: kit-samsung-t7-2tb
+  category: other
+  name: Samsung T7 portable SSD 2 TB (USB 3.2 Gen 2)
+  vendor: Samsung
+  price_usd: 149.99
+  price_src: "UNVERIFIED: search extract of https://www.samsung.com/us/computing/memory-storage/portable-solid-state-drives/portable-ssd-t5-2tb-mu-pa2t0b-am (seen 2026-12-05: a Samsung US page for the 2TB T7 gray at $149.99, was $187.99). CONFLICT: $339.99 on https://www.samsung.com/us/computing/memory-storage/portable-solid-state-drives/portable-ssd-t7-usb-3-2-2tb--gray--mu-pc2t0t-am, $399.99 (was $549.99) at https://www.walmart.com/ip/448154962, blue $449.99 at Samsung US; all extracts; samsung.com and walmart.com are not allowed hosts"
+  seen: 2026-12-05
+  availability: shipping
+  kind: pilot-equipment
+  serves: [pilot recording, M25]
+  specs:
+    capacity_tb: {v: 2, src: "UNVERIFIED: search extract of https://www.samsung.com/us/computing/memory-storage/portable-solid-state-drives/portable-ssd-t7-usb-3-2-2tb--gray--mu-pc2t0t-am (seen 2026-12-05)", tag: UNVERIFIED}
+    interface: {v: "USB 3.2 Gen 2", src: "UNVERIFIED: search extract of https://www.samsung.com/us/computing/memory-storage/portable-solid-state-drives/portable-ssd-t7-usb-3-2-2tb--gray--mu-pc2t0t-am (seen 2026-12-05)", tag: UNVERIFIED}
+    read_mb_s: {v: 1050, src: "UNVERIFIED: search extract of https://www.samsung.com/us/computing/memory-storage/portable-solid-state-drives/portable-ssd-t7-usb-3-2-2tb--gray--mu-pc2t0t-am (seen 2026-12-05)", tag: UNVERIFIED}
+    write_mb_s: {v: 1000, src: "UNVERIFIED: search extract of https://www.samsung.com/us/computing/memory-storage/portable-solid-state-drives/portable-ssd-t7-usb-3-2-2tb--gray--mu-pc2t0t-am (seen 2026-12-05)", tag: UNVERIFIED}
+  notes: >-
+    B-69 pilot item 11 (2 TB USB SSD, one per node plus a backup, qty 3, ASSUMED $100 there). The price spread
+    ($149.99-399.99 for the same gray 2 TB SKU) is the largest swing in the pilot equipment; replace with a dated
+    checkout on order day.
+
+- id: kit-avery-22806-labels
+  category: other
+  name: Avery 22806 square labels, 2 in x 2 in, 300 per pack (AprilTag 36h11 truth tags)
+  vendor: Avery (sold by Zoro; Staples)
+  price_usd: 17.35
+  price_src: "UNVERIFIED: search extract of https://www.zoro.com/avery-dennison-avery-square-labels-w-sure-feed-trueblock-2-x-2-white-300pk-22806/i/G910793747 (seen 2026-12-05 by the item scout: $17.35); Staples $30.99 (https://www.staples.com/avery-print-to-the-edge-laser-inkjet-square-labels-2-x-2-white-12-labels-sheet-25-sheets-pack-300-labels-pack-22806/product_323101), Quill $31.79 (extracts)"
+  seen: 2026-12-05
+  availability: shipping
+  kind: pilot-equipment
+  serves: [pilot truth tags]
+  specs:
+    label_size_mm: {v: 50.8, src: "UNVERIFIED: search extract of https://www.zoro.com/avery-dennison-avery-square-labels-w-sure-feed-trueblock-2-x-2-white-300pk-22806/i/G910793747 (seen 2026-12-05: 2 in x 2 in)", tag: UNVERIFIED}
+    labels_per_pack: {v: 300, src: "UNVERIFIED: search extract of https://www.zoro.com/avery-dennison-avery-square-labels-w-sure-feed-trueblock-2-x-2-white-300pk-22806/i/G910793747 (seen 2026-12-05: 12 per sheet, 25 sheets)", tag: UNVERIFIED}
+    printer: {v: "laser or inkjet", src: "UNVERIFIED: search extract of https://www.staples.com/avery-print-to-the-edge-laser-inkjet-square-labels-2-x-2-white-12-labels-sheet-25-sheets-pack-300-labels-pack-22806/product_323101 (seen 2026-12-05)", tag: UNVERIFIED}
+    tag36h11_codes: {v: 587, src: "https://raw.githubusercontent.com/AprilRobotics/apriltag/master/tag36h11.c (read 2026-12-05: 'tf->ncodes = 587')", tag: null}
+    tag36h11_widths_modules: {v: "total width 10 modules, black border 8 modules", src: "https://raw.githubusercontent.com/AprilRobotics/apriltag/master/tag36h11.c (read 2026-12-05: 'width_at_border = 8; total_width = 10')", tag: null}
+    tag_images_licence: {v: "BSD 2-Clause, Regents of the University of Michigan", src: "https://raw.githubusercontent.com/AprilRobotics/apriltag-imgs/master/LICENSE (read 2026-12-05)", tag: null}
+    black_square_mm_at_full_label: {v: 40.6, src: "derived: 50.8 mm label / 10 modules x 8 modules (label_size_mm and tag36h11_widths_modules above)", tag: UNVERIFIED}
+  notes: >-
+    B-69 pilot item 19 (label printer and AprilTag 36h11 labels of at least 30 mm, ASSUMED $200 there). Printing the
+    free tag images on an office printer replaces the label printer: a full-label tag has a 40.6 mm black square
+    (derived), above the protocol's 30 mm minimum (research/pilot-protocol.md, truth tags). Paper labels may not
+    survive oily cans (WL-42); a weatherproof label was not searched.

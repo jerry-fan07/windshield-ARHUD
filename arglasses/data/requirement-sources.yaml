@@ -1,0 +1,397 @@
+# Sources for requirement targets and reference values in requirements/requirements.yaml (cycle-3 requirements
+# audit, B-4, 2026-12-05). Only values that no other data/ record holds are here; the requirement srcs cite the
+# existing records (display-human-factors, eye-protection-integration, error-base-rates, pilot-protocol) directly.
+# Every value with tag null was read in the primary text named in its src on 2026-12-05 (curl from an allowed host;
+# PDFs read with pdftotext). "derived:" values are arithmetic on the named inputs. UNVERIFIED = search extract or a
+# reading of a figure, not re-read.
+#
+# Transfer caveat: the human-checker detection rates (THERP, Facchinetti, Westbrook) come from nuclear-plant,
+# pharmacy and nursing checks. Using them as anchors for an AI's catch rate in a lab or hangar is a judgement, the
+# same judgement data/error-base-rates.yaml makes for THERP error rates.
+
+# ---------------------------------------------------------------- display contrast (R-DSP-3, R-DSP-4)
+
+- id: reqsrc-faa-am-25-07-hwd-contrast
+  category: statistic
+  name: FAA DOT/FAA/AM-25/07 Table 4 'Recommendations for Visual Elements' - HUD and HWD luminance contrast values
+  vendor: FAA Office of Aerospace Medicine (Susindar et al., Texas A&M Engineering Experiment Station and CAMI)
+  price_usd: 0
+  price_src: https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    hud_cr_required_mono:
+      v: 1.5
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=25 (Table 4, printed p. 15: 'Luminance contrast required (monochromatic) 1.5:1 HUD Weintraub & Ensing, 1992')"
+      tag: null
+    hud_cr_min_0_8000_fl:
+      v: 1.15
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4 continued, printed p. 16: 'HUD should provide a minimum luminance contrast ratio of 1.15/1 with a range of 0-8000 fL', Weintraub & Ensing 1992; the body text at #page=22 prints it as '1.1511')"
+      tag: null
+    hud_bg_range_max_fl:
+      v: 8000
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (same row: 'with a range of 0-8000 fL')"
+      tag: null
+    hwd_cr_mono_rash_1998:
+      v: 1.4
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=25 (Table 4, printed p. 15: 'Luminance contrast (monochromatic) 1.4:1 HWD Rash et al., 1998')"
+      tag: null
+    hwd_cr_patterson_2006:
+      v: 1.2
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16: 'Luminance contrast 1.2:1 HWD Patterson et al., 2006')"
+      tag: null
+    hwd_cr_day_min_at_3000_fl_rash_1996:
+      v: 1.5
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16, Rash et al. 1996: day symbology 'contrast ratio (CR) of 7:1 or less as seen by observer for the 1 fL background and greater than 1.5:1 contrast for the 3000 fL background')"
+      tag: null
+    cr_low_background_recommended:
+      v: 4.0
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=22 (printed p. 12: 'In poorly lit situations or when the background luminance is low, a luminance contrast ratio of 4:1 is recommended')"
+      tag: null
+    hwd_cr_recognition_red_havig_2001:
+      v: 1.12
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=25 (Table 4, printed p. 15: 'Luminance contrast for red color 1.12:1 HWD Havig et al., 2001'; green 1.16:1 and yellow 1.17:1 at #page=26)"
+      tag: null
+    hwd_cr_95pct_correct_havig_2003:
+      v: 1.18
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16: 'Luminance contrast yielded 95% ... 1.18:1 HWD Havig et al., 2003')"
+      tag: null
+    hwd_cr_martinsen_2002:
+      v: [1.09, 1.13]
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16: 'Luminance contrast - 1.09:1 - 1.13:1 HWD Martinsen et al.')"
+      tag: null
+    cdm2_per_fl:
+      v: 3.4263
+      src: "derived: 1 fL = (1/pi) cd/ft2 = 0.31831 / 0.092903 m2 = 3.4263 cd/m2 (same factor as data/display-human-factors.yaml#sae-as8055-hud.luminance_bg_cdm2)"
+      tag: null
+    bg_ramp_fl:
+      v: 2335
+      src: "derived: requirements.yaml reference.bg_ramp_cdm2 8,000 cd/m2 / 3.4263 cd/m2 per fL = 2,335 fL, inside the 0-8,000 fL range of hud_cr_min_0_8000_fl"
+      tag: null
+  notes: >-
+    Read 2026-12-05 with curl and pdftotext (report date January 2025 on the cover; page footers say November 2024).
+    All Table 4 values are secondary: the FAA report tabulates the original studies (Weintraub & Ensing 1992, Rash et
+    al. 1996 and 1998, Havig et al. 2001 and 2003, Martinsen et al. 2002, Patterson et al. 2006), which were not
+    opened. The row 'Luminance contrast preferred (monochromatic) 1.522 HUD' is garbled as printed and is not used.
+    The same table gives Cupero et al. 2009: monocular HWD, minimum Michelson 0.1, about 1.2:1 against about
+    27,400 cd/m2. FAA AC 25-11B gives no numeric HUD contrast ratio (it refers to SAE AS8055;
+    data/display-human-factors.yaml#sae-as8055-hud). No source on an allowed host gives 2.0 (the HiFi R-DSP-3 target):
+    a DTIC HMD-guidelines extract (AD1197234, Michelson 0.36 = CR 2.125 'good') could not be read (apps.dtic.mil
+    blocked the request).
+
+# ---------------------------------------------------------------- human checker detection (R-AI-5, R-AI-8)
+
+- id: reqsrc-therp-checker-detection
+  category: statistic
+  name: THERP (NUREG/CR-1278) Table 20-22 - probability that a checker fails to detect errors made by others
+  vendor: US NRC / Sandia (Swain and Guttmann 1983, SAND80-0200)
+  price_usd: 0
+  price_src: https://www.osti.gov/servlets/purl/5752058
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    hep_checker_misses_routine_no_written:
+      v: 0.2
+      src: "https://www.osti.gov/servlets/purl/5752058#page=517 (Table 20-22 item 2, printed p. 20-38, EF 5: 'Same as above, but without written materials')"
+      tag: null
+    hep_checker_misses_one_of_a_kind_alerting:
+      v: 0.05
+      src: "https://www.osti.gov/servlets/purl/5752058#page=517 (Table 20-22 item 3, EF 5: 'Special short-term, one-of-a-kind checking with alerting factors')"
+      tag: null
+    hep_checker_misses_active_participation:
+      v: 0.01
+      src: "https://www.osti.gov/servlets/purl/5752058#page=517 (Table 20-22 item 4, EF 5: 'Checking that involves active participation, such as special measurements')"
+      tag: null
+    hep_second_checker_routine:
+      v: 0.5
+      src: "https://www.osti.gov/servlets/purl/5752058#page=517 (Table 20-22 item 8, EF 5: reader/checker in a two-man team, or a second checker, routine task; 'no credit for more than 2 checkers')"
+      tag: null
+    operator_checks_maintainer_hep_divisor:
+      v: 2
+      src: "https://www.osti.gov/servlets/purl/5752058#page=460 (p. 19-7: 'We divide the operator's usual checking HEPs by 2 in consideration of this extra care'; Table 20-22 item 10 at #page=517)"
+      tag: null
+    detect_routine_written:
+      v: 0.9
+      src: "derived: 1 - data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_checker_misses_routine_written (0.1, Table 20-22 item 1)"
+      tag: null
+    detect_routine_no_written:
+      v: 0.8
+      src: "derived: 1 - hep_checker_misses_routine_no_written (0.2, Table 20-22 item 2)"
+      tag: null
+    detect_routine_written_band:
+      v: [0.5, 0.98]
+      src: "derived: lognormal 5th-95th percentile HEP/EF to HEP x EF = 0.02 to 0.5 for HEP 0.1, EF 5 (p. 6-19 to 6-20, cited in data/error-base-rates.yaml#nureg-cr-1278-ch20-heps notes), so detection 0.5 to 0.98"
+      tag: null
+    inspector_detection_range:
+      v: [0.3, 0.9]
+      src: "https://www.osti.gov/servlets/purl/5752058#page=458 (p. 19-5: 'In the studies cited, inspectors detected from 30% to 90% of existing defects, depending on many variables')"
+      tag: null
+    self_check_recovery_credit:
+      v: false
+      src: "https://www.osti.gov/servlets/purl/5752058#page=455 (p. 19-2: 'We take the conservative view that not much, if any, recovery credit should be given for a person checking his own work')"
+      tag: null
+  notes: >-
+    OSTI scan read 2026-12-05 (35,180,884 bytes, the same file as data/error-base-rates.yaml#nureg-cr-1278-ch20-heps,
+    which already holds item 1, HEP 0.1). Table 20-22 applies 'during normal operating conditions in which a person is
+    directed to check the work performed by others either as the work is being performed or after its completion'.
+    The checker values are expert extrapolations ('With no objective data on the HEPs of checking tasks in NPPs',
+    p. 19-5) and assume 'the state of affairs to be checked is directly observable--no interpretation is required'
+    (#page=458). They are nuclear-plant values; using them for an AI checker in a lab or hangar is a judgement.
+
+- id: reqsrc-facchinetti-1999-seeded-dispensing-errors
+  category: statistic
+  name: Facchinetti et al. 1999 - detection of 812 seeded (artificial) unit-dose dispensing errors by pharmacists and LPNs
+  vendor: Med Care 1999;37(1):39-43, doi 10.1097/00005650-199901000-00007, PMID 10413391
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    seeded_errors_n:
+      v: 812
+      src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=10413391 (Methods: 'Artificial errors (n = 812) were introduced into the drug distribution system during a 4-month period in 1995')"
+      tag: null
+    detect_pharmacist_frac:
+      v: 0.877
+      src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=10413391 (Results: 'pharmacists were significantly more accurate in detecting errors (87.7% vs. 82.1%)')"
+      tag: null
+    detect_lpn_frac:
+      v: 0.821
+      src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=10413391 (Results: licensed practical nurses 82.1%)"
+      tag: null
+    detect_wrong_strength_pharmacist_frac:
+      v: 0.933
+      src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=10413391 (Results: wrong strength '93.3% vs. 83.3%')"
+      tag: null
+    detect_wrong_strength_lpn_frac:
+      v: 0.833
+      src: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=10413391 (Results: wrong strength, LPNs 83.3%)"
+      tag: null
+    checkers_n:
+      v: 16
+      src: "derived: 7 staff pharmacists + 9 medication nurses (abstract, Methods)"
+      tag: null
+  notes: >-
+    PubMed abstract read 2026-12-05. The primary measure is 'the ratio of errors detected to the number of artificial
+    errors introduced', so the denominator is known (unlike lab or pharmacy rates that count only errors someone later
+    found, e.g. data/error-base-rates.yaml#domrate-valenstein-2006-identification, which are upper bounds on
+    interception). Full text not read: the error mix and whether checkers knew errors were seeded are not in the
+    abstract.
+
+- id: reqsrc-westbrook-2026-experience-strata
+  category: statistic
+  name: Westbrook et al. 2026 - embedded medication error detection by experience stratum (single check vs independent double check)
+  vendor: BMJ Qual Saf 2026, doi 10.1136/bmjqs-2025-019743
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    detect_idc_experienced_frac:
+      v: 0.825
+      src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: experienced nurses 'IDC 82.5% (95% CI 77.0 to 86.8) vs single-checking 63.2% (95% CI 56.5 to 69.4)')"
+      tag: null
+    detect_single_experienced_frac:
+      v: 0.632
+      src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: experienced nurses, single checking 63.2%)"
+      tag: null
+    detect_idc_early_career_frac:
+      v: 0.67
+      src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: early career nurses (<5 years) 'IDC 67.0% (95% CI 57.3 to 75.4) vs single checking 73.0% (95% CI 63.6 to 80.7)')"
+      tag: null
+    detect_single_early_career_frac:
+      v: 0.73
+      src: "https://api.crossref.org/works/10.1136/bmjqs-2025-019743 (abstract: early career nurses, single checking 73.0%)"
+      tag: null
+  notes: >-
+    Abstract read 2026-12-05 in the Crossref record. The pooled values (overall 72.2%, single 66.3%, IDC 77.7%) are in
+    data/pilot-protocol.yaml#pilot-src-westbrook-2026-embedded-errors; this record adds only the experience strata.
+    The errors were embedded in a randomised simulation, so the denominator is known.
+
+# ---------------------------------------------------------------- head rotation while reading (reference.read_head_rate_dps)
+
+- id: reqsrc-poudel-2023-reading-head-velocity
+  category: statistic
+  name: Poudel et al. 2023 - head yaw velocity while reading text on a desk monitor (Tobii Pro Glasses 2 IMU, 8 subjects)
+  vendor: J Vis 23(4):3, doi 10.1167/jov.23.4.3, PMC10080958
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    head_yaw_mean_dps:
+      v: -1.6
+      src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10080958/ (Results, read via the PMC OAI API: during reading 'the eyes and heads of all subjects had a higher average velocity toward the left ... (Supplementary Figure S6 a, average: -1.6 +- 3.6 deg/s)')"
+      tag: null
+    head_yaw_spread_dps:
+      v: 3.6
+      src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10080958/ (same sentence, '+- 3.6 deg/s'; whether this is the spread of the velocity distribution or across subjects is not stated)"
+      tag: null
+    head_yaw_abs_median_dps:
+      v: 2.7
+      src: "derived: median |v| of a normal distribution with mean -1.6 and SD 3.6 deg/s (numerical, 2.7 deg/s); valid only if the +- is the distribution's SD; one axis (yaw) only"
+      tag: UNVERIFIED
+  notes: >-
+    Full text read 2026-12-05 via the PMC OAI API. Subjects read an article on a desk monitor without a chinrest; the
+    paper says head velocities were 'more variable and had larger amplitude during walking than reading'. Seated
+    monitor reading, not label reading at a bench with hands busy.
+
+- id: reqsrc-poletti-2015-fixation-head-speed
+  category: statistic
+  name: Poletti, Aytekin and Rucci 2015 - head rotation speed during natural head-free fixation (N = 4)
+  vendor: Curr Biol 25(24), doi 10.1016/j.cub.2015.11.004, PMC4733666
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    head_yaw_speed_mean_dps:
+      v: 0.817
+      src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4733666/ (Results, read via the PMC OAI API: the head 'rotated with angular speeds of 49'/s (yaw) and 41'/s (pitch)'; 49 arcmin/s = 0.817 deg/s)"
+      tag: null
+    head_pitch_speed_mean_dps:
+      v: 0.683
+      src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4733666/ (same sentence: 41 arcmin/s = 0.683 deg/s)"
+      tag: null
+  notes: Full text read 2026-12-05 via the PMC OAI API. Mean instantaneous speed while fixating a target, 4 observers.
+
+- id: reqsrc-aria-egocentric-rotation-speed
+  category: statistic
+  name: Head rotation speed of general egocentric motion, Aria Pilot Dataset (arXiv 2504.13060, Imaging for All-Day Wearable Smart Glasses)
+  vendor: arXiv 2504.13060
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    rotation_speed_median_dps:
+      v: 12.8
+      src: "UNVERIFIED: read off Fig. 23 (CDF, about 12.6 deg/s) and Fig. 3 inverted (about 12.8-13.0 deg/s) of https://arxiv.org/pdf/2504.13060 by a cycle-3 scout; the paper prints no median"
+      tag: UNVERIFIED
+    head_still_median_dps:
+      v: 0.63
+      src: "UNVERIFIED: read off Figs. 3 and 23 of https://arxiv.org/pdf/2504.13060 by a cycle-3 scout (0.61-0.65 deg/s); sub-sequences selected below 3 deg/s, so a lower bound"
+      tag: UNVERIFIED
+  notes: >-
+    Text read 2026-12-05 (arxiv.org PDF): the motion distribution is from Aria Pilot Dataset recordings of everyday
+    activity, including walking; 'less than 35 % of captured egocentric data with this distribution would yield
+    minimally motion-blurred frames' at 5 ms and 2 arcmin; head-still recordings were made while wearers kept 'the
+    head as still as possible'. A general-motion value, not a reading or label-fixation value.
+
+# ---------------------------------------------------------------- focus mismatch (R-DSP-6)
+
+- id: reqsrc-shibata-zone-at-work-045m
+  category: statistic
+  name: Shibata et al. 2011 zone of comfort evaluated for content at the 0.45 m working distance
+  vendor: derived
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    vergence_d:
+      v: 2.222
+      src: "derived: 1 / 0.45 m (requirements.yaml reference.working_distance_m)"
+      tag: null
+    focal_d_min:
+      v: 1.674
+      src: "derived: D_f = m_near x D_v + T_near = 1.035 x 2.222 - 0.626 (data/display-human-factors.yaml#shibata-2011-zone-of-comfort.near_slope and .near_intercept_d; Eq. 2)"
+      tag: null
+    focal_d_max:
+      v: 2.951
+      src: "derived: D_f = m_far x D_v + T_far = 1.129 x 2.222 + 0.442 (data/display-human-factors.yaml#shibata-2011-zone-of-comfort.far_slope and .far_intercept_d; Eq. 2)"
+      tag: null
+    mismatch_image_behind_work_d_max:
+      v: 0.548
+      src: "derived: 2.222 - 1.674 D (focal plane farther than the work, image beyond 0.45 m; comfortable up to 0.597 m)"
+      tag: null
+    mismatch_image_in_front_d_max:
+      v: 0.729
+      src: "derived: 2.951 - 2.222 D (focal plane nearer than the work, image inside 0.45 m; comfortable down to 0.339 m)"
+      tag: null
+    mismatch_symmetric_d_max:
+      v: 0.548
+      src: "derived: min(0.548, 0.729); calc/metrics.py focus_mismatch is |1/vid - 1/0.45|, which does not know the side"
+      tag: null
+  notes: >-
+    Coefficients verified 2026-12-04 in the full text (PMC3369815) and re-checked 2026-12-05 by a scout (Eq. 2, Fig. 17
+    caption). The zone is for stereo content whose vergence distance is the work (world-locked overlays). It does not
+    cover a head-locked glance image at another distance (refocus between work and image, not a vergence-accommodation
+    conflict), so it does not source the LoFi R-DSP-6 target. Check against the paper's own example: a phone at 0.33 m
+    (3.03 D) gives comfortable content from 0.28 to 0.44 m.
+
+# ---------------------------------------------------------------- R-SAF-2 scope (covers and barriers at BSL-2)
+
+- id: reqsrc-cdc-mmwr-2012-diagnostic-lab-practices
+  category: standard
+  name: CDC MMWR Suppl 2012;61(01) - Guidelines for Safe Work Practices in Human and Animal Medical Diagnostic Laboratories (covers, personal devices)
+  vendor: CDC (Biosafety Blue Ribbon Panel)
+  price_usd: 0
+  price_src: https://www.cdc.gov/mmwr/preview/mmwrhtml/su6101a1.htm
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    keyboard_cover_must_be_disinfected:
+      v: true
+      src: "https://www.cdc.gov/mmwr/preview/mmwrhtml/su6101a1.htm (section 3.2.1, work at the open bench: 'Use protective covers for computer keyboards at workstations; covers need to be easily cleanable and routinely disinfected along with the bench top, at least at the end of the work shift')"
+      tag: null
+    personal_electronic_devices_allowed_in_lab:
+      v: false
+      src: "https://www.cdc.gov/mmwr/preview/mmwrhtml/su6101a1.htm (section 3.16.2: personal items '(e.g., ... personal electronic devices) that are difficult to disinfect and would not be allowed in the general laboratory')"
+      tag: null
+    alcohol_inactivates_nonenveloped_viruses:
+      v: false
+      src: "https://www.cdc.gov/mmwr/preview/mmwrhtml/su6101a1.htm (section 3.14.2: 'Disinfect telephones regularly with disinfectants. (Alcohols do not inactivate nonenveloped viruses or destroy DNA.)')"
+      tag: null
+  notes: >-
+    Read 2026-12-05 with curl. Diagnostic laboratories (human and animal), not research BSL-2 benches in general. The
+    keyboard-cover clause is the closest primary text to 'a cover that is itself disinfected'; it does not exempt the
+    covered device. BMBL 6 (data/eye-protection-integration.yaml#eyepro-bsl-headworn-decon-finding) has no clause on
+    device covers.
+
+- id: reqsrc-who-lbm4-portable-devices
+  category: standard
+  name: WHO Laboratory Biosafety Manual, 4th edition (2020) - portable electronic devices near biological agents
+  vendor: World Health Organization
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    barrier_or_decon_before_leaving:
+      v: true
+      src: "UNVERIFIED: search extracts of mirrors of the WHO LBM4 good microbiological practice section ('Where close proximity of such devices to biological agents is unavoidable, ensure the devices are either protected by a physical barrier or decontaminated before leaving the laboratory'); iris.who.int and every mirror tried were refused by the proxy on 2026-12-05; section and page not confirmed"
+      tag: UNVERIFIED
+  notes: >-
+    Not read. If confirmed, LBM4 accepts a physical barrier as an alternative to decontaminating the device; it says
+    nothing on what coverage counts as a barrier. LBM4 drops biosafety levels for core requirements, so it is not a
+    'BSL-2' text. Allowing iris.who.int (or www.who.int, 9789240011311-eng.pdf) would verify it.
+
+# ---------------------------------------------------------------- use case AM-4 (NTSB AAR-04/01)
+
+- id: reqsrc-ntsb-aar-04-01-skipped-steps
+  category: statistic
+  name: NTSB AAR-04/01 (Air Midwest 5481) - rigging steps skipped without authorization
+  vendor: NTSB
+  price_usd: 0
+  price_src: https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    applicable_steps_skipped:
+      v: 9
+      src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=112 (printed p. 100: 'The mechanic skipped nine applicable steps in the Beech 1900D elevator control system rigging procedure (see section 1.6.3.2)')"
+      tag: null
+    skip_authorized:
+      v: false
+      src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=112 (printed p. 100: 'maintenance personnel are expected to follow all procedural steps unless authorization has been granted. The SMART mechanic and RALLC quality assurance inspector were not authorized to decide whether a specific step of the maintenance manual could be skipped')"
+      tag: null
+    skipped_with_qa_concurrence:
+      v: true
+      src: "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR0401.pdf#page=34 (printed pp. 22-23, section 1.6.3.2 'Applicable Steps That Were Skipped During Maintenance': steps c, f, g, h, i, j, part of n, s and u bypassed, several 'with the quality assurance inspector's concurrence'; #page=35)"
+      tag: null
+  notes: >-
+    Read 2026-12-05 with curl and pdftotext (PDF page = printed page + 12). Footnote 131 (printed p. 100): the Air
+    Midwest General Maintenance Manual required deviations to be FAA-approved, but the station 'did not have the
+    necessary support during the night shift to receive such approval'. The report names no shift handover as the way
+    the steps were skipped; they were skipped by decision during the task.

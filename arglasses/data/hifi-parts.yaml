@@ -7,6 +7,14 @@
 #   - a price seen only in a search extract has price_src "UNVERIFIED: search extract of <URL> ..." so that it grades
 #     0.5 like the specs from the same extract (cycle-1 fixer; before, a URL-first price_src graded 1.0);
 #   - "derived: ..." gives the formula and its inputs.
+# Rev 2 (cycle 3, 2026-12-05, item hifi-rev2): records added for the Sartorius Picus 2 LH-747041 and the Luxonis
+# OAK-FFC 4P set (facts copied from data/hifi-rev2-options.yaml with their srcs; the Luxonis docs re-read with curl
+# 2026-12-05). Every BOM price of $100 or more that is not read now names the host that refused it, the tool and the
+# error, as seen on 2026-12-05: "proxy CONNECT 403" = curl through the session proxy answered "403 Forbidden (agent
+# proxy: no rule or network setting allows this host)"; "WebFetch ENOTFOUND" = WebFetch reported "getaddrinfo
+# ENOTFOUND"; www.norbar.com is an allowed host but answers curl with its own Cloudflare 403 ("Attention Required!");
+# www.sartorius.com answers curl with an Akamai 403 ("Access Denied"). Records removed from the rev 2 BOM (OAK-D SR
+# path, Arducam B0371, U6279 LAN kit, Cat6 cable, Entris II, Seeed USB-RS232) are kept as evidence, with a note.
 
 # ------------------------------------------------------------------------------------------------ display path
 - id: displaymodule-dm-adttr-019
@@ -60,6 +68,10 @@
     Belt-to-head video and power link (DM-ADTTR-019 on the belt to the binocular driver board on the head). Rev 1.1
     buys a second one for the OAK-D SR (its own 1 m USB-C to USB-A cable does not reach the belt) with the StarTech
     USB31CAADP adapter (record startech-usb31caadp) on the J4012's USB-A port.
+    Rev 2 (cycle 3, 2026-12-05): the second cable now carries the OAK-FFC 4P USB 3 link (record luxonis-oak-ffc-4p). 2 m is at the
+    limit of the Luxonis guidance ('Connecting via a long (>2m) USB cable might cause issues',
+    https://docs.luxonis.com/hardware/platform/deploy/usb-deployment-guide.md, read 2026-12-05); its USB data rate is
+    not in the extract (FM-20 logs the negotiated speed).
 
 - id: startech-usb31caadp
   category: other
@@ -76,6 +88,8 @@
     2026-12-04) gives 4x USB 3.2 ports but the text read does not name the connector type; this BOM takes them as
     Type-A (as the cycle-1 design did) and the build checks it on arrival. Stock not shown in the extract. A 2 m USB-C
     to USB-A USB 3 cable would remove the adapter, but no 2 m price was found (scout 1).
+    Rev 2 (cycle 3, 2026-12-05): joins the OAK-FFC 4P cable to the J4012. Its USB 3.1 Gen 1 rate (5 Gb/s) is the DepthAI default for
+    RVC2 anyway; the rev 2 camera streams are sized to it (luxonis-oak-ffc-4p.usb_bandwidth_rev2_gbps).
 
 - id: seeed-usb31-c-to-a-1m-106990248
   category: other
@@ -120,7 +134,7 @@
   name: Lensabl single-vision lens pair (CR-39 or polycarbonate), edged into a customer-supplied frame
   vendor: Lensabl
   price_usd: 127
-  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): three starting prices seen, 'Starting at $97' (lensabl.com), 'From $127' with AR (a Lensabl-domain comparison page) and $77 (https://top10.com/online-glasses/reviews/lensabl); settled at the high $127, the figure that names AR; lensabl.com is not an allowed host"
+  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): three starting prices seen, 'Starting at $97' (lensabl.com), 'From $127' with AR (a Lensabl-domain comparison page) and $77 (https://top10.com/online-glasses/reviews/lensabl); settled at the high $127, the figure that names AR; a cycle-3 scout extract (2026-12-05) shows 'Single Vision from $127'; not read: www.lensabl.com refused (curl through the session proxy, CONNECT 403 'no rule or network setting allows this host', 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout)"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -146,7 +160,7 @@
   name: Lensabl single-vision lens pair, polycarbonate (or Trivex), -2.00 D sphere, AR coated, edged into a customer-supplied frame (eye side)
   vendor: Lensabl
   price_usd: 127
-  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): starting prices $77, $97 and $127 seen, settled at the high $127, the figure that names AR; the polycarbonate or Trivex upcharge is not published in any extract; lensabl.com is not an allowed host"
+  price_src: "UNVERIFIED: search extract of https://www.lensabl.com/choose-my-lenses (2026-12-04, scout 2): starting prices $77, $97 and $127 seen, settled at the high $127, the figure that names AR; the polycarbonate or Trivex upcharge is not published in any extract; not read: www.lensabl.com refused (curl through the session proxy, CONNECT 403 'no rule or network setting allows this host', 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout)"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -218,6 +232,85 @@
   notes: Fallback +2.00 D world-side lens; $61.50 each at qty 1-9, 14 in stock (extract). Uncoated sibling lists CT 5.00 mm.
 
 # ------------------------------------------------------------------------------------------------ cameras
+- id: luxonis-oak-ffc-4p
+  category: depth
+  name: Luxonis OAK-FFC 4P (RVC2 base board for up to 4 FFC camera modules, USB, BNO086 IMU)
+  vendor: Luxonis
+  price_usd: 209
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://shop.luxonis.com/products/oak-ffc-4p (US $209; PoE variant $259; one listing shows $199 VAT included, CONFLICT), as in data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-4p; not read: shop.luxonis.com refused (curl through the session proxy, CONNECT 403 'no rule or network setting allows this host', 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    mass_g: {v: 41, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05, spec table: 'Weight | 41 g')", tag: null}
+    size_mm: {v: [62, 38, 22], src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05: 'Dimensions | 62x38x22 mm')", tag: null}
+    power_w: {v: 3, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05, Power consumption: 'Base consumption + camera streaming: 2.5W - 3W'; AI subsystem up to 1 W; stereo depth up to 0.5 W; video encoder up to 0.5 W)", tag: null}
+    imu: {v: BNO086, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05: 'BNO086 IMU single chip 9 axis sensor with embedded sensor fusion')", tag: null}
+    ir_emitter: {v: none, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05: 'Dot projector | No', 'Infrared | No')", tag: null}
+    power_input: {v: "5 V barrel jack, or USB for power and data", src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05: '5V power input via barrel jack'; 'USB2 / USB3 for power delivery and communication')", tag: null}
+    usb_link: {v: "USB 2/3, up to 10 Gbps", src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05: 'Connection | USB 2/3 (up to 10 Gbps)')", tag: null}
+    usb_default_gbps: {v: 5, src: "https://docs.luxonis.com/hardware/platform/deploy/usb-deployment-guide.md (read with curl 2026-12-05: 'DepthAI limits RVC2 cameras to 5 Gbps by default. For 10 Gbps, open the device with maxUsbSpeed=dai.UsbSpeed.SUPER_PLUS and use a short, high-quality USB 3.2 Gen 2 cable and a 10 Gbps port'; 'Connecting via a long (>2m) USB cable might cause issues')", tag: null}
+    usb_latency_4k_isp_26fps_ms: {v: 83, src: "https://docs.luxonis.com/software/depthai/optimizing.md (read with curl 2026-12-05, USB 3.2 Gen 1 (5 Gbps) table: 'Color (isp) | 4K | 26 | 26 | 83 (Std: 3.6) | 2.6 Gbps'; latency from capture time to host receive; at 30 fps set the 4K stream reaches 28.5 fps with 150 ms at 2.8 Gbps)", tag: null}
+    operating_temp_c: {v: [-20, 50], src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (read with curl 2026-12-05: ambient -20 to 50 deg C when fully utilizing the VPU; RVC2 runs continuously to 105 deg C)", tag: null}
+    usb_bandwidth_rev2_gbps: {v: 2.47, src: "derived: IMX378 12 MP NV12 at the 15 fps design setting, 4056 x 3040 x 1.5 B x 8 bit x 15 = 2.22 Gb/s, plus two OV9282 1280 x 800 mono streams at 15 fps, 2 x 1280 x 800 x 8 x 15 = 0.25 Gb/s; below the 2.6 Gb/s of the unsaturated 4K isp row of https://docs.luxonis.com/software/depthai/optimizing.md (USB 3.2 Gen 1) and the 2.8 Gb/s at which 4K at 30 fps set saturates; 12 MP at 30 fps (4.44 Gb/s) would not fit the Gen 1 link of data/hifi-parts.yaml#startech-usb31caadp", tag: UNVERIFIED}
+  notes: >-
+    Rev 2 tracker and world-camera base (B-44, option M3 of research/hifi-rev2-trades.md), replacing the OAK-D SR and
+    the Arducam IMX519 + U6279 LAN kit + Cat6 cable. Facts copied from data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-4p
+    and re-read on docs.luxonis.com with curl 2026-12-05. Carries two OAK-FFC-OV9282 modules (stereo tag tracking, a
+    freely placed pair calibrated by the user with a ChArUco board, since the OAK-D SR's factory stereo calibration is
+    gone) and one OAK-FFC-IMX378 AF module (world camera). A bare board: the head-unit enclosure is the printed frame
+    (hifi-frame-mjf-pa12). The docs recommend external power ('We always recommend externally powering your OAK
+    camera'); USB 3 gives up to 900 mA (usb-deployment-guide.md), so a 5 V barrel lead from the belt is an FM-8 item.
+    Units made after May 2026 have no eMMC (not used). Module masses are not published (FM-2).
+
+- id: luxonis-oak-ffc-imx378-af
+  category: camera
+  name: Luxonis OAK-FFC-IMX378 12 MP colour auto-focus FFC module (AF; not the -FF fixed-focus variant)
+  vendor: Luxonis
+  price_usd: 84.99
+  price_src: "ASSUMED: AF variant price not read (confirm at order). Search extracts 2026-12-04/05: 'OAK-FFC IMX378 FF' at $84.99 (the fixed-focus product, https://shop.luxonis.com/products/oak-ffc-imx378-ff); 'OAK-FFC IMX378' (the AF product at https://shop.luxonis.com/products/oak-ffc-imx378, SKU A00358 per the cycle-3 scout) at $79.99, with older snapshots at $69.99 and $74.99; the higher $84.99 is carried. shop.luxonis.com refused (proxy CONNECT 403 to curl, 2026-12-05). Per data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-imx378"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 69, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (read with curl 2026-12-05, Variant: OAK-FFC IMX378, Sensor 1 - IMX378: 'DFOV / HFOV / VFOV: 81 / 69 / 55 deg')", tag: null}
+    res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (read with curl 2026-12-05, RVC2 supported resolutions: 'THE_12_MP | 4056x3040 | 30 | 2 | Full resolution')", tag: null}
+    res_v_px: {v: 3040, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (read with curl 2026-12-05: THE_12_MP 4056x3040)", tag: null}
+    camera_fps_max_12mp: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (read with curl 2026-12-05: THE_12_MP max FPS 30; manual limits min FPS 2)", tag: null}
+    camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (read with curl 2026-12-05: 'Focus: Auto'); https://docs.luxonis.com/hardware/platform/deploy/ffc.md (table row 'OAK-FFC-IMX378 (AF) | Rolling | 12MP | Color, Auto-Focus', a separate OAK-FFC-IMX378-FF row is Fixed-Focus)", tag: null}
+    camera_min_focus_mm: {v: 100, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (read with curl 2026-12-05, table: 'Focus Range | 50 cm to infinity | 10 cm to infinity' for Fixed-Focus | Auto-Focus; text: Auto-Focus 'from 10 cm (~4 inches) to infinity')", tag: null}
+    ff_variant_min_focus_mm: {v: 500, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (read with curl 2026-12-05: Fixed-Focus 50 cm to infinity)", tag: null}
+    shutter: {v: rolling, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (read with curl 2026-12-05: 'Shutter: Rolling')", tag: null}
+    pixel_um: {v: 1.55, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (read with curl 2026-12-05: 'Pixel size | 1.55 um', sensor 1/2.3 in)", tag: null}
+    manual_exposure_ms: {v: [0.005, 66.7], src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (read with curl 2026-12-05, manual limits: 'Min exposure time: 5 us', 'Max exposure time: 1 / CAM_FPS seconds'; 66.7 ms at 15 fps); the maximum analogue gain is not stated", tag: null}
+    label_px: {v: 16.84, src: "derived: 0.2865 deg (2 mm character at 400 mm) x 4056 px / 69 deg, from res_h_px and camera_hfov_deg above", tag: UNVERIFIED}
+    mass_g: {v: "not published", src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (read 2026-12-05: no weight field)", tag: null}
+  notes: >-
+    Order the AF module only (https://shop.luxonis.com/products/oak-ffc-imx378, not -imx378-ff or -imx378-w): a
+    fixed-focus module focuses from 50 cm and would defocus the 2 mm labels at 400 mm. Facts copied from
+    data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-imx378 and re-read with curl 2026-12-05. The price stays ASSUMED
+    until the AF price is read (the plan's rule). Runs at the 15 fps design setting over USB (see
+    luxonis-oak-ffc-4p.usb_bandwidth_rev2_gbps). Light check: the Raspberry Pi libcamera tuning file for this sensor,
+    https://raw.githubusercontent.com/raspberrypi/libcamera/main/src/ipa/rpi/pisp/data/imx378.json (read with curl
+    2026-12-05), is the input of designs/hifi/params.yaml camera.exposure_ms; the RVC2 ISP's own AE and gain limits are
+    not published (FM-9).
+
+- id: luxonis-oak-ffc-ov9282
+  category: camera
+  name: Luxonis OAK-FFC-OV9282 1 MP global-shutter mono FFC module
+  vendor: Luxonis
+  price_usd: 59.99
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://shop.luxonis.com/products/oak-ffc-ov9282 (US $59.99), as in data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-ov9282; shop.luxonis.com refused (proxy CONNECT 403 to curl, 2026-12-05)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    camera_hfov_deg: {v: 80, src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (read with curl 2026-12-05: 'DFOV / HFOV / VFOV: 89.5 / 80 / 55 deg', Size 1/4)", tag: null}
+    res_h_px: {v: 1280, src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (read with curl 2026-12-05: FOV calculator link at horizontalResolution=1280, verticalResolution=800)", tag: null}
+    shutter: {v: global, src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (read with curl 2026-12-05: 'Shutter: Global', 'Focus: Fixed')", tag: null}
+    mass_g: {v: "not published", src: "https://docs.luxonis.com/hardware/products/oak-ffc-ov9282.md (read 2026-12-05: no weight field)", tag: null}
+  notes: >-
+    Two per head unit: the stereo tag-tracking pair on the OAK-FFC 4P, placed freely on the printed frame and calibrated
+    by the user (ChArUco board, build step 3). The OAK-D SR's 20 mm baseline is gone, so the near limit of stereo depth
+    depends on the chosen baseline (FM-3). Run at 1280 x 800, 15 fps each, inside the rev 2 USB budget.
+
 - id: arducam-b0371-imx519-af
   category: camera
   name: Arducam B0371 16 MP IMX519 autofocus camera module (stock lens), Jetson native driver
@@ -246,6 +339,9 @@
     Rev 1.1 stock (scout 1 extracts): DigiKey US out of stock; The Pi Hut GBP 24.10 with 4 left. No stocked US listing
     at $24.99 was found; design.md section 1 carries The Pi Hut's price converted at 1.35 USD/GBP (recall, UNVERIFIED)
     as the high value.
+    Rev 2 (cycle 3, 2026-12-05): removed from the HiFi BOM; the world camera is now the OAK-FFC-IMX378 AF module on the OAK-FFC 4P
+    (record luxonis-oak-ffc-imx378-af), which moves the camera to USB and off the L4T 35.x CSI driver (kill fact g2b).
+    Kept as evidence.
 
 - id: arducam-lan-extension-orin
   category: other
@@ -271,6 +367,7 @@
     Carries the IMX519 CSI-2 link from the head to the belt over an Ethernet cable. The extract says a longer 15-22 pin
     FPC is needed on Orin Nano/NX. Whether the Ethernet cable is included, and IMX519 compatibility at 4656x3496, are
     not confirmed (first measurement).
+    Rev 2 (cycle 3, 2026-12-05): removed from the HiFi BOM with the B0371 (USB world camera on the OAK-FFC 4P). Kept as evidence.
 
 - id: monoprice-cat6-patch-7ft
   category: other
@@ -288,6 +385,7 @@
     Seeed's only Cat6 cable is 1 m ($0.90, https://www.seeedstudio.com/Cat6-Ethernet-Cable-1-Meter-p-4086.html, read with
     WebFetch 2026-12-04). The Arducam docs (read) claim the kit reaches 'up to 15 meters'. The included 1 m cable is the
     spare. Stock not shown.
+    Rev 2 (cycle 3, 2026-12-05): removed from the HiFi BOM with the U6279 kit. Kept as evidence.
 
 # ------------------------------------------------------------------------------------------------ eye protection
 - id: uvex-stealth-otg-s3970hs
@@ -299,7 +397,8 @@
   seen: 2026-12-04
   availability: shipping
   specs:
-    z87: {v: true, src: "https://sps.honeywell.com/ca/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (search extract: meets ANSI Z87+ High Impact, CSA Z94.3 tested; host refused)", tag: UNVERIFIED}
+    z87: {v: true, src: "UNVERIFIED: search extracts, not a read page. Maker page https://sps.honeywell.com/ca/en/products/safety/head-eye-and-face-protection/safety-goggles/uvex-stealth-otg (extract 2026-12-04: meets ANSI Z87+ High Impact, CSA Z94.3 tested); PIP spec-sheet and catalogue extracts (cycle-3 scout, 2026-12-05): 'ANSI Z87.1+ - 2015', CSA Z94.3, line 'certified to meet D3' (an older catalogue extract says Z87.1-2003). No maker or reseller page could be read: sps.honeywell.com and www.pipglobal.com gave WebFetch 'getaddrinfo ENOTFOUND' (cycle-3 scout, 2026-12-05); sps.honeywell.com, safety.honeywell.com, us.pipglobal.com, www.uline.com and www.motion.com refused curl through the session proxy (CONNECT 403 'no rule or network setting allows this host', 2026-12-05). FM-1 reads the Z87+ marking moulded on the delivered goggle", tag: UNVERIFIED}
+    z87_marking: {v: "ANSI Z87.1+ (2015 edition), CSA Z94.3; D3 splash at line level", src: "UNVERIFIED: PIP / Honeywell spec-sheet search extracts (cycle-3 scout, 2026-12-05: 'ANSI Z87.1+ - 2015', CSA Z94.3, 'certified to meet D3' for the Stealth line); the PIP spec sheet on ca.pipglobal.com (pID=169187, reviewer extract 2026-12-04) also lists ANSI Z87.1-2015 and CSA Z94.3. Hosts refused as in the z87 spec above; the marking on the delivered goggle is read at FM-1", tag: UNVERIFIED}
     d3_splash: {v: true, src: "https://sps.honeywell.com/us/en/products/safety/healthcare-and-government/eye-protection/honeywell-uvex-stealth-goggles (search extract: line meets D3)", tag: UNVERIFIED}
     mass_g: {v: 96, src: "https://www.guillevin.com/cdn/shop/files/Technical-Specs-Detail-e340cbd2-b160-4bfe-a2be-698263d13304.pdf (search extract: Honeywell product sheet, unit weight (goggle) 3.38 oz); safetycompany.com lists the S3970D at 0.15 lb (68 g); a S3970HSF listing gives 'item weight 3.83 oz' (109 g, search extract 2026-12-04, likely with packaging)", tag: CONFLICT}
     transmittance: {v: 0.92, src: "https://www.scribd.com/doc/289980179/Uvex-Lens-Technology-Brochure (search extract of a secondary copy: uvex clear 92%)", tag: UNVERIFIED}
@@ -331,6 +430,14 @@
     read 2026-12-04; R 5.19 % per face), so 0.92 rests on the lens coatings (R.S. Hughes lists VLT 92 % for the
     sibling S3970DF, engineering-lens search extract). Vent type (indirect or non-vented) is not in any source read;
     the D3 claim (Honeywell page extract, not confirmed for this SKU) would rule out direct vents.
+    Rev 2 (cycle 3, 2026-12-05): still no Z87.1 marking read on a primary page (z87 spec names the refusing hosts), so
+    safety.z87 stays UNVERIFIED (grade 0.5) and R-SAF-1 is unchanged. Availability stays a CONFLICT (Zoro
+    "Discontinued"; DK Hardware in stock; Motion "In Stock Factory Order", scout extracts 2026-12-05). If the S3970HS
+    cannot be bought, FM-1 and the order use the S3970HSF (same Stealth OTG body, fabric band; Zoro $27.59, Airgas not
+    orderable online, scout extracts) and then Uline S-20753 ($27, $25 at 20+, 'meets Z87.1+', extract); each
+    substitute needs its own marking read at FM-1. Mass stays a CONFLICT (96 g sheet, 68 g, 109 g with packaging). The
+    3M GoggleGear 500 (49 g, data/hifi-rev2-options.yaml#rev2-3m-goggle-gear-500) is not adopted: no primary Z87.1
+    read and it is not an over-the-glasses model.
 
 - id: uvex-stealth-otg-s3971hs
   category: other
@@ -357,7 +464,7 @@
   name: Anker Prime Power Bank 26K 300W (A110A)
   vendor: Anker
   price_usd: 229.99
-  price_src: "UNVERIFIED: search extract of https://www.anker.com/products/a110a-anker-prime-26k-300w-power-bank (2026-12-04; anker.com is not an allowed host)"
+  price_src: "UNVERIFIED: search extract of https://www.anker.com/products/a110a-anker-prime-26k-300w-power-bank (2026-12-04, $229.99); not read: www.anker.com refused (curl through the session proxy, CONNECT 403 'no rule or network setting allows this host', 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout)"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -511,7 +618,7 @@
   name: Norbar NorTronic 1/2 in drive electronic torque wrench, 20-200 N m (14.75-147.5 lbf ft), Bluetooth LE (43536)
   vendor: Norbar
   price_usd: 1677.95
-  price_src: "UNVERIFIED: proxy = the 915 MHz twin 43506 at $1,677.95, search extract of https://protorquetools.com/1-2-dr-14-75-147-5-ft-lbs-20-200-nm-norbar-nortronic-electronic-torque-wrench-43506 (2026-12-04); no USD price found for the BLE 43536 (listed at https://www.torquewcs.com.au/catalogue/nortorque-electronic-torque-wrenches/nortonic-200-bluetooth-1-2-, search extract); www.norbar.com answered 403"
+  price_src: "UNVERIFIED: proxy = the 915 MHz twin 43506 at $1,677.95, search extract of https://protorquetools.com/1-2-dr-14-75-147-5-ft-lbs-20-200-nm-norbar-nortronic-electronic-torque-wrench-43506 (2026-12-04); no USD price found for the BLE 43536 (listed at https://www.torquewcs.com.au/catalogue/nortorque-electronic-torque-wrenches/nortonic-200-bluetooth-1-2-, search extract); the 43506 extract also shows 'MSRP:$1,775.61'; not read: www.norbar.com answers curl with a Cloudflare 403 'Attention Required!' page and WebFetch with 403 (2026-12-05), protorquetools.com refused (curl through the session proxy, CONNECT 403, 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout)"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -540,6 +647,49 @@
     order condition, not a settled part: Norbar's BLE data profile in writing, or a written #43513 price. Without one,
     R-SNS-5's torque tool and connected_tools[0] are not buildable live, and the #43513 cost is not in any total. A
     reviewer search for a #43513 price also found none.
+    Rev 2 (2026-12-05): the price is still not read. www.norbar.com (an allowed host) answered curl with a Cloudflare
+    403 "Attention Required!" page (4,546 bytes) and WebFetch with 403; protorquetools.com gave WebFetch ENOTFOUND and
+    proxy CONNECT 403 to curl (cycle-3 scout; the CONNECT 403 re-seen 2026-12-05). The 43506 extract also shows
+    "MSRP:$1,775.61" next to "Now:$1,677.95"; design.md carries $1,775.61 as the conflicts-high value. A 43537
+    extract of $3,090.36 conflicts with the $2,506.94 above (scout extracts 2026-12-05). connected_tools[0].ref_id is
+    now this record (P10), not the parent norbar-nortronic.
+
+- id: sartorius-picus-2-lh-747041
+  category: connected_tool
+  name: Sartorius Picus 2 electronic pipette, 1-channel, 5-120 uL (LH-747041)
+  vendor: Sartorius
+  price_usd: 1170
+  price_src: "UNVERIFIED: search extract 2026-12-04 of https://pipette.com/LH-747041.html (original price $1,170.00, sale $1,116.41), as in data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041; not read: pipette.com refused (curl through the session proxy, CONNECT 403 'no rule or network setting allows this host', 2026-12-05), shop.sartorius.com refused (proxy CONNECT 403 to curl 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout) and www.sartorius.com answers curl with an Akamai 403 'Access Denied' (2026-12-05). Other listings (search extracts 2026-12-04/05): Sartorius 2026 US suggested list $1,310.19, special $917.13 (flyer hosted by Krackeler, refused); Labfilterz $1,046.64; Cenmed $1,716.04 (list $1,906.72); Fisher US punchout $1,698.00; Sartorius 2024 US promo PDF list $1,150"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    pipette_volume_range: {v: [5, 120], src: "https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (product table: LH-747041 Picus 2, 1-Ch, 5-120 ul; read 2026-12-04 per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.pipette_volume_range)", tag: null}
+    volume_increment_ul: {v: 0.1, src: "UNVERIFIED: row 'LH-747041 1 5 - 120 0.10' of the Sartorius pipetting and dispensing catalogue https://www.sartorius.com/download/728686/pipetting-dispensing-catalogue-en-am-l-sartorius-pdf-data.pdf (PDF p.15) as quoted by the cycle-3 scout; curl re-read refused with an Akamai 403 'Access Denied' (2026-12-05)", tag: UNVERIFIED}
+    list_price_usd_2024: {v: 1150, src: "https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (product table: Sugg. List $1,150.00, special $805.00; 'Special offer valid only for the US from January 1, 2024 to December 31, 2024'; per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.list_price_usd_2024)", tag: null}
+    list_price_usd_2026: {v: 1310.19, src: "UNVERIFIED: search extract 2026-12-05 (cycle-3 scout) of a 2026 Sartorius US pipette promotion flyer hosted by Krackeler: suggested list $1,310.19, special $917.13; krackeler.com refused", tag: UNVERIFIED}
+    market_price_usd: {v: [988, 1716.04], src: "UNVERIFIED: search extracts 2026-12-04 (pipettesupplies.com $988, pipette.com $1,170 / $1,116.41, Genesee $1,403.02, Fisher US punchout $1,698.00, Cenmed $1,716.04), per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.market_price_usd", tag: CONFLICT}
+    interface: {v: "Bluetooth and wired USB", src: "https://www.sartorius.com/en/products/oem/dispensing ('connected both wireless via Bluetooth and wired with USB'; 'Contact Us for Integration Help and Documentation'; read 2026-12-04 per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.interface)", tag: null}
+    external_control: {v: "receives commands from an external system and reports back completed actions; semi-automated mode waits for user input", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (FAQ: 'can receive commands / instructions from an external system and report back completed actions'); https://www.sartorius.com/en/products/oem/dispensing ('the pipette waits for user input to complete the commands'); read 2026-12-04 per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.external_control", tag: null}
+    live_interface: {v: "host-commanded (semi-automated) mode over USB or Bluetooth: the assistant sends the step's volume as an aspirate / dispense command, the pipette waits for the user's trigger and reports the completed action; it does not report a volume the user sets by hand", src: "https://www.sartorius.com/en/products/oem/dispensing ('connected both wireless via Bluetooth and wired with USB'; semi-automated mode, 'pipetting instructions are coming from outside and pipette waits for user input to complete the commands'; read 2026-12-04); https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (FAQ, read 2026-12-04); command set from the third-party driver https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md (read with curl 2026-12-05: 'line-based JSON command protocol over a serial connection (USB-CDC or Bluetooth SPP) at 230400 baud'); the vendor API Integration Manual is not public, so the protocol is UNVERIFIED (FM-12)", tag: UNVERIFIED}
+    open_driver: {v: "line-based JSON over USB-CDC or Bluetooth SPP at 230400 baud; host-driven Protocol mode (ENABLE_MOTOR_CONTROL) with aspirate / dispense / blow-out commands in uL (third-party driver; vendor API Integration Manual not redistributed)", src: "https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md (read 2026-12-04, re-read with curl 2026-12-05); licence MIT per https://raw.githubusercontent.com/kelvinchow23/picus2/main/pyproject.toml", tag: UNVERIFIED}
+    driver_volume_rounding: {v: "whole microlitres: the driver sends int(round(volume_ul)), so 84.5 uL goes out as 84 uL (Python rounds a half to the even integer), at the edge of the WL-1 0.5 uL tolerance", src: "https://raw.githubusercontent.com/kelvinchow23/picus2/main/src/picus/pipette.py (read with curl 2026-12-05: def _vol(volume_ul) ... return int(round(float(volume_ul))), used by RUN_ASPIRATE and RUN_DISPENSE; the module docstring says volumes are in microlitres 'the model default unit for a 5000 uL pipette')", tag: null}
+    command_timeout_s: {v: 30, src: "https://raw.githubusercontent.com/kelvinchow23/picus2/main/src/picus/pipette.py (read with curl 2026-12-05: command_timeout: float = 30.0, the wait for a result line); the pipette's own command latency is not published", tag: null}
+    user_set_volume_reporting: {v: "not shown: every source describes host-commanded operation (commands in, completed actions out); no source shows the pipette reporting a volume the user set by hand", src: "UNVERIFIED: https://www.sartorius.com/en/products/oem/dispensing (semi-automated: 'pipetting instructions are coming from outside and pipette waits for user input'); https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (FAQ); https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md; per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.user_set_volume_reporting", tag: UNVERIFIED}
+    mass_g: {v: 100, src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 ('only 100 grams, single-channel 1,000 uL'; the 5-120 uL model's mass is not stated)", tag: UNVERIFIED}
+    battery: {v: "a full working day; recharged in an hour", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (battery text, read 2026-12-04 per data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041.battery)", tag: null}
+  notes: >-
+    Rev 2 connected tool (B-44), hand-held, not head-worn (head mass 0). Facts copied from
+    data/hifi-rev2-options.yaml#rev2-sartorius-picus-2-lh-747041 with their srcs; the driver source was read here.
+    Covers the WL-1 primer volumes (84.5 uL expected, 8.45 uL wrong) and WL-2 t1-t3 (100 uL expected, 10 uL wrong);
+    WL-1 water 422 uL and mix 1056 uL are outside 5-120 uL and stay camera reads. The design uses the host-commanded
+    mode only: the assistant sends the step volume and the pipette acknowledges the completed action, so the check is
+    that the commanded volume equals the procedure value and that the action completed; passive reporting of a
+    user-set volume is not shown (FM-12). The third-party driver rounds to whole microlitres (84.5 -> 84); FM-12 sends
+    84.5 with a decimal and reads GET_MIN_VOLUME / the result line to see whether the firmware takes 0.1 uL steps (the
+    catalogue gives a 0.10 uL increment, UNVERIFIED). Not a gravimetric check. Command latency is not published.
+    Parent record (record-only, cycle 1): data/sensing-compute-power.yaml#sartorius-picus-2. Price: nominal $1,170
+    (the options record's figure); the 2026 Sartorius suggested list $1,310.19 and Cenmed's $1,716.04 are the
+    sensitivity and the conflicts-high value in design.md section 1.
 
 - id: mettler-toledo-me203e
   category: connected_tool
@@ -598,6 +748,9 @@
     quotes a $2,650.00 list (disputed; host not reachable). design.md section 1 carries Krackeler's $2,157.80 as the
     high value and Rice Lake's $2,650 as an unconfirmed risk row. The 'Entris is $205.30 cheaper than the ME203E'
     comparison sets a 2024 list against a 2026 web promotional price.
+    Rev 2 (cycle 3, 2026-12-05): removed from the HiFi BOM and from connected_tools (B-44 'nobal', research/hifi-rev2-trades.md): no
+    scored procedure step's mass_g value is covered by a priced rev 2 tool, the WL-4 masses fall back to camera reads,
+    and its $1,920 line is replaced by the Picus 2 pipette (record sartorius-picus-2-lh-747041). Kept as evidence.
 
 - id: seeed-usb-rs232-isolated-103990383
   category: other
@@ -617,6 +770,7 @@
     (manual section 15.8.1) decide whether a DB9 gender changer or null-modem adapter is also needed (not priced; the
     USB-C port with SBI is the fallback). Seeed's WebFetch path may show a non-US warehouse price (see the J4012 note
     in record seeed-usb31-c-to-a-1m-106990248).
+    Rev 2 (cycle 3, 2026-12-05): removed from the HiFi BOM with the Entris II balance it served. Kept as evidence.
 
 # ------------------------------------------------------------------------------------------------ frame
 - id: hifi-frame-mjf-pa12
@@ -624,7 +778,7 @@
   name: HiFi head frame and strap mounts, MJF PA12 nylon print (three design iterations)
   vendor: any MJF print service
   price_usd: 144
-  price_src: "derived: 3 iterations x 60 g design cap x $0.80/g external MJF rate published at https://team.ucdavis.edu/mjf-3d-printing (search extract); JLC3DP PA12 HP lists from $1.00 per part (https://jlc3dp.com/help/article/pa12s-hp-nylon, search extract)"
+  price_src: "derived: 3 iterations x 60 g design cap x $0.80/g external MJF rate published at https://team.ucdavis.edu/mjf-3d-printing (search extract); JLC3DP PA12 HP lists from $1.00 per part (https://jlc3dp.com/help/article/pa12s-hp-nylon, search extract); neither page read: team.ucdavis.edu refused (curl through the session proxy, CONNECT 403, 2026-12-05) and jlc3dp.com refused (proxy CONNECT 403 to curl, cycle-3 scout); a print-service quote would replace it"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -671,7 +825,7 @@
   name: Shokz OpenComm2 2025 Upgrade bone-conduction headset with boom mic (Bluetooth only)
   vendor: Shokz
   price_usd: 159.95
-  price_src: "UNVERIFIED: search extract of https://shokz.com/products/opencomm2-2025-upgrade (US regular price $159.95 for the Bluetooth-only 2025 Upgrade; $199.95 for the UC version with USB dongle at https://shokz.com/products/opencomm2uc-2025-upgrade; CDW $155.99 at https://www.cdw.com/product/shokz-opencomm2-2025-upgrade-binaural-wireless-headset-black/8210310; extracts 2026-12-04; shokz.com refused)"
+  price_src: "UNVERIFIED: search extract of https://shokz.com/products/opencomm2-2025-upgrade (US regular price $159.95 for the Bluetooth-only 2025 Upgrade; $199.95 for the UC version with USB dongle at https://shokz.com/products/opencomm2uc-2025-upgrade; CDW $155.99 at https://www.cdw.com/product/shokz-opencomm2-2025-upgrade-binaural-wireless-headset-black/8210310; extracts 2026-12-04; a cycle-3 scout extract (2026-12-05) shows the Black variant sold out and an unnamed $163.99 listing; not read: shokz.com refused (curl through the session proxy, CONNECT 403 'no rule or network setting allows this host', 2026-12-05; WebFetch ENOTFOUND, cycle-3 scout)"
   seen: 2026-12-04
   availability: shipping
   specs:

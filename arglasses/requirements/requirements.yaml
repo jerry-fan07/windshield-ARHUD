@@ -20,11 +20,37 @@ reference:
   digit_distance_mm: 300
   head_rate_dps: 30                   # ASSUMED: head rotation during work (registration lag)
   read_head_rate_dps: 10              # ASSUMED: residual head rotation while fixating a label (blur)
-  ocr_min_px: 12                      # ASSUMED: character height for reliable OCR
-  well_pitch_mm: 9.0                  # SBS 96-well plate (ANSI/SLAS 4-2004)
+  # read_head_rate_dps, cycle-3 audit (B-4), kept at 10. Measured head speeds while fixating are 0.68-0.82 deg/s:
+  #   data/requirement-sources.yaml#reqsrc-poletti-2015-fixation-head-speed.head_yaw_speed_mean_dps
+  # About 2.7 deg/s median |yaw| while reading a monitor (UNVERIFIED derivation from mean -1.6, +-3.6 deg/s):
+  #   data/requirement-sources.yaml#reqsrc-poudel-2023-reading-head-velocity.head_yaw_abs_median_dps
+  # General egocentric motion, walking included, has a median of about 12.8 deg/s (UNVERIFIED figure reading), which is
+  # not a reading value:
+  #   data/requirement-sources.yaml#reqsrc-aria-egocentric-rotation-speed.rotation_speed_median_dps
+  # 10 is a conservative pick inside that bracket, so it stays ASSUMED: replace with the head-IMU rate during label
+  # reads in the pilot. Inert today: at 12.8 R-SNS-3 is 0.18 on both tiers, still within target, and the simulator's
+  # blur cut binds only above 27 deg/s.
+  ocr_min_px: 12                      # ASSUMED: centre (50 % point) of the simulator's OCR logistic, in simulator px
+  # ocr_min_px, cycle-3 audit (B-4), kept at 12. It is the logistic's 50 % point (assistant/sim/perception.py
+  # p_text_frame), not a 'reliable OCR' height. The ideal-optics bench reads digit part numbers at 50 % from 5.28 real px
+  # with adaptive preprocessing and 8.90 without, and at 99 % without preprocessing from 12.6 (bench/results/
+  # ocr_main.json fits[10] and fits[6]); simulator px are 1.13 x real px at the centre of the 66 deg frame (bench/README.md,
+  # trap 2), so 6.0 / 10.0 / 14.2 simulator px. The bench is a best case ('a real head camera will need more pixels'),
+  # so 12 stays a conservative ASSUMED centre: replace with the real-camera printed-chart test (bench/README.md gaps).
+  # Inert today: every procedure read is >= 20 simulator px, where the read rate is ~1 for any centre from 6 to 14.2.
+  well_pitch_mm: 9.0                  # SBS 96-well plate (ANSI/SLAS 4-2004); data/display-human-factors.yaml#ansi-slas-microplate-standards.well_pitch_96_mm
+  # sales_tax_rate (P10, cycles/c003/rule-review/P10.md section 4): unscored; read only by the landed-cost line of the
+  # R-BUD-1 derivation (tax = rate x parts total). A rate set anywhere in a design is ignored.
+  sales_tax_rate: 0.0753  # UNVERIFIED: Tax Foundation midyear 2026 (1 July) population-weighted average combined state+local rate, search extract of https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/ (host not allowed)
 
 requirements:
   # ---------- budget ----------
+  # R-BUD-1 (P10, cycles/c003/rule-review/P10.md section 1): bom_total_usd counts `part` lines only, at pre-tax market
+  # price of every part, even one already owned. Shipping, sales tax and tools are outside it and are reported
+  # unscored in the landed-cost line; the phone, laptop and cloud spend stay excluded (README.md). Only the user changes
+  # what R-BUD-1 counts (open question B-53: shipping, sales tax, site-owned instruments). An edit to its metric,
+  # target, zero, weight or hard flag that absorbs shipping, tax or tools without the user's dated written answer is a
+  # refuted claim under Rule 3.
   - id: R-BUD-1
     title: Complete build cost within the tier budget (market price of every part)
     metric: bom_total_usd
@@ -36,6 +62,13 @@ requirements:
     src: user goal
 
   # ---------- display ----------
+  # Convention for R-DSP-3, -4 and -5 (cycle-3 audit, B-4): L (display.luminance_eye_nits) is the virtual image's
+  # luminance at the eye and T (display.transmittance) is the see-through transmittance as worn, including every
+  # protector lens in the line of sight. Both tiers wear the protector on the world side of the display (LoFi: the
+  # OG110AF over the G2; HiFi: the Uvex OTG goggle over the head unit), so the display light reaches the eye without
+  # passing the protector, which dims only the background. CR = 1 + L / (bg x T) (calc/metrics.py _contrast) is then
+  # the physical contrast. 1 + L / (bg x T_glasses) (the G2's 5.90 / 1.153 in cycles/c002/g2-display-path.md) holds
+  # only for a protector between the eye and the combiner, which neither design has.
   - id: R-DSP-1
     title: Diagonal field of view of the display
     metric: fov_diag_deg
@@ -59,7 +92,7 @@ requirements:
     target: {lofi: 1.5, hifi: 2.0}
     zero:   {lofi: 1.1, hifi: 1.2}
     weight: {lofi: 4, hifi: 4}
-    src: ASSUMED (HUD literature uses 1.15-1.5 as a legibility floor; see research/display-human-factors.md)
+    src: "LoFi 1.5: HUD luminance contrast 'required (monochromatic)' 1.5:1 (Weintraub & Ensing 1992, tabulated in FAA DOT/FAA/AM-25/07 Table 4; data/requirement-sources.yaml#reqsrc-faa-am-25-07-hwd-contrast.hud_cr_required_mono; https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=25; secondary, the 1992 study was not opened). HiFi 2.0: ASSUMED, no source found; it lies between that 1.5:1 and the 4:1 AM-25/07 recommends when the background luminance is low (data/requirement-sources.yaml#reqsrc-faa-am-25-07-hwd-contrast.cr_low_background_recommended); replace with a legibility test of the HiFi overlay text over a 250 cd/m2 white bench. Zeros 1.1 / 1.2 lie in the HWD detection thresholds of 1.09-1.2:1 in the same table (data/requirement-sources.yaml#reqsrc-faa-am-25-07-hwd-contrast.hwd_cr_martinsen_2002, .hwd_cr_patterson_2006). See the display convention above."
   - id: R-DSP-4
     title: Overlay contrast ratio on the sunlit ramp (with dimming if fitted)
     metric: cr_ramp
@@ -67,7 +100,7 @@ requirements:
     target: {lofi: 1.15, hifi: 1.4}
     zero:   {lofi: 1.0, hifi: 1.05}
     weight: {lofi: 1, hifi: 5}
-    src: ASSUMED
+    src: "LoFi 1.15: HUD minimum luminance contrast ratio 1.15:1 over a 0-8,000 fL background (Weintraub & Ensing 1992, tabulated in FAA DOT/FAA/AM-25/07 Table 4; data/requirement-sources.yaml#reqsrc-faa-am-25-07-hwd-contrast.hud_cr_min_0_8000_fl; https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26); reference.bg_ramp_cdm2 8,000 cd/m2 is 2,335 fL, inside that range (.bg_ramp_fl). HiFi 1.4: HWD monochromatic luminance contrast 1.4:1 (Rash et al. 1998, same table #page=25; .hwd_cr_mono_rash_1998). Rash et al. 1996 asks > 1.5:1 for day symbology against 3,000 fL (10,279 cd/m2) (.hwd_cr_day_min_at_3000_fl_rash_1996), a stricter anchor at a brighter background than bg_ramp. Both secondary: the FAA report tabulates the studies. Zeros 1.0 / 1.05: ASSUMED (1.0 = overlay invisible). See the display convention above."
   - id: R-DSP-5
     title: See-through transmittance of the clear (undimmed) state
     metric: transmittance
@@ -75,15 +108,15 @@ requirements:
     target: {lofi: 0.6, hifi: 0.7}
     zero:   {lofi: 0.2, hifi: 0.3}
     weight: {lofi: 4, hifi: 4}
-    src: ASSUMED (seeing the work and the hazards indoors; clear Z87.1 lenses are >=0.85)
+    src: "Purpose: seeing the work and the hazards indoors. LoFi 0.6, derived with UNVERIFIED and ASSUMED inputs: keeping the 500 lx laboratory task level (EN 12464-1, UNVERIFIED) on an 800-1,000 lx bench (use-cases.md, ASSUMED) needs T of 0.625 to 0.50 (data/display-human-factors.yaml#stat-effective-illuminance-through-combiner.transmittance_min_for_500lx_at_800lx and .transmittance_min_for_500lx_at_1000lx); 0.6 lies in that range. HiFi 0.7: ASSUMED. Nearby limits classify protector lenses or sunglass filters, not see-through display stacks, so none of them is the target: ANSI/ISEA Z87.1-2020 clear lens >= 0.85 (5.1.2; data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min), ISO 12312-1 category 0 > 0.80 (data/display-human-factors.yaml#iso-12312-1-sunglass-categories.transmittance_cat0_min) and < 0.75 not for twilight or night driving (.transmittance_night_driving_min). Replace with a measured acuity or task-performance floor through the as-worn stack at the hangar's lowest illuminance (300 lx, use-cases.md). T is as worn, protector included (display convention above)."
   - id: R-DSP-6
     title: Focus mismatch between the virtual image and the work at 45 cm (dioptres)
     metric: focus_mismatch_d
     op: "<="
-    target: {lofi: 1.5, hifi: 0.6}
+    target: {lofi: 1.5, hifi: 0.548}
     zero:   {lofi: 2.5, hifi: 1.5}
     weight: {lofi: 2, hifi: 4}
-    src: ASSUMED (comfort zone about +-0.5 D for fused overlays; head-locked glance cues tolerate more)
+    src: "HiFi 0.548 (was 0.6; cycle-3 audit, Rule changes): for world-locked stereo content at the 0.45 m work (vergence 2.222 D), the Shibata et al. 2011 zone of comfort allows focal planes from 1.674 to 2.951 D, a mismatch of 0.548 D with the image behind the work and 0.729 D in front of it; the metric |1/vid - 1/0.45| does not know the side, so the target is the smaller (data/requirement-sources.yaml#reqsrc-shibata-zone-at-work-045m.mismatch_symmetric_d_max, from data/display-human-factors.yaml#shibata-2011-zone-of-comfort, PMC3369815 Eq. 2). LoFi 1.5: ASSUMED; the LoFi image is head-locked glance text at its own distance, not fused with the work, so the zone does not apply (the cost is a refocus between work and image at each glance); replace with a measured glance refocus time or reading-error rate against image distance. Zeros ASSUMED."
   - id: R-DSP-7
     title: World-locked registration error at the work (degrees)
     metric: registration_err_deg
@@ -101,7 +134,7 @@ requirements:
     target: {lofi: 12, hifi: 16}
     zero:   {lofi: 5, hifi: 6}
     weight: {lofi: 6, hifi: 5}
-    src: ASSUMED (OCR needs about 10-20 px character height)
+    src: "ASSUMED (OCR needs about 10-20 px character height). Cycle-3 audit, no change: the ideal-optics bench reads digit part numbers at 99 % from 7.1 real px with adaptive preprocessing and from 12.6 without (bench/results/ocr_main.json fits[10] and fits[6], logistic3 x0.99), i.e. 8.0 and 14.2 in this metric's px (calc/metrics.char_px average px per degree = 1.13 x real px at the frame centre, bench/README.md trap 2). LoFi 12 and HiFi 16 keep a margin above the preprocessed point for real optics whose size is not known; replace with the real-camera printed-chart test (bench/README.md gaps)."
   - id: R-SNS-2
     title: Camera can focus at the working distance (AF or near-fixed focus <= 350 mm)
     metric: camera_near_focus_ok
@@ -116,7 +149,7 @@ requirements:
     target: {lofi: 0.3, hifi: 0.2}
     zero:   {lofi: 1.0, hifi: 0.8}
     weight: {lofi: 2, hifi: 3}
-    src: ASSUMED
+    src: "Derived bracket, margin ASSUMED (cycle-3 audit, no change): on the ideal-optics bench a straight motion smear keeps the exact-read rate at 90 % of the unblurred rate up to 0.24-0.32 of the character height and halves it at 0.35-0.40 (bench/results/ocr_degrade.json curves lot+pn / adapt-format / motion_h and motion_v at h 12, 16, 24 px, ninety_point and half_point; assistant/sim/model.yaml blur_frac_max). LoFi 0.3 is at the top of the 90 % band and HiFi 0.2 below it; a real camera tolerates less than the ideal bench, by an amount not yet measured. Zeros ASSUMED. The head rate is reference.read_head_rate_dps (see its note)."
   - id: R-SNS-4
     title: Voice input works in hangar noise (max noise level with usable ASR, dBA)
     metric: asr_noise_dba
@@ -155,9 +188,9 @@ requirements:
     title: All safety-relevant checks run with no internet (on-device or on-prem)
     metric: offline_capable
     op: "=="
-    target: {lofi: false, hifi: true}
-    weight: {lofi: 1, hifi: 4}
-    src: aviation-mx-domain (export-controlled data), wetlab-domain (IP); lofi may use cloud
+    target: {lofi: null, hifi: true}
+    weight: {lofi: 0, hifi: 4}
+    src: "HiFi: research/aviation-mx-domain.md F6 (per-item export classification; DFARS 252.204-7012 rules out consumer cloud for defence MRO), research/wetlab-domain.md (IP). LoFi may use cloud (README.md track table; whether it does is the user's B-53 decision), so the row does not apply to LoFi. LoFi's cloud cost is reported unscored as egress_off (c003 P6)."
   - id: R-AI-4
     title: Simulated error recall over all use cases (fraction of injected errors alerted)
     metric: sim_recall
@@ -173,7 +206,7 @@ requirements:
     target: {lofi: 0.6, hifi: 0.85}
     zero:   {lofi: 0.2, hifi: 0.4}
     weight: {lofi: 8, hifi: 8}
-    src: use-cases.md (an alert after the commit point is a record, not a catch)
+    src: "use-cases.md (an alert after the commit point is a record, not a catch). Targets (cycle-3 audit, no change) as parity with a human checker of seeded or embedded errors, a cross-domain judgement: no published rate of maintenance errors intercepted before they take effect was found. LoFi 0.6 is about the lower 95 % bound of a single nurse check, 0.663 (0.609-0.714) (data/pilot-protocol.yaml#pilot-src-westbrook-2026-embedded-errors.detection_single_frac). HiFi 0.85 lies inside the trained-checker band: pharmacists 0.877 and licensed practical nurses 0.821 on 812 seeded dispensing errors (data/requirement-sources.yaml#reqsrc-facchinetti-1999-seeded-dispensing-errors.detect_pharmacist_frac, .detect_lpn_frac), experienced nurses' independent double check 0.825 (data/requirement-sources.yaml#reqsrc-westbrook-2026-experience-strata.detect_idc_experienced_frac), THERP checker 0.8 without and 0.9 with written materials (data/requirement-sources.yaml#reqsrc-therp-checker-detection.detect_routine_no_written, .detect_routine_written). Rates that count only errors someone later found (Valenstein 2006, 0.85 before release, data/error-base-rates.yaml#domrate-valenstein-2006-identification.caught_before_release_frac) are upper bounds and are not anchors. Zeros ASSUMED."
   - id: R-AI-6
     title: Simulated false alarms per hour of work
     metric: sim_fa_per_hour
@@ -181,7 +214,7 @@ requirements:
     target: {lofi: 2.0, hifi: 1.0}
     zero:   {lofi: 8.0, hifi: 5.0}
     weight: {lofi: 6, hifi: 6}
-    src: ASSUMED (alert fatigue; see research/procedural-error-detection-ai.md)
+    src: "ASSUMED (alert fatigue; see research/procedural-error-detection-ai.md F6): no published false-alarm-per-hour tolerance for hands-busy work was found (that note's open question Q10). Context only: 72-99 % of clinical alarms are false (data/display-human-factors.yaml#sendelbach-2013-alarm-fatigue.false_alarm_share_min), and aids below about 70 % reliability do worse than no aid (Wickens & Dixon 2007, research/procedural-error-detection-ai.md ref. 48). Replace with a pilot-measured dismissal or compliance rate against false alarms per hour. Basis (cycle-3 audit, no change this cycle): the metric stays the all-hours sim_fa_per_hour because calc/metrics.py exposes no clean-step key; fa_per_hour_clean_steps estimates mostly error-free real work better and runs higher (eval/sim_*.json at 300 runs: LoFi 1.08 vs 0.91, HiFi 0.66 vs 0.60 per hour), so moving to it is a cycle-4 metrics follow-up."
 
   - id: R-AI-7
     title: Simulated confirmation prompts ("I could not see X, please confirm") per hour
@@ -199,7 +232,7 @@ requirements:
     target: {lofi: 0.7, hifi: 0.9}
     zero:   {lofi: 0.3, hifi: 0.5}
     weight: {lofi: 4, hifi: 4}
-    src: "ASSUMED (the outcome that matters is an error stopped before it is irreversible, whichever way)"
+    src: "The outcome that matters is an error stopped before it is irreversible, whichever way. Targets (cycle-3 audit, no change) anchor the catch part only; no source covers prevention by a pre-cue, and the transfer from human checkers in other domains is a judgement. HiFi 0.9 = a THERP checker on a routine task with written materials, HEP 0.1 (data/error-base-rates.yaml#nureg-cr-1278-ch20-heps.hep_checker_misses_routine_written; detection 0.9, 5th-95th percentile 0.5-0.98: data/requirement-sources.yaml#reqsrc-therp-checker-detection.detect_routine_written, .detect_routine_written_band). LoFi 0.7 lies inside the 95 % CI 0.686-0.755 of all nurses' detection of embedded errors, 0.722 (data/pilot-protocol.yaml#pilot-src-westbrook-2026-embedded-errors.detection_overall_frac). Zeros ASSUMED."
 
   # ---------- wearability ----------
   - id: R-WER-1
@@ -241,7 +274,7 @@ requirements:
     op: "=="
     target: {lofi: true, hifi: true}
     weight: {lofi: 2, hifi: 2}
-    src: wetlab-domain
+    src: "wetlab-domain. Scope (cycle-3 audit, no change): 'head-worn parts' is every part worn on the head, including a display under a goggle or a wrap. BMBL 6 BSL-2 B.5 requires lab equipment to be decontaminated after splashes or other potential contamination and before removal from the lab (data/eye-protection-integration.yaml#eyepro-bsl-headworn-decon-finding.bmbl_bsl2_equipment_decon_before_removal), and 29 CFR 1910.1030(d)(4)(ii) requires decontamination after contact with blood or OPIM while its protective coverings are replaced, not credited to the equipment (.osha_bbp_protective_covering_allowed); a cover protects the device only until a breach. CDC 2012 accepts keyboard covers that are themselves disinfected (data/requirement-sources.yaml#reqsrc-cdc-mmwr-2012-diagnostic-lab-practices.keyboard_cover_must_be_disinfected) and WHO LBM4 a physical barrier instead of decontamination (data/requirement-sources.yaml#reqsrc-who-lbm4-portable-devices.barrier_or_decon_before_leaving, UNVERIFIED), but no enclosing cover for see-through glasses was found (data/eye-protection-integration.yaml#eyepro-bsl-headworn-decon-finding.disposable_cover_for_see_through_glasses, UNVERIFIED) and a goggle leaves temples and back open (M12). 70 % ethanol is one BMBL-listed wipe agent (.bmbl_bsc_wipe_agents). Revisit when the WHO text is read and an enclosing cover exists."
   - id: R-SAF-3
     title: Ingress protection of the head-worn parts (IP first digit + second digit, e.g. IP54 -> 54)
     metric: ip_code

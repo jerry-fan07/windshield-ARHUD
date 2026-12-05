@@ -14,3 +14,10 @@
    from an item directly.
 5. **User questions** to copy into B-53 and STATE.md: P10 budget scope (shipping, sales tax, site-owned instruments);
    P6 cloud egress at LoFi sites (egress-off before-commit 0.551 < 0.6 target); P5 wear-gate records are user-only.
+6. **eval/test_sources.py will need the integrator** (rule-reports, issue left 5): `test_url_and_placeholders` asserts
+   the old 0.5 grade for a src form that P11(c) in grader-measured-ladder now grades 0. That test is in eval/, which no
+   item owns; update it to the adopted P11(c) grades as part of the Rule-changes entry, never by weakening the grader.
+7. **Run the unscored reports after the simulator** (rule-reports): `python3 -m assistant.sim.egress --runs 300
+   --also-offsite voice` and `python3 -m assistant.sim.net_benefit` after `assistant.sim.run`; the scorecard must be
+   unchanged by them. STATE.md B-53 line: LoFi with egress off misses R-AI-4/5/8 (0.695 / 0.566 / 0.609 at 300 runs;
+   0.409 before-commit if the phone ASR is a cloud service).

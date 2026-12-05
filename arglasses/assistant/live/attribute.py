@@ -1,0 +1,349 @@
+"""Live step attribution: ties untagged reads to procedure steps, so the engine can run on a live camera.
+
+A live camera, display reader, tool link or microphone returns a string or a value, never the step it belongs to.
+The engine (assistant/engine.py) needs a step on every Obs: it drops a reading whose step is unknown (`observe`, the
+`o.step not in self.s` test) and compares labels by exact string. The Attributor sits between the two. It takes
+untagged Reads and emits engine Obs with an attributed step, or nothing. This is the module the glasses run (rule P4b
+1, cycles/c003/rule-review/P4.md); it imports nothing from assistant.sim or bench.
+
+Position. The attributor keeps its own position p, the step it believes is under way.
+  - It starts at step 0. A 'start' read (the session start) emits step_start for step 0 and leaves p at 0.
+  - An untagged voice 'next' moves p to p + 1 (never past the last step) and emits step_start for that step.
+  - A check read moves p forward only when k_confirm agreeing reads attribute it to a step at most max_jump ahead.
+  - Every move of p clears the vote window: a verdict counts only reads made after p entered the step.
+  - Recognitions (step_seen) are not reads: they are the recogniser's own claim and go to the engine directly.
+
+Votes. Every check read casts a vote for a key (kind, step, verdict). When a key reaches k_confirm votes the
+attributor emits one Obs and clears the key, so k_confirm further votes emit again. Camera frame reads (label text,
+2D code, display digits, tip-over-well) cast one vote each. A reading from an event channel (EVENT_CHANNELS: a
+connected tool's message, a VLM count or detail answer, a zone detection) is already one decided reading and casts
+k_confirm votes.
+
+Label reads. The read string is compared with the expected label E_j and the declared lookalike L_j of every step
+with an object, by the matcher (match.py; DEFAULT_MATCHER). The first rule that applies decides:
+  R1  E_p (the current step's label): agrees with p.
+  R2  L_p (the current step's declared lookalike): wrong-object evidence for p.
+  R3  E_j, p < j <= p + max_jump (nearest first): agrees with j. Emitting it moves p to j. Steps skipped between p
+      and j are NOT marked ok: the engine opens their gates and asks about them.
+  R4  E_{p-1}: late evidence for p-1 if p-1's object is not yet confirmed (a 'next' said before the item was read),
+      else dropped as a completed step's item (the previous tube still in view).
+  R5  L_j, p < j <= p + max_jump, not a label of any step in R1-R4: wrong-object evidence for j, and p moves to j.
+      Without it a wrong item at a step the position has not reached (a missed 'next') would only be asked about.
+  R6  L_{p-1} with p-1's object not yet confirmed: late wrong-object evidence for p-1.
+  R7  E_j, j > p + max_jump, while step p has an object: another step's item at step p, wrong-object evidence for p.
+  R8  anything else is dropped: an item of a step before p - 1 (completed), or a string that names no step (a
+      non-step item, an unread lookalike, a read the matcher rejects).
+  A wrong-object verdict for step j emits only if no read since p entered the step agreed with E_j, and at most once
+  per step. It emits the read string, so the engine's exact compare raises the ALERT. An agreeing verdict emits E_j.
+  What a label read cannot tell: k_confirm reads of an omitted step's item (the tube picked up, never used) confirm
+  that step under R3 or R4, and its gate then does not ask (acceptance (c), assistant/tests/test_live_attribution.py).
+
+Hold (DEFAULT_HOLD = "skip"). A label in view says the item is near, not that the steps before it were done. With
+hold "skip", an R3/R5 label read may move p from p to j > p + 1 only if every step strictly between p and j is
+settled (each of its object, value, count and detail checks confirmed or reported wrong); otherwise the read is held
+(dropped, counted as label:held_<rule>). A move to p + 1 is always allowed. Work readings (value, well, count,
+detail) still move p over unsettled steps: they are read from the work itself. "strict" also requires p itself to be
+settled; "none" is the rule set above without a hold; "never" lets no label read move p (its evidence is still
+emitted, so the engine's own position moves; p moves only on 'next' and work readings).
+Why "skip" (assistant/sim/live_run.py, 100 runs seed 7): with "none", a background read of a label two or three
+steps ahead moved p past steps whose own readings then fell outside the window or behind p, and 'next' then advanced
+from the wrong place; from 0 to 0.5 background reads per minute recall fell 0.744 -> 0.561 (LoFi) and 0.842 -> 0.531
+(HiFi), against 0.722 -> 0.676 and 0.844 -> 0.742 with "skip". "never" holds HiFi best under background reads (0.842
+-> 0.815) but costs LoFi, whose voice 'next' is unreliable over its ASR noise limit, at every rate (0.689 -> 0.634);
+"strict" sits between them (LoFi 0.699 -> 0.680, HiFi 0.840 -> 0.793). The choice rests on the ASSUMED background
+model (data/live-attribution.yaml#live-bg-read-rate) and is reported per hold in sim_<tier>_live.json.
+
+Value and count reads ({kind, value} / {n}). A reading agrees with a step when it lies within that step's tolerance
+(counts: equal). In order: agrees with p (not yet confirmed); agrees with the nearest unconfirmed j ahead within
+max_jump (p moves); agrees with an unconfirmed p-1 (late). A reading that agrees with no step is a wrong reading for
+p if p has that check, else for the nearest unconfirmed step ahead (p moves), else for an unconfirmed p-1, and it
+emits only if no agreeing reading for that step came since p entered it. Repeats of a confirmed step are dropped. A
+reading that agrees only with a step outside [p-1, p+max_jump] is a wrong reading for p if p has that check (as R7),
+else dropped: it is not blamed on a nearer step (an omitted step's neighbour reading its own value further on).
+Well reads: to p if p has wells, else the nearest wells step ahead (p moves), else p-1. Detail reads: to p if p has
+an unconfirmed detail check, else the nearest unconfirmed one ahead (p moves), else an unconfirmed p-1, else p again.
+Zone breaches: to p if p is a zone step, else the nearest zone step in [p-1, p+max_jump]; they never move p.
+
+Every decision is counted in `stats` ("<kind>:<outcome>") for the simulator report.
+"""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+
+from ..events import Obs
+from ..procedure import Procedure
+from .match import DEFAULT_MATCHER, MATCHERS, match
+
+# hold: may a LABEL read move the position past a step whose own check is still due (module docstring, Hold)?
+HOLDS = ("none", "skip", "strict", "never")
+DEFAULT_HOLD = "skip"
+SETTLE_CHECKS = ("object", "value", "count", "detail")
+READ_KINDS = ("start", "next", "label", "value", "well", "count", "detail", "zone_breach")
+# channels whose reading is one decided event, not a camera frame (module docstring, votes)
+EVENT_CHANNELS = frozenset({"tool", "count", "detail", "zone"})
+
+
+@dataclass
+class Read:
+    """One untagged reading. It carries no step: `payload` holds what the sensor returned.
+        start / next   {}                          the session start; the person said "next"
+        label          {text: str}                 a label or 2D-code string, as read (may span lines)
+        value          {kind: str, value: float}   a display or tool value
+        well           {well: int, expected: int}  a dispense; `expected` is the plate-map index the cue shows
+        count          {n: int}                    a counted quantity
+        detail         {ok: bool}                  a fine visual check's answer
+        zone_breach    {}                          an open vessel or a hand left the aseptic zone
+    """
+    t: float
+    kind: str
+    payload: dict = field(default_factory=dict)
+    channel: str = ""
+    t_cap: float | None = None
+    conf: float = 1.0
+
+
+class Attributor:
+    def __init__(self, proc: Procedure, matcher: str = DEFAULT_MATCHER, k_confirm: int = 2, max_jump: int = 3,
+                 event_channels=EVENT_CHANNELS, hold: str = DEFAULT_HOLD):
+        if matcher not in MATCHERS:
+            raise ValueError(f"unknown matcher {matcher!r}; one of {MATCHERS}")
+        if hold not in HOLDS:
+            raise ValueError(f"unknown hold {hold!r}; one of {HOLDS}")
+        self.hold = hold
+        if k_confirm < 1 or max_jump < 1:
+            raise ValueError("k_confirm and max_jump must be >= 1")
+        self.p, self.matcher, self.k, self.max_jump = proc, matcher, int(k_confirm), int(max_jump)
+        self.event_channels = frozenset(event_channels)
+        self.n = len(proc.steps)
+        self.pos = 0
+        self.started = False
+        self.votes: Counter = Counter()  # (kind, step, verdict) -> votes since p entered the current step
+        self.agreed = defaultdict(int)  # (check, step) -> agreeing reads since p entered the current step
+        self.confirmed: set = set()  # (check, step) with an emitted agreeing reading
+        self.wrong_sent: set = set()  # (check, step) with an emitted wrong reading
+        self.stats: Counter = Counter()
+        st = proc.steps
+        self.obj = [j for j in range(self.n) if st[j].object and st[j].object.get("label")]
+        self.E = {j: str(st[j].object["label"]) for j in self.obj}
+        self.L = {j: str(st[j].object.get("lookalike") or "") for j in self.obj}
+
+    # ------------------------------------------------------------------ position and votes
+    def _move(self, j: int, why: str):
+        if j != self.pos:
+            self.stats[f"move:{why}"] += 1
+            self.pos = j
+            self.votes.clear()
+            self.agreed.clear()
+
+    def _weight(self, r: Read) -> int:
+        return self.k if r.channel in self.event_channels else 1
+
+    def _vote(self, key, r: Read) -> bool:
+        """Add the read's votes to key; True (and the key cleared) when it reaches k_confirm."""
+        self.votes[key] += self._weight(r)
+        if self.votes[key] >= self.k:
+            del self.votes[key]
+            return True
+        return False
+
+    def _obs(self, r: Read, kind: str, j: int, data: dict) -> Obs:
+        return Obs(r.t, kind, self.p.steps[j].id, data, r.t_cap, r.channel, r.conf)
+
+    def _has(self, j: int, check: str) -> bool:
+        if not 0 <= j < self.n:
+            return False
+        s = self.p.steps[j]
+        return bool(s.zone) if check == "zone" else bool(getattr(s, check))
+
+    def _ahead(self, check: str, unconfirmed: bool = True):
+        for j in range(self.pos + 1, min(self.pos + self.max_jump, self.n - 1) + 1):
+            if self._has(j, check) and not (unconfirmed and (check, j) in self.confirmed):
+                return j
+        return None
+
+    def _agree(self, check: str, j: int, r: Read, data: dict, out: list, kind: str, move: bool = True):
+        self.agreed[(check, j)] += 1
+        if self._vote((kind, j, "ok"), r):
+            out.append(self._obs(r, kind, j, data))
+            self.confirmed.add((check, j))
+            self.stats[f"{kind}:emit_ok"] += 1
+            if j > self.pos and move:
+                self._move(j, "check")
+
+    def _wrong(self, check: str, j: int, r: Read, data: dict, out: list, kind: str, rule: str, move: bool = True):
+        if self.agreed[(check, j)] or (check, j) in self.wrong_sent:
+            self.stats[f"{kind}:drop_suppressed"] += 1
+            return
+        if self._vote((kind, j, "bad", rule), r):
+            out.append(self._obs(r, kind, j, data))
+            self.wrong_sent.add((check, j))
+            self.stats[f"{kind}:emit_wrong_{rule}"] += 1
+            if j > self.pos and move:
+                self._move(j, "check")
+
+    # ------------------------------------------------------------------ API
+    def feed(self, r: Read) -> list[Obs]:
+        out: list[Obs] = []
+        if r.kind not in READ_KINDS:
+            raise ValueError(f"unknown read kind {r.kind!r}")
+        self.stats[f"{r.kind}:reads"] += 1
+        getattr(self, "_" + r.kind)(r, out)
+        return out
+
+    def _start(self, r: Read, out: list):
+        if not self.started:
+            self.started = True
+            out.append(Obs(r.t, "step_start", self.p.steps[0].id, {}, r.t_cap, r.channel, r.conf))
+
+    def _next(self, r: Read, out: list):
+        self.started = True
+        if self.pos + 1 >= self.n:
+            self.stats["next:at_last_step"] += 1
+            return
+        self._move(self.pos + 1, "next")
+        out.append(Obs(r.t, "step_start", self.p.steps[self.pos].id, {}, r.t_cap, r.channel, r.conf))
+
+    def classify_label(self, text: str) -> tuple[str, int | None, str]:
+        """(verdict, step index, rule) for a label string at the current position: verdict 'ok' | 'wrong' | 'drop'
+        (module docstring, R1-R8)."""
+        p, mj, m = self.pos, self.max_jump, self.matcher
+        e_hit = {j for j in self.obj if match(text, self.E[j], self.L[j], m)}
+        l_hit = {j for j in self.obj if self.L[j] and match(text, self.L[j], self.E[j], m)}
+        if p in e_hit:
+            return "ok", p, "R1"
+        if p in l_hit:
+            return "wrong", p, "R2"
+        ahead = sorted(j for j in e_hit if p < j <= p + mj)
+        if ahead:
+            return "ok", ahead[0], "R3"
+        if p - 1 in e_hit:
+            if ("object", p - 1) in self.confirmed:
+                return "drop", None, "completed"
+            return "ok", p - 1, "R4"
+        ahead = sorted(j for j in l_hit if p < j <= p + mj)
+        if ahead:
+            return "wrong", ahead[0], "R5"
+        if p - 1 in l_hit and ("object", p - 1) not in self.confirmed:
+            return "wrong", p - 1, "R6"
+        if p in self.E and any(j > p + mj for j in e_hit):
+            return "wrong", p, "R7"
+        return "drop", None, ("completed" if any(j < p for j in e_hit) else "nonstep")
+
+    def settled(self, i: int) -> bool:
+        """Step i has no object, value, count or detail check still due (each confirmed or reported wrong)."""
+        return all((c, i) in self.confirmed or (c, i) in self.wrong_sent for c in SETTLE_CHECKS if self._has(i, c))
+
+    def may_pass(self, j: int) -> bool:
+        """May a label read move the position from p to j > p under the hold setting (module docstring, Hold)?"""
+        if self.hold == "never":
+            return True  # evidence is emitted, the position does not move (_label)
+        first = {"none": j, "skip": self.pos + 1, "strict": self.pos}[self.hold]
+        return all(self.settled(i) for i in range(first, j))
+
+    def _label(self, r: Read, out: list):
+        text = str(r.payload.get("text", ""))
+        verdict, j, rule = self.classify_label(text)
+        if verdict != "drop" and j > self.pos and not self.may_pass(j):
+            self.stats[f"label:held_{rule}"] += 1
+            return
+        move = self.hold != "never"
+        if verdict == "drop":
+            self.stats[f"label:drop_{rule}"] += 1
+        elif verdict == "ok":
+            self.stats[f"label:{rule}"] += 1
+            self._agree("object", j, r, {"label": self.E[j]}, out, "object", move)
+        else:
+            self.stats[f"label:{rule}"] += 1
+            self._wrong("object", j, r, {"label": text}, out, "object", rule, move)
+
+    def _numeric(self, r: Read, out: list, check: str, kind: str, data: dict, steps: list, agrees):
+        """Values and counts (module docstring). steps: the steps whose check takes this reading; agrees(j) -> bool."""
+        p, mj = self.pos, self.max_jump
+        ok = [j for j in steps if agrees(j)]
+        unconf = [j for j in ok if (check, j) not in self.confirmed]
+        if p in unconf:
+            return self._agree(check, p, r, data, out, kind)
+        ahead = [j for j in unconf if p < j <= p + mj]
+        if ahead:
+            return self._agree(check, min(ahead), r, data, out, kind)
+        if p - 1 in unconf:
+            return self._agree(check, p - 1, r, data, out, kind)
+        if any(p - 1 <= j <= p + mj for j in ok):
+            self.stats[f"{kind}:drop_repeat"] += 1  # a confirmed nearby step's reading, still on show
+            return
+        if ok:  # agrees only with a step outside [p-1, p+max_jump]: wrong for p if p takes it (as R7), else dropped
+            if p in steps:
+                return self._wrong(check, p, r, data, out, kind, "far")
+            self.stats[f"{kind}:drop_far"] += 1
+            return
+        if p in steps:
+            return self._wrong(check, p, r, data, out, kind, "here")
+        ahead = [j for j in steps if p < j <= p + mj and (check, j) not in self.confirmed]
+        if ahead:
+            return self._wrong(check, min(ahead), r, data, out, kind, "ahead")
+        if p - 1 in steps and (check, p - 1) not in self.confirmed:
+            return self._wrong(check, p - 1, r, data, out, kind, "late")
+        self.stats[f"{kind}:drop_nostep"] += 1
+
+    def _value(self, r: Read, out: list):
+        kind, v = r.payload.get("kind"), float(r.payload["value"])
+        st = self.p.steps
+        steps = [j for j in range(self.n) if st[j].value and st[j].value["kind"] == kind]
+        self._numeric(r, out, "value", "value", {"kind": kind, "value": v}, steps,
+                      lambda j: abs(v - st[j].value["expected"]) <= st[j].value["tol"])
+
+    def _count(self, r: Read, out: list):
+        n, st = int(r.payload["n"]), self.p.steps
+        steps = [j for j in range(self.n) if st[j].count]
+        self._numeric(r, out, "count", "count", {"n": n}, steps, lambda j: st[j].count["expected"] == n)
+
+    def _well(self, r: Read, out: list):
+        p = self.pos
+        j = p if self._has(p, "wells") else self._ahead("wells", unconfirmed=False)
+        if j is None and self._has(p - 1, "wells"):
+            j = p - 1
+        if j is None:
+            self.stats["well:drop_nostep"] += 1
+            return
+        data = {"well": int(r.payload["well"]), "expected": int(r.payload["expected"])}
+        if self._vote(("well", j, data["well"], data["expected"]), r):
+            out.append(self._obs(r, "well", j, data))
+            self.confirmed.add(("wells", j))
+            self.stats["well:emit"] += 1
+            if j > self.pos:
+                self._move(j, "check")
+
+    def _detail(self, r: Read, out: list):
+        p = self.pos
+        if self._has(p, "detail") and ("detail", p) not in self.confirmed:
+            j = p
+        else:
+            j = self._ahead("detail")
+            if j is None and self._has(p - 1, "detail") and ("detail", p - 1) not in self.confirmed:
+                j = p - 1
+            if j is None and self._has(p, "detail"):
+                j = p
+        if j is None:
+            self.stats["detail:drop_nostep"] += 1
+            return
+        ok = bool(r.payload["ok"])
+        if self._vote(("detail", j, ok), r):
+            out.append(self._obs(r, "detail", j, {"ok": ok}))
+            if ok:
+                self.confirmed.add(("detail", j))
+            self.stats[f"detail:emit_{'ok' if ok else 'bad'}"] += 1
+            if j > self.pos:
+                self._move(j, "check")
+
+    def _zone_breach(self, r: Read, out: list):
+        p = self.pos
+        cands = [j for j in range(max(p - 1, 0), min(p + self.max_jump, self.n - 1) + 1) if self._has(j, "zone")]
+        if not cands:
+            self.stats["zone_breach:drop_nostep"] += 1
+            return
+        j = min(cands, key=lambda j: (abs(j - p), j < p))  # p itself, then the nearest, ahead before behind
+        if self._vote(("zone", j, r.t), r):
+            out.append(self._obs(r, "zone_breach", j, {}))
+            self.stats["zone_breach:emit"] += 1
+
