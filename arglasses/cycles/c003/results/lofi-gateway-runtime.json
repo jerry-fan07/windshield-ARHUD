@@ -1,0 +1,45 @@
+{
+ "id": "lofi-gateway-runtime",
+ "role": "builder",
+ "title": "LoFi builder slot: Pi-hosted G2 gateway runtime (B-11 gateway half) and a dry-run bring-up check with the M28 RAM logger (B-8 bring-up)",
+ "status": "done",
+ "report": "cycles/c003/lofi-gateway-runtime.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 15,
+  "refuted": 2,
+  "unverifiable": 1
+ },
+ "summary": "The fixer reproduced and fixed the lenses' main defect: held ASK/ALERT blocks were dropped silently. Same-gate ASKs replaced each other on screen, and the RII ASK lost its guard exemption when a CUE was placed below it. Same-gate ASKs now merge, the exemption-dependent ASK is placed last, held blocks are added only after a guard check, CUEs shrink to make room, and every remaining drop is logged (sweep: 127 silent to 19 reported). Also fixed: long tokens split by inserted spaces, POSTs routed through http_proxy, ALERT spacing, retry timing, provenance hashes, the bring-up record's M3 label, M28 swpin_zero and the protocol gate, and the README scope for B-8, M1 and M28. Item tests went from 48 to 58 passing; the full suite's only failure is in a file this item does not own.",
+ "rule_changes": [],
+ "issues_left": [
+  "Line counting from the font instead of 31 characters per line. Do this once the M14 photographs show the stock fast_text font matches the @evenrealities/pretext 0.1.4 tables: count with the ASCII advance table against 568 px, with a one-line margin. Acceptance: the 15-seed sweep (8 procedures x 49 x seeds 0-14) shows 0 same-instant replacements, and a photographed full screen of the longest ASK block is not clipped.",
+  "Residual same-gate overflow (16 of 1,218 ASKs). Merge as many items as fit, carry the rest in a second merged block, or use a guard-checked compact form. Acceptance: the 15-seed sweep reports at most 3 drops, and every drop is still listed in Rendered.dropped.",
+  "M1 probe. 1,000 cue-size POSTs at queue intervals of 100, 50, 20 and 8 ms, with per-POST host send and reply times. Non-DRYRUN only with --unit-id on a Pi 5. Acceptance: a dry run against the mock writes a DRYRUN P2(a) record with n = 1000 per interval, and a test asserts that no POST is reordered or dropped.",
+  "M1/M3/M4 analysis harnesses. Join cues.jsonl (t_render_unix, t_send_final_unix) to photodiode or 240 fps photon times. Acceptance: a synthetic fixture with known offsets returns the expected median and p95 on both time bases.",
+  "G2 touch input. Map gateway /ws glasses.touch single_tap to step_start for engine.cur+1 on channel 'touch'. Acceptance: a recorded WebSocket frame sequence or a mock /ws yields exactly one step_start, and an unknown gesture yields none.",
+  "Android relay backend and phone-leg bring-up (B-11 remainder and B-8 phone leg). Acceptance: a backend implementing the same Backend.send, a replay through a fake relay that shows one send per Alert in order, and `check --path phone` passing on fixtures.",
+  "M27 step 1 remainder. Add a glasses.mic_audio frame count and a glasses.touch event wait to check. Acceptance: PASS on a dry run against a mock /ws, and FAIL when no frame arrives."
+ ],
+ "followups": [
+  "STATE.md (orchestrator): replace 'Not ready: ... bring-up script (B-8), runtime (B-11)' with 'runtime: gateway path dry-run ready (build/lofi); Android relay backend remains'. Check: STATE.md Build status no longer lists B-8, and B-11 is named only for the Android relay.",
+  "Make build/lofi committable (user decides on .gitignore): add a `!arglasses/build/` exception or force-add. Check: `git status --short arglasses/build/lofi` lists the 18 files.",
+  "Android enterprise-SDK relay backend (after M27 passes). Check: a backend with the same Backend interface, and a replay test through a fake relay shows one send per Alert, in order.",
+  "Live input loop in lofi_runtime: poll SwitchReader and a Recognizer alongside a live Source. Check: a test feeds a pipe-fed press during a live run and engine.cur advances by exactly 1.",
+  "Real offline speech recognizer behind the Recognizer interface. Check: a recorded 'next' WAV fixture maps to the 'next' command in a test.",
+  "Live camera/OCR Source once assistant/live (P4b) lands. Check: `lofi_runtime.py --live` with a fake Source produces the same cues.jsonl schema and one POST per Alert.",
+  "M1 analysis harness: join cues.jsonl t_send_unix to photodiode or 240 fps photon times. Check: a synthetic fixture with known offsets gives the expected median and p95.",
+  "M3 10-minute frame-drop counter at 4608x2592 and 2304x1296p56, plus the M2 relay echo and the M4 engine-step timer. Check: each writes a DRYRUN-headed P2(a) record in a dry run.",
+  "Wizard-of-Oz endpoint (research/pilot-protocol.md 7.3): operator text goes through the guard and is logged only to a sidecar file. Check: forbidden text never reaches the mock, and the sidecar holds it.",
+  "Default-deny egress wrapper (P6, deferred R-DAT-1 clause). Check: a test shows a non-allow-listed host is refused.",
+  "Carrier and mount CAD after B-57 route C (item lofi-rev1-2).",
+  "STATE.md (orchestrator): change Build status to 'runtime (B-11): gateway path dry-run ready (build/lofi/runtime); Android relay backend remains. bring-up script (B-8): gateway path dry-run ready (build/lofi/bringup); phone leg and mount/clip CAD remain'. Check: B-11 is named only for the relay, and B-8 only for the phone leg and CAD.",
+  "designer-lofi: design.md section 6a says 'No work item writes under build/'. CYCLE.md Rule 5 reserves only build/<track>/safety/, and CYCLE.md L106 lets builder items own build/<track>/. Suggest 'under build/lofi/safety/'.",
+  "guard owner (B-35): consider reading the ASK uncertainty exemption per line or per block, so composed screens no longer need ordering rules. Check: guard.check('ASK: <RII ASK>\\nCUE: x') == [] while \"...'X'. RII closed.\" is still blocked.",
+  "Real ASR (Vosk through the gateway mic and liblc3, design rev 1.2) behind the Recognizer interface. Check: a recorded 'next' WAV maps to 'next'.",
+  "Live camera/OCR Source after assistant/live (P4b), plus a live input loop. Check: `--live` with a fake Source writes the same cues.jsonl schema with one POST per Alert, and a pipe-fed press advances engine.cur by exactly 1.",
+  "Carrier, mount and clip CAD, STL instructions and wiring diagram, after B-57 route C (item lofi-rev1-2).",
+  "Stretch pieces not built: the Wizard-of-Oz endpoint (pilot-protocol 5.4; sidecar-only, guard on operator text) and a default-deny egress wrapper (P6, R-DAT-1)."
+ ]
+}

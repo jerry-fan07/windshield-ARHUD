@@ -18,26 +18,33 @@
     acc_pct_unseen_0db: {v: 78.86, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Unseen Noises, column 0)", tag: null}
     acc_pct_unseen_5db: {v: 86.87, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Unseen Noises, column 5)", tag: null}
     acc_pct_unseen_10db: {v: 91.92, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Unseen Noises, column 10)", tag: null}
+    acc_pct_unseen_15db: {v: 93.66, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Unseen Noises, column 15)", tag: null}
+    acc_pct_unseen_20db: {v: 94.58, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Unseen Noises, column 20)", tag: null}
     acc_pct_unseen_clean: {v: 96.13, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Unseen Noises, column Clean)", tag: null}
     acc_pct_seen_m10db: {v: 51.26, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, SNR (dB) - Seen Noises, column -10)", tag: null}
     acc_pct_seen_m5db: {v: 67.61, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column -5)", tag: null}
     acc_pct_seen_0db: {v: 82.27, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column 0)", tag: null}
     acc_pct_seen_5db: {v: 90.48, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column 5)", tag: null}
     acc_pct_seen_10db: {v: 93.43, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column 10)", tag: null}
+    acc_pct_seen_15db: {v: 94.08, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column 15)", tag: null}
+    acc_pct_seen_20db: {v: 95.36, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column 20)", tag: null}
     acc_pct_seen_clean: {v: 96.09, src: "https://arxiv.org/pdf/2211.10565v2#page=4 (Table 1, K = 40, log-Mel row, Seen Noises, column Clean)", tag: null}
     test_utterances_per_noise_snr: {v: 497, src: "https://arxiv.org/pdf/2211.10565v2#page=2 (Sec. 3.1: 'The training, validation and test sets contain 3,699, 427 and 497 utterances, respectively, from each combination of noise type and SNR level')", tag: null}
     classes_n: {v: 11, src: "https://arxiv.org/pdf/2211.10565v2#page=2 (Sec. 3.2.2: 'the 10 standard keywords of the GSCD ... plus the filler (i.e., non-keyword) class')", tag: null}
     trained_models_n: {v: 5, src: "https://arxiv.org/pdf/2211.10565v2#page=2 (Sec. 3.2.2: 'every KWS experiment is repeated 5 times by training 5 different acoustic models'; Table 1 values are averages across the 5)", tag: null}
   notes: >-
     Noise and SNRs (Sec. 3.1, PDF p.2): training and validation noise types are vehicle interior, factory 1, bus,
-    pedestrian street, white noise, babble, machine gun and F-16 cockpit, at {0, 5, 10, 15, 20} dB; the test set adds
-    {-10, -5} dB and splits noise into seen (vehicle interior, factory 1, bus, pedestrian street) and unseen (factory 2,
-    Buccaneer jet cockpit, cafe, street junction), from NOISEX-92 and CHiME-3. The log-Mel rows are identical in v1
+    pedestrian street, white noise, babble, machine gun and F-16 cockpit, at {0, 5, 10, 15, 20} dB, so the model is
+    multi-condition trained on noise of the same kinds as the unseen set; the test set adds {-10, -5} dB and splits
+    noise into seen (vehicle interior, factory 1, bus, pedestrian street) and unseen (factory 2, Buccaneer jet
+    cockpit, cafe, street junction), from NOISEX-92 and CHiME-3: only those recordings are absent from training, not
+    jet-cockpit or factory noise as such. The log-Mel rows are identical in v1
     (19 Nov 2022) and v2 (23 Feb 2023). The paper does not say how SNR is measured (over the whole 1 s clip or over
     the speech-active part, weighted or not); that is in its reference [8] (López-Espejo, Tan and Jensen, IEEE/ACM
     TASLP 29:2254-2266, 2021, doi 10.1109/TASLP.2021.3092567), not read (vbn.aau.dk and par.nsf.gov are not reachable
     from this sandbox). Isolated read words, one per 1 s clip; no Lombard speech; 'next' is not a keyword. Use in the
-    simulator: the relative loss between +6 dB and the setting SNR maps asr_ok_in_spec to asr_ok_over_spec
+    simulator: the loss at the setting SNR relative to the curve's mean over 6-24 dB in 3 dB steps (the SNR range
+    whose average asr_ok_in_spec's benchmark reports) maps asr_ok_in_spec to asr_ok_over_spec
     (research/sim-live-constants.md).
 
 - id: stat-kws-accuracy-snr-mork-2024
@@ -58,11 +65,47 @@
     acc_unseen_5db: {v: 0.765, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Data2Vec - denoising row, column 5)", tag: null}
     acc_unseen_10db: {v: 0.823, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Data2Vec - denoising row, column 10)", tag: null}
     acc_clean: {v: 0.876, src: "https://arxiv.org/pdf/2403.18560#page=4 (Tables 4 and 5, Data2Vec - denoising row, column clean)", tag: null}
+    acc_seen_15db: {v: 0.854, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Data2Vec - denoising row, column 15)", tag: null}
+    acc_seen_20db: {v: 0.868, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Data2Vec - denoising row, column 20)", tag: null}
+    acc_unseen_15db: {v: 0.855, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Data2Vec - denoising row, column 15)", tag: null}
+    acc_unseen_20db: {v: 0.871, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Data2Vec - denoising row, column 20)", tag: null}
+    acc_seen_baseline_clean_m5db: {v: 0.236, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-Clean row, column -5)", tag: null}
+    acc_seen_baseline_clean_0db: {v: 0.370, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-Clean row, column 0)", tag: null}
+    acc_seen_baseline_clean_5db: {v: 0.509, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-Clean row, column 5)", tag: null}
+    acc_seen_baseline_clean_10db: {v: 0.629, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-Clean row, column 10)", tag: null}
+    acc_seen_baseline_clean_15db: {v: 0.717, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-Clean row, column 15)", tag: null}
+    acc_seen_baseline_clean_20db: {v: 0.769, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-Clean row, column 20)", tag: null}
+    acc_unseen_baseline_clean_m5db: {v: 0.212, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-clean row, column -5)", tag: null}
+    acc_unseen_baseline_clean_0db: {v: 0.376, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-clean row, column 0)", tag: null}
+    acc_unseen_baseline_clean_5db: {v: 0.548, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-clean row, column 5)", tag: null}
+    acc_unseen_baseline_clean_10db: {v: 0.661, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-clean row, column 10)", tag: null}
+    acc_unseen_baseline_clean_15db: {v: 0.738, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-clean row, column 15)", tag: null}
+    acc_unseen_baseline_clean_20db: {v: 0.783, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-clean row, column 20)", tag: null}
+    acc_seen_baseline_mtr_m5db: {v: 0.390, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-MTR row, column -5)", tag: null}
+    acc_seen_baseline_mtr_0db: {v: 0.536, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-MTR row, column 0)", tag: null}
+    acc_seen_baseline_mtr_5db: {v: 0.648, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-MTR row, column 5)", tag: null}
+    acc_seen_baseline_mtr_10db: {v: 0.720, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-MTR row, column 10)", tag: null}
+    acc_seen_baseline_mtr_15db: {v: 0.760, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-MTR row, column 15)", tag: null}
+    acc_seen_baseline_mtr_20db: {v: 0.783, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 4, Baseline-MTR row, column 20)", tag: null}
+    acc_unseen_baseline_mtr_m5db: {v: 0.341, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-MTR row, column -5)", tag: null}
+    acc_unseen_baseline_mtr_0db: {v: 0.517, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-MTR row, column 0)", tag: null}
+    acc_unseen_baseline_mtr_5db: {v: 0.640, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-MTR row, column 5)", tag: null}
+    acc_unseen_baseline_mtr_10db: {v: 0.714, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-MTR row, column 10)", tag: null}
+    acc_unseen_baseline_mtr_15db: {v: 0.761, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-MTR row, column 15)", tag: null}
+    acc_unseen_baseline_mtr_20db: {v: 0.784, src: "https://arxiv.org/pdf/2403.18560#page=4 (Table 5, Baseline-MTR row, column 20)", tag: null}
+    acc_clean_baseline_clean: {v: 0.832, src: "https://arxiv.org/pdf/2403.18560#page=4 (Tables 4 and 5, Baseline-clean row, column clean)", tag: null}
+    acc_clean_baseline_mtr: {v: 0.800, src: "https://arxiv.org/pdf/2403.18560#page=4 (Tables 4 and 5, Baseline-MTR row, column clean)", tag: null}
+    keywords_n: {v: 35, src: "https://arxiv.org/pdf/2403.18560#page=2 (Sec. 3.1: '105 829 relatively clean recordings of 35 different keywords')", tag: null}
+    labelled_training_frac: {v: 0.2, src: "https://arxiv.org/pdf/2403.18560#page=2 (Sec. 3.1: 'only 20 % of the labelled data are available for supervised training')", tag: null}
   notes: >-
-    Context for asr_ok_over_spec only (a bracket, not the mapping): a low-data transformer (fine-tuned on a reduced
-    Speech Commands V2 training set, clean accuracy 0.876), unseen noise = babble and cafe (p.2). Relative to its own
-    +6 dB point, 0.97 x acc(-3.6 dB) / acc(+6 dB) is 0.68 (seen) and 0.63 (unseen) at LoFi's hangar SNR
-    (research/sim-live-constants.md).
+    Context for asr_ok_over_spec only (a bracket, not the mapping): per-SNR accuracy on Speech Commands V2 (35
+    keywords), with only 20 % of the labelled training data used for supervised training, so clean accuracy is 0.80-0.89
+    (Data2Vec-denoising 0.876); noisy training adds BUS, PED, STR or SSN noise at a random SNR in {-10, ..., 20} dB,
+    and the unseen noises are babble and cafe (Sec. 3.1, p.2). The Baseline-clean model is trained on clean data
+    only and Baseline-MTR is multi-condition trained (Table 2). Mapped as in research/sim-live-constants.md
+    (0.97 x acc(-3.6 dB) / mean acc over 6-24 dB in 3 dB steps, 21 and 24 dB held at the 20 dB value), at LoFi's
+    hangar SNR: Data2Vec-denoising 0.63 (seen) and 0.58 (unseen); Baseline-MTR 0.56 / 0.51; Baseline-clean 0.39 /
+    0.35. With the +6 dB point anchor instead of the band mean: 0.68 / 0.63, 0.63 / 0.58 and 0.50 / 0.44.
 
 - id: stat-eye-in-orbit-daily-zheng-2025
   category: statistic
@@ -151,7 +194,7 @@
     object_related_act_s: {v: 3.3, src: "https://raw.githubusercontent.com/robots-that-learn/robots-that-learn.github.io/main/resources/teamaking-land-mennie-rusted-1999.pdf (p.1311 abstract: 'Each object-related act that did not involve a waiting period lasted an average of 3.3 s')", tag: null}
     body_leads_first_saccade_s: {v: 0.61, src: "https://raw.githubusercontent.com/robots-that-learn/robots-that-learn.github.io/main/resources/teamaking-land-mennie-rusted-1999.pdf (p.1317: the trunk movement precedes the first saccade to the object by 0.61 s)", tag: null}
   notes: >-
-    Read from a third-party copy of the article on GitHub (8 pages, pp.1311-1318); the title, journal, volume, pages
+    Read from a third-party copy of the article on GitHub (18 pages, pp.1311-1328); the title, journal, volume, pages
     and authors match Crossref (https://api.crossref.org/works/10.1068/p2935). p.1317: 'most of these delays lie
     between 0 and 1 s'. Derived: manipulation onset at 0.56 / 3.3 = 0.17 of an object-related act. Context for
     model.yaml cue_lead_frac.
@@ -187,10 +230,10 @@
   seen: 2026-12-05
   availability: unknown
   specs:
-    ap_hand: {v: 89.6, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full model row, Hand)", tag: null}
-    ap_object: {v: 63.9, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full model row, Obj)", tag: null}
-    ap_hand_object: {v: 46.9, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full model row, H+O: a hand counts only if it 'has the correct object associated with it')", tag: null}
-    ap_all: {v: 38.5, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full model row, All)", tag: null}
+    ap_hand: {v: 89.6, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full row, Hand)", tag: null}
+    ap_object: {v: 63.9, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full row, Obj)", tag: null}
+    ap_hand_object: {v: 46.9, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full row, H+O: a hand counts only if it 'has the correct object associated with it')", tag: null}
+    ap_all: {v: 38.5, src: "https://arxiv.org/pdf/2006.06669#page=6 (Table 4, Full row, All)", tag: null}
   notes: >-
     Checked for model.yaml assoc_err and not usable: the object is assigned as 'the object whose center closest
     matches the hand's bounding box center plus its offset vector', and the drop from Hand 89.6 to H+O 46.9 mixes
