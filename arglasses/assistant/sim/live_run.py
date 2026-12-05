@@ -37,8 +37,9 @@ constants). simulate_mode() below repeats run.simulate's loop and summary maths 
 (it adds precue_check, the attribution counts and the injection pairs); tests check that oracle mode reproduces
 run.simulate's summary with step_tag "oracle", and run.simulate's write path (modes_block) checks that the scored
 mode's brief here equals its headline. Constants: assistant/sim/model.yaml bg_read_per_min (per setting, ASSUMED; P4b
-3, moved there at the switch; data/live-attribution.yaml#live-bg-read-rate is read only if model.yaml has no such key),
-data/live-attribution.yaml (the sweeps; max_jump; hold); k_confirm is the design's
+3, moved there at the switch and read only there: data/live-attribution.yaml#live-bg-read-rate is no longer read),
+data/live-attribution.yaml (the sweeps; max_jump; hold; the voice false-accept rate, whose default 0 per hour is in
+the scored path, see modes_block); k_confirm is the design's
 ai.policy.k_confirm; max_jump the engine policy's (Policy default 3, which neither design sets); the label matcher
 is the design's ai.policy.label_matcher (both declare exact; matcher_for), else the data record's matcher_default.
 """
@@ -64,6 +65,12 @@ from .untagged import SENTINELS, convert
 DATA = ROOT / "data" / "live-attribution.yaml"
 MODEL_SRC = yaml.safe_load((ROOT / "assistant" / "sim" / "model.yaml").read_text())  # read-only ({k: {v, src}})
 HOLD = DEFAULT_HOLD
+# Voice false 'next' accepts per hour in the scored live mode (run.run_once passes none, so this default applies):
+# 0, ASSUMED (data/live-attribution.yaml#live-attribution-sweeps.voice_false_accept_per_hour_default; critique #8,
+# B-51). Not a model.yaml constant: the P4 judge left its placement to finding #8 (cycles/c003/rule-review/P4.md,
+# "Rejected"), because the rate depends on the design's microphone and recogniser. sim_<tier>.json names it
+# (modes_block). The value is unchanged by the switch; it entered the headline with it.
+SCORED_FALSE_ACCEPT_PER_HOUR = 0.0
 MODES = ("oracle", "live")
 SUMMARY_KEYS = ("recall", "caught_before_commit", "protected", "fa_per_hour", "asks_per_hour",
                 "ask_precision_at_base_rates")
@@ -79,7 +86,7 @@ HOOKS_FOR_CYCLE4 = [  # the cycle-3 list of what the P4b 6 switch needed; status
     "LANDED (cycle 4): sim_<tier>.json carries both modes and the bg sweep 0 / 0.5 / 2 with its monotonicity check "
     "(modes_block, P4b 4 and 5).",
     "LANDED (cycle 4): bg_read_per_min is an ASSUMED {v: {lab_bench, bsc, hangar, ramp}, src} entry of "
-    "assistant/sim/model.yaml (P4b 3); perception.BG_READ_PER_MIN exposes it and constants() reads it first.",
+    "assistant/sim/model.yaml (P4b 3); perception.BG_READ_PER_MIN exposes it and constants() reads it only there.",
     "KEPT: perception.py keeps its sentinels ('NEIGHBOUR ITEM', 'MISREAD'); untagged.convert replaces them with real "
     "strings from the trace on its own generator, so observe() and the oracle draws are unchanged.",
     "KEPT: assistant/modality.py knows the physical channels only; live reads keep them (background reads 'text', "
@@ -96,19 +103,18 @@ HOOKS_FOR_CYCLE4 = [  # the cycle-3 list of what the P4b 6 switch needed; status
 
 # ---------------------------------------------------------------------------------------------- constants
 def constants() -> dict:
-    """The live-mode constants from data/live-attribution.yaml, each with its src. bg_read_per_min comes from
-    assistant/sim/model.yaml (key bg_read_per_min, v a {setting: rate} map; perception.MODEL), where the cycle-4 P4b 6
-    switch put it (P4b 3); the data record's bg_read_per_min_* specs are read only if model.yaml has no such key."""
+    """The live-mode constants, each with its src. bg_read_per_min comes only from assistant/sim/model.yaml (key
+    bg_read_per_min, v a {setting: rate} map; perception.MODEL), where the cycle-4 P4b 6 switch put it: "Live mode
+    cannot be scored while the constant sits anywhere else" (P4b 3). The rest come from data/live-attribution.yaml.
+    data/live-attribution.yaml#live-bg-read-rate is not read, so retiring that record breaks nothing."""
     recs = {r["id"]: r for r in yaml.safe_load(DATA.read_text())}
-    rate = recs["live-bg-read-rate"]["specs"]
     sw = recs["live-attribution-sweeps"]["specs"]
     pol = recs["live-attributor-policy"]["specs"]
-    if "bg_read_per_min" in MODEL_SRC:
-        m = MODEL_SRC["bg_read_per_min"]
-        bg = {s: dict(v=float(m["v"][s]), src=m["src"], where="assistant/sim/model.yaml") for s in SETTINGS}
-    else:
-        bg = {s: dict(v=float(rate[f"bg_read_per_min_{s}"]["v"]), src=rate[f"bg_read_per_min_{s}"]["src"],
-                      where="data/live-attribution.yaml#live-bg-read-rate") for s in SETTINGS}
+    if "bg_read_per_min" not in MODEL_SRC:
+        raise KeyError("assistant/sim/model.yaml has no bg_read_per_min: live mode reads its background rate only "
+                       "there (rule P4b 3, cycles/c003/rule-review/P4.md)")
+    m = MODEL_SRC["bg_read_per_min"]
+    bg = {s: dict(v=float(m["v"][s]), src=m["src"], where="assistant/sim/model.yaml") for s in SETTINGS}
     return dict(
         bg_read_per_min=bg,
         bg_sweep=[float(x) for x in sw["bg_read_sweep_per_min"]["v"]],
@@ -141,7 +147,7 @@ def matcher_for(params) -> tuple[str, str]:
 
 # ---------------------------------------------------------------------------------------------- one run
 def run_once_mode(proc, params, ref, rng, inject, mode: str = "oracle", *, seed: int = 0, run: int = 0,
-                  bg_per_min=0.0, false_accept_per_hour: float = 0.0, matcher: str | None = None,
+                  bg_per_min=0.0, false_accept_per_hour: float = SCORED_FALSE_ACCEPT_PER_HOUR, matcher: str | None = None,
                   max_jump: int | None = None, hold: str = HOLD, due: str = DEFAULT_DUE, bg_include_current=False,
                   info: dict | None = None):
     """run.run_once in either mode (module docstring). Returns (trace, alerts). matcher None: the design's
@@ -192,7 +198,7 @@ def run_once_mode(proc, params, ref, rng, inject, mode: str = "oracle", *, seed:
 
 # ---------------------------------------------------------------------------------------------- Monte Carlo
 def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_per_min=None,
-                  false_accept_per_hour: float = 0.0, matcher: str | None = None, max_jump: int | None = None,
+                  false_accept_per_hour: float = SCORED_FALSE_ACCEPT_PER_HOUR, matcher: str | None = None, max_jump: int | None = None,
                   hold: str = HOLD, due: str = DEFAULT_DUE, bg_include_current=False, params=None,
                   pairs: list | None = None) -> dict:
     """run.simulate's loop and summary around run_once_mode (run.py has no hook; module docstring). Writes nothing.
@@ -485,9 +491,18 @@ def modes_block(tier: str, runs: int, seed: int, scored_mode: str, params=None, 
     if scored is not None and scored["summary"] != modes[scored_mode]["summary"]:
         raise RuntimeError(f"{tier}: run.simulate's {scored_mode} summary differs from live_run's {scored_mode} brief "
                            "at the same seed and runs (common random numbers broken)")
+    c = constants()
+    fa = dict(v=SCORED_FALSE_ACCEPT_PER_HOUR, src=c["false_accept_per_hour_src"], scored=scored_mode == "live",
+              where="assistant/sim/live_run.py SCORED_FALSE_ACCEPT_PER_HOUR (run.run_once passes none); the data "
+                    "record data/live-attribution.yaml#live-attribution-sweeps.voice_false_accept_per_hour_default "
+                    f"holds {c['false_accept_per_hour']:g}",
+              note="voice false 'next' accepts per hour in live mode; not in sim_model_grade (not a model.yaml "
+                   "constant). Cycle 3, bg 0.5, 300 runs, seed 7: at 10/h LoFi R-AI-4 0.667 -> 0.579, HiFi 0.759 -> "
+                   "0.514 (cycles/c003/live-step-attribution.md, Sweeps); live_run's false_accept_sweep reports it")
     return dict(step_tag=scored_mode, modes=modes,
                 bg_sweep=dict(points=pts, unit="background label reads per minute, every setting",
-                              bg_read_per_min=flat, monotone=monotone(pts)))
+                              bg_read_per_min=flat, monotone=monotone(pts)),
+                false_accept_per_hour=fa)
 
 
 def _json(x):

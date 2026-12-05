@@ -17,9 +17,10 @@ participant_folds, OwnGateEngine, SEED, CORPUS_COMMIT). Modes, each on the varia
   dag+defer  Engine, gate_mode 'dag' and step_ask_defer_s
   all        Engine, gate_mode 'dag', step_ask_defer_s and end_gate
 The observations are fed in time order with tick(o.t) before each and tick + finish at the session end. Without
-options tick() and finish() emit nothing here (no replay step has a timer), so D and D-own are captaincook.replay()
-exactly; every run checks that alert for alert. Feeds: the oracle feed, and the design feed (seed 7, common random
-numbers: one generator per recording) at the design's ai.channels.step.fp_per_min, at 0 and over the sweep FP_SWEEP.
+options tick() and finish() emit nothing here (no replay step has a timer), so D, D-own and L are
+captaincook.replay() exactly; every run checks that alert for alert. Feeds: the oracle feed, and the design feed
+(seed 7, common random numbers: one generator per recording) at the design's ai.channels.step.fp_per_min, at 0 and over
+the sweep FP_SWEEP.
 The corpus must match assistant/replay/corpus_manifest.json (captaincook.corpus_problems) or no file is written, unless
 --allow-other-commit; the JSON records corpus.manifest_verified and the code state captaincook.recorded_code_state().
 
@@ -343,7 +344,7 @@ def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) ->
     runs = {}
     for mode in MODES:
         for fk, obs_of in feeds.items():
-            check = mode in ("D", "D-own") and fk in ("oracle", _fk(f_design))
+            check = mode in ("D", "D-own", "L") and fk in ("oracle", _fk(f_design))
             runs[(mode, fk)] = run_mode(cases, mode, obs_of, policy, defer, R, check_replay=check)
     bad = {f"{m} {fk}": r["captaincook_replay_mismatches"] for (m, fk), r in runs.items()
            if r.get("captaincook_replay_mismatches")}
@@ -357,7 +358,7 @@ def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) ->
         for fk in ("oracle", _fk(f_design)):
             for c in cases:
                 obs = feeds[fk][c.rec.id]
-                lproc = cc.procedure_for(c.g, c.rec, "L")
+                lproc = c.lproc
                 a1, _ = feed(c.proc, obs, policy, engine_cls, opts, c.preds, session_end(c.rec, obs))
                 a2, _ = feed(lproc, obs, policy, engine_cls, opts, preds_of(lproc), session_end(c.rec, obs))
                 sig = sorted((a.t, a.level, a.type, a.step, a.evidence.get("check"), a.evidence.get("gate"))
@@ -414,14 +415,16 @@ def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) ->
     for rid, dly in published_delays().items():
         chd = dataclasses.replace(ch, delay_s=dly)
         row = dict(feed_delay_s=dly, deferral_s=defer)
-        for m in SENS_MODES:
-            by_f = {}
-            for f in f_value:
-                obs_of = {c.rec.id: cc.design_feed(c.rec, dataclasses.replace(chd, fp_per_min=f),
-                                                   cc.rec_rng(seed, c.rec)) for c in cases}
+        by_mf = {m: {} for m in SENS_MODES}
+        for f in f_value:
+            obs_of = {c.rec.id: cc.design_feed(c.rec, dataclasses.replace(chd, fp_per_min=f), cc.rec_rng(seed, c.rec))
+                      for c in cases}
+            for m in SENS_MODES:
                 r = run_mode(cases, m, obs_of, policy, defer, R)
-                by_f[_fk(f)] = dict(value=r["per_step_value"], asks_per_h=r["asks_per_h"],
-                                    missing_before_frac=r["Missing Step"]["before_frac"])
+                by_mf[m][_fk(f)] = dict(value=r["per_step_value"], asks_per_h=r["asks_per_h"],
+                                        missing_before_frac=r["Missing Step"]["before_frac"])
+        for m in SENS_MODES:
+            by_f = by_mf[m]
             b = max(by_f, key=lambda k: by_f[k]["value"])
             row[m] = dict(value=by_f[b]["value"], binding_f=b, design_asks_per_h=by_f[_fk(f_design)]["asks_per_h"],
                           design_missing_before_frac=by_f[_fk(f_design)]["missing_before_frac"])
@@ -449,7 +452,7 @@ def evaluate(corpus, tier: str, seed: int = cc.SEED, params=None, procs=None) ->
                   "deferral's delay term; here the deferral is held at the tier's value and the feed's delay is set to "
                   "each published recogniser delay (data/perception-channels.yaml psr_delay_s), none chosen here"),
             rows=sens),
-        checks=dict(D_and_D_own_equal_captaincook_replay=True, oracle_band=list(ORACLE_BAND), before_tol=BEFORE_TOL),
+        checks=dict(D_D_own_and_L_equal_captaincook_replay=True, oracle_band=list(ORACLE_BAND), before_tol=BEFORE_TOL),
     )
 
 

@@ -71,7 +71,9 @@ and adds the HiFi lens-data gap. **Fewer than two constants reach a ready hunk, 
 | HEAD 65b92c3, seed 8: R-AI-4 / 5 / 6 / 7 / 8 | 0.715 / 0.565 / 1.31 / 3.73 / 0.585 | 0.79 / 0.731 / 0.93 / 4.39 / 0.745 |
 
 The seed-7 to seed-8 change at the same HEAD (LoFi R-AI-5 0.588 -> 0.565, R-AI-8 0.609 -> 0.585) is the seed noise
-against which any preview below must be read.
+against which any preview below must be read. A last re-check at HEAD 8803d49 (engine.py and LoFi params changed;
+perception.py and model.yaml unchanged) gave LoFi 61.2 / 85.9 and HiFi 59.6 / 89.0 with the same R-AI-4..8. Sims were
+byte-identical at f_still 1.0 and under the derived alternative, which scored LoFi 61.5 and HiFi 59.9.
 
 ### 1. f_still: 0.5 -> 0.84, kept ASSUMED (value-ready hunk; derived only on an integrator ruling; inert in both tiers)
 
@@ -128,7 +130,8 @@ counting rule: AM-1 torque_final, AM-3 install_filter, WL-1 mm_primer_f and mm_p
   That is the same interval as the designs' 4 ms exposure.
 - "Wrench features the lowest head angular velocity of the three applications" (Sec. III-E).
 - Head speed is correlated over a k-of-n vote: "the running average of the head's angular velocity during a 0.1 s
-  observation window retains 90 % of its short-term value" (Sec. III-E, Fig. 9). LoFi's vote spans 5 frames (about
+  observation window retains 90 % of its short-term value" (Sec. III-E, Fig. 9), and over a 1 s window "the running
+  average of the median velocity reduces to 60-80 % of its short-term value". LoFi's vote spans 5 frames (about
   0.35 s) and HiFi's 6 frames (about 0.40 s).
 - The raw data are on zenodo (records/10836884), which this sandbox cannot reach. With them, the empirical share
   could replace the fit (open question 2).
@@ -223,7 +226,8 @@ R-AI-5, 0.689, for HEAD, the mean form and the per-read form.
 
 **Per-event preview (fixer, HEAD 65b92c3).** These runs patch `perception.py` in private scratch copies only; they
 are not part of the hunk. The still/moving draw uses its own generator, seeded from the main stream's state without
-consuming it, so f_still = 1 reproduces HEAD exactly. 100 runs.
+consuming it, so f_still = 1 reproduces HEAD exactly (checked: sim_lofi.json and sim_hifi.json byte-identical to
+HEAD at seed 7). 100 runs.
 
 | Variant (seed) | LoFi R-AI-4 / 5 / 6 / 7 / 8 | LoFi score / claimed | HiFi R-AI-4 / 5 / 6 / 7 / 8 | HiFi score / claimed |
 |---|---|---|---|---|
@@ -249,16 +253,16 @@ What the preview shows:
   on the 2 mm labels. Two seeds do not settle it.
   The per-read form would replace `f_still` and `read_head_rate_dps` with the two URL-sourced fit parameters (shape
   1.38, scale 10.20). The whole-task-vs-read caveat above applies to it unchanged.
-- **Score direction.** Making the constant live lowers both tiers' scores (LoFi 62.2 -> 61.4 at 0.84), so the engineer
-  change is a fidelity change, not a score gain.
+- **Score direction.** Making the constant live lowers LoFi's score at 0.84 (62.2 -> 61.4 at seed 7, 61.8 -> 61.1 at
+  seed 8) and leaves HiFi's within noise (59.6 -> 59.7, 59.8 -> 59.8). The engineer change is a fidelity change, not a
+  score gain.
 
 ### 2. cue_lead_frac: null result (stays ASSUMED); replaced by the pilot measurement and the B-31 redesign
 
 **Code path.** `run.score_run` (run.py line 163 at HEAD 1eccb8a, line 199 at 65b92c3) counts a step as cued if an
 info CUE fires by `s.start + cue_lead_frac x max(dur, 0.5)`. The cycle-4 simulator item's lower bound `s.start <= a.t`
-has since landed (HEAD d810b6b). The
-cycle-3 note gives the cue timings: voice at s.start + 0.8 s; check reads at 0.2-0.7 of the step; an injected
-omission's trace step lasts 0.5 s.
+has since landed (HEAD d810b6b). The cycle-3 note gives the cue timings: voice at s.start + 0.8 s; check reads at
+0.2-0.7 of the step; an injected omission's trace step lasts 0.5 s.
 
 **New sources read this cycle:**
 
@@ -286,7 +290,8 @@ The fixer did not rerun them at 65b92c3, so read them as the mechanism, not as c
 | L = 0.88 s (Keshava EASY) | 0.737 | 0.114 / 0.162 / 0.162 | 0.863 | 0.251 / 0.283 | 63.0 / 61.2 (claimed HiFi 91.7) |
 | L = 1.86 s (Keshava HARD) | 0.743 | 0.189 / 0.162 / 0.162 | 0.864 | 0.267 / 0.283 | 63.0 / 61.2 (claimed HiFi 91.7) |
 
-The scores here include the f_still hunk's evidence gain; compare R-AI-8. R-AI-4 to R-AI-7 are unchanged.
+The scores here include the first-draft derived f_still hunk's evidence gain; compare R-AI-8. R-AI-4 to R-AI-7 are
+unchanged.
 - **All of the rise comes from omission cues.** Whether they should count rests on the unsourced 0.5 s omission
   duration (trace.py lines 64-66), not on evidence. With any window of 0.8 s or more, the voice step_start cue at
   s.start + 0.8 s counts as timely for an injected omission, whose trace step lasts only 0.5 s. run.py lists
@@ -352,15 +357,15 @@ display. Count over k_confirm of n frames, per tier, and also log whether the we
 | HOI-DETR (`#stat-hand-object-interaction-hoidetr-2026`; arXiv 2606.17384v1 Tables 2 and 8) | 1 - F1inter (Table 2): 0.093 (Hands23 detector), 0.045 (HOI-DETR). 1 - F1 h->1st (Table 8, a per-relation metric): 0.139 (nearest-box rule), 0.070 (IoU rule), 0.044 (joint training) | Computed over Hungarian-matched detections on Hands23 images, not conditional on a confirmed label read. The two metrics differ, so the range 0.044-0.139 spans both |
 
 The bracket is 0.011-0.147: Chan's per-event wrong-label rates, with the hand-object interaction errors of
-0.044-0.139 inside them. The current 0.03 also lies inside it. Neither design's `ai.channels.text` declares an association method (background class,
-hand-object association or nearest box), so no rule selects a row.
+0.044-0.139 inside them. The current 0.03 also lies inside it. Neither design's `ai.channels.text` declares an
+association method (background class, hand-object association or nearest box), so no rule selects a row.
 
 **Replacement measurement.** `research/pilot-protocol.md` 7.3, row `assoc_err` (B-50, the tube-rack protocol, at
 least 200 picks per tier).
 
 ### 5. bg_read_per_min: null result (stays ASSUMED)
 
-**The simulator's unit** (`assistant/sim/untagged.py` docstring; cycle-4 working-tree model.yaml block): one read is
+**The simulator's unit** (`assistant/sim/untagged.py` docstring; model.yaml block, at HEAD since d810b6b): one read is
 k_confirm agreeing frame reads on channel 'text' of the expected label of another step of the same procedure, uniform
 over the run, at one rate per setting for both tiers.
 
@@ -385,7 +390,7 @@ cycle-3 scout found no per-minute rate either.
 | `bg_read_per_min` (per setting) | 0.5, ASSUMED | From the engine's observation log (B-11 jsonl) against the annotated step timeline (5.3): confirmed label reads, after the design's k-of-n vote, whose string is the expected label of a step other than the one under way, per minute of procedure time, per setting. A repeat of the same string counts once until it has been absent for at least N s (N fixed in the preregistration). Also log reads per labelled item in view, so the model can become per item. Camera- and pipeline-dependent, so LoFi only. The 1 fps head-frame log (1152 x 648) is too coarse to re-read 2 mm labels (about 5 px), so the count must come from the engine's own reads | A and B | all sessions; about 720 wet-bench minutes (48 x about 15 min). If all 720 minutes were one setting and reads were Poisson, that would give about +/-0.05 per min at 0.5 per min (derived). The constant is per setting (wl3 is bsc, not lab_bench), and reads cluster by operator and session, so the interval is wider: preregister a negative-binomial or session-bootstrap CI | B-50 |
 
 An offline proxy before the pilot: re-read BioVL-QR's videos (linked from the project page
-https://nishi10mo.github.io/BioVL-QR/, the paper's only link, not reachable here) with the design's reader, counting
+https://nishi10mo.github.io/BioVL-QR/, the paper's only link; the cycle-4 sources reviewer could not reach it) with the design's reader, counting
 confirmed reads of objects not in hand contact per minute. It would map to lab_bench only.
 
 ### 6. defocus_px_factor: replacement specification (stays ASSUMED; inert)
@@ -469,7 +474,8 @@ change, so no run is needed):
   research/sim-model-constants-c4.md Finding 5). Replace with: from the B-50 pilot's engine observation log against
   the annotated step timeline, confirmed label reads (after k-of-n) whose string is the expected label of a step other
   than the one under way, per minute of procedure time, per setting, a repeat of the same string counted once until
-  absent for N s (preregistered), Poisson 95% CI; LoFi only". The src keeps the word ASSUMED and grades 0.
+  absent for N s (preregistered), negative-binomial or session-bootstrap 95% CI (reads cluster by operator and
+  session); LoFi only". The src keeps the word ASSUMED and grades 0.
 
 ## Rules-changes draft (for the cycle-5 log, Rule 3)
 
@@ -578,6 +584,6 @@ reached by default. Under the derived alternative it would be reached once, as e
 8. Keshava et al. 2024, https://pmc.ncbi.nlm.nih.gov/articles/PMC11537419/ (via data/sim-live-constants.yaml). Seen 2026-12-05 (record).
 9. Land, Mennie, Rusted 1999, copy at https://raw.githubusercontent.com/robots-that-learn/robots-that-learn.github.io/main/resources/teamaking-land-mennie-rusted-1999.pdf (p.1315). Seen 2026-12-05.
 10. EgoTextVQA, https://arxiv.org/pdf/2502.07411v2 (Sec. 3.1, p.4). Seen 2026-12-05.
-11. BioVL-QR, https://arxiv.org/pdf/2404.03161v3 (Sec. 3.1, Tables 2-3; project page https://nishi10mo.github.io/BioVL-QR/, not reachable). Seen 2026-12-05 (re-read by the fixer).
+11. BioVL-QR, https://arxiv.org/pdf/2404.03161v3 (Sec. 3.1, Tables 2-3; project page https://nishi10mo.github.io/BioVL-QR/, which the cycle-4 sources reviewer could not reach). Seen 2026-12-05 (re-read by the fixer).
 12. Zheng et al. 2025 eye-in-orbit statistics (via data/sim-live-constants.yaml#stat-eye-in-orbit-daily-zheng-2025 and research/sim-live-constants.md Finding 2). Seen 2026-12-05 (record).
 13. Scout-only context, not re-read by this worker: Sullivan et al. 2021 (https://pmc.ncbi.nlm.nih.gov/articles/PMC7961111/), Kothari et al. 2020 Gaze-in-the-Wild (https://pmc.ncbi.nlm.nih.gov/articles/PMC7018838/), Balogh et al. 2019 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6444852/), Aria Fig. 23 digitisation (UNVERIFIED).

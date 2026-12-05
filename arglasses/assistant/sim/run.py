@@ -2,7 +2,8 @@
 
     python3 -m assistant.sim.run                 # both tiers, writes eval/sim_<tier>.json
     python3 -m assistant.sim.run --tier lofi --runs 400 --seed 7 -v
-    python3 -m assistant.sim.run --step-tag oracle   # the pre-cycle-4 oracle step tagging, asked for by name
+    python3 -m assistant.sim.run --step-tag oracle   # the pre-cycle-4 oracle step tagging, asked for by name;
+                                                     # writes sim_<tier>_oracle.json, never the scored file
 
 Matching: an injected error is caught by the earliest ALERT (or a timing CUE) of a compatible type about the same
 step, or by an ASK about that step if the person then notices (P_NOTICE). It is caught before commit if that
@@ -26,12 +27,22 @@ false 'next' can move the position early, and a CUE fired before the step starte
 with the noise. No credited oracle CUE precedes its step's start, so oracle R-AI-8 is unchanged.
 
 Step tagging (rule P4b, cycles/c003/rule-review/P4.md; STEP_TAG): "live" is the scored mode from cycle 4. No work
-reading carries its true step: run_once hands untagged reads to assistant/live/attribute.py, the module the glasses
-run (assistant/sim/live_run.py run_once_mode; background label reads at model.yaml bg_read_per_min). "oracle" gives
-every reading its true step, as before cycle 4; a caller that wants it asks for it by name (step_tag="oracle",
---step-tag oracle). The written sim_<tier>.json carries step_tag, both modes (modes.oracle and modes.live, each a
-brief from assistant/sim/live_run.py at the same seed and runs; the scored mode's brief equals the headline) and the
-live bg sweep 0 / 0.5 / 2 reads/min with its monotonicity check (P4b 4 and 5).
+reading carries its true step id: run_once hands untagged reads to assistant/live/attribute.py, the module the glasses
+run (assistant/sim/live_run.py run_once_mode; background label reads at model.yaml bg_read_per_min). Residue (B-83;
+assistant/sim/untagged.py docstring): a detail read's 'ok' verdict and a well read's 'expected' index are still
+computed by perception.py from the true step and passed through, so a detail read the attributor files under another
+step carries the true step's verdict (well_alerts is false in both designs). Scored live mode adds no voice false
+'next' accepts: live_run.SCORED_FALSE_ACCEPT_PER_HOUR = 0 per hour, ASSUMED
+(data/live-attribution.yaml#live-attribution-sweeps.voice_false_accept_per_hour_default; critique #8, B-51); at 10/h
+cycle 3 measured LoFi R-AI-4 0.667 -> 0.579 and HiFi 0.759 -> 0.514 (bg 0.5, 300 runs, seed 7;
+cycles/c003/live-step-attribution.md, Sweeps). "oracle" gives every reading its true step, as before cycle 4; a
+caller that wants it asks for it by name (step_tag="oracle", --step-tag oracle). Only the scored step tag at the
+model's background rate (step_tag == STEP_TAG, bg_per_min None) writes the scored file sim_<tier>.json; any other
+write goes to sim_<tier>_<step_tag>.json (sim_<tier>_<step_tag>_bg.json with a bg_per_min override), so asking for
+oracle by name can never replace the scored headline. The written file carries step_tag, both modes (modes.oracle
+and modes.live, each a brief from assistant/sim/live_run.py at the same seed and runs; the scored mode's brief equals
+the headline), the live bg sweep 0 / 0.5 / 2 reads/min with its monotonicity check (P4b 4 and 5) and the voice
+false-accept rate it used (false_accept_per_hour).
 
 Instrumentation (backlog B-17; consumes no random numbers, so the headline numbers do not depend on it):
   - every alert carries evidence["channel"]: the channel of the observation that produced it, "timer" for alerts from
@@ -412,9 +423,19 @@ def _split(total: float, parts: dict, nd: int = 2) -> dict:
     return {k: round(v / scale, nd) for k, v in out.items()}
 
 
+def out_name(tier: str, step_tag: str = STEP_TAG, bg_per_min=None) -> str:
+    """The file simulate(write=True) writes: the scored sim_<tier>.json only for the scored step tag at the model's
+    background rate (module docstring, step tagging)."""
+    if step_tag == STEP_TAG and bg_per_min is None:
+        return f"sim_{tier}.json"
+    return f"sim_{tier}_{step_tag}{'' if bg_per_min is None else '_bg'}.json"
+
+
 def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=None, step_tag: str = STEP_TAG,
              bg_per_min=None):
-    """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it).
+    """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it). Only the
+    scored step tag at the model's background rate writes that scored file; another step_tag or a bg_per_min override
+    writes sim_<tier>_<step_tag>.json or sim_<tier>_<step_tag>_bg.json (out_name; module docstring).
     `params` replaces the design's params.yaml (an in-memory copy, for sweeps and tests). `step_tag`: STEP_TAG (module
     docstring, step tagging); `bg_per_min`: live mode's background reads per minute ({setting: rate} or one number;
     None = model.yaml bg_read_per_min). The written file also carries both modes' briefs and the live bg sweep (P4b 4;
@@ -525,7 +546,7 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=
     if write:
         from .live_run import modes_block
         out.update(modes_block(tier, runs, seed, step_tag, params=params, bg_per_min=bg_per_min, scored=out))
-        (out_dir() / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
+        (out_dir() / out_name(tier, step_tag, bg_per_min)).write_text(json.dumps(out, indent=1) + "\n")
     if verbose:
         print(json.dumps(dict(tier=tier, summary=summary, by_type=out["by_type"],
                               top_false_alarms=out["top_false_alarms"][:5]), indent=1))

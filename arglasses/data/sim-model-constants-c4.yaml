@@ -48,9 +48,9 @@
     II-B3), with breaks every 10 min, so the Wrench row rests on about 16.5 h of the 45 h dataset. The campaign aimed
     'to capture mobility profiles that are possibly adverse for wireless mmWave links', including 'rapid head
     rotation' (Sec. II-B3), and studied 'XR use cases featuring a high degree of user mobility' (abstract). Fig. 9: a
-    0.1 s running average keeps 90 % of the 4 ms angular velocity, so head speed is correlated over a 0.35-0.40 s
-    k-of-n vote window. The log-normal fit is in
-    scipy's convention (scale = median; the scale 10.20 matches the printed P50 10); it over-predicts the tail (fit P98
+    0.1 s running average keeps 90 % of the 4 ms angular velocity, and over a 1 s window 'the running average of the
+    median velocity reduces to 60-80 % of its short-term value' (Sec. III-E), so head speed is correlated over a
+    0.35-0.40 s k-of-n vote window. The log-normal fit is in scipy's convention (scale = median; the scale 10.20 matches the printed P50 10); it over-predicts the tail (fit P98
     174 and P99 253 deg/s against the printed 158 and 197), and the KS statistic 0.01 bounds its error in the bulk,
     where the simulator's critical speeds lie (27-97 deg/s). Caveats for any mapping: a VR headset (heavier than
     glasses; its mass is not stated in the paper) damps head motion, while its narrower field than natural vision may
@@ -272,6 +272,6 @@
     in hand, i.e. no background-read rate. The object counts show how many labelled items one real bench protocol
     handles per minute (0.85-2.93), against 0.10-0.71 labelled steps per minute in the simulator's wet-lab procedures
     (research/sim-model-constants-c4.md, Finding 5). The videos are linked from the project page
-    https://nishi10mo.github.io/BioVL-QR/ (the paper's only link; that host is not reachable from this sandbox, and a
+    https://nishi10mo.github.io/BioVL-QR/ (the paper's only link; the cycle-4 sources reviewer could not reach it, and a
     zenodo DOI given in the first draft of this record is UNVERIFIED); re-reading them with a design's reader would
     give an offline proxy count of not-in-hand reads per minute.

@@ -2,8 +2,8 @@
 
 Cycle 4, item `lofi-rev1-3` (P12 text follow-ons, integrator ruling Q4, B-57(5) crop rule, the B-57 simulator read
 set, the named recogniser), 2026-12-05. Rev 1.2 was cycle 3, item `lofi-rev1-2` (backlog B-57, B-56, B-41); rev 1.1 was
-cycle 2, item `lofi-rev1-1-order-safe`; rev 1 was cycle 1, item `lofi-design-rev1`. The cycle-3 fixer pass (red-team
-findings) is folded in and listed in section 9. Numbers come from `designs/lofi/params.yaml` (every leaf is `{v, src}`) and
+cycle 2, item `lofi-rev1-1-order-safe`; rev 1 was cycle 1, item `lofi-design-rev1`. The cycle-3 and cycle-4 fixer
+passes (red-team findings) are folded in and listed in section 9. Numbers come from `designs/lofi/params.yaml` (every leaf is `{v, src}`) and
 `designs/lofi/bom.csv`. Part records are in `data/lofi-parts.yaml`; the records new in rev 1.3 are in
 `data/lofi-rev1-3.yaml`.
 
@@ -25,13 +25,15 @@ What changed from rev 1.2 (no part, price or drawing value changes; the BOM stay
 |---|---|---|---|
 | P12 wording | M26 "reads the mark"; R-SAF-1 rows named M26 | M26 is the user's wear-gate record and can only lower `safety.z87`; the R-SAF-1 rows name a maker page read on a host the user allows (section 6a) | P12: no MEASURED, measurements/ or build/ token in the `safety.z87` chain |
 | `safety.retained` | true, ASSUMED (0) | **false**, derived (0.5): the protector is not retained | integrator ruling Q4: R-SAF-4 covers the protector (section 4 "Retention"); route (a) searched and not taken; R-SAF-4 fails (honest) |
-| OCR crop rule (B-57(5)) | not designed (Q13) | **fixed central 768 x 768 px crop on the cue**; new leaf `latency.fast.crop_localise` = 0 ms; port and DB setting named (Qengineering, 0.3 / 0.5 / 1.6, no classifier); the recogniser reads only the detector's boxes | section 6 step 4; R-AI-1 stays 583 ms (section 2a); RAM +0 MB (section 2d) |
+| OCR crop rule (B-57(5)) | not designed (Q13) | **fixed 768 x 768 px crop on the cue, centred 115 px below the frame centre**; new leaf `latency.fast.crop_localise` = 0 ms, ASSUMED (fixer: the hand-off to the resident detector process is untimed); port and DB setting named (Qengineering ncnn with fp16 arithmetic, 0.3 / 0.5 / 1.6, no classifier); the recogniser reads only the detector's boxes, nearest the window centre first | section 6 step 4; RAM +0 MB (section 2d) |
+| `latency.fast.ocr_detect` (fixer) | 183 ms, Qengineering README (0.75) | **264 ms, ASSUMED**: the README states no input size and both of its example inputs are smaller than the window; 183 ms scaled by detector input pixels from the README's system example (x 1.44; 538 ms from its det example) | R-AI-1 583 → **664 ms**, an honest miss (section 2a); M5 times it |
 | Head strap | TELESIN GP-HMS-T04 | unchanged: no lighter strap met the mount, band, mass and seller tests | section 3d |
-| `ai.channels.step.delay_s` | undeclared (the simulator's STORM-PSR stand-in, 15.5 s, ASSUMED) | **4.07 s**, derived (0.5) from the SigmaCollab end-state benchmark at this design's 5 s poll | B-57 read set; R-AI-4..8 values unchanged, evidence 0.35 → 0.36 (section 9) |
+| `ai.channels.step.delay_s` | undeclared (the simulator's STORM-PSR stand-in, 15.5 s, ASSUMED) | **4.07 s**, derived (0.5) from the SigmaCollab end-state benchmark at this design's 5 s poll | B-57 read set; R-AI-4..8 values unchanged; read-set grade +0.0128 (section 9) |
 | `ai.channels.zone.recall` | 0.5 ASSUMED | 0.5 ASSUMED; the src says why the head-worn record does not apply | the ENIGMA-51 record is the HiFi class (trained, offline, 30 fps) |
-| `ai.policy.max_jump`, `well_evidence_frac` | absent (engine defaults) | declared at the engine defaults, 3 and 0.9, ASSUMED with the reason | no source outside code or the replay corpus (P16 item 7) |
+| `ai.channels.zone.fp_per_min` (fixer) | 0.32, `data/perception-channels.yaml#chan-zone-fixed-depth.fp_per_min` (0.5) | 0.32, **ASSUMED** | the record is fixed overhead Kinect cameras on a bed zone, not this design's cloud-VLM zone check (the zone.recall objection); no egocentric rate is published |
+| `ai.policy.max_jump`, `well_evidence_frac` | absent (engine defaults) | declared at the engine defaults, 3 and 0.9, ASSUMED with the reason | not searched in cycle 4 (no scout question covered them); code and the replay corpus are barred (P16 item 7) |
 | `audio.asr_engine` | absent (recogniser named only in text) | `vosk-model-small-en-us-0.15`, `data/lofi-rev1-3.yaml#vosk-model-small-en-us-0-15.model` | names the recogniser; on the Pi (section 2a) |
-| Zone check site | unnamed | **off-site**, in the Haiku 5.5 crop poll | section 2a; egress consequence in section 9 |
+| Zone check site | unnamed | **off-site**, in the Haiku 5.5 poll, on the full frame downscaled to 1000 px wide (fixer) | section 2a; egress consequence in section 9 |
 
 What changed from rev 1.1 to rev 1.2:
 
@@ -68,10 +70,12 @@ at the highest price seen from the maker, an authorised reseller or a first-part
 - **Camera link:** an Arducam CSI-over-LAN extender carries the CSI-2 signal down a 7 ft (2.13 m) Cat6 patch cable,
   along the strap to the nape and down the back to the belt.
 - **Compute:** a Raspberry Pi 5 **2 GB** in a belt pouch.
-  - It reads labels and 2D codes on its own CPU (PaddleOCR v5 ncnn: 183 ms detect + 67 ms per line on a Pi 5), on a
-    fixed central 768 x 768 px crop taken on the cue (section 6 step 4; RAM in section 2d).
-  - It sends a sensor-resolution crop to Claude Haiku 5.5 only for step, zone, count and detail checks (the zone
-    check is off-site, section 2a).
+  - It reads labels and 2D codes on its own CPU (PaddleOCR v5 ncnn on a Pi 5: 183 ms detect on an unstated input,
+    an ASSUMED 264 ms on this design's window, + 67 ms per line), on a fixed 768 x 768 px crop taken on the cue
+    (section 6 step 4; RAM in section 2d).
+  - It sends Claude Haiku 5.5 one image every 5 s, only for step, zone, count and detail checks: a sensor-resolution
+    crop for a count or detail check, else the full frame downscaled to 1000 px wide (the zone check is off-site,
+    section 2a).
 - **Text path to the display:** the Pi itself is the G2's BLE host. The men-g2-ble-gateway (MIT, Python) runs on the Pi
   and draws text on stock G2 firmware; the engine POSTs cue text to it on 127.0.0.1. No phone and no vendor app are in
   the display path (section 2a).
@@ -93,12 +97,14 @@ Why this shape:
    - The Camera Module 3 gives 20 px in its full-resolution mode, and only 10 px in the 2304 x 1296 binned video mode.
    - So the design reads labels from full-resolution frames or crops.
 3. **A CSI camera cannot reach the belt directly.** The extender is a BOM line (kill fact c).
-4. **CPU OCR alone fits the 600 ms fast-path target on paper** (583 ms mean through the gateway at its default queue
-   interval; 533 + i/2 ms at a queue interval of i ms; section 2a). An AI HAT does not fit the budget (section 3a,
-   option E).
+4. **CPU OCR fits the 600 ms fast-path target only on the README's detect figure** (583 ms mean through the gateway
+   at its default queue interval; 533 + i/2 ms at a queue interval of i ms). That figure states no input size, and on
+   this design's 768 px window the ASSUMED detect time gives **664 ms**, an honest miss; M5 settles it (section 2a).
+   An AI HAT does not fit the budget (section 3a, option E).
    - The display term is the G2's pre-present acknowledgement, a lower bound (damage-wm CLAIMS.md). M1 replaces it with
      a photon time.
-   - With 2-of-n voting the alert lands one more 250 ms OCR pass later. R-AI-1 is defined per pass.
+   - With 2-of-n voting the alert lands one more OCR pass later (250 ms on the README figures, 331 ms at the ASSUMED
+     detect time). R-AI-1 is defined per pass.
 5. **2 GB of RAM is enough on paper.** The sourced items with the recogniser, plus an ASSUMED 80 MB for the gateway
    process, come to 1,089 MB of 2,147 MB (49% free), or 1,352 MB (37% free) with the six-buffer camera default
    (section 2d). M28 checks it on the board.
@@ -175,7 +181,8 @@ HEAD, NOSE-BORNE                                                                
    |  BLE (the Pi's own radio)                  POST /api/display on 127.0.0.1   |   |                          |
    +-------------------------------- men-g2-ble-gateway (Python, bleak) <---------+   +-- Vosk <-- liblc3       |
                                                                                                                 |
-            Pi --- site Wi-Fi, or a phone hotspot (Bluetooth off) --- sensor-res crop <= 1000x1000 --> Claude Haiku 5.5
+            Pi --- site Wi-Fi, or a phone hotspot (Bluetooth off) --- one image per call (crop <= 1000x1000, or the
+                                                       frame downscaled to 1000 px wide) --> Claude Haiku 5.5
 
 Co-primary, once Even grants enterprise access and the unit runs Enterprise-enabled firmware (install route unpublished):
             Pi --- Wi-Fi socket ---> Android app (Even enterprise SDK) --- BLE ---> G2 (phone in the display path)
@@ -255,26 +262,41 @@ raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway, read 2026-12-04/05).
 the runtime path. It needs no enterprise approval.
 
 **R-AI-1 sums by branch** (`#g2path-lofi-fast-latency-by-branch`). Each sum is capture 70 + transfer 15 + crop 0 + OCR
-183 + 67 + decide 5 + the display terms below; transfer and decide are ASSUMED (M3, M4). Rev 1.3 adds the crop leaf
-`latency.fast.crop_localise` = 0 ms (section 6 step 4: a fixed central window is a numpy view, and the detector's
-resize sits inside its own 183 ms timer), so every sum below is unchanged: **583 ms against 600**, 17 ms of headroom.
-Not in any leaf: the detector's untimed copy of the 1.77 MB window, and the 183 ms itself was timed on an unstated
-input size, so a 768 px window may take longer (M5 times cue to boxes on the real window).
+detect + recognise 67 + decide 5 + the display terms below; transfer, crop and decide are ASSUMED (M3, M5, M4).
 
-| Branch | Display terms (ms) | Fast path | Against 600 ms |
-|---|---|---|---|
-| Gateway, default queue interval 100 ms (the params value) | queue 50 mean + BLE ack 176 + frame 17 | **583** mean, 633 at the longest queue wait | the mean meets; the longest wait fails |
-| Gateway at a queue interval of i ms | queue i/2 + 176 + 17 | 533 + i/2 mean, 533 + i worst | both meet for i ≤ 67; whether values below 100 are stable is not documented (M1 sweep) |
-| Pi host with no queue (a patched gateway that writes the BLE command directly; the stock fast-text path always queues) | 176 + 17 | 533 | meets |
-| Enterprise SDK app on a phone (co-primary) | relay 10 + 176 + 17 | 543 | meets |
-| Even Hub (third) | relay 10 + text-update call 83 + 17 | 450 (call time, not paint; UNVERIFIED) | meets on paper |
+- **The detect term (cycle-4 fixer).** The record's sums use the Qengineering README's detect time, 183 ms, which
+  states no input size. The rev 1.3 crop rule fixes the detector's input at the 768 x 768 window (589,824 px;
+  `max_side_len` 960 leaves it unscaled). Both README examples reach the detector smaller: the system example
+  WillekePass.jpg (863 x 546) at 800 x 512 = 409,600 px, and the det example 11.jpg (500 x 500) at 448 x 448 = 200,704
+  px (`DetResizeImg` in src/main.cpp; code and images read 2026-12-05 from
+  raw.githubusercontent.com/Qengineering/PaddleOCR-Lite-Document). Scaled by pixels (ASSUMED), the window takes 264 ms
+  (x 1.44) to 538 ms (x 2.94). The README's Pi 5 figures are also exactly half its Pi 4 ones (366 / 134 ms), and
+  main.cpp prints no timing. So `latency.fast.ocr_detect` is an ASSUMED **264 ms**, the lower end. That adds 81 ms to
+  every branch: **R-AI-1 = 664 ms against 600, an honest miss** (Rule 4), and up to 938 ms at the det-example scaling.
+- **The crop term.** Cutting the window costs no search and no copy (a numpy view), but handing it to the resident
+  detector process (section 6 step 4) is untimed, so `crop_localise` is an ASSUMED 0 ms.
+- **Levers, in order.** M5 times cue to boxes on the real window. If the miss holds, `max_side_len` 640 on the same
+  window gives the detector 640 x 640 = 409,600 px, the system example's input; detector text is then 16.7 px tall
+  (unbenched), and the recogniser still crops its boxes from the full-resolution window (`system()` in main.cpp). M1
+  and the gateway queue interval trim the display terms; `gateway_queue` does not change without a source.
+
+| Branch | Display terms (ms) | Fast path, detect 264 ms (ASSUMED) | On the README's 183 ms | Against 600 ms |
+|---|---|---|---|---|
+| Gateway, default queue interval 100 ms (the params value) | queue 50 mean + BLE ack 176 + frame 17 | **664** mean, 714 at the longest queue wait | 583 mean, 633 | fails (on the README figure the mean meets) |
+| Gateway at a queue interval of i ms | queue i/2 + 176 + 17 | 614 + i/2 mean, 614 + i worst | 533 + i/2, 533 + i | fails for every i (on the README figure both meet for i ≤ 67; whether values below 100 are stable is not documented, M1 sweep) |
+| Pi host with no queue (a patched gateway that writes the BLE command directly; the stock fast-text path always queues) | 176 + 17 | 614 | 533 | fails (meets on the README figure) |
+| Enterprise SDK app on a phone (co-primary) | relay 10 + 176 + 17 | 624 | 543 | fails (meets on the README figure) |
+| Even Hub (third) | relay 10 + text-update call 83 + 17 | 531 (call time, not paint; UNVERIFIED) | 450 | meets on paper |
 
 Every display figure is an acknowledgement or call time, not a photon time.
 
 **M1 convention.** M1 measures from the host timestamp of the `POST /api/display` call to the first photon on the lens
 (photodiode or 240 fps video), so the queue wait, the BLE write and the refresh wait are all inside it. Pass: p95 ≤
 **260 ms** on the Pi-host branch (`photon_budget_pi_host_ms` = 600 − (543 − 176 − 17 − 10)), and ≤ 250 ms on the phone
-branches, measured from the app's `updateText` call. It is measured at the default interval (100 ms) and at the minimum
+branches, measured from the app's `updateText` call. Both lines rest on the README's 183 ms detect. At the ASSUMED
+264 ms they shrink by 81 ms, to 179 and 169 ms, below the 243 ms that the default's display terms take on paper. So M5
+runs first, and the M1 line is 600 − (capture + transfer + the M5 cue-to-boxes time + recognise + decide), less the
+10 ms relay on the phone branches. It is measured at the default interval (100 ms) and at the minimum
 stable interval (sweep 100 / 50 / 20 / 8 ms; "stable" means no dropped or reordered cue in 1,000 sends). On paper the
 default gives 243 ms mean and 293 ms at the longest wait, so the default is expected to fail at p95, and the build sets
 the minimum stable interval. M1 also times: an ALERT then a CUE posted 20 ms apart (the ALERT must render, under the
@@ -298,8 +320,21 @@ recognises a named recogniser only through a `data/software-platforms.yaml` reco
 cycle-5 follow-up.
 
 **Zone check site (rev 1.3).** The aseptic-zone check (`ai.channels.zone`) runs **off-site**, in the same Claude Haiku
-5.5 crop poll as the step check: one sensor-resolution crop every 5 s, judged in the cloud. The Pi runs no hand or
-zone detector (sections 2d and 6 step 4 budget only OCR, zxing and Vosk). Consequences:
+5.5 poll as the step check: one image every 5 s, judged in the cloud. The Pi runs no hand or zone detector (sections
+2d and 6 step 4 budget only OCR, zxing and Vosk).
+
+- **Image per call (cycle-4 fixer).** A sensor-resolution crop (at most 1000 x 1000 px) spans at most 1000 / 69.8 =
+  14.3°, about 100 mm at 400 mm: too narrow to show the hands and a zone boundary (a cabinet sash or a sterile field)
+  together. So when a count or detail check is due, the call carries the sensor-resolution crop of the gate region
+  (`ai.channels.count.min_px` note); otherwise it carries the full 4608 x 2592 frame downscaled to 1000 x 563 px (66°),
+  for the step and zone checks. That is 36 x 21 = 756 image tokens by the ceil(w/28) x ceil(h/28) rule in the notes of
+  `data/software-platforms.yaml#anthropic-claude-haiku-5-5`, fewer than a 1000 x 1000 crop's 1,296. One image per
+  call either way, so the one-image round-trip proxy (`latency.vlm.cloud_roundtrip`) and the per-call cost bound in
+  section 11 still hold. The zone check is skipped on a poll that carries a count or detail crop. The step check's
+  sources were also measured on whole egocentric views (SigmaCollab single frames, `data/lofi-rev1-3.yaml`; Pro2
+  Bench 8 s smart-glasses clips, `data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses`), not on crops.
+
+Consequences:
 
 - **Egress.** With no internet the zone check stops with count, detail and step. Cycle 3's what-if for an off-site
   zone check gave before-commit **0.537** (cycles/cycle-003.md, egress section), under R-AI-5's 0.6. The rev 1.3
@@ -308,7 +343,8 @@ zone detector (sections 2d and 6 step 4 budget only OCR, zxing and Vosk). Conseq
   `audio.*` leaves that cite a cloud record. The simulator times zone breaches on the fast path, so the report counts
   zone as on-site whatever this text says. The fix is in the simulator (route zone by a `path` key, as step is
   routed), a cycle-5 follow-up for its owner; this design adds no unread key for it.
-- **Timing.** In the simulator a zone breach is reported after the fast-path latency (583 ms). In this design it waits
+- **Timing.** In the simulator a zone breach is reported after the fast-path latency (the `latency.fast` sum, 664 ms).
+  In this design it waits
   for the next 5 s poll and the VLM round trip (R-AI-2, 3,516 ms), so the simulated zone timing is optimistic, as is
   `zone.recall` 0.5 (ASSUMED; research/perception-gaps.md F1 calls it probably optimistic for a 0.2 fps VLM).
 
@@ -329,17 +365,18 @@ MemTotal on the board is lower (firmware and kernel reservations, not published)
 | **Sum, 2 buffers** | **1,089** | **1,058 MB free = 49.3%** | |
 | Sum, 6 XBGR8888 video-default buffers | 1,352 | 795 MB free = 37.0% | |
 
-- **The OCR crop (rev 1.3, B-57(5)) adds 0 MB.** The fixed central 768 x 768 window is a numpy basic slice, which is a
+- **The OCR crop (rev 1.3, B-57(5)) adds 0 MB.** The fixed 768 x 768 window is a numpy basic slice, which is a
   view of the still already counted in the Picamera2 line ("All arrays generated by basic slicing are always views of
   the original array",
   [basics.indexing.rst](https://raw.githubusercontent.com/numpy/numpy/main/doc/source/user/basics.indexing.rst), read
-  2026-12-05). The detector's own copies of the window (`img.copyTo`, the resize, the ncnn input) are part of the OCR
-  working set. The 335.7 MB line stands in for that set: it is the avafly port at `max_side_len` 768 with its
+  2026-12-05). The detector's own copies of the window (the 1.77 MB shared-memory copy the resident detector process
+  takes, section 6 step 4; `img.copyTo`; the ncnn input) are part of the OCR working set. The 335.7 MB line stands in for that set: it is the avafly port at `max_side_len` 768 with its
   classifier on, a proxy for the Qengineering port the build uses (DB 0.3 / 0.5 / 1.6, classifier off, section 6 step
   4), whose own peak is unpublished. Because the window is 768 px, the proxy's "valid only on crops of at most 768 px"
   condition holds by construction. M28 reads the real peak.
 - **Not published, so not in the sum:** the engine's Python and numpy, the Picamera2 and libcamera runtime, the CMA
-  reservation and zxing's working set beyond the bitmap.
+  reservation and zxing's working set beyond the bitmap. Also not in the sum, though small: the VLM poll's downscaled
+  frame (1000 x 563 x 3 B = 1.7 MB, section 2a) and its JPEG encoding buffer.
 - **The 30% rule** allows up to 1,503 MB used (0.7 x 2,147). The unpublished items must stay under **414 MB** (two
   buffers) or **151 MB** (six buffers). Rev 1.1 had 794 / 531 MB of margin; Vosk takes 300 MB of it and the gateway
   line 80 MB.
@@ -730,8 +767,11 @@ screwdriver) and the laptop are not priced. The 13 core measurement tools are pr
 `kit-hioki-ft3424-lux-meter`, `kit-reed-r8050-sound-level-meter`, `kit-jbl-305p-mkii`, `kit-klein-935dag-angle-gauge`,
 `kit-pesola-41000-medio-1000g`, `kit-stanley-33-425d-tape`, `kit-vermont-gage-pin-1p50mm` and
 `kit-uxcell-304-rod-1p5x150`: **$1,563.93** at the lowest prices seen, $1,853.57 at the high case
-(research/lofi-first-article-kit.md F6; 109.99 + 140.91 + 64.84 + 23.75 + 129.98 + 655.38 + 189.00 + 129.00 + 30.59 +
-64.24 + 12.97 + 4.79 + 8.49 = 1,563.93).
+(research/lofi-first-article-kit.md F7; 109.99 + 140.91 + 64.84 + 23.75 + 129.98 + 655.38 + 189.00 + 129.00 + 30.59 +
+64.24 + 12.97 + 4.79 + 8.49 = 1,563.93). M12-HF also needs a headform (`kit-cadex-en168-headform-medium`), which has no
+published price (quote only; research/lofi-first-article-kit.md F6 marks M12-HF "blocked: headform"), so the
+measurement tools cost $1,563.93 plus that quote. The scorecard's R-BUD-1 "tools (not in budget)" figure ($0.00)
+counts only bom.csv lines of kind tool; this kit is priced in `data/lofi-first-article-kit.yaml`, not in bom.csv.
 
 1. Flash 64-bit Raspberry Pi OS Lite (Bookworm) to the A2 microSD. Fit the Active Cooler (push pins, fan lead to the
    FAN header). Run M28 (RAM) once the software of steps 4 and 6 is installed.
@@ -742,27 +782,51 @@ screwdriver) and the laptop are not priced. The 13 core measurement tools are pr
    - Capture full-resolution stills or crops with Picamera2, with two buffers and the shutter capped at 4 ms.
    - Run OCR only on crops of at most 768 x 768 px. Never run text detection on the full 4608 px frame (36x the pixels;
      unbudgeted in RAM and in R-AI-1).
-   - **Crop rule (rev 1.3, B-57(5)): a fixed central crop on the cue.** When a step's label check is due, the cue tells
-     the wearer to look at the label. The engine takes one full-resolution still and cuts the central 768 x 768 px
-     window (a numpy slice, 0 ms and 0 MB: `latency.fast.crop_localise`, section 2d). Nothing searches for the label:
-     no 2D-code anchor and no detector pass on a downscaled frame. The window is about 11.0° wide at the design's mean
-     scale of 69.8 px/deg (`camera.res_h_px` / `camera.hfov_deg`); at the lens centre a rectilinear lens gives about
-     12.4°.
-   - **Port and DB setting:** Qengineering PaddleOCR-Lite-Document (PP-OCRv5 mobile, ncnn, FP32, 4 threads), with its
-     own `config.txt`: `max_side_len` 960 (so the 768 px window is not downscaled), `det_db_thresh` 0.3,
-     `det_db_box_thresh` 0.5, `det_db_unclip_ratio` 1.6, `use_direction_classify` 0 (README, read 2026-12-05). The DB
-     detector runs on the window, and **the recogniser reads only the detector's own boxes, never the padded window**:
-     bench/PPOCR.md finding 2 shows a padded crop makes v5m read `S1` as `s1` in 90.8% of frames, and table S1 gives
-     v5m at this setting (`qengineering_1.6`) 0.0% [0.0, 0.2] exact rejects of `S1` / `S2`, 4.1% exact false alarms
-     and 2.6% any-wrong on the other labels.
-   - **Coverage, and why the centre.** The camera's optical centre sits about 70 mm above and 20 mm ahead of the eyes
-     (ASSUMED, kill fact f; M20), pitched 10° down, so its axis meets the eyes' straight-ahead line about 70 / tan 10°
-     = 397 mm in front of the camera. A label the wearer turns the head to face at 300-450 mm from the eyes is 280-430
-     mm from the camera, so it lies within about 4.0° of the window centre (atan(70/280) − 10° = 4.0°; atan(70/430) −
-     10° = −0.75°), inside the ±5.5° half-width. A label read with the eyes lowered and the
-     head still can fall outside; the engine then finds no box and asks (confirm prompt) rather than guesses. M20
-     records where labels fall in the frame at the bench; if they miss, the M5 option is a 1,280 px window downscaled
-     to 768, which keeps 20 x 768 / 1,280 = 12 px per character height (R-SNS-1's floor), at the cost of a resize.
+   - **Crop rule (rev 1.3, B-57(5)): a fixed crop on the cue.** When a step's label check is due, the cue tells the
+     wearer to look at the label. The engine takes a full-resolution still and cuts a fixed 768 x 768 px window,
+     centred on the frame's middle column and **115 px below the frame centre** (rows 1,027-1,795 and columns
+     1,920-2,688 of 4608 x 2592, image upright; why below: Coverage). It is a numpy slice: 0 ms of search and 0 MB
+     (`latency.fast.crop_localise`, section 2d). Nothing searches for the label: no 2D-code anchor and no detector pass
+     on a downscaled frame. The window is about 11.0° wide at the design's mean scale of 69.8 px/deg
+     (`camera.res_h_px` / `camera.hfov_deg`); at the lens centre a rectilinear lens gives about 12.4°.
+   - **Port and DB setting:** Qengineering PaddleOCR-Lite-Document (PP-OCRv5 mobile, ncnn with fp16 arithmetic per its
+     `loadModel`, `use_fp16_arithmetic = true`; the README command's FP32 is a legacy Paddle argument that `det()`
+     ignores; 4 threads), with its own `config.txt`: `max_side_len` 960 (so the 768 px window is not downscaled),
+     `det_db_thresh` 0.3, `det_db_box_thresh` 0.5, `det_db_unclip_ratio` 1.6, `use_direction_classify` 0 (README and
+     src/main.cpp, read 2026-12-05). The DB detector runs on the window, and **the recogniser reads only the detector's
+     own boxes, never the padded window**: bench/PPOCR.md finding 2 shows a padded crop makes v5m read `S1` as `s1` in
+     90.8% of frames, and table S1 gives v5m at this setting (`qengineering_1.6`) 0.0% [0.0, 0.2] exact rejects of
+     `S1` / `S2`, 4.1% exact false alarms and 2.6% any-wrong on the other labels. The bench ran RapidAI's ONNX
+     conversion of v5m under onnxruntime FP32 on isolated labels (bench/PPOCR.md Method), so S1 covers the DB setting,
+     not the port's fp16 numerics; M5 checks the read on real crops.
+   - **Interface (cycle-4 fixer).** The Qengineering code is a command-line demo: it loads its models at each start
+     (`loadModel`) and reads images from disk (`cv::glob`, `cv::imread`). The build compiles its `RunDetModel` and
+     `RunRecModel` (src/main.cpp, BSD-3-Clause) into one resident process that loads the models once at boot and takes
+     each 768 x 768 BGR window from the engine over shared memory (ASSUMED design: Qengineering publishes no Python
+     API). The engine never spawns `./ocr` per check. The hand-off (one 1.77 MB copy and the IPC) is untimed:
+     `crop_localise` is an ASSUMED 0 ms until M5 times cue to boxes with it included.
+   - **One box per pass (cycle-4 fixer).** The Qengineering recogniser reads every DB box (the `RunRecModel` loop) at
+     67 ms each, and the window spans about 77 mm at 400 mm (10 px per mm at R-SNS-1's 20 px per 2 mm character), so a
+     neighbouring label, a rack marking or a second label line adds boxes. The resident process recognises the DB box
+     whose centre is nearest the window centre first, and further boxes, nearest first, only while the reads do not
+     fit the step's expected label format (its length and character set). R-AI-1 (section 2a) holds for one
+     recognised box; each further box adds 67 ms. M5 records boxes per window.
+   - **Coverage, and why below the centre.** The camera's optical centre sits about 70 mm above and 20 mm ahead of the
+     eyes (ASSUMED, kill fact f; M20), pitched 10° down, so its axis meets the eyes' straight-ahead line about
+     70 / tan 10° = 397 mm in front of the camera. A label the wearer turns the head to face at 300-450 mm from the eyes
+     is 280-430 mm from the camera, so it lies between 4.0° below and 0.75° above the optical axis (atan(70/280) − 10° =
+     4.0°; atan(70/430) − 10° = −0.75°). A window centred on the axis (±5.5° at the mean scale) holds that band only
+     with the aim exact: the carrier's 10° ± 2° tolerance (step 5) puts a 300 mm label at up to 6.0°, and strap slip is
+     unmeasured (M20). So the window is centred on the band's mid-point, 1.65° below the axis (1.65 x 69.8 = 115 px),
+     which puts the band at ±2.4° and leaves 1.1° beyond the ±2° tolerance. A label read with the eyes lowered and the
+     head still, the downward bias the 10° pitch was chosen for (kill fact f), falls outside: 10° of eye depression at
+     400 mm puts it 10.5° below the axis (atan(139.5 / 373.9) − 10°). The engine takes a new still each pass until a
+     box is found; a step whose label never lands in the window ends in a confirm prompt rather than a guess. The
+     simulator does not model a crop miss: each miss is extra passes, and at worst a confirm prompt (R-AI-7) and an
+     unread label; M5 and M20 report the hit rate. If labels miss at the bench, the M5 option is a 1,280 px window
+     (18.3°) with `max_side_len` 768: the detector sees 768 x 768 (12 px characters at 400 mm, R-SNS-1's floor, and the
+     same detector input as today), and the recogniser still crops its boxes from the full-resolution window (20 px;
+     `system()` in main.cpp); at `max_side_len` 960 the detector would see 960 x 960.
 5. **Print and assemble the carrier.** It is PETG and attaches only to the strap; nothing is fixed to the protector or
    the G2. Drawing values:
    - **Aim:** the camera's optical axis sits **10° ± 2° below the carrier's datum edge**. The datum is a straight edge
@@ -843,7 +907,8 @@ The file is `build/lofi/safety/wear-gate.yaml`, with:
   head-worn BOM rows (except the price read) and the `safety.*` leaves, and it also depends on `calc/weargate.py`, so
   take it from the tool on the day; no literal value is kept here. It changes with any head-worn or safety change, such
   as the SF3701 swap. **Rev 1.3 changes it:** `safety.retained` is now false with a new src (section 4), so any hash
-  taken on rev 1.2 is stale. The line 9 note edit alone would not change it (notes are not bound, P14(d)).
+  taken on rev 1.2 is stale. Under P14(d) as the cycle-4 grader implements it, the line 9 note edit alone would not
+  change it (notes are not bound); under `calc/weargate.py` at 1eccb8a, notes were bound.
 - `tests`, each with date, operator, lab_or_site, part_lot_or_serial, revision 1.3, result pass and a log file in
   build/lofi/safety/:
   - **M26:** the Z87+ marking read on the delivered OG110AF, with its edition (the user's record only; see the P12
@@ -942,12 +1007,12 @@ Protocol:
 
 | M | What | Method and pass criterion | Replaces |
 |---|---|---|---|
-| M1 | Display latency to the photon | From the host timestamp of `POST /api/display` (gateway) or `updateText` (SDK app) to the first photon (photodiode or 240 fps video). 1,000 cue-size updates at the default queue interval (100 ms) and at the minimum stable interval (sweep 100/50/20/8 ms; no dropped or reordered cue). Report median and p95. Run under full load: `glasses.mic_audio` streaming and a crop upload every 5 s over 2.4 GHz Wi-Fi (one shared radio). Also time an ALERT then a CUE posted 20 ms apart (the ALERT must render), the first cue after connecting, and a cue sent while the G2 dashboard is visible (both rebuild the page). Pass: p95 ≤ 260 ms (Pi host) or ≤ 250 ms (phone branches). | `latency.*.gateway_queue`, `ble_display`, `display_frame` |
+| M1 | Display latency to the photon | From the host timestamp of `POST /api/display` (gateway) or `updateText` (SDK app) to the first photon (photodiode or 240 fps video). 1,000 cue-size updates at the default queue interval (100 ms) and at the minimum stable interval (sweep 100/50/20/8 ms; no dropped or reordered cue). Report median and p95. Run under full load: `glasses.mic_audio` streaming and a crop upload every 5 s over 2.4 GHz Wi-Fi (one shared radio). Also time an ALERT then a CUE posted 20 ms apart (the ALERT must render), the first cue after connecting, and a cue sent while the G2 dashboard is visible (both rebuild the page). Pass: p95 ≤ 260 ms (Pi host) or ≤ 250 ms (phone branches) on the README's 183 ms detect; after M5 the line is 600 − (capture + transfer + the M5 cue-to-boxes time + recognise + decide), 179 / 169 ms at the ASSUMED 264 ms (section 2a). | `latency.*.gateway_queue`, `ble_display`, `display_frame` |
 | M2 | VLM uplink, and the relay on the SDK branch | crop upload time over site Wi-Fi and over a phone hotspot; on the SDK branch only, a timestamped Pi → app socket echo, 1,000 messages, phone power saving on and off; median, p90, p99 | part of `latency.vlm.cloud_roundtrip`; the relay if the SDK branch is used |
 | M3 | Frame rate and drops through the LAN kit | `rpicam-hello --list-cameras`; 10 min at 4608 x 2592 and 2304 x 1296; dropped frames; buffer hand-off | `camera.fps`, `latency.fast.transfer` |
 | M4 | Decide step | engine step plus string compare on the Pi, 10,000 events | `latency.fast.decide` |
-| M5 | OCR under load | 200 real labels; detect and recognise ms at the crop size (the 768 px central window, rev 1.3), timed from the cue's still to the boxes, including the detector's untimed copy; CER; crop-localisation hit rate (label boxes inside the window) | `crop_localise`, `ocr_detect`, `ocr_recognize` |
-| M6 | Haiku round trip | 200 crops of 1000 x 1000 with effort `low` and thinking disabled; median and p95; tokens per call | `latency.vlm.cloud_roundtrip`, API cost |
+| M5 | OCR under load | 200 real labels; detect and recognise ms on the 768 x 768 window (rev 1.3, 115 px below the frame centre) in the resident detector process, timed from the cue's still to the boxes, including the shared-memory hand-off and `img.copyTo`; boxes per window and how many reach the recogniser; CER on the port's fp16 build; crop-localisation hit rate (label boxes inside the window). If detect exceeds 183 ms, repeat at `max_side_len` 640 (section 2a levers) | `crop_localise`, `ocr_detect` (ASSUMED 264), `ocr_recognize` |
+| M6 | Haiku round trip | 200 crops of 1000 x 1000 and 200 full frames downscaled to 1000 x 563 (the step and zone image, section 2a) with effort `low` and thinking disabled; median and p95; tokens per call | `latency.vlm.cloud_roundtrip`, API cost |
 | M7 | Protector mass | scale, 0.1 g, bare spectacles out of the bag | `mass.head.protector` (57.3 g packaged bound) |
 | M8 | Tx board mass, outline and holes; camera lens position | scale and calipers: Tx board outline, holes and connector positions; Camera Module 3 lens centre and sensor-module outline (it differs from the CM2) | `mass.head.tx_board`; the Tx and camera pockets and the lens aperture |
 | M9 | Carrier mass | scale: carrier, wedge and two strap clips | `mass.head.carrier` |
@@ -965,7 +1030,7 @@ Protocol:
 | M20 | Camera aim, coverage and drift | overhead reference camera; label fully in frame, n ≥ 10 x 3 runs; pitch 0/10/20°; the wedge gives 10° ± 2°; pitch drift over a 30 min session | `camera.aim_pitch_deg`, model `in_view` |
 | M21 | Exposure and blur | 2 mm labels at 40 cm, 500 lx, shutter 2/4/8 ms with head motion | `camera.exposure_ms` |
 | M22 | Thermal in the pouch | 2 h OCR + Vosk loop in the closed pouch; throttling flags | compute |
-| M23 | G2 retainer grip and BLE | With the Chums ends on the G2 tips: 20 head-down shakes and 20 forward bends, no slip; pulled off the nose, the G2 hangs on the cord; pull-off force of each end; BLE RSSI at the Pi and the M1 latency with and without the cord ends; temple touch still works, bare-handed and with nitrile and mechanic's gloves, with the OG110AF on. | `safety.retained` (grip) |
+| M23 | G2 retainer grip and BLE | With the Chums ends on the G2 tips: 20 head-down shakes and 20 forward bends, no slip; pulled off the nose, the G2 hangs on the cord; pull-off force of each end; BLE RSSI at the Pi and the M1 latency with and without the cord ends; temple touch still works, bare-handed and with nitrile and mechanic's gloves, with the OG110AF on. | the G2 half of `safety.retained` (grip); the leaf stays false until the protector is retained (section 4) |
 | M24 | Luminance at the eye | spot meter on a full-white patch | `display.luminance_eye_nits` |
 | M25 | AI channels | 20 recorded bench sessions per procedure; fit step, zone, count, detail, well and voice; tune policy thresholds | `ai.channels.*`, `ai.policy.*` |
 | M26 | Z87+ marking | read the lens and frame markings on the delivered OG110AF, including the edition (2020 or 2025); the user files it in `build/lofi/safety/wear-gate.yaml` (section 6a). It never enters a src or grade and can only lower `safety.z87` (P12) | wear gate (user record) |

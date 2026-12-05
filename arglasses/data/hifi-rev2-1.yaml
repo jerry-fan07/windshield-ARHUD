@@ -2,8 +2,9 @@
 # Source convention as in data/hifi-parts.yaml: a bare URL in a src means the page was read with curl on 2026-12-05
 # (line numbers are of the file as served that day); "UNVERIFIED: search extract of <URL>" means the host refused the
 # proxy and the value is a search engine's extract; "derived: ..." gives the formula and names its inputs. Every
-# derived spec here is tagged UNVERIFIED (no URL holds the result itself). Every record id starts with hifi-rev2-1-.
-# Used by designs/hifi/params.yaml tracking.* and latency.fast.ocr, and by design.md section 6 and section 18.
+# derived spec here is tagged UNVERIFIED (no URL holds the result itself), or ASSUMED where it rests on an assumption
+# (cycle-4 fixer, P15(e): the buffered frame, the J4012 meeting the warp lead, the OCR scale). Every record id starts
+# with hifi-rev2-1-. Used by designs/hifi/params.yaml tracking.* and latency.fast.ocr, and by design.md sections 6 and 18.
 
 # ------------------------------------------------------------------------------------------- late warp (R-DSP-7)
 - id: hifi-rev2-1-monado-frame-pacing
@@ -27,6 +28,11 @@
     scanout_compensation: {v: "begin/end scan-out poses only for a ROLLING panel scanned TOP_TO_BOTTOM; a GLOBAL panel gets 0 (begin and end poses coincide)", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_renderer.c (lines 268-311: calc_scanout_compensation_ns returns scanout_time_ns for XRT_PANEL_REFRESH_TYPE_ROLLING with XRT_SCANOUT_DIRECTION_TOP_TO_BOTTOM and 0 for XRT_PANEL_REFRESH_TYPE_GLOBAL)", tag: null}
     warp_lead_ms_60hz: {v: 3.33, src: "derived: max(fake_pacer_comp_time_fraction_pct 20% x 16.67 ms, fake_pacer_min_comp_time_ms 3.0 ms) = 3.33 ms from the pose sample at wake-up to the desired present (scan-out start), with the 60 Hz frame of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz", tag: UNVERIFIED}
     real_pacer_lead_ms_60hz: {v: [2.67, 6.0], src: "derived: (10% to 30% of 16.67 ms) + real_pacer_margin_ms 1.0 = 2.67 to 6.0 ms, with the 60 Hz frame of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz", tag: UNVERIFIED}
+    display_time_rule: {v: "predicted display time = desired present + present_to_display_offset (env U_PACING_COMP_PRESENT_TO_DISPLAY_OFFSET_MS, default 4.0 ms, 'An arbitrary guess, that happens to be based on Index', adjustable 1-40 ms); the real pacer uses the same rule; the pose for the warp is predicted to that display time", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor_fake.c (line 41 default 4.0f; lines 199-203 calc_display_time returns present_time_ns + offset_ns; line 314; lines 490-499 'An arbitrary guess, that happens to be based on Index', .min = 1.0, .max = +40.0) and u_pacing_compositor.c (line 35 default 4.0f; line 183 desired_present_time_ns + present_to_display_offset_ns), read with curl 2026-12-05 (cycle-4 fixer)", tag: null}
+    scanout_compensation_span: {v: "begin pose at the predicted display time, end pose at display time + scanout_time (ROLLING, TOP_TO_BOTTOM panels only)", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_renderer.c (lines 339-342: scanout_time_ns = calc_scanout_compensation_ns(r); begin_timestamp_ns = predicted_display_time_ns; end_timestamp_ns = begin_timestamp_ns + scanout_time_ns), read with curl 2026-12-05 (cycle-4 fixer)", tag: null}
+    stock_pose_predictor: {v: "constant angular velocity: the angular-acceleration term is compiled out (#if 0) as too noisy; position at constant linear velocity", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/math/m_predict.c (lines 46-52: 'We don't want the angular acceleration, it's way too noisy.' then #if 0; line 106 m_predict_relation), read with curl 2026-12-05 (cycle-4 fixer)", tag: null}
+    fake_pacer_vblank_sync: {v: "the fake pacer's present phase is set at creation (now + 50 ms) and re-synced only by vblank events from VK_EXT_display_control, which Monado reads only in direct mode (a VkDisplayKHR); without them it free-runs on the nominal frame period", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor_fake.c (line 514 last_present_time_ns = now + 50 ms; lines 431-437 pc_update_vblank_from_display_control; line 187 'no vblank feedback, e.g. Android') and https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_target_swapchain.c (lines 442-457 vblank update; lines 640-656 the vblank thread needs cts->display; lines 930-933 started only with has_EXT_display_control and a display), read with curl 2026-12-05 (cycle-4 fixer)", tag: null}
+    present_to_photon_ms_this_chain: {v: [16.67, 25.0], src: "derived: the first panel row lights one buffered frame after present, 16.67 ms (ASSUMED one frame, data/hifi-rev2-1.yaml#hifi-rev2-1-display-chain-buffering.one_frame_buffer_kept), and the mid-screen row half a scan-out later, + 8.33 ms = 25.0 ms, at the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz; the offset to set is 16.67 ms with ROLLING / TOP_TO_BOTTOM scan-out compensation (each row predicted to its own photon time) or 25.0 ms without it (every row predicted to mid-screen)", tag: ASSUMED}
   notes: >-
     A late warp re-projects the last rendered frame with a pose sampled just before scan-out, so the age of the render
     frame drops out of the rotation part of motion-to-photon; frames buffered after the GPU (a converter or driver board
@@ -37,7 +43,17 @@
     an application GPU re-projection pass. It replaces the ASSUMED warp_ms 3 of data/hifi-rev2-options.yaml#rev2-monado-late-warp
     with a sourced schedule; FM-5 measures the real lead. A GLOBAL-emission panel gets no scan-out compensation, so the
     scan mode of the ECX343 (not published, record hifi-rev2-1-display-chain-buffering) decides whether rows lit late in
-    the frame are predicted to their own time.
+    the frame are predicted to their own time. Cycle-4 fixer (red-team findings, re-read with curl 2026-12-05): (1)
+    Monado predicts the pose to desired present + present_to_display_offset, default 4.0 ms (display_time_rule); this
+    chain needs 16.67 ms with ROLLING / TOP_TO_BOTTOM compensation, or 25 ms to mid-screen without it
+    (present_to_photon_ms_this_chain). At the default 4.0 ms about 12.7-21 ms of the 33.3 ms stays unpredicted and
+    R-DSP-7 is about 0.49-0.69 deg. (2) Monado's stock predictor is constant-rate (stock_pose_predictor): the
+    constant-acceleration predictor of the budget is custom code, not a Monado setting. (3) The fake pacer is
+    phase-locked to the display only through VK_EXT_display_control vblank events in direct mode
+    (fake_pacer_vblank_sync); free-running, a frame waits a mean half frame (8.33 ms) for the real scan-out. (4) The
+    3.33 ms lead is a schedule: that the J4012's warp pass fits in it, also while the VLM, YOLO and OCR share the GPU,
+    is ASSUMED, as warp_ms in data/hifi-rev2-options.yaml#rev2-monado-late-warp was; a missed vsync repeats a frame
+    (+16.67 ms). FM-5 measures all four.
 
 - id: hifi-rev2-1-illixr-jetson-mtp
   category: statistic
@@ -58,7 +74,10 @@
     Xavier (Volta), not the J4012's Orin NX (Ampere), and ILLIXR's own reprojection, not Monado. In the design's terms
     its MTP replaces the 5 ms IMU period + 3.33 ms warp lead (8.33 ms): AR Demo 5.6 ms is shorter, Sponza 13.5 ms
     (mean) is longer, and the half scan-out and any buffered frame come on top. Used only as a sensitivity row in
-    design.md section 6; FM-5 measures the HiFi chain.
+    design.md section 6; FM-5 measures the HiFi chain. Sec. 3.5 also says 'If reprojection misses vsync, the additional
+    latency is captured in t_swap'; the 10.7 ms standard deviation of Jetson-HP Sponza (and 14.5 ms Jetson-LP) is the
+    sign of missed vsyncs under GPU load on a Jetson (cycle-4 fixer, from the red-team reading of the same pages), the
+    reason FM-5 runs with the VLM, YOLO and OCR load on.
 
 - id: hifi-rev2-1-display-chain-buffering
   category: statistic
@@ -70,11 +89,11 @@
   availability: unknown
   specs:
     dm_adttr_019_buffering: {v: "not published: no bridge IC, latency or frame-buffer statement in the 5-page datasheet; the product page asks buyers to confirm refresh rate and firmware behaviour before integration", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-019_Datasheet.pdf (pp.3-5, read by the cycle-4 scout 2026-12-05) and https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-type-c-with-dp-and-pd-function", tag: null}
-    dmgtx0068wuna_latency_scan_mode: {v: "not published: the spec table gives 60 Hz LVDS 1920x1200@60Hz; the datasheet's only timing is the SPI register reflection 'Ref_V 10 *clock'; no scan direction, emission duty or pixel latency", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (all pages; see data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface.pixel_latency_ms)", tag: null}
+    dmgtx0068wuna_latency_scan_mode: {v: "not published: the spec table gives 60 Hz LVDS 1920x1200@60Hz (Frame rate 60 Hz); the datasheet's timings are the SPI register reflection 'Ref_V 10 *clock' and the section 3.6 power table, whose columns are '60Hz Drive' and '120Hz Drive' (IVCATH 60 / 86 mA typical at 3500 / 5000 cd/m2 in each, 70 / 100 mA maximum); no scan direction, emission duty or pixel latency", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (all pages; section 3.6 'Power consumption description', PDF p.8, re-read with curl and pdftotext by the cycle-4 fixer 2026-12-05; see data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface.pixel_latency_ms)", tag: null}
     binocular_driver_board_buffering: {v: "not published; the DMGTX FAQ offers a USB-C binocular evaluation board by quote only", src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses (Product FAQs)", tag: null}
-    ecx343e_frame_rate_hz: {v: 120, src: "UNVERIFIED: search extract of https://www.framos.com/en/products/sony-ecx343e-26859 (ECX343E 0.68 in, 1920 x RGB x 1200, Frame Rate 120 Hz, LVDS / Sub-LVDS, 7.65 um pixel, 5000 cd/m2); www.framos.com failed with ENOTFOUND under WebFetch; conflicts with the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz", tag: CONFLICT}
+    ecx343e_frame_rate_hz: {v: 120, src: "UNVERIFIED: search extract of https://www.framos.com/en/products/sony-ecx343e-26859 (ECX343E 0.68 in, 1920 x RGB x 1200, Frame Rate 120 Hz, LVDS / Sub-LVDS, 7.65 um pixel, 5000 cd/m2); www.framos.com failed with ENOTFOUND under WebFetch; corroborated as a drive mode by DisplayModule's own DMGTX0068WUNA datasheet, whose section 3.6 power table has a '120Hz Drive' column (https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf, PDF p.8); the module spec table runs the panel at 60 Hz (data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz), so 120 Hz is a panel mode, not a conflict; whether the driver board and the HDMI / DP chain carry 3840x1200 at 120 Hz is not shown (the DM-ADTTR-019 is listed to 4K at 60 Hz)", tag: UNVERIFIED}
     ecx343_scan_mode: {v: "not published on any reachable host (rolling or global emission unknown)", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (no scan-mode text); Sony datasheet not on an allowed host", tag: null}
-    one_frame_buffer_kept: {v: true, src: "derived: no read source shows the DM-ADTTR-019 + driver-board chain unbuffered (dm_adttr_019_buffering, binocular_driver_board_buffering above), so one 16.67 ms frame at the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz stays in the motion-to-photon chain until the B-53 quote or FM-5", tag: UNVERIFIED}
+    one_frame_buffer_kept: {v: true, src: "ASSUMED: one 16.67 ms frame at the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz is held in the DM-ADTTR-019 / driver-board chain; no read source publishes that chain's buffering (data/hifi-rev2-1.yaml#hifi-rev2-1-display-chain-buffering.dm_adttr_019_buffering, .binocular_driver_board_buffering), so zero and two frames are both possible (design.md section 6 rows); the B-53 quote (design.md section 14 Q1 item 3) or FM-5 replaces it", tag: ASSUMED}
   notes: >-
     The scout read the DisplayModule store catalogue (products.json pages 1-2, 278 products), the product pages with
     their FAQs and the datasheets through the www.displaymodule.com/cdn/shop/files/ mirror (2026-12-05). DisplayModule

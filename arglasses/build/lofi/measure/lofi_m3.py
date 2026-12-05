@@ -9,7 +9,7 @@
 Modes (design.md M3: "10 min at 4608 x 2592 and 2304 x 1296"):
 - full: 4608 x 2592 at 14.35 fps (data/sensing-compute-power.yaml#rpi-camera-module-3.camera_fps_full_res); the
   record backs `camera.fps` (designs/lofi/params.yaml, v 14.35, "M3 measures it through the LAN extender").
-- binned: 2304 x 1296 at 56.03 fps (design.md section 1 kill fact b; the same record's src quotes the
+- binned: 2304 x 1296 at 56.03 fps (design.md section 2 kill fact b; the same record's src quotes the
   cmio-camera.adoc mode list '2304x1296 [56.03 fps]'); the record backs
   data/sensing-compute-power.yaml#rpi-camera-module-3.camera_fps (v 56, the docs' '2304 x 1296p56' video mode).
 
@@ -29,20 +29,27 @@ Inputs (format detected from the content):
 - this harness's Picamera2 JSONL (--picamera2): one object per frame with SensorTimestamp (ns), FrameDuration (us),
   ExposureTime (us), FrameWallClock (ns), seq (FrameBuffer metadata.sequence, a cross-check only) and
   t_arrival_boottime_ns (CLOCK_BOOTTIME when Picamera2's post_callback ran). With arrival times the tool also writes a
-  hand-off record backing `latency.fast.transfer`: transfer = (arrival - SensorTimestamp) - one nominal frame period,
-  the split params already uses (latency.fast.capture is one frame period, transfer the ISP and buffer hand-off after
-  it).
+  hand-off record: transfer = (arrival - SensorTimestamp) - one nominal frame period, the split params already uses
+  (latency.fast.capture is one frame period at 14.35 fps full resolution, transfer the ISP and buffer hand-off after
+  it). Only a full-mode run at the nominal rate backs `latency.fast.transfer`; a binned or --fps run's record backs
+  none (its frame period and ISP load are not the leaf's). SensorTimestamp marks the start of exposure of the first
+  row (raspberrypi/libcamera src/libcamera/control_ids_core.yaml), so the figure also holds ExposureTime; the record
+  gives the per-frame values with ExposureTime subtracted too, for a designer to choose.
 Timestamps are sorted before differencing (H.264 with B-frames writes pts in decode order; scout 2).
 
-DRYRUN rule (the lofi_bringup rule): a record is real only with --unit-id on a Raspberry Pi 5, no --dry-run, no DRYRUN
-input, and a run of at least 600 s (design.md M3: 10 min). --run needs rpicam-vid on PATH and otherwise exits 2 with
-nothing written. It passes --framerate, because rpicam-apps otherwise fixes FrameDurationLimits at 1e6 / 30 us
-(core/rpicam_app.cpp, DEFAULT_FRAMERATE 30.0; scout 2), and uses --codec yuv420 -o /dev/null so no encoder load is
-added (null encoder).
+DRYRUN rule (the lofi_bringup rule): a record is real only with --unit-id and --by on a Raspberry Pi 5, no --dry-run,
+no DRYRUN input, the mode's nominal fps and the 1.5-period drop rule (no --fps or --gap-factor override), and a run of
+at least 600 s (design.md M3: 10 min). --run needs rpicam-vid on PATH and otherwise exits 2 with nothing written. It
+passes --framerate, because rpicam-apps otherwise fixes FrameDurationLimits at 1e6 / 30 us (core/options.hpp
+DEFAULT_FRAMERATE 30.0, used in core/rpicam_app.cpp; scout 2), and uses --codec yuv420 -o /dev/null so no encoder load
+is added (null encoder). It asks for RUN_MARGIN_S more than the run: rpicam-vid counts -t from StartCamera
+(apps/rpicam_vid.cpp event_loop: start_time is taken after StartCamera, and the loop stops once now - start_time
+exceeds the timeout), so the first-to-last frame span is always shorter than -t.
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import shutil
@@ -65,6 +72,8 @@ TOOL = "lofi_m3.py"
 METHOD = "M3"
 GAP_FACTOR = 1.5  # item B-86 / scout 2: a drop is a gap of more than 1.5 nominal frame periods
 RUN_S = 600.0  # design.md section 8 row M3: "10 min"
+RUN_MARGIN_S = 5.0  # tool setting: rpicam-vid -t counts from StartCamera (rpicam-apps apps/rpicam_vid.cpp), so the
+#                     frame span is shorter than -t; 5 s covers camera start with room to spare
 WINDOW_S = 60.0  # tool setting: one fps reading per whole 60 s window
 PTS_HEADER = "# timecode format v2"  # rpicam-apps output/output.cpp
 
@@ -87,7 +96,7 @@ MODES = {
     "full": Mode("full", 4608, 2592, 14.35, "data/sensing-compute-power.yaml#rpi-camera-module-3.camera_fps_full_res",
                  "camera.fps"),
     "binned": Mode("binned", 2304, 1296, 56.03,
-                   "design.md section 1 kill fact b; data/sensing-compute-power.yaml#rpi-camera-module-3"
+                   "design.md section 2 kill fact b; data/sensing-compute-power.yaml#rpi-camera-module-3"
                    ".camera_fps_full_res src quotes cmio-camera.adoc '2304x1296 [56.03 fps]'",
                    "data/sensing-compute-power.yaml#rpi-camera-module-3.camera_fps"),
 }
@@ -100,6 +109,7 @@ class Frames:
     seq: list | None = None
     frame_duration_us: list = field(default_factory=list)
     arrival_ms: np.ndarray | None = None  # aligned with t_ms (same clock: CLOCK_BOOTTIME), or None
+    exposure_ms: np.ndarray | None = None  # ExposureTime per frame (ms), aligned with t_ms, or None
     notes: list = field(default_factory=list)
 
 
@@ -125,11 +135,13 @@ def parse_frames(path) -> Frames:
         t = np.array([r["SensorTimestamp"] for r in rows], dtype=float) / 1e6
         arr = [r.get("t_arrival_boottime_ns") for r in rows]
         arrival = (np.array(arr, dtype=float) / 1e6) if all(isinstance(x, (int, float)) for x in arr) else None
+        exp = [r.get("ExposureTime") for r in rows]  # us (libcamera ExposureTime)
+        exposure = (np.array(exp, dtype=float) / 1e3) if all(isinstance(x, (int, float)) for x in exp) else None
         seq = [r.get("seq") for r in rows]
         return Frames("picamera2 jsonl (SensorTimestamp)", t,
                       seq=seq if all(isinstance(x, int) for x in seq) else None,
                       frame_duration_us=[r["FrameDuration"] for r in rows if isinstance(r.get("FrameDuration"), int)],
-                      arrival_ms=arrival)
+                      arrival_ms=arrival, exposure_ms=exposure)
     try:
         t = np.array([float(x) for x in data], dtype=float)
     except ValueError as e:
@@ -185,11 +197,15 @@ def cross_checks(fr: Frames, mode: Mode) -> dict:
     return out
 
 
-def transfer_ms(fr: Frames, mode: Mode) -> list[float]:
-    """(arrival - SensorTimestamp) - one nominal frame period, per frame (ms)."""
-    if fr.arrival_ms is None:
+def transfer_ms(fr: Frames, mode: Mode, minus_exposure: bool = False) -> list[float]:
+    """(arrival - SensorTimestamp) - one nominal frame period, per frame (ms); with minus_exposure, ExposureTime is
+    subtracted too ([] when it was not logged)."""
+    if fr.arrival_ms is None or (minus_exposure and fr.exposure_ms is None):
         return []
-    return [float(x) for x in (fr.arrival_ms - fr.t_ms) - mode.period_ms]
+    x = (fr.arrival_ms - fr.t_ms) - mode.period_ms
+    if minus_exposure:
+        x = x - fr.exposure_ms
+    return [float(v) for v in x]
 
 
 # ------------------------------------------------------------------------------------------------ sources
@@ -220,11 +236,12 @@ def run_rpicam(out: Path, mode: Mode, duration_s: float, dry: bool) -> list[Path
         raise HarnessError("rpicam-vid is not installed on this host: run --run on the Pi 5 (rpicam-apps), or pass "
                            "--input FILE")
     pts, meta = out / f"m3_{mode.name}.pts", out / f"m3_{mode.name}_metadata.json"
-    cmd = [exe, "-t", str(int(duration_s * 1000)), "-n", "--width", str(mode.width), "--height", str(mode.height),
+    cmd = [exe, "-t", str(int((duration_s + RUN_MARGIN_S) * 1000)), "-n", "--width", str(mode.width), "--height",
+           str(mode.height),
            "--framerate", f"{mode.fps:g}", "--codec", "yuv420", "-o", "/dev/null", "--save-pts", str(pts),
            "--metadata", str(meta), "--metadata-format", "json", "--flush"]
     print("running: " + " ".join(cmd), flush=True)
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=duration_s + 120)
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=duration_s + RUN_MARGIN_S + 120)
     if r.returncode != 0:
         raise HarnessError(f"rpicam-vid exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
     files = [p for p in (meta, pts) if p.exists()]
@@ -234,9 +251,11 @@ def run_rpicam(out: Path, mode: Mode, duration_s: float, dry: bool) -> list[Path
     return files
 
 
-def log_picamera2(path, mode: Mode, duration_s: float, dry: bool, buffers: int = 2, factory=None) -> int:
+def log_picamera2(path, mode: Mode, duration_s: float, dry: bool, buffers: int = 2, factory=None,
+                  margin_s: float = RUN_MARGIN_S) -> int:
     """Per-frame metadata from Picamera2's post_callback (it runs for every completed request; a capture_metadata()
-    loop would skip frames: scout 2). Returns the number of frames logged."""
+    loop would skip frames: scout 2). Runs duration_s + margin_s, so the frame span covers duration_s after the camera
+    starts. Returns the number of frames logged."""
     if factory is None:
         try:
             from picamera2 import Picamera2  # lazy: only on the Pi
@@ -269,7 +288,7 @@ def log_picamera2(path, mode: Mode, duration_s: float, dry: bool, buffers: int =
     try:
         picam2.post_callback = on_frame
         picam2.start()
-        time.sleep(duration_s)
+        time.sleep(duration_s + margin_s)
     finally:
         try:
             picam2.stop()
@@ -317,8 +336,16 @@ def cmd(a) -> int:
     off = [] if res["duration_s"] >= RUN_S else [f"run of {res['duration_s']:g} s < {RUN_S:g} s (design.md M3)"]
     if a.synth is not None:
         off.append("a synthetic fixture (--synth)")
+    if a.fps:
+        off.append(f"nominal fps overridden to {a.fps:g} (design.md M3 modes: {MODES[a.mode].fps:g})")
+    if a.gap_factor != GAP_FACTOR:
+        off.append(f"drop rule changed to {a.gap_factor:g} periods (item B-86: {GAP_FACTOR:g})")
     why = dry_reasons(dry_run=a.dry_run, unit_id=a.unit_id, need_pi5=True, pi5=pi5,
-                      dry_inputs=[str(p) for p in inputs if input_is_dryrun(p)], off_protocol=off)
+                      dry_inputs=[str(p) for p in inputs if input_is_dryrun(p)], off_protocol=off,
+                      need_by=True, by=a.by)
+    live = bool(a.run or a.picamera2)
+    rec_date = a.date or (dt.date.today().isoformat() if live else None)
+    date_kind = "given (--date)" if a.date else ("capture (this run)" if live else None)
     dry = bool(why)
     base = f"m3_{mode.name}"
     write_csv(out / f"{base}_gaps.csv", ["after_ms", "gap_ms", "frames_lost"],
@@ -327,7 +354,7 @@ def cmd(a) -> int:
     rec, _ = record_with_readings(
         out, base, readings, dry, rec_id=f"lofi-m3-{mode.name}-{stamp()}", value=round(float(np.mean(readings)), 4),
         unit="fps", stat="mean", method=METHOD, backs=a.backs or mode.backs, unit_id=a.unit_id,
-        instrument=a.instrument or INSTRUMENT_PI5, by=a.by, tool=TOOL,
+        instrument=a.instrument or INSTRUMENT_PI5, by=a.by, tool=TOOL, date=rec_date, date_kind=date_kind,
         extra={"measures": f"frame rate of each whole {a.window_s:g} s window, {mode.width} x {mode.height}",
                "mode": {"name": mode.name, "width": mode.width, "height": mode.height, "nominal_fps": mode.fps,
                         "nominal_fps_src": mode.fps_src},
@@ -347,12 +374,22 @@ def cmd(a) -> int:
     written = [path]
     tr = transfer_ms(fr, mode)
     if tr:
+        tr_x = transfer_ms(fr, mode, minus_exposure=True)
+        leaf_mode = mode.name == "full" and not a.fps
+        tr_backs = a.backs_transfer if leaf_mode else (
+            f"none: {mode.name}-mode hand-off{' at an overridden fps' if a.fps else ''}; latency.fast.transfer is the "
+            f"full-resolution path (designs/lofi/params.yaml latency.fast.capture = one 14.35 fps frame period)")
         rec2, _ = record_with_readings(
             out, f"{base}_transfer", tr, dry, rec_id=f"lofi-m3-transfer-{mode.name}-{stamp()}",
-            value=round(p95(tr), 4), unit="ms", stat="p95", method=METHOD, backs=a.backs_transfer,
-            unit_id=a.unit_id, instrument=a.instrument or INSTRUMENT_PI5, by=a.by, tool=TOOL,
+            value=round(p95(tr), 4), unit="ms", stat="p95", method=METHOD, backs=tr_backs,
+            unit_id=a.unit_id, instrument=a.instrument or INSTRUMENT_PI5, by=a.by, tool=TOOL, date=rec_date,
+            date_kind=date_kind,
             extra={"measures": "(post_callback arrival - SensorTimestamp) - one nominal frame period, per frame "
                                "(CLOCK_BOOTTIME both); latency.fast.capture is that one frame period",
+                   "sensor_timestamp_note": "SensorTimestamp is the start of exposure of the first row "
+                                            "(raspberrypi/libcamera src/libcamera/control_ids_core.yaml), so these "
+                                            "values also hold ExposureTime",
+                   "minus_exposure_ms": summary_ms(tr_x) if tr_x else "ExposureTime not logged",
                    "summary_ms": summary_ms(tr), "mode": mode.name, "dryrun_reason": why or None})
         p2 = write_record(out / f"{base}_transfer_record.yaml", rec2, dry, record_comment(TOOL, why))
         written.append(p2)
@@ -381,7 +418,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--unit-id")
     ap.add_argument("--instrument")
-    ap.add_argument("--by")
+    ap.add_argument("--by", help="who ran it (a record without it stays DRYRUN)")
+    ap.add_argument("--date", help="ISO date the frames were captured (default: today for --run / --picamera2)")
     ap.add_argument("--backs", help="override the fps record's backs (default by mode)")
     ap.add_argument("--backs-transfer", default="latency.fast.transfer")
     return ap

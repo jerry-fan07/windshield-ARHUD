@@ -500,6 +500,27 @@ def test_p15_b_safety_z87_stays_false(tmp_path, monkeypatch):
     assert v is False and "(P12)" in how
 
 
+def test_p15_b_ai_policy_through_a_data_hop(tmp_path, monkeypatch):
+    """(b)3 and (b)4 hold for the params leaf, not only for the site that cites the record: a true/false leaf under
+    ai.policy. that cites a data/ spec whose own src is a 0/1 record grades 0 ("MEASURED (b) site"), and the design.md
+    line must name the leaf's dotted path as well as the data/ spec the record backs (cycle-4 red team)."""
+    hop = ref("pol", "policy_ok")
+    monkeypatch.setattr(sources, "records", lambda: {**SYNTH, f"{F}#pol": _rec("pol", {
+        "policy_ok": {"v": True, "src": RET, "tag": None}})})
+    both = f"- M23: retention, 20 shakes + 20 bends (backs {hop}, cited by safety.retained and ai.policy.trust_sequence)\n"
+    _tree(tmp_path, **dict(PASS40, backs=hop), design_md=both)
+    g, err = leaf_grade(Leaf("ai.policy.trust_sequence", True, hop, None), root=tmp_path)
+    assert g == 0.0 and "MEASURED (b) site" in err and "ai.policy.trust_sequence" in err, err
+    assert leaf_grade(Leaf("safety.retained", True, hop, None), root=tmp_path) == (1.0, None)
+    # the record alone, as lint checks the data spec (no params leaf): a line naming M23 and the spec suffices
+    assert measurement(RET, True, root=tmp_path, site=hop) == (1.0, None)
+    # a line naming M23 and the spec but not the leaf: the leaf grades 0 ((b)4 names the leaf's dotted path)
+    _tree(tmp_path, **dict(PASS40, backs=hop), design_md=f"- M23: retention (backs {hop})\n")
+    g, err = leaf_grade(Leaf("safety.retained", True, hop, None), root=tmp_path)
+    assert g == 0.0 and "MEASURED (b) design.md" in err and "safety.retained" in err, err
+    assert measurement(RET, True, root=tmp_path, site=hop) == (1.0, None)
+
+
 def test_p15_b_check_with_no_site_never_accepts_true_false(tmp_path):
     _tree(tmp_path, **PASS40)
     for v in (True, False):
@@ -811,6 +832,16 @@ def test_params_inputs_in_the_same_file():
     w = []
     assert leaf_grade(leaves["a.x"], params=leaves, warnings=w)[0] in (0.0, 0.5)  # a cycle ends, it does not loop
     assert any("cycle" in x for x in w)
+
+
+def test_a_params_input_is_graded_at_its_own_site(tmp_path):
+    """P15(c): a params:<path> input is graded as that leaf, so a measured input's record, which backs that leaf, is
+    not checked against the citing leaf's path (it would grade the derived src 0 by a wrong backs mismatch)."""
+    _tree(tmp_path)  # backs mass.head.protector
+    leaves = {"mass.head.protector": Leaf("mass.head.protector", 43.0, MEAS, None),
+              "mass.head.total_est": Leaf("mass.head.total_est", 50.0, "derived: params:mass.head.protector + 7 g", None)}
+    assert leaf_grade(leaves["mass.head.protector"], params=leaves, root=tmp_path) == (1.0, None)
+    assert leaf_grade(leaves["mass.head.total_est"], params=leaves, root=tmp_path) == (0.5, None)
 
 
 def test_record_srcs_keep_their_rules():

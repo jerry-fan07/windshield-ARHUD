@@ -170,10 +170,42 @@ def test_sim_json_carries_both_modes_and_the_bg_sweep(tier, tmp_path, monkeypatc
     for x in BGS:
         if all(v == x for v in BG_READ_PER_MIN.values()):
             assert sw["points"][f"{x:g}"]["summary"] == s["summary"]
+    fa = s["false_accept_per_hour"]  # the ASSUMED scored default is named in the scored file
+    assert fa["v"] == L.SCORED_FALSE_ACCEPT_PER_HOUR == L.constants()["false_accept_per_hour"] == 0.0
+    assert fa["scored"] is True and fa["src"].startswith("ASSUMED")
+    for f in (L.run_once_mode, L.simulate_mode):
+        assert inspect.signature(f).parameters["false_accept_per_hour"].default == L.SCORED_FALSE_ACCEPT_PER_HOUR
     R.simulate(tier, 4, 7, step_tag="oracle")
-    so = json.loads((tmp_path / f"sim_{tier}.json").read_text())
+    # oracle asked for by name never replaces the scored headline: it goes to sim_<tier>_oracle.json
+    assert json.loads((tmp_path / f"sim_{tier}.json").read_text()) == s
+    so = json.loads((tmp_path / f"sim_{tier}_oracle.json").read_text())
     assert so["step_tag"] == "oracle" and so["modes"]["oracle"]["summary"] == so["summary"]
     assert so["modes"]["live"] == s["modes"]["live"] and so["bg_sweep"] == sw  # common random numbers
+    assert so["false_accept_per_hour"]["scored"] is False
+
+
+def test_only_the_scored_tag_at_the_model_rate_writes_the_scored_file():
+    t = TIERS[0]
+    assert R.out_name(t) == R.out_name(t, R.STEP_TAG, None) == f"sim_{t}.json"
+    assert R.out_name(t, "oracle") == f"sim_{t}_oracle.json"
+    assert R.out_name(t, "live", 0.0) == R.out_name(t, "live", {"hangar": 2.0}) == f"sim_{t}_live_bg.json"
+    assert R.out_name(t, "oracle", 2.0) == f"sim_{t}_oracle_bg.json"
+    for tag in R.STEP_TAGS:  # no other write collides with live_run's own report, sim_<tier>_live.json
+        for bg in (None, 0.5):
+            assert R.out_name(t, tag, bg) != f"sim_{t}_live.json"
+
+
+def test_bg_rate_is_read_only_from_model_yaml(tmp_path, monkeypatch):
+    """P4b 3: constants() does not read data/live-attribution.yaml#live-bg-read-rate, so the data owner can retire it."""
+    import yaml
+    recs = [r for r in yaml.safe_load(L.DATA.read_text()) if r["id"] != "live-bg-read-rate"]
+    f = tmp_path / "live-attribution.yaml"
+    f.write_text(yaml.safe_dump(recs, sort_keys=False))
+    monkeypatch.setattr(L, "DATA", f)
+    assert L.bg_default() == {s: float(v) for s, v in BG_READ_PER_MIN.items()}
+    monkeypatch.setattr(L, "MODEL_SRC", {k: v for k, v in L.MODEL_SRC.items() if k != "bg_read_per_min"})
+    with pytest.raises(KeyError):
+        L.constants()
 
 
 def test_modes_block_refuses_a_headline_its_mode_does_not_reproduce():

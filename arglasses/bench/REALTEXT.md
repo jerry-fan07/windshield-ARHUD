@@ -18,11 +18,11 @@ synthetic curves sit from real head-worn frames; it does not measure either desi
 | item | value |
 |---|---|
 | dataset | ICDAR 2015 Robust Reading Competition, Challenge 4 "Incidental Scene Text", Task 4.3 word recognition crops (Karatzas et al., ICDAR 2015, pp. 1156-1160, doi:10.1109/ICDAR.2015.7333942, metadata read at api.crossref.org) |
-| capture | Google Glass, worn while moving, no intentional focus on text: blur, rotation and low resolution are common (Baek et al. 2019, https://arxiv.org/pdf/1904.01906 section 3) |
+| capture | captured with Google Glass under the wearer's natural movements; many crops are noisy, blurry or rotated and some are low resolution (Baek et al. 2019, https://arxiv.org/pdf/1904.01906 section 2.2). Incidental text: the wearer did not focus on it (Karatzas et al. 2015) |
 | copy used | https://github.com/altamisatmaja/eastimg-cv at commit `97206e4b11966d3b7f67746d98d860d925efb6b9` (files added in `9b6bff41`, 2025-06-04), paths `data/ch3_word_recognition/{test_set,training_set}`: the original `ch4_test_word_images_gt` (2,077 crops + `coords.txt`), `Challenge4_Test_Task3_GT.txt`, `ch4_training_word_images_gt` (4,468 crops + `gt.txt` + `coords.txt`) |
-| provenance check | every `word_N.png` git blob id at that commit equals the blob at the same name in three independent GitHub copies (UserWangZz/ocr_training @37f68b5c, bhuvicodes2005/Light-weight-Dataset-Pruning-for-Optical-Character-Recognition-OCR @d2e2a3fb, simplify23/Light-STR-Competition-No.5 @281b5e55): 2,077 / 2,077 test and 4,468 / 4,468 train crops byte-identical in all three (`git ls-tree` of blob-less clones, 2026-12-05). The test GT file has the same blob id as bhuvicodes2005's `ICDAR/Test/gt.txt`; the train GT and both `coords.txt` match simplify23's. Counts equal the published IC15 recognition set (4,468 / 2,077, Baek et al. 2019). Recorded in `realtext.json` meta.dataset.cross_check, with a manifest sha256 of every image (`9393cb10...3030`) |
-| licence | **UNVERIFIED**. The original terms are on rrc.cvc.uab.es (downloads after registration), which this sandbox cannot reach. Secondary sources give CC BY 4.0 (open-mmlab/mmocr `dataset_zoo/icdar2015/metafile.yml`; ku21fan/STR-Fewer-Labels `data.md`, which links https://rrc.cvc.uab.es/?ch=4&com=downloads). The GitHub copy states no licence for the data. Used here for research benchmarking; only aggregate rates are committed: no image, no transcription, no read string |
-| Hugging Face mirrors | the scouts' mirrors (MiXaiLL76/ICDAR2015_OCR @7993b8bd, Bekhouche/IC15_STR @e5254a03, dlxjj/ICDAR2015 @58ed0792) could not be used: every data file redirects (302) to `us.aws.cdn.hf.co`, which the sandbox proxy refuses (403). `--parquet` support is in the code (needs pyarrow), untested on a real mirror here |
+| provenance check | every `word_N.png` git blob id at that commit equals the blob at the same name in three independent GitHub copies (UserWangZz/ocr_training @37f68b5c, bhuvicodes2005/Light-weight-Dataset-Pruning-for-Optical-Character-Recognition-OCR @d2e2a3fb, simplify23/Light-STR-Competition-No.5 @281b5e55): 2,077 / 2,077 test and 4,468 / 4,468 train crops byte-identical in all three (`git ls-tree` of blob-less clones, 2026-12-05). The test GT file has the same blob id as bhuvicodes2005's `ICDAR/Test/gt.txt`; the train GT and both `coords.txt` match simplify23's. UserWangZz's and bhuvicodes2005's train `gt.txt` and both `coords.txt` have other blob ids: they use LF line endings where this copy has CRLF, and are identical after normalising line endings (checked by the cycle-4 fixer). Counts equal the published IC15 recognition set (4,468 / 2,077, Baek et al. 2019). Recorded in `realtext.json` meta.dataset.cross_check, with a manifest sha256 of every image (`9393cb10...3030`) |
+| licence | **UNVERIFIED**. The original terms are on rrc.cvc.uab.es (downloads after registration), which this sandbox cannot reach. Secondary sources give CC BY 4.0 (open-mmlab/mmocr `dataset_zoo/icdar2015/metafile.yml`; ku21fan/STR-Fewer-Labels `data.md`, which links https://rrc.cvc.uab.es/?ch=4&com=downloads). The GitHub copy states no licence for the data. The Hugging Face uploaders' licence tags conflict: MiXaiLL76/ICDAR2015_OCR is tagged `license:mit`, Bekhouche/IC15_STR `license:cc-by-4.0`, dlxjj/ICDAR2015 has none (huggingface.co/api/datasets, 2026-12-05). Used here for research benchmarking; only aggregate rates are committed: no image, no transcription, no read string |
+| Hugging Face mirrors | the scouts' mirrors (MiXaiLL76/ICDAR2015_OCR @7993b8bd, Bekhouche/IC15_STR @e5254a03, dlxjj/ICDAR2015 @58ed0792) could not be used: every data file redirects (302) to `us.aws.cdn.hf.co`, which the sandbox proxy refuses (403). dlxjj/ICDAR2015 holds only the Task 4.1 zips (full frames and localisation GT), not word crops. `load_parquet()` (needs pyarrow) is in the code but not wired to the command line, and is untested on a real mirror here |
 | don't-care | words transcribed `###`, `#` or empty are dropped: 0 of 2,077 test and 0 of 4,468 train lines (the recognition set excludes don't-care regions) |
 | cache | `$ARGLASSES_CACHE/realtext` or `~/.cache/arglasses/realtext` (sparse clone, 74 MB; raw decodes with read strings stay there) |
 
@@ -65,11 +65,20 @@ each side shrinks the text to a third of its input.
 `tesseract_args`, `ocr_batch`, `outcome`, imported read-only): `adapt-stock` and `adapt-format`, with the adapt
 upscale decided and scaled from the estimated h_cap. A real word has no class, so `format` whitelists every character
 of each class the transcription uses (A-Z if it has a capital, a-z, 0-9) plus its other characters: the analogue of
-the bench's lot-number whitelist A-Z0-9. Test and train splits (6,545 words; Tesseract was not trained on IC15 to our
-knowledge, UNVERIFIED). PP-OCRv5 mobile (the LoFi family) and PP-OCRv6 tiny (the model HiFi's params cite) through
-`bench/ppocr.py` `Recognizer` (read-only import, pinned sha256): recognition only (no detection, no orientation
-classifier), **test split only** (a recogniser may have seen IC15 training images: PaddleOCR's docs use IC15 in fine-tuning
-examples, per a scout, UNVERIFIED; whether v5 / v6 trained on IC15 test is not published: UNVERIFIED).
+the bench's lot-number whitelist A-Z0-9. The whitelist is taken from the ground-truth transcription, an oracle no
+deployed reader has, so the adapt-format real rates are optimistic; neither design runs a whitelist (model.yaml
+`ocr_logistic_width_px` src). Test and train splits (Tesseract was not trained on IC15 to our knowledge, UNVERIFIED).
+PP-OCRv5 mobile (the LoFi family) and PP-OCRv6 tiny (the model HiFi's params cite) through `bench/ppocr.py`
+`Recognizer` (read-only import, pinned sha256; `bench/ppocr.py` MODELS): the v5 mobile recogniser is the RapidAI ONNX
+conversion bundled in onnxocr 4.0.0 (rec sha256 5825fc7e...), not byte-identical to PaddlePaddle's own
+PP-OCRv5_mobile_rec_onnx; v6 tiny is byte-identical to PaddlePaddle's official ONNX. Both run in onnxruntime FP32, not
+the LoFi's ncnn runtime. Recognition only (no detection, no orientation classifier), **test split only**: a
+recogniser may have seen IC15 training images, because PaddleOCR's recognition training guide uses ICDAR2015 as its
+quick-start dataset and ships its train and test label files
+(https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version2.x/ppocr/model_train/recognition.en.md,
+lines 86-96). Whether v5 / v6 trained on IC15 test images is not published (UNVERIFIED): the PP-OCRv6 technical
+report describes a curated in-house dataset inherited from PP-OCRv5 plus synthetic and industrial data, without
+listing sources (https://arxiv.org/pdf/2606.13108 section 3.1, "Data").
 
 **Outcomes** (`decode.outcome` after whitespace removal, case-sensitive; PP-OCR reads NFKC-normalised first, as
 `ppocr.canon`): **exact** = read; **any-wrong** = a non-empty wrong string (the simulator's misread quantity);
@@ -274,6 +283,16 @@ Proposed src texts, for the analyst to adopt, adjust or reject:
 * **Height is estimated, not rendered.** h_cap depends on the margin calibration (systematic: the two ink estimators differ by
   6-11 %) and the DejaVu Sans case ratio; mixed-case words carry more of this error than caps/digits.
 * **Per word, one frame.** No temporal vote; the simulator's misread is drawn after a failed k-of-n vote.
+* **Ground-truth noise.** Baek et al. 2019 (https://arxiv.org/pdf/1904.01906 section 4.5) report mislabelled words
+  across the seven STR benchmarks, IC15 among them: 1.3 % ignoring special characters, 6.1 % counting them, 24.1 %
+  counting case. Part of any-wrong (case- and punctuation-sensitive here) is label noise or a convention mismatch;
+  the case-and-punctuation share is bounded by the STR-protocol diagnostic (headline `exact_alnum_casefold`, given
+  beside the headline table).
+* **Oracle whitelist.** Tesseract adapt-format whitelists the classes of each word's own transcription; no deployed
+  reader has that oracle, so its real rates are optimistic.
+* **Vertical words excluded.** Stacked vertical and 90-degree-rotated words (quad taller than wide) are left out of
+  every bin; a detector pipeline would meet them too (PaddleOCR rotates crops with h/w >= 1.5 before recognition), so
+  the binned rates describe horizontal text only.
 * **Licence UNVERIFIED** and the copy is third-party (byte-identical to three other independent copies, which supports
   but does not prove that it equals the RRC distribution). Only aggregates are committed.
 * **Contamination.** PP-OCR was run on the test split only; whether PP-OCRv5 / v6 training used IC15 test images is

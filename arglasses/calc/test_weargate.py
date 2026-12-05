@@ -108,17 +108,24 @@ def test_measured_spec_outside_the_tier_safety_dir_fails(tier, bad, monkeypatch)
 
 P12_SRCS = ["MEASURED: build/{tier}/safety/m26.yaml", "MEASURED: measurements/{tier}/m26.yaml#m26",
             "derived: M26 marking read on the delivered unit, MEASURED: measurements/{tier}/m26.yaml#r1",
-            "derived: M26 passed, build/{tier}/safety/m26.log"]
+            "derived: M26 passed, build/{tier}/safety/m26.log",
+            # the same log path where it does not start a whitespace token (cycle-4 red team): still a log
+            "derived: M26 passed, log=build/{tier}/safety/m26.log",
+            "derived: M26 passed, `build/{tier}/safety/m26.log`",
+            "derived: M26 passed, see <build/{tier}/safety/m26.log>",
+            "derived: M26 passed, ./build/{tier}/safety/m26.log",
+            "derived: M26 passed, arglasses/build/{tier}/safety/m26.log"]
 
 
 @pytest.mark.parametrize("tier", TIERS)
 @pytest.mark.parametrize("form", P12_SRCS)
-@pytest.mark.parametrize("place", ["direct", "first-token hop", "derived-text hop", "params leaf"])
+@pytest.mark.parametrize("place", ["direct", "first-token hop", "derived-text hop", "wrapped hop", "params leaf"])
 def test_p12_no_log_in_z87_chain(tier, form, place, monkeypatch, tmp_path):
-    """P12 (cycles/c004/rule-review/P12.md, acceptance 1): no MEASURED token and no measurements/ or build/ path token
+    """P12 (cycles/c004/rule-review/P12.md, acceptance 1): no MEASURED token and no measurements/ or build/ path
     anywhere in the safety.z87 src chain, whatever measurement() would grade it (patched here to accept anything). Each
-    form, placed in the cited spec, behind a first-token hop, behind a hop named in a derived: text, or in the params
-    leaf itself, makes z87 False with the P12 reason and hard-fails R-SAF-1."""
+    form, placed in the cited spec, behind a first-token hop, behind a hop named in a derived: text, behind a hop
+    written in backticks and before a full stop, or in the params leaf itself, makes z87 False with the P12 reason and
+    hard-fails R-SAF-1."""
     monkeypatch.setattr(sources, "measurement", lambda *a, **k: (1.0, None))
     f, rid, key = _protector(tier)
     bad = form.format(tier=tier)
@@ -132,11 +139,29 @@ def test_p12_no_log_in_z87_chain(tier, form, place, monkeypatch, tmp_path):
     else:
         specs["z87_hop"] = {"v": True, "src": bad}
         hop = f"data/{f}#{rid}.z87_hop"
-        specs[key] = dict(specs[key], src=hop if place == "first-token hop" else f"derived: as {hop} records")
+        specs[key] = dict(specs[key], src={"first-token hop": hop, "derived-text hop": f"derived: as {hop} records",
+                                           "wrapped hop": f"derived: as `{hop}` records, see data/{f}#{rid}.z87_hop."}[place])
     monkeypatch.setattr(sources, "records", lambda: recs)
     v, how = M.z87(p, load_bom(tier))
     assert v is False and how.endswith("(P12)"), how
     assert "R-SAF-1" in _hard_fails(tier, p, monkeypatch, tmp_path)
+
+
+def test_p12_hops_and_log_paths_found_wherever_they_sit():
+    """The chain follows a data/ reference wherever it sits in the text, as calc.sources finds named inputs (in
+    backticks, after '=', before a full stop), and bars a log path wherever it starts; a URL, or a path inside another
+    path, is neither."""
+    hop = ("a.yaml", "b", "z87_hop")
+    for src in ("derived: as `data/a.yaml#b.z87_hop` records", "derived: as data/a.yaml#b.z87_hop.",
+                "see=data/a.yaml#b.z87_hop;", "derived: as data/a.yaml#b.z87_hop says"):
+        assert M._chain_hops(src) == [hop], src
+    assert M._chain_hops("https://www.vendor-docs.org/data/a.yaml#b.z87_hop") == []
+    for src in ("log=build/x.log", "`build/x.log`", "<build/x.log>", "./build/x.log", "../build/x.log",
+                "arglasses/build/x.log", "(measurements/lofi/m.yaml#r)", '"build/x.log"'):
+        assert M._barred_token(f"derived: read, {src}"), src
+    for src in ("https://www.vendor-docs.org/build/x", "rebuild/x", "prebuild/ok", "bench/build/x", "a-build/x",
+                "no measurements yet", "built/x"):
+        assert M._barred_token(f"derived: read, {src}") is None, src
 
 
 @pytest.mark.parametrize("tier", TIERS)
@@ -146,7 +171,9 @@ def test_p12_a_url_containing_build_is_not_a_log(tier, monkeypatch):
     recs = copy.deepcopy(sources.records())
     specs = recs[f"{f}#{rid}"]["specs"]
     for src in ("https://www.vendor-docs.org/build/z87-marking.pdf",
-                "https://www.vendor-docs.org/eyewear/build/og110af (read 2026-12-05)"):
+                "https://www.vendor-docs.org/eyewear/build/og110af (read 2026-12-05)",
+                "https://www.vendor-docs.org/eyewear/og110af (marking on the rebuild/ and prebuild/ pages; "
+                "bench/build/ notes)"):
         specs[key] = dict(specs[key], src=src)
         monkeypatch.setattr(sources, "records", lambda: recs)
         assert M.z87_chain_hit(load_params(tier)) is None, src

@@ -1,0 +1,42 @@
+{
+ "id": "sim-model-constants-c4",
+ "role": "researcher",
+ "title": "Model-gap research: sourced derivations for the ASSUMED simulator constants, with a model.yaml patch for cycle 5",
+ "status": "done",
+ "report": "cycles/c004/sim-model-constants-c4.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 9,
+  "refuted": 4,
+  "unverifiable": 1
+ },
+ "summary": "The fixer checked every review point against the primary papers and the code, then applied the fixes in the item's two files and wrote cycles/c004/sim-model-constants-c4.md. Main change: the f_still hunk (0.5 -> 0.84) now carries ASSUMED by default. Whether frames during a read are stiller or faster than the whole Wrench task is not established: reading stabilises the head, but head translation, the handled item and read timing move the image. A derived alternative is kept, to be used only on an integrator ruling. The fixer also found that the per-frame blur model saturates the k-of-n vote. It specified and privately previewed a per-event draw, which makes f_still live in LoFi (R-AI-5 and R-AI-8 about -0.03 at 0.84). It also fixed the Wrench hours, the unsourced headset mass, the HOI-DETR metric mixing, the Chan condition wording, the BioVL-QR wording and DOI, and the in_view_display double count. No constant reaches a graded ready hunk by default, so the Rule 7 cut-down stands; calc.sources 0 errors.",
+ "rule_changes": [
+  "Proposed, not applied (model.yaml belongs to the simulator item): f_still v 0.5 -> 0.84. The src stays ASSUMED (grade 0 -> 0) and now names the Wrench row D/E inputs, the reasons it stays ASSUMED and the B-50 replacement measurement. The derived alternative (grade 0.5, +0.031 sim_model_grade, evidence only, inert) applies only if the integrator rules for it.",
+  "Proposed, text only: note additions for in_view_display, assoc_err and cue_lead_frac, and replacement-measurement src text for bg_read_per_min (stays ASSUMED). No value changes."
+ ],
+ "issues_left": [
+  "Engineer (B-28/B-50): replace the per-frame F_STILL mixing in perception.p_text_frame with one still/moving draw per read event. The draw uses its own generator; still probability is f_still or the per-read F(0.38 x char angle / exposure); moving frames read at 0.2 q. Acceptance: a unit test shows 2-of-5 read success at f_still 0.84, q = 1, is 0.882 +/- 0.01 over 10^5 draws; f_still = 1 gives sims byte-identical to the pre-change HEAD at seed 7; a seeds-7-and-8, 100-run before/after per tier is logged as a fidelity change.",
+  "Cycle-5 model.yaml owner: apply the default f_still block from research/sim-model-constants-c4.md ('Proposed model.yaml hunk') verbatim. Acceptance: calc.sources 0 errors; f_still grades 0; sims byte-identical at 0.5/0.84/1.0 at cycle-5 HEAD (or R-AI-4..8 reported if the engineer change has landed); sim_model_grade unchanged.",
+  "Integrator: rule on open question 1 (adopt the derived f_still alternative or keep ASSUMED). Acceptance: the ruling and its reason are in the cycle-5 log. If derived: precondition 4's two replacements are applied, calc.sources grades 0.5, and +0.031 sim_model_grade is logged as evidence-only non-progress in both tiers.",
+  "Cycle-5 model.yaml owner: append the text-only note additions for in_view_display, assoc_err and cue_lead_frac, and replace the bg_read_per_min src text. Acceptance: calc.sources 0 errors; values unchanged; sims byte-identical; the bg_read_per_min src still contains ASSUMED.",
+  "Pilot-protocol owner (B-50): add a bg_read_per_min row to research/pilot-protocol.md 7.3. In 7.3 'Not retired here', extend the f_still bullet with the per-read definition (share of gyro samples below 0.38 x character angle / exposure within the read's frames, with head translation logged). The 5 deg/s split exists only in model.yaml's current f_still src, which the cycle-5 block replaces. Acceptance: both texts present, naming B-50, the planned n and a negative-binomial or session-bootstrap CI.",
+  "B-31 engineer: before adopting an absolute cue window (0.88-1.86 s), decide whether an injected omission's 0.8 s voice cue can be timely and source the 0.5 s omission trace duration. Acceptance: a test shows an omitted step's cue is credited only under the stated rule; R-AI-8 before/after per tier is reported.",
+  "Designers (LoFi, HiFi): declare the text-channel association method and whether the wearer is instructed to present displays. Acceptance: a key in both params.yaml files with a src; the sim note maps assoc_err and in_view_display to a stated Chan 2024 row.",
+  "HiFi designer: record the IMX378 module f-number (and its focal length, if published) in data/hifi-parts.yaml with a URL. Acceptance: the record exists; calc.sources 0 errors."
+ ],
+ "followups": [
+  "Cycle-5 model.yaml owner: apply the f_still hunk from research/sim-model-constants-c4.md ('Proposed model.yaml hunk') verbatim. Acceptance: calc.sources gives 0 errors and f_still grades 0.5; a 100-run seed-7 rerun at cycle-5 HEAD shows sim_<tier>.json byte-identical at 0.42/0.84/1.0 (or reports R-AI-4..8 if not); the gain is logged as evidence-only non-progress in both tiers unless B-46 or the engineer change has landed.",
+  "Engineer: make f_still live in perception.p_text_frame. Either set moving_ok = 0.2 for the 1 - f_still share, or replace f_still and read_head_rate_dps with the per-read share F(0.38 x char angle / exposure) from the Wrench log-normal (shape 1.38, scale 10.20). Acceptance: a test shows p_text_frame changes with f_still or exposure; a seed-7, 100-run before/after reports R-AI-4..8 per tier (preview: LoFi R-AI-8 0.717 per-read).",
+  "Engineer, B-31: decide the omission cue rule before adopting an absolute cue window (0.88-1.86 s, Keshava 2024). Acceptance: a test shows an omitted step's 0.8 s voice cue is not counted as timely unless the rule says so; R-AI-8 before/after is reported per tier.",
+  "Pilot-protocol owner: add the bg_read_per_min row (engine observation log against the annotated step timeline, per setting, de-dup N s preregistered, LoFi only) and correct the f_still row to use per-read critical speed, not 5 deg/s, in research/pilot-protocol.md 7.3. Acceptance: both rows are present and name B-50 and the planned n.",
+  "Cycle-5 model.yaml owner: append the text-only note additions for in_view_display, assoc_err and cue_lead_frac, and the bg_read_per_min src replacement text, from research/sim-model-constants-c4.md. Acceptance: calc.sources gives 0 errors; values unchanged; sims byte-identical.",
+  "Designers (LoFi and HiFi): declare in params.yaml the text-channel association method and whether the wearer is instructed to present displays. Acceptance: a key exists in both params.yaml files with a src, and the sim note maps assoc_err and in_view_display to a stated Chan 2024 row.",
+  "HiFi designer: add the IMX378 module focal length and f-number to data/hifi-parts.yaml with a URL. Acceptance: the record exists and calc.sources gives 0 errors.",
+  "Apply the default f_still block before the per-event engineer change, so the sourced value is in place when the constant goes live. Preview at 0.84: LoFi R-AI-5 about -0.03 and R-AI-8 about -0.03; HiFi within noise.",
+  "Re-run the B-31 absolute-window preview at cycle-5 HEAD. The 1eccb8a numbers predate live step tagging and the cue window's lower bound.",
+  "Host requests for a STATE.md user decision: zenodo.org (refused; Wrench raw data for the empirical share and the image-plane rate); static-content.springer.com (Chan 2024 Supplementary Fig. 2, field of view); nishi10mo.github.io (BioVL-QR videos); core.ac.uk or lup.lub.lu.se (Hansson 2006); www.cis.rit.edu (Gaze-in-the-Wild per-task head speeds).",
+  "Once the per-event draw lands, run more seeds to settle mean vs per-read f_still. HiFi R-AI-5 is lower per read by 0.016-0.019 at seeds 7 and 8; LoFi shows no consistent gap."
+ ]
+}

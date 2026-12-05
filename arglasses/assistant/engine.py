@@ -63,9 +63,10 @@ sets. A design adopts an option only through a later Policy proposal (and a P16 
                     feed whose report delay is a constant equal to the deferral (both evaluation feeds today) shows the
                     best case (data/engine-gates.yaml#engine-gate-step-ask-defer notes).
   gate_mode 'dag'   with preds (step id -> predecessor step ids; None = list order, each step after the previous
-                    one; preds without gate_mode 'dag' is refused, ValueError). A confirming signal for step i opens only step i's gate (once, on its first confirming
-                    signal), and that gate checks the verify lists of step i and of every transitive DAG predecessor of
-                    i (evidence `via` names the step whose verify list holds the check, when it is not i). The
+                    one; preds without gate_mode 'dag' is refused, ValueError). A confirming signal for step i opens
+                    only step i's gate (once, on its first confirming signal), and that gate checks the verify lists
+                    of step i and of every transitive DAG predecessor of i (evidence `via` names the step whose verify
+                    list holds the check, when it is not i). The
                     max_jump filter uses DAG distance: the number of steps on the shortest DAG path to i from the
                     region already passed (every step confirmed or recognised, and their predecessors) or from the
                     procedure start (a root counts 1); 0 inside that region. Sequence ALERTs (trust_sequence) name only

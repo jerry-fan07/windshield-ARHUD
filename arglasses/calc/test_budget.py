@@ -131,6 +131,25 @@ def test_p14_c_upper_case_tags_get_no_warning():
                 assert not any(t in up for t in ("ASSUMED", "UNVERIFIED", "CONFLICT")), b.source
 
 
+def test_p15_c_a_measured_bom_cell_is_bound_to_its_line(tmp_path, monkeypatch):
+    """P15(c), binding for every record: bom_cell_grade and the lint pass the cell's own site (bom_site), so a MEASURED
+    cell citing a record that backs a params leaf grades 0 ("MEASURED (a) backs") instead of reusing that record. The
+    citing value matches the record's value, so only the binding fails."""
+    from calc import test_grading as T
+    monkeypatch.setattr(sources, "records", lambda: T.SYNTH)
+    monkeypatch.setattr(sources, "ROOT", tmp_path)
+    T._tree(tmp_path, value=10.0, readings=[10.0, 10.0], n=2)  # backs mass.head.protector
+    cell = "MEASURED:measurements/lofi/mass.yaml#m7-protector"  # one token: the first-token route reads all of it
+    assert sources.check(cell, 10.0, root=tmp_path) == (1.0, None)  # no site: the clause is skipped (P15(c))
+    site = M.bom_site("lofi", "protector")
+    assert M.bom_cell_grade(cell, 10.0, site=site, tier="lofi") == 0.0
+    assert M.bom_cell_grade(cell, 10.0) == 0.0  # the default site is a bom.csv site too
+    g, err = sources.check(cell, 10.0, root=tmp_path, site=site, tier="lofi")
+    assert g == 0.0 and "MEASURED (a) backs" in err and site in err
+    line = _line("protector", 10.0, source=cell)
+    assert M.bom_grade([line], _params("lofi", {})) == 0.0
+
+
 def test_unverified_cell_needs_a_named_input():
     if sources.check("UNVERIFIED: forum post")[0] != 0.0:
         pytest.skip("calc/sources.py check() does not yet grade an UNVERIFIED src that names no input 0 (P11 (c), "

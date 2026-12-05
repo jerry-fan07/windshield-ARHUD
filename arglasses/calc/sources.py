@@ -182,7 +182,8 @@ class _Ctx:
     params:<path> inputs), where warnings go, the scope ('design' or 'model', for the MEASURED form), the tier of
     the citing design (P2(a): a designs/<tier> value cites measurements/<tier>/; None when unknown or tier-neutral) and
     the citing site (P15(c): a params leaf's dotted path, or data/<file>.yaml#<id>.<spec_key> for a record spec; None
-    when unknown)."""
+    when unknown) and the origin, the dotted path of the params or model.yaml leaf the check started from (P15(b)3 and
+    (b)4 hold for that leaf too when a data/ spec sits between it and the record; None when no leaf started it)."""
     root: Path
     today: dt.date
     params: dict | None = None
@@ -191,6 +192,7 @@ class _Ctx:
     seen_params: frozenset = frozenset()
     tier: str | None = None
     site: str | None = None
+    origin: str | None = None
 
     def warn(self, msg: str) -> None:
         if self.warnings is not None and msg not in self.warnings:
@@ -297,15 +299,17 @@ def _method_in_design(method: str, design: Path) -> bool:
     return re.search(r"(?<![\w-])" + re.escape(method) + r"(?!\w)", text) is not None
 
 
-def _line_names(method: str, site: str, design: Path) -> bool:
-    """P15(b)4: one line of design.md names both the method id and the citing site (a dotted leaf path or a data/ spec)."""
+def _line_names(method: str, sites, design: Path) -> bool:
+    """P15(b)4: one line of design.md names the method id and every one of sites: the citing site (a dotted leaf path
+    or a data/ spec) and, when a data/ spec sits between the leaf and the record, the leaf's dotted path too."""
     try:
         lines = design.read_text(errors="replace").splitlines()
     except OSError:
         return False
     mid = re.compile(r"(?<![\w-])" + re.escape(method) + r"(?!\w)")
-    where = re.compile(r"(?<![\w.#/-])" + re.escape(site) + r"(?![\w])")
-    return any(mid.search(x) and where.search(x) for x in lines)
+    wheres = [re.compile(r"(?<![\w.#/-])" + re.escape(x) + r"(?![\w])") for x in ([sites] if isinstance(sites, str)
+                                                                                     else sites)]
+    return any(mid.search(x) and all(w.search(x) for w in wheres) for x in lines)
 
 
 BOOL_SITE_BARRED = re.compile(r"^(?:ai\.policy\.|safety\.z87$|data/.+\.z87[a-z0-9_]*$)")
@@ -348,7 +352,7 @@ def _readings(rec: dict, folder: Path):
 
 
 def measurement(src, value=None, *, root=None, today=None, cite=True, scope="design",
-                tier=None, site=None) -> tuple[float, str | None]:
+                tier=None, site=None, origin=None) -> tuple[float, str | None]:
     """(grade, error) of a MEASURED src: P2(a) (cycles/c003/rule-review/P2.md) plus P1's grader half (CYCLE.md "Dry
     runs are not measurements").
 
@@ -371,7 +375,9 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
     P15(b): a true/false citing value is accepted only from a site that is not under ai.policy., not safety.z87 and not
     a data spec whose key starts with z87, from a record with value 1 or 0, stat min and readings each 1 or 0, with
     the value true exactly when the record's value is 1, and with one line of designs/<tier>/design.md naming both the
-    method id and the site.
+    method id and the site. origin: the params leaf the check started from, when a data/ spec sits between it and the
+    record (leaf_grade passes it). (b)3 then bars that leaf too (an ai.policy. leaf may not reach a 0/1 record through a
+    data/ spec), and the (b)4 line must name the leaf's dotted path as well as the site.
 
     scope='model' (assistant/sim/model.yaml): the src must sit under measurements/pilot/<tier>/ (a form check only; the
     content check belongs to B-46 / B-47). A passing src grades PILOT_FORM_GRADE.
@@ -514,8 +520,10 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
     if boolean and not site:
         return 0.0, (f"MEASURED (b) true/false: the citing value {value!r} has no citing site; a true/false leaf cites "
                      "a 0/1 record only through leaf_grade, which names the leaf (P15(b))")
-    if boolean and BOOL_SITE_BARRED.match(site):
-        return 0.0, (f"MEASURED (b) site: {site} may not cite a true/false record (P15(b)3: ai.policy.* is a "
+    barred = [x for x in (origin, site) if x and BOOL_SITE_BARRED.match(x)]
+    if boolean and barred:
+        via = f" through {site}" if barred[0] != site else ""
+        return 0.0, (f"MEASURED (b) site: {barred[0]}{via} may not cite a true/false record (P15(b)3: ai.policy.* is a "
                      "configuration choice; safety.z87 and z87* specs are never backed by a log, P12)")
     if site:
         backs = str(rec.get("backs") or "").strip()
@@ -531,9 +539,10 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
             return 0.0, f"MEASURED (b) readings: {where} readings must each be 1 (pass) or 0 (fail)"
         if value != (v == 1):
             return 0.0, f"MEASURED (b) value: the citing value {value!r} but {where} value is {v:g} (true iff value 1)"
-        if not _line_names(method, site, root / "designs" / mtier / "design.md"):
-            return 0.0, (f"MEASURED (b) design.md: no line of designs/{mtier}/design.md names both {method} and {site} "
-                         "(P15(b)4)")
+        names = [site] + ([origin] if origin and origin != site else [])
+        if not _line_names(method, names, root / "designs" / mtier / "design.md"):
+            return 0.0, (f"MEASURED (b) design.md: no line of designs/{mtier}/design.md names {method} and "
+                         f"{' and '.join(names)} (P15(b)4)")
         return 1.0, None
     if not _is_num(value):
         return 0.0, (f"MEASURED (a) citing value: {value!r} is not a number to compare with {where} value {v:g} "
@@ -545,7 +554,7 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
 
 def _measured(s: str, value, ctx: _Ctx, cite: bool = True) -> tuple[float, str | None]:
     return measurement(s, value, root=ctx.root, today=ctx.today, cite=cite, scope=ctx.scope, tier=ctx.tier,
-                       site=ctx.site)
+                       site=ctx.site, origin=ctx.origin)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -658,7 +667,7 @@ def _inputs(s: str, ctx: _Ctx) -> tuple[list[tuple[str, float]], str | None]:
         elif path in ctx.seen_params:
             ctx.warn(f"params:{path} cites itself through a cycle")
         else:
-            g, _ = _leaf_grade(leaf, replace(ctx, seen_params=ctx.seen_params | {path}))
+            g, _ = _leaf_grade(leaf, replace(ctx, seen_params=ctx.seen_params | {path}, site=path, origin=path))
             inputs.append((f"params:{path}", g))
         text = _blank(text, m.span())
     root = ctx.root.resolve()
@@ -850,7 +859,7 @@ def leaf_grade(l: Leaf, *, params=None, root=None, warnings: list | None = None,
         if leaves is None and "params:" in str(l.src or ""):
             x = _model_leaves(root).get(l.path)
             leaves = _model_leaves(root) if x is not None and x.src == l.src else None
-        return _leaf_grade(l, _Ctx(root, today, leaves, warnings, "model", seen, None, l.path))
+        return _leaf_grade(l, _Ctx(root, today, leaves, warnings, "model", seen, None, l.path, l.path))
     if params is not None:
         cands = [(tier or getattr(params, "tier", None), _leaf_map(params))]
     else:
@@ -858,7 +867,7 @@ def leaf_grade(l: Leaf, *, params=None, root=None, warnings: list | None = None,
         if tier:
             found = [(t, lv) for t, lv in found if t == tier] or [(tier, None)]
         cands = found or [(None, None)]
-    results = [_leaf_grade(l, _Ctx(root, today, lv, warnings, "design", seen, t, l.path)) for t, lv in cands]
+    results = [_leaf_grade(l, _Ctx(root, today, lv, warnings, "design", seen, t, l.path, l.path)) for t, lv in cands]
     return min(results, key=lambda r: (r[0], r[1] is None))  # on a tie, keep the one that says why
 
 
@@ -971,7 +980,7 @@ def _lint_all() -> tuple[list[str], list[str]]:
         if not (ROOT / "designs" / tier / "params.yaml").exists():
             continue
         p = load_params(tier)
-        from .metrics import Z87_P12, summand_errors, z87_chain_hit
+        from .metrics import Z87_P12, bom_site, summand_errors, z87_chain_hit
         errs += [f"designs/{tier}/params.yaml {k}: {e}" for k, e in summand_errors(p)]
         hit = z87_chain_hit(p)
         if hit:
@@ -995,10 +1004,11 @@ def _lint_all() -> tuple[list[str], list[str]]:
             if not src or src.upper().startswith("ASSUMED"):
                 continue
             ws = []
+            site = bom_site(tier, b.item)  # P15(c): no record backs a bom.csv line
             if src.upper().startswith(("UNVERIFIED", "DERIVED")):  # graded whole: its inputs are in the text
-                _, e = check(src, b.unit_usd, warnings=ws, tier=tier)
+                _, e = check(src, b.unit_usd, warnings=ws, tier=tier, site=site)
             else:
-                _, e = check(src.split()[0], b.unit_usd, warnings=ws, tier=tier)
+                _, e = check(src.split()[0], b.unit_usd, warnings=ws, tier=tier, site=site)
             if e:
                 errs.append(f"designs/{tier}/bom.csv {b.item}: {e}")
             collect(f"designs/{tier}/bom.csv {b.item}", ws)

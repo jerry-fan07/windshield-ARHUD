@@ -298,6 +298,45 @@ def test_analyse_structure_without_ocr():
     assert set(res["sensitivity"]) == {"h_cap_tight", "h_cap_cov"}
 
 
+def test_vertical_quads_are_excluded_and_reported():
+    assert RT.is_vertical(np.array([[0, 0], [19, 0], [19, 79], [0, 79]], float))       # 20 wide, 80 tall
+    assert not RT.is_vertical(np.array([[0, 0], [79, 0], [79, 19], [0, 19]], float))
+    words = [{"split": "test", "idx": i, "series": "mixed" if i % 3 == 0 else "upper_digit", "h_quad": h, "h_cap": h,
+              "h_cap_tight": h, "h_cap_cov": h, "vertical": int(i > 30)}
+             for i, h in enumerate(np.linspace(9, 45, 40), 1)]
+    rows = [{"split": "test", "idx": w["idx"], "decoder": "tesseract", "config": cfg, "prep": "rect",
+             "read": 1 - w["vertical"], "noread": w["vertical"], "misread": 0, "read_casefold": 1 - w["vertical"]}
+            for w in words for cfg in RT.TESS_CONFIGS]
+    om = _fake_ocr_main({4.0: 0.0, 12.0: 0.8, 13.0: 0.9, 30.0: 1.0})
+    om["points"] += [dict(p, config="adapt-format") for p in om["points"]]
+    res = RT.analyse(words, rows, om, None, {}, fits=False)
+    c = res["tesseract"]["rect"]["pooled"]["all"]["adapt-stock"]
+    assert c["n_total"] == 30 and sum(b["n"] for b in c["main"]) == 30
+    assert all(b["empty"]["k"] == 0 for b in c["main"] if b["n"])              # the vertical words are not binned
+    v = [e for e in res["vertical_quads"] if e["config"] == "adapt-stock"]
+    assert len(v) == 1 and v[0]["all_heights"]["n"] == 10 and v[0]["all_heights"]["empty"]["k"] == 10
+    ov = res["overall"][0]
+    assert ov["all_heights"]["n"] == 30 and ov["all_heights_incl_vertical"]["n"] == 40
+    assert {h["series"] for h in res["headline"]} == set(RT.SERIES)            # mixed has a procedure-band cell
+
+
+def test_margin_samples_skip_vertical_quads(fixture_root):
+    root, made = fixture_root
+    ws, _ = RT.split_dont_care(RT.load_split(root, "test"))
+    n0 = len(RT.margin_samples(ws))
+    for w in ws:
+        if w.text == "EXIT":                                    # the same crop, its quad relabelled as standing
+            w.quad = np.array([[0, 0], [5, 0], [5, 60], [0, 60]], float)
+    assert len(RT.margin_samples(ws)) == n0 - 1
+
+
+def test_run_ppocr_refuses_an_unavailable_model(monkeypatch):
+    from bench import ppocr as P
+    monkeypatch.setattr(P, "model_status", lambda m: {"available": False, "reason": "test: missing"})
+    with pytest.raises(RuntimeError, match="unavailable"):
+        RT.run_ppocr([], {}, models=("ppocrv5_mobile",))
+
+
 def test_synthetic_reference_files_parse():
     om = json.loads(RT.OCR_MAIN.read_text())
     for cfg in RT.TESS_CONFIGS:

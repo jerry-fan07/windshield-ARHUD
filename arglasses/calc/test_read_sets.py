@@ -459,10 +459,16 @@ def _largest_split(p):
 
 
 @pytest.mark.parametrize("tier", TIERS)
-def test_p13_b_a_split_changes_nothing(tier):
+@pytest.mark.parametrize("augment", [False, True])
+def test_p13_b_a_split_changes_nothing(tier, augment):
+    """(b) Splitting a summand into 6 equal ones changes no grade. Run on the live design, and on the live design with
+    one URL summand added to each S, so every S has a summand to split however the live design cites its summands
+    (a design that cites only data/ records has none: BRIEF.md asks designers to prefer them)."""
     p, bom = FIXTURES[tier]()
+    if augment:
+        p = _with(p, {s: {"split_me": {"v": 10.0, "src": URL}} for s in M.SUBTREES})
     q, n = _largest_split(p)
-    assert n >= 3  # most subtrees have such a summand (LoFi mass.head cites only data/ records)
+    assert n == len(M.SUBTREES) or not augment
     assert max(abs(a - b) for a, b in zip(_flat(_grades(q, bom)), _flat(_grades(p, bom)))) <= 1e-9
     _in_unit_range(q)
 
@@ -536,6 +542,14 @@ def test_p13_empty_text_only_and_zero_total():
     none = _params("lofi", {"latency": {"fast": {}}})
     assert M.graded(none, [("latency.fast.*", M.NONE, None)]) == {"latency.fast.*": None}
     assert M.graded(none, [("latency.fast.*", M.LIT(1000.0), None)]) == {"latency.fast.*": 0.0}
+    # T = 0 under power.items: the subtree grades 0 and runtime fails (None), never a ZeroDivisionError in compute_all
+    p, bom = FIXTURES["lofi"]()
+    raw = copy.deepcopy(p.raw)
+    raw["power"]["items"] = {"a": {"v": 0, "src": URL}, "b": {"v": 0.0, "src": URL}}
+    q = _params("lofi", raw)
+    assert M.graded(q, [("power.items.*", M.NONE, None)]) == {"power.items.*": 0.0}
+    assert M.runtime(q)[0] is None
+    assert M.compute_all(q, bom, REF)["runtime_h"][0] is None
 
 
 # ------------------------------------------------------------------------------------------------- P14(a) summands

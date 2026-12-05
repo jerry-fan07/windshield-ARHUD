@@ -22,7 +22,8 @@ not change.
     channel 'text', tip-over-well) become k_confirm agreeing frame reads at the reading's time, so the attributor's
     own vote passes exactly when the simulator's did. Event readings (tool, count, detail, zone) stay single reads;
     the attributor counts each as a full vote (assistant/live/attribute.py EVENT_CHANNELS).
-  - Background reads: at bg_read_per_min[setting] (data/live-attribution.yaml#live-bg-read-rate, ASSUMED), uniform
+  - Background reads: at bg_read_per_min[setting] (assistant/sim/model.yaml bg_read_per_min, ASSUMED; rule P4b 3,
+    moved there at the cycle-4 P4b 6 switch; data/live-attribution.yaml#live-bg-read-rate is no longer read), uniform
     over the run, each the expected label of a procedure step other than the one under way at that moment (steps not
     yet done and steps omitted in the run included), drawn uniformly from those labels, timed on perception's 'fast'
     latency path, and read as k_confirm frames on channel 'text' (the glasses cannot tell a background read from a

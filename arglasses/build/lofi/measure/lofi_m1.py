@@ -20,12 +20,19 @@ sequence ids are a dense screen (ten wrapped lines of '#', the renderer's MAX_LI
 a one-line screen, so a photodiode at the eyebox sees one luminance step per drawn cue. Each send logs host monotonic
 and unix times of the POST call and the reply, the reply body and, with --gpio, the marker write times. The marker
 line toggles at each send (--marker-mode toggle), so every marker edge on scope CH1 is a send, rising for a dense
-(even) screen. What the gateway API cannot tell (scout 4, men-g2-ble-gateway at ea00f2b): a POST always answers
-{"accepted": true, "mode": "fast_text", "queued": true}; the queue keeps only the newest pending text, drains every
-text_queue_interval_ms, and no endpoint or WebSocket event reports a send, a replacement or a draw. So the probe counts
-HTTP-level failures, checks the order of the log (and of the mock's own request log), and estimates the sends at risk
-of replacement from the send gaps; it never claims a replacement count. The photodiode trace (missed events) or video
-of the sequence ids is what shows a cue that was not drawn.
+(even) screen. What the gateway API can and cannot tell (scout 4 and the cycle-4 fixer, men-g2-ble-gateway at ea00f2b):
+a POST always answers {"accepted": true, "mode": "fast_text", "queued": true}; the queue keeps only the newest pending
+text (client.py _queue_even_hub_command), pops one text every text_queue_interval_ms plus its BLE write, and resends
+the last sent text once on the next tick with nothing pending (client.py L127 _even_hub_resend_count = 1, L993-998).
+No endpoint or event reports a replacement or a draw; GET /api/status page.current_text_content is set when a text is
+queued, not sent (client.py L1031). Started with --debug-raw-events (gateway_server.py L849), the gateway broadcasts
+every non-audio packet from the glasses on /ws as glasses.raw_packet (API.md section 4; client.py L1868-1872),
+including the G2's Even Hub command responses (events.py L155-167). Those time BLE traffic, not draws, carry no
+sequence id, and a resend draws a response too. --ws-raw logs them next to the sends (host monotonic time, hex,
+service byte); whether the G2 answers each text update once is UNVERIFIED, so the probe never claims a replacement
+count. It counts HTTP-level failures, checks the order of the log (and of the mock's own request log), and estimates
+the sends at risk of replacement from the send gaps. The photodiode trace (missed events) or video of the sequence ids
+is what shows a cue that was not drawn.
 
 analyse. Reads OpenHantek6022 CSV exports (exportcsv.cpp, read 2026-12-05: one header row '"t / s","CH1 / V",...',
 no metadata, t = row x interval from the buffer start, values from QLocale().toString(), ';' separator with a decimal
@@ -42,6 +49,8 @@ input, at least 1,000 paired events). Even then the user reviews it and copies i
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import math
 import sys
@@ -57,6 +66,7 @@ from lofi_measure_common import (DRYRUN, INSTRUMENT_PHOTODIODE, INSTRUMENT_PI5, 
                                  input_is_dryrun, median, p95, read_text_skip_dryrun, record_comment,
                                  record_with_readings, resolve_out, stamp, summary_ms, write_csv, write_record)
 from lofi_measure_gpio import GPIOError, open_marker  # noqa: E402
+from lofi_measure_ws import WsError, WsRawLogger, raw_summary  # noqa: E402
 
 from lofi_cue_render import CHARS_PER_LINE, MAX_LINES, MAX_POST_BYTES, body_bytes, wrap_lines  # noqa: E402
 from lofi_dryrun_io import read_jsonl  # noqa: E402
@@ -72,30 +82,51 @@ PASS_PHONE_MS = 250.0  # data/g2-display-path.yaml#g2path-lofi-fast-latency-by-b
 GATEWAY_COMMIT = "ea00f2b56754368946d7cb53ff4f8c43b17745c8"  # men-g2-ble-gateway commit the API facts were read at
 BLE_PACKET_PAYLOAD_B = 236  # men-g2-ble-gateway mentraos/g2/constants.py L21 MAX_PACKET_PAYLOAD (ea00f2b)
 BLE_PACKET_GAP_MS = 8.0  # men-g2-ble-gateway mentraos/g2/client.py L78 ble_packet_gap_ms default (ea00f2b)
-WRITE_MARGIN_PACKETS = 1  # ASSUMED: one packet of EvenHub framing around the text; replace from M1 raw-packet logs
+PER_WRITE_MS = 0.0  # ASSUMED: 0 ms per write_gatt_char(response=False) call beyond the packet gaps (not published);
+#                     replace from the --ws-raw response times or the photodiode on the bench
+EVEN_HUB_SERVICE = 0xE0  # men-g2-ble-gateway mentraos/g2/constants.py ServiceID.EVEN_HUB (ea00f2b)
+TEXT_CONTAINER_ID = 1  # men-g2-ble-gateway mentraos/g2/state.py L52 PageState.text_container_id default (ea00f2b)
 PROBE_TIMEOUT_S = 2.0  # ASSUMED: tool setting; a timeout counts as an HTTP failure (the first POST builds the page)
 ANCHOR_PULSE_MS = 5.0  # tool setting: anchor LED pulse, far shorter than any drawn screen (>= one 16.7 ms G2 frame)
 ANCHOR_GAP_MS = 1000.0  # tool setting: quiet time before and after an anchor, longer than the expected photon time
 WARMUP_GAP_MS = 1000.0  # tool setting: after the warm-up POST (the first cue after connecting rebuilds the page)
-BACKS_PROBE = "latency.fast.gateway_queue"
+# The probe's value is the HTTP round trip (enqueue, not draw): it backs no params leaf. latency.fast.gateway_queue is
+# derived from the sweep's minimum stable interval (half of it, the leaf's own rule), never from this value; a record
+# named inside a derived: src is not bound by backs (designs/README.md, P15(c)).
+BACKS_PROBE = ("none: HTTP round trip of POST /api/display (enqueue, not draw); no params leaf holds it; "
+               "latency.fast.gateway_queue is derived from the sweep's minimum stable interval, never from this value")
+# data/g2-display-path.yaml#g2path-lofi-fast-latency-by-branch notes: the M1 photon figure may replace ble_display alone
+# with display_frame kept, "conservative by up to one 17 ms frame" (and by gateway_queue, also inside the interval)
 BACKS_ANALYSE = "latency.fast.ble_display"
 FILL = "#" * (CHARS_PER_LINE - 1)  # one wrapped line per word with one character to spare (lofi_cue_render bound)
 
 # Analyser defaults (CLI options). Each is a tool setting, documented in build/lofi/measure/README.md.
-MARKER_THRESHOLD_V = 1.65  # derived: midpoint of the 0-3.3 V GPIO swing (RP1 V_OL <= 0.4 V, V_OH >= 2.9 V)
+# derived: midpoint of the nominal 0-3.3 V GPIO swing; RP1 V_OL max 0.4 V, V_OH min 2.9 V (raspberrypi/documentation
+# master documentation/asciidoc/computers/raspberry-pi/gpio-on-raspberry-pi.adoc, 'Voltage specifications for GPIO
+# pins on RP1 products', read 2026-12-05), so 1.65 V sits at least 1.25 V from either level
+MARKER_THRESHOLD_V = 1.65
 MARKER_HYSTERESIS_V = 0.3  # tool setting: band around the threshold an edge must cross
 PD_HYSTERESIS_FRAC = 0.2  # tool setting: band = 0.2 x (p95 - p5) of the photodiode channel in each file
 DEBOUNCE_MS = 20.0  # derived: at least one G2 frame, 1000 / 60 Hz = 16.7 ms (data/cots-display-glasses.yaml#even-realities-g2.refresh_hz)
 MAX_LATENCY_MS = 1000.0  # tool setting: a crossing later than this after its start is not paired to it
 ANCHOR_MIN_MS, ANCHOR_MAX_MS, ANCHOR_QUIET_MS = 2.0, 10.0, 200.0  # tool settings for the anchor pulse search
+# tool settings: anchor k is pulsed for ANCHOR_PULSE_MS + ANCHOR_CODE_STEP_MS x (k % ANCHOR_CODES), 5 / 6.5 / 8 / 9.5 ms,
+# so a scope file is tied to its host anchor even when exports are not contiguous (3 samples per step at 2 kS/s)
+ANCHOR_CODES, ANCHOR_CODE_STEP_MS = 4, 1.5
+PAIRED_MIN_FRAC = 0.9  # tool setting: a file whose mapped starts pair less often than this is flagged in the notes
 
 REPLACED_LIMITATION = (
-    "replaced sends: not detectable through the gateway API (men-g2-ble-gateway ea00f2b: POST /api/display answers "
-    "{accepted: true, mode: fast_text, queued: true} whether the text is later sent, replaced in the queue by a newer "
-    "POST or skipped as identical; the WebSocket is broadcast-only and no event or status field reports a BLE send, a "
-    "replacement or a draw). Counted here: HTTP-level failures and log order only; at_risk_of_replacement is a model "
-    "estimate from the send gaps; the photodiode trace (analyse: missed events) or video of the sequence ids shows "
-    "what was drawn.")
+    "replaced sends: not counted (men-g2-ble-gateway ea00f2b: POST /api/display answers {accepted: true, mode: "
+    "fast_text, queued: true} whether the text is later sent, replaced in the queue by a newer POST or skipped as "
+    "identical; no endpoint or event reports a replacement or a draw, and GET /api/status page.current_text_content is "
+    "set when a text is queued, not sent (client.py L1031). Started with --debug-raw-events (gateway_server.py L849) the "
+    "gateway broadcasts every non-audio packet from the glasses as glasses.raw_packet (API.md section 4; client.py "
+    "L1868-1872), including its Even Hub command responses (events.py L155-167); these time BLE traffic, not draws, and "
+    "carry no sequence id, and the queue resends each sent text once on the next idle tick (client.py L127, L993-998), "
+    "so a count of responses does not separate a sent cue from a resend; --ws-raw logs them, undecoded, until a bench "
+    "run shows how the G2 answers a text update). Counted here: HTTP-level failures and log order only; "
+    "at_risk_of_replacement is a model estimate from the send gaps; the photodiode trace (analyse: missed events) or "
+    "video of the sequence ids shows what was drawn.")
 
 
 # ================================================================================================ probe
@@ -112,9 +143,41 @@ def is_dense(seq: int, pattern: str) -> bool:
     return pattern == "dense" or (pattern == "alternate" and seq % 2 == 0)
 
 
+def _varint_len(v: int) -> int:
+    n = 1
+    while v > 0x7F:
+        v >>= 7
+        n += 1
+    return n
+
+
+def even_hub_text_bytes(text_bytes: int, container_id: int = TEXT_CONTAINER_ID) -> int:
+    """Bytes of the Even Hub message that carries one fast text (derived from the gateway's encoder, ea00f2b:
+    protocol/even_hub.py update_text_message -> even_hub_message(cmd 5, magic_random 0, field 9: text_container_upgrade
+    (container_id, content_offset 0, content_length, content)); protobuf.py ProtobufWriter writes every int32 field,
+    zeros included, as tag + varint, and strings and messages as tag + varint length + bytes)."""
+    sub = (1 + _varint_len(container_id)) + 2 + (1 + _varint_len(text_bytes)) + (1 + _varint_len(text_bytes)
+                                                                                + text_bytes)
+    return 2 + 2 + (1 + _varint_len(sub) + sub)
+
+
+def ble_packets(payload_bytes: int) -> int:
+    """Packets for one payload: 236 B chunks, plus a CRC-only packet when the last chunk is exactly 236 B (ea00f2b
+    transport.py build_packets L21-34; the 8 B header and the 2 B CRC ride outside MAX_PACKET_PAYLOAD)."""
+    n = max(1, math.ceil(payload_bytes / BLE_PACKET_PAYLOAD_B))
+    return n + (1 if payload_bytes and payload_bytes % BLE_PACKET_PAYLOAD_B == 0 else 0)
+
+
 def write_estimate_ms(text_bytes: int) -> float:
-    """BLE write time of one text: (ceil(bytes / 236) + 1 framing packet, ASSUMED) x 8 ms packet gap."""
-    return (math.ceil(text_bytes / BLE_PACKET_PAYLOAD_B) + WRITE_MARGIN_PACKETS) * BLE_PACKET_GAP_MS
+    """Model BLE write time of one text: (n - 1) x 8 ms + n x PER_WRITE_MS (ASSUMED), n = ble_packets(Even Hub message).
+    The gateway sleeps ble_packet_gap_ms only between the packets of one message (client.py _send_packets L1672-1673)."""
+    n = ble_packets(even_hub_text_bytes(text_bytes))
+    return (n - 1) * BLE_PACKET_GAP_MS + n * PER_WRITE_MS
+
+
+def anchor_width_ms(idx: int, base_ms: float = ANCHOR_PULSE_MS) -> float:
+    """Pulse width of anchor idx: the code idx % ANCHOR_CODES in ANCHOR_CODE_STEP_MS steps above base_ms."""
+    return base_ms + ANCHOR_CODE_STEP_MS * (idx % ANCHOR_CODES)
 
 
 def _sleep_until(t_mono_ns: int) -> float:
@@ -165,12 +228,15 @@ def run_probe(client: GatewayClient, cfg: ProbeConfig, marker, log: LineWriter, 
     for k in range(cfg.n):
         seq = seq0 + k
         if cfg.anchor_every and k % cfg.anchor_every == 0:
+            idx = k // cfg.anchor_every
+            pulse_ms = anchor_width_ms(idx, cfg.anchor_pulse_ms)
             time.sleep(cfg.anchor_gap_ms / 1000.0)
             on = marker.set(1)
-            time.sleep(cfg.anchor_pulse_ms / 1000.0)
+            _sleep_until(on["t_before_ns"] + int(pulse_ms * 1e6))
             off = marker.set(0)
-            log.json({"record": "anchor", "k": k // cfg.anchor_every, "before_seq": seq,
-                      "t_on_before_ns": on["t_before_ns"], "t_on_after_ns": on["t_after_ns"],
+            log.json({"record": "anchor", "k": idx, "before_seq": seq, "pulse_ms": pulse_ms,
+                      "code": idx % ANCHOR_CODES, "t_on_before_ns": on["t_before_ns"],
+                      "t_on_after_ns": on["t_after_ns"], "t_off_before_ns": off["t_before_ns"],
                       "t_off_after_ns": off["t_after_ns"], "t_unix": time.time()})
             time.sleep(cfg.anchor_gap_ms / 1000.0)
             wait = 0.0
@@ -201,7 +267,7 @@ def run_probe(client: GatewayClient, cfg: ProbeConfig, marker, log: LineWriter, 
     return sends
 
 
-def probe_summary(sends: list[dict], cfg: ProbeConfig, server_seqs: list | None) -> dict:
+def probe_summary(sends: list[dict], cfg: ProbeConfig, server_seqs: list | None, raw: dict | None = None) -> dict:
     """HTTP failures, order checks and the replacement model estimate for one interval."""
     fails: dict[str, int] = {}
     for s in sends:
@@ -237,7 +303,11 @@ def probe_summary(sends: list[dict], cfg: ProbeConfig, server_seqs: list | None)
             "drain_period_model_ms": round(period, 3), "write_estimate_ms": round(w_est, 3),
             "at_risk_of_replacement": at_risk, "expected_replaced_model": round(expected_replaced, 2),
             "send_gap_ms": summary_ms(gaps), "rtt_ms": summary_ms(rtt), "marker_to_send_us": summary_ms(mk),
-            "spacing_ms": round(cfg.spacing_s * 1000, 3)}
+            "spacing_ms": round(cfg.spacing_s * 1000, 3), "ws_raw": raw}
+
+
+def _local_date(t_unix: float | None) -> str | None:
+    return None if t_unix is None else dt.datetime.fromtimestamp(float(t_unix)).date().isoformat()
 
 
 def cmd_probe(a) -> int:
@@ -247,6 +317,11 @@ def cmd_probe(a) -> int:
     if a.anchor_every and marker_mode != "none":
         raise HarnessError("anchors share the GPIO line: use --marker-mode none with --anchor-every (send-log time "
                            "base; the line drives an LED at the photodiode)")
+    if a.anchor_every and a.gpio == "none":
+        raise HarnessError("--anchor-every needs a GPIO line (--gpio gpiod, or mock for a rehearsal): with --gpio none "
+                           "the log would hold anchors that never pulsed")
+    if a.ws_raw and a.mock:
+        raise HarnessError("--ws-raw needs the real gateway's /ws (started with --debug-raw-events); the mock has none")
     cfg_qi = read_queue_interval(a.gateway_config)
     pi5 = host_is_pi5()
     rc = 0
@@ -264,10 +339,12 @@ def cmd_probe(a) -> int:
         if not a.mock and cfg_qi != interval:
             off.append(f"gateway ble.text_queue_interval_ms is {cfg_qi} (give --gateway-config; it must equal "
                        f"{interval})")
-        why = dry_reasons(dry_run=a.dry_run, unit_id=a.unit_id, need_pi5=True, pi5=pi5, off_protocol=off)
+        why = dry_reasons(dry_run=a.dry_run, unit_id=a.unit_id, need_pi5=True, pi5=pi5, off_protocol=off,
+                          need_by=True, by=a.by)
         dry = bool(why)
         base = f"m1_probe_i{interval}"
         mock = None
+        raw = None
         try:
             if a.mock:
                 from lofi_mock_gateway import MockGateway
@@ -285,8 +362,22 @@ def cmd_probe(a) -> int:
                               "anchor_every": cfg.anchor_every, "gateway_url": url, "mock": bool(a.mock),
                               "gateway_config_interval_ms": cfg_qi, "gateway_commit_read": GATEWAY_COMMIT,
                               "clock": "time.monotonic_ns (CLOCK_MONOTONIC) and time.time()",
-                              "dryrun": dry, "dryrun_reason": why})
-                    sends = run_probe(client, cfg, marker, log)
+                              "ws_raw": bool(a.ws_raw), "dryrun": dry, "dryrun_reason": why})
+                    wsl, rw = None, None
+                    if a.ws_raw:
+                        rw = LineWriter(out / f"{base}_raw.jsonl", dry)
+                        try:
+                            wsl = WsRawLogger(url, rw, ws_path=a.ws_path, api_key=client.api_key)
+                        except (WsError, OSError) as e:
+                            rw.close()
+                            raise HarnessError(f"--ws-raw: cannot open {url}{a.ws_path}: {e}") from e
+                    try:
+                        sends = run_probe(client, cfg, marker, log)
+                    finally:
+                        if wsl is not None:
+                            wsl.stop()
+                            rw.close()
+                            raw = {**raw_summary(wsl.records), "file": f"{base}_raw.jsonl", "error": wsl.error}
             finally:
                 marker.close()
             server = None
@@ -296,7 +387,7 @@ def cmd_probe(a) -> int:
         finally:
             if mock is not None:
                 mock.stop()
-        s = probe_summary(sends, cfg, server)
+        s = probe_summary(sends, cfg, server, raw)
         if not s["stable_http"]:
             rc = 1
         rtt = [x["rtt_ms"] for x in sends if x["accepted"]] or [float("nan")]
@@ -304,16 +395,19 @@ def cmd_probe(a) -> int:
             out, base, rtt, dry, rec_id=f"lofi-m1-probe-i{interval}-{stamp()}", value=round(p95(rtt), 4),
             unit="ms", stat="p95", method=METHOD, backs=a.backs or BACKS_PROBE, unit_id=a.unit_id,
             instrument=a.instrument or INSTRUMENT_PI5, by=a.by, tool=f"{TOOL} probe",
+            date=a.date or _local_date(sends[0]["t_send_unix"] if sends else None),
+            date_kind="given (--date)" if a.date else "capture (first send of this run)",
             extra={"measures": "host round trip of POST /api/display (POST call to HTTP reply), accepted sends; the "
                                "reply means enqueued, not drawn",
-                   "backs_note": "the probe half of M1: it finds the shortest queue interval with no HTTP failure "
-                                 "or reorder, and latency.fast.gateway_queue is derived as half that interval (the "
-                                 "leaf's own rule); this record's value is the HTTP round trip, not the leaf's "
-                                 "value, so it can back the leaf only as a named input of a derived: src (cited as "
-                                 "MEASURED it fails the 2% value check)",
+                   "backs_note": "backs no leaf: the probe half of M1 finds the shortest queue interval with no "
+                                 "HTTP failure or reorder, and latency.fast.gateway_queue is derived as half that "
+                                 "interval (the leaf's own rule); this record can be a named input of that derived: "
+                                 "src, never the leaf's MEASURED src",
                    "summary": s, "sends_file": f"{base}_sends.jsonl", "dryrun_reason": why or None,
                    "conditions_not_checked": "full load (glasses.mic_audio streaming, a crop upload every 5 s over "
-                                             "2.4 GHz Wi-Fi; design.md M1) is not seen by this tool"})
+                                             "2.4 GHz Wi-Fi; design.md M1) is not seen by this tool; nor is it seen "
+                                             "that the running gateway was restarted after the config edit (its API "
+                                             "does not report the live text_queue_interval_ms)"})
         path = write_record(out / f"{base}.yaml", rec, dry, record_comment(f"{TOOL} probe", why))
         tag = "DRYRUN " if dry else ""
         print(f"{tag}M1 probe at queue interval {interval} ms ({'mock' if a.mock else url}): "
@@ -325,6 +419,11 @@ def cmd_probe(a) -> int:
         print(f"  at risk of replacement (gap < {s['drain_period_model_ms']} ms drain model): "
               f"{s['at_risk_of_replacement']}; expected replaced (model) {s['expected_replaced_model']}")
         print(f"  {REPLACED_LIMITATION}")
+        if raw is not None:
+            print(f"  ws-raw: {raw['n_raw_packets']} raw packets from the glasses, {raw['n_raw_evenhub']} on the Even "
+                  f"Hub service (undecoded){'; error: ' + raw['error'] if raw.get('error') else ''}")
+        print("  not checked: that the gateway was restarted after the config edit (its API does not report the live "
+              "interval)")
         if why:
             print(f"  record stays DRYRUN: {'; '.join(why)}")
         print(f"wrote {path} and {base}_sends.jsonl" + (" (first line DRYRUN)" if dry else ""))
@@ -341,6 +440,7 @@ class Trace:
     sep: str
     dryrun: bool
     names: list = field(default_factory=list)
+    digest: str = ""  # sha256 of the header and data rows (a frame exported twice has the same digest)
 
     @property
     def t_end(self) -> float:
@@ -384,6 +484,7 @@ def read_openhantek_csv(path) -> Trace:
             break  # spectrum columns follow; group separators may split them in non-C locales
         if nm.endswith(" / V"):
             cols.append((i, nm[: -len(" / V")].strip()))
+    digest = hashlib.sha256("\n".join(ln.rstrip("\r") for ln in lines if ln.strip()).encode("utf-8")).hexdigest()
     rows = [ln.split(sep) for ln in lines[1:] if ln.strip()]
     dec = sep == ";"
     t_raw = np.array([_num(r[0], dec) for r in rows])
@@ -394,7 +495,7 @@ def read_openhantek_csv(path) -> Trace:
         raise HarnessError(f"{path}: no usable time column")
     step = float(np.median(d))
     t = t_raw[good][0] + np.arange(len(rows)) * step
-    return Trace(str(path), t, step, ch, sep, dry, [nm for _, nm in cols])
+    return Trace(str(path), t, step, ch, sep, dry, [nm for _, nm in cols], digest)
 
 
 def hysteresis_transitions(t: np.ndarray, v: np.ndarray, thr: float, band: float) -> list[tuple[float, int]]:
@@ -444,8 +545,8 @@ def debounce(trs: list[tuple[float, int]], window_s: float) -> list[tuple[float,
 
 
 def split_anchors(trs, min_s: float, max_s: float, quiet_s: float):
-    """Anchor pulses (a rise then a fall min_s..max_s apart, with no other transition within quiet_s on either side)
-    and the remaining transitions."""
+    """Anchor pulses (a rise then a fall min_s..max_s apart, with no other transition within quiet_s on either side),
+    as (rise time, width s), and the remaining transitions."""
     anchors, keep, i = [], [], 0
     while i < len(trs):
         t, d = trs[i]
@@ -454,7 +555,7 @@ def split_anchors(trs, min_s: float, max_s: float, quiet_s: float):
             before = t - trs[i - 1][0] if i > 0 else math.inf
             after = trs[i + 2][0] - trs[i + 1][0] if i + 2 < len(trs) else math.inf
             if min_s <= w <= max_s and before >= quiet_s and after >= quiet_s:
-                anchors.append(t)
+                anchors.append((t, w))
                 i += 2
                 continue
         keep.append(trs[i])
@@ -466,7 +567,8 @@ def pair_events(starts: list[dict], pd: list[tuple[float, int]], polarity: str, 
                 t_end: float) -> list[dict]:
     """In order: each start takes the first unused photodiode crossing in (t + min_s, t + max_s] whose direction fits
     (polarity 'same': the start's direction, 'opposite': the reverse, 'any'). A start whose window runs past the end of
-    the file and finds nothing is 'truncated', else 'missed'."""
+    the file is 'truncated' whether or not a crossing was found, so the file edge cannot keep the fast events and drop
+    the slow ones; a start with a whole window and no crossing is 'missed'."""
     out, j = [], 0
     for s in starts:
         want = None if polarity == "any" or not s.get("dir") else (s["dir"] if polarity == "same" else -s["dir"])
@@ -476,12 +578,16 @@ def pair_events(starts: list[dict], pd: list[tuple[float, int]], polarity: str, 
         while jj < len(pd) and pd[jj][0] <= s["t"] + max_s and want is not None and pd[jj][1] != want:
             jj += 1
         ev = {**s}
-        if jj < len(pd) and pd[jj][0] <= s["t"] + max_s:
+        hit = jj < len(pd) and pd[jj][0] <= s["t"] + max_s
+        if s["t"] + max_s > t_end:
+            ev.update(status="truncated", t_pd=None, pd_dir=None, latency_ms=None)
+            if hit:
+                j = jj + 1  # its crossing is used up, so later starts stay in order
+        elif hit:
             ev.update(status="ok", t_pd=pd[jj][0], pd_dir=pd[jj][1], latency_ms=(pd[jj][0] - s["t"]) * 1000.0)
             j = jj + 1
         else:
-            ev.update(status="truncated" if s["t"] + max_s > t_end else "missed", t_pd=None, pd_dir=None,
-                      latency_ms=None)
+            ev.update(status="missed", t_pd=None, pd_dir=None, latency_ms=None)
         out.append(ev)
     return out
 
@@ -520,18 +626,51 @@ class AnalyseConfig:
     anchor_min_ms: float = ANCHOR_MIN_MS
     anchor_max_ms: float = ANCHOR_MAX_MS
     anchor_quiet_ms: float = ANCHOR_QUIET_MS
-    anchor_start: int = 0
+    anchor_start: object = 0  # int: the first file's send-log anchor index; list: one index per file (manual override)
+    pd_smooth_ms: float = 0.0  # moving average over the photodiode channel before the threshold (0: off)
+
+
+def _smooth(v: np.ndarray, dt_s: float, ms: float) -> np.ndarray:
+    """Centred moving average over ms (a step keeps its crossing time); NaNs are filled with the median first."""
+    k = max(1, int(round(ms / 1000.0 / dt_s)))
+    if k <= 1:
+        return v
+    x = np.where(np.isfinite(v), v, np.nanmedian(v))
+    return np.convolve(x, np.ones(k) / k, mode="same")
+
+
+def _match_anchor(widths_s: list[float], anchors_log: list[dict], a_ptr: int) -> int | None:
+    """Index of the first send-log anchor at or after a_ptr whose logged pulse widths match the file's anchors, in
+    order, within half a code step; None if none does."""
+    tol = ANCHOR_CODE_STEP_MS / 2.0
+    for j in range(a_ptr, len(anchors_log) - len(widths_s) + 1):
+        if all(abs(w * 1000.0 - float(anchors_log[j + i]["pulse_ms"])) < tol for i, w in enumerate(widths_s)):
+            return j
+    return None
 
 
 def analyse_traces(traces: list[Trace], cfg: AnalyseConfig, send_log: tuple | None = None) -> dict:
     """Pair starts (marker edges or mapped sends) with photodiode crossings in every trace. Returns events + notes."""
     events, notes, per_file = [], [], []
     sends, anchors_log, header = ([], [], {}) if send_log is None else (send_log[1], send_log[2], send_log[0])
-    a_ptr = cfg.anchor_start
-    for tr in traces:
+    starts_override = list(cfg.anchor_start) if isinstance(cfg.anchor_start, (list, tuple)) else None
+    if starts_override is not None and len(starts_override) == 1:
+        starts_override, a_ptr = None, int(cfg.anchor_start[0])
+    else:
+        a_ptr = 0 if starts_override is not None else int(cfg.anchor_start)
+    if starts_override is not None and len(starts_override) != len(traces):
+        raise HarnessError(f"--anchor-start gives {len(starts_override)} indexes for {len(traces)} files (one, or one "
+                           f"per file)")
+    coded = bool(anchors_log) and all("pulse_ms" in x for x in anchors_log)
+    if cfg.time_base == "sendlog" and anchors_log and not coded:
+        notes.append("the send log's anchors carry no pulse_ms code: files are mapped to anchors in sequence, which "
+                     "is right only if the exports are contiguous (use --anchor-start per file otherwise)")
+    for fi, tr in enumerate(traces):
         if cfg.pd_ch not in tr.ch:
             raise HarnessError(f"{tr.path}: no '{cfg.pd_ch} / V' column (has {tr.names})")
         v = tr.ch[cfg.pd_ch]
+        if cfg.pd_smooth_ms > 0:
+            v = _smooth(v, tr.dt, cfg.pd_smooth_ms)
         thr, band = pd_threshold(v, cfg.pd_threshold, cfg.pd_hysteresis_frac)
         raw = hysteresis_transitions(tr.t, v, thr, band)
         info = {"file": Path(tr.path).name, "samples": len(tr.t), "dt_ms": round(tr.dt * 1000, 6),
@@ -552,17 +691,32 @@ def analyse_traces(traces: list[Trace], cfg: AnalyseConfig, send_log: tuple | No
                                         cfg.anchor_quiet_ms / 1000)
             pd = debounce(rest, cfg.debounce_ms / 1000)
             info["anchors"] = len(found)
+            info["anchor_width_ms"] = [round(w * 1000.0, 3) for _, w in found]
             if not found:
                 notes.append(f"{info['file']}: no anchor pulse found; file skipped")
                 per_file.append(info)
                 continue
-            host = anchors_log[a_ptr:a_ptr + len(found)]
+            if starts_override is not None:
+                j = int(starts_override[fi])
+            elif coded:
+                j = _match_anchor([w for _, w in found], anchors_log, a_ptr)
+                if j is None:
+                    raise HarnessError(f"{info['file']}: anchor widths {info['anchor_width_ms']} ms match no send-log "
+                                       f"anchor from index {a_ptr} (codes {ANCHOR_CODE_STEP_MS:g} ms apart); pass "
+                                       f"--anchor-start with one index per file")
+                if j - a_ptr >= ANCHOR_CODES:
+                    notes.append(f"{info['file']}: {j - a_ptr} anchors skipped before it; the width code repeats every "
+                                 f"{ANCHOR_CODES} anchors, so exports more than {ANCHOR_CODES - 1} anchor periods "
+                                 f"apart can map to the wrong anchor (check, or use --anchor-start per file)")
+            else:
+                j = a_ptr
+            host = anchors_log[j:j + len(found)]
             if len(host) < len(found):
                 raise HarnessError(f"{info['file']}: {len(found)} anchors in the trace but only {len(host)} left in "
-                                   f"the send log from index {a_ptr}")
-            a_ptr += len(found)
+                                   f"the send log from index {j}")
+            a_ptr = j + len(found)
             h = np.array([(x["t_on_before_ns"] + x["t_on_after_ns"]) / 2e9 for x in host])
-            s_ = np.array(found)
+            s_ = np.array([t for t, _ in found])
             h0 = float(h[0])
             if len(found) >= 2:
                 slope, off = np.polyfit(h - h0, s_, 1)
@@ -579,7 +733,12 @@ def analyse_traces(traces: list[Trace], cfg: AnalyseConfig, send_log: tuple | No
                     starts.append({"file": info["file"], "k": int(s["seq"]), "t": ts, "dir": d})
         evs = pair_events(starts, pd, cfg.pd_polarity, cfg.min_latency_ms / 1000, cfg.max_latency_ms / 1000,
                           tr.t_end)
-        info.update(starts=len(starts), pd_crossings=len(pd), paired=sum(e["status"] == "ok" for e in evs))
+        n_whole = sum(e["status"] != "truncated" for e in evs)
+        n_ok = sum(e["status"] == "ok" for e in evs)
+        info.update(starts=len(starts), pd_crossings=len(pd), paired=n_ok)
+        if n_whole and n_ok < PAIRED_MIN_FRAC * n_whole:
+            notes.append(f"{info['file']}: {n_ok} of {n_whole} whole-window starts paired (< {PAIRED_MIN_FRAC:.0%}): "
+                         f"cues not drawn, or (send-log base) the file mapped to the wrong anchor")
         per_file.append(info)
         events += evs
     ok = [e for e in events if e["status"] == "ok"]
@@ -596,9 +755,16 @@ def analyse_traces(traces: list[Trace], cfg: AnalyseConfig, send_log: tuple | No
         notes.append(f"median latency {median(lat):.1f} ms exceeds the median start spacing {median(gaps):.1f} ms: "
                      f"more than one cue is in flight, so pairing in order assumes no dropped cue; for photon "
                      f"timing rerun the probe with --spacing-ms above the slowest expected latency")
+    debounce_warning = bool(gaps and cfg.debounce_ms > 0.5 * median(gaps))
+    if debounce_warning:
+        notes.append(f"debounce {cfg.debounce_ms:g} ms is at least half the median start spacing "
+                     f"{median(gaps):.1f} ms: photodiode steps are merged and missed counts are inflated; rerun with "
+                     f"--debounce-ms below {0.5 * median(gaps):.0f}")
     return {"events": events, "per_file": per_file, "notes": notes, "in_flight_warning": bool(overlap),
+            "debounce_warning": debounce_warning,
             "n_starts": len(events), "n_ok": len(ok), "n_missed": sum(e["status"] == "missed" for e in events),
-            "n_truncated": sum(e["status"] == "truncated" for e in events)}
+            "n_truncated": sum(e["status"] == "truncated" for e in events),
+            "n_pd_crossings": sum(f.get("pd_crossings", 0) for f in per_file)}
 
 
 def latency_report(lat_ms: list[float], branch: str, n_boot: int, seed: int, n_missed: int) -> dict:
@@ -612,7 +778,14 @@ def latency_report(lat_ms: list[float], branch: str, n_boot: int, seed: int, n_m
             "bootstrap": {"resamples": n_boot, "seed": seed, "method": "percentile, resampling events"},
             "branch": branch, "pass_line_ms": line, "pass_p95": q <= line, "missed_events": n_missed,
             "pass": bool(q <= line and n_missed == 0),
-            "pass_pi_host_260": bool(q <= PASS_PI_HOST_MS), "pass_phone_250": bool(q <= PASS_PHONE_MS)}
+            "pass_pi_host_260": bool(q <= PASS_PI_HOST_MS and n_missed == 0),
+            "pass_phone_250": bool(q <= PASS_PHONE_MS and n_missed == 0),
+            # data/g2-display-path.yaml#g2path-lofi-fast-latency-by-branch notes say 'Compare the median; report p95';
+            # design.md section 2a and the section 8 M1 row pass on p95, and design.md governs; both are reported
+            "pass_median_pi_host_260": bool(m <= PASS_PI_HOST_MS and n_missed == 0),
+            "pass_median_phone_250": bool(m <= PASS_PHONE_MS and n_missed == 0),
+            "pass_rule": "p95 (design.md section 2a and section 8 M1); the median verdicts follow the data record's "
+                         "note and are informational"}
 
 
 def cmd_analyse(a) -> int:
@@ -626,17 +799,52 @@ def cmd_analyse(a) -> int:
                         pd_polarity=a.pd_polarity, debounce_ms=a.debounce_ms, min_latency_ms=a.min_latency_ms,
                         max_latency_ms=a.max_latency_ms, anchor_min_ms=a.anchor_min_ms,
                         anchor_max_ms=a.anchor_max_ms, anchor_quiet_ms=a.anchor_quiet_ms,
-                        anchor_start=a.anchor_start)
+                        anchor_start=a.anchor_start, pd_smooth_ms=a.pd_smooth_ms)
     traces = [read_openhantek_csv(p) for p in a.csv]
+    seen: dict[str, str] = {}
+    for tr in traces:  # the same frame exported twice would count its events twice
+        if tr.digest in seen:
+            raise HarnessError(f"{Path(tr.path).name} has the same data as {seen[tr.digest]}: one frame exported "
+                               f"twice")
+        seen[tr.digest] = Path(tr.path).name
     slog = read_send_log(a.send_log) if a.send_log else None
     res = analyse_traces(traces, cfg, slog if time_base == "sendlog" else None)
     lat = [e["latency_ms"] for e in res["events"] if e["status"] == "ok"]
     rep = latency_report(lat, a.branch, a.bootstrap, a.seed, res["n_missed"])
     inputs = list(a.csv) + ([a.send_log] if a.send_log else [])
     off = [] if len(lat) >= EVENTS_MIN else [f"{len(lat)} paired events < {EVENTS_MIN} (design.md M1)"]
+    if res["n_missed"]:
+        off.append(f"{res['n_missed']} missed events: the value is the p95 of paired events only, which drops the "
+                   f"slowest (design.md M1: no dropped cue)")
+    if cfg.max_latency_ms < MAX_LATENCY_MS:
+        off.append(f"--max-latency-ms {cfg.max_latency_ms:g} below the {MAX_LATENCY_MS:g} ms default (slow events "
+                   f"would become missed)")
+    n_x, n_files = res["n_pd_crossings"], len(res["per_file"])
+    ripple = n_x > 1.1 * res["n_starts"] + 2 * n_files
+    if ripple:
+        off.append(f"{n_x} photodiode crossings for {res['n_starts']} starts: ripple or PWM on {cfg.pd_ch} pairs "
+                   f"early crossings; smooth with --pd-smooth-ms or add an RC low-pass at the load, then rerun")
+    if res["debounce_warning"]:
+        off.append(f"--debounce-ms {cfg.debounce_ms:g} is at least half the start spacing (steps merged)")
+    header = slog[0] if slog else {}
+    probe_run = None
+    if not slog:
+        off.append("no --send-log: the run's queue interval, gateway config and capture date are unknown")
+    else:
+        probe_run = {k: header.get(k) for k in ("tool", "interval_ms", "gateway_config_interval_ms", "spacing_ms",
+                                                "pattern", "marker_mode", "gpio", "mock", "dryrun", "synthetic")}
+        if header.get("mock") or header.get("dryrun") or header.get("synthetic"):
+            off.append("the probe log is a dry run, mock or synthetic run (its header)")
+        if header.get("interval_ms") is not None and header.get("gateway_config_interval_ms") != header.get(
+                "interval_ms"):
+            off.append(f"probe interval {header.get('interval_ms')} ms but gateway config "
+                       f"{header.get('gateway_config_interval_ms')}")
     why = dry_reasons(dry_run=a.dry_run, unit_id=a.unit_id, dry_inputs=[p for p in inputs if input_is_dryrun(p)],
-                      off_protocol=off)
+                      off_protocol=off, need_by=True, by=a.by)
     dry = bool(why)
+    first_send = next((x.get("t_send_unix") for x in (slog[1] if slog else []) if x.get("t_send_unix")), None)
+    rec_date = a.date or _local_date(first_send)
+    date_kind = ("given (--date)" if a.date else "capture (first send in the probe log)" if first_send else None)
     write_csv(out / "m1_events.csv", ["file", "k", "start_s", "start_dir", "pd_s", "pd_dir", "latency_ms", "status"],
               [[e["file"], e["k"], round(e["t"], 7), e.get("dir"), None if e["t_pd"] is None else round(e["t_pd"], 7),
                 e["pd_dir"], None if e["latency_ms"] is None else round(e["latency_ms"], 4), e["status"]]
@@ -649,13 +857,16 @@ def cmd_analyse(a) -> int:
     rec, _ = record_with_readings(
         out, "m1_latency", lat, dry, rec_id=f"lofi-m1-{stamp()}", value=value, unit="ms", stat=a.stat,
         method=METHOD, backs=a.backs or BACKS_ANALYSE, unit_id=a.unit_id, instrument=a.instrument or INSTRUMENT_SCOPE,
-        by=a.by, tool=f"{TOOL} analyse",
+        by=a.by, tool=f"{TOOL} analyse", date=rec_date, date_kind=date_kind,
         extra={"measures": "host POST /api/display call (marker edge or mapped send) to the first photodiode threshold "
                            "crossing after it (design.md section 2a, M1 convention)",
-               "backs_note": "the interval holds latency.fast.gateway_queue, ble_display and display_frame (design.md "
-                             "M1 row backs all three); a designer folds them into one leaf, or cites this record "
-                             "through a derived: src, before it can back ble_display at the 2% value check",
+               "backs_note": "the interval holds latency.fast.gateway_queue, ble_display and display_frame (the "
+                             "design.md M1 row replaces all three). data/g2-display-path.yaml#g2path-lofi-fast-latency"
+                             "-by-branch notes: the photon figure may replace ble_display alone with display_frame "
+                             "kept, conservative by up to one 17 ms frame (and by gateway_queue, also inside it); "
+                             "replacing all three needs a designer's photon leaf",
                "instruments": [a.instrument or INSTRUMENT_SCOPE, INSTRUMENT_PHOTODIODE],
+               "probe_run": probe_run, "csv_sha256": [tr.digest for tr in traces],
                "report": rep, "time_base": time_base,
                "settings": {k: getattr(cfg, k) for k in cfg.__dataclass_fields__},
                "counts": {k: res[k] for k in ("n_starts", "n_ok", "n_missed", "n_truncated")},
@@ -672,6 +883,11 @@ def cmd_analyse(a) -> int:
     print(f"  {'PASS' if rep['pass'] else 'FAIL'} against {rep['pass_line_ms']:g} ms ({a.branch}); p95 <= 260 ms "
           f"(Pi host): {rep['pass_pi_host_260']}; p95 <= 250 ms (phone): {rep['pass_phone_250']}; "
           f"missed events {rep['missed_events']}")
+    print(f"  median verdicts (data record note, informational): <= 260 ms {rep['pass_median_pi_host_260']}, "
+          f"<= 250 ms {rep['pass_median_phone_250']}")
+    if ripple:
+        print(f"  WARNING: {n_x} photodiode crossings for {res['n_starts']} starts (ripple or PWM on {cfg.pd_ch}): "
+              f"latencies are optimistic; use --pd-smooth-ms or an RC low-pass")
     for n in res["notes"]:
         print(f"  note: {n}")
     if why:
@@ -698,13 +914,16 @@ def _write_scope_csv(path, t, cols: dict, decimal_comma: bool = False) -> None:
 
 def synth(out: Path, n_events: int = 200, spacing_ms: float = 400.0, lat_ms=(150.0, 300.0), rate_sps: float = 2000,
           span_s: float = 10.0, marker_noise_v: float = 0.05, pd_noise_v: float = 0.004, seed: int = 7,
-          decimal_comma: bool = False, pd_low_v: float = 0.02, pd_high_v: float = 0.10) -> dict:
+          decimal_comma: bool = False, pd_low_v: float = 0.02, pd_high_v: float = 0.10,
+          max_latency_ms: float = MAX_LATENCY_MS) -> dict:
     """A DRYRUN fixture with known truth: OpenHantek-format CSVs for both time bases (marker: CH1 marker + CH2
-    photodiode; sendlog: CH2 photodiode only, with an anchor pulse per file) and the probe-format send log.
-    The defaults mirror 500 ms/div on the 6022BE: 2 kS/s, 20,000 rows (10 s) per file (scout 1, derived)."""
+    photodiode; sendlog: CH2 photodiode only, with one width-coded anchor pulse per file) and the probe-format send log.
+    The defaults mirror 500 ms/div on the 6022BE: 2 kS/s, 20,000 rows (10 s) per file (scout 1, derived). Each file
+    ends at least max_latency_ms after its last send, so no event is truncated."""
     rng = np.random.default_rng(seed)
     pre, gap = 0.5, ANCHOR_GAP_MS / 1000.0
-    per_file = int(math.floor((span_s - pre - gap - lat_ms[1] / 1000.0 - 0.2) / (spacing_ms / 1000.0) + 1e-9)) + 1
+    tail = max(lat_ms[1], max_latency_ms) / 1000.0
+    per_file = int(math.floor((span_s - pre - gap - tail - 0.2) / (spacing_ms / 1000.0) + 1e-9)) + 1
     per_file -= per_file % 2  # even: every block ends on a one-line screen, so each anchor pulse lands on a dark screen
     n_files = math.ceil(n_events / per_file)
     truth = rng.uniform(lat_ms[0], lat_ms[1], n_events)
@@ -713,9 +932,10 @@ def synth(out: Path, n_events: int = 200, spacing_ms: float = 400.0, lat_ms=(150
     seq = 0
     for f in range(n_files):
         a_host = h + pre
-        anchors.append({"record": "anchor", "k": f, "before_seq": seq, "t_on_before_ns": int(a_host * 1e9) - 2000,
-                        "t_on_after_ns": int(a_host * 1e9) + 2000, "t_off_after_ns": int((a_host + 0.005) * 1e9),
-                        "t_unix": 1.8e9 + a_host})
+        w_ms = anchor_width_ms(f)
+        anchors.append({"record": "anchor", "k": f, "before_seq": seq, "pulse_ms": w_ms, "code": f % ANCHOR_CODES,
+                        "t_on_before_ns": int(a_host * 1e9) - 2000, "t_on_after_ns": int(a_host * 1e9) + 2000,
+                        "t_off_after_ns": int((a_host + w_ms / 1000.0) * 1e9), "t_unix": 1.8e9 + a_host})
         block = []
         for j in range(per_file):
             if seq >= n_events:
@@ -723,9 +943,9 @@ def synth(out: Path, n_events: int = 200, spacing_ms: float = 400.0, lat_ms=(150
             ts = a_host + gap + j * spacing_ms / 1000.0
             block.append((seq, ts, float(truth[seq])))
             seq += 1
-        files.append((h + rng.uniform(0.0, 0.2), a_host, block))  # scope t = 0 at this host time
+        files.append((h + rng.uniform(0.0, 0.2), a_host, block, w_ms))  # scope t = 0 at this host time
         h = a_host + gap + per_file * spacing_ms / 1000.0 + 2.0
-    all_sends = [(s, ts, L) for _, _, b in files for s, ts, L in b]
+    all_sends = [(s, ts, L) for _, _, b, _ in files for s, ts, L in b]
     for s, ts, L in all_sends:
         sends.append({"record": "send", "k": s, "seq": s, "dense": s % 2 == 0, "text_bytes": 0, "accepted": True,
                       "t_send_mono_ns": int(round(ts * 1e9)), "t_reply_mono_ns": int(round((ts + 0.001) * 1e9)),
@@ -737,13 +957,13 @@ def synth(out: Path, n_events: int = 200, spacing_ms: float = 400.0, lat_ms=(150
     t = np.arange(n) / rate_sps
     marker_files, pd_files = [], []
     q_marker, q_pd = 10.0 / 256, 1.0 / 256  # 8-bit steps over +-5 V (1 V/div) and +-500 mV (50 mV/div)
-    for f, (t0, a_host, block) in enumerate(files):
+    for f, (t0, a_host, block, w_ms) in enumerate(files):
         host = t0 + t
         level = (np.searchsorted(send_t, host, side="right") % 2).astype(float)  # toggles at each send
         mv = np.round((3.3 * level + rng.normal(0, marker_noise_v, n)) / q_marker) * q_marker
         state = (np.searchsorted(draw_t, host, side="right") % 2).astype(float)  # dense after an even send
         pd = pd_low_v + (pd_high_v - pd_low_v) * state
-        anchor = ((host >= a_host) & (host < a_host + ANCHOR_PULSE_MS / 1000.0)).astype(float)
+        anchor = ((host >= a_host) & (host < a_host + w_ms / 1000.0)).astype(float)
         pdn = rng.normal(0, pd_noise_v, n)
         pd_m = np.round((pd + pdn) / q_pd) * q_pd
         pd_a = np.round((pd + pdn + (pd_high_v - pd_low_v) * 1.5 * anchor) / q_pd) * q_pd
@@ -789,6 +1009,8 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--instrument", help="data/ record id of the instrument (P2(a))")
     common.add_argument("--by", help="who ran it")
     common.add_argument("--backs", help="the params leaf or data spec the record would back (P15(c))")
+    common.add_argument("--date", help="ISO date the readings were taken (default: the capture date the tool can read, "
+                                       "else today, marked in date_kind)")
 
     p = sub.add_parser("probe", parents=[common], help="POST cue-size texts and log host send and reply times")
     p.add_argument("--gateway-url", help=f"men-g2-ble-gateway base URL (default {DEFAULT_URL})")
@@ -817,6 +1039,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--warmup-gap-ms", type=float, default=WARMUP_GAP_MS)
     p.add_argument("--write-ms", type=float, help="BLE write time for the replacement model (default: estimated)")
     p.add_argument("--timeout-s", type=float, default=PROBE_TIMEOUT_S)
+    p.add_argument("--ws-raw", action="store_true", help="log the gateway's glasses.raw_packet events from /ws next to "
+                                                         "the sends (start the gateway with --debug-raw-events)")
+    p.add_argument("--ws-path", default="/ws", help="the gateway's WebSocket path (server.websocket_path)")
 
     q = sub.add_parser("analyse", parents=[common], help="OpenHantek6022 CSV -> per-event photon latency")
     q.add_argument("--csv", nargs="+", required=True, help="OpenHantek6022 CSV export(s), in capture order")
@@ -831,13 +1056,18 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--pd-hysteresis", type=float, default=PD_HYSTERESIS_FRAC, help="band as a fraction of p95 - p5")
     q.add_argument("--pd-polarity", choices=["same", "opposite", "any"], default="same",
                    help="photodiode edge direction relative to the start's (same: rising light on a dense screen)")
-    q.add_argument("--debounce-ms", type=float, default=DEBOUNCE_MS)
+    q.add_argument("--debounce-ms", type=float, default=DEBOUNCE_MS,
+                   help="photodiode debounce (default 20 ms, one G2 frame); keep it below half the send spacing")
     q.add_argument("--min-latency-ms", type=float, default=0.0)
     q.add_argument("--max-latency-ms", type=float, default=MAX_LATENCY_MS)
     q.add_argument("--anchor-min-ms", type=float, default=ANCHOR_MIN_MS)
     q.add_argument("--anchor-max-ms", type=float, default=ANCHOR_MAX_MS)
     q.add_argument("--anchor-quiet-ms", type=float, default=ANCHOR_QUIET_MS)
-    q.add_argument("--anchor-start", type=int, default=0, help="index of the send-log anchor in the first file")
+    q.add_argument("--anchor-start", type=int, nargs="+", default=[0],
+                   help="send-log anchor index of the first file (then matched by pulse-width code), or one index per "
+                        "file (manual override)")
+    q.add_argument("--pd-smooth-ms", type=float, default=0.0,
+                   help="moving average over the photodiode channel before the threshold (ripple or PWM)")
     q.add_argument("--branch", choices=["pi-host", "phone"], default="pi-host")
     q.add_argument("--stat", choices=["p95", "median"], default="p95")
     q.add_argument("--bootstrap", type=int, default=2000)

@@ -117,13 +117,17 @@ def input_is_dryrun(path) -> bool:
 
 # ------------------------------------------------------------------------------------------------ records
 def dry_reasons(*, dry_run: bool, unit_id: str | None, need_pi5: bool = False, pi5: bool | None = None,
-                dry_inputs: list[str] | None = None, off_protocol: list[str] | None = None) -> list[str]:
-    """Why a record must stay DRYRUN; [] means the real-unit conditions hold."""
+                dry_inputs: list[str] | None = None, off_protocol: list[str] | None = None,
+                need_by: bool = False, by: str | None = None) -> list[str]:
+    """Why a record must stay DRYRUN; [] means the real-unit conditions hold. With need_by, a record without --by
+    stays DRYRUN too (designs/README.md record form: `by: <who took the readings>`)."""
     why = []
     if dry_run:
         why.append("--dry-run")
     if not unit_id:
         why.append("no --unit-id")
+    if need_by and not (by or "").strip():
+        why.append("no --by (designs/README.md: by names who took the readings)")
     if need_pi5 and not (host_is_pi5() if pi5 is None else pi5):
         why.append("this host is not a Raspberry Pi 5 (/proc/device-tree/compatible)")
     names = [Path(f).name for f in dry_inputs or []]
@@ -145,17 +149,24 @@ def write_readings(path, values, dry: bool) -> Path:
 
 def make_record(*, rec_id: str, value: float, unit: str, stat: str, readings, method: str, backs: str,
                 dry: bool, unit_id: str | None, instrument: str | None, by: str | None, tool: str,
-                extra: dict | None = None, readings_file: str | None = None, n: int | None = None) -> dict:
+                extra: dict | None = None, readings_file: str | None = None, n: int | None = None,
+                date: str | None = None, date_kind: str | None = None) -> dict:
     """A record in the designs/README.md measurement form plus `backs` (P15(c)). `readings` is the list; when
-    readings_file is given, the record names that file instead (it must sit next to the record)."""
+    readings_file is given, the record names that file instead (it must sit next to the record). `date` is the day the
+    readings were taken (--date, or the capture day a tool can read from its input); without one the record carries
+    the analysis day and says so in `date_kind`."""
     if method not in METHOD_IDS:
         raise ValueError(f"method {method!r} is not one of {METHOD_IDS}")
+    if date is not None:
+        date = dt.date.fromisoformat(str(date)).isoformat()  # ISO date or a clear error
     rec = {"id": rec_id, "value": float(value), "unit": unit, "stat": stat,
            "readings": readings_file if readings_file else [float(x) for x in readings],
            "n": int(n if n is not None else len(readings)), "method": method,
            "instrument": DRY if dry else (instrument or "not given: P2(a) needs a data/ record id (--instrument)"),
-           "unit_id": DRY if dry else unit_id, "date": dt.date.today().isoformat(), "by": by or "unknown",
-           "backs": backs, "tool": tool, "tool_sha256": tool_sha256()}
+           "unit_id": DRY if dry else unit_id, "date": date or dt.date.today().isoformat(),
+           "by": by or "not given (--by)", "backs": backs,
+           "date_kind": date_kind or ("given" if date else "analysis day (no capture date given: --date)"),
+           "tool": tool, "tool_sha256": tool_sha256()}
     rec.update(extra or {})
     return rec
 

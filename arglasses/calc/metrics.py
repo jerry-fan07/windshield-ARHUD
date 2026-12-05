@@ -242,7 +242,9 @@ def runtime(p):
     pw, how = _sum_tree(p, "power.items")
     eff = _num(p.get("power.conversion_eff")) or 0.85
     if wh is None or pw is None:
-        return None, "need power.battery_wh and power.items"
+        return None, "need power.battery_wh and power.items" + (f" ({how})" if pw is None else "")
+    if pw <= 0:  # P13 allows a total of 0 (g_S = 0); a runtime over 0 W is not a number, so the metric fails
+        return None, "need a positive power.items sum (it is 0 W)"
     return wh * eff / pw, f"{wh:g} Wh x {eff:g} / {pw:.2f} W"
 
 
@@ -343,22 +345,31 @@ _BOM_ASSUMED = re.compile(r"\bASSUMED\b")  # P14(c): a tag is an upper-case whol
 _BOM_CAP = re.compile(r"\b(?:UNVERIFIED|CONFLICT)\b")
 
 
-def bom_cell_grade(src: str, unit_usd: float) -> float:
+def bom_site(tier: str | None, item: str) -> str:
+    """The citing site of a bom.csv source cell (P15(c)). A measurement record's `backs:` names a params leaf or a
+    data/ spec, never a bom.csv line, so a MEASURED cell grades 0 ("MEASURED (a) backs") instead of reusing a record
+    that backs another site."""
+    return f"designs/{tier}/bom.csv {item}" if tier else f"bom.csv {item}"
+
+
+def bom_cell_grade(src: str, unit_usd: float, *, site: str = "bom.csv", tier: str | None = None) -> float:
     """Grade of one bom.csv source cell. A cell starting UNVERIFIED or derived is graded whole by calc.sources.check
     (P11 (c)3: its named inputs decide), any other cell by its first token (a URL or data/ reference may be followed by
     a note). A tag later in the cell is the line's tag (a bom.csv line has no tag column), as the params `tag` field is
     a leaf's tag. P14(c): a tag counts only as an upper-case whole word, matched case-sensitively: ASSUMED anywhere
     grades 0, UNVERIFIED or CONFLICT caps the grade at 0.5; prose such as "no price conflict" or "was unverified" is
-    not a tag (calc.sources WARNs on it)."""
+    not a tag (calc.sources WARNs on it). A cell graded whole still grades 0 if it says assumed in any case (P15(a)).
+    site: the cell's citing site (bom_site, P15(c)); tier: the design's tier (P2(a): a MEASURED src cites
+    measurements/<that tier>/), as the lint passes them."""
     from .sources import check
     s = (src or "").strip()
     if not s:
         return 0.0
     up = s.upper()
     if up.startswith(("UNVERIFIED", "DERIVED")):
-        g = check(s, unit_usd)[0]
+        g = check(s, unit_usd, site=site, tier=tier)[0]
     else:
-        g = check(s.split()[0], unit_usd)[0]
+        g = check(s.split()[0], unit_usd, site=site, tier=tier)[0]
     if _BOM_ASSUMED.search(s):
         return 0.0
     if _BOM_CAP.search(s):
@@ -372,7 +383,9 @@ def bom_grade(bom: list[BomLine], p: Params | None = None) -> float:
     if not parts:
         return 0.0
     tot = sum(b.total for b in parts) or 1.0
-    return sum(bom_cell_grade(b.source, b.unit_usd) * b.total for b in parts) / tot
+    tier = getattr(p, "tier", None)
+    return sum(bom_cell_grade(b.source, b.unit_usd, site=bom_site(tier, b.item), tier=tier) * b.total
+               for b in parts) / tot
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -486,31 +499,46 @@ def connected_tool_count(p: Params, bom: list[BomLine]):
 
 
 _MEASURED = re.compile(r"(?:^MEASURED\b\s*:?|MEASURED\s*:)\s*(\S*)", re.I)  # a src starting MEASURED, or MEASURED: anywhere
-_LOG_PATH = ("measurements/", "build/")  # P12: a token (after stripping ()[],;'") that begins with one of these
+_URL_TEXT = re.compile(r"https?://\S+")  # a URL is never a log path, whatever its path holds (P12 acceptance 3)
+# P12: a path that begins measurements/ or build/, wherever it starts in the text (as calc.sources finds named paths):
+# after a space, a quote, a backtick, '(', '<' or '=', after './' or '../', or after 'arglasses/'; not inside another
+# path ('bench/build/', 'rebuild/'). The rule text's whitespace token with ()[],;'" stripped is one case of it.
+_LOG_TOKEN = re.compile(r"(?:(?<![\w/.@:#-])|(?<=\./)|(?<=arglasses/))((?:measurements|build)/\S*)")
 _TOKEN_STRIP = "()[],;'\""
 Z87_P12 = ("safety.z87 is never backed by a measurement record or log; the marking read is the user's wear-gate test "
            "M26 / GOGGLE-MARK (P12)")
 
 
 def _barred_token(src: str) -> str | None:
-    """P12: the first MEASURED token, or whitespace token beginning measurements/ or build/, in one src text."""
+    """P12: the first MEASURED token, or path beginning measurements/ or build/ (_LOG_TOKEN), in one src text. URLs are
+    blanked first, so a URL that contains /build/ is not a hit."""
     m = _MEASURED.search(src)
     if m:
         return m.group(0).strip()
-    for tok in src.split():
-        t = tok.strip(_TOKEN_STRIP)
-        if t.startswith(_LOG_PATH):
-            return t
-    return None
+    m = _LOG_TOKEN.search(_URL_TEXT.sub(" ", src))
+    return m.group(1).rstrip(_TOKEN_STRIP + ".:`>") if m else None
+
+
+def _chain_hops(src: str) -> list[tuple[str, str, str]]:
+    """(file, id, key) of every data/<f>.yaml#<id>.<key> reference in a src text, wherever it sits (as calc.sources
+    finds named data/ inputs: in backticks, after '=', before a full stop). URLs are blanked first."""
+    from . import sources
+    out = []
+    for mm in sources.DATA_MENTION.finditer(_URL_TEXT.sub(" ", src)):
+        d = sources.DATA_SPEC.match(mm.group(0).rstrip(sources.TRAIL))
+        if d and d.group(3):
+            out.append((d.group(1), d.group(2), d.group(3)))
+    return out
 
 
 def z87_chain_hit(p: Params) -> str | None:
     """P12 (cycles/c004/rule-review/P12.md): the chain is the safety.z87 src, plus the src of every
-    data/<f>.yaml#<id>.<key> token it names, plus theirs in turn, up to calc.sources.MAX_HOPS hops (one more is
-    followed, so no chain the P5 check covered is dropped). Returns '<token> in <where>' for the first barred token
-    (_barred_token: a MEASURED token, including one inside a derived: or UNVERIFIED: text, or a token beginning
-    measurements/ or build/; a URL that contains /build/ is not one), else None. It applies whatever grade
-    calc.sources.measurement() would give the token."""
+    data/<f>.yaml#<id>.<key> reference it names (wherever it sits in the text, _chain_hops; a .price_usd reference
+    follows the record's price_src), plus theirs in turn, up to calc.sources.MAX_HOPS + 1 record hops (one more than
+    P12 names, so no chain the old P5 check covered is dropped). Returns '<token> in <where>' for the first barred
+    token (_barred_token: a MEASURED token, including one inside a derived: or UNVERIFIED: text, or a path beginning
+    measurements/ or build/ wherever it starts in the text; a URL that contains /build/ is not one), else None. It
+    applies whatever grade calc.sources.measurement() would give the token."""
     from . import sources
     leaf = p.leaves.get("safety.z87")
     if leaf is None:
@@ -526,12 +554,14 @@ def z87_chain_hit(p: Params) -> str | None:
             hit = _barred_token(src)
             if hit:
                 return f"{hit!r} in the src of {where}"
-            for tok in src.split():
-                d = sources.DATA_SPEC.match(tok.strip(_TOKEN_STRIP))
-                if d and d.group(3):
-                    spec = ((sources.records().get(f"{d.group(1)}#{d.group(2)}") or {}).get("specs") or {}).get(d.group(3))
-                    nxt.append((f"data/{d.group(1)}#{d.group(2)}.{d.group(3)}",
-                                str(spec.get("src") or "") if isinstance(spec, dict) else ""))
+            for f, rid, k in _chain_hops(src):
+                rec = sources.records().get(f"{f}#{rid}") or {}
+                if k == "price_usd":
+                    nsrc = rec.get("price_src")
+                else:
+                    spec = (rec.get("specs") or {}).get(k)
+                    nsrc = spec.get("src") if isinstance(spec, dict) else None
+                nxt.append((f"data/{f}#{rid}.{k}", str(nsrc or "")))
         if not nxt:
             return None
         level = nxt
@@ -539,7 +569,7 @@ def z87_chain_hit(p: Params) -> str | None:
 
 
 def z87(p: Params, bom: list[BomLine]):
-    """R-SAF-1 (P5 as P12 amends it). First (P12), no MEASURED token and no measurements/ or build/ path token anywhere
+    """R-SAF-1 (P5 as P12 amends it). First (P12), no MEASURED token and no measurements/ or build/ path anywhere
     in the safety.z87 src chain (z87_chain_hit): the marking read on the delivered protector is the user's wear-gate
     record only and never enters a grade. Then z87 is true only if (1) safety.z87.v is true and leaf_grade >= 0.5
     (UNVERIFIED: a vendor or reseller page at least); (2) its src is data/<f>.yaml#<id>.<key>, <key> starting 'z87',

@@ -16,8 +16,8 @@ Data. The Task 4.3 word crops (ch4_training_word_images_gt: 4,468 crops + gt.txt
 ch4_test_word_images_gt: 2,077 crops + coords.txt, with Challenge4_Test_Task3_GT.txt) from a public GitHub copy
 pinned by commit (SOURCE). The Hugging Face mirrors the scouts found (MiXaiLL76/ICDAR2015_OCR, Bekhouche/IC15_STR,
 dlxjj/ICDAR2015) keep their files on the Xet CDN (us.aws.cdn.hf.co), which this sandbox's proxy refuses; a parquet
-mirror can still be read with --parquet (needs pyarrow; no quadrilaterals, so the height falls back to the crop
-height). Files are cached outside the repository ($ARGLASSES_CACHE/realtext or ~/.cache/arglasses/realtext); nothing
+mirror can be loaded with load_parquet() (not wired to the command line; needs pyarrow; no quadrilaterals, so the
+height falls back to the crop height). Files are cached outside the repository ($ARGLASSES_CACHE/realtext or ~/.cache/arglasses/realtext); nothing
 from the dataset (image, transcription or read string) is written to the repository, only aggregates.
 
 Height. The bench's x axis is the cap height (the ink height of a flat 'H') in pixels of the image the decoder
@@ -33,24 +33,34 @@ receives (bench/render.py). For a real word:
 Sensitivities re-bin the same decodes with m = 1 (a tight quad) and with m from the bench's own sub-pixel ink
 estimator (render.measured_cap_px); the upscale decision of the adapt pipeline always uses the primary h_cap.
 
+Vertical quads. A word whose quad is taller than wide (h_quad > w_quad; every IC15 recognition word has >= 3
+characters) is stacked vertical or 90-degree-rotated text: its h_quad measures the word's length, not its character
+height. Such words are decoded but excluded from every bin, fit, ratio and the margin calibration; their own rates are
+reported in 'vertical_quads' and their count in meta.dataset.gt[split]['excluded_vertical_quad'].
+
 Crops. 'rect': the quad warped to a horizontal w x h_quad rectangle (cubic), as a text detector's rotated crop
-(PaddleOCR get_rotate_crop_image) would give; 'native': the crop as distributed (axis-aligned box, text may be
-tilted). Plain names are padded by max(round(h_cap), 6) px on every side with the median of the crop's border (the
-bench pads its renders with paper white by the same rule); '_tight' names are not padded. Tesseract reads 'rect' and
-'native' in 8-bit grey (padding changes its rate little: 0.46 padded vs 0.48 unpadded on 600 test words in a pilot).
-PP-OCR reads colour 'rect_tight' (headline: the annotators' quad stands in for the DB detector box the designs crop),
-'rect' (the bench's padded crop, paired with ppocr.json 'rec_crop', which read renders with the same margin) and
-'native_tight' (the STR benchmark input). A pilot on 400 test words showed why the pairing matters: PP-OCRv5 mobile
-read 0.35 of padded rectified crops and 0.69 of unpadded ones (the recogniser resizes the crop to 48 px high, so a
-margin of one cap height on each side shrinks the text to a third of its input).
+(PaddleOCR get_rotate_crop_image) would give, without its 90-degree rotation of crops with h/w >= 1.5 (vertical words
+are excluded instead); 'native': the crop as distributed (axis-aligned box, text may be tilted). Plain names are
+padded by max(round(h_cap), 6) px on every side with the median of the crop's border (the bench pads its renders with
+paper white by the same rule); '_tight' names are not padded. Tesseract reads 'rect' (headline), 'rect_tight' (to
+record what the padding changes) and 'native' in 8-bit grey. PP-OCR reads colour 'rect_tight' (headline: the
+annotators' quad stands in for the DB detector box the designs crop), 'rect' (the bench's padded crop, paired with
+ppocr.json 'rec_crop', which read renders with the same margin) and 'native_tight' (the STR benchmark input). The
+pairing matters: PP-OCRv5 mobile reads far fewer padded rectified test crops than unpadded ones (realtext.json
+'overall'), because the recogniser resizes the crop to 48 px high, so a margin of one cap height on each side shrinks
+the text to a third of its input.
 
 Decoders. Tesseract 5.3.4 through bench/decode.py (prep_for_ocr, tesseract_args, ocr_batch, outcome; imported
 read-only): adapt-stock (upscale to a 32 px cap below 14 px, defaults) and adapt-format (same, plus a character
 whitelist and dictionaries off). A real word has no class, so 'format' whitelists the character classes the
 transcription uses (A-Z if it has a capital, a-z if lower case, 0-9 if a digit) plus its other characters: the
 analogue of the bench's 'LOT' class whitelist A-Z0-9, which allows every character of the class, not only the
-string's own. PP-OCRv5 mobile and PP-OCRv6 tiny recognisers through bench/ppocr.py (Recognizer; read-only), on the
-test split only (PaddleOCR documents IC15 fine-tuning, so its training split may be in a recogniser's training data).
+string's own. The whitelist is taken from the ground-truth transcription, an oracle no deployed reader has, so the
+adapt-format real rates are optimistic. PP-OCRv5 mobile and PP-OCRv6 tiny recognisers through bench/ppocr.py
+(Recognizer; read-only; a model that is not available stops the run unless --no-ppocr), on the test split only
+(PaddleOCR's recognition training guide uses ICDAR2015 as its quick-start dataset and ships its train and test label
+files, https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version2.x/ppocr/model_train/recognition.en.md
+lines 86-96, so the training split may be in a recogniser's training data).
 
 Outcomes (bench/decode.py outcome, after whitespace removal, case-sensitive; PP-OCR reads NFKC-normalised first, as
 bench/ppocr.py canon): read = exact match; empty = nothing read; any_wrong = a non-empty wrong string (the
@@ -103,8 +113,9 @@ PPOCR_JSON = HERE / "results" / "ppocr" / "ppocr.json"
 SOURCE = {
     "dataset": "ICDAR 2015 Robust Reading Competition, Challenge 4 'Incidental Scene Text', Task 4.3 word "
                "recognition crops (Karatzas et al., ICDAR 2015, pp. 1156-1160, doi:10.1109/ICDAR.2015.7333942)",
-    "capture": "Google Glass, incidental (no intentional focus on text): blur, rotation and low resolution are common "
-               "(Baek et al. 2019, https://arxiv.org/pdf/1904.01906 section 3; Karatzas et al. 2015)",
+    "capture": "captured with Google Glass under the wearer's natural movements; many crops noisy, blurry or rotated, "
+               "some low resolution (Baek et al. 2019, https://arxiv.org/pdf/1904.01906 section 2.2); incidental "
+               "text, no intentional focus on it (Karatzas et al. 2015)",
     "repo": "https://github.com/altamisatmaja/eastimg-cv",
     "commit": "97206e4b11966d3b7f67746d98d860d925efb6b9",
     "files_added_in": "9b6bff415e310793c9a42fcb385a23b779f9bfa4 (2025-06-04)",
@@ -122,11 +133,16 @@ SOURCE = {
 # every word_N.png git blob id of SOURCE equals the one at the same name in three independent GitHub copies.
 CROSS_CHECK = [
     {"repo": "https://github.com/UserWangZz/ocr_training", "commit": "37f68b5ce0cc9b612c79253ce9b7870b9b717a6d",
-     "test_identical": [2077, 2077], "train_identical": [4468, 4468]},
+     "test_identical": [2077, 2077], "train_identical": [4468, 4468],
+     "note": "its test coords.txt, train coords.txt and train gt.txt have other blob ids (8eaecf41, cad00a4c, "
+             "d77e3fa2): LF line endings where SOURCE has CRLF, identical after normalising line endings (checked "
+             "by the cycle-4 fixer, 2026-12-05)"},
     {"repo": "https://github.com/bhuvicodes2005/Light-weight-Dataset-Pruning-for-Optical-Character-Recognition-OCR",
      "commit": "d2e2a3fb2ae5bd0ee488617a10cba66faf30015a", "test_identical": [2077, 2077],
      "train_identical": [4468, 4468], "note": "its test gt.txt has the same git blob id as SOURCE's "
-                                              "Challenge4_Test_Task3_GT.txt (c76ef9be)"},
+                                              "Challenge4_Test_Task3_GT.txt (c76ef9be); its coords.txt files and "
+                                              "train gt.txt are the UserWangZz blobs (LF line endings, identical "
+                                              "to SOURCE's after normalisation)"},
     {"repo": "https://github.com/simplify23/Light-STR-Competition-No.5", "commit":
      "281b5e55f2a8129cff9a43d03e813cee3cc09512", "test_identical": [2077, 2077], "train_identical": [4468, 4468],
      "note": "its train gt.txt and both coords.txt have the same git blob ids as SOURCE's"},
@@ -137,17 +153,20 @@ LICENCE = {
                       "registration) is not reachable from this sandbox",
     "secondary": "CC BY 4.0 per open-mmlab/mmocr dataset_zoo/icdar2015/metafile.yml and ku21fan/STR-Fewer-Labels "
                  "data.md (which links https://rrc.cvc.uab.es/?ch=4&com=downloads); the GitHub copy carries no "
-                 "licence statement for the data",
+                 "licence statement for the data; the Hugging Face uploaders' licence tags conflict "
+                 "(MiXaiLL76/ICDAR2015_OCR 'license:mit', Bekhouche/IC15_STR 'license:cc-by-4.0', dlxjj/ICDAR2015 "
+                 "none; huggingface.co/api/datasets, 2026-12-05)",
     "use_here": "research benchmarking; only aggregate rates are committed, no image, transcription or read string",
 }
 HF_BLOCKED = ("Hugging Face mirrors MiXaiLL76/ICDAR2015_OCR @7993b8bd, Bekhouche/IC15_STR @e5254a03, dlxjj/ICDAR2015 "
               "@58ed0792: every data file answers 302 to us.aws.cdn.hf.co, refused by the sandbox proxy (403), "
-              "2026-12-05")
+              "2026-12-05; dlxjj/ICDAR2015 holds only the Task 4.1 zips (full frames and localisation GT), not "
+              "word crops")
 
 DONT_CARE = ("###", "#", "")
 TESS_CONFIGS = ("adapt-stock", "adapt-format")
 PP_MODELS = ("ppocrv5_mobile", "ppocrv6_tiny")
-TESS_PREPS = ("rect", "native")
+TESS_PREPS = ("rect", "rect_tight", "native")
 PP_PREPS = ("rect_tight", "rect", "native_tight")
 PREPS = TESS_PREPS + tuple(p for p in PP_PREPS if p not in TESS_PREPS)
 HEADLINE_PREP = {"tesseract": "rect", "ppocr": "rect_tight"}
@@ -384,9 +403,15 @@ def ink_height_otsu(gray_dark_text: np.ndarray, min_frac: float = 0.02) -> float
     return float(rows[-1] - rows[0] + 1) if rows.size else float("nan")
 
 
+def is_vertical(q: np.ndarray) -> bool:
+    """A quad taller than wide: stacked vertical or 90-degree-rotated text, whose h_quad is the word's length."""
+    return quad_height(q) > quad_width(q)
+
+
 def margin_samples(words: list[Word]) -> list[tuple[float, float, float]]:
     """(h_quad, Otsu ink height, render.measured_cap_px ink height) of the rectified caps / digit words whose
-    DejaVu ink extent is the cap height (ink_ratio 0.98-1.06, >= 3 characters of A-Z0-9) and h_quad >= 12 px."""
+    DejaVu ink extent is the cap height (ink_ratio 0.98-1.06, >= 3 characters of A-Z0-9), h_quad >= 12 px and a
+    horizontal quad (not is_vertical)."""
     out = []
     for w in words:
         if not re.fullmatch(r"[A-Z0-9]{3,}", w.text) or not 0.98 <= ink_ratio(w.text) <= 1.06:
@@ -394,7 +419,7 @@ def margin_samples(words: list[Word]) -> list[tuple[float, float, float]]:
         img = read_image(w)
         q = word_quad(w, img)
         hq = quad_height(q)
-        if hq < MARGIN_MIN_QUAD_PX:
+        if hq < MARGIN_MIN_QUAD_PX or is_vertical(q):
             continue
         g = dark_on_light(cv2.cvtColor(rectify(img, q), cv2.COLOR_BGR2GRAY))
         out.append((hq, ink_height_otsu(g), float(R.measured_cap_px(g))))
@@ -543,11 +568,13 @@ def run_tesseract(words: list[dict], crops: dict, configs=TESS_CONFIGS, workers:
 def run_ppocr(words: list[dict], crops: dict, models=PP_MODELS) -> list[dict]:
     """PP-OCR recognition (bench/ppocr.py Recognizer) on the colour crops; reads NFKC-normalised (ppocr.canon)."""
     from . import ppocr as P
-    avail = set(P.available_models())
+    for model in models:
+        st = P.model_status(model)
+        if not st.get("available"):
+            raise RuntimeError(f"PP-OCR model {model} unavailable: {st.get('reason')} (run with --no-ppocr to "
+                               "skip PP-OCR)")
 
     def do(model):
-        if model not in avail:
-            return []
         rec = P.Recognizer(model)
         rows = []
         for prep in PP_PREPS:
@@ -730,17 +757,28 @@ def ppocr_synthetic(ppocr_json: dict, model: str) -> list[dict]:
 
 def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dict | None, calib: dict,
             fits: bool = True) -> dict:
-    """words: [{split, idx, series, h_quad, r, h_cap, h_cap_tight, h_cap_cov}]; rows: decode rows."""
+    """words: [{split, idx, series, h_quad, r, h_cap, h_cap_tight, h_cap_cov, vertical}]; rows: decode rows. Words
+    flagged vertical (is_vertical) are left out of every section but 'vertical_quads'."""
     W = {(w["split"], w["idx"]): w for w in words}
+    vertical = {k for k, w in W.items() if int(w.get("vertical") or 0)}
     by: dict[tuple, list[dict]] = {}
     for r in rows:
         by.setdefault((r["decoder"], r["config"], r["prep"]), []).append(r)
     res = {"headline": [], "overall": [], "tesseract": {}, "ppocr": {}, "fits": [], "sensitivity": {},
-           "ppocr_vs_synthetic": []}
+           "ppocr_vs_synthetic": [], "vertical_quads": []}
     grids = {c: synth_grid(ocr_main, c) for c in TESS_CONFIGS}
     seed = SEED
-    for (dec, cfg, prep), rr in sorted(by.items()):
+    for (dec, cfg, prep), rr_all in sorted(by.items()):
         splits = ["pooled", "test", "train"] if dec == "tesseract" else ["test"]
+        rv = [r for r in rr_all if (r["split"], r["idx"]) in vertical]
+        rr = [r for r in rr_all if (r["split"], r["idx"]) not in vertical]
+        if rv:
+            vsplit = "pooled" if dec == "tesseract" else "test"
+            hv = np.array([W[(r["split"], r["idx"])]["h_cap"] for r in rv])
+            ov = {m: np.array([r[m] for r in rv]) for m in ("read", "misread", "noread", "read_casefold",
+                                                            "read_alnum_casefold") if m in rv[0]}
+            res["vertical_quads"].append({"decoder": dec, "config": cfg, "prep": prep, "split": vsplit,
+                                          "series": "all", "all_heights": bin_cell(hv, ov, 0, None, None, seed)})
         for split in splits:
             sel_rows = [r for r in rr if split == "pooled" or r["split"] == split]
             for series in SERIES:
@@ -763,13 +801,18 @@ def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dic
                     if dec == "tesseract":
                         f["synthetic_ocr_main_lot+pn"] = synthetic_fit(ocr_main, cfg)
                     res["fits"].append(f)
-                if headline and series in ("all", "upper_digit"):
+                if headline:
                     res["headline"].append({"decoder": dec, "config": cfg, "prep": prep, "split": split,
                                             "series": series,
                                             "procedure_band": bin_cell(hs, o, *PROCEDURE_BAND, grid, seed + 5)})
                 if split == "test" and series == "all":
+                    # also with the vertical words, as published IC15 accuracies count every test word
+                    ra = [r for r in rr_all if r["split"] == "test"]
+                    oa = {m: np.array([r[m] for r in ra]) for m in o}
+                    ha = np.array([W[(r["split"], r["idx"])]["h_cap"] for r in ra])
                     res["overall"].append({"decoder": dec, "config": cfg, "prep": prep, "split": split,
-                                           "series": series, "all_heights": bin_cell(hs, o, 0, None, None, seed)})
+                                           "series": series, "all_heights": bin_cell(hs, o, 0, None, None, seed),
+                                           "all_heights_incl_vertical": bin_cell(ha, oa, 0, None, None, seed)})
                 if headline and series in ("all", "upper_digit"):
                     for hkey in ("h_cap_tight", "h_cap_cov"):
                         h2 = np.array([W[(r["split"], r["idx"])][hkey] for r in rs])
@@ -797,8 +840,8 @@ def analyse(words: list[dict], rows: list[dict], ocr_main: dict, ppocr_json: dic
 # ------------------------------------------------------------------------------------------- run
 RAW_FIELDS = ["split", "idx", "decoder", "config", "prep", "out", "conf", "read", "noread", "misread",
               "misread_fmt", "read_casefold", "read_alnum_casefold"]
-WORD_FIELDS = ["split", "idx", "series", "h_quad", "w_quad", "r", "margin", "h_cap", "h_cap_tight", "h_cap_cov",
-               "crop_h", "crop_w"]
+WORD_FIELDS = ["split", "idx", "series", "h_quad", "w_quad", "vertical", "r", "margin", "h_cap", "h_cap_tight",
+               "h_cap_cov", "crop_h", "crop_w"]
 
 
 def write_csv_gz(path: Path, rows: list[dict], fields: list[str]):
@@ -832,7 +875,7 @@ def word_table(words: list[Word], calib: dict) -> tuple[list[dict], dict]:
         m = margin_for(hq, calib, "otsu")
         h_cap = cap_estimate(hq, w.text, m)
         table.append({"split": w.split, "idx": w.idx, "series": series_of(w.text), "h_quad": round(hq, 3),
-                      "w_quad": round(quad_width(q), 3), "r": round(r, 4), "margin": m, "h_cap": round(h_cap, 3),
+                      "w_quad": round(quad_width(q), 3), "vertical": int(is_vertical(q)), "r": round(r, 4), "margin": m, "h_cap": round(h_cap, 3),
                       "h_cap_tight": round(cap_estimate(hq, w.text, 1.0), 3),
                       "h_cap_cov": round(cap_estimate(hq, w.text, margin_for(hq, calib, "coverage")), 3),
                       "crop_h": int(img.shape[0]), "crop_w": int(img.shape[1]), "text": w.text})
@@ -874,11 +917,19 @@ def main(argv=None):
         words_all += kept
     digest = dataset_digest(words_all)
     if a.analyse_only:
-        table = read_csv_gz(words_path, ints=("idx",), floats=("h_quad", "h_cap", "h_cap_tight", "h_cap_cov"))
+        table = read_csv_gz(words_path, ints=("idx", "vertical"),
+                            floats=("h_quad", "h_cap", "h_cap_tight", "h_cap_cov"))
         rows = read_csv_gz(raw_path, ints=("idx", "read", "noread", "misread", "read_casefold",
                                            "read_alnum_casefold"))
         calib = json.loads(calib_path.read_text())
     else:
+        if not a.no_ppocr:
+            from . import ppocr as P
+            for model in PP_MODELS:          # fail before the Tesseract decodes, not after
+                st = P.model_status(model)
+                if not st.get("available"):
+                    raise RuntimeError(f"PP-OCR model {model} unavailable: {st.get('reason')} (run with "
+                                       "--no-ppocr to skip PP-OCR)")
         calib = margin_calibration(margin_samples(words_all))
         table, crops = word_table(words_all, calib)
         tw = [{"split": w["split"], "idx": w["idx"], "text": w["text"], "h_cap": w["h_cap"]} for w in table]
@@ -899,8 +950,13 @@ def main(argv=None):
     ppj = json.loads(PPOCR_JSON.read_text()) if PPOCR_JSON.exists() else None
     res = analyse(table, rows, ocr_main, ppj, calib, fits=True)
     from . import ppocr as P
-    hq = np.array([w["h_quad"] for w in table])
-    hc = np.array([w["h_cap"] for w in table])
+    used = [w for w in table if not int(w.get("vertical") or 0)]
+    for split in removed:
+        removed[split]["excluded_vertical_quad"] = sum(1 for w in table if w["split"] == split
+                                                       and int(w.get("vertical") or 0))
+        removed[split]["analysed"] = sum(1 for w in used if w["split"] == split)
+    hq = np.array([w["h_quad"] for w in used])
+    hc = np.array([w["h_cap"] for w in used])
     meta = {
         "generated": datetime.date.today().isoformat(),
         "item": "real-image-ocr-gap (cycle 4; backlog B-52, B-64)",
@@ -909,7 +965,11 @@ def main(argv=None):
         "mode": "analyse-only of the cached decodes" if a.analyse_only else "decode and analyse",
         "dataset": {**{k: SOURCE[k] for k in ("dataset", "capture", "repo", "commit", "files_added_in")},
                     "paths": SOURCE["splits"], "checkout": state, "image_files": n_files, "gt": removed,
-                    "words_used": len(table), "manifest_sha256": digest,
+                    "words_decoded": len(table), "words_used": len(used),
+                    "vertical_quad_rule": "h_quad > w_quad (stacked vertical or 90-degree-rotated text: h_quad is "
+                                          "the word's length); decoded, excluded from every bin, fit, ratio and the "
+                                          "margin calibration, reported in vertical_quads",
+                    "manifest_sha256": digest,
                     "manifest_rule": "sha256 of the sorted lines 'split/word_N.png <sha256 of the file>'",
                     "cross_check": CROSS_CHECK, "licence": LICENCE, "hugging_face_mirrors": HF_BLOCKED,
                     "cache": "outside the repository (ARGLASSES_CACHE/realtext or ~/.cache/arglasses/realtext)"},
@@ -919,10 +979,11 @@ def main(argv=None):
                            "quad (coords.txt); r = DejaVu Sans ink extent of the transcription / of 'H'; m = margin "
                            "calibration (otsu estimator, median per h_quad band)",
                    "r_clamp": list(R_CLAMP),
-                   "r_clamped_words": int(sum(1 for w in table if float(w["r"]) in R_CLAMP)),
+                   "r_clamped_words": int(sum(1 for w in used if float(w["r"]) in R_CLAMP)),
                    "margin_calibration": {k: v for k, v in calib.items() if k != "timing_s"},
                    "margin_sample_rule": "caps/digit words ([A-Z0-9]{3,}, DejaVu ink ratio 0.98-1.06), "
-                                         "h_quad >= 12 px, rectified, text made dark (Otsu, border ring); otsu = "
+                                         "h_quad >= 12 px, horizontal quad (h_quad <= w_quad), rectified, text "
+                                         "made dark (Otsu, border ring); otsu = "
                                          "first-to-last row with >= 2 % Otsu ink pixels; coverage = "
                                          "render.measured_cap_px",
                    "h_quad_percentiles_5_25_50_75_95": [round(float(v), 2) for v in
@@ -948,13 +1009,17 @@ def main(argv=None):
                                    "args_stock": D.tesseract_args("stock", None),
                                    "args_format": "tesseract_args('format', format_whitelist(truth))",
                                    "format_whitelist": "A-Z / a-z / 0-9 for each class the transcription uses, "
-                                                       "plus its other characters, plus space",
+                                                       "plus its other characters, plus space; taken from the "
+                                                       "ground truth, an oracle no deployed reader has, so "
+                                                       "adapt-format real rates are optimistic",
                                    "adapt": f"upscale (bicubic) to a {D.UPSCALE_CAP_PX:g} px cap when h_cap < "
                                             f"{D.ADAPT_BELOW_PX:g} px (decode.prep_for_ocr with the estimated "
                                             "h_cap)",
                                    "splits": "test + train ('pooled'), and each alone"},
                      "ppocr": {"models": {m: P.model_status(m).get("files", {}).get("rec", {}).get("sha256")
                                           for m in PP_MODELS},
+                               "provenance": {m: P.MODELS[m].get("provenance") for m in PP_MODELS},
+                               "runtime": "onnxruntime FP32 (bench/ppocr.py), not the LoFi's ncnn runtime",
                                "pipeline": "recognition only (ppocr.Recognizer, batch 1); no text detection, no "
                                            "orientation classifier",
                                "split": "test only (training-split contamination risk)",
@@ -971,6 +1036,9 @@ def main(argv=None):
                                 "grid rate at its h_cap (clamped to 4-30 px); bin reference = mean over its "
                                 "words", "ratio": "real / synthetic, parametric bootstrap B=%d (both arms "
                                 "Binomial(n, k/n)), percentile 2.5 / 97.5" % B_RATIO,
+                                "ratio_direction": "the item's 'synthetic-to-real ratio' is reported as real / "
+                                                   "synthetic; synthetic / real is its reciprocal, with the CI "
+                                                   "bounds inverted",
                                 "ppocr_file": "bench/results/ppocr/ppocr.json (clean label cells, expected "
                                               "strings, both fonts)"},
         "fits": {"model": "stats.bootstrap_logistic, logistic2 and logistic3 on fine bins (>= 5 words each)",
