@@ -195,8 +195,8 @@ USB dongle details:
   more than 600 mA.
 - **Budget.** Section 5b puts each line at the highest US price seen for the same SKU from the maker, an authorised
   reseller or a first-party US retailer. For the dongle that is $22.22 (Barcodes Inc) to $30.99 (Staples US) in
-  extracts, so fitted it takes the worst case to **$1,006.49-1,015.26, over $1,000** (arithmetic: $984.27 + 22.22;
-  + 30.99). At order prices (B&H $12.99) the order total is $965.43 and $34.57 of the $47.56 order-price headroom is left.
+  extracts, so fitted it takes the worst case to **$1,006.49-1,015.26, over $1,000** (arithmetic: $984.27 + $22.22 and
+  $984.27 + $30.99). At order prices (B&H $12.99) the order total is $965.43 and $34.57 of the $47.56 order-price headroom is left.
   It also competes with the section 5e confirm switch and the $3.59 MCR cord 222 contingency (section 1a) for the
   $15.73 worst-case headroom. **Do not put it on the order sheet;** buy it only if M1 fails on both bands, and then
   apply a named cut.
@@ -339,7 +339,7 @@ M12-HF**, with M26, M12, NO-ATTACH and the 1910.132(d)(2) site acceptance, in th
 
 | Kill fact | Finding | Source | Effect on ordering | Settling M-test |
 |---|---|---|---|---|
-| (a) Text path on the delivered firmware | Newest offered firmware 2.5.0.14 (2026-12-04), offers follow the app version; no host states support past 2.4.0.24; no report of a never-onboarded unit; the gateway marks onboarding done and reads the firmware with no app | [1]-[12]; `lofirisk-g2-stock-firmware-offers`, `lofirisk-g2-first-setup`, `lofirisk-gateway-ea00f2b`, `lofirisk-community-hosts-firmware` | **unknown** (not a hold): go on a rental or inside the 14-day window, with the Even app kept away until step 1 | **M27 step 1** (1c)-(1d); then M1 |
+| (a) Text path on the delivered firmware | Newest offered firmware 2.5.0.14 (seen 2026-12-04), offers follow the app version; no host states support past 2.4.0.24; no report of a never-onboarded unit; the gateway marks onboarding done, authenticates with no account-derived field and reads the firmware with no app (if its init completes); Even blames most early connection failures on stale firmware (E) | [1]-[12]; `lofirisk-g2-stock-firmware-offers`, `lofirisk-g2-first-setup`, `lofirisk-gateway-ea00f2b`, `lofirisk-community-hosts-firmware` | **unknown** (not a hold): go on a rental or inside the 14-day window, with the Even app kept away until step 1 | **M27 step 1** (1c)-(1d); then M1 |
 | (d) Shared radio (BLE + Wi-Fi on one CYW43455) | Coexistence on; Bleak documents Wi-Fi interference on Pi radios; no Pi 5 measurement; G2 may request a 7.5 ms interval (community map); body shadowing from the belt pouch unmeasured; $0 mitigations; a dongle ($12.99-30.99, E) would take the worst case over $1,000 ($1,006.49-1,015.26); about 560 mA with the fan at typical draw (inference) | [8][20]-[33][64]; `lofirisk-pi5-cyw43455-coexistence`, `lofirisk-pi-ble-wifi-degradation-reports`, `lofirisk-g2-ble-load-on-pi`, `lofirisk-usb-ble-dongle-rtl8761bu` | **go** (dongle not on the order sheet; a named cut if fitted) | **M1** under three radio conditions, worn, camera streaming; M27 (1d) frame count; M2; M16 if a dongle is fitted |
 | (b) Camera: autofocus and full-res fps through the extender | CM3 listed compatible on U6248, but Arducam's IMX708 page recommends U6279; autofocus through the kit untested (VCM on the sensor's I2C bus); full-res 14.35 fps needs no more link rate than binned | [38]-[45][66]; `lofirisk-u6248-cm3-autofocus`, `lofirisk-u6248-link-rate` | **unknown, not a hold** for the other 13 lines; line 6 waits for Arducam's written SKU answer | **M3** with the autofocus steps |
 | (c) Extender: power, hot unplug, supply | Power and hot-unplug tolerance unpublished, vendors say connect with power off; two US-priced listings (Arducam $49.99, RobotShop $58.74), stock unread, a restock notice in two of three RobotShop extracts; U6279 SKU conflict; the 10 m kit would put the worst case at $1,014.52 | [40][44][46][47]; `lofirisk-u6248-power-and-hot-unplug`, `lofirisk-u6248-us-supply`, `lofirisk-camera-extension-equivalents` | **unknown** (SKU and supply): read the two seller pages on order day; if none ships, line 6 alone holds | **M17** (with recovery), **M10** |
@@ -383,23 +383,24 @@ M12-HF**, with M26, M12, NO-ATTACH and the 1910.132(d)(2) site acceptance, in th
    against Wi-Fi off.
 8. Confirm with `btmon` in M1 / M27 the connection parameters, PHY and data length the G2 requests from BlueZ (the
    community map says 7.5-30 ms, latency 0, 2000 ms timeout, MTU 512).
-8a. How much does body shadowing between the belt pouch and the temples cost the BLE links? M1 run worn (pouch at the
+9. How much does body shadowing between the belt pouch and the temples cost the BLE links? M1 run worn (pouch at the
    back, then at the front hip).
-9. What does a TP-Link UB500 draw at 5 V, and does the V2 (BT 5.3) keep ID 2357:0604? M16 meter; read the device ID with
-   `lsusb`. Is `firmware-realtek` in Raspberry Pi OS Lite by default? Check on the Pi.
-10. Does CM3 autofocus move through U6248? M3 autofocus steps.
-11. U6248 Tx/Rx draw and feed; hot-unplug tolerance and recovery. M17.
-12. Which SKU is the Raspberry Pi CM3 Ethernet kit: U6248 or U6279? Does the 2023-05-25 "IMX708 with Ethernet cable
+10. What does a TP-Link UB500 draw at 5 V, and does the V2 (BT 5.3) keep ID 2357:0604? M16 meter; read the device ID with
+    `lsusb`. Is `firmware-realtek` in Raspberry Pi OS Lite by default? Check on the Pi.
+11. Does CM3 autofocus move through U6248? M3 autofocus steps.
+12. U6248 Tx/Rx draw and feed; hot-unplug tolerance and recovery. M17.
+13. Which SKU is the Raspberry Pi CM3 Ethernet kit: U6248 or U6279? Does the 2023-05-25 "IMX708 with Ethernet cable
     extension kit" note refer to U6279? Ask Arducam support in writing, or read www.arducam.com once allowed.
-13. A second US seller with a read, dated U6248 price. Hosts: www.arducam.com, www.robotshop.com (both B-53).
-14. Does Z87.1-2025 change the §9.10 method or the Annex B headform? Read the $65 text (user purchase).
-14a. Does a retail mannequin head have a dated price, and will the site safety officer accept it (route 1)? A dated
+14. A second US seller with a read, dated U6248 price. Hosts: www.arducam.com, www.robotshop.com (both B-53).
+15. Does Z87.1-2025 change the §9.10 method or the Annex B headform? Read the $65 text (user purchase).
+16. Does a retail mannequin head have a dated price, and will the site safety officer accept it (route 1)? A dated
     retail price; the officer's written answer (B-53(4)).
-15. Dated quotes: Cadex (EN 168 medium headform, lead time); ICS, Colts, Intertek (one-device §9.10 on G2 + OG110AF).
-16. Hosts that would verify more, each with what it verifies: hub.evenrealities.com and support.evenrealities.com (setup,
+17. Dated quotes: Cadex (EN 168 medium headform, lead time); ICS, Colts, Intertek (one-device §9.10 on G2 + OG110AF).
+18. Hosts that would verify more, each with what it verifies: hub.evenrealities.com and support.evenrealities.com (setup,
     firmware-update and account-link articles); mixed-news.com (app 2.3.2 note, the web-flasher article);
     www.infineon.com (CYW43455 §5.9); argenox.com (Pi 5 BLE feature list); www.arducam.com, www.robotshop.com,
-    www.uctronics.com (U6248 / U6279 SKU, price, stock, power); thinesolutions.com (THine draw); www.cadexinc.com
+    www.uctronics.com (U6248 / U6279 SKU, price, stock, power); www.staples.com and www.barcodesinc.com (UB500 worst
+    price); thinesolutions.com (THine draw); www.cadexinc.com
     (headform price); assets.contentstack.io and www.seinet.org (SEI fee schedules, bulletins); www.dinmedia.de
     (EN 168 withdrawal).
 
@@ -415,6 +416,16 @@ M12-HF**, with M26, M12, NO-ATTACH and the 1910.132(d)(2) site acceptance, in th
 | law.resource.org | 200: Z87.1-2020 PDF (1,786,075 B) |
 | github.com (WebFetch) | raspberrypi/linux issue 6141: read |
 | WebSearch | 4 searches (G2 firmware 2.5.0; U6248 US stock; U6248 power; G2 update prompt) |
+
+**Fixer (2026-12-05).** No B-53 refused host was fetched.
+
+| Host | Answer |
+|---|---|
+| raw.githubusercontent.com | 200: men-g2-ble-gateway @ea00f2b client.py, dev_settings.py, onboarding.py, README.md; i-soxi ble-uuids.md; ithinkthisiscool/even-g2-protocol README; g2flash README; even-g2-js README; rpi-6.12.y dw9807-vcm.c and overlays/README; raspberrypi/documentation camera-module-3.adoc. 404 for seven guessed raspberrypi/documentation camera paths |
+| github.com (git, sparse clone of raspberrypi/documentation) | OK; used to find camera-module-3.adoc, then read on raw.githubusercontent.com |
+| docs.arducam.com | 200: Ethernet-Extension-Kit, Tof-camera/CSI-to-LAN-Kit |
+| safetyequipment.org | 200 (WordPress API: posts search "Z87.1"; page slug eye-face-protection-standard). The BRIEF and the item's scout question call it allowed; B-53 names it among hosts to allow, not as refused |
+| WebSearch | 3 searches (TP-Link UB500 Staples price; SEI ND045-17 fee schedule; Even support "App And G2 Connection Failure") |
 
 **Not tried by the worker, because B-53 lists them:** www.arducam.com, www.robotshop.com, www.newegg.com,
 www.bhphotovideo.com, support.evenrealities.com, hub.evenrealities.com, enterprise.evenrealities.com, pip.raspberrypi.com
@@ -451,18 +462,18 @@ www.cadexinc.com was refused on 2026-12-05 (kit record) and not retried.
 
 ## Sources
 
-1. men-g2-ble-gateway README at commit ea00f2b: https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/README.md (read 2026-12-05)
+1. men-g2-ble-gateway README at commit ea00f2b (Bluetooth preparation, lines 95-102): https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/README.md (read 2026-12-05)
 2. Same commit, API.md (GET /api/status; glasses.firmware; glasses.mic_audio): https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/API.md (read 2026-12-05)
-3. Same commit, client.py (lines 160-174, 455-482, 520-560, 880-895, 1956-1959, 1965-1982): https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/mentraos/g2/client.py (read 2026-12-05)
-4. Same commit: mentraos/g2/protocol/onboarding.py, mentraos/g2/constants.py, example_pcm_record.py; CHANGELOG.md answers 404 (read 2026-12-05), under https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/
+3. Same commit, client.py (lines 160-174, 290-297, 455-482, 515-582, 870-906, 952, 1946-1959, 1965-1982): https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/mentraos/g2/client.py (read 2026-12-05)
+4. Same commit: mentraos/g2/protocol/onboarding.py, mentraos/g2/protocol/dev_settings.py (auth_cmd, lines 10-22; fixer), mentraos/g2/constants.py, example_pcm_record.py; CHANGELOG.md answers 404 (read 2026-12-05), under https://raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway/ea00f2b56754368946d7cb53ff4f8c43b17745c8/
 5. MentraOS G2.kt (dev): https://raw.githubusercontent.com/Mentra-Community/MentraOS/dev/mobile/modules/bluetooth-sdk/android/src/main/java/com/mentra/bluetoothsdk/sgcs/G2.kt (read 2026-12-05)
 6. even-g2-js README: https://raw.githubusercontent.com/mrahtz/even-g2-js/HEAD/README.md (read 2026-12-05)
 7. even-g2-rs: https://raw.githubusercontent.com/kenh0u/even-g2-rs/HEAD/crates/g2-cli/src/bluez.rs and .../README.md (read 2026-12-05)
-8. OpenEvenSdk PROTOCOL.md section 2: https://raw.githubusercontent.com/Thepizzapie/OpenEvenSdk/HEAD/PROTOCOL.md; i-soxi UUID map: https://raw.githubusercontent.com/i-soxi/even-g2-protocol/HEAD/docs/ble-uuids.md (read 2026-12-05)
+8. OpenEvenSdk PROTOCOL.md section 2: https://raw.githubusercontent.com/Thepizzapie/OpenEvenSdk/HEAD/PROTOCOL.md; i-soxi UUID map: https://raw.githubusercontent.com/i-soxi/even-g2-protocol/HEAD/docs/ble-uuids.md (read 2026-12-05; its "Connection Parameters", lines 43-50, re-read by the fixer)
 9. even-g2-thai firmware records: https://raw.githubusercontent.com/rayriffy/even-g2-thai/HEAD/docs/rebases/2.5.0.14.md, .../2.5.0.14.json, .../2.4.1.4.md and https://raw.githubusercontent.com/rayriffy/even-g2-thai/HEAD/docs/firmware-rebase.md (read 2026-12-05; third-party records of vendor API responses)
-10. g2flash README: https://raw.githubusercontent.com/jimrandomh/g2flash/HEAD/README.md (read 2026-12-05)
+10. g2flash README: https://raw.githubusercontent.com/jimrandomh/g2flash/HEAD/README.md (read 2026-12-05; lines 100-102 re-read by the fixer)
 11. Even Hub quickstart, hardware: https://hub.evenrealities.com/docs/get-started/quickstart/hardware (search extracts, scout 1 and worker, 2026-12-05; host refused)
-12. Even support articles: https://support.evenrealities.com/hc/en-us/articles/13499311356943-Version-Update, https://support.evenrealities.com/hc/en-us/articles/17131695265295-Even-Realities-App-Displays-an-Unskippable-Forced-Upgrade-Prompt-Rendering-the-App-and-Device-Unusable, https://support.evenrealities.com/hc/en-us/articles/14834079818127-App-And-G2-Connection-Failure (search extracts 2026-12-05; host refused)
+12. Even support articles: https://support.evenrealities.com/hc/en-us/articles/13499311356943-Version-Update, https://support.evenrealities.com/hc/en-us/articles/17131695265295-Even-Realities-App-Displays-an-Unskippable-Forced-Upgrade-Prompt-Rendering-the-App-and-Device-Unusable, https://support.evenrealities.com/hc/en-us/articles/14834079818127-App-And-G2-Connection-Failure (search extracts 2026-12-05 by scout 1, the red team and the fixer; host refused)
 13. https://mixed-news.com/en/even-realities-app-2-3-2-firmware-g2-glasses-r1-ring/ and https://mixed-news.com/en/even-realities-webflasher-official-g2-r1-firmware-no-custom-builds/ (search extracts 2026-12-05; host refused)
 14. https://9to5google.com/2026/10/26/even-realities-g2-glasses-update-adds-knowledge-based/ (search extract 2026-12-05)
 15. https://www.evenrealities.com/products/g2-a and https://www.evenrealities.com/ai-glasses (read 2026-12-05)
@@ -483,7 +494,7 @@ www.cadexinc.com was refused on 2026-12-05 (kit record) and not retried.
 30. https://raw.githubusercontent.com/raspberrypi/linux/rpi-6.12.y/drivers/bluetooth/btusb.c (lines 796-807; read 2026-12-05)
 31. https://github.com/raspberrypi/linux/issues/6141 (read via WebFetch 2026-12-05)
 32. https://raw.githubusercontent.com/torvalds/linux/master/drivers/usb/gadget/composite.c (encode_bMaxPower, lines 529-548; read 2026-12-05)
-33. TP-Link UB500 prices: https://www.bhphotovideo.com/c/product/1669797-REG/tp_link_ub500_bluetooth_5_0_nano_usb.html/specs ($12.99), https://www.newegg.com/tp-link-ub500/p/1GK-004M-00031 ($20.49), https://www.ebay.com/p/6061530447 ($19.99), https://www.barcodesinc.com/tp-link/part-ub500.htm ($22.22); ID mapping: wiki.gentoo.org/wiki/UB500, Launchpad bug 1976613 (scout 2 search extracts 2026-12-05)
+33. TP-Link UB500 prices: https://www.bhphotovideo.com/c/product/1669797-REG/tp_link_ub500_bluetooth_5_0_nano_usb.html/specs ($12.99), https://www.newegg.com/tp-link-ub500/p/1GK-004M-00031 ($20.49), https://www.ebay.com/p/6061530447 ($19.99), https://www.barcodesinc.com/tp-link/part-ub500.htm ($22.22), https://www.staples.com/product_24556075 ($30.99; red-team and fixer extracts); ID mapping: wiki.gentoo.org/wiki/UB500, Launchpad bug 1976613 (scout 2 search extracts 2026-12-05)
 34. https://www.intel.com/content/www/us/en/content-details/841692/usb-3-0-radio-frequency-interference-impact-on-2-4-ghz-wireless-devices-white-paper.html (search extract 2026-12-05)
 35. https://www.infineon.com/cms/de/product/wireless-connectivity/airoc-wi-fi-plus-bluetooth-combos/cyw43455/ and https://argenox.com/library/bluetooth-low-energy/using-raspberry-pi-ble (search extracts 2026-12-05; hosts ENOTFOUND)
 36. https://github.com/nicokaiser/rpi-audio-receiver/issues/38 (scout 2 read via WebFetch 2026-12-05); https://forum.core-electronics.com.au/t/pi-4-bluetooth-drops-out-when-wifi-connected/11552 and community.home-assistant.io threads (search extracts)
@@ -503,13 +514,17 @@ www.cadexinc.com was refused on 2026-12-05 (kit record) and not retried.
 50. ANSI/ISEA Z87.1-2020: https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=8 (sections 2.3.3-2.4 and definitions; read 2026-12-05)
 51. https://safetyequipment.org/ansi-isea-z87-accredited-standards-committee/ (scout 4 read via https://safetyequipment.org/wp-json/wp/v2/pages, 2026-12-05)
 52. https://safetyequipment.org/wp-content/uploads/2022/10/ISEA-EF-2016-Selection-and-Use-1-1.pdf (scout 4 read 2026-12-05)
-53. https://safetyequipment.org/isea-releases-updated-ansi-isea-z87-1-standard-for-eye-and-face-protection/ (2026-01-08; read via the WordPress API in cycle 2 and by scout 4 on 2026-12-05); data/eye-protection-integration.yaml#eyepro-z87-1-editions
+53. https://safetyequipment.org/isea-releases-updated-ansi-isea-z87-1-standard-for-eye-and-face-protection/ (2026-01-08; read via the WordPress API in cycle 2, by scout 4 and by the fixer on 2026-12-05) and https://safetyequipment.org/eye-face-protection-standard/ (modified 2026-11-13; fixer read via the WordPress API 2026-12-05); data/eye-protection-integration.yaml#eyepro-z87-1-editions
 54. https://www.cadexinc.com/equipment/headforms/en168-headform/ and https://www.cadexinc.com/equipment/headforms/photometry-test-headform/ (search extracts 2026-12-05)
 55. https://www.humaneticsgroup.com/products/anthropomorphic-test-devices/aerospace-military/focus-headform/focus-50m-headform and .../specialty/headforms/focus-5f-headform/focus-5f-headform; https://m.made-in-china.com//product/Helmet-Drop-Izod-Impact-Testing-Machine-2013968285.html (search extracts 2026-12-05)
 56. https://store.pecb.com/products/standard-iso-18526-4, https://www.en-standard.eu/iso-18526-4-2020-eye-and-face-protection-test-methods-part-4-headforms/, https://shop-checkout.bsigroup.com/products/eye-and-face-protection-test-methods-headforms (search extracts 2026-12-05)
 57. https://www.dinmedia.de/en/norm/din-en-168/43574016 (search extract 2026-12-05)
-58. SEI/NOCSAE fee schedules: https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/bltf54fd1150d06f696/698d79f690f7eb1e6a7633bf/ND045-17_Lacrosse_Face_Protectors.pdf and https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/blt3e8297c8503cb5fa/698d79f390f7eb613f7633bb/ND035-11_Hockey_Face_Protectors.pdf (search extracts 2026-12-05; host ENOTFOUND)
+58. SEI/NOCSAE fee schedules: https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/bltf54fd1150d06f696/698d79f690f7eb1e6a7633bf/ND045-17_Lacrosse_Face_Protectors.pdf and https://assets.contentstack.io/v3/assets/bltd03f75990e2d722f/blt3e8297c8503cb5fa/698d79f390f7eb613f7633bb/ND035-11_Hockey_Face_Protectors.pdf (search extracts 2026-12-05 by scout 4, two red-team lenses and the fixer; per-size tables, lab mapping unclear; host ENOTFOUND)
 59. https://www.qima.com/testing/eyewear/ansi-standard-for-safety-glasses and https://intertek.com/textiles-apparel/protective-apparel/ppe-eyewear-testing (search extracts 2026-12-05)
 60. https://lucyd.co/blogs/news-media/ansi-z87-1-explained-what-makes-safety-glasses-actually-safe and https://epson.com/For-Work/Wearables/Smart-Glasses/Moverio-BT-350-Smart-Glasses-ANSI-Z87-1-Edition/p/V11H837120 (search extracts 2026-12-05)
 61. data/lofi-first-article-kit.yaml#kit-cadex-en168-headform-medium, data/eye-protection-integration.yaml#eyepro-z87-test-labs and research/lofi-first-article-kit.md F1 (repo, read 2026-12-05)
-62. designs/lofi/design.md (sections 2, 2a, 4, 5a-5e, 6 step 9, 6a, 8; repo, read 2026-12-05)
+62. designs/lofi/design.md (sections 1a, 2, 2a, 4, 5a-5e, 6 step 9, 6a, 8; repo, read 2026-12-05)
+63. https://raw.githubusercontent.com/ithinkthisiscool/even-g2-protocol/HEAD/README.md (lines 3-18; fixer read 2026-12-05)
+64. https://raw.githubusercontent.com/raspberrypi/documentation/master/documentation/asciidoc/accessories/camera/camera-module-3.adoc (line 27, RFI note; fixer read 2026-12-05)
+65. https://raw.githubusercontent.com/raspberrypi/linux/rpi-6.12.y/arch/arm/boot/dts/overlays/README (imx708 Params, link-frequency; fixer read 2026-12-05)
+66. https://raw.githubusercontent.com/raspberrypi/linux/rpi-6.12.y/drivers/media/i2c/dw9807-vcm.c (lines 176, 204-226, 313-317, 319-385, 446; fixer read 2026-12-05)

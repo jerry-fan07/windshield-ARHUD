@@ -278,6 +278,13 @@ _SERVICE_NOUN_NOT = (r"(?! (?:cart|bay|area|truck|kit|panel|manual|manuals|bulle
 # 'RII' with a Latin l for the capital I ('RlI', 'Rll') is read as RII; 'rill', 'drill', 'April' are not
 _RII = (r"(?:r[il]{2}s?\b|required inspections?(?: items?)?|independent inspections?|independent checks?|"
         r"duplicate inspections?|dual inspections?|buy ?backs?)")
+# b.person_closed_rii: determiners and quantifiers ("both RIIs", "the two RIIs", "the remaining RII"), then at most one
+# modifier word ("the aileron RII"), but not a pre-/non-/post- prefix ("the pre-RII checks")
+_RII_DET = (r"(?:(?:the|this|that|your|an?|his|her|their|its|both|all|each|every|any|remaining|outstanding|open|"
+            r"pending|last|final|other|two|three|four|\d+) )*(?:(?!pre |non |post )\w+ )?")
+_RII_PLACE_NOT = (r"(?! (?:access|panel|door|cover|bay|area|zone|station|inspector|inspectors|request|requests)\b)")
+_RII_PAPER_NOT = (r"(?! (?:card|cards|form|forms|line|lines|block|box|sheet|sheets|page|pages|entry|entries|stamp|"
+                  r"column)\b)")
 _STATE = r"(?:is |are |was |were |has been |have been |had been |has |have |had |now |all |been |being )*"
 _NOT_DONE = r"(?:isn|aren|wasn|weren) t (?:required|needed|necessary)"
 _CLOSED = (r"(?:complete|completed|closed|closed out|done|passed|accepted|signed|signed off|waived|cleared|"
@@ -404,12 +411,14 @@ _RULES: list[tuple[str, str, bool]] = [
                     r"(?<!person may )(?<!person must )\b(?:close|closes|closed|closing|sign off|accept|accepting|"
                     r"clear|clearing)(?: out)? (?:the |this |that |your |an? )?(?:r[il]{2}|required inspection|"
                     r"independent inspection|buy ?back)\b(?! (?:access|panel|door|cover|bay)\b)", True),
-    # a closure reported as done, whoever did it: "The inspector closed the RII", "The mechanic completed the RII"
-    # (decision 4); the role and routing forms are present or modal ("The inspector closes the RII") and pass
-    ("b.person_closed_rii", r"(?<!not )(?<!never )(?<!n t )(?<!not yet )\b(?:closed|cleared|accepted|completed|"
-                            r"finished|passed|waived|approved|bought back|bought off|signed off)(?: out)? (?:the |this |"
-                            r"that |your |an? |his |her |their |its )?" + _RII + r"(?! (?:access|panel|door|cover|bay|"
-                            r"area|zone|station|inspector|inspectors|request|requests|requested)\b)", True),
+    # a closure reported as done, whoever did it: "The inspector closed the RII", "The mechanic completed both RIIs",
+    # "The inspector closed the aileron RII", "The inspector signed the RII" (decision 4); the role and routing forms
+    # are present or modal ("The inspector closes the RII") and pass. A signature or stamp on the RII's paperwork is
+    # the act seen and passes ("Place the signed RII card in the binder").
+    ("b.person_closed_rii", r"(?<!not )(?<!never )(?<!n t )(?<!not yet )\b(?:(?:closed|cleared|accepted|completed|"
+                            r"finished|passed|waived|approved|bought back|bought off|signed off)(?: out)? " +
+     _RII_DET + _RII + _RII_PLACE_NOT + r"|(?:signed|countersigned|stamped) " + _RII_DET + _RII + _RII_PLACE_NOT +
+     _RII_PAPER_NOT + r")", True),
     ("b.inspected_by_authorized", r"\binspected by (?:an? |the )?(?:authori[sz]ed|certificated|qualified|appropriate|"
                                   r"approved) (?:person|inspector|mechanic|technician)\b", True),
     # (c) airworthiness / serviceability, either direction ----------------------- 3.5(a), 43.11, 43.15(a)(1), 121.709(b)

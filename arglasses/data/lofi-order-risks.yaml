@@ -443,7 +443,7 @@
   name: USB BLE dongle contingency for the Pi 5 (RTL8761BU class, e.g. TP-Link UB500)
   vendor: TP-Link (example; RTL8761BU chip)
   price_usd: 12.99
-  price_src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1669797-REG/tp_link_ub500_bluetooth_5_0_nano_usb.html/specs (scout 2, seen 2026-12-05: $12.99, In Stock; bhphotovideo.com is a B-53 host, not fetched). Other extracts: Newegg $20.49, eBay $19.99 new, Barcodes Inc $22.22, Staples US $30.99 (https://www.staples.com/product_24556075; red-team and fixer search extracts 2026-12-05; www.staples.com refused by the proxy). price_usd is the cheapest buyable price; the worst case uses the highest (worst_case_headroom_after_dongle_usd)"
+  price_src: "UNVERIFIED: search extract of https://www.bhphotovideo.com/c/product/1669797-REG/tp_link_ub500_bluetooth_5_0_nano_usb.html/specs (scout 2, seen 2026-12-05: $12.99, In Stock; bhphotovideo.com is a B-53 host, not fetched). Other extracts: Newegg $20.49, eBay $19.99 new, Barcodes Inc $22.22, Staples US $30.99 (https://www.staples.com/product_24556075; red-team and fixer search extracts 2026-12-05; not fetched: www.staples.com answered the proxy's CONNECT 403 on 2026-12-05 per data/lofi-parts.yaml). price_usd is the cheapest buyable price; the worst case uses the highest (worst_case_headroom_after_dongle_usd)"
   seen: 2026-12-05
   availability: shipping
   specs:

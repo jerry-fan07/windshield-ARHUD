@@ -1066,27 +1066,38 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
     w("## Table B: what a step gate can see, per mistake class (item spec 4(b))")
     w("")
     w("A step gate asks only when a verified step has no recognition (assistant/engine.py `Engine._gate`, check "
-      "'step'). Every class below is a step done wrongly or an extra action, never a missing step: the recogniser "
-      "reports the action whether or not it was done right, and undefined (-1) segments have no step. So no class is "
-      "visible to step gates. 'Check needed' is a judgement on the paper's definitions (Sec. 3.1, "
-      f"{PAPER}#page=3). 'Asked' counts segments whose step drew an ASK at or after the segment's start: a "
-      "coincidence, since the same gate asks about correctly done steps at the rate in the last row.")
+      "'step'). Every class below is a step done wrongly or an extra action, never a missing step, and undefined "
+      "(-1) segments have no step. What a gate sees then depends on an assumption no source here settles: whether "
+      "the recogniser reports a wrongly done step. 'Visible (recall independent of correctness)' assumes it does, as "
+      "the design feed does: then no class is visible, by construction, not by count. 'Visible if a wrongly done "
+      "step is never recognised' is the other extreme: a tied segment whose step is never done right in the video is "
+      "seen when a later instruction is performed (the next step's gate opens). The truth lies between the two "
+      "columns; only a recogniser study on wrongly executed steps can settle it. 'Check needed' is a judgement on the "
+      f"paper's definitions (Sec. 3.1, {PAPER}#page=3). 'Asked' counts segments whose step drew an ASK at or after "
+      "the segment's start: a coincidence, since the same gate asks about correctly done steps at the rate in the "
+      "last row.")
     w("")
     w("| Class | Name | Segments | Chemistry | Undefined (-1) | Tied to a step | Step never done right in the video | "
-      "Visible to step gates | Check needed | Asked: oracle | " + " | ".join(f"Asked: {t} design" for t in TIERS) + " |")
-    w("|---|---|---|---|---|---|---|---|---|---|" + "---|" * len(TIERS))
+      "Visible (recall independent of correctness; by construction) | Visible if a wrongly done step is never "
+      "recognised | Check needed to see it (judgement) | Asked: oracle | "
+      + " | ".join(f"Asked: {t} design" for t in TIERS) + " |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|" + "---|" * len(TIERS))
     for i, r in enumerate(lo["classes"]):
         w(f"| {r['cls']} | {r['name']} | {r['n']} | {r['chemistry']} | {r['undefined']} | {r['tied']} | "
-          f"{r['never_right']} | {r['step_gate_visible']} | {r['check']} | {r['asked']['oracle']}/{r['tied']} | "
+          f"{r['never_right']} | {r['step_gate_visible']} | {r['visible_if_unrecognised']} | {r['check']} | "
+          f"{r['asked']['oracle']}/{r['tied']} | "
           + " | ".join(f"{reps[t]['classes'][i]['asked']['design']}/{r['tied']}" for t in TIERS) + " |")
-    tot = {k: sum(r[k] for r in lo["classes"]) for k in ("n", "undefined", "tied", "never_right")}
+    tot = {k: sum(r[k] for r in lo["classes"])
+           for k in ("n", "undefined", "tied", "never_right", "step_gate_visible", "visible_if_unrecognised")}
     obj = sum(r["n"] for r in lo["classes"] if r["check"] == "object")
     tech = sum(r["n"] for r in lo["classes"] if r["check"] in ("technique", "technique or value"))
+    n_mis = lo["classes"][MISPICK]["n"]
     fa = {t: reps[t]["false_asks"] for t in TIERS}
-    w(f"| all | | {tot['n']} | | {tot['undefined']} | {tot['tied']} | {tot['never_right']} | 0 | object {obj}, "
-      f"technique or value {tech} | | " + " | ".join("" for _ in TIERS) + " |")
+    w(f"| all | | {tot['n']} | | {tot['undefined']} | {tot['tied']} | {tot['never_right']} | "
+      f"{tot['step_gate_visible']} | {tot['visible_if_unrecognised']} | object {obj} (of which {n_mis} "
+      f"self-corrected mispicks need no catch), technique or value {tech} | | " + " | ".join("" for _ in TIERS) + " |")
     w(f"| chance | correctly done (video, step) pairs asked | {lo['false_asks']['oracle']['all']['correct_steps']} | "
-      "| | | | | | " + f"{_f(lo['false_asks']['oracle']['all']['false_share'], 3)} | "
+      "| | | | | | | " + f"{_f(lo['false_asks']['oracle']['all']['false_share'], 3)} | "
       + " | ".join(_f(fa[t]["design"]["all"]["false_share"], 3) for t in TIERS) + " |")
     w("")
     m = lo["missing"]
@@ -1105,7 +1116,11 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
       + "#page=3). A pick-time wrong_object ALERT, as the engine raises the moment a wrong label is read, would fire "
       "on each of these grasps (with perfect object reading), although the person fixes it unprompted. Segment "
       "duration = grasp to release (supplement Sec. 7.5, #page=2), so it bounds how long a hold-until-use deferral "
-      "must wait to let the person self-correct. Rates per hour of annotated span.")
+      "must wait to let the person self-correct. Mispick boundaries carry no published inter-annotator agreement: "
+      f"the 88.8 tIoU ignored the undefined (-1) segments, which hold every mispick ({SUPPLEMENT}#page=3, Sec. 8.1), "
+      "and the annotation tool stepped the video one second at a time (Sec. 7.6, #page=3), so durations are good to "
+      "about +-1 s. Rates per hour of annotated span; 5 of 10 recordings per task hold staged mistakes (Caveats), so "
+      "they are not natural base rates.")
     w("")
     w("| Subset | Videos | Hours | Mispicks | Mispicks/h [Garwood] | Per hour of video (paper lengths) | "
       "Wrong-object events (class 0 + 1) | Mispick share [Wilson] | Duration median (s) | p90 linear (s) | p90 "
@@ -1121,9 +1136,12 @@ def write_results(reps: dict[str, dict], path: Path | None, code_state: str = ""
           f"{_f(g['object_dur_median_s'])} |")
     w("")
     ga, gc = lo["grasps"]["all"], lo["grasps"]["chemistry"]
-    w(f"Read as alerts: with perfect object reading, {_f(ga['share'], 3)} of pick-time wrong_object ALERTs "
-      f"({_f(gc['share'], 3)} in chemistry) would land on a grasp the person releases unprompted. 'Per hour of "
-      "video' divides by the paper's Table 2 average video length x 10 videos per task (" + PAPER + "#page=4).")
+    w(f"Read as alerts: with perfect object reading, {_f(ga['share'], 3)} {_ci(ga['share_wilson'], 3)} of "
+      f"pick-time wrong_object ALERTs (chemistry {_f(gc['share'], 3)} {_ci(gc['share_wilson'], 3)}) would land on a "
+      "grasp the person releases unprompted: about half; neither interval excludes values below 0.5. Class 0 also counts uses of the wrong "
+      f"number of objects ({PAPER}#page=3), which a label reader would not flag as a wrong object, so the share's "
+      "denominator is not exactly the wrong-label events. 'Per hour of video' divides by the paper's Table 2 average "
+      "video length x 10 videos per task (" + PAPER + "#page=4).")
     w("")
     w("Share of mispicks released within a hold of: " + ", ".join(f"{k} s {_f(v, 3)}"
                                                                  for k, v in ga["released_within"].items())

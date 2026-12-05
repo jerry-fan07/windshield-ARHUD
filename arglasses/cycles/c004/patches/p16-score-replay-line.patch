@@ -1,0 +1,46 @@
+--- a/arglasses/eval/score.py	2026-12-05 06:41:13.208601335 +0000
++++ b/arglasses/eval/score.py	2026-12-05 06:41:23.421681725 +0000
+@@ -24,6 +24,7 @@
+ 
+ import argparse
+ import datetime as dt
++import hashlib
+ import json
+ import os
+ import subprocess
+@@ -94,6 +95,24 @@
+                 rows=rows, bom_total=metrics["bom_total_usd"][0])
+ 
+ 
++def replay_line(tier: str) -> str:
++    """P16 item 3 (cycles/c004/rule-review/P16.md): the CaptainCook4D replay value under R-AI-7, printed and never
++    scored. Reads only out_dir()/replay_<tier>.json, which `python3 -m assistant.replay.captaincook --score-json
++    --tier <tier>` writes (first line DRYRUN), never the replay's Markdown report. A file computed on another design
++    (design.params_raw_sha256 differs from the current design's fingerprint) is stale and prints 'replay not run'."""
++    try:
++        head, body = (out_dir() / f"replay_{tier}.json").read_text().split("\n", 1)
++        d = json.loads(body)
++        canon = json.dumps(load_params(tier).raw, sort_keys=True, separators=(",", ":"), default=str)
++        if (head != "DRYRUN" or d["tier"] != tier
++                or d["design"]["params_raw_sha256"] != hashlib.sha256(canon.encode()).hexdigest()):
++            return "replay not run"
++        lo, hi = d["interval_95"]
++        return f"CaptainCook4D replay (DRYRUN, unscored): {d['replay_asks_per_hour']:.2f}/h [{lo:.2f}, {hi:.2f}]"
++    except (OSError, ValueError, KeyError, TypeError):
++        return "replay not run"
++
++
+ def fmt(v):
+     if v is None:
+         return "—"
+@@ -123,8 +142,9 @@
+                 "|---|---|---|---|---|---|---|---|"]
+         for x in sorted(r["rows"], key=lambda x: (x["credit"] * x["conf"], -x["weight"])):
+             flag = " ⚠" if x["hard"] and x["credit"] < 1 else ""
++            how = x["how"] + (f"; {replay_line(r['tier'])}" if x["id"] == "R-AI-7" else "")
+             out.append(f"| {x['id']}{flag} | {x['title']} | {fmt(x['value'])} | {x['op']} {fmt(x['target'])} | "
+-                       f"{x['credit']:.2f} | {x['grade']:.2f} | {x['weight']} | {x['how']} |")
++                       f"{x['credit']:.2f} | {x['grade']:.2f} | {x['weight']} | {how} |")
+         gaps = sorted(r["rows"], key=lambda x: -(1 - x["credit"] * x["conf"]) * x["weight"])[:6]
+         out += ["", "Largest weighted gaps (weight x (1 - credit x confidence)): " + "; ".join(
+             f"{g['id']} {(1 - g['credit'] * g['conf']) * g['weight']:.1f}"
