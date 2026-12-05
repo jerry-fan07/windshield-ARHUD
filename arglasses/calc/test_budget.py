@@ -114,9 +114,12 @@ def test_a_tag_later_in_the_cell_still_counts():
 @pytest.mark.parametrize("prose,warned", [("(no price conflict: one listing)", ["conflict"]),
                                           ("(was unverified until the 2026-12-04 read)", ["unverified"]),
                                           ("(price assumed stable)", ["assumed"]), ("(Conflict resolved)", ["Conflict"]),
-                                          ("(UNVERIFIEDS)", []), ("(conflicts: none)", []), ("(ASSUMEDLY free)", [])])
+                                          ("(UNVERIFIEDS)", ["UNVERIFIEDS"]), ("(conflicts: none)", ["conflicts"]),
+                                          ("(ASSUMEDLY free)", ["ASSUMEDLY"]), ("(ASSUMED_shipping)", ["ASSUMED_shipping"]),
+                                          ("(price_UNVERIFIED)", ["price_UNVERIFIED"])])
 def test_p14_c_lower_case_or_partial_words_are_not_tags(prose, warned):
-    """P14(c): prose is not a tag: it neither zeroes nor caps the line, and the lint WARNs on a lower-case tag word."""
+    """P14(c): prose is not a tag: it neither zeroes nor caps the line, and the lint WARNs on a lower-case tag word or a
+    word that only contains a tag (cycle-4 red team: '(ASSUMED_shipping)' must not drop its tag silently)."""
     url = "https://www.adafruit.com/product/5657"
     assert M.bom_cell_grade(f"{url} {prose}", 10.0) == M.bom_cell_grade(url, 10.0)
     assert sources.bom_lower_tags(f"{url} {prose}") == warned
@@ -124,11 +127,13 @@ def test_p14_c_lower_case_or_partial_words_are_not_tags(prose, warned):
 
 def test_p14_c_upper_case_tags_get_no_warning():
     assert sources.bom_lower_tags("https://www.vendor.org/a (UNVERIFIED; CONFLICT; ASSUMED shipping)") == []
-    for tier in TIERS:  # no current cell carries a later tag, so the designs' grades do not move
-        for b in load_bom(tier):
-            up = b.source.upper()
+    for tier in TIERS:  # on every current cell the cycle-3 reading of a later tag equals the P14(c) reading: no grade
+        for b in load_bom(tier):  # moved, and a designer may still add an honest upper-case tag
+            s = b.source
+            up = s.upper()
             if not up.startswith(("UNVERIFIED", "DERIVED", "ASSUMED")):
-                assert not any(t in up for t in ("ASSUMED", "UNVERIFIED", "CONFLICT")), b.source
+                old = ("ASSUMED" in up, "UNVERIFIED" in up or "CONFLICT" in up)
+                assert old == (bool(M._BOM_ASSUMED.search(s)), bool(M._BOM_CAP.search(s))), s
 
 
 def test_p15_c_a_measured_bom_cell_is_bound_to_its_line(tmp_path, monkeypatch):
@@ -197,6 +202,21 @@ def test_p14_c_lint_warns_on_a_lower_case_tag_word(monkeypatch):
     monkeypatch.setattr(sources, "load_bom", lambda t, *a: real(t, *a) + ([extra] if t == "lofi" else []))
     w = [x for x in sources.lint_warnings() if "P14(c)" in x]
     assert len(w) == 1 and w[0].startswith("designs/lofi/bom.csv cable: 'conflict'"), w
+    assert w[0].endswith("so it neither zeroes nor caps the line"), w
+
+
+def test_p14_c_no_warning_on_a_cell_graded_whole(monkeypatch):
+    """A cell led by UNVERIFIED or derived is graded whole by check(), where "assumed" in any case grades 0 (P15(a)):
+    its words are not called 'not a tag', which would misstate its grade."""
+    url = "https://www.adafruit.com/product/5657"
+    for cell in (f"UNVERIFIED: search extract of {url} (was assumed earlier)", f"derived: 2 x $5 from {url} (shipping "
+                                                                             "assumed free)"):
+        assert M.bom_cell_grade(cell, 10.0) == 0.0
+    real = sources.load_bom
+    extra = [_line("cable", 10.0, source=f"UNVERIFIED: search extract of {url} (was assumed earlier)"),
+             _line("strap", 10.0, source=f"derived: 2 x $5 from {url} (shipping assumed free)")]
+    monkeypatch.setattr(sources, "load_bom", lambda t, *a: real(t, *a) + (extra if t == "lofi" else []))
+    assert not [x for x in sources.lint_warnings() if "P14(c)" in x]
 
 
 # B-75: the P10 kind lint (cycles/c003/rule-review/P10.md §3, §5, §6); three tmp_path bom.csv fixtures

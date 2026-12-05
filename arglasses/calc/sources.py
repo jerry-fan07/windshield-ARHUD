@@ -922,7 +922,8 @@ def _design_files_of(l: Leaf, root: Path) -> list[tuple[str, dict[str, Leaf]]]:
 
 
 LEAF_KEYS = frozenset({"v", "src", "tag", "note"})
-BOM_LOWER_TAG = re.compile(r"\b(?:assumed|unverified|conflict)\b", re.I)
+BOM_LOWER_TAG = re.compile(r"\w*(?:assumed|unverified|conflict)\w*", re.I)  # a tag-like word, whole or part
+BOM_TAGS = ("ASSUMED", "UNVERIFIED", "CONFLICT")
 
 
 def extra_key_mappings(o, path: str = "") -> list[tuple[str, list[str]]]:
@@ -965,9 +966,11 @@ def bom_kind_errors(bom, p=None) -> list[tuple[str, str]]:
 
 
 def bom_lower_tags(src: str) -> list[str]:
-    """P14(c): tag words in a bom.csv source cell that are not upper case. They are prose, not tags (bom_cell_grade
-    matches ASSUMED, UNVERIFIED and CONFLICT only as upper-case whole words), so lint WARNs on each."""
-    return [m.group(0) for m in BOM_LOWER_TAG.finditer(src or "") if m.group(0) != m.group(0).upper()]
+    """P14(c): tag-like words in a bom.csv source cell that are not tags: a lower- or mixed-case "assumed",
+    "unverified" or "conflict", or a word that only contains one ("conflicts", "ASSUMEDLY", "ASSUMED_shipping"). They are
+    prose, not tags (bom_cell_grade matches ASSUMED, UNVERIFIED and CONFLICT only as upper-case whole words), so lint
+    WARNs on each, so a tag cannot vanish silently."""
+    return [m.group(0) for m in BOM_LOWER_TAG.finditer(src or "") if m.group(0) not in BOM_TAGS]
 
 
 def _lint_all() -> tuple[list[str], list[str]]:
@@ -998,9 +1001,12 @@ def _lint_all() -> tuple[list[str], list[str]]:
         errs += [f"designs/{tier}/bom.csv {item}: {why}" for item, why in bom_kind_errors(bom, p)]
         for b in bom:
             src = b.source
-            for w in bom_lower_tags(src):
+            # a cell led by UNVERIFIED, derived or ASSUMED (any case) is graded whole by check(), where "assumed" in
+            # any case grades 0 (P15(a)) and the cell is capped at 0.5 anyway: its words are not read as tags there
+            led = (src or "").strip().upper().startswith(("UNVERIFIED", "DERIVED", "ASSUMED"))
+            for w in ([] if led else bom_lower_tags(src)):
                 warns.append(f"designs/{tier}/bom.csv {b.item}: {w!r} is not a tag (tags are upper-case whole words: "
-                             "ASSUMED, UNVERIFIED, CONFLICT; P14(c)); the line is graded as if it were absent")
+                             "ASSUMED, UNVERIFIED, CONFLICT; P14(c)), so it neither zeroes nor caps the line")
             if not src or src.upper().startswith("ASSUMED"):
                 continue
             ws = []
