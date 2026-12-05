@@ -88,6 +88,63 @@ def test_parsers():
     assert L.dp_lost("084.5", "0845") and not L.dp_lost("084.5", "084.5") and not L.dp_lost("084.5", "")
 
 
+def test_counter_digit_collisions_over_every_model_pair():
+    # 84.5 is settable only on the 10-100 uL model, 8.45 only on the 0.5-10 uL one: always the digits 0845
+    assert L.digit_collision("pipette_volume", 84.5, 8.45, 0.5)["class"] == "structural"
+    # 422 (100-1000 or 0.25-2.5 mL) shows 0422; 42.2 (10-100, 20-200 or 30-300) shows 042.2
+    assert L.digit_collision("pipette_volume", 422, 42.2, 2)["class"] == "structural"
+    # 100 and 10 uL on one 10-100 uL pipette: 100.0 / 010.0, no collision; on a 0.5-10 uL pipette 10 shows 10.00
+    d = L.digit_collision("pipette_volume", 100, 10, 1)
+    assert d["rendered"] is True and d["class"] == "conditional"
+    same = [x for x in d["model_pairs"] if x["expected_model_ul"] == x["wrong_model_ul"] == [10, 100]]
+    assert len(same) == 1 and same[0]["wrong"] == "010.0" and same[0]["collide"] is False
+    assert not L.within(L.parse_fit("010.0", "100.0"), 100, 1)    # the fit parser reads 10.0
+    assert L.digit_collision("pipette_volume", 1056, 528, 5)["class"] == "none"
+    assert L.digit_collision("mass_g", 2.62, 26.2, 0.02) == {"rendered": False, "class": "none"}
+
+
+def _fake_idx(pair: dict, reads: dict, n: int = 6) -> dict:
+    """An index of fake reads: reads[(text, h)] is the OCR output of every render of that string at h, both fonts."""
+    idx = {}
+    for (text, h), out in reads.items():
+        for font in ("sans", "mono"):
+            idx[("A", text, font, "clean", h, L.LABEL_CONFIG)] = [{"i": i, "out": out} for i in range(n)]
+    return idx
+
+
+def test_alias_size_is_left_out_of_all_sizes_pools():
+    # the LoFi size of a 2.0 mm label at 400 mm is 20.0 px = px20: the same images must not be counted twice
+    pair = {"id": "t", "proc": "WL-1", "file": "x", "step": "s", "expected": "GAPDH-R 10uM",
+            "lookalike": "GAPDH-F 10uM", "char_mm": 2.0, "dist_mm": 400.0, "variant": False,
+            "sizes": {"lofi": 20.0, "stream": 7.39, "px20": 20.0}, "edit_distance_raw": 1, "edit_distance_norm": 1}
+    idx = _fake_idx(pair, {("GAPDH-R 10uM", 20.0): "GAPDH-R 10uM", ("GAPDH-F 10uM", 20.0): "GAPDH-F 10uM",
+                           ("GAPDH-R 10uM", 7.39): "GAPDH-R 1OuM", ("GAPDH-F 10uM", 7.39): ""})
+    res = L.analyse_labels([pair], idx)
+    cells = res["pairs"][0]["cells"]
+    assert {c["size"] for c in cells} == {"lofi", "stream", "px20"}
+    assert all(c.get("alias_of") == "lofi" for c in cells if c["size"] == "px20")
+    assert not any(c.get("alias_of") for c in cells if c["size"] != "px20")
+    bd = res["by_edit_distance"]["lev1"]
+    assert bd["d=1 | all_sizes | clean"]["n"] == 2 * 6 * 2          # lofi + stream, both fonts; px20 not again
+    assert bd["d=1 | px20 | clean"]["n"] == 2 * 6                    # the px20 class keeps its cells
+    assert res["overall"]["confirm_lookalike"]["lev1"]["n"] == 2 * 6 * 2
+    assert res["overall"]["noread_images"] == {**L.rate(12, 48), "images": 48, "worst_cells":
+                                                res["overall"]["noread_images"]["worst_cells"]}
+    assert res["flagged"][0]["cells"] == 4                             # distinct cells only
+    assert res["correlated_frames"]["lev1"]["d=1 | all_sizes"]["per_frame"]["n"] == 24
+
+
+def test_cluster_ci_widens_for_clustered_pairs():
+    # 10 triplets, each with 2 ordered pairs that both repeat or both do not: the cluster interval is wider
+    clus = [10, 5 * 4, 5 * 4, 10 * 4]                                   # k_t in {0, 2}, n_t = 2
+    lo, hi = L.cluster_ci(10, 20, clus)
+    w_lo, w_hi = L.rate(10, 20)["ci95"]
+    assert lo < w_lo and hi > w_hi and lo >= 0 and hi <= 1
+    r = L.same_wrong_repeat(["X", "X", "S1", "Y", "Z", "S1"], "S1")
+    # triplet 1: X, X wrong -> 4 ordered pairs, 2 repeats; triplet 2: Y, Z wrong -> 4 pairs, 0 repeats
+    assert r["k"] == 2 and r["n"] == 8 and r["cluster_sums"] == [2, 4, 8, 32]
+
+
 def test_procedure_inputs():
     pairs = [p for p in L.label_pairs() if not p["variant"]]
     assert len(pairs) == 17                          # every object.lookalike step in assistant/procedures

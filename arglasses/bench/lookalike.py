@@ -117,7 +117,7 @@ STREAM_W_PX = 1920
 DEGS = ("clean", "defocus1", "smear0.3h", "jpeg30")
 DEG_SIZES = ("lofi", "stream")      # where the three degradations are crossed with both fonts
 VALUE_CURVE_PX = [6, 8, 10, 12, 16, 24, 32, 48, 64]
-FULL = dict(n_label=201, n_value=201, n_curve=21, pairs=None, cases=None, fixed_px=FIXED_PX,
+FULL = dict(n_label=201, n_value=201, n_curve=51, pairs=None, cases=None, fixed_px=FIXED_PX,
             curve_px=VALUE_CURVE_PX, deg_sizes=list(DEG_SIZES))
 QUICK = dict(n_label=6, n_value=6, n_curve=3, pairs=4, cases=3, fixed_px=[8, 16], curve_px=[8, 24],
              deg_sizes=["lofi"])
@@ -132,24 +132,38 @@ VARIANTS = [{"proc": "AM-2", "step": "fastener_pick", "expected": "AN3-5A", "loo
 
 # ------------------------------------------------------------------------------------------- value displays
 # Eppendorf Research plus single-channel models (min uL, max uL, increment uL): operating manual 3120 900.012-09/04
-# 2019 p. 34 sec. 7.1 (https://www.eppendorf.com/product-media/doc/en/174967/...). The 4-digit counter and the decimal
-# separator: same manual p. 15 and manual 3123 900 013-05/2024-06 ('The four-digit counter shows the set volume. The
-# white separator on the volume display marks the decimal place').
+# 2019 p. 34 sec. 7.1 (https://www.eppendorf.com/product-media/doc/en/174967/Eppendorf_Liquid-Handling_Operating-
+# manual_Research-plus_Eppendorf-Research-plus.pdf). The 4-digit counter and the decimal separator: same manual p. 15,
+# and manual 3123 900 013-05/2024-06 (https://www.eppendorf.com/product-media/doc/en/186591/Eppendorf_Liquid-Handling_
+# Operating-manual_Research-plus_Eppendorf-Research-plus.pdf), PDF p. 15: 'The four-digit counter shows the set
+# volume. The white separator on the volume display marks the decimal place. The volume is read from top to bottom';
+# PDF p. 52: the same increments, and a colour code per model (0.5-10 uL medium gray, 10-100 uL yellow, 20-200 uL
+# yellow, 30-300 uL orange, 100-1000 uL blue, 0.25-2.5 mL red). The 0.5-5 mL and 1-10 mL models are left out: no
+# procedure volume needs them.
 RESEARCH_PLUS_UL = [(0.1, 2.5, 0.002), (0.5, 10, 0.01), (2, 20, 0.02), (10, 100, 0.1), (20, 200, 0.2),
                     (30, 300, 0.2), (100, 1000, 1), (250, 2500, 2)]
 DECIMALS = {"torque_ftlb": 1, "torque_inlb": 1, "temp_c": 1, "tension_lb": 1, "travel_deg": 1, "mass_g": 2, "ph": 2,
             "seeding_volume_ml": 1}
 DISPLAY = {   # kind: (display type, rendered as, source / assumption)
     "pipette_volume": ("counter", "sans",
-                       "Eppendorf Research plus manuals: mechanical 4-digit counter, decimal place marked by a white "
-                       "separator; Sartorius Tacta: 'four digits'. ASSUMED: rendered horizontally in DejaVu Sans with "
-                       "a '.' (real counters stack the digits vertically; digit height and font not published)"),
-    "mass_g": ("lcd7", "lcd7", "Sartorius YRD03Z 'LCD, digit height 13 mm, backlit' (catalogue WL-0007-e p. 18). "
-                               "ASSUMED: seven-segment glyphs, 0.01 g readability (tol 0.02 g)"),
+                       "Eppendorf Research plus manuals 174967 (2019) p. 15 and 3123 900 013-05/2024-06 p. 15: "
+                       "mechanical 4-digit counter, read top to bottom, decimal place marked by a white separator; "
+                       "Sartorius Tacta: 'large, easy-to-read display with four digits' (search extract of "
+                       "https://www.sartorius.com/en/products/pipetting/mechanical-pipettes/tacta, UNVERIFIED). "
+                       "ASSUMED: rendered horizontally in DejaVu Sans with a '.' read as the decimal point (real "
+                       "counters stack the digits vertically and draw no '.'; digit height and font not published); "
+                       "which model each volume is set on (smallest model that can set it)"),
+    "mass_g": ("lcd7", "lcd7", "Sartorius catalogue WL-0007-e150501 Ver. 05 | 2015 (Cubis), PDF p. 18: YRD03Z "
+                               "'Additional display, LCD, digit height 13 mm, backlit', an optional accessory; the "
+                               "Cubis main display units on the same page are a colour TFT graphic display (YAC01MSA), "
+                               "a backlit liquid-crystal display (YAC01MSE) and a b/w graphic display (YAC01MSU), and "
+                               "no line says seven-segment. ASSUMED: seven-segment glyphs, 0.01 g readability "
+                               "(tol 0.02 g)"),
     "ph": ("lcd7", "lcd7", "ASSUMED: seven-segment LCD showing 2 decimals (no pH-meter datasheet gives the display)"),
-    "torque_ftlb": ("oled", "sans", "Norbar NorTronic: two colour 0.95 in OLED displays, '4 digit resolution' "
-                                    "(search extracts, UNVERIFIED). ASSUMED: a proportional font, rendered as "
-                                    "DejaVu Sans, 1 decimal"),
+    "torque_ftlb": ("oled", "sans", "Norbar NorTronic: '2 colour 0.95\" OLED displays' (search extract attributed "
+                                    "to a third-party copy of the user manual, manuals.online; www.norbar.com refused "
+                                    "curl with 403), '4 digit resolution' (scout 2 search extract only); UNVERIFIED. "
+                                    "ASSUMED: a proportional font, rendered dark-on-light as DejaVu Sans, 1 decimal"),
     "torque_inlb": ("oled", "sans", "as torque_ftlb (UNVERIFIED / ASSUMED)"),
     "temp_c": ("lcd7", "lcd7", "ASSUMED: digital thermometer LCD, 1 decimal (not researched)"),
     "tension_lb": ("lcd7", "lcd7", "ASSUMED: digital cable tensiometer LCD, 1 decimal (not researched)"),
@@ -173,6 +187,46 @@ def counter_string(v_ul: float) -> tuple[str, dict]:
             pad = 4 - len(s.replace(".", ""))
             return "0" * max(pad, 0) + s, {"model_ul": [lo, hi], "increment_ul": inc}
     raise ValueError(f"no Research plus model sets {v_ul} uL")
+
+
+def counter_strings_all(v_ul: float) -> list[tuple[str, list]]:
+    """The counter reading of v_ul on EVERY Research plus model that can set it (in range and a whole number of
+    increments): [(display string, [lo, hi])]. The 0.25-2.5 mL counter is ASSUMED to read in uL like the others."""
+    out = []
+    for lo, hi, inc in RESEARCH_PLUS_UL:
+        steps = v_ul / inc
+        if lo - 1e-9 <= v_ul <= hi + 1e-9 and abs(steps - round(steps)) < 1e-6:
+            dec = _decimals_of(inc)
+            s = f"{v_ul:.{dec}f}"
+            out.append(("0" * max(4 - len(s.replace(".", "")), 0) + s, [lo, hi]))
+    return out
+
+
+def _digits(s: str) -> str:
+    return re.sub(r"\D", "", s)
+
+
+def digit_collision(kind: str, expected: float, wrong: float, tol: float) -> dict:
+    """Does a digits-only reader ('fit' parser) take the wrong value for the expected one?
+
+    'rendered': on the display strings the bench renders. For pipette volumes also every (expected model, wrong
+    model) pair of Research plus models that can set the two volumes: the 'fit' parse of the wrong reading, with the
+    decimal placed as on that expected reading, within tol. 'structural' = every model pair collides; 'conditional'
+    = some do; 'none' = none do. Other kinds have one fixed display format, so rendered == structural."""
+    es, ws = display_string(kind, expected)[0], display_string(kind, wrong)[0]
+    rendered = _digits(es) == _digits(ws)
+    if kind != "pipette_volume":
+        return {"rendered": rendered, "class": "structural" if rendered else "none"}
+    combos = []
+    for e_s, e_m in counter_strings_all(expected):
+        for w_s, w_m in counter_strings_all(wrong):
+            combos.append({"expected": e_s, "expected_model_ul": e_m, "wrong": w_s, "wrong_model_ul": w_m,
+                           "collide": within(parse_fit(w_s, e_s), expected, tol)})
+    n_c = sum(c["collide"] for c in combos)
+    cls = "structural" if combos and n_c == len(combos) else ("conditional" if n_c else "none")
+    return {"rendered": rendered, "class": cls, "model_pairs": combos,
+            "note": "Research plus models from manual 174967 p. 34 / 3123 900 013-05/2024-06 p. 52; the 0.25-2.5 mL "
+                    "counter ASSUMED to read in uL"}
 
 
 def display_string(kind: str, v: float) -> tuple[str, dict]:
@@ -365,6 +419,7 @@ def value_cases() -> list[dict]:
         dt, style, src = DISPLAY.get(c["kind"], ("lcd7", "lcd7", "ASSUMED: unknown kind"))
         c.update({"expected_display": es, "wrong_display": ws, "display_info": {"expected": einfo, "wrong": winfo},
                   "display_type": dt, "primary_style": style, "display_src": src,
+                  "digit_collision": digit_collision(c["kind"], c["expected"], c["wrong"], c["tol"]),
                   "sizes": sizes_for(c["char_mm"], c["dist_mm"], []),
                   "id": f"{c['kind']} {c['expected']:g} vs {c['wrong']:g}"})
         out.append(c)
@@ -418,12 +473,22 @@ def build_cells(cfg: dict, pairs: list[dict], cases: list[dict]) -> dict:
     return cells
 
 
-def build_jobs(cells: dict, value_configs: list[str], ssd_dir: str | None) -> list[dict]:
+def build_jobs(cells: dict, value_configs: list[str], ssd_dir: str | None, have: dict | None = None) -> list[dict]:
+    """Jobs of up to CHUNK consecutive render indices. With `have` ({(cell key, i): configs already read}), only the
+    indices still missing a config are rendered (--extend)."""
     jobs = []
     for cond, n in cells.values():
         configs = [LABEL_CONFIG] if cond["part"] == "A" else list(value_configs)
-        for i0 in range(0, n, CHUNK):
-            jobs.append({"cond": cond, "i0": i0, "n": min(CHUNK, n - i0), "configs": configs, "ssd_dir": ssd_dir})
+        k = _key(cond)
+        todo = [i for i in range(n) if not have or not set(configs) <= have.get((k, i), set())]
+        runs: list[list[int]] = []
+        for i in todo:
+            if runs and i == runs[-1][-1] + 1 and len(runs[-1]) < CHUNK:
+                runs[-1].append(i)
+            else:
+                runs.append([i])
+        for r in runs:
+            jobs.append({"cond": cond, "i0": r[0], "n": len(r), "configs": configs, "ssd_dir": ssd_dir})
     # longest strings first, so the pool is not left waiting on one slow job at the end
     jobs.sort(key=lambda j: (-len(j["cond"]["text"]) * j["cond"]["h"], _key(j["cond"]), j["i0"]))
     return jobs
@@ -565,16 +630,32 @@ def same_wrong_repeat(reads: list[str], shown: str) -> dict:
     norm = [D.norm_text(x) for x in reads]
     sh = D.norm_text(shown)
     k = n = 0
+    clus = [0, 0, 0, 0]     # triplets with a wrong frame, sum k_t^2, sum k_t n_t, sum n_t^2 (cluster-robust CI)
     for t in triplets(norm):
+        kt = nt = 0
         for a in range(len(t)):
             for b in range(len(t)):
                 if a != b and t[a] and t[a] != sh:
-                    n += 1
-                    k += t[b] == t[a]
+                    nt += 1
+                    kt += t[b] == t[a]
+        k, n = k + kt, n + nt
+        if nt:
+            clus = [clus[0] + 1, clus[1] + kt * kt, clus[2] + kt * nt, clus[3] + nt * nt]
     wrong = Counter(x for x in norm if x and x != sh)
     tot = sum(wrong.values())
     pred = (sum(v * v for v in wrong.values()) / len(norm) ** 2) / (tot / len(norm)) if tot else None
-    return {**rate(k, n), "iid_prediction": pred, "top_wrong": wrong.most_common(3)}
+    return {**rate(k, n), "iid_prediction": pred, "cluster_sums": clus, "top_wrong": wrong.most_common(3)}
+
+
+def cluster_ci(k: int, n: int, clus: list) -> list:
+    """95 % interval for a ratio k / n whose ordered frame pairs are clustered in triplets: p +/- 1.96 se with the
+    cluster-robust (linearised) variance T / (T - 1) * sum (k_t - p n_t)^2 / n^2, clipped to [0, 1]."""
+    T, skk, skn, snn = clus
+    if not n or T < 2:
+        return [0.0, 1.0]
+    p = k / n
+    se = math.sqrt(max(T / (T - 1) * (skk - 2 * p * skn + p * p * snn), 0.0)) / n
+    return [max(0.0, p - 1.96 * se), min(1.0, p + 1.96 * se)]
 
 
 # ------------------------------------------------------------------------------------------- analysis: labels
@@ -586,19 +667,32 @@ def size_class(sname: str) -> str:
     return sname
 
 
-def analyse_labels(pairs: list[dict], idx: dict) -> dict:
+def _deg_size(sname: str, deg_sizes) -> bool:
+    return any(sname == s or sname.startswith(s + "_") for s in deg_sizes)
+
+
+def analyse_labels(pairs: list[dict], idx: dict, deg_sizes=DEG_SIZES) -> dict:
+    """Per pair and cell. A size whose cap height equals an earlier size of the same pair (the LoFi size of a 2.0 mm
+    label at 400 mm is 20.0 px = px20) reads the same images: its cells are marked alias_of and are left out of
+    every all-sizes pool and overall total (they stay in their own size-class pool). Degraded cells exist only at
+    the sizes the degradations were rendered at (deg_sizes), as in build_cells."""
     out_pairs = []
     for p in pairs:
         cells = []
+        first_at_h: dict[float, str] = {}
         for sname, h in p["sizes"].items():
+            alias = first_at_h.setdefault(h, sname)
+            alias = None if alias == sname else alias
+            degs = DEGS if _deg_size(sname, deg_sizes) else ("clean",)
             for font in ("sans", "mono"):
-                for deg in DEGS:
+                for deg in degs:
                     L = idx.get(("A", p["lookalike"], font, deg, h, LABEL_CONFIG))
                     E = idx.get(("A", p["expected"], font, deg, h, LABEL_CONFIG))
                     if not L or not E:
                         continue
                     lr, er = [r["out"] for r in L], [r["out"] for r in E]
                     cell = {"size": sname, "size_class": size_class(sname), "h_px": h, "font": font, "deg": deg,
+                            **({"alias_of": alias} if alias else {}),
                             "noread_lookalike": rate(sum(not D.norm_text(x) for x in lr), len(lr)),
                             "noread_expected": rate(sum(not D.norm_text(x) for x in er), len(er)),
                             "exact_read_lookalike": rate(sum(D.norm_text(x) == D.norm_text(p["lookalike"])
@@ -627,10 +721,86 @@ def analyse_labels(pairs: list[dict], idx: dict) -> dict:
                                             "dist_mm", "variant", "sizes", "edit_distance_raw",
                                             "edit_distance_norm")} | ({"note": p["note"]} if "note" in p else {})
                          | {"cells": cells})
-    return {"pairs": out_pairs, "by_edit_distance": pooled_by_distance(out_pairs),
+    return {"pairs": out_pairs, "overall": overall_labels(out_pairs, idx),
+            "by_edit_distance": pooled_by_distance(out_pairs),
             "false_alarm_by_edit_distance": pooled_by_distance(out_pairs, "reject_expected"),
+            "false_alarm_by_string_class": false_alarm_by_string_class(out_pairs),
             "correlated_frames": correlated_frames(out_pairs), "repeat_same_wrong": pooled_repeat(out_pairs),
             "flagged": flag_pairs(out_pairs)}
+
+
+def _pools(c: dict) -> tuple:
+    """The pools a clean or degraded cell feeds: its size class; 'lofi' for LoFi cells (the degraded conditions
+    exist at the LoFi design size only, so 'lofi' compares clean and degraded like for like); 'all_sizes' for clean
+    cells that are not an alias of another size."""
+    if c["deg"] != "clean":
+        return ("lofi",) if c["size"] == "lofi" else (c["size_class"],)
+    out = [c["size_class"]] + (["lofi"] if c["size"] == "lofi" else [])
+    return tuple(out + ([] if c.get("alias_of") else ["all_sizes"]))
+
+
+def overall_labels(pairs: list[dict], idx: dict) -> dict:
+    """Totals over distinct frames. Silent confirm per matcher over every non-alias cell of the procedures' pairs
+    (variant excluded; every size, font and condition), with the cells that confirmed. No read over the distinct
+    label images (each (string, font, condition, h) once, though a string may serve two pairs)."""
+    out = {"confirm_lookalike": {}, "noread_images": {}}
+    for m in MATCHERS:
+        k = n = 0
+        hits = []
+        for p in pairs:
+            if p["variant"]:
+                continue
+            for c in p["cells"]:
+                if c.get("alias_of"):
+                    continue
+                r = c["matchers"][m]["confirm_lookalike"]
+                k, n = k + r["k"], n + r["n"]
+                if r["k"]:
+                    hits.append({"pair": p["id"], "size": c["size"], "h_px": c["h_px"], "font": c["font"],
+                                 "deg": c["deg"], "k": r["k"], "n": r["n"]})
+        out["confirm_lookalike"][m] = {**rate(k, n), "cells_with_confirms": hits if m != "lev1" else len(hits)}
+    k = n = 0
+    worst = []
+    for key, recs in idx.items():
+        if key[0] != "A" or key[5] != LABEL_CONFIG:
+            continue
+        e = sum(not D.norm_text(r["out"]) for r in recs)
+        k, n = k + e, n + len(recs)
+        if e:
+            worst.append({"text": key[1], "font": key[2], "deg": key[3], "h_px": key[4], **rate(e, len(recs))})
+    worst.sort(key=lambda w: -w["k"])
+    out["noread_images"] = {**rate(k, n), "images": n, "worst_cells": worst[:6]}
+    return out
+
+
+def string_class(label: str) -> str:
+    """'short_code' if the normalised label has <= 2 characters (S1, S2, S3), else 'other'."""
+    return "short_code" if len(normalise(label)) <= 2 else "other"
+
+
+def false_alarm_by_string_class(pairs: list[dict]) -> dict:
+    """False alarm (expected shown, read rejected) per matcher, pooled by the EXPECTED label's string class and per
+    size class, clean, both fonts, procedures' pairs (variant excluded), all_sizes without alias cells. False alarm
+    is a property of how the expected string reads, not of the lookalike's edit distance."""
+    acc = defaultdict(lambda: [0, 0, set()])
+    for p in pairs:
+        if p["variant"]:
+            continue
+        cl = string_class(p["expected"])
+        for c in p["cells"]:
+            if c["deg"] != "clean":
+                continue
+            for m in MATCHERS:
+                r = c["matchers"][m]["reject_expected"]
+                for sc in _pools(c):
+                    a = acc[(m, cl, sc)]
+                    a[0] += r["k"]
+                    a[1] += r["n"]
+                    a[2].add(p["expected"])
+    out = defaultdict(dict)
+    for (m, cl, sc), (k, n, labs) in sorted(acc.items()):
+        out[m][f"{cl} | {sc}"] = {**rate(k, n), "labels": sorted(labs)}
+    return dict(out)
 
 
 def _dist_bucket(d: int) -> str:
@@ -640,7 +810,8 @@ def _dist_bucket(d: int) -> str:
 def pooled_by_distance(pairs: list[dict], outcome: str = "confirm_lookalike") -> dict:
     """Silent-confirm rate (or, with outcome='reject_expected', the false-alarm rate) per matcher, pooled over the
     procedures' pairs (variant excluded) by normalised edit distance, per size class and degradation (both fonts
-    pooled). Also the per-cell min / max."""
+    pooled). Pools: see _pools ('design' = LoFi + HiFi clean; degraded conditions keyed 'lofi'; 'all_sizes' without
+    alias cells). Also the per-cell min / max."""
     acc = defaultdict(lambda: [0, 0, [], set()])
     for p in pairs:
         if p["variant"]:
@@ -649,7 +820,7 @@ def pooled_by_distance(pairs: list[dict], outcome: str = "confirm_lookalike") ->
         for c in p["cells"]:
             for m in MATCHERS:
                 r = c["matchers"][m][outcome]
-                for sc in (c["size_class"], "all_sizes") if c["deg"] == "clean" else (c["size_class"],):
+                for sc in _pools(c):
                     a = acc[(m, b, sc, c["deg"])]
                     a[0] += r["k"]
                     a[1] += r["n"]
@@ -663,20 +834,22 @@ def pooled_by_distance(pairs: list[dict], outcome: str = "confirm_lookalike") ->
 
 
 def correlated_frames(pairs: list[dict]) -> dict:
-    """The correlated-frame effect for the silent confirm, per matcher and size class (clean, fonts pooled):
-    the pooled per-frame rate p_bar, the measured 2-of-3 rate (triplets), the prediction from p_bar with independent
-    frames, and the mean of the per-cell predictions (independent frames given each label's own rate)."""
+    """The correlated-frame effect for the silent confirm, per matcher and size class (clean, fonts pooled), over
+    all pairs (key '<size>') and per edit-distance bucket (key 'd=<b> | <size>'): the pooled per-frame rate p_bar,
+    the measured 2-of-3 rate (triplets), the prediction from p_bar with independent frames, and the mean of the
+    per-cell predictions (independent frames given each cell's own rate; a cell = pair x font x size)."""
     acc = defaultdict(lambda: {"k": 0, "n": 0, "k3": 0, "n3": 0, "pred_cells": [], "w": []})
     for p in pairs:
         if p["variant"]:
             continue
+        b = _dist_bucket(p["edit_distance_norm"])
         for c in p["cells"]:
             if c["deg"] != "clean":
                 continue
             for m in MATCHERS:
                 r = c["matchers"][m]["confirm_lookalike"]
                 t = c["matchers"][m]["confirm_lookalike_2of3"]
-                for sc in (c["size_class"], "all_sizes"):
+                for sc in [x for pool in _pools(c) for x in (pool, f"d={b} | {pool}")]:
                     a = acc[(m, sc)]
                     a["k"] += r["k"]
                     a["n"] += r["n"]
@@ -688,7 +861,7 @@ def correlated_frames(pairs: list[dict]) -> dict:
         pbar = a["k"] / a["n"] if a["n"] else 0.0
         out[m][sc] = {"per_frame": rate(a["k"], a["n"]), "two_of_three_measured": rate(a["k3"], a["n3"]),
                       "two_of_three_from_pooled_rate": p_at_least(2, 3, pbar),
-                      "two_of_three_from_per_label_rates": sum(a["pred_cells"]) / a["n3"] if a["n3"] else None,
+                      "two_of_three_from_per_cell_rates": sum(a["pred_cells"]) / a["n3"] if a["n3"] else None,
                       "lofi_2_of_5_from_pooled_rate": p_at_least(2, 5, pbar)}
     return dict(out)
 
@@ -697,8 +870,9 @@ def pooled_repeat(pairs: list[dict]) -> dict:
     """The repeat rate of a wrong read, pooled over pairs (variant excluded), clean, both fonts, per size class:
     P(another frame of the same label gives the identical wrong string | one frame gave a wrong string), with the
     n-weighted mean of the per-cell iid predictions (what independent frames with each cell's own distribution of
-    wrong strings would give)."""
-    acc = defaultdict(lambda: [0, 0, 0.0])
+    wrong strings would give). 'ci95' (Wilson) treats the ordered frame pairs as independent trials, which they are
+    not (up to 6 per triplet); 'ci95_cluster' treats each triplet as a cluster and is the one to quote."""
+    acc = defaultdict(lambda: [0, 0, 0.0, [0, 0, 0, 0]])
     for p in pairs:
         if p["variant"]:
             continue
@@ -709,21 +883,25 @@ def pooled_repeat(pairs: list[dict]) -> dict:
                 r = c[f"same_wrong_string_{shown}"]
                 if not r["n"]:
                     continue
-                for sc in (c["size_class"], "all_sizes"):
+                for sc in _pools(c):
                     a = acc[(shown, sc)]
                     a[0] += r["k"]
                     a[1] += r["n"]
                     a[2] += (r["iid_prediction"] or 0.0) * r["n"]
-    return {f"{shown} | {sc}": {**rate(k, n), "iid_prediction": w / n if n else None}
-            for (shown, sc), (k, n, w) in sorted(acc.items())}
+                    a[3] = [x + y for x, y in zip(a[3], r["cluster_sums"], strict=True)]
+    return {f"{shown} | {sc}": {**rate(k, n), "ci95_cluster": cluster_ci(k, n, cl), "triplets": cl[0],
+                                "iid_prediction": w / n if n else None}
+            for (shown, sc), (k, n, w, cl) in sorted(acc.items())}
 
 
 def flag_pairs(pairs: list[dict], thr: float = 0.01) -> list[dict]:
-    """Every pair whose silent-confirm rate exceeds thr in any cell under matcher 'norm' or 'lev1'."""
+    """Every pair whose silent-confirm rate exceeds thr in any cell under matcher 'norm' or 'lev1' (alias cells,
+    which repeat another size's images, are not counted)."""
     out = []
     for p in pairs:
         hits = []
-        for c in p["cells"]:
+        distinct = [c for c in p["cells"] if not c.get("alias_of")]
+        for c in distinct:
             for m in ("norm", "lev1"):
                 r = c["matchers"][m]["confirm_lookalike"]
                 if r["p"] is not None and r["p"] > thr:
@@ -735,7 +913,7 @@ def flag_pairs(pairs: list[dict], thr: float = 0.01) -> list[dict]:
                 byk[h["matcher"]].append(h)
             out.append({"pair": p["id"], "expected": p["expected"], "lookalike": p["lookalike"],
                         "edit_distance_norm": p["edit_distance_norm"], "variant": p["variant"],
-                        "cells_over": {m: len(v) for m, v in byk.items()},
+                        "cells_over": {m: len(v) for m, v in byk.items()}, "cells": len(distinct),
                         "max": {m: max(v, key=lambda x: x["p"]) for m, v in byk.items()},
                         "ci_low_over_threshold": {m: sum(1 for x in v if x["ci95"][0] > thr) for m, v in byk.items()}})
     return out
@@ -782,7 +960,8 @@ def analyse_values(cases: list[dict], idx: dict, configs: list[str], curve_px: l
                                   "headline": cfg == HEADLINE_VALUE_CONFIG[style], **_value_block(c, W, X)})
         out_cases.append({k: c[k] for k in ("id", "kind", "expected", "wrong", "tol", "char_mm", "dist_mm", "steps",
                                             "size_src", "expected_display", "wrong_display", "display_info",
-                                            "display_type", "primary_style", "display_src", "sizes")}
+                                            "display_type", "primary_style", "display_src", "digit_collision",
+                                            "sizes")}
                          | {"cells": cells})
     # curves over digit height, pooled over cases. Only the first n_curve renders of a cell are used, so a curve
     # height that equals a design size (n_value renders) does not weight that case more than the others.
@@ -833,15 +1012,20 @@ def analyse_values(cases: list[dict], idx: dict, configs: list[str], curve_px: l
 
 def pooled_values(cases: list[dict]) -> dict:
     """Per display style, headline config, size class: silent confirm / false alarm / dp loss, pooled over cases;
-    and the same split into 'x10 / x0.1 counter collisions' (wrong digits = expected digits) and the rest."""
+    and the same split into 'x10 / x0.1 counter collisions' (wrong digits = expected digits as rendered) and the
+    rest, with the collisions also split into 'structural' (every Research plus model pair collides) and
+    'conditional' (only some model pairs do; digit_collision.class)."""
     acc = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for c in cases:
-        collide = re.sub(r"\D", "", c["expected_display"]) == re.sub(r"\D", "", c["wrong_display"])
+        collide = _digits(c["expected_display"]) == _digits(c["wrong_display"])
+        groups = ["all", "digit_collision" if collide else "no_digit_collision"]
+        if collide:     # split by whether every Research plus model pair collides (digit_collision.class)
+            groups.append(f"digit_collision_{c['digit_collision']['class']}")
         for cell in c["cells"]:
             if not cell["headline"]:
                 continue
             sc = size_class(cell["size"])
-            for grp in ("all", "digit_collision" if collide else "no_digit_collision"):
+            for grp in groups:
                 a = acc[(cell["style"], cell["config"], sc, grp)]
                 for ps in PARSERS:
                     for key in ("silent_confirm", "false_alarm", "no_number_wrong", "no_number_expected"):
@@ -967,9 +1151,21 @@ def report(res: dict) -> str:
     f = lambda r: "-" if r is None or r.get("p") is None else \
         f"{100 * r['p']:.1f} [{100 * r['ci95'][0]:.1f}, {100 * r['ci95'][1]:.1f}]"  # noqa: E731
 
+    ov = L.get("overall") or {}
+    if ov:
+        lines += ["### A0. Totals over distinct frames", "",
+                  "| quantity | k / n | % [95 % CI] |", "|---|---|---|"]
+        for m, r in ov["confirm_lookalike"].items():
+            lines.append(f"| silent confirm, `{m}`, every non-alias cell of the 17 pairs (all sizes, fonts, "
+                         f"conditions) | {r['k']} / {r['n']} | {f(r)} |")
+        r = ov["noread_images"]
+        lines.append(f"| no read, distinct label images | {r['k']} / {r['n']} | {f(r)} |")
+        lines.append("")
     lines += ["### A1. Silent confirm per pair (lookalike shown, read accepted as the expected label), % [95 % CI]",
               "", f"Clean renders, DejaVu Sans and Sans Mono pooled (n = 2 x {res['meta']['sizes']['n_label']} per "
-              "row). d = Levenshtein distance between the normalised strings.", "",
+              "row). d = Levenshtein distance between the normalised strings. A size marked '= lofi' has the "
+              "same cap height as the LoFi size, so it repeats those images (an alias, left out of every "
+              "all-sizes pool).", "",
               "| pair | expected / lookalike | d (norm) | size | h px | exact | norm | lev1 | aware | "
               "P(reject \\| expected) lev1 | aware | no read (lookalike) |", "|" + "---|" * 12]
     for p in L["pairs"]:
@@ -982,18 +1178,21 @@ def report(res: dict) -> str:
                 k = sum(get(c)["k"] for c in cs)
                 n = sum(get(c)["n"] for c in cs)
                 return rate(k, n)
-            row = [p["id"], f"`{p['expected']}` / `{p['lookalike']}`", str(p["edit_distance_norm"]), sname,
-                   f"{cs[0]['h_px']:.1f}"]
+            al = cs[0].get("alias_of")
+            row = [p["id"], f"`{p['expected']}` / `{p['lookalike']}`", str(p["edit_distance_norm"]),
+                   sname + (f" (= {al})" if al else ""), f"{cs[0]['h_px']:.1f}"]
             row += [f(pool(lambda c, m=m: c["matchers"][m]["confirm_lookalike"])) for m in MATCHERS]
             row += [f(pool(lambda c, m=m: c["matchers"][m]["reject_expected"])) for m in ("lev1", "aware")]
             row += [f(pool(lambda c: c["noread_lookalike"]))]
             lines.append("| " + " | ".join(row) + " |")
     lines += ["", "### A2. Degradations (pairs pooled by normalised edit distance; both fonts)", "",
+              "The degradations were rendered at the LoFi design size and the stream size only, so each row "
+              "compares like with like (`lofi` = the LoFi size alone, not LoFi + HiFi).", "",
               "| matcher | d | size | clean | defocus 1 px | smear 0.3 h | JPEG 30 |", "|" + "---|" * 7]
     bd = L["by_edit_distance"]
     for m in MATCHERS:
         for b in ("1", "2", ">=3"):
-            for sc in ("design", "stream"):
+            for sc in ("lofi", "stream"):
                 cells = [bd[m].get(f"d={b} | {sc} | {deg}") for deg in DEGS]
                 if any(cells):
                     lines.append(f"| {m} | {b} | {sc} | " + " | ".join(f(c) for c in cells) + " |")
@@ -1015,24 +1214,59 @@ def report(res: dict) -> str:
                      for sc in ("design", "stream", "px8", "px12", "px16", "px20")]
             if any(cells):
                 lines.append(f"| {m} | {b} | " + " | ".join(f(c) for c in cells) + " |")
+    sc_fa = L.get("false_alarm_by_string_class") or {}
+    if sc_fa:
+        lines += ["", "### A3c. False alarm by the expected label's string class, clean", "",
+                  "`short_code` = normalised length <= 2 (`S1`, `S2`); `other` = the 15 longer expected labels. "
+                  "False alarm follows how the expected string reads, not the lookalike's edit distance.", "",
+                  "| matcher | class | design | stream | all sizes |", "|" + "---|" * 5]
+        for m in MATCHERS:
+            for cl in ("short_code", "other"):
+                cells = [sc_fa.get(m, {}).get(f"{cl} | {sc}") for sc in ("design", "stream", "all_sizes")]
+                if any(cells):
+                    lines.append(f"| {m} | {cl} | " + " | ".join(f(c) for c in cells) + " |")
     lines += ["", "### A4. Correlated frames (clean, pairs pooled)", "",
-              "| matcher | size | per frame | 2 of 3 measured | 2 of 3 from pooled rate | 2 of 3 from per-label rates |",
-              "|" + "---|" * 6]
+              "'all' pools every pair; 'd=1' only the one-edit pairs. A cell = pair x font x size.", "",
+              "| matcher | pairs | size | per frame | 2 of 3 measured | 2 of 3 from pooled rate | "
+              "2 of 3 from per-cell rates |", "|" + "---|" * 7]
     for m in MATCHERS:
-        for sc in ("design", "stream", "px8", "px12", "all_sizes"):
-            c = L["correlated_frames"].get(m, {}).get(sc)
-            if c:
-                lines.append(f"| {m} | {sc} | {f(c['per_frame'])} | {f(c['two_of_three_measured'])} | "
-                             f"{100 * c['two_of_three_from_pooled_rate']:.1f} | "
-                             f"{100 * c['two_of_three_from_per_label_rates']:.1f} |")
+        for grp in ("", "d=1 | "):
+            for sc in ("design", "stream", "px8", "px12", "all_sizes"):
+                c = L["correlated_frames"].get(m, {}).get(grp + sc)
+                if c and c["per_frame"]["k"]:
+                    lines.append(f"| {m} | {'d=1' if grp else 'all'} | {sc} | {f(c['per_frame'])} | "
+                                 f"{f(c['two_of_three_measured'])} | {100 * c['two_of_three_from_pooled_rate']:.1f} | "
+                                 f"{100 * c['two_of_three_from_per_cell_rates']:.1f} |")
     lines += ["", "### A5. Repeat of a wrong read across frames (clean, pairs pooled, both fonts)", "",
-              "| label shown | size | P(identical wrong string in another frame \\| one frame wrong) | "
-              "if frames were independent |", "|" + "---|" * 4]
+              "The interval treats each triplet as a cluster (its ordered frame pairs are not independent).", "",
+              "| label shown | size | triplets | P(identical wrong string in another frame \\| one frame wrong) | "
+              "if frames were independent |", "|" + "---|" * 5]
+
+    def fc(r):
+        lo, hi = r["ci95_cluster"]
+        return f"{100 * r['p']:.1f} [{100 * lo:.1f}, {100 * hi:.1f}]"
     for key, r in (L.get("repeat_same_wrong") or {}).items():
         shown, sc = key.split(" | ")
         if sc in ("design", "stream", "px8", "px12", "all_sizes"):
             iid = r["iid_prediction"]
-            lines.append(f"| {shown} | {sc} | {f(r)} | {'-' if iid is None else f'{100 * iid:.1f}'} |")
+            lines.append(f"| {shown} | {sc} | {r['triplets']} | {fc(r)} | "
+                         f"{'-' if iid is None else f'{100 * iid:.1f}'} |")
+    lines += ["", "### B0. Digit collisions (a digits-only reader takes the wrong value for the expected one)", "",
+              "Over every pair of Research plus models that can set the two volumes (manual 174967 p. 34; 0.25-2.5 mL "
+              "counter ASSUMED to read in uL): structural = every pair collides, conditional = some do.", "",
+              "| case | steps | rendered strings | collide as rendered | class | model pairs that collide |",
+              "|" + "---|" * 6]
+    for c in V["cases"]:
+        dc = c.get("digit_collision") or {}
+        if not dc.get("rendered") and dc.get("class") == "none":
+            continue
+        mp = dc.get("model_pairs") or []
+        hits = "; ".join(f"`{x['expected']}` ({x['expected_model_ul'][0]:g}-{x['expected_model_ul'][1]:g}) / "
+                         f"`{x['wrong']}` ({x['wrong_model_ul'][0]:g}-{x['wrong_model_ul'][1]:g})"
+                         for x in mp if x["collide"])
+        lines.append(f"| {c['id']} | {', '.join(c['steps'])} | `{c['expected_display']}` / `{c['wrong_display']}` | "
+                     f"{'yes' if dc.get('rendered') else 'no'} | {dc.get('class')} | "
+                     f"{sum(x['collide'] for x in mp)} of {len(mp)}: {hits} |")
     lines += ["", "### B1. Values at the design and stream sizes (headline config per style)", "",
               "| case | shown expected / wrong | style | size | h px | config | silent strict | silent fit | "
               "false alarm strict | no number (wrong) strict | dp loss (wrong) | exact read (expected) |",
@@ -1077,7 +1311,7 @@ def report(res: dict) -> str:
         mx = "; ".join(f"{m} max {100 * v['p']:.1f} % [{100 * v['ci95'][0]:.1f}, {100 * v['ci95'][1]:.1f}] "
                        f"({v['size']}, {v['font']}, {v['deg']}, {v['h_px']:.1f} px)" for m, v in fl["max"].items())
         lines.append(f"- label {fl['pair']} `{fl['expected']}` / `{fl['lookalike']}` (d {fl['edit_distance_norm']}):"
-                     f" cells over 1 %: {fl['cells_over']}; {mx}")
+                     f" cells over 1 %: {fl['cells_over']} of {fl.get('cells')} distinct; {mx}")
     for fl in V["flagged"]:
         m = fl["max"]
         lines.append(f"- value {fl['case']} `{fl['expected_display']}` / `{fl['wrong_display']}`: cells over 1 %: "
@@ -1180,6 +1414,10 @@ def main(argv=None):
     ap.add_argument("--analyse-only", action="store_true")
     ap.add_argument("--report", action="store_true", help="print the Markdown tables from the results JSON")
     ap.add_argument("--no-plot", action="store_true")
+    ap.add_argument("--extend", action="store_true",
+                    help="keep the reads already in raw/lookalike.csv.gz and render only the (cell, index) pairs "
+                         "missing from it, e.g. after raising n (seeds are per cell and index, so the result is what "
+                         "a full rerun would give)")
     ap.add_argument("--checkpoint", default=None,
                     help="JSON-lines file (keep it outside the repo): completed jobs are appended, and a rerun with "
                          "the same file skips them (resume after a kill)")
@@ -1210,11 +1448,21 @@ def main(argv=None):
         recs = read_raw(raw_path)
         prev = out / "lookalike.json"
         prev_rt = json.loads(prev.read_text())["meta"]["runtime_s"] if prev.exists() else {}
-        runtimes.update({"collect_s": prev_rt.get("collect_s"), "collect_workers": prev_rt.get("collect_workers"),
-                         "reanalysed": True})
+        runtimes.update({k: v for k, v in prev_rt.items() if k not in ("analyse_s", "reanalysed")})
+        runtimes["reanalysed"] = True
     else:
-        jobs = build_jobs(cells, configs, ssd.get("dir"))
-        recs, done_ids, prior_s = [], set(), 0.0
+        have, kept = None, []
+        if args.extend:
+            kept = read_raw(raw_path)
+            have = defaultdict(set)
+            for r in kept:
+                have[(_key(r), r["i"])].add(r["config"])
+            prev = out / "lookalike.json"
+            prev_rt = json.loads(prev.read_text())["meta"]["runtime_s"] if prev.exists() else {}
+            runtimes.update({"first_collect_s": prev_rt.get("collect_s"),
+                             "first_collect_workers": prev_rt.get("collect_workers")})
+        jobs = build_jobs(cells, configs, ssd.get("dir"), have)
+        recs, done_ids, prior_s = list(kept), set(), 0.0
         ck = Path(args.checkpoint) if args.checkpoint else None
         if ck and ck.exists():          # resume: jobs whose records are already in the checkpoint are skipped
             for line in ck.read_text().splitlines():
@@ -1247,11 +1495,13 @@ def main(argv=None):
         t0 -= prior_s                   # collection time includes the interrupted part
         write_raw(raw_path, recs)
         recs = read_raw(raw_path)
-        runtimes["collect_s"] = round(time.time() - t0, 1)
-        runtimes["collect_workers"] = args.workers
+        runtimes["extend_s" if args.extend else "collect_s"] = round(time.time() - t0, 1)
+        runtimes["extend_workers" if args.extend else "collect_workers"] = args.workers
+        if args.extend:
+            runtimes["extend_jobs"] = len(jobs)
     t1 = time.time()
     idx = index(recs)
-    res = {"labels": analyse_labels(pairs, idx), "values": analyse_values(cases, idx, configs, cfg["curve_px"], cfg["n_curve"])}
+    res = {"labels": analyse_labels(pairs, idx, cfg["deg_sizes"]), "values": analyse_values(cases, idx, configs, cfg["curve_px"], cfg["n_curve"])}
     runtimes["analyse_s"] = round(time.time() - t1, 1)
     n_renders = sum(n for _, n in cells.values())
     res = {"meta": _meta(args, cfg, ssd, configs, runtimes, len(cells), n_renders, len(recs)), **res}
