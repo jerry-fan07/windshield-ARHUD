@@ -45,6 +45,9 @@ Technical
    13.8/h (CDC, LoFi). Alert fatigue is likely.
 6. **LoFi display path.** Enterprise mode needs Even's alpha approval, a per-serial licence and an Even-installed
    image; the Pi-hosted community BLE gateway is the fallback (583 / 633 ms paper sums vs 600 ms).
+7. **Silent confirms** (synthetic bench): a one-edit label matcher accepts the one-edit lookalikes in 94.9% of
+   design-size frames and a digits-only parser accepts pipette-counter collisions 100%. The simulated recalls hold
+   only for exact-style checks, which neither design declares (B-29, B-57, B-44).
 
 Safety
 1. **Modified eye protection.** Z87.1 §5.6: every attachment on the LoFi protector (camera mount, tether clips)
@@ -99,5 +102,5 @@ User decisions that unblock the most (B-53): order the LoFi kit or rent the G2 f
 quote; send the vendor questions (B-71); allow the hosts listed in B-53; decide on the ML2 before 2026-12-31; say
 whether bench or aircraft images may go to a cloud API.
 
-Side lane in flight: silent-confirm-bench (`bench/lookalike.py`, its tests and results, `bench/LOOKALIKE.md`), in
-red-team review; planners must not assign those files until it lands.
+No side lane in flight: silent-confirm-bench landed after the cycle-2 integration (quality 4, no score change;
+`cycles/cycle-002.md` Side lanes), so `bench/` is free to assign.

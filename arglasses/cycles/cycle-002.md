@@ -1,8 +1,9 @@
 # Cycle 2: order-safe rev 1.1 designs, a simulator that no longer pays for noise, bench-sourced model constants and a code safety guard
 
 Date: 2026-12-05 (items ran 2026-12-04 and 2026-12-05). Run in the split form of CYCLE.md: `plan.workflow.js` (8
-items), eight concurrent `item.workflow.js` runs (worker, 3 red-team lenses, fixer), four side items through the same
-item workflow, five B-55 verification lanes, then this integration. Scored tree: `2784c98` plus this integration's
+items), eight concurrent `item.workflow.js` runs (worker, 3 red-team lenses, fixer), five side items through the same
+item workflow (four before this integration; silent-confirm-bench landed after it and is added under Side lanes), five
+B-55 verification lanes, then this integration. Scored tree: `2784c98` plus this integration's
 `eval/` and `research/INDEX.md`. Inputs: `cycles/c002/plan.json`, `results.json`, `side_lanes.json`,
 `side_items.json`, `orchestrator_notes.md`.
 
@@ -28,6 +29,10 @@ item workflow, five B-55 verification lanes, then this integration. Scored tree:
   no evidenced package under $10k that reaches R-AI-5 0.85 (best 0.836-0.839) and recommends one worth +1.6.
 - **Side items:** sourced records for ASSUMED channel leaves, sourced error base rates and real error-class mixes,
   a seeded-error pilot protocol, and two real public SOPs as task graphs. Five verification lanes landed.
+- **Silent-confirm bench** (late side lane, landed after the integration, no score change): on synthetic renders a
+  one-edit OCR label matcher accepts the procedures' one-edit lookalikes in 94.9% of design-size frames, and a
+  digits-only value parser accepts the pipette-counter digit collisions 100% of the time. The simulator assumes an
+  exact matcher and a reader that sees the decimal, and neither design declares either check (B-29, B-57, B-44).
 
 Scores (history line before -> after): LoFi 65.1 -> **65.5** (claimed 93.3 -> 92.1, evidence 50.0% -> 53.7%); HiFi
 58.3 -> **59.6** (claimed 92.2 -> 89.4, evidence 46.2% -> 50.6%). Both claimed scores fell again, honestly: the
@@ -171,10 +176,70 @@ unreachable; audit = sampled checks upheld):
 | [seeded-error-pilot-protocol](c002/seeded-error-pilot-protocol.md) (B-7, B-47, B-50) | researcher | 4, 67 / 11 / 5 | 414 seeds, 46 participants, n_eff 171. If the simulator is right, LoFi R-AI-8 (0.725) cannot be shown >= 0.70 at any feasible n (2,104 converted seeds); R-AI-4 power 0.70. FAA Order 8900.2C and AC 21-38 are cancelled |
 | [real-sop-task-graphs](c002/real-sop-task-graphs.md) (B-10, B-34) | engineer | 4, 21 / 6 / 2 | CDC-RTPCR (25 steps, 16 modes) and AC43-CABLE (18, 12), not in `load_all()` (score unchanged); 18 format gaps G1-G18; private sim LoFi CDC 0.914 / 0.710, AC43 0.710 / 0.457; CDC asks/h 13.84 (LoFi) and 10.97 (HiFi) exceed R-AI-7 |
 
-**Still running at integration:** silent-confirm-bench (B-29, B-52; `bench/lookalike.py`, its tests and results,
-`bench/LOOKALIKE.md`) was in red-team review; a WIP snapshot is committed as `2784c98`. It is not reviewed or scored
-here (bench tests are outside the default suite, and no design or model file reads it). The orchestrator adds its
-result and backlog entries when it lands.
+**Late side lane: silent-confirm-bench** (builder, inputs to B-29 and B-52; spec in `side_items.json`): done, quality 4,
+verdicts 14 / 9 / 3. It was in red-team review at this integration (WIP snapshot `2784c98`) and landed on 2026-12-05
+(`2a0f1a6`); this entry was added afterwards. Report: [cycles/c002/silent-confirm-bench.md](c002/silent-confirm-bench.md);
+write-up `bench/LOOKALIKE.md`.
+
+- **What it built:** `bench/lookalike.py`, `bench/tests/test_lookalike.py` (15 tests, the OCR ones skip without
+  Tesseract), `bench/results/lookalike.{json,png}`, `bench/results/raw/lookalike.csv.gz`, `bench/LOOKALIKE.md`; no
+  existing bench file changed. It measures how often OCR plus a tolerant check accepts the wrong thing as the
+  expected one. Inputs are synthetic renders of the procedures' own strings (the B-14 renderer, Tesseract 5.3.4, seed
+  20261207): the 17 `object.lookalike` pairs plus a derived AN3-5A / AN3-4A variant, and 15 value cases from the 19
+  value steps. Sizes are both designs' pixel sizes, the 1920 px stream and fixed sizes. The run has 1,474 cells,
+  219,474 renders and 341,646 reads, with n 201 per cell and Wilson 95% CIs. Label matchers: `exact`, `norm` (O=0,
+  I=l=1 folding), `lev1` (<= 1 edit) and `aware` (closer to the expected label than to the listed lookalike). Value
+  parsers: `strict` (one decimal number) and `fit` (digits only, decimal re-inserted).
+- **Headline (the fixer's corrected figures):**
+  - `lev1` accepts the lookalike as the expected label in 94.9% [94.3, 95.4] of design-size frames and 93.5% [92.6,
+    94.4] at the stream, over the 7 one-edit pairs. No pair two or more edits apart was ever confirmed (d = 2 is one
+    pair: 0 / 804 design frames).
+  - `exact` / `norm` / `aware` accepted 2 / 6 / 12 of 86,832 distinct lookalike frames.
+  - The price of strictness is false alarms on the right item. For the d = 1 pairs, over all sizes: `exact` 21.3%
+    [20.7, 21.9], `norm` 13.5%, `aware` 6.8%, `lev1` 1.2%. False alarm follows the expected label's string class,
+    not the edit distance: `exact` rejects the short codes S1 / S2 in 55.9% [53.5, 58.3] of design frames and the 15
+    longer labels in 0.6% [0.5, 0.8].
+  - Frames are correlated through the cell (label x font x size). Under `lev1`, pooled over all pairs: 38.3% per
+    frame; 2-of-3 measured 39.3%, against 32.8% predicted from the pooled rate. Within d = 1 the pooled rate
+    overstates the 2-of-3 confirm (design: 99.2% predicted, 96.9% measured, 96.6% from per-cell rates), so per-cell
+    rates are the structure to use. Given the cell, frames are independent only in this renderer.
+  - No read: 395 of 158,388 distinct label images (0.25%).
+  - Values, `strict`: no silent confirm at the procedures' sizes (0 / 201 per cell), provided the decimal is read.
+    The Research plus counter marks it with a white separator, not a dot, so `strict` on a real counter needs a
+    separator detector, which was not benched.
+  - Values, `fit`: the Research plus counter digit collisions are accepted 100.0% [99.7, 100.0]. Two collisions are
+    structural: 84.5 / 8.45 and 422 / 42.2 (WL-1:mm_water, mm_primer_f, mm_primer_r). 100 / 10 is conditional on
+    the pipette models (7 of 12 model pairs; WL-2:t1-t3). That makes 3 structural + 3 conditional steps, and 4 of the
+    6 carry a `wrong_value` error.
+  - Value curves per display type: counter 100% from 6 px; OLED 99.5% at 6 px; seven-segment with the tessdata_ssd
+    `7seg` model 65.3% at 6 px and >= 99.6% from 8 px; seven-segment read by the English model 7-32%. No source read
+    confirms seven-segment glyphs for any value kind, so seven-segment for balances is ASSUMED.
+- **What it means for the simulator:** the simulated wrong_object and wrong_value recalls (LoFi 0.947 / 0.861, HiFi
+  0.934 / 0.922) hold only for a design whose label check is `exact`, `norm` or `aware` and whose value check reads
+  the decimal position. Neither design declares one. Under `lev1`, text verification catches no d = 1 lookalike; the
+  text-only loss is on AM-1:install, WL-1:mm_primer_r, WL-2:t1 and t2, while WL-1:mm_mix keeps its barcode. The
+  suggested model.yaml structure and constants are in LOOKALIKE.md "What this implies for the simulator" (B-29).
+- **Fixes after review:**
+  - Analysis defect: the five pairs whose LoFi size is 20.0 px had their px20 cells counted twice, plus phantom
+    degraded px20 cells. Such cells are now marked `alias_of` and counted once. The overall counts, the all-sizes
+    false alarm, the correlated-frame figures and the no-read count were recomputed on distinct cells; the design and
+    stream keys did not change.
+  - Conclusions rewritten: per-cell rather than pooled rates; the 100 / 10 collision is conditional, with every model
+    pair enumerated in code; false alarm keyed by string class. The simulator impact was narrowed: 5 of 7 one-edit
+    steps carry `wrong_object`, mm_mix keeps its barcode, 4 of 6 collision steps carry `wrong_value`, `strict` needs a
+    separator detector, and HiFi reads torque and mass on its tool channel.
+  - Sources: the seven-segment balance claim was downgraded to ASSUMED. Sartorius YRD03Z is an optional accessory,
+    and the Cubis main units are TFT, LCD or graphic displays. The Eppendorf 2024 manual URL and its colour codes
+    were added; Tacta and NorTronic facts were marked UNVERIFIED.
+  - The value curves were extended to n >= 204 per point with a new `--extend` mode (earlier rows unchanged). The
+    repeat rate now has a triplet-cluster CI. Three tests were added (15 in total).
+  - Seven review points were rejected in whole or in part, with reasons in the report. For example, `fit` becomes
+    the proposed pipette default only until a design declares a separator reader; `strict` stays a design option.
+- **Score:** none, by design. `bench/` is not scored, the bench tests are outside the default suite (B-45), and no
+  design, model or simulator file reads the result, so `eval/` was not rerun. The fixer's checks: bench tests 45
+  passed, `python3 -m pytest -q` 314 passed, calc.sources 0 errors.
+- **Network:** www.norbar.com answered 403 to curl, although the BRIEF allows it, so the NorTronic operator's
+  handbook (display type, digit height) is unread (B-53).
 
 **Network:** on 2026-12-04 a request to allow 20 retailer and vendor hosts was rejected by the environments service
 (not a user decision); nothing changed. The hosts the items still want are merged into one B-53 line; the
@@ -317,6 +382,20 @@ Integrator rulings (requested by reports or orchestrator notes; no target, weigh
   both tiers; no rule yet for scoring a measured row (point estimate or bound, one- or two-sided).
 - **Alerts:** at sourced base rates LoFi text alerts are right 25-29% of the time and detail alerts 3%; WL-3 false
   alarms; real-SOP asks/h above R-AI-7 (CDC 13.84 LoFi).
+- **Silent confirm (late side lane, c002/silent-confirm-bench issues 1-8):**
+  - Neither design declares a label matcher or value parser (B-57, B-44). The simulated wrong_object and wrong_value
+    recalls are valid only for `exact` / `norm` / `aware` and a parser that reads the decimal position.
+  - model.yaml and perception.py have no `label_matcher`, `lookalike_ocr`, `value_parser` or `digit_collision`
+    (B-29).
+  - The bench renders the pipette counter horizontally with a dot, not as four stacked digits with a white
+    separator, light-on-dark. It has no 100.0 / 010.0 one-pipette case and no inverted OLED, and no separator or
+    model-cue (colour-code) detector was benched (B-73).
+  - The adapt / fitbin pipelines use the renderer's true cap height. There is no ssocr column, and PP-OCR, the
+    designs' reader, was not benched (B-64).
+  - All rates are synthetic, and frame independence given the cell is the renderer's, so simulated false alarms must
+    not be lowered on it. Real-camera rates on the printed pairs (handwritten S1 / S2 / S3 included) and real
+    displays are B-52.
+  - NorTronic display facts are UNVERIFIED (www.norbar.com 403, B-53).
 - **Pilot:** at today's simulated values LoFi R-AI-8 cannot be shown >= 0.70 by a feasible pilot.
 - **Guard:** pattern-based only; not yet run on procedure text at load; a read label like "UNSERVICEABLE" replaces
   the whole wrong_object ALERT; LLM text (B-10, B-11) needs template slots or a semantic layer.
@@ -339,7 +418,8 @@ Integrator rulings (requested by reports or orchestrator notes; no target, weigh
    source, R-SAF-2 scope, whether R-BUD-1 counts shipping and the phone, R-AI-6 basis.
 4. **LoFi rev 1.2** (B-57, B-56): fix the G2 path text, M12 and the attachment route, state the BSL-2 protocol,
    re-cite step.fp_per_min 1.96, add the OCR crop rule and the sixth sourced leaf, re-price the Pi.
-5. **Simulator structure** (B-29, B-58, B-33, B-59): per-class OCR and correlated frames, real pixels, the count
-   branch and the two noise levers, so alert-policy work (B-27) runs on a model without known levers.
+5. **Simulator structure** (B-29, B-58, B-33, B-59): per-class OCR and correlated frames, the label matcher and value
+   parser with the silent-confirm-bench constants, real pixels, the count branch and the two noise levers, so
+   alert-policy work (B-27) runs on a model without known levers.
 6. **Measurement plan** (B-7) merged with the pilot protocol, so that ordering the LoFi kit (B-53) turns the live
    ASSUMED constants into MEASURED ones.
