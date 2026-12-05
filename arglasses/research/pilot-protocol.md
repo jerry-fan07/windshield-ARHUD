@@ -160,7 +160,7 @@ Phase 3 does not start until 1-3 pass.
 - **Surrogates.** Media, trypsin and PBS are dyed water; the spray is water.
 - **Why WL-3 can run now:** the zone channel needs only the sash geometry and the hand motion.
 - **Fidelity limit:** there is no airflow and no contamination outcome. The aseptic modes measure detection of the breach motion only.
-- **If no mock-up is available:** WL-3 waits, and its 7 modes (severity 17 of 123) are reported as not covered.
+- **If no mock-up is available:** WL-3 waits, and its 7 modes (severity 17 of 123) are reported as not covered. Under the 7.2 coverage rule, R-AI-4, 5 and 8 then carry WL-3's simulated per-mode rates, and R-AI-6 and 7 its simulated per-procedure rate for its hours share.
 
 **Gate AMT (AM-1..AM-4, Part 147 school or training-component bench):**
 - **Non-airworthy instructional equipment only.**
@@ -709,7 +709,7 @@ Proposed rule, for the analyst to decide:
 
 1. **Internal pilot (Phase 0).**
    - Staff dry runs are not analysed.
-   - Over the first 4 participants per setting, the B-47 scorer reports only nuisance parameters: conversion c, seeds per hour, ρ̂ and κ̂.
+   - Over the first 4 participants per setting, the B-47 scorer reports only nuisance parameters: conversion c (arm B) and c_A (arm A), seeds per hour, ρ̂ and κ̂, card exposures, and the head-frame log's effect on latency and RAM.
    - The final k and participant count are then fixed. They may only go up:
      - if ρ̂ > 0.13, add participants at m ≈ 5.35: the converted seeds needed are 157 × (1 + 4.35 ρ̂), e.g. 294 (about 55 participants) at ρ̂ = 0.2. Raising k to 3 with the same 46 participants works only while ρ ≤ 0.19, because it raises m and with it DE (`pilot-design-effect-plan.rho_max_k3_same_participants`);
      - more E seeds if ĉ_A < 0.35 or ĉ < 0.5.

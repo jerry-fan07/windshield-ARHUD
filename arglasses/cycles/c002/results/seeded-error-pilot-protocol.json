@@ -1,0 +1,40 @@
+{
+ "id": "seeded-error-pilot-protocol",
+ "role": "researcher",
+ "title": "Seeded-error pilot protocol that turns R-AI-4..8 into MEASURED rows: seeding methods, truth capture, sample sizes and analysis",
+ "status": "done",
+ "report": "cycles/c002/seeded-error-pilot-protocol.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 67,
+  "refuted": 11,
+  "unverifiable": 5
+ },
+ "summary": "The fixer checked every refuted claim and problem from the three lenses and fixed five real design flaws in the pilot protocol. These were: arm-A conversion counted twice (now 414 presented at c_A 0.35, 46 participants, n_eff 171); Wizard-of-Oz ASKs contaminating arm B (now a separate block run by a remote wizard); the wrong cue_prevention estimand (now cue-conditional); truth leaks and unreadable codes; and the scoring rules for self-corrections and alerts on averted seeds. FAA Order 8900.2C and AC 21-38 are now marked cancelled; HazCom (f)(9) and AC 147-3B records were added; the cost, hours and power figures were corrected. Cycle-2 simulator values show that, if the simulator is right, R-AI-8 LoFi (0.725) cannot be shown >= 0.70 at any feasible n. calc.sources reports 0 errors, the YAML loads, and pytest passes (314).",
+ "rule_changes": [],
+ "issues_left": [
+  "B-47 session scorer implementing 7.1/5.3/5.4: severity-weighted estimators with cluster x Kish design effect, Garwood bounds, rule 5.4(d), the self-correction primary rule, card-text and tag-ID leak checks, cue-conditional cue_prevention and the coverage rule. Acceptance: on a simulated export with known injections it reproduces assistant.sim.run recall, before-commit, FA/h and ASK/h within 0.01, and unit tests cover (d), self-correction and coverage.",
+  "B-11 pilot runtime: started_unix in ms in the session header; a head-camera frame log (1152x648); a WoZ text endpoint routed through guard.py and logged only to the sidecar. Acceptance: a dry-run session has started_unix and a frame log, and a test shows an injected ASK passes guard.py and is absent from the session JSONL.",
+  "Analyst rule change: measured-row credit and coverage rule, and a per-tier sim_model_grade. Acceptance: logged rule change, red-team review, and a test in eval/test_score.py showing HiFi evidence unchanged when only a LoFi-measured camera constant becomes MEASURED.",
+  "Integrator: recompute the simulated-value columns in research/pilot-protocol.md 6.2/6.4 and the *_cycle2 specs and cued_opportunities_per_arm in data/pilot-protocol.yaml from the final cycle-2 eval/sim_*.json. Acceptance: they match eval/scorecard.md within rounding, and calc.sources reports 0 errors.",
+  "Price the ASSUMED pilot equipment (USB microphone, clamp arm, 2 TB SSD, camera case, Pi case, sound level meter, AprilTag labels) from vendor pages. Acceptance: at least 6 new pilot-eq-* records with URLs, cited in section 8, and calc.sources reports 0 errors.",
+  "B-48 owner: add M23 (retention and tether) to the B-48 row. Acceptance: backlog B-48 lists M23.",
+  "FAA currency: find whether Order 8900.1 or 8000.95 carries the 8900.2C Fig 6-17 fault-mock-up list (drs.faa.gov). Acceptance: the record notes give the current location or 'eliminated', with a URL."
+ ],
+ "followups": [
+  "B-47 (session scorer): read the session JSONL truth lines plus the seeds.csv, fa.csv and sync.json sidecars from research/pilot-protocol.md 5.5. Compute the 7.1 estimators: severity-weighted recall and before-commit, effective-n CP bounds, Garwood bounds, a negative-binomial check, cluster bootstrap and the R-AI-8 composition. Write measurements/pilot/<tier>/summary.json. Acceptance: on a simulated export with known injections it reproduces assistant.sim.run's recall, before-commit, FA/h and ASK/h within 0.01.",
+  "Analyst rule change: let R-AI-4..8 grade as MEASURED from measurements/pilot/<tier>/summary.json when the preregistered n is reached (grade = measured severity share x 1.0 + rest x the simulated grade), and retitle the 'Simulated' requirement titles. Acceptance: logged rule change, red-team reviewed, test in eval/test_score.py.",
+  "model.yaml owner: correct p_notice's note from White '51/60, 85%' to 54/60 (90%) per the 2011 correction (PMC3252590), with pooled specific checks 118/140 = 0.843. Acceptance: calc.sources 0 errors and the note cites PMC3252590.",
+  "jsonl.py owner: update the docstring truth example (line 7) to include step and error_type, matching what write_session writes. Acceptance: the docstring line equals one exported truth line's keys.",
+  "B-7 measurement-plan: point to research/pilot-protocol.md 7.3 for p_notice, cue_prevention, in_view, in_view_display, assoc_err, cue_lead_frac/commit_grace and voice compliance rather than repeating them. Acceptance: each of those constants in measurement-plan.md links to section 7.3.",
+  "B-50 fallback: if the pilot gives fewer than 50 asked blind seeds or a p_notice Wilson half-width above 0.10, run the self-check bench (20 operators x 10 seeds). Acceptance: p_notice src becomes MEASURED with n >= 96.",
+  "Ask the user (CYCLE) to allow qualitysafety.bmj.com and drs.faa.gov to verify the Westbrook 2026 design details and FAA document currency. Acceptance: pilot-src-westbrook-2026-embedded-errors fields read from the full text.",
+  "model.yaml owner: correct the p_notice note from White 51/60 to 54/60 per PMC3252590 (pooled 118/140 = 0.843).",
+  "jsonl.py owner: add step and error_type to the docstring truth example on line 7.",
+  "B-7 measurement plan: link the p_notice, cue_prevention, in_view, in_view_display, assoc_err, cue_lead_frac and voice-compliance rows to research/pilot-protocol.md 7.3.",
+  "B-50 fallback: run the self-check bench if the WoZ block yields fewer than 50 asked seeds or a Wilson half-width above 0.10.",
+  "User (B-53 and hosts): decide on cloud images; find a teaching wet lab with a plate reader and a <= 1 mg balance, a Part 147 school agreeing in writing, and a WL-3 cabinet mock-up.",
+  "Allowlist request: qualitysafety.bmj.com (Westbrook 2026 full text) and drs.faa.gov (FAA document currency)."
+ ]
+}
