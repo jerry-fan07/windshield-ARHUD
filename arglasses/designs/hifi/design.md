@@ -880,7 +880,7 @@ Item hifi-rev2-1 (cycles/c004/plan.json). The new numbers live in `data/hifi-rev
 | Section 11 labels | | every row "FM-n"; retention row is FM-15 (`safety.retained`) | | |
 | Section 8 / FM-1 wording (cycle-4 fixer) | | GOGGLE-MARK's downward path in P12's words: a non-pass read, a missing Z87+ mark or another product goes to STATE.md and the next plan's designer item sets `safety.z87.v` false or replaces the protector line | `cycles/c004/rule-review/P12.md` (Downward only) | none |
 | Section 10 / 11 | | build step 4 late warp, step 6 MTP with warp on/off and per predictor, step 9 GOGGLE-MARK; FM-3 at 0 / 50 / 100 mm; FM-5 warp on/off. Cycle-4 fixer: step 4 predicts to each row's photon time (offset 16.7 ms, ROLLING compensation), a custom predictor, vblank lock and a priority GPU queue; FM-3 adds lateral points (pass ≤ 0.210°); FM-5 runs under the FM-20 load and logs offset, duty, IMU transport and missed vsyncs (pass MTP ≤ 33.2 ms, residual ≤ 0.143) | | |
-| Section 14 Q1 | one line | eight exact questions for the driver-board quote; the cycle-4 fixer added emission duty (item 3) and the 120 Hz drive mode (item 9) | DMGTX datasheet §3.6 '120Hz Drive' column | |
+| Section 14 Q1 | one line | eight exact questions for the driver-board quote (worker); the cycle-4 fixer added emission duty to item 3 and a ninth item, the 120 Hz drive mode | DMGTX datasheet §3.6 '120Hz Drive' column | |
 
 ### R-DSP-7
 
