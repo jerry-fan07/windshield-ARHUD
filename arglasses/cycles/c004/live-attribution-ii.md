@@ -361,8 +361,8 @@ an extrapolation, not a run. At P = 0.5 rule (b) even lowers HiFi AM-1 final_tor
    - The pinned plate-shift limit either stays documented or is fixed with a fill-state cue.
 8. **Planner ruling on spec (a).** The default is the deferred "late" rule, not the literal "next" rule.
    - Acceptance: the ruling is recorded in the cycle log.
-   - If "next" is chosen, DEFAULT_RESYNC is flipped and the background-0 shortfall is logged (seed 7: HiFi
-     R-AI-4 0.862 < 0.863; seed 11: 0.854 < 0.857).
+   - If "next" is chosen, DEFAULT_RESYNC is flipped and the background-0 shortfall is logged (HiFi background-0 R-AI-4
+     for "next": seed 7 0.862, below the skip floor 0.863 and never's 0.865; seed 11 0.854, below never's 0.857).
 
 ## Follow-ups
 
