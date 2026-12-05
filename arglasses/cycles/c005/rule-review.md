@@ -382,3 +382,17 @@ Every fall is an honest regression (Rule 4): each prices a gap that the score di
 measurement on the built unit, not text. These are the verdicts' figures, each alone. A valid full WL-2 M30 record
 gives LoFi 63.3 / 86.0 and HiFi 60.2 / 90.0 (P25). A valid LoFi outage record gives 62.0 / 86.1 / 53.5 (P26). An M16
 run-down of at least 3 h restores LoFi to 61.133 / 85.843 / 53.540 (P32). A valid M4 record adds about +0.1 LoFi (P22).
+
+## 8. Status of this file and of the side lanes (orchestrator, 2026-12-05)
+
+- The writer agent wrote this file and the CYCLE.md, BRIEF and `integrate.workflow.js` text, then the weekly usage limit
+  stopped it before it returned; its auditor never ran. The orchestrator spot-checked the section 1 and section 7
+  figures for P17, P18, P25, P26, P27, P29, P30, P32 and P36 against the verdict JSONs (they match), and read every
+  CYCLE.md paragraph added for P25-P36 against its verdict. A full audit (section 3 ownership, every residual) is still
+  owed: run it before the planner reads this file, or have the planner's lenses check it.
+- The cycle-5 side lanes' workers finished (seven of eight; `hifi-goggle-fit-cad`'s worker was refused by the limit
+  before it wrote anything), but most of their red-team lenses and every fixer were refused. Their code is
+  committed and unreviewed. Each lane's unapplied review points are its `issues_left` in `cycles/c005/results/<id>.json`.
+  Before the planner counts a lane as landed (and as filling the LoFi builder slot), resume its workflow
+  (`cycle/item.workflow.js` with `resumeFromRunId` from `cycles/c005/side_lanes.json` runs; cached scouts and workers
+  replay, the refused lenses and the fixer run).
