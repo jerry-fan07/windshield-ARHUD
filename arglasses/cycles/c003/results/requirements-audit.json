@@ -1,0 +1,46 @@
+{
+ "id": "requirements-audit",
+ "role": "analyst",
+ "title": "Requirements audit (B-4, the red-team-heavy item due in cycle 3), carrying the adopted P6 R-AI-3 line and the P10 tax reference",
+ "status": "done",
+ "report": "cycles/c003/requirements-audit.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 72,
+  "refuted": 11,
+  "unverifiable": 4
+ },
+ "summary": "The fixer checked every refuted claim and problem the three lenses raised. Each held, partly or fully, and each was fixed as text, comment or data-record changes in the owned files. No target, zero or weight changed in this pass. The worker's P6 R-AI-3 line, the P10 tax reference and the R-DSP-6 HiFi tightening to 0.548 D stand.\n\nPrivate ee48086 before/after reproduces LoFi 65.5/92.1 -> 65.5/92.0 and HiFi 59.4/89.2 with byte-identical simulator output. calc.sources reports 0 errors. The full report for the integrator is /home/user/windshield-ARHUD/arglasses/cycles/c003/requirements-audit.md. The only red test on the live tree comes from another item's calc/sources.py change.",
+ "rule_changes": [
+  "R-AI-3 (P6 rule 1, adopted): LoFi target false -> null, LoFi weight 1 -> 0; HiFi stays true at weight 4; src replaced with the P6 text. Private ee48086 vs ee48086 + item files (100 runs, seed 7): LoFi 65.5/92.1 -> 65.5/92.0; HiFi 59.4/89.2 unchanged. Simulator JSON byte-identical, so R-AI-4..8 (LoFi 0.822/0.717/0.97/3.64/0.738; HiFi 0.845/0.773/0.61/3.61/0.796) and R-SNS-1/3 are unchanged.",
+  "R-DSP-6 HiFi target 0.6 -> 0.548 D (tightened). Source: the Shibata 2011 zone at 0.45 m (data/requirement-sources.yaml#reqsrc-shibata-zone-at-work-045m.mismatch_symmetric_d_max); the zone-estimate caveats are disclosed in the src. Before/after: no change (HiFi 0.0505 D, credit 1.00; LoFi 1.72 D, credit 0.78).",
+  "reference.sales_tax_rate 0.0753 added (P10 section 4, UNVERIFIED). No score effect: the working tree reads it only in the unscored landed line (fixer live run: LoFi $1,016.53, HiFi $9,273.28).",
+  "Text only, no score effect: srcs for R-DSP-3/4/5/6, R-SNS-1/3, R-AI-5/6/8 and R-SAF-2; comments on R-BUD-1, the display convention, read_head_rate_dps, ocr_min_px and well_pitch_mm. use-cases.md AM-4 row 3: relabelled 'Steps skipped without authorization' (NTSB AAR-04/01 pp. 22-23, p. 100); Evidence -> step tracker with recorded deviation approval; Commit point -> 'the RII and return to service'; Catch by -> 'before the RII request'; note paragraph added. It matches am4_rigging.yaml commit: rii, with no procedure change.",
+  "No change: ocr_min_px stays 12 and read_head_rate_dps stays 10. Probes at 6.0/14.2 and 2.7/12.8 left every simulator summary key and both scores unchanged."
+ ],
+ "issues_left": [
+  "Live-tree pytest: eval/test_sources.py::test_url_and_placeholders fails (expects 0.5 for 'UNVERIFIED: forum post', gets 0.0) because of the uncommitted P11(c) change in calc/sources.py, which this item does not own. Acceptance: full python3 -m pytest -q green on the integrated tree.",
+  "R-DSP-4 LoFi target: keep the HUD minimum 1.15 or raise to an HWD value such as 1.2. This is a Rule-3 decision; the span and the reason are in the src. Acceptance: an integrator ruling in the cycle log with before/after for both tiers (probe at 1.2: LoFi 65.5/92.0 -> 65.4/91.9, HiFi unchanged).",
+  "R-SAF-2 agent scope: the requirement tests only 70 % ethanol, though alcohols do not inactivate nonenveloped viruses. Acceptance: a cycle-4 rule proposal naming the site agents (BMBL 1:100 bleach, quaternary) with sources, plus private before/after for both tiers.",
+  "ASSUMED targets with named replacements: R-DSP-5 (as-worn acuity or task floor at 300 lx), R-DSP-3 HiFi 2.0 and the zeros (legibility test over a 250 cd/m2 bench), R-AI-5/R-AI-8 LoFi (pilot human-checker catch and protected rates on the same seeded errors). Acceptance: an FM or pilot protocol row for each, and after delivery a MEASURED record valid under calc.sources.measurement()."
+ ],
+ "followups": [
+  "Cycle-4 metrics analyst: add fa_per_hour_clean_steps to calc/metrics.py SIM_KEYS and point R-AI-6's metric at it, with a Rule-changes entry. Acceptance: private before/after for both tiers (expected LoFi about 1.08 vs 0.91/h and HiFi about 0.66 vs 0.60/h, credit still 1.0) and pytest green.",
+  "Owner of data/display-human-factors.yaml: re-cite #ansi-isea-z87-1-2020-lens-transmittance.transmittance_clear_min to the primary-read data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min and drop the UNVERIFIED tag. Acceptance: calc.sources reports 0 errors and the record's tag is null.",
+  "Owner of data/g2-display-path.yaml: correct the #g2path-contrast-thresholds note that 'physically the protector also dims the display light'. An OTG protector on the world side dims only the background. Acceptance: the note matches the requirements.yaml display convention, and the c002 g2-display-path follow-up is closed.",
+  "R-DSP-2 LoFi target 25 ppd versus the research value 26.2 (data/display-human-factors.yaml#stat-ppd-for-legible-text.ppd_min_7px_16arcmin, UNVERIFIED ANSI/HFES 100 recall). Verify HFES 100-2007, then decide on any change under Rule 3. Acceptance: a sourced decision with private before/after.",
+  "Calc owner, optional: make focus_mismatch side-aware so image-in-front (0.729 D) and image-behind (0.548 D) limits can be scored separately. Acceptance: a test at vid 0.40 and 0.60 m, and before/after for both tiers.",
+  "Pilot/measurement: log the head-IMU rate during label reads (replaces read_head_rate_dps) and run the real-camera printed-chart OCR test (replaces ocr_min_px; bench/README.md gaps). Acceptance: a measurements/ record valid under calc.sources.measurement(), and requirement comments updated.",
+  "HiFi designer: a legibility test of overlay text over a 250 cd/m2 white bench (replaces the ASSUMED HiFi R-DSP-3 2.0), and an acuity or task floor through the as-worn stack at 300 lx (replaces the ASSUMED HiFi R-DSP-5 0.7). Acceptance: an FM test protocol row and, after delivery, a MEASURED record.",
+  "Engineer: eval/test_sources.py::test_url_and_placeholders fails on the live tree because of the uncommitted calc/sources.py P11(c) change (an 'UNVERIFIED: forum post' with no named input now grades 0, not 0.5). The test or the grader needs aligning. Acceptance: pytest green.",
+  "Cycle-4 metrics analyst: add fa_per_hour_clean_steps to calc/metrics.py SIM_KEYS and point R-AI-6 at it, with a Rule-changes entry. Acceptance: private before/after for both tiers (about 1.08 vs 0.91/h LoFi, 0.66 vs 0.60/h HiFi) and pytest green.",
+  "Owner of research/aviation-mx-domain.md: lines 58 and 196 still pair Air Midwest 5481 with shift handover. Move it to an 'unauthorized step skip' row citing NTSB AAR-04/01 pp. 22-23 and p. 100. Acceptance: the file agrees with use-cases.md AM-4.",
+  "Owner of data/display-human-factors.yaml: change the iso-12312-1-sunglass-categories notes from 'Mello et al.' to Loureiro & Ventura 2021 (doi 10.1186/s12938-021-00881-9). Re-cite the Z87.1 clear-lens record to eyepro-ansi-isea-z87-1-2020-text.transmittance_clear_min and drop its UNVERIFIED tag. Acceptance: calc.sources reports 0 errors.",
+  "Owner of data/g2-display-path.yaml: correct the g2path-contrast-thresholds note that the protector dims the display light (a world-side OTG protector dims only the background). Acceptance: the note matches the requirements.yaml display convention.",
+  "R-DSP-2 LoFi 25 vs the research value 26.2 ppd (UNVERIFIED HFES 100 recall): verify HFES 100-2007, then decide under Rule 3. Acceptance: a sourced decision with private before/after.",
+  "Calc owner (optional): make focus_mismatch side-aware (image in front 0.729 D vs image behind 0.548 D). Acceptance: tests at vid 0.40 and 0.60 m, and before/after for both tiers.",
+  "Bench owner: render lower-case labels (x-height blur and OCR) so R-SNS-3 and blur_frac_max cover 13 of the 17 object labels. Acceptance: an ocr_degrade.json curve for a lower-case class, cited in the R-SNS-3 src.",
+  "Pilot: log the head-IMU rate during label reads (replaces read_head_rate_dps) and run the real-camera printed-chart OCR test (replaces ocr_min_px and the R-SNS-1 margins). Acceptance: a measurements/ record valid under calc.sources.measurement()."
+ ]
+}
