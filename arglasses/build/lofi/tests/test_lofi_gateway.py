@@ -123,3 +123,52 @@ def test_repeat_and_back_commands_repost_screens():
         bodies = [json.loads(r["body"])["text"] for r in m.display_requests()]
     assert bodies == ["CUE: first", "CUE: second", "CUE: second", "CUE: first"]
     assert (rep.kind, back.kind) == ("repeat", "back")
+
+
+def test_the_client_ignores_http_proxy_settings(monkeypatch):
+    """urllib's default opener follows http_proxy: with a site proxy set and no no_proxy entry, a cue POST to the
+    loopback gateway would go to the proxy (and off the host). The client connects directly."""
+    monkeypatch.setenv("http_proxy", "http://127.0.0.1:9")
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:9")
+    for k in ("no_proxy", "NO_PROXY"):
+        monkeypatch.delenv(k, raising=False)
+    with MockGateway() as m:
+        r = G.GatewayClient(m.url, retries=0, timeout_s=1.0).post_display("direct")
+        assert r.accepted and len(m.display_requests()) == 1
+
+
+def test_an_alert_is_not_held_back_by_the_post_spacing():
+    with MockGateway() as m:
+        d = G.CueDispatcher(G.GatewayBackend(m.url, name="mock", min_spacing_s=0.3))
+        d.submit(Alert(1.0, "CUE", "info", "a", "first"))
+        d.submit(Alert(1.0, "CUE", "info", "b", "second"))
+        d.submit(Alert(1.0, "ALERT", "wrong_object", "b", "Expected A, saw B"))
+        assert d.close()
+        recs = {r.seq: r for r in d.records}
+    assert recs[1].spacing_wait_s > 0.2  # a CUE waits for the drain interval
+    assert recs[2].spacing_wait_s == 0.0  # the ALERT does not
+
+
+def test_retry_records_the_final_send_time_and_every_attempt():
+    with MockGateway(fail_first=1) as m:
+        d = G.CueDispatcher(G.GatewayBackend(m.url, name="mock", min_spacing_s=0,
+                                             client=G.GatewayClient(m.url, retries=2, backoff_s=0.05)))
+        d.submit(Alert(1.0, "ALERT", "count", "s", "Counted 3, expected 4"))
+        assert d.close()
+        rec = d.records[0]
+    assert rec.accepted and rec.attempts == 2 and len(rec.attempt_log) == 2
+    assert rec.t_send_final_unix == rec.attempt_log[-1]["t_send_unix"] >= rec.t_send_unix + 0.05
+    assert rec.attempt_log[0]["status"] == 500 and rec.attempt_log[1]["status"] == 200
+
+
+def test_a_dropped_held_block_is_logged_as_an_event():
+    long = "I could not confirm the pipette_volume for 'Add nuclease-free water to the master mix tube'. Please check."
+    events = []
+    d = G.CueDispatcher(G.ConsoleBackend(stream=io.StringIO()), on_event=events.append)
+    for i in range(3):
+        d.submit(Alert(5.0, "ASK", "unverified", f"s{i}", f"Before 'Gate number {i} of the run': {long}",
+                       {"check": "value", "gate": f"g{i}"}))
+    assert d.close()
+    drops = [e for e in events if e["event"] == "held_block_dropped"]
+    assert drops and all(dd["reason"] == "lines" for e in drops for dd in e["dropped"])
+    assert any(r.dropped for r in d.records)

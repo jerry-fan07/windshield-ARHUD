@@ -1,0 +1,38 @@
+{
+ "id": "lofi-first-article-kit",
+ "role": "researcher",
+ "title": "Instruments and fixtures for LoFi first-article measurements (M1-M28) and the wear-gate records, as citable data records",
+ "status": "done",
+ "report": "cycles/c003/lofi-first-article-kit.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 15,
+  "refuted": 6,
+  "unverifiable": 10
+ },
+ "summary": "The fixer checked every refuted claim and problem from the three lenses against the primary sources and the repo, then fixed nearly all of them in the two owned files. The main fixes are the M1 pass lines (250 ms on phone paths, 260 ms with the Pi as host, gateway timestamp at the POST), the scope of the P10 tools total (measurement subtotal $1,563.93, high case $1,853.57, fabrication tools listed as not priced), and the T7 price ($224.79), which puts the B-69 items at $857.02 against $630 ASSUMED. Other fixes: a one-id P2 instrument column, the NIOSH licence and engine-repair row, a strict-side probe rule, Mitutoyo marked discontinued, and several downgrades to CONFLICT or ASSUMED. calc.sources reports 0 errors. The single working-tree test failure, and 27 HEAD failures that are identical with or without these files, belong to other items. No score change.",
+ "rule_changes": [],
+ "issues_left": [
+  "B-67 remainder: get a dated EN 168 medium headform quote (Cadex or Humanetics), or a lab quote from ICS, Colts or Intertek for the one-device \u00a79.10 test on G2 + OG110AF. Acceptance: kit-cadex-en168-headform-medium.price_usd is non-null with a dated quote src, or a new record holds the lab quote",
+  "User decision: the site safety officer's written acceptance or refusal of a mannequin measured against Figure B1, including the missing 12 mm (50 \u00b1 5) IRHD skin, filed under build/lofi/safety/. Acceptance: the M12-HF route is recorded as headform bought, lab, or accepted substitute",
+  "Verifier: allow www.zoro.com, www.walmart.com, www.bestbuy.com, www.staples.com, www.homedepot.com, omega.com, www.globaltestsupply.com, www.testequipmentdepot.com, www.testequity.com, www.bhphotovideo.com and manuals.plus, then verify this slug. Acceptance: at least 10 kit-* price_src fields move to read pages, or each failed host is named",
+  "Order day: price the Mitutoyo 500-196-32 or an equivalent caliper and the T7 with a dated checkout, and confirm the KM003C connectors and accuracy on the delivered unit. Acceptance: kit-mitutoyo and kit-samsung-t7-2tb carry dated checkout srcs, and the KM003C ports and accuracy specs lose their UNVERIFIED/CONFLICT tags",
+  "Integrator: decide whether kit-* ids satisfy B-69, which asks for pilot-eq-* ids. Acceptance: the decision is recorded, or pilot-eq-* aliases are added in data/pilot-protocol.yaml",
+  "Pre-existing failures: 27 calc/ test failures at HEAD come from the WIP snapshot, and the working tree's eval/test_sources.py::test_url_and_placeholders fails because of the uncommitted P11(c) change to calc/sources.py. Acceptance: python3 -m pytest -q is green after the calc items land"
+ ],
+ "followups": [
+  "designer-lofi: in designs/lofi/design.md section 6, replace 'not priced' with the kit-* record ids and state the tools total separately. In section 8, change the M1 method to photodiode and scope with a Pi GPIO time reference (fallback: 120 fps phone video with a Pi-driven LED), drop the 3 mm feeler from M12, add an M12-HF row, and use kit-klein-935dag-angle-gauge in M20. Acceptance: design.md cites data/lofi-first-article-kit.yaml ids, M12-HF appears in section 8, and python3 -m calc.sources reports 0 errors.",
+  "researcher (B-67 remainder): get a dated quote for an EN 168 medium headform (Cadex or Humanetics), or a lab quote (ICS, Colts or Intertek) for the one-device \u00a79.10 test on G2 + OG110AF. Acceptance: kit-cadex-en168-headform-medium.price_usd is non-null with a dated quote src, or a new record holds the lab's quote.",
+  "user decision: the site safety officer's written acceptance or refusal of a mannequin headform measured against Figure B1 within a stated tolerance, filed by the user under build/lofi/safety/. Acceptance: the M12-HF route is recorded as headform bought, lab, or accepted substitute.",
+  "verifier side lane: run cycle/verify.workflow.js with slug lofi-first-article-kit once the listed retailer hosts are allowed. Acceptance: at least 10 kit-* price_src fields move from UNVERIFIED extracts to read pages, or each failed host is named.",
+  "builder (build/lofi): an M1 timing harness. It toggles a Pi GPIO at the cue write and parses OpenHantek6022 CSV exports into Pi-send-to-photon median and p95. Tests run on a DRYRUN fixture without hardware. Acceptance: pytest collects and passes the tests without hardware, and every output file starts with DRYRUN.",
+  "owner of calc/sources.py (P11(c) item): update eval/test_sources.py::test_url_and_placeholders, which expects check('UNVERIFIED: forum post') == 0.5 while the new P11(c) rule gives 0.0. Acceptance: python3 -m pytest -q is green.",
+  "designer-lofi, section 6: cite the kit-* ids and state $1,563.93 as the measurement-tool subtotal; the fabrication tools stay 'not priced' and the laptop stays excluded",
+  "designer-lofi, section 8: M1 by photodiode and scope with a Pi GPIO time reference, judged against \u2264250 ms on the phone paths and \u2264260 ms with the Pi as host, with the gateway timestamp at the POST call. Drop or qualify the '240 fps video'. Drop the 3 mm feeler and add an M12-HF row. Use kit-klein-935dag-angle-gauge in M20. Add an image-distance method to M14. Acceptance: design.md cites the data/lofi-first-article-kit.yaml ids, M12-HF is in section 8, and calc.sources reports 0 errors",
+  "Owner of research/eye-protection-integration.md: align the line 124 ASSUMED ('a mannequin headform approximates the Z87.1 headform') with this item's more conservative ASSUMED (not acceptable until accepted in writing). Acceptance: the two notes no longer conflict",
+  "Builder (build/lofi): an M1 timing harness that toggles a Pi GPIO before the cue write or POST call and parses OpenHantek6022 CSV exports into median and p95 for Pi-send-to-photon. Acceptance: pytest passes on a DRYRUN fixture without hardware, and every output file starts with DRYRUN",
+  "Owner of calc/sources.py (P11(c)): update eval/test_sources.py::test_url_and_placeholders to the new rule. Acceptance: python3 -m pytest -q is green",
+  "Integrator: once design.md rev 1.2 lands (params.yaml at HEAD is already rev 1.2), re-check the F6 rows for M9, M19, M20 and M23"
+ ]
+}

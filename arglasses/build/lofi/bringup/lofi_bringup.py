@@ -11,17 +11,30 @@
 - camera: `rpicam-hello --list-cameras` lists imx708 (Camera Module 3) with a 4608x2592 mode (design.md step 3; M3);
 - gateway: GET /api/status answers, and glasses.ready is true; then POST /api/display {"text": "HELLO"} is accepted.
   The reply says the text was queued, not drawn: look at the lens to confirm HELLO (M1 measures the photon time);
-- throttling: `vcgencmd get_throttled` has no current flag (bits 0-3); a past flag (bits 16-19) is a WARN.
+- throttling: `vcgencmd get_throttled` has no current flag (bits 0-3); a past flag (bits 16-19, "has occurred") is a
+  WARN. The FAIL/WARN split is this tool's choice; the docs do not state when the past bits reset.
+The check covers the gateway path only (camera -> Pi 5 -> gateway -> G2). The phone leg of the co-primary
+enterprise-SDK branch (Pi -> phone socket -> Android app -> G2) is not built (backlog B-8 names camera -> Pi 5 ->
+phone -> G2). The record is not an M3 result: its method is 'none (bring-up check ...)', which no P2(a) method id
+matches (calc/sources.py METHOD_ID), so it can never validate as a measurement; the camera list is a precondition of
+M3, whose result is a 10-minute frame-rate and drop count (design.md M3).
 
 `m28` (design.md M28): samples /proc/meminfo (what `free -m` reads) and /proc/vmstat every --interval-s (10 s) for
---duration-s (default 1800 s = 30 min). Pass: the minimum MemAvailable / MemTotal is at least 0.30, and no swap-in
-(the pswpin delta is 0, and so is zswpin where the kernel has it: zswap loads skip pswpin, mm/page_io.c). Run it
-while the full stack runs (Picamera2, OCR, zxing-cpp, the engine and this runtime); this tool only logs.
+--duration-s (default 1800 s = 30 min). Pass of the RAM criteria: the minimum MemAvailable / MemTotal is at least
+0.30, and no swap-in: the pswpin delta is 0, and so are zswpin and swpin_zero where the kernel has them (a zswap load
+and a zero-filled swap-in each skip PSWPIN: Linux mm/page_io.c swap_read_folio, swap_read_folio_zeromap counts
+SWPIN_ZERO; mm/vmstat.c names "pswpin", "swpin_zero", "zswpin"). Run it while the full stack of the design.md M28 row
+runs (two 4608 x 2592 Picamera2 buffers, PP-OCRv5, zxing-cpp, Vosk, the gateway with both temples connected and the
+mic streaming, the engine and this runtime); this tool only logs. It cannot see the other M28 condition (Picamera2's
+two full-resolution buffers configure and start without a dma-buf or CMA allocation error), so the record's verdict
+field is `pass_ram_criteria` and `not_checked` names that condition. A run shorter than 30 min, sampled less often
+than every 10 s, or with a pass line below 0.30 is not the M28 protocol, and its record stays DRYRUN.
 
 Records. Each subcommand writes one YAML record with the field names of cycles/c003/rule-review/P2.md (a): value,
-unit, stat, readings, n, method, instrument, unit_id, date, by. With --dry-run, without --unit-id, or on a host that is
-not a Raspberry Pi 5, the record's first line is DRYRUN and instrument reads 'none (dry run)': such a file can never
-validate as a measurement (CYCLE.md "Dry runs are not measurements"). Even a real record is written only to --out or
+unit, stat, readings, n, method, instrument, unit_id, date, by, plus tool_sha256 (sha256 of the tool's code: build/ is
+git-ignored, so no commit names it). With --dry-run, without --unit-id, or on a host that is not a Raspberry Pi 5,
+the record's first line is DRYRUN and instrument reads 'none (dry run)': such a file can never validate as a
+measurement (CYCLE.md "Dry runs are not measurements"). Even a real record is written only to --out or
 $ARGLASSES_OUT, never into the repository; it counts only after it is copied to measurements/, listed in the cycle
 log and red-teamed (P2 (a) "Review").
 """
@@ -29,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import re
 import subprocess
 import sys
@@ -53,13 +67,17 @@ FX_THROTTLED = FIXTURES / "vcgencmd_get_throttled.txt"
 FX_M28 = FIXTURES / "m28_sequence_synthetic.txt"
 
 PI5_COMPATIBLE = "raspberrypi,5-model-b"  # revision-codes.adoc (raspberrypi/documentation dca9d9c), Pi 5 row
-CAMERA_MODEL = "imx708"  # cmio-camera.adoc: "imx708 refers to a Camera Module 3"
+CAMERA_MODEL = "imx708"  # raspberrypi/documentation@dca9d9c documentation/asciidoc/computers/compute-module/cmio-camera.adoc: "imx708 refers to a Camera Module 3"
 CAMERA_MODE = (4608, 2592)  # design.md section 6 step 3; data/sensing-compute-power.yaml#rpi-camera-module-3.res_h_px
 THROTTLE_NOW = 0xF  # bits 0-3: under-voltage, frequency capped, throttled, soft temperature limit (now)
-THROTTLE_PAST = 0xF0000  # bits 16-19: the same, has occurred since boot (graphics-utilities.adoc lines 45-84)
+THROTTLE_PAST = 0xF0000  # bits 16-19: the same, "has occurred" (graphics-utilities.adoc L45-84; the docs do not state the reset point)
 M28_MIN_SHARE = 0.30  # design.md M28 pass: minimum MemAvailable >= 30% of MemTotal
 M28_INTERVAL_S = 10.0  # design.md M28: log every 10 s
 M28_DURATION_S = 1800.0  # design.md M28: 30 min
+M28_SWAPIN_KEYS = ("pswpin", "zswpin", "swpin_zero")  # /proc/vmstat names (Linux mm/vmstat.c); see module docstring
+M28_NOT_CHECKED = ("Picamera2 two 4608x2592 buffers configure and start without a dma-buf or CMA allocation error "
+                   "(design.md M28); this logger cannot see it")
+CHECK_METHOD = "none (bring-up check; the camera list is a precondition of M3, not an M3 result)"
 DRY = "none (dry run)"
 
 
@@ -118,7 +136,7 @@ def throttle_result(v: int | None) -> tuple[str, str]:
     if v & THROTTLE_NOW:
         return "FAIL", f"{v:#x}: a current flag is set (bits 0-3)"
     if v & THROTTLE_PAST:
-        return "WARN", f"{v:#x}: a flag has occurred since boot (bits 16-19)"
+        return "WARN", f"{v:#x}: a flag has occurred (bits 16-19; graphics-utilities.adoc, reset point not stated)"
     return "PASS", f"{v:#x}"
 
 
@@ -193,20 +211,31 @@ def os_release() -> str:
 
 
 # ------------------------------------------------------------------------------------------------ records
+def tool_sha256() -> str:
+    """sha256 over this tool's code (bring-up plus the runtime modules it imports), in sorted order."""
+    h = hashlib.sha256()
+    for p in sorted([Path(__file__).resolve(), *RUNTIME.glob("lofi_*.py")]):
+        h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def _record(value, unit, stat, readings, method, dry, a, extra: dict) -> tuple[str, dict]:
     stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S")
     rec = {"value": value, "unit": unit, "stat": stat, "readings": readings, "n": len(readings), "method": method,
            "instrument": DRY if dry else (a.instrument or "not given: P2(a) needs a data/ record id (--instrument)"),
-           "unit_id": DRY if dry else a.unit_id, "date": dt.date.today().isoformat(), "by": a.by or "unknown"}
+           "unit_id": DRY if dry else a.unit_id, "date": dt.date.today().isoformat(), "by": a.by or "unknown",
+           "tool_sha256": tool_sha256()}
     rec.update(extra)
     return stamp, rec
 
 
-def _comment(cmd: str, dry: bool) -> str:
+def _comment(cmd: str, dry: bool, off_protocol: str = "") -> str:
     if dry:
-        return (f"Written by build/lofi/bringup/lofi_bringup.py {cmd} as a DRY RUN (--dry-run, no --unit-id, or not a "
-                f"Raspberry Pi 5 host).\nA dry run is not a measurement (CYCLE.md 'Dry runs are not measurements'); "
-                f"never cite this file as a measurement source.")
+        why = "--dry-run, no --unit-id, or not a Raspberry Pi 5 host" + (
+            f"; or not the M28 protocol: {off_protocol}" if off_protocol else "")
+        return (f"Written by build/lofi/bringup/lofi_bringup.py {cmd} as a DRY RUN ({why}).\nA dry run is not a "
+                f"measurement (CYCLE.md 'Dry runs are not measurements'); never cite this file as a measurement "
+                f"source.")
     return (f"Written by build/lofi/bringup/lofi_bringup.py {cmd}. Not yet a measurement source: it counts only after "
             f"it is copied to measurements/,\nlisted in the cycle log and red-teamed (cycles/c003/rule-review/P2.md (a)).")
 
@@ -301,13 +330,16 @@ def cmd_check(a) -> int:
 
     readings = [1 if r[1] in ("PASS", "WARN") else 0 for r in scored]
     stamp, rec = _record(round(sum(readings) / len(readings), 4), "fraction of scored bring-up checks passing",
-                         "mean", readings, "M3", dry, a,
+                         "mean", readings, CHECK_METHOD, dry, a,
                          {"pass": overall == "PASS", "checks": [{"check": n, "result": r, "detail": d}
                                                                 for n, r, d in rows],
                           "readings_order": [r[0] for r in scored],
-                          "covers": "design.md section 6 steps 1-3 (M3 camera list), the gateway HELLO render of "
-                                    "research/g2-display-path.md F5 step 3 (accepted, not photon-timed), a "
-                                    "vcgencmd throttle snapshot (M22 uses the same flags)"})
+                          "covers": "design.md section 6 steps 1-3 (the camera list, a precondition of M3), the "
+                                    "gateway part of M27 step 1 (status ready, a HELLO POST accepted; render not "
+                                    "photon-timed, confirm by eye) and a vcgencmd throttle snapshot (M22 uses the "
+                                    "same flags)",
+                          "scope": "gateway path only (camera -> Pi 5 -> gateway -> G2); the phone leg of the "
+                                   "enterprise-SDK branch is not checked; not an M3 frame-rate or drop result"})
     path = out / "bringup_check.yaml"
     write_record_yaml(path, f"lofi-bringup-check-{stamp}", rec, dry, _comment("check", dry))
     print(f"wrote {path}" + (" (first line DRYRUN)" if dry else ""))
@@ -326,8 +358,8 @@ def m28_summary(samples: list[tuple[float, dict, dict]], min_share: float = M28_
         return {"pass": False, "reason": "no MemTotal/MemAvailable samples", "shares": [], "n": 0}
     first, last = samples[0][2], samples[-1][2]
     swap = {k: (last.get(k, 0) - first.get(k, 0)) if k in first or k in last else None
-            for k in ("pswpin", "pswpout", "zswpin")}
-    swapin = (swap["pswpin"] or 0) + (swap["zswpin"] or 0)
+            for k in ("pswpin", "pswpout", "zswpin", "swpin_zero")}
+    swapin = sum(swap[k] or 0 for k in M28_SWAPIN_KEYS)
     ok_mem, ok_swap = min(shares) >= min_share, swapin == 0
     return {"pass": ok_mem and ok_swap, "min_share": min(shares), "shares": shares, "n": len(shares),
             "swap_deltas_pages": swap, "swap_in_pages": swapin, "ok_mem": ok_mem, "ok_swap": ok_swap,
@@ -335,13 +367,26 @@ def m28_summary(samples: list[tuple[float, dict, dict]], min_share: float = M28_
             "min_mem_available_kb": min(mi["MemAvailable"] for _, mi, _ in samples if "MemAvailable" in mi),
             "reason": "; ".join(x for x in (
                 "" if ok_mem else f"min MemAvailable share {min(shares):.3f} < {min_share}",
-                "" if ok_swap else f"swap-in of {swapin} pages (pswpin + zswpin)") if x) or "ok"}
+                "" if ok_swap else f"swap-in of {swapin} pages (pswpin + zswpin + swpin_zero)") if x) or "ok"}
+
+
+def m28_off_protocol(duration_s: float, interval_s: float, min_share: float) -> str:
+    """Why a run is not the design.md M28 protocol (30 min, a sample every 10 s, pass line 0.30), or ''."""
+    why = []
+    if duration_s < M28_DURATION_S:
+        why.append(f"duration {duration_s:g} s < {M28_DURATION_S:g} s")
+    if interval_s > M28_INTERVAL_S:
+        why.append(f"interval {interval_s:g} s > {M28_INTERVAL_S:g} s")
+    if min_share < M28_MIN_SHARE:
+        why.append(f"pass line {min_share:g} < {M28_MIN_SHARE:g}")
+    return "; ".join(why)
 
 
 def cmd_m28(a) -> int:
     out = resolve_out(a.out)
     pi5_host = host_is_pi5()
-    dry = is_dryrun(a.dry_run, a.unit_id, pi5_host)
+    off_protocol = m28_off_protocol(a.duration_s, a.interval_s, a.min_share)
+    dry = is_dryrun(a.dry_run, a.unit_id, pi5_host) or bool(off_protocol)
     if a.dry_run:
         fx = Path(a.fixture) if a.fixture else FX_M28
         samples = parse_m28_fixture(fx.read_text(encoding="utf-8"))
@@ -362,28 +407,33 @@ def cmd_m28(a) -> int:
         source = "/proc/meminfo and /proc/vmstat on this host"
     s = m28_summary(samples, a.min_share)
     write_csv(out / "m28_samples.csv", ["t_s", "MemTotal_kB", "MemAvailable_kB", "share", "SwapTotal_kB",
-                                        "SwapFree_kB", "pswpin", "pswpout", "zswpin"],
+                                        "SwapFree_kB", "pswpin", "pswpout", "zswpin", "swpin_zero"],
               [[t, mi.get("MemTotal"), mi.get("MemAvailable"),
                 round(mi["MemAvailable"] / mi["MemTotal"], 4) if mi.get("MemTotal") and "MemAvailable" in mi else "",
-                mi.get("SwapTotal"), mi.get("SwapFree"), vm.get("pswpin"), vm.get("pswpout"), vm.get("zswpin", "")]
+                mi.get("SwapTotal"), mi.get("SwapFree"), vm.get("pswpin"), vm.get("pswpout"), vm.get("zswpin", ""),
+                vm.get("swpin_zero", "")]
                for t, mi, vm in samples], dryrun=dry)
     verdict = "PASS" if s["pass"] else "FAIL"
     tag = "DRYRUN " if dry else ""
     print(f"{tag}M28 RAM log ({source}): {s['n']} samples")
+    if off_protocol:
+        print(f"  not the M28 protocol ({off_protocol}): the record stays DRYRUN")
     if s["n"]:
         print(f"  minimum MemAvailable share {s['min_share']:.3f} (pass line {a.min_share:.2f}); "
               f"swap-in delta {s['swap_in_pages']} pages (pswpin {s['swap_deltas_pages']['pswpin']}, "
-              f"zswpin {s['swap_deltas_pages']['zswpin']})")
-    print(f"  {verdict}: {s['reason']}")
+              f"zswpin {s['swap_deltas_pages']['zswpin']}, swpin_zero {s['swap_deltas_pages']['swpin_zero']})")
+    print(f"  {verdict} (RAM criteria only; not checked: dma-buf/CMA errors): {s['reason']}")
     stamp, rec = _record(round(s.get("min_share", 0.0), 4), "fraction (MemAvailable / MemTotal)", "min",
                          [round(x, 4) for x in s["shares"]], "M28", dry, a,
-                         {"pass": s["pass"], "criteria": f"min share >= {a.min_share}; pswpin and zswpin deltas 0",
+                         {"pass_ram_criteria": s["pass"], "not_checked": M28_NOT_CHECKED,
+                          "off_protocol": off_protocol or None,
+                          "criteria": f"min share >= {a.min_share}; pswpin, zswpin and swpin_zero deltas 0",
                           "swap_deltas_pages": s.get("swap_deltas_pages"), "swap_in_pages": s.get("swap_in_pages"),
                           "mem_total_kb": s.get("mem_total_kb"), "min_mem_available_kb": s.get("min_mem_available_kb"),
                           "interval_s": a.interval_s, "duration_s": samples[-1][0] if samples else 0,
                           "source": source, "samples_file": "m28_samples.csv"})
     path = out / "m28_record.yaml"
-    write_record_yaml(path, f"lofi-m28-{stamp}", rec, dry, _comment("m28", dry))
+    write_record_yaml(path, f"lofi-m28-{stamp}", rec, dry, _comment("m28", dry, off_protocol))
     print(f"wrote {path} and {out / 'm28_samples.csv'}" + (" (first line DRYRUN)" if dry else ""))
     return 0 if s["pass"] else 1
 

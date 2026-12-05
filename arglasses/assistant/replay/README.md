@@ -21,9 +21,9 @@ python3 -m assistant.replay.captaincook --all --results assistant/replay/RESULTS
 
 **Regenerate `RESULTS.md` after any change to a design's `ai.*`, `audio.asr_noise_dba` or `latency.*` values.** The
 design rows read `designs/<tier>/params.yaml` at the code state the file's header records. The committed file was
-generated on a private `git archive` copy of HEAD `ee48086` with only this item's files overlaid. Concurrent cycle-3
-design items change those inputs (see "Design rows after the cycle-3 design items" below), so the integrator reruns
-`--all --results` after merging them.
+generated on a private `git archive` copy of `ee48086` (the cycle-3 base, which the red team verified) with only this
+item's files overlaid. Concurrent cycle-3 design items change those inputs (see "Design rows after the cycle-3 design
+items" below), so the integrator reruns `--all --results` after merging them.
 
 ## Corpus, licence and cache
 
@@ -268,10 +268,12 @@ in both designs. Table 3 of `RESULTS.md` turns `trust_sequence` on as a sensitiv
 - **Precision.** On error recordings, the share of ASKs and ALERTs that name a gate-visible Missing Step or Order tag
   is 0.689 for oracle D, and 0.202-0.215 (LoFi) and 0.240-0.271 (HiFi) for the design D variants.
 
-## Design rows after the cycle-3 design items (working tree, 2026-12-05; not in `RESULTS.md`)
+## Design rows after the cycle-3 design items (HEAD `366204e`, 2026-12-05; not in `RESULTS.md`)
 
-Concurrent cycle-3 items have changed design inputs in the working tree. A replay of the working tree on 2026-12-05
-(this item's code, the same seed; not integrated, so not committed to `RESULTS.md`) read:
+Concurrent cycle-3 items have changed design inputs. HEAD moved to `366204e` during this item ("WIP snapshot of
+running items"); its `designs/*/params.yaml` equal the working tree of 2026-12-05. A replay of that state (this
+item's code, the same seed; the design items are not yet reviewed or integrated, so this is not committed to
+`RESULTS.md`) read:
 
 - HiFi: voice compliance 0.95 (`data/perception-channels.yaml#chan-voice-scan-confirmation.compliance`), so P(voice
   next) 0.921, and path latency 0.413 s. HiFi design false ASKs/h rise: L 30.57, D 26.92 [25.46, 28.44], D-own 26.06
