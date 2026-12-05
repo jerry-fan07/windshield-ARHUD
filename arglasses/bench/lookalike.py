@@ -1105,7 +1105,7 @@ def _dump(path: Path, obj):
 def _meta(args, cfg, ssd, configs, runtimes, n_cells, n_renders, n_ocr) -> dict:
     return {
         "generated": date.today().isoformat(), "base_seed": BASE_SEED, "sizes": cfg,
-        "python": platform.python_version(), "cpus": os.cpu_count(), "workers": runtimes.get("collect_workers", args.workers),
+        "python": platform.python_version(), "cpus": os.cpu_count(), "workers": runtimes.get("collect_workers") or runtimes.get("first_collect_workers") or args.workers,
         "versions": D.decoder_versions(),
         "seven_segment_model": {k: v for k, v in ssd.items() if k != "dir"} | {
             "file": "7seg.traineddata", "repo": "https://github.com/Shreeshrii/tessdata_ssd",
