@@ -22,7 +22,7 @@ because the MTP terms are ASSUMED. **The scored AI rows assume 0 voice false acc
 |---|---|---|---|---|---|
 | R-AI-4 recall 0.716 (0.75) | 4.2 | performance | R-AI-5 before commit 0.732 (0.85) | 4.9 | performance |
 | R-AI-5 before commit 0.576 (0.6) | 4.1 | performance | R-AI-4 recall 0.802 (0.9) | 4.8 | performance |
-| R-WER-1 head mass 219 g (130) | 3.4 | performance | R-DSP-7 0.301 deg (0.3), grade 0.25 | 4.5 | mostly evidence |
+| R-WER-1 head mass 219 g (130) | 3.4 | performance | R-DSP-7 0.301 deg (0.3), grade 0.25 | 4.5 | performance (mostly the 0.25 grade) |
 | R-AI-6 false alarms 1.20/h | 2.9 | evidence | R-WER-1 head mass 358 g (200) | 3.6 | performance |
 | R-AI-8 protected 0.598 (0.7) | 2.5 | performance | R-AI-6 false alarms 0.89/h | 2.8 | evidence |
 | R-SNS-5 no connected tool | 2.0 | performance | R-AI-8 protected 0.747 (0.9) | 2.7 | performance |
@@ -71,9 +71,9 @@ Schedule
 
 ## Build status
 
-**LoFi: build-triggered (P1); orderable today.** Rev 1.3 keeps the rev 1.2 order sheet: 14 lines, $952.44 + shipping;
-worst case $984.27 <= $1,000 (named-seller rule). The order kill facts killed nothing: (A) unknown, (B) go, (C) unknown
-for line 6 only (ask Arducam which SKU is the CM3 kit), (D) go.
+**LoFi: build-triggered (P1); orderable today.** Trigger recorded at rev 1.1 on 2026-12-05, kept at rev 1.2 and 1.3
+(same order sheet): 14 lines, $952.44 + shipping; worst case $984.27 <= $1,000 (named-seller rule). The order kill
+facts killed nothing: (A) unknown, (B) go, (C) unknown for line 6 only (ask Arducam which SKU is the CM3 kit), (D) go.
 - **Order day:** re-price every line (dated copy) and apply a named cut if over $1,000. Apply for Even alpha access
   or rent a G2 A ($49/month) before buying the $599 unit. Also needed: an Android 12+ phone (not in the BOM) and a
   PETG printer.

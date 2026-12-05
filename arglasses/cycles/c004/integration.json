@@ -1,0 +1,66 @@
+{
+ "cycle": 4,
+ "integ": {
+  "tests_pass": true,
+  "score_before": {
+   "lofi": {
+    "score": 62.6,
+    "claimed": 88.9,
+    "evidence": 48.5
+   },
+   "hifi": {
+    "score": 61,
+    "claimed": 92,
+    "evidence": 47.4
+   }
+  },
+  "score_after": {
+   "lofi": {
+    "score": 60.9,
+    "claimed": 85.5,
+    "evidence": 52.5
+   },
+   "hifi": {
+    "score": 58.4,
+    "claimed": 89.5,
+    "evidence": 47.2
+   }
+  },
+  "summary": "Both tiers dropped for honest reasons. The AI rows now score live step attribution (P4b) instead of the oracle step. That costs about -2.7 on LoFi and -3.0 on HiFi; the live attributor II wins back +0.4 / +0.9, and a derived asr_ok_over_spec adds +1.2 to LoFi. The designers also kept their misses rather than hiding them: LoFi rev 1.3 has R-AI-1 at 664 ms against 600 on an ASSUMED detect and a sourced R-SAF-4 fail; HiFi rev 2.1 has R-DSP-7 at 0.301 deg with its grade halved to 0.25 because the MTP terms are ASSUMED. Evidence % crosses a P13 series break (value-weighted subtrees). Compare it with the re-base on the cycle-3 designs (52.0% / 49.2%), not with the cycle-3 line. The R-AI-7 real-timeline replay is DRYRUN and unscored: LoFi 12.99/h and HiFi 11.50/h against targets of 10 and 5. When it becomes scored under P16-2 next cycle, it costs about -0.3 / -0.6. The integration applied the three cycle-4 patches (eval/score.py x2, calc/metrics.py P14(b)), added the P14(b) acceptance test and fixed one docstring; pytest gives 1,409 passed, 1 skipped, 0 failed, and nothing was reverted. cycles/cycle-004.md, STATE.md (118 lines) and backlog.md were written. The backlog gains B-92 to B-108 plus the cycle-4 Done rows, and is re-ranked with the builder slot as B-11 then B-103.",
+  "reverted": [],
+  "next_focus": [
+   "LoFi builder slot (P1): B-11 Android relay backend and live camera/OCR input loop, then B-103",
+   "P16-2 R-AI-7 replay switch (B-92) with replay files at the integrated commit (B-106); rule question P18 first",
+   "LoFi rev 1.4 (B-76/B-100/B-101): raise mass.head.carrier to the drawn 25.97 g (Rule 4), R-AI-1 under 600 ms with a sourced time, named budget cut",
+   "R-AI performance gaps: B-93 (P4a, attribution hold, P19 step-tag guard), then B-94/B-95 and B-28",
+   "HiFi rev 2.2 (B-77): 50 mm layout rule for an R-DSP-7 pass, driver-board quote to raise grade 0.25",
+   "Cycle-5 rule review P17-P24, then grader remainders B-75, B-46, B-79"
+  ],
+  "commit_message": "arglasses: cycle 4 - live attribution scored (LoFi 60.9, HiFi 58.4, honest), P12-P15 grader with P13 evidence series break, route-C CAD and M1/M3/M4 harnesses, P16 replay line"
+ },
+ "audit": {
+  "problems_found": [
+   "STATE.md gap table labelled HiFi R-DSP-7 (gap 4.5) 'mostly evidence'; eval/scorecard.md labels it 'performance' (credit 0.9993 < 1).",
+   "STATE.md Build status had dropped the build-trigger record date that CYCLE.md requires (trigger recorded at rev 1.1 on 2026-12-05, kept since).",
+   "cycle-004.md Rule changes D2 did not list the new sim read with a default in assistant/sim/reads.py, ('ai.policy.label_matcher', LIT('exact'), None), from the 4-file P4b patch (evidence entries 10/66 -> 10/67 LoFi, 8/78 -> 8/79 HiFi). It shows in git diff 804270f -- assistant/sim/.",
+   "cycle-004.md had no Rule-changes entry for the non-empty Rule 3(4) diffs in assistant/sim/egress.py and net_benefit.py (step_tag written into reports) or the untagged.py docstring.",
+   "cycle-004.md F3 (procedure.py guard) gave only score/claimed. It lacked the R-AI-4..8, ask_probability_matching recall and per-procedure asks/h that Rule 3(1) asks for, even though they are in the report.",
+   "The rule changes that sim-model-constants-c4 lists (f_still 0.5 -> 0.84 ASSUMED and the text-only notes, proposed but not applied) were missing from 'Rule changes'. Only the ruling was logged.",
+   "Backlog was missing report issues and follow-ups: live-attribution-ii issue 7 (far-wrong-well and plate-offset error types) and follow-ups 7/12 (per-design ai.policy.resync key); sim-p4b-switch-c4 issue 4 (attribute.py docstrings still name live-bg-read-rate); lofi-rev1-3 F1/F6 (Vosk record into data/software-platforms.yaml or a P6 rule-2 change); hifi-rev2-1 issue 7 (LaValle 2014 UNVERIFIED), follow-up 6 (multi-tag FM-3 plate) and follow-up 7 (R-DSP-7 emission-duty and translation terms); the HiFi half of sim-model-constants-c4 issue 7 (text-channel association method); sim-model-constants-c4 issue 5 / F4 (pilot-protocol bg_read_per_min row and per-read f_still), F11 (more seeds) and the lup.lub.lu.se host; egooops-lab-replay F10 (recogniser study on wrongly executed steps); real-image-ocr-gap F9 (us.aws.cdn.hf.co parquet cross-check); engine-real-timeline-gates F5 (any-descendant before-commit diagnostic); pilot-session-scorer F9 (optional export --compare rerun); lofi-order-killfacts order-day follow-up (read the Even app version and keep the app off phones until M27 step 1).",
+   "B-53 gave the stale cycle-3 HiFi landed cost of $9,273.28; the scorecard gives $9,267.90 (rev 2.1).",
+   "B-76 said R-WER-1 is 'the largest LoFi performance gap'. In the scorecard it is third (3.4), after R-AI-4 (4.2) and R-AI-5 (4.1).",
+   "B-77 kept the stale text 'the IMX378 AF line grades 0 today'. Since rev 2.1 it is priced from an UNVERIFIED extract at grade 0.5."
+  ],
+  "fixes_made": [
+   "STATE.md: R-DSP-7 kind set to 'performance (mostly the 0.25 grade)' to match the scorecard. LoFi Build status now says 'Trigger recorded at rev 1.1 on 2026-12-05, kept at rev 1.2 and 1.3 (same order sheet)'. STATE.md is still 118 lines.",
+   "cycles/cycle-004.md D2: added the reads.py label_matcher read, its default, its source and the evidence-count change.",
+   "cycles/cycle-004.md: added D9 for the report-only and docstring sim changes (egress.py, net_benefit.py, untagged.py), sourced to sim-p4b-switch-c4 claims 20 and fixes 8.",
+   "cycles/cycle-004.md F3: added R-AI-4..8, apm recall and the per-procedure asks/h statement for the procedure.py guard change.",
+   "cycles/cycle-004.md: new section 'G. Proposed, not applied (sim-model-constants-c4)' covering f_still and the text-only notes, sourced to research/sim-model-constants-c4.md, with pointers to Integrator rulings 3 and B-105.",
+   "backlog.md: merged every missing issue and follow-up into existing rows: B-94 (far-wrong-well and plate-offset types), B-95 (resync key, attribute.py docstrings), B-66 (Vosk record), B-90 (LaValle), B-87 (multi-tag plate), B-88 (R-DSP-7 metric terms), B-77 (association method), B-104 (protocol 7.3 rows, optional compare rerun), B-105 (more seeds), B-107 (recogniser study), B-64(7) (parquet cross-check), B-81 (any-descendant diagnostic) and B-53 (Even app order-day note; hosts lup.lub.lu.se and us.aws.cdn.hf.co). The header's merged-row list now includes B-87 and B-88. No new ids were created; B-92 to B-108 are confirmed unique and never used before (the previous maximum was B-91).",
+   "backlog.md: B-53 HiFi landed cost corrected to $9,267.90 (rev 2.1). B-76 gap ranking corrected. B-77 IMX378 grade text corrected."
+  ],
+  "tests_pass": true,
+  "ok": true
+ }
+}

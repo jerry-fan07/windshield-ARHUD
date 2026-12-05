@@ -456,7 +456,11 @@ Source: `cycles/c004/rule-review.md` "Applied by the orchestrator" and the verdi
 1. Rule 3 (1) **P14(b)/(a)**: tool kinds and ranges only from counted entries; `_sum_ms` uses `is_summand`. Sims
    byte-identical.
 2. Rule 3 (2) **P4b switch**: `run.STEP_TAG = "live"` is scored (pre-approved in cycle 3). Honest regression at 300
-   runs with (3): LoFi 62.6 -> 59.9, HiFi 61.0 -> 58.0 (cycle-3 estimate -2.6 / -2.8).
+   runs with (3): LoFi 62.6 -> 59.9, HiFi 61.0 -> 58.0 (cycle-3 estimate -2.6 / -2.8). It used the 4-file patch of
+   `cycles/c003/live-step-attribution.md`, which adds a new sim read with a default to `assistant/sim/reads.py`:
+   `("ai.policy.label_matcher", LIT("exact"), None)` (the default is
+   `data/live-attribution.yaml#live-attributor-policy.matcher_default`); evidence entries LoFi 10/66 -> 10/67, HiFi
+   8/78 -> 8/79 before P13. Source: `cycles/c003/rule-review/P4.md`, c004/sim-p4b-switch-c4 Rule changes 2.
 3. Rule 3 (3) **score_run pre-cue lower bound** (`s.start <= a.t <= lead`). Oracle R-AI-8 unchanged by it (0.719 /
    0.859 at the switch state; 0.753 / 0.859 final, oracle cued_only_before_step_start 0); live R-AI-8 0.565 / 0.750 ->
    0.541 / 0.706 at the switch state, 0.582 / 0.706 final.
@@ -471,6 +475,10 @@ Source: `cycles/c004/rule-review.md` "Applied by the orchestrator" and the verdi
    json. The scored headline rests on it (Scores).
 8. `live_run.constants()` reads bg_read_per_min only from model.yaml. Text-only model.yaml blocks (in_view_display,
    assoc_err, cue_lead_frac, p_notice, asr srcs and notes): no value or grade change.
+9. Report-only and text-only sim code (Rule 3(4) path, no numeric change, no score effect): `assistant/sim/egress.py`
+   runs at `run.STEP_TAG` and writes `step_tag` into its report; `assistant/sim/net_benefit.py` copies the sim's
+   `step_tag` into its report; `assistant/sim/untagged.py` docstring names model.yaml bg_read_per_min as the
+   background rate. Source: c004/sim-p4b-switch-c4 claims 20 and fixes 8.
 
 ### E. Live attributor (live-attribution-ii; glasses code, scored since D2; both tiers)
 
@@ -491,12 +499,22 @@ a plate-map counter with WELL_MAX_SKIP 1 ASSUMED and two-dispense confirmation o
    reproduce 1eccb8a byte for byte; **no opt-in is adopted** (none passes P16 5(a) and item 8).
 3. **Procedure text guard** (guard-procedure-text; Rule 3(4) path `assistant/procedure.py`): `validate()` runs
    `guard.check` on procedure text; no procedure file, step, error key or setting changed; sims byte-identical
-   (LoFi 62.6 / 88.9, HiFi 60.8 / 91.6 on the frozen 1eccb8a snapshot).
+   (frozen 1eccb8a snapshot, 100 runs, seed 7: LoFi 62.6 / 88.9, R-AI-4..8 0.813 / 0.707 / 0.97 / 3.5 / 0.729,
+   ask_probability_matching recall 0.604; HiFi 60.8 / 91.6, 0.868 / 0.831 / 0.63 / 3.67 / 0.851, recall 0.626;
+   every procedure's asks/h unchanged, table in c004/guard-procedure-text).
 4. **Safety guard** `assistant/guard.py` (not a Rule 3(4) path): new rule `b.person_closed_rii` (59 -> 60 rules).
    Source: 14 CFR 121.371(a), (c), (d) and 121.380(a)(1), eCFR 2026-12-02.
 5. **EgoOops replay files** (egooops-lab-replay; Rule 3(4) path `assistant/replay/`): new unscored `egooops.py`,
    `EGOOOPS.md`, one data record no design reads, and a no-tuning guard test. No score effect; any later use needs its
    own entry plus a non-EgoOops source or a held-out video half (P16 item 7).
+
+### G. Proposed, not applied (sim-model-constants-c4; source `research/sim-model-constants-c4.md`)
+
+1. `f_still` 0.5 -> 0.84 with the src kept ASSUMED (grade 0 -> 0); not applied this cycle (model.yaml belonged to
+   sim-p4b-switch-c4); the derived alternative is not adopted (Integrator rulings 3). Inert under today's per-frame
+   blur model; it goes live with the per-event draw (B-105).
+2. Text only: note additions for `in_view_display`, `assoc_err` and `cue_lead_frac`, and the replacement-measurement
+   src text for `bg_read_per_min` (stays ASSUMED). Not applied; B-105.
 
 ## Integrator rulings
 
