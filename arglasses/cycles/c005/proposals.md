@@ -5,8 +5,8 @@ cycle-4 rule-review residuals (`cycles/c004/rule-review.md`, "Residuals for cycl
 questions a fixer left for a judge, ruling gaps that block a scheduled switch (P16-2), and open levers. Each goes
 through `cycle/rulereview.workflow.js` (two red-team lenses and a judge) before the cycle-5 planner reads it.
 
-**Baseline.** Judges and reviewers run privately on a frozen copy of commit `BASE_SHA` (the tree after every cycle-4
-item and lane landed): `d=$(mktemp -d) && git -C /home/user/windshield-ARHUD archive BASE_SHA arglasses | tar -x -C $d`,
+**Baseline.** Judges and reviewers run privately on a frozen copy of commit `810be0e` (the tree after every cycle-4
+item and lane landed): `d=$(mktemp -d) && git -C /home/user/windshield-ARHUD archive 810be0e arglasses | tar -x -C $d`,
 then work in `$d/arglasses` with `export ARGLASSES_OUT=$(mktemp -d)`. Never run on the shared working tree: the cycle-4
 integrator is applying `eval/` patches there (they change no score). Report both tiers' score / claimed / evidence
 before and after, from that copy.
