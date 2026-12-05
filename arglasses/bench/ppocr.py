@@ -723,9 +723,10 @@ def run_meta(cfg: dict, models: list[str], timing: dict, wall_s: float, n_cells:
         "rec_shape": list(REC_SHAPE),
         "text_normalisation": "unicodedata NFKC on every read, then bench/lookalike.py match() / parse() unchanged",
         "versions": versions(), "workers": workers, "onnxruntime_threads": {"intra_op": 1, "inter_op": 1},
-        "timing": tm, "wall_s": round(wall_s, 1),
-        "wall_s_note": "wall time of the last run segment only; a run resumed from a checkpoint does not count the "
-                       "earlier segments (read_wall_s_sum sums the det + rec wall time of every read)",
+        "timing": tm, "wall_s": round(wall_s, 1) if wall_s is not None else None,
+        "wall_s_note": "wall time of the last run segment only (None when finalised from a checkpoint with "
+                       "--checkpoint-only); a run resumed from a checkpoint does not count the earlier segments "
+                       "(read_wall_s_sum sums the det + rec wall time of every read)",
         "read_wall_s_sum": round(sum(v[0] + v[1] for v in timing.values()), 1), "cells": n_cells,
         "renders": len({(r["part"], r["text"], r["style"], r["deg"], r["h"], r["i"]) for r in rows}),
         "reads": len(rows),
@@ -835,7 +836,7 @@ def main(argv=None):
         rows, timing, wall = collect(cells, models, a.workers, Path(a.checkpoint) if a.checkpoint else None,
                                      run=not a.checkpoint_only)
         write_raw(out / "raw.csv.gz", rows)
-        meta = run_meta(cfg, models, timing, wall, len(cells), rows, a.workers)
+        meta = run_meta(cfg, models, timing, None if a.checkpoint_only else wall, len(cells), rows, a.workers)
         meta["cpu_timing"] = cpu_timing(models, pairs, cases)
     res = analyse(rows, pairs, cases, models, meta["config"]["n"])
     res = {"meta": meta, **res}
@@ -1236,7 +1237,9 @@ def report(res: dict) -> str:
       f"BASE_SEED {meta['base_seed']}) |")
     a(f"| det + rec wall time summed over every read | {meta.get('read_wall_s_sum', 0) / 3600:.2f} h "
       f"({meta['workers']} worker process(es), 1 onnxruntime thread each, shared CPU) |")
-    a(f"| wall time, last run segment | {meta['wall_s']:.0f} s |")
+    a("| wall time, last run segment | " + (f"{meta['wall_s']:.0f} s" if meta.get("wall_s") is not None
+                                             else "n/a (finalised from the checkpoint; see bench/PPOCR.md Runtime)")
+      + " |")
     v = meta["versions"]
     a(f"| software | Python {v['python']}, onnxruntime {v['onnxruntime']}, OpenCV {v['opencv']}, numpy {v['numpy']}, "
       f"rapidocr-onnxruntime {v['rapidocr-onnxruntime']}, onnxocr {v['onnxocr']}, pyclipper {v['pyclipper']}, "

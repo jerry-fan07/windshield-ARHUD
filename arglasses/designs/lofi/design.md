@@ -102,7 +102,7 @@ accessories to be tested "assembled with the original complete device in the as-
 high-velocity + 1 lateral + 1 ignition device), or (C) remove every attachment. Rev 1.2 takes (C). The wear gate records
 it as NO-ATTACH (section 6a).
 
-**Head-worn parts** (each a BOM line; `head_worn` true in bom.csv except the PETG spool, whose printed parts are worn):
+**Head-worn parts** (each a BOM line with `head_worn` true in bom.csv; the PETG line is marked true because it is the priced source of the printed carrier and strap clips, though the spool stays at the printer):
 
 | Part | BOM line | Rides on | Touches the protector? |
 |---|---|---|---|
@@ -189,20 +189,34 @@ raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway, read 2026-12-04/05).
   required. works on official firmware(v2.2.20)". Its usage steps are written for Windows; Linux appears only in the
   liblc3 build steps (`linux_tested`: not stated).
 - Text: `POST /api/display {text}`, "Fast text (lowest latency)". The call only enqueues the text and returns
-  `"queued": true`. A queue loop sleeps `text_queue_interval_ms` (default 100), then sends the newest pending text per
-  container; BLE packets are spaced by `ble_packet_gap_ms` 8. So a cue waits 0-100 ms (50 ms mean) before the BLE
-  write, and a newer cue for the same container replaces an unsent older one (coalescing). The engine therefore uses one
-  container per cue class, so an ALERT never overwrites an unsent CUE.
-- Microphone: `glasses.mic_audio` WebSocket events carry base64 LC3 frames (16 kHz, 10 ms, 40 B per frame). They are
-  decoded on the Pi with Google liblc3 (Apache 2.0, a git submodule of the gateway). `glasses.touch` events (taps and
-  swipes) also arrive.
+  `"queued": true`. A queue loop sleeps `text_queue_interval_ms` (default 100), then pops one pending container update
+  (the oldest-queued container, holding its newest text) and sends it; BLE packets are spaced by `ble_packet_gap_ms` 8.
+  Fast text always writes the single full-screen container (`_display_fast_text` →
+  `_queue_even_hub_command(container_id=text_container_id)` in `mentraos/g2/client.py`; API.md: "Clients cannot provide
+  containerID values"), so a cue waits 0-100 ms (50 ms mean) before the BLE write, and a newer POST replaces any unsent
+  one. A POST equal to the text already shown is skipped.
+- **Cue ordering rule (engine).** Because one container carries every cue, the engine never POSTs a lower-class cue
+  within one queue interval of an unsent ALERT. If both are due together it posts one merged text, ALERT first, and it
+  re-POSTs an ALERT that a later POST replaced. Separate containers would need the layout path (`POST /api/display
+  {elements}`), where each extra pending container waits one more interval (up to 2i); that path is not used.
+- Page rebuilds: `_display_fast_text` also calls `_ensure_startup_page` and `_force_rebuild_if_dashboard_visible`, so the
+  first cue after connecting, and any cue sent while the G2 dashboard is up, rebuilds the page first. M1 times both.
+- Microphone: `glasses.mic_audio` WebSocket events carry base64 LC3 data (16 kHz, 10 ms, 40 B per frame; up to 200 B
+  per event, `frame_size`). They are decoded on the Pi with Google liblc3 (Apache 2.0, a git submodule of the gateway).
+  The gateway drops an audio packet identical to the one before ("Duplicate consecutive audio frames are suppressed",
+  API.md; `_handle_audio_data` in client.py), so steady sound such as silence can leave gaps: the decoder inserts
+  silence for each missing 10 ms frame before Vosk, and M27 step 1 counts decoded frames per second against 100.
+  `glasses.touch` events (taps and swipes) also arrive.
 - Security: the gateway listens on 0.0.0.0, port 8765, by default, and a blank `api_key` disables auth; MCP is off by
   default. The build binds it to 127.0.0.1 (or sets an `api_key`) and leaves MCP off.
 - One BLE host at a time: the README says to turn the phone's Bluetooth fully off and force-close the Even app first, or
   the gateway may not detect the glasses. The Even app also updates the G2 firmware. The current G2 firmware is 2.4.0
   (research/g2-display-path.md, UNVERIFIED), newer than the v2.2.20 the gateway names. Whether the gateway works on the
-  delivered unit's firmware is M27 step 1 (Q3). If it does not, the Pi-host branch has a second community host,
-  even-g2-js, verified on firmware 2.4.0.24 from Chrome on macOS (`#g2path-even-g2-js`); Linux is listed but unverified.
+  delivered unit's firmware is M27 step 1 (Q3). So, on arrival and before any Even-app pairing if setup allows, record
+  the firmware version and run the gateway; record the version again after onboarding (research/g2-display-path.md,
+  arrival step 2). If the gateway fails, the Pi-host branch has two other community hosts: even-g2-rs (Rust, "real Even
+  G2 hardware over Linux BlueZ", `#g2path-even-g2-rs`; firmware not stated), the better fit for a Pi, and even-g2-js,
+  verified on firmware 2.4.0.24 from Chrome on macOS (`#g2path-even-g2-js`; Linux listed but unverified).
 
 **Co-primary: an Android app on the Even enterprise SDK** (`#g2path-enterprise-enablement`).
 
@@ -211,10 +225,11 @@ raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway, read 2026-12-04/05).
   README, read). Each developer account includes three free device licences for development and testing.
 - The enterprise route uses GATT service `...8450`, with "No old-service fallback". A community map of stock firmware
   lists no 8450 service (UNVERIFIED).
-- **Even installs the first enterprise image; `startOta` cannot.** The SDK's G2 OTA requires that "The pair must be
-  READY" (`ota_requires_ready_pair`), and READY needs the 8450 service. So `startOta` can only update a unit that already
-  runs enterprise firmware. How Even installs the first image is not published (`first_enterprise_image_install_route`,
-  ASSUMED until Even answers).
+- **`startOta` cannot install the first enterprise image.** The SDK's G2 OTA requires that "The pair must be READY"
+  (`ota_requires_ready_pair`), and READY needs the 8450 service. So `startOta` can only update a unit that already runs
+  enterprise firmware. Even supplies Enterprise-enabled firmware after approval (README step 3); how, and by whom, the
+  first image is installed on a retail unit is not published (`first_enterprise_image_install_route`, ASSUMED until
+  Even answers).
 - No vendor cloud at runtime: "our servers are not part of the runtime connection between your app and the glasses"
   (Even SDK announcement, read 2026-12-04). The phone is in the display path.
 
@@ -228,7 +243,7 @@ decide 5 + the display terms below; transfer and decide are ASSUMED (M3, M4).
 |---|---|---|---|
 | Gateway, default queue interval 100 ms (the params value) | queue 50 mean + BLE ack 176 + frame 17 | **583** mean, 633 at the longest queue wait | the mean meets; the longest wait fails |
 | Gateway at a queue interval of i ms | queue i/2 + 176 + 17 | 533 + i/2 mean, 533 + i worst | both meet for i ≤ 67; whether values below 100 are stable is not documented (M1 sweep) |
-| Pi host with no queue (calling the gateway's client directly) | 176 + 17 | 533 | meets |
+| Pi host with no queue (a patched gateway that writes the BLE command directly; the stock fast-text path always queues) | 176 + 17 | 533 | meets |
 | Enterprise SDK app on a phone (co-primary) | relay 10 + 176 + 17 | 543 | meets |
 | Even Hub (third) | relay 10 + text-update call 83 + 17 | 450 (call time, not paint; UNVERIFIED) | meets on paper |
 
@@ -240,7 +255,10 @@ Every display figure is an acknowledgement or call time, not a photon time.
 branches, measured from the app's `updateText` call. It is measured at the default interval (100 ms) and at the minimum
 stable interval (sweep 100 / 50 / 20 / 8 ms; "stable" means no dropped or reordered cue in 1,000 sends). On paper the
 default gives 243 ms mean and 293 ms at the longest wait, so the default is expected to fail at p95, and the build sets
-the minimum stable interval.
+the minimum stable interval. M1 also times: an ALERT then a CUE posted 20 ms apart (the ALERT must render, under the
+ordering rule above); the first cue after connecting; a cue sent while the G2 dashboard is visible (both rebuild the
+page); and every run under full load, with `glasses.mic_audio` streaming and a crop upload every 5 s over 2.4 GHz
+Wi-Fi, because the Pi 5's one radio carries both BLE and Wi-Fi.
 
 **Is a phone still needed?** Not for display or voice. The Pi needs internet only for the VLM checks: site Wi-Fi, or a
 phone used as a hotspot with its Bluetooth off. Without internet the OCR, 2D-code, task-graph and voice paths still run.
@@ -265,18 +283,22 @@ MemTotal on the board is lower (firmware and kernel reservations, not published)
 | zxing-cpp binarised image | 11.9 | 1 B/px at 4608 x 2592; a lower bound | read: https://raw.githubusercontent.com/zxing-cpp/zxing-cpp/master/core/src/BitMatrix.h |
 | **Vosk small-en-us-0.15 runtime** (new) | **300** | "about 300Mb of memory in runtime" for small models | read: https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md |
 | **liblc3 decoder state** (new) | 0.003 | about 3 kB per channel: `LC3_DECODER_MEM_T(10000, 16000)`, 740 float entries plus the struct; liblc3 "does not rely on any dynamic memory allocation" | derived from https://raw.githubusercontent.com/google/liblc3/main/include/lc3.h and lc3_private.h (read 2026-12-05; LP64 assumed on aarch64) |
-| **Sum, 2 buffers** | **1,009** | **1,138 MB free = 53.0%** | |
-| Sum, 6 XBGR8888 video-default buffers | 1,272 | 875 MB free = 40.8% | |
+| **men-g2-ble-gateway process, MCP off** (new, fixer) | 80 | CPython with aiohttp, bleak, Pillow and PyYAML; `gateway_mcp` (fastmcp) is imported only when MCP is enabled (`gateway_server.py` line 183, read 2026-12-05). Context, not a Pi figure: importing those four packages in CPython 3.13.18 on x86_64 in this sandbox took RSS from 10.7 to 39.8 MB (fixer; a red-team run saw 50.1 MB) | ASSUMED: not published; replace with M28 (`ps` RSS of the gateway process) (0) |
+| **Sum, 2 buffers** | **1,089** | **1,058 MB free = 49.3%** | |
+| Sum, 6 XBGR8888 video-default buffers | 1,352 | 795 MB free = 37.0% | |
 
-- **Not published, so not in the sum:** the gateway's Python runtime (bleak, aiohttp, Pillow and fastmcp imports),
-  Python and numpy, the Picamera2 and libcamera runtime, the CMA reservation, zxing's working set beyond the bitmap, and
-  the engine.
-- **The 30% rule** allows up to 1,503 MB used (0.7 x 2,147). The unpublished items must stay under **494 MB** (two
-  buffers) or **231 MB** (six buffers). Rev 1.1 had 794 / 531 MB of margin; Vosk takes 300 MB of it.
+- **Not published, so not in the sum:** the engine's Python and numpy, the Picamera2 and libcamera runtime, the CMA
+  reservation and zxing's working set beyond the bitmap.
+- **The 30% rule** allows up to 1,503 MB used (0.7 x 2,147). The unpublished items must stay under **414 MB** (two
+  buffers) or **151 MB** (six buffers). Rev 1.1 had 794 / 531 MB of margin; Vosk takes 300 MB of it and the gateway
+  line 80 MB.
 - **Fallback if M28 fails, in order:** (1) two camera buffers, never the six-buffer default; (2) Vosk off, with step
-  confirmation by a G2 temple tap (`glasses.touch` events), which frees about 300 MB; (3) the 4 GB board
-  (`data/lofi-parts.yaml#rpi-5-4gb`, $110 PiShop, $130 Adafruit, extracts): BOM $977.85, but worst case **$1,025.23**
-  (> $1,000), so a failure after step 2 re-opens the budget review. It is not a silent swap.
+  confirmation by a G2 temple tap (`glasses.touch` events), which frees about 300 MB, but only where the tap is allowed
+  and works: never at BSL-2 (section 7a step 5: no gloved hands on a G2 that cannot be disinfected), and elsewhere only
+  if M23 shows the touch area reachable past the OG110AF temple with nitrile and mechanic's gloves. Otherwise a failed
+  M28 goes straight to (3); (3) the 4 GB board (`data/lofi-parts.yaml#rpi-5-4gb`, $110 PiShop, $130 Adafruit,
+  extracts): BOM $984.94, but worst case **$1,029.02** (> $1,000), so a failure at this step re-opens the budget
+  review. It is not a silent swap.
 
 ## 3. Trade tables
 
@@ -284,15 +306,15 @@ MemTotal on the board is lower (firmware and kernel reservations, not published)
 
 | Option | Display | Camera at 2 mm / 40 cm | Compute and text path | Vendor cloud in display path | BOM (excl. phone) | Verdict |
 |---|---|---|---|---|---|---|
-| **A. Chosen:** G2 A + CM3 on a strap carrier over the LAN extender + Pi 5 2 GB CPU + **Pi-hosted gateway** + Haiku crops | 576 x 288 canvas, 27.5°, 1,200 nits, T 0.88 with protector, 36 g | 20.0 px full-res, autofocus 10 cm, 14.35 fps | Pi 5 CPU OCR 250 ms; gateway on the Pi → BLE | No (no app, no cloud) | **$945.35** (worst $980.48) | Meets budget, label_px and the mean latency. Head mass 218.8 g (target 130). Not ethanol-cleanable. No hot swap. Depends on the gateway working on the delivered firmware (M27 step 1) and on M28 (RAM). |
-| A-co (co-primary): as A, text through an Android app on the Even enterprise SDK | same | as A | Pi → Wi-Fi socket → app → BLE; 543 ms | No (first-party statement); the phone is in the path | as A ($0 SDK, three free licences) | Vendor-supported. Needs Even's approval and an Even-installed first enterprise image (`startOta` cannot install it). Used if the gateway fails M27 step 1 or M1. |
+| **A. Chosen:** G2 A + CM3 on a strap carrier over the LAN extender + Pi 5 2 GB CPU + **Pi-hosted gateway** + Haiku crops | 576 x 288 canvas, 27.5°, 1,200 nits, T 0.88 with protector, 36 g | 20.0 px full-res, autofocus 10 cm, 14.35 fps | Pi 5 CPU OCR 250 ms; gateway on the Pi → BLE | No (no app, no cloud) | **$952.44** (worst $984.27) | Meets budget, label_px and the mean latency. Head mass 218.8 g (target 130). Not ethanol-cleanable. No hot swap. Depends on the gateway working on the delivered firmware (M27 step 1) and on M28 (RAM). |
+| A-co (co-primary): as A, text through an Android app on the Even enterprise SDK | same | as A | Pi → Wi-Fi socket → app → BLE; 543 ms | No (first-party statement); the phone is in the path | as A ($0 SDK, three free licences) | Vendor-supported. Needs Even's approval and Enterprise-enabled firmware on the unit, which Even supplies by an unpublished route (`startOta` cannot install it). Used if the gateway fails M27 step 1 or M1. |
 | A-fallback (third): as A with an Even Hub app | same; Even Hub canvas 576 x 288 (`data/cots-display-glasses.yaml#even-hub-sdk`) | as A | app inside the Even consumer app on the phone; 450 ms call-time proxy | Even app in the runtime path; cloud open (Q1) | as A | Only if both branches above fail. |
-| **B. G2 A + Arducam B0471 16 MP IMX519 USB 3 UVC camera** | as A | 20.5 px full-res; 9 fps (docs; product page 8, CONFLICT), capture ≥ 111 ms | USB 3: 296 mA + fan within 600 mA | No | $129.99 (extract) replaces CM3 + U6248 + cable ($90.69 order, $95.43 worst): BOM **$984.65**, worst **$1,015.04** ($1,030.04 at the struck-through $144.99) | **Not adopted:** worst case over $1,000; module mass not published; a USB 3 cable from the forehead to the belt is a new risk. `data/lofi-parts.yaml#arducam-b0471-imx519-usb3`; [Arducam USB3 UVC docs](https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/) (read). |
+| **B. G2 A + Arducam B0471 16 MP IMX519 USB 3 UVC camera** | as A | 20.5 px full-res; 9 fps (docs; product page 8, CONFLICT), capture ≥ 111 ms | USB 3: 296 mA + fan within 600 mA | No | $129.99 (extract) replaces CM3 + U6248 + camera cable + Cat6 cable ($94.48 order, $99.22 worst): BOM **$987.95**, worst **$1,015.04** ($1,030.04 at the struck-through $144.99) | **Not adopted:** worst case over $1,000; module mass not published; a USB 3 cable from the forehead to the belt is a new risk. `data/lofi-parts.yaml#arducam-b0471-imx519-usb3`; [Arducam USB3 UVC docs](https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/) (read). |
 | B2. Arducam B0290 16 MP IMX298 USB 2 | as A | 22.2 px and 10 fps only in an HTML-commented block of the selection guide | 200 mA + fan | No | $49.99-89.99 (extracts); worst **$975.04** | **Not adopted:** resolution and field not on any rendered page; mass not published. |
-| B3. Arducam B0474 12 MP IMX708 USB 3 | as A | 20.0 px if its full mode is 4608 px wide (extract) | 272 mA + fan | No | $144.99 (extract): BOM **$999.65**, worst **$1,030.04** | **Not adopted:** over $1,000 at the worst case; mass not published. |
-| C. Rokid Glasses all-in-one | green mono 480 x 398, 23° (UNVERIFIED), 49 g | 12 MP, 109° (UNVERIFIED): about 10-11 px if the sensor is about 4,000 px wide (ASSUMED) | apps on the phone (CXR-M SDK) | Not documented | $599 + protector $7 + retainer $8.99 ≈ $615 | Fails label_px. |
+| B3. Arducam B0474 12 MP IMX708 USB 3 | as A | 20.0 px if its full mode is 4608 px wide (extract) | 272 mA + fan | No | $144.99 (extract): BOM **$1,002.95**, worst **$1,030.04** | **Not adopted:** over $1,000 at order prices and at the worst case; mass not published. |
+| C. Rokid Glasses all-in-one | green mono 480 x 398, 23° (UNVERIFIED), 49 g | 12 MP, 109° (UNVERIFIED): about 10-11 px if the sensor is about 4,000 px wide (ASSUMED) | apps on the phone (CXR-M SDK) | Not documented | $599 + protector $7 + retainer $9.99 ≈ $616 | Fails label_px. |
 | D. Brilliant Labs Frame + Linux host | monocular, 640 x 400, 20° | 720p camera: too few pixels at 40 cm | Python BLE host, no phone | No | $349 + Pi + bank | Monocular; camera far short of label_px. |
-| E. Option A + Raspberry Pi AI HAT+ 13 TOPS | as A | as A | Hailo-8L local detection | No | $945.35 + $70 (UNVERIFIED launch price) = **$1,015.35** | Over budget. CPU OCR already meets R-AI-1 on paper. |
+| E. Option A + Raspberry Pi AI HAT+ 13 TOPS | as A | as A | Hailo-8L local detection | No | $952.44 + $70 (UNVERIFIED launch price) = **$1,022.44** | Over budget. CPU OCR already meets R-AI-1 on paper. |
 
 Sources: `data/cots-display-glasses.yaml#rokid-glasses`, `#brilliant-labs-frame`, `#even-realities-g2`;
 `data/sensing-compute-power.yaml#rpi-ai-hat-plus-13`; `data/lofi-parts.yaml#arducam-b0471-imx519-usb3`,
@@ -304,13 +326,13 @@ https://docs.arducam.com/UVC-Camera/USB2-UVC-Camera-Kit/Specs-and-Selection-Guid
 The camera and Tx board must ride on something that is not the protector. Options seen 2026-12-05 (search extracts
 unless marked):
 
-| Option | Price | Mass | Fit and risks | Verdict |
-|---|---|---|---|---|
-| **A. TELESIN GP-HMS-T04 head strap + printed PETG carrier**, with a 2-prong tab on the strap's 3-prong mount | **$7.34** (B&H 1652536-REG) | **80 g** (B&H spec extract) + carrier 8 g (ASSUMED, M9) | Elastic band 38 mm wide, with buckles; the circumference range is not published (M29). Pitch is set by the prong hinge and the carrier wedge. It rides above the ears, clear of the protector and the G2 temples. | **Chosen:** the cheapest strap with a published price and mass; nothing on PPE or on the G2. `data/lofi-parts.yaml#telesin-gp-hms-t04-head-strap` |
-| B. Fenix two-strap 25 mm headband + printed carrier | $12.77 sale, $15.96 (BatteryJunction, https://www.batteryjunction.com/products/fenix-headband) | not published | a lamp band with a top strap (less slip); a printed adapter replaces the lamp bracket | Rejected: dearer, and its mass would be a new ASSUMED leaf |
-| C. Carrier clipped to a G2 temple | $0 (printed) | about 8 g (as the carrier) | The G2 temple tip holds "the antenna, the processor, and the battery" (Even blog, read with curl 2026-12-05). The OG110AF would have to close over the carrier (a three-layer fit, M12). The camera would slip with the frame and load the G2 hinge, and the clip may cover the temple touch area. | Rejected |
-| D. Uline S-24620 ratchet face-shield headgear | $11 ($10 at 10+) (UNVERIFIED: search extract of https://www.uline.com/Product/Detail/S-24620/Safety-Glasses/Uline-Headgear) | not published | part of a face-shield system, so a camera on it is again an accessory question; a bare suspension is bulky | Rejected |
-| E. Clip on a site bump cap | — | — | Bump-cap instructions say "Do not modify or remove original component parts or adapt for the purpose of fitting attachments unless recommended" (UNVERIFIED: search extract of https://www.ergodyne.com/sites/default/files/2023-08/skullerz-8951-8952-bump-cap-instructions.pdf) | Rejected: modifies PPE |
+| Option | Price | Mass | Fit and risks | D3 goggle steps | Verdict |
+|---|---|---|---|---|---|
+| **A. TELESIN GP-HMS-T04 head strap + printed PETG carrier**, with a 2-prong tab on the strap's 3-prong mount | **$7.34** (B&H 1652536-REG) | **80 g** (B&H spec extract) + carrier 8 g (ASSUMED, M9) | Elastic band 38 mm wide, with buckles; the circumference range is not published (M29). Pitch is set by the prong hinge and the carrier wedge. It rides above the ears, clear of the protector and the G2 temples. | yes: the band and carrier stay on; the goggle strap runs below or over the band at the back; the carrier's lower edge must sit wholly above the goggle's top frame (M29) | **Chosen:** the cheapest strap with a published price and mass; nothing on PPE or on the G2. `data/lofi-parts.yaml#telesin-gp-hms-t04-head-strap` |
+| B. Fenix two-strap 25 mm headband + printed carrier | $12.77 sale, $15.96 (BatteryJunction, https://www.batteryjunction.com/products/fenix-headband) | not published | a lamp band with a top strap (less slip); a printed adapter replaces the lamp bracket | as A | Rejected: dearer, and its mass would be a new ASSUMED leaf |
+| C. Carrier clipped to a G2 temple | $0 (printed) | about 8 g (as the carrier) | The G2 temple tip holds "the antenna, the processor, and the battery" (Even blog, read with curl 2026-12-05). The OG110AF would have to close over the carrier (a three-layer fit, M12). The camera would slip with the frame and load the G2 hinge, and the clip may cover the temple touch area. | no: the clip would sit under the goggle's seal or strap, a gap and a three-layer fit | Rejected |
+| D. Uline S-24620 ratchet face-shield headgear | $11 ($10 at 10+) (UNVERIFIED: search extract of https://www.uline.com/Product/Detail/S-24620/Safety-Glasses/Uline-Headgear) | not published | part of a face-shield system, so a camera on it is again an accessory question; a bare suspension is bulky | no: face-shield headgear is a separate PPE system worn with or instead of the goggle | Rejected |
+| E. Clip on a site bump cap | — | — | Bump-cap instructions say "Do not modify or remove original component parts or adapt for the purpose of fitting attachments unless recommended" (UNVERIFIED: search extract of https://www.ergodyne.com/sites/default/files/2023-08/skullerz-8951-8952-bump-cap-instructions.pdf) | no: a camera on a bump cap is a PPE modification at every step | Rejected: modifies PPE |
 
 Also seen and not chosen (extracts): GoPro Head Strap 2.0 $24.99-26.99 (mass CONFLICT 96-136 g); Revo AC-AHSM-2 (88 g,
 price not shown); SmallRig 5724 $15.99-19.99 (50-65 cm, about 122 g); Ulanzi C098 (about 220 g). No source covers a
@@ -320,8 +342,8 @@ camera band worn with earmuffs or a bump cap. The strap sits above the earmuff c
 
 | Option | Price (worst) | Mass | FOD consequence (R-SAF-4) | Verdict |
 |---|---|---|---|---|
-| **Chums Universal Fit 3 mm rope cord on the G2 temple tips** | $8.99 Sportsman's ($9.99 worst) | 8.5 g (Campmor extract, "0.3 oz.") | The G2 hangs on its cord if it slips off. The moulded ends "fit nearly any size of eyewear frame" (extract); the end-size range and the G2 temple-tip thickness are not published, so the grip and any antenna or touch-area effect are M12 and M23. | **Chosen.** `data/lofi-parts.yaml#chums-universal-fit-3mm` |
-| Even G2 Chain (Even's own) | $79 (read with curl 2026-12-05, InStock) | not published | "keeps Even G2 close and easy to put on and take off"; attachment not published | Rejected: the worst case would be $1,049.49 |
+| **Chums Universal Fit 3 mm rope cord (adult) on the G2 temple tips** | $9.99 Campmor ($9.99 worst); the $8.99 Sportsman's p262281 listing is the youth size (MPN 12111100), excluded | 8.5 g (Campmor extract, "0.3 oz.") | The G2 hangs on its cord if it slips off. The moulded ends "fit nearly any size of eyewear frame" (extract); the end-size range and the G2 temple-tip thickness are not published, so the grip and any antenna or touch-area effect are M12 and M23. | **Chosen.** `data/lofi-parts.yaml#chums-universal-fit-3mm` |
+| Even G2 Chain (Even's own) | $79 (read with curl 2026-12-05, InStock) | not published | "keeps Even G2 close and easy to put on and take off"; attachment not published | Rejected: the worst case would be $1,053.28 |
 | Croakies Terra on the protector, G2 tethered to it by 2 printed clips (rev 1.1) | $10 | 14.2 g + 2 g clips | — | Removed: both are accessories on the rated protector (section 1a) |
 | No retainer | $0 | 0 | the G2 can fall as FOD | Rejected: fails R-SAF-4 |
 
@@ -335,12 +357,17 @@ Baseus EnerFill FC41 (73 Wh UNVERIFIED, 100 W)              [pocket, ~430 g]
       ├─ Pi SoC + RAM + Wi-Fi + BLE (G2 host)                4.0 W bare-board typical, not an OCR load (M16)
       └─ CAM/DISP 0 ─ 200 mm FFC ─> Arducam Rx ─ LAN ─> Tx board ─ 8 cm FFC ─> Camera Module 3
                                                             1.0 W extender (ASSUMED; M17) + 1.25 W camera (250 mA x 5 V)
-Even G2 A: own battery, charged in its case.    Phone: optional, own battery (hotspot only).
+Even G2 A: own battery, 0.744 Wh (UNVERIFIED), charged in its case.    Phone: optional, own battery (hotspot only).
 Sum of items: 6.55 W → runtime 9.0 h at 0.81 conversion (UNVERIFIED proxy; M15).
 Ceiling: 5 V x 3 A = 15 W → runtime ≥ 3.9 h. Quote runtime as 3.9-9.0 h until M16.
 ```
 
 The gateway uses the Pi's own BLE radio: no added part and no added load line.
+
+**The G2's own battery may set the shift.** The G2 holds 0.744 Wh
+(`data/cots-display-glasses.yaml#even-realities-g2.battery_wh`, UNVERIFIED); Even's FAQ says it "lasts up to 2 days on a
+single charge" (`#even-realities-g2.runtime_h`), for its own typical use. Rev 1.2 streams its microphones continuously over BLE to the gateway and updates text every few seconds, a load
+whose runtime is not published. System runtime is min(bank, G2); M16 logs the G2 battery every 10 min.
 
 ### No hot swap (power.hot_swap = false)
 
@@ -348,9 +375,9 @@ Hot swap needs a ≥ 65 W charger at the FC41 input (Baseus, extract), and the c
 
 | Item | $ | Source |
 |---|---|---|
-| Worst-case BOM (section 5b) | 980.48 | every line at its highest price seen |
+| Worst-case BOM (section 5b) | 984.27 | every line at its highest price seen |
 | Cheapest ≥ 65 W USB-C PD charger seen: Ugreen Nexode Air 65 W | 21.49 | UNVERIFIED: search extract of https://pcworld.com/article/3186086/ugreen-tiny-65w-gan-charger-is-22-now-and-it-comes-with-a-fast-cable.html (undated deal, seen 2026-12-04) |
-| **Total** | **1,001.97** | > $1,000 |
+| **Total** | **1,005.76** | > $1,000 |
 
 The rev 1.1 reasons still stand. Nothing is swapped: swapping the single pack reboots the Pi. Raspberry Pi's "happens
 seamlessly" note is about a multi-port supply's outputs, not a charger at a bank's input. M18 (20 plug cycles under
@@ -359,13 +386,17 @@ load) is needed before `hot_swap` could be true.
 ### Retention (R-SAF-4)
 
 - **The G2**, the electronic eyewear, is retained by its own Chums cord. If it slips off the nose it hangs at the neck.
-- **The camera, Tx board and carrier** ride on a buckled strap, and the LAN cable ties them to the belt node.
+  Whether the cord's ends grip the G2 temple tips is unpublished (end-size range and temple-tip thickness), so
+  `safety.retained` stays ASSUMED until M12 and M23.
+- **The camera, Tx board and carrier** ride on a buckled strap and are held only by it. The LAN cable is designed to pull
+  out of the Tx board under a snag (breakaway, below); it then stays plugged at the Rx end and hangs from the belt, and
+  the strap assembly stays on the head. Nothing on the carrier is a loose fastener (section 6 step 5).
 - **The protector is not retained.** Its cord was removed (section 1a). If it falls it is a $7 polycarbonate FOD item
   with no metal parts (MCR and Arbill, extracts). Mitigations, none of which touch it: it sits snug over the G2 (M12);
   it is checked at each donning; at aircraft work it goes on the wearer's own item list for the FOD walk-down. Whether
   R-SAF-4 ("Glasses are tethered or retained so they cannot become FOD") covers the protector is open question 4. If it
-  does, the only routes are a §5.6-documented retainer from MCR (none found) or a protector whose maker lists a
-  retainer.
+  does, the routes are an MCR statement that its 222 retainer was tested with the OG110AF as worn (section 1a), a
+  protector sold with a retainer, or `safety.retained` false.
 
 ### Head mass (R-WER-1)
 
@@ -392,18 +423,26 @@ R-WER-1), but the metric sums all head-borne mass, so strap-borne grams count th
 | # | From → to | Cable | Length | BOM line |
 |---|---|---|---|---|
 | C1 | Camera Module 3 → Tx board | 15-pin ribbon (kit) | 8 cm | 6 |
-| C2 | Tx board → Rx board | LAN cable (kit, 1 m CAT5E per Arducam's CSI-to-LAN kit doc), in two strap clips, then the nape, then a collar clip | 1 m (kit allows 15 m) | 6 |
+| C2 | Tx board → Rx board | Monoprice Cat6 patch cable, 24 AWG, in two strap clips, then the nape, then a collar clip, down the back to the pouch; the kit's own cable (1 m by analogy with Arducam's CSI-to-LAN bundle, UNVERIFIED) is a spare | 2.13 m (kit allows 15 m) | 14 |
 | C3 | Rx board → Pi 5 CAM/DISP 0 | 22-pin mini to 15-pin FFC | 200 mm | 7 |
 | C4 | FC41 → Pi 5 USB-C | built-in USB-C cable of the bank | not stated; if it does not reach the pouch, a 5 A cable is an order-day addition (M10) | 8 |
 | C5 | Active Cooler → FAN header | fan lead | built in | 3 |
 | — | G2 ↔ Pi | BLE, no cable | — | — |
+
+**Length budget (C2).** The cable runs forehead → strap band → back of the head → nape → down the back → belt pouch.
+A lower bound on that path from ANSUR II (half the head circumference + (stature − cervicale height − tragion to top of
+head) + waist back length; n 6,068; computed 2026-12-05 from the GitHub mirror cited in section 6 step 5, UNVERIFIED) is
+**855 mm at p50, 920 mm at p95, 948 mm at p99 and 993 mm at the maximum**, before the run inside the pouch to the Rx
+board and any slack for head flexion. A 1 m cable leaves under 100 mm at p95, so the link is the 2.13 m Cat6 cable (line
+14) and the spare length coils loose in the pouch (no ties). M10 checks it with a numeric pass line.
 
 **Strain relief (drawing value, section 6 step 5).** The 8 cm ribbon is held in a printed channel on the carrier. The
 LAN cable leaves the Tx board through a printed saddle on the carrier, then runs in two printed friction clips on the
 strap band (one at the temple, one at the back). A pull on the cable loads the strap, not the RJ45 socket or the ribbon.
 
 **Breakaway (M10).** A snag must pull the cable free before it moves the strap on the head. The Tx-end RJ45 plug has its
-latch tab cut off, so it holds by friction, and the strap clips and the collar clip are friction-only. Under a snag the
+latch tab cut off (on the Cat6 cable, not the spare kit cable), so it holds by friction, and the strap clips and the
+collar clip are friction-only. Under a snag the
 cable pulls out of the clips, then the plug leaves the Tx board. The Pi logs the camera loss and the G2 shows "camera
 link lost". Whether the Tx and Rx boards tolerate a hot unplug is not published (M10, M17).
 
@@ -414,7 +453,7 @@ link lost". Whether the Tx and Rx boards tolerate a hot unplug is not published 
 | Line | Part | Qty | Unit $ | Price evidence | Grade | Head-worn |
 |---|---|---|---|---|---|---|
 | 1 | Even Realities G2 A | 1 | 599.00 | Even product page, read 2026-12-05 | 1.0 | yes |
-| 2 | Raspberry Pi 5 2 GB | 1 | 77.50 | official list price, read; order source PiShop (Approved Reseller list read 2026-12-05) | 1.0 | no |
+| 2 | Raspberry Pi 5 2 GB | 1 | 77.50 | official list price, read, which Approved Resellers "abide by" as a published maximum; order source PiShop (Approved Reseller list read 2026-12-05); PiShop's own offer unread | 1.0 | no |
 | 3 | Active Cooler | 1 | 12.95 | PiShop, extract | 0.5 | no |
 | 4 | A2 microSD 32 GB | 1 | 24.95 | PiShop, extract | 0.5 | no |
 | 5 | Camera Module 3 | 1 | 29.25 | Adafruit, extract | 0.5 | yes |
@@ -422,27 +461,31 @@ link lost". Whether the Tx and Rx boards tolerate a hot unplug is not published 
 | 7 | Pi 5 camera cable 22-15 pin | 1 | 2.70 | Adafruit, extract | 0.5 | no |
 | 8 | Baseus EnerFill FC41 20K 100 W | 1 | 79.99 | Baseus regular price, extract | 0.5 | no |
 | 9 | MCR Safety OG110AF OTG protector | 1 | 7.00 | MCR shop, extract | 0.5 | yes |
-| 10 | **Chums Universal Fit 3 mm** (new) | 1 | 8.99 | Sportsman's, extract | 0.5 | yes |
+| 10 | **Chums Universal Fit 3 mm, adult** (new) | 1 | 9.99 | Campmor, extract | 0.5 | yes |
 | 11 | **TELESIN GP-HMS-T04 head strap** (new) | 1 | 7.34 | B&H, extract | 0.5 | yes |
-| 12 | Polymaker PETG 1 kg | 1 | 19.99 | Staples, extract | 0.5 | spool no; carrier yes |
-| 13 | Condor Gadget Pouch | 1 | 16.95 | Evike, extract (CONFLICT with $19.25 on 2026-12-04) | 0.5 | no |
-| | **Total** | | **945.35** | 72% of dollars read at 1.0; scorer 0.86 | | |
+| 12 | Polymaker PETG 1 kg | 1 | 19.99 | Staples, extract | 0.5 | yes (`head_worn` true: the carrier's priced line; the spool stays at the printer) |
+| 13 | Condor Gadget Pouch | 1 | 19.25 | Evike, extract (2026-12-04, minimum advertised price) | 0.5 | no |
+| 14 | **Monoprice Cat6 7 ft patch cable, 24 AWG** (new, fixer) | 1 | 3.79 | Monoprice, extract | 0.5 | yes (head end) |
+| | **Total** | | **952.44** | 71% of dollars at 1.0; scorer 0.86 | | |
 
-Every line has a seller, and no line grades 0. Each of the 11 lines at 0.5 names the refusing host, the tool and its
-error (curl 403 or WebFetch ENOTFOUND, 2026-12-05) in its record's `price_src` or, for line 5, in the BOM notes. The
-Croakies line is removed.
+Every line has a seller, and no line grades 0. Each of the 12 lines at 0.5 names the refusing host, the tool and its
+error (curl 403 from the sandbox proxy, no connection, or WebFetch ENOTFOUND, 2026-12-05; or "WebFetch not tried") in
+its record's `price_src` or, for line 5, in the BOM notes. The Croakies line is removed.
 
 **B-56 (Pi).** The Raspberry Pi Approved Reseller list for the United States
 (https://www.raspberrypi.com/resellers/?country=United+States, read via WebFetch 2026-12-05) lists PiShop.us. Seeed and
-Newegg are not on it. The PiShop page itself still refuses (curl 403, WebFetch ENOTFOUND), so the order price is the
-PiShop extract, equal to the official list price that was read
+Newegg are not on it. The PiShop page itself is not reachable (proxy 403, WebFetch ENOTFOUND), so the order price is
+the PiShop extract, equal to the official list price that was read
 (https://www.raspberrypi.com/news/price-increases-for-2gb-raspberry-pi-4-and-raspberry-pi-5/, $77.50 from 2026-10-01).
-The BOM cites that list price (`data/lofi-parts.yaml#rpi-5-2gb.list_price_usd`, grade 1.0). No authorised reseller's
-price page has been read, so that part of B-56 stays open. The Newegg $95.99 seller is still unnamed: www.newegg.com and
-www.klarna.com refuse curl.
+The same post says "These trusted partners abide by our official published maximum prices" (re-read via WebFetch
+2026-12-05), so $77.50 is a read ceiling at PiShop, and the BOM cites it (`data/lofi-parts.yaml#rpi-5-2gb.list_price_usd`,
+grade 1.0). **Acceptance 4's B-56 clause is not met:** no Approved Reseller's offer page was read (so PiShop's stock is
+unknown) and the Newegg $95.99 seller is still unnamed (www.newegg.com and www.klarna.com: proxy 403). Whether a maker's
+published maximum may back a reseller order line is open question 9; if the integrator rules not, the source column
+goes back to `.price_usd` (0.5) and R-BUD-1 evidence falls from 0.86 to 0.82.
 
-Headroom under $1,000: **$54.65** at order prices and **$19.52** at the section 5b worst case (it was $29.85 in rev
-1.1). That $19.52 is the headroom for the cycle-4 P8 confirm switch (section 5e).
+Headroom under $1,000: **$47.56** at order prices and **$15.73** at the section 5b worst case (it was $29.85 in rev
+1.1). That $15.73 is the headroom for the cycle-4 P8 confirm switch (section 5e).
 
 ### 5b. Worst case: every line at the highest price seen
 
@@ -454,7 +497,7 @@ listing whose seller is not shown, a non-US price, a bulk minimum order.
 | Line | Order price | Worst price | Where | Seen but excluded (reason) |
 |---|---|---|---|---|
 | 1 G2 A | 599.00 | 599.00 | Even (read) | bundles at $758, $828, $948 (other SKUs) |
-| 2 Pi 5 2 GB | 77.50 | **85.25** | Seeed (read 2026-12-05; ships from US warehouses; not on the Approved Reseller list, counted conservatively) | Newegg $95.99, seller not shown (+$10.74) |
+| 2 Pi 5 2 GB | 77.50 | **85.25** | Seeed (read 2026-12-05; ship-from location of this SKU not stated; not on the Approved Reseller list; counted conservatively) | Newegg $95.99, seller not shown (+$10.74) |
 | 3 Active Cooler | 12.95 | **15.00** | SparkFun (extract) | — (Seeed $5.00, read, is lower) |
 | 4 SD card | 24.95 | 24.95 | PiShop, SparkFun (extracts) | — |
 | 5 Camera Module 3 | 29.25 | **33.99** | Micro Center (extract) | — |
@@ -462,28 +505,34 @@ listing whose seller is not shown, a non-US price, a bulk minimum order.
 | 7 Camera cable | 2.70 | 2.70 | Adafruit (extract) | — |
 | 8 FC41 | 79.99 | 79.99 | Baseus regular (extract) | Newegg $103.99 (rebranded listing, no current price) |
 | 9 OG110AF | 7.00 | **18.29** | Quill (extract) | Hisco $63.40 per box of 12 (pack) |
-| 10 Chums 3 mm | 8.99 | **9.99** | Campmor, Herring's (extracts; may be another colour, counted) | Walmart $10.99 Royal, seller not shown (+$1.00) |
+| 10 Chums 3 mm, adult | 9.99 | 9.99 | Campmor, Academy, Herring's (extracts; some may be another colour, counted) | Sportsman's $8.99, youth size (other SKU); Walmart $10.99 Royal, seller not shown (+$1.00) |
 | 11 TELESIN strap | 7.34 | 7.34 | B&H (extract) | Walmart TELESIN headband $12.59, seller and SKU not shown (+$5.25) |
 | 12 PETG 1 kg | 19.99 | **22.99** | PolyLite PETG wholesale list (other SKU, counted conservatively) | Newegg $45.52 Clear, marketplace seller KulievFrame (other colour) |
-| 13 Pouch | 16.95 | **22.25** | Zoro, same SKU MA26-002 (https://www.zoro.com/condor-outdoor-products-gadget-pouch-black-ma26-002/i/G908107099/, extract) | $26.75 other colour (sold out) |
-| **Total** | **945.35** | **980.48** | | |
+| 13 Pouch | 19.25 | **22.25** | Zoro, same SKU MA26-002 (https://www.zoro.com/condor-outdoor-products-gadget-pouch-black-ma26-002/i/G908107099/, extract) | $26.75 other colour (sold out) |
+| 14 Cat6 7 ft | 3.79 | 3.79 | Monoprice (extract; the only price seen for product 2306) | slim 30 AWG 47546 $4.09 and snagless 50524 $6.99 (other SKUs); Newegg SlimRun $10.63 (other SKU, seller not shown) |
+| **Total** | **952.44** | **984.27** | | |
 
-Arithmetic: 599.00 + 85.25 + 15.00 + 24.95 + 33.99 + 58.74 + 2.70 + 79.99 + 18.29 + 9.99 + 7.34 + 22.99 + 22.25 =
-**980.48**. Against rev 1.1's $970.15: pouch worst +$3.00 (Zoro), strap +$7.34, retainer $9.99 − $10.00 = −$0.01.
+Arithmetic: 599.00 + 85.25 + 15.00 + 24.95 + 33.99 + 58.74 + 2.70 + 79.99 + 18.29 + 9.99 + 7.34 + 22.99 + 22.25 +
+3.79 = **984.27**. Against rev 1.1's $970.15: pouch worst +$3.00 (Zoro), strap +$7.34, retainer $9.99 − $10.00 = −$0.01,
+LAN cable +$3.79.
 
-**Against the lines.** $980.48 is ≤ $1,000 (the R-BUD-1 target, which CYCLE.md build readiness uses), with $19.52 to
-spare. It is **$5.48 over the $975 order-safety margin** that rev 1.1 was held to in cycle 2. Route C costs that margin:
-the strap is a new line, and no cheaper strap with a published mass was found.
+**Against the lines.** $984.27 is ≤ $1,000 (the R-BUD-1 target, which CYCLE.md build readiness uses), with $15.73 to
+spare. It is **$9.27 over the $975 order-safety margin** that rev 1.1 was held to in cycle 2. Route C costs that margin:
+the strap and the longer cable are new lines, and no cheaper strap with a published mass was found.
 
 | Reading | Worst case | Against $1,000 |
 |---|---|---|
-| This section's rule | $980.48 | meets, $19.52 to spare |
-| Also every seller-unknown listing: Newegg Pi $95.99 (+$10.74), Walmart Chums $10.99 (+$1.00), Walmart TELESIN $12.59 (+$5.25) | $997.47 | meets, $2.53 to spare |
-| Also the Newegg Clear PETG $45.52 (marketplace, other colour, +$22.53) | $1,020.00 | over |
-| Every listing of any variant seen (adds Newegg FC41 $103.99 +$24.00, Newegg 10 m U6248 kit $88.99 +$30.25, $26.75 pouch colour +$4.50) | $1,078.75 | over |
+| This section's rule | $984.27 | meets, $15.73 to spare |
+| Also every seller-unknown listing: Newegg Pi $95.99 (+$10.74), Walmart Chums $10.99 (+$1.00), Walmart TELESIN $12.59 (+$5.25) | **$1,001.26** | **over by $1.26** |
+| Also the Newegg Clear PETG $45.52 (marketplace, other colour, +$22.53) | $1,023.79 | over |
+| Every listing of any variant seen (adds Newegg FC41 $103.99 +$24.00, Newegg 10 m U6248 kit $88.99 +$30.25, $26.75 pouch colour +$4.50, Newegg SlimRun cable $10.63 +$6.84) | $1,089.38 | over |
 
-**Build readiness (CYCLE.md):** nominal $945.35 ≤ $1,000; worst $980.48 ≤ $1,000; `python3 -m calc.sources` reports 0
-source errors; no BOM line grades 0; no placeholder; a seller on every line. **The LoFi build trigger stays on.**
+**Build readiness (CYCLE.md):** nominal $952.44 ≤ $1,000; worst $984.27 ≤ $1,000; `python3 -m calc.sources` reports 0
+source errors; no BOM line grades 0; no placeholder; a seller on every line. **The LoFi build trigger stays on** under
+the cycle-2 ruling. Counting the seller-unknown listings too gives $1,001.26, $1.26 over: the ruling excludes them, but
+if the integrator counts them, the trigger switches off unless a line is cut (open question 6). The fixer's three
+changes (adult cord +$1.00 nominal, pouch at its MAP price +$2.30 nominal, LAN cable +$3.79) moved this reading from
+$997.47 to over the line.
 
 ### 5c. Order sheet
 
@@ -500,37 +549,40 @@ source errors; no BOM line grades 0; no placeholder; a seller on every line. **T
 | 7 | Adafruit | 5818 | https://www.adafruit.com/products/5818 | 1 | 2.70 | 2026-12-04 | extract | not shown |
 | 8 | Baseus | EnerFill FC41 20,000 mAh 100 W | https://baseus.com/products/enerfill-fc41-digital-display-power-bank-20000mah-100w | 1 | 79.99 | 2026-12-04 | extract (regular price) | not shown |
 | 9 | MCR Safety shop | OG110AF | https://shop.mcrsafety.com/products/og110af-law-otg-clear | 1 | 7.00 | 2026-12-05 | extract ("In stock, ready to ship") | in stock (extract) |
-| 10 | Sportsman's Warehouse | p262281, black 3 mm | https://www.sportsmans.com/clothing-outdoor-casual-men-women-youth/accessories/eyewear/chums-universal-fit-rope-sunglasses-retainer-black/p/p262281 | 1 | 8.99 | 2026-12-05 | extract | not shown |
+| 10 | Campmor | Chums Universal Fit 3 mm (adult) | https://www.campmor.com/collections/eyewear/products/chums-universal-fit-3mm | 1 | 9.99 | 2026-12-05 | extract | not shown |
 | 11 | B&H Photo | 1652536-REG | https://www.bhphotovideo.com/c/product/1652536-REG/telesin_gp_hms_t04_head_strap.html | 1 | 7.34 | 2026-12-05 | extract | in stock (extract) |
 | 12 | Staples | PB05003 (product 24795084) | https://www.staples.com/polymaker-petg-filament-1-75mm-1kg-grey-pb05003/product_24795084 | 1 | 19.99 | 2026-12-04 | extract | not shown |
-| 13 | Evike | 27565 (MA26, black) | https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/ | 1 | 16.95 | 2026-12-05 | extract ("In Stock limited quantity") | limited (extract) |
-| | | | | | **945.35** | | 2 lines at 1.0, 11 extracts | |
+| 13 | Evike | 27565 (MA26, black) | https://www.evike.com/products/27565/Condor-Tactical-Gadget-Pouch-Color-Black/ | 1 | 19.25 | 2026-12-04 | extract (Evike stated the maker's minimum advertised price; $16.95 on 2026-12-05 is substitute S9) | limited (2026-12-05 extract) |
+| 14 | Monoprice | 2306 (Cat6, 7 ft, 24 AWG, white) | https://www.monoprice.com/product?p_id=2306 | 1 | 3.79 | 2026-12-05 | extract | not shown |
+| | | | | | **952.44** | | 1 offer read (line 1); line 2 cites the read maker maximum price; 12 extracts | |
 
-Ten vendors. Shipping and sales tax are not in the BOM; only the G2's $15 is known (Q11).
+Eleven vendors. Shipping and sales tax are not in the BOM; only the G2's $15 is known (Q11).
 
 ### 5d. Order-day checklist
 
 **Rule: re-price every line on order day. If the total exceeds $1,000, take the substitutes below in order until it is
-≤ $1,000. If it still exceeds $1,000 after S8, do not order.**
+≤ $1,000. If it still exceeds $1,000 after S9, do not order.**
 
 1. **G2 A first:** Even's offer carries `priceValidUntil` **2026-12-31**. Order before that date, or re-read the page
    and re-sum if the date has passed.
 2. Open each order-sheet URL. In a dated copy of the order sheet, record each line's price, stock and lead time and each
-   vendor's shipping, then sum the 13 lines.
+   vendor's shipping, then sum the 14 lines.
 3. Line 2 is the Pi 5 **2 GB** at PiShop. If PiShop is out of stock, buy Seeed 102111005 ($85.25, read; limit 1 per
    account) and add any duty Seeed shows at checkout. Do not change to the 4 GB board without a failed M28 (section 2d).
 4. Line checks:
    - line 4: order the 32 GB A2 card variant (the page shows $19.95 and $24.95);
-   - line 6: read what the U6248 box contains. A 22-to-15-pin FPC makes line 7 unnecessary (S5); M2 screws and spacers
-     fix the Tx board (section 6 step 5);
-   - line 10: black, 3 mm, "Universal Fit" (not another Chums model);
-   - line 11: confirm the listing includes the thumbscrew for the 3-prong joint (no extract shows it). If it does not,
-     print a thumbscrew and nut from the PETG line; no part is added.
+   - line 6: read what the U6248 box contains. A 22-to-15-pin FPC makes line 7 unnecessary (S5). The boards sit in
+     screwless printed pockets (section 6 step 5); any screws in the box are not fitted on the head;
+   - line 10: the adult Chums Universal Fit 3 mm (MPN series 12103), not the Kids/Youth 12111 model that Sportsman's
+     p262281 sells; any colour. M12 checks that the cord reaches round the neck behind the protector temples;
+   - line 11: B&H's spec extract lists "3-Prong Action Camera Mount with Screw"; confirm the thumbscrew on delivery. If
+     it is missing, print a thumbscrew and a captive nut from the PETG line; no part is added;
+   - line 14: Cat6 7 ft, 24 AWG, product 2306 (not the 30 AWG ultra-slim 47546).
 5. **Fit contingency (if M12 or M12-HF fails with the OG110AF):** the 3M SecureFit 3700 OTG, SF3701, $14.23 at Motion
    (`data/eye-protection-integration.yaml#eyepro-3m-securefit-3700-otg`; price an extract; marking Z87+ in a 3M
    spec-sheet extract, `.z87_marking`, UNVERIFIED). Effect on the worst case: ordered with the build as a second
-   protector, +$14.23 → **$994.71** (still ≤ $1,000; headroom $5.29); bought instead of the OG110AF, −$18.29 + $14.23 →
-   **$976.42**. If it replaces the OG110AF, `safety.z87` would cite that record's z87 spec, the head-worn rows change, and
+   protector, +$14.23 → **$998.50** (still ≤ $1,000; headroom $1.50); bought instead of the OG110AF, −$18.29 + $14.23 →
+   **$980.21**. If it replaces the OG110AF, `safety.z87` would cite that record's z87 spec, the head-worn rows change, and
    the wear-gate hash changes (section 6a). Nothing is attached to it either.
 6. If the total is ≤ $1,000, order and keep the copy as the BOM evidence. Otherwise take substitutes in this order,
    re-summing after each:
@@ -545,15 +597,17 @@ Ten vendors. Shipping and sales tax are not in the BOM; only the G2's $15 is kno
 | S6 | 3 Active Cooler | Seeed (read via WebFetch 2026-12-05, no minimum-order wording; add its shipping) | $5.00 | $7.95 |
 | S7 | 9 OG110AF | Zoro (extract) | $6.55 | $0.45 |
 | S8 | 4 SD card | PiShop $19.95 variant, only if it is the same 32 GB A2 card | $19.95 | $5.00 |
-| — | — | S1-S8 together | | $46.90-52.90 |
+| S9 | 13 pouch | Evike, only if the page shows $16.95 again (2026-12-05 extract, CONFLICT with the $19.25 MAP price) | $16.95 | $2.30 |
+| — | — | S1-S9 together | | $49.20-55.20 |
 
 ### 5e. Step-confirm input with gloves (P8, cycle 4): a conditional line only
 
 Rev 1.2 has no priced glove-operable confirm switch, and params has no confirm leaf. **If cycle 4 adopts P8**, the
 switch is an off-head mechanical device (a foot switch or a body-worn button) on its own BOM line with `head_worn`
-false, wired to a Pi GPIO, and priced so the worst case stays ≤ $1,000: **at most $19.52** at its worst price. Its
+false, wired to a Pi GPIO, and priced so the worst case stays ≤ $1,000: **at most $15.73** at its worst price. Its
 `device_ok` and `false_press_per_hour` come only from a glove log (P8 rule 4). Until then, step confirmation is voice
-(Vosk) and, if Vosk is off (section 2d), a G2 temple tap.
+(Vosk). A G2 temple tap is a fallback only where section 2d allows it: never at BSL-2, and elsewhere only if M23 shows
+it works with gloves through the OG110AF.
 
 ## 6. Build steps and tools
 
@@ -564,7 +618,7 @@ inclinometer app; a tape measure; a laptop with Raspberry Pi Imager.
 1. Flash 64-bit Raspberry Pi OS Lite (Bookworm) to the A2 microSD. Fit the Active Cooler (push pins, fan lead to the
    FAN header). Run M28 (RAM) once the software of steps 4 and 6 is installed.
 2. Connect the Rx board to CAM/DISP 0 with the 200 mm cable (or the kit's FPC, S5). Then connect Camera Module 3 → 8 cm
-   ribbon → Tx board, and Tx → Rx with the LAN cable.
+   ribbon → Tx board, and Tx → Rx with the 7 ft Cat6 cable (line 14; the kit's own cable is a spare).
 3. Run `rpicam-hello --list-cameras`. Expect imx708 with a 4608 x 2592 mode. Record fps and drops through the kit (M3).
 4. Install PaddleOCR v5 ncnn (Qengineering build), zxing-cpp and the `assistant/` engine.
    - Capture full-resolution stills or crops with Picamera2, with two buffers and the shutter capped at 4 ms.
@@ -573,43 +627,57 @@ inclinometer app; a tape measure; a laptop with Raspberry Pi Imager.
    - How the label crop is located is not yet designed (Q13; B-57(5) remains).
 5. **Print and assemble the carrier.** It is PETG and attaches only to the strap; nothing is fixed to the protector or
    the G2. Drawing values:
-   - **Aim:** the camera's optical axis sits **10° ± 2° below the carrier's datum edge** (a straight edge moulded along
-     the carrier's top), set by a printed 10° wedge between the camera plate and the 2-prong tab. At each donning the
-     wearer stands with the head upright, sets the datum edge level (phone inclinometer on the edge, ±1°) and tightens
-     the prong thumbscrew (kill fact f; M20 checks coverage and drift).
+   - **Aim:** the camera's optical axis sits **10° ± 2° below the carrier's datum edge**. The datum is a straight edge
+     moulded along the top of the camera plate, on the camera side of the prong pivot; the camera board sits on a
+     printed 10° wedge inside that plate. So levelling the datum sets the camera's pitch whatever the strap does. At
+     each donning the wearer stands with the head upright, sets the datum edge level (phone inclinometer on the edge,
+     ±1°) and tightens the prong thumbscrew (kill fact f; M20 checks coverage, parallax and drift).
    - **Strap range:** the band must cover head circumferences of **500-640 mm**. ANSUR II (US Army, public working
      databases, 4,082 men and 1,986 women) gives 500-635 mm, pooled p1 527 mm and p99 614 mm. These were computed from
      https://raw.githubusercontent.com/senihberkay/US-Army-ANSUR-II/HEAD/ANSUR%20II%20MALE%20Public.csv and the FEMALE
      file, a GitHub mirror (UNVERIFIED; the DTIC report ADA611869 answered HTTP 403). The TELESIN range is not published
      (M29).
-   - **Camera fixing:** four M2 screws, nuts and 7 mm spacers on the Camera Module 3 holes. "Board dimensions and
-     mounting-hole positions for Camera Module 3 are identical to Camera Module 2" (mechanical-drawings.adoc,
-     raspberrypi/documentation, read 2026-12-05). NopSCADlib's Camera Module 2 PCB gives 25 x 23.862 mm and four 2.2 mm
-     holes, 21.0 mm apart along the 25 mm edge and 12.5 mm apart across (UNVERIFIED: a secondary CAD library, read). The
-     carrier's hole pattern is printed at 21.0 x 12.5 mm and checked with calipers on the delivered board (M8).
-   - **Tx board fixing:** ASSUMED M2 on a camera-module pattern. Arducam's CSI-to-LAN kit doc lists "4xM2 4 Screw, 4xM2
-     Hex Nut, 4xM2 7 Hex Spacer" in that kit (https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/CSI-to-LAN-Kit/,
-     read). The U6248 Tx outline and holes are not published; RobotShop's "Board: 25 x 38 mm" does not say which board.
-     Replace with **M8** (calipers on the delivered Tx board) before printing the final carrier.
+   - **Camera fixing:** a screwless capture pocket for the 25 x 23.862 mm board with a snap lid, the four holes used
+     only as printed locating pins, so no screw or nut can fall off the head (FOD). "Board dimensions and mounting-hole
+     positions for Camera Module 3 are identical to Camera Module 2" (mechanical-drawings.adoc, raspberrypi/documentation,
+     read 2026-12-05). NopSCADlib's Camera Module 2 PCB gives 25 x 23.862 mm and four 2.2 mm holes, 21.0 mm apart along
+     the 25 mm edge and 12.5 mm apart across (UNVERIFIED: a secondary CAD library, read). The pins are printed at 21.0 x
+     12.5 mm and checked with calipers on the delivered board (M8).
+   - **Lens aperture:** the same Raspberry Pi note says that "due to changes in the size and position of the sensor
+     module" the Camera Module 3 does not fit the Pi Zero case's camera lid, so the CM2 model cannot place the lens. The
+     aperture is ASSUMED centred on the CM2 lens position with a generous keep-out, and is set from calipers on the
+     delivered board (**M8**) before the final print.
+   - **Tx board fixing:** a screwless capture pocket like the camera's, sized from calipers on the delivered Tx board
+     (**M8**): the U6248 Tx outline and holes are not published (RobotShop's "Board: 25 x 38 mm" does not say which
+     board). Arducam's CSI-to-LAN kit doc lists "4xM2 4 Screw, 4xM2 Hex Nut, 4xM2 7 Hex Spacer" in that other kit
+     (https://docs.arducam.com/Raspberry-Pi-Camera/Tof-camera/CSI-to-LAN-Kit/, read); if the U6248 box has them, they
+     are not fitted on the head.
    - **Strain relief:** a printed ribbon channel on the carrier and a cable saddle at the Tx board exit; two printed
-     friction clips on the strap band hold the LAN cable (section 4).
-   - **Breakaway:** cut the latch tab off the Tx-end RJ45 plug; every cable clip is friction-only (section 4, M10).
-   - Weigh the prints (M9). No zip ties (they would be a part).
+     friction clips on the strap band and one printed collar clip hold the LAN cable (section 4).
+   - **Breakaway:** cut the latch tab off the Tx-end RJ45 plug of the Cat6 cable; every cable clip is friction-only
+     (section 4, M10).
+   - **Printed parts:** the carrier (camera plate with datum edge, wedge and board pockets, 2-prong tab), two strap
+     clips and the collar clip, all PETG. Weigh them (M9). No zip ties (they would be a part).
+   - **No loose fasteners on the head:** the board pockets are screwless; the strap's prong thumbscrew stays threaded in
+     its mount; the carrier and thumbscrew go on the wearer's FOD walk-down list.
 6. **Display path.**
    - **Gateway (primary):** install men-g2-ble-gateway on the Pi (Python 3.11+ and its requirements: bleak, aiohttp,
      Pillow, fastmcp), run it headless (`--no-gui`), and build liblc3 (the submodule) for the microphone. Set the host to
-     127.0.0.1 or set an `api_key`, and leave MCP off. Turn the phone's Bluetooth off and close the Even app before the
-     gateway connects. Run M27 step 1 and M1 (sweep the queue interval and set the minimum stable value).
+     127.0.0.1 or set an `api_key`, and leave MCP off (`fastmcp` is installed with the requirements but only imported
+     with MCP on). Turn the phone's Bluetooth off and close the Even app before the gateway connects. On arrival, before
+     any Even-app pairing if setup allows, record the firmware version. Run M27 step 1 and M1 (sweep the queue interval
+     and set the minimum stable value). Implement the cue ordering rule (section 2a) in the engine's display adapter.
    - **Enterprise (co-primary), in parallel:** register on the Even Hub portal and apply under its Enterprise tab. After
-     approval, Even supplies the device licences and the enterprise firmware. **Even installs the first enterprise
-     image; the SDK's `startOta` cannot**, because it needs a READY enterprise pair. Then build the Android app from the
+     approval, Even supplies the device licences and Enterprise-enabled firmware; how the first image reaches a retail
+     unit, and who installs it, is not published (ASSUMED until Even answers). **The SDK's `startOta` cannot install
+     it**, because it needs a READY enterprise pair. Then build the Android app from the
      SDK's Kotlin controller (scan → connect → READY → text container → `updateText`) and run M27 step 2.
    - **Even Hub** only if both fail (section 3a).
 7. Internet: the Pi joins site Wi-Fi, or a phone hotspot with the phone's Bluetooth off. The Claude API calls use it.
 8. Wear it: put on the G2 A and slip the Chums cord's ends over the G2 temple tips. Put the OG110AF on over the G2, with
    nothing on it. Put the strap on above the ears with the carrier at the forehead, and set the aim (step 5). Route the
-   LAN cable through the two strap clips and down the nape to the collar clip. Put the Pi and Rx board in the Condor
-   pouch on the belt and the FC41 in a pocket.
+   Cat6 cable through the two strap clips and down the nape to the collar clip. Put the Pi and Rx board in the Condor
+   pouch on the belt, coil the spare cable loose in the pouch (no ties), and put the FC41 in a pocket.
 9. **Wear gate (section 6a).** No bench or aircraft use until the user's wear-gate records are complete and
    `python3 -m calc.weargate` prints `lofi: wear gate open`.
 10. Run M1-M29 (section 8) before any bench use.
@@ -620,8 +688,9 @@ The user makes and files these records. **No work item writes under build/** (CY
 only reads them. The file is `build/lofi/safety/wear-gate.yaml`, with:
 
 - `revision: 1.2`, and `config_sha256` from `python3 -m calc.weargate --sha lofi` on the day. The hash covers the
-  head-worn BOM rows and the `safety.*` leaves; it was `3d99fde4…d192` on 2026-12-05 and changes with any head-worn or
-  safety change, such as the SF3701 swap.
+  head-worn BOM rows (except the price read) and the `safety.*` leaves, and it also depends on `calc/weargate.py`, so
+  take it from the tool on the day; no literal value is kept here. It changes with any head-worn or safety change, such
+  as the SF3701 swap.
 - `tests`, each with date, operator, lab_or_site, part_lot_or_serial, revision 1.2, result pass and a log file in
   build/lofi/safety/:
   - **M26:** the Z87+ marking read on the delivered OG110AF, with its edition;
@@ -638,15 +707,17 @@ only reads them. The file is `build/lofi/safety/wear-gate.yaml`, with:
   mismatches, and Even's prescription lenses (their effect on image distance is unpublished; M14).
 - **Protector fit and fogging.** The G2 front (≥ 118 mm; about 132 mm hinge to hinge per an extract) must fit inside an
   OG110AF of unpublished inner size, now with the Chums cord ends on the G2 temple tips (M12, M12-HF). Two lens layers
-  trap warm air. D3 splash steps need goggles (Uvex Stealth OTG S3970HSF, $27.59 at Zoro, extract; not in the BOM).
+  trap warm air. D3 splash steps need goggles (Uvex Stealth OTG S3970HSF, $27.59 at Zoro, extract; not in the BOM),
+  worn over the G2 with the camera carrier wholly above the goggle frame (section 1a, D3 goggle steps; M29).
 - **Unretained protector.** A FOD risk accepted in exchange for an unmodified protector (section 4, open question 4).
 - **The strap is heavier than the mount it replaces.** 218.8 g in total, 117 g of it on the strap. Strap slip changes
   the camera aim (M20 logs drift). The strap sits above earmuff cushions and must not lift a bump cap (M29).
 - **The cord on the G2 temple tips.** The tips hold the battery, processor and antenna. Whether the cord ends grip the
   tips, cover the temple touch area or detune the antenna is M12 and M23.
 - **Voice in noise.** The derived limit is 63.8 dBA: below the BSC bench at 65 dBA and far below the hangar at 85 dBA.
-  Until M19, plan for G2 tap confirmation at the hangar and ramp.
-- **2 GB of RAM** with Vosk: 41-53% free on sourced items; the gateway runtime is unmeasured (M28; fallback in section
+  Until M19 and a cycle-4 confirm switch (P8), the hangar has no verified glove-operable confirm input; a G2 tap counts
+  only if M23 passes with gloves through the OG110AF.
+- **2 GB of RAM** with Vosk: 37-49% free on sourced items with an ASSUMED 80 MB gateway line (M28; fallback in section
   2d).
 - **Community software in the display path.** The gateway is one person's MIT project, written for Windows and stock
   firmware v2.2.20. An Even firmware update through the phone app can break it. Keep the delivered G2's firmware fixed
@@ -671,9 +742,15 @@ Even answers).
 
 Why (c):
 
-- BMBL B.5 requires lab equipment to be decontaminated before it leaves the lab, and C.2 requires eye protection to be
-  decontaminated or discarded after use (`bmbl_bsl2_equipment_decon_before_removal`,
-  `bmbl_bsl2_eye_protection_decon_after_use`). A G2 that never leaves the room meets B.5 without being disinfected.
+- BMBL B.5 requires that "Laboratory equipment is decontaminated routinely; after spills, splashes, or other potential
+  contamination; and before repair, maintenance, or removal from the laboratory" (`bmbl_bsl2_equipment_decon_before_removal`;
+  BMBL 6, printed p.41), and C.2 requires eye protection to be decontaminated or discarded after use
+  (`bmbl_bsl2_eye_protection_decon_after_use`). A lab-only G2 removes only the removal trigger. Routine and after-splash
+  decontamination still have no permitted agent (`even_g2_permitted_disinfectant` ASSUMED), so (c) meets B.5 only
+  together with keeping splashes off the G2 (option (b): an indirect-vent goggle or a faceshield over it at splash
+  steps) and the institution's risk assessment accepting the residual (aerosol settling on the G2). The notes of
+  `data/eye-protection-integration.yaml#eyepro-bsl-headworn-decon-finding` say "(c) ... meets B.5 without disinfecting
+  it"; that sentence overstates B.5 and is for that file's owner to correct.
 - BMBL does not bar a non-disinfectable personal item at BSL-1/2 (`bmbl_bsl2_bars_non_disinfectable_personal_items`
   false); the institution's risk assessment decides.
 - Under (a), a splashed G2 has no permitted agent, so it must stay in the lab or be discarded ($599); (c) plans for that
@@ -682,98 +759,115 @@ Why (c):
 
 Protocol:
 
-1. One head unit (G2, Chums cord, strap, carrier, camera, Tx board) is assigned to the BSL-2 room and stays there. It
-   cannot also serve the hangar.
-2. After each session, wipe the OG110AF, the carrier, the camera housing and the LAN cable with 70% ethanol
-   (`bmbl_bsc_wipe_agents`; intermediate level, `ethanol_70_disinfection_level`). Never wipe the G2 with alcohol.
+1. One head unit (G2, Chums cord, strap, carrier, camera, Tx board, Cat6 cable) is assigned to the BSL-2 room and
+   stays there. It cannot also serve the hangar: the $952.44 build then serves one site, and serving the hangar as well
+   needs a second head unit, about $713 at worst-case prices (G2 $599 + cord $9.99 + strap $7.34 + Camera Module 3
+   $33.99 + a second U6248 kit $58.74 + Cat6 $3.79), plus the site's protector. That is over the $1,000 LoFi budget
+   with the first build, so it is a budget-review item, not part of this BOM.
+2. After each session, wipe the OG110AF, the carrier, the camera board's lens face and the LAN cable with 70% ethanol
+   (`bmbl_bsc_wipe_agents`; intermediate level, `ethanol_70_disinfection_level`). The Camera Module 3 and Tx board
+   are bare PCBs (`safety.ip_code`), so wipe only the lens face and the carrier around them. Never wipe the G2 with
+   alcohol.
 3. The strap is fabric: replace it ($7.34) if it is splashed.
-4. A G2 splashed with human blood or OPIM is discarded: 1910.1030(d)(4)(ii) requires decontamination after contact,
-   and no agent is permitted. The (d)(2)(xiv) label (`osha_bbp_non_feasible_decon_label`) applies only to servicing and
+4. A G2 splashed or otherwise contaminated with any BSL-2 agent, human blood or OPIM is discarded as contaminated lab
+   waste: B.5 requires decontamination after splashes, 1910.1030(d)(4)(ii) after contact with blood or OPIM, and no
+   agent is permitted. The (d)(2)(xiv) label (`osha_bbp_non_feasible_decon_label`) applies only to servicing and
    shipping, not to continued use. Protective coverings under (d)(4)(ii)(B) (`osha_bbp_protective_covering_allowed`)
    are allowed on surfaces, but none is found for see-through glasses.
-5. The G2 is put on and taken off with clean, ungloved hands, outside the work zone.
-6. With the gateway path there is no paired phone in the lab. If the co-primary path is used there, the phone stays in
+5. The G2 is put on and taken off with clean, ungloved hands, outside the work zone. It is never touched with gloved
+   hands, so the G2 temple tap is not a confirm input at BSL-2 (section 2d).
+6. At splash steps an indirect-vent goggle or a faceshield goes over the G2 (option (b)), so splashes stay off it.
+7. The belt node (Pi, Active Cooler, Rx board in the fabric pouch) and the FC41 either stay in the room with the head
+   unit, or are wiped with 70% ethanol before they leave (B.5 removal clause); a splashed fabric pouch is replaced
+   ($19.25).
+8. With the gateway path there is no paired phone in the lab. If the co-primary path is used there, the phone stays in
    a sealed pouch.
 
 ## 8. First measurements (numbered)
 
 | M | What | Method and pass criterion | Replaces |
 |---|---|---|---|
-| M1 | Display latency to the photon | From the host timestamp of `POST /api/display` (gateway) or `updateText` (SDK app) to the first photon (photodiode or 240 fps video). 1,000 cue-size updates at the default queue interval (100 ms) and at the minimum stable interval (sweep 100/50/20/8 ms; no dropped or reordered cue). Report median and p95. Pass: p95 ≤ 260 ms (Pi host) or ≤ 250 ms (phone branches). | `latency.*.gateway_queue`, `ble_display`, `display_frame` |
+| M1 | Display latency to the photon | From the host timestamp of `POST /api/display` (gateway) or `updateText` (SDK app) to the first photon (photodiode or 240 fps video). 1,000 cue-size updates at the default queue interval (100 ms) and at the minimum stable interval (sweep 100/50/20/8 ms; no dropped or reordered cue). Report median and p95. Run under full load: `glasses.mic_audio` streaming and a crop upload every 5 s over 2.4 GHz Wi-Fi (one shared radio). Also time an ALERT then a CUE posted 20 ms apart (the ALERT must render), the first cue after connecting, and a cue sent while the G2 dashboard is visible (both rebuild the page). Pass: p95 ≤ 260 ms (Pi host) or ≤ 250 ms (phone branches). | `latency.*.gateway_queue`, `ble_display`, `display_frame` |
 | M2 | VLM uplink, and the relay on the SDK branch | crop upload time over site Wi-Fi and over a phone hotspot; on the SDK branch only, a timestamped Pi → app socket echo, 1,000 messages, phone power saving on and off; median, p90, p99 | part of `latency.vlm.cloud_roundtrip`; the relay if the SDK branch is used |
 | M3 | Frame rate and drops through the LAN kit | `rpicam-hello --list-cameras`; 10 min at 4608 x 2592 and 2304 x 1296; dropped frames; buffer hand-off | `camera.fps`, `latency.fast.transfer` |
 | M4 | Decide step | engine step plus string compare on the Pi, 10,000 events | `latency.fast.decide` |
 | M5 | OCR under load | 200 real labels; detect and recognise ms at the crop size; CER; crop-localisation hit rate | `ocr_detect`, `ocr_recognize` |
 | M6 | Haiku round trip | 200 crops of 1000 x 1000 with effort `low` and thinking disabled; median and p95; tokens per call | `latency.vlm.cloud_roundtrip`, API cost |
 | M7 | Protector mass | scale, 0.1 g, bare spectacles out of the bag | `mass.head.protector` (57.3 g packaged bound) |
-| M8 | Tx board mass, outline and holes | scale and calipers | `mass.head.tx_board`; the Tx fixing pattern |
+| M8 | Tx board mass, outline and holes; camera lens position | scale and calipers: Tx board outline, holes and connector positions; Camera Module 3 lens centre and sensor-module outline (it differs from the CM2) | `mass.head.tx_board`; the Tx and camera pockets and the lens aperture |
 | M9 | Carrier mass | scale: carrier, wedge and two strap clips | `mass.head.carrier` |
-| M10 | Cable share, reach, strain relief and breakaway | Weigh the cable above the collar clip; check 1 m reach when bending at the bench; 10 sideways pulls at the collar and 10 at the strap: the cable must leave the clips and the plug leave the Tx board before the strap moves; no tension reaches the ribbon; the Pi logs the loss and the G2 shows "camera link lost"; the FC41 cable reaches the pouch (C4). | `mass.head.cable_head_share`, section 4 |
+| M10 | Cable share, reach, strain relief and breakaway | Weigh the cable above the collar clip; on the tallest available user, with the pouch where it is worn, at full forward head flexion and when bending at the bench, at least 100 mm of slack remains between the collar clip and the pouch; 10 sideways pulls at the collar and 10 at the strap: the cable must leave the clips and the plug leave the Tx board before the strap moves; no tension reaches the ribbon; the Pi logs the loss and the G2 shows "camera link lost"; the FC41 cable reaches the pouch (C4). | `mass.head.cable_head_share`, section 4 |
 | M11 | Retainer and strap mass | scale: the Chums cord; the TELESIN strap with its mount | `mass.head.g2_retainer`, `mass.head.strap` |
-| M12 | Try-on, 5 users | Calipers: G2 front width, temple-tip thickness with the cord ends on; OG110AF inner width and height. 5 users: no contact on the G2 lenses, the cord ends clear of the protector temples, comfortable for 30 min. The side-gap check is M12-HF. | kill fact (e) |
+| M12 | Try-on, 5 users | Calipers: G2 front width, temple-tip thickness with the cord ends on; OG110AF inner width and height. 5 users: no contact on the G2 lenses, the cord ends clear of the protector temples, the adult Chums cord reaches round the neck behind the protector temples, comfortable for 30 min. The side-gap check is M12-HF. | kill fact (e) |
 | M12-HF | Lateral coverage on a headform | Z87.1-2020 §9.10: the headform mounted vertically, a 1.5 x 125 mm rod directed horizontally at the six lateral positions (three 10 mm above and three 10 mm below the eye plane, at 90° temporal to each eye), with the G2 and its cord worn under the OG110AF. Pass: the rod does not contact the headform inside the §7.1.3 zone (no opening > 1.5 mm from the lens plane to 10 mm behind the cornea). Fixture: `data/lofi-first-article-kit.yaml#kit-cadex-en168-headform-medium` (price on quote only) and `#kit-uxcell-304-rod-1p5x150`; or a Z87.1 lab runs it. | wear-gate test M12-HF |
 | M13 | See-through T | lux meter behind G2 + protector vs open, 500 lx and daylight | `display.transmittance` |
 | M14 | Canvas angular size and image distance | photograph a full-canvas frame against a grid at 2 m; with and without an Rx lens | R-DSP-2, R-DSP-6 |
 | M15 | Bank Wh at 5 V and efficiency | full discharge through a USB-C meter | `power.conversion_eff`, `power.battery_wh` |
-| M16 | Pi load power | USB-C meter, OCR + VLM + gateway + Vosk, 30 min | `power.items.compute` |
+| M16 | Pi load power and G2 runtime | USB-C meter, OCR + VLM + gateway + Vosk, 30 min; log the G2 battery % every 10 min for 60 min with `glasses.mic_audio` streaming and a cue every 5 s | `power.items.compute`; system runtime = min(bank, G2) |
 | M17 | Extender power, Rx feed and hot unplug | meter with and without the kit; check the Rx feed; unplug the Tx RJ45 under power 10 times and check both boards still work | `power.items.camera_extender`; breakaway safety |
 | M18 | Pass-through top-up (only if a charger is added) | 20 charger plug cycles under OCR load; no reboot, no under-voltage | `power.hot_swap` |
 | M19 | ASR vs noise | recorded hangar noise at 60/65/75/85 dBA; 100 "next"/"confirm" utterances through the G2 mics → gateway → liblc3 → Vosk; the highest level with accuracy ≥ 95% | `audio.asr_noise_dba` |
 | M20 | Camera aim, coverage and drift | overhead reference camera; label fully in frame, n ≥ 10 x 3 runs; pitch 0/10/20°; the wedge gives 10° ± 2°; pitch drift over a 30 min session | `camera.aim_pitch_deg`, model `in_view` |
 | M21 | Exposure and blur | 2 mm labels at 40 cm, 500 lx, shutter 2/4/8 ms with head motion | `camera.exposure_ms` |
 | M22 | Thermal in the pouch | 2 h OCR + Vosk loop in the closed pouch; throttling flags | compute |
-| M23 | G2 retainer grip and BLE | With the Chums ends on the G2 tips: 20 head-down shakes and 20 forward bends, no slip; pulled off the nose, the G2 hangs on the cord; pull-off force of each end; BLE RSSI at the Pi and the M1 latency with and without the cord ends; temple touch still works. | `safety.retained` (grip) |
+| M23 | G2 retainer grip and BLE | With the Chums ends on the G2 tips: 20 head-down shakes and 20 forward bends, no slip; pulled off the nose, the G2 hangs on the cord; pull-off force of each end; BLE RSSI at the Pi and the M1 latency with and without the cord ends; temple touch still works, bare-handed and with nitrile and mechanic's gloves, with the OG110AF on. | `safety.retained` (grip) |
 | M24 | Luminance at the eye | spot meter on a full-white patch | `display.luminance_eye_nits` |
 | M25 | AI channels | 20 recorded bench sessions per procedure; fit step, zone, count, detail, well and voice; tune policy thresholds | `ai.channels.*`, `ai.policy.*` |
 | M26 | Z87+ marking | read the lens and frame markings on the delivered OG110AF, including the edition (2020 or 2025) | `safety.z87` |
-| M27 | Display-path bring-up | **Step 1 (gateway):** on the delivered G2 A's firmware, the gateway connects, a POSTed text renders, `glasses.mic_audio` frames decode with liblc3 and `glasses.touch` events arrive; record the firmware version. **Step 2 (enterprise):** list the delivered unit's GATT services. If service ...8450 is absent, Even must install the first enterprise image (the SDK's `startOta` cannot: it needs a READY enterprise pair). Then issue one of the three free licences, connect, get both temples READY and check that `updateText` renders. If step 1 fails and Even refuses step 2, switch to Even Hub. | kill fact (a) |
-| M28 | RAM on the 2 GB board | Full stack for 30 min: two 4608 x 2592 buffers, PP-OCRv5 at det 768 on real crops, zxing-cpp, Vosk with the grammar, the gateway streaming the mic, and the engine; `free -m` every 10 s. Pass: minimum MemAvailable ≥ 30% of MemTotal and no swap-in. Fallback order in section 2d. | section 2d |
-| M29 | Strap range and coexistence with other PPE | tape the TELESIN band at its shortest and longest buckle settings (it needs 500-640 mm); wear it with earmuffs (strap above the cushions, no seal break), with a bump cap (no lift, cap fit unchanged) and under a D3 goggle strap | `telesin-gp-hms-t04-head-strap.circumference_range_mm` |
+| M27 | Display-path bring-up | **Step 1 (gateway):** on arrival, before any Even-app pairing if setup allows, record the firmware version; then on that firmware the gateway connects, a POSTed text renders, `glasses.mic_audio` frames decode with liblc3 (count decoded 10 ms frames per second against 100; the gateway drops duplicate packets) and `glasses.touch` events arrive; record the version again after any onboarding. **Step 2 (enterprise):** list the delivered unit's GATT services. If service ...8450 is absent, the unit needs the Enterprise-enabled firmware Even supplies after approval, by a route Even has not published (the SDK's `startOta` cannot install it: it needs a READY enterprise pair). Then issue one of the three free licences, connect, get both temples READY and check that `updateText` renders. If step 1 fails and Even refuses step 2, switch to Even Hub. | kill fact (a) |
+| M28 | RAM on the 2 GB board | Full stack for 30 min: two 4608 x 2592 buffers, PP-OCRv5 at det 768 on real crops, zxing-cpp, Vosk with the grammar, the gateway streaming the mic, and the engine; `free -m` every 10 s and `ps` RSS of the gateway process (replaces its ASSUMED 80 MB line). Pass: minimum MemAvailable ≥ 30% of MemTotal and no swap-in. Fallback order in section 2d. | section 2d |
+| M29 | Strap range and coexistence with other PPE | tape the TELESIN band at its shortest and longest buckle settings (it needs 500-640 mm); wear it with earmuffs (strap above the cushions, no seal break), with a bump cap (no lift, cap fit unchanged) and with a D3 goggle (the Uvex S3970HSF over the G2: the carrier stays undisturbed and wholly above the goggle's top frame, nothing under its seal or strap, no seal gap; an overhead-reference frame shows no goggle-frame occlusion in the lower 10° of the camera image) | `telesin-gp-hms-t04-head-strap.circumference_range_mm` |
 
 ## 9. Expected value and evidence grade per requirement
 
 ### Before and after
 
-These are private runs, never in `eval/`. Two fresh `git archive` copies of `arglasses/` at commit ee48086 (HEAD when
-they were made; the later WIP snapshot 366204e already carries part of rev 1.2) were made: one as is (**before**, rev
-1.1) and one with this item's four owned files copied in (**after**, rev 1.2). Each ran
-`python3 -m assistant.sim.run --tier lofi --runs 100` and `--tier hifi --runs 100`, then `python3 -m eval.score`, each
-with its own `ARGLASSES_OUT=$(mktemp -d)`, on 2026-12-05.
+These are private runs, never in `eval/`. Three fresh `git archive` copies of `arglasses/` at commit f6af679 were made
+on 2026-12-05: one with the rev 1.1 design files (**before**), one with the cycle-3 worker's rev 1.2 draft (**worker**)
+and one with this item's four owned files as fixed (**after**). Each ran `python3 -m assistant.sim.run --tier lofi
+--runs 100` and `--tier hifi --runs 100` (seed 7), then `python3 -m eval.score`, each with its own
+`ARGLASSES_OUT=$(mktemp -d)`. The commits since f6af679 (664726e, 798e649) change no scored file outside this item's
+own four (`assistant/sim/live_run.py` and `assistant/live/attribute.py` are the unscored live replay). The worker's
+draft quoted 65.5 / 64.8 at commit ee48086; the tree under it has moved since, so those numbers are superseded.
 
 | | Score | Claimed | Evidence | Hard fails | BOM |
 |---|---|---|---|---|---|
-| Before (rev 1.1, ee48086) | 65.5 | 92.1 | 53.7% (18/67 sourced) | none | $941 |
-| **After (rev 1.2)** | **64.8** | **89.1** | **55.7%** (18/70 sourced) | none | **$945** |
+| Before (rev 1.1) | 63.5 | 92.0 | 52.2% (14/67 sourced) | none | $941 |
+| Worker draft (rev 1.2) | 63.0 | 88.9 | 54.3% (14/70 sourced) | none | $945 |
+| **After (rev 1.2, fixed)** | **62.6** | **88.9** | **53.6%** (14/70 sourced) | none | **$952** |
 
-HiFi scored 59.4 in both runs.
+HiFi scored 60.8 in all three runs. A last run on a copy of HEAD 798e649 with the final four files gave the same
+62.6 / 88.9 / 53.6% (14/70) and HiFi 60.8.
 
-| Req | W | Value before → after | Credit | Evidence | Weighted points | Why |
-|---|---|---|---|---|---|---|
-| R-WER-1 | 4 | 132 → **219** g | 0.98 → **0.26** | 0.36 → 0.44 | **−1.53** | honest: the strap's 80 g, the carrier, and the protector's own 57.3 g figure (section 4); claimed −3.06 |
-| R-SAF-4 | 1 | yes → yes | 1.00 | **0.00 → 0.50** | +0.40 | `safety.retained` derived on the Chums and TELESIN records instead of ASSUMED clips |
-| R-BUD-1 | 10 | 941 → 945 | 1.00 | 0.82 → **0.86** | +0.32 | the Pi line cites the read list price (1.0); the Croakies line is gone; two new lines at 0.5 |
-| R-AI-4 | 8 | 0.822 → 0.813 | 1.00 | 0.41 → 0.42 | +0.06 | value: step fp 0.1 → 1.96 (honest re-cite); evidence: that leaf is now sourced |
-| R-AI-5 | 8 | 0.717 → 0.707 | 1.00 | 0.41 → 0.42 | +0.06 | same |
-| R-AI-6 | 6 | 0.97 → 0.97 | 1.00 | 0.41 → 0.42 | +0.05 | same |
-| R-AI-8 | 4 | 0.738 → 0.729 | 1.00 | 0.41 → 0.42 | +0.03 | same |
-| R-AI-7 | 3 | 3.64 → 3.50 | 1.00 | 0.41 → 0.42 | +0.02 | same |
-| R-AI-1 | 3 | 543 → **583** ms | 1.00 | 0.50 → 0.50 | 0 | honest: the gateway's 50 ms mean queue wait replaces the 10 ms phone relay |
-| R-AI-2 | 2 | 3,476 → 3,516 ms | 1.00 | 0.50 | 0 | the same queue term on the VLM path |
-| R-SAF-1 | 5 | yes | 1.00 | 0.50 → 0.50 | 0 | unchanged: the marking is still extracts only (every MCR and reseller host refused, 2026-12-05); M26 |
-| All other rows | | unchanged | | | 0 | |
-| **Sum** | | | | | **−0.58** (score −0.7 after rounding) | |
+| Req | W | Value before → after | Credit before → after | Evidence before → worker → after | Points worker − before | Points after − worker | Why |
+|---|---|---|---|---|---|---|---|
+| R-WER-1 | 4 | 132.2 → **218.8** g | 0.98 → **0.26** | 0.29 → 0.38 → 0.38 | **−1.366** | 0 | honest: the strap's 80 g, the carrier, and the protector's own 57.3 g figure (section 4) |
+| R-SAF-4 | 1 | yes → yes | 1.00 | 0.00 → 0.50 → **0.00** | +0.403 | **−0.403** | the worker derived `safety.retained`; the red team showed its inputs do not support it (the cord's grip on the G2 tip is unpublished, the strap assembly is held only by its band, the protector is not retained), so it is ASSUMED again |
+| R-BUD-1 | 10 | $941.32 → **$952.44** | 1.00 | 0.82 → 0.86 → 0.86 | +0.320 | −0.021 | the Pi line cites the read list price (1.0); the fixer's three changes (adult Chums $9.99, pouch at its $19.25 MAP, a $3.79 Cat6 line) are all at 0.5 |
+| R-AI-4 | 8 | 0.822 → 0.813 | 1.00 | 0.345 → 0.351 → 0.351 | +0.041 | 0 | value: step fp 0.1 → 1.96 (honest re-cite); evidence: that leaf is now sourced |
+| R-AI-5 | 8 | 0.717 → 0.707 | 1.00 | same | +0.041 | 0 | same |
+| R-AI-6 | 6 | 0.97 → 0.97 | 1.00 | same | +0.031 | 0 | same |
+| R-AI-8 | 4 | 0.738 → 0.729 | 1.00 | same | +0.021 | 0 | same |
+| R-AI-7 | 3 | 3.64 → 3.50 | 1.00 | same | +0.016 | 0 | same |
+| R-AI-1 | 3 | 543 → **583** ms | 1.00 | 0.44 | 0 | 0 | honest: the gateway's 50 ms mean queue wait replaces the 10 ms phone relay |
+| R-AI-2 | 2 | 3,476 → 3,516 ms | 1.00 | 0.50 | 0 | 0 | the same queue term on the VLM path |
+| R-SAF-1 | 5 | yes | 1.00 | 0.50 | 0 | 0 | unchanged: the marking is still extracts only; M26 |
+| All other rows | | unchanged | | | 0 | 0 | |
+| **Sum** | | | | | **−0.493** | **−0.425** | after − before **−0.918** (score 63.5 → 62.6) |
 
-"Weighted points" is 100 x W x Δ[credit x (0.25 + 0.75 x evidence)] / 94.
+"Points" is 100 x W x Δ[credit x (0.25 + 0.75 x evidence)] / 93, unrounded, from the private score runs.
 
-**Isolation of the simulated changes.** With `ai.channels.step.fp_per_min` set back to 0.1 in the after copy, R-AI-4..8
-return exactly to their before values (0.822, 0.717, 0.97, 3.64, 0.738), and the score is 64.7 / 89.1 / 55.0%. So every
-simulated fall comes from the step fp re-cite (0.1 ASSUMED → 1.96 sourced), an honest change, and the evidence rise
-(0.41 → 0.42) comes from the same leaf.
+**Isolation of the simulated changes.** With `ai.channels.step.fp_per_min` set back to 0.1 (ASSUMED) in the after copy,
+R-AI-4..8 return exactly to their before values (0.822, 0.717, 0.97, 3.64, 0.738) and the score is 62.4 / 88.9 /
+52.9%. So every simulated fall comes from the step fp re-cite (0.1 ASSUMED → 1.96 sourced), an honest change that costs
+no credit (all five rows stay at 1.00), and the evidence rise (0.345 → 0.351) comes from the same leaf.
 
 **Not achieved.** The plan expected R-SAF-1 evidence 0.5 → 1.0 (+2.0 points) from a read of the Z87 marking. No page
-stating the OG110AF marking could be read: curl answered 403 for mcrsafety.com, shop.mcrsafety.com, my.arbill.com,
-www.zoro.com, www.hisco.com, www.bhid.com, magidglove.com and www.lawsonproducts.com, and WebFetch answered ENOTFOUND for
-shop.mcrsafety.com. The extracts also disagree on the edition (2020 vs 2025). M26 reads it on the part.
+stating the OG110AF marking could be read: curl answered 403 (the sandbox proxy's refusal) for mcrsafety.com,
+shop.mcrsafety.com, my.arbill.com, www.zoro.com, www.hisco.com, www.bhid.com, magidglove.com and
+www.lawsonproducts.com, and no connection (HTTP 000) for connect.mcrsafety.com; WebFetch answered ENOTFOUND for
+shop.mcrsafety.com, www.mcrsafety.com and mcrsafety.com. The extracts also disagree on the edition (2020 vs 2025). M26
+reads it on the part. The plan's R-SAF-4 gain (+0.40) is also withdrawn (row above).
 
 ### Leaves changed in rev 1.2
 
@@ -781,38 +875,43 @@ shop.mcrsafety.com. The extracts also disagree on the edition (2020 vs 2025). M2
 |---|---|---|---|---|---|
 | `name`, `revision` | rev 1.1 | 0 | rev 1.2 | 0 | text |
 | `display.model`, `camera.model`, `audio.mic` | phone app, protector temple, phone ASR | text | gateway, strap carrier, Vosk on the Pi | text | section 2a |
-| `camera.aim_pitch_deg` | 10, below the protector temple line | 0.5 | 10, below the carrier datum edge | 0.5 | Sprague et al. 2015; same derivation |
+| `camera.aim_pitch_deg` | 10, below the protector temple line | 0.5 | 10, below the carrier datum edge; note adds the forehead-to-eye parallax (ASSUMED 70 mm / 20 mm, M20) | 0.5 | Sprague et al. 2015; same derivation |
 | `camera.exposure_ms` | 4, derived, no named input | 0.5 | 4, names `params:camera.fps`, R-SNS-3 and the CM3 record | 0.5 | P11(c) readiness |
 | `latency.fast.relay_to_phone`, `latency.vlm.relay_to_phone` | 10, derived | 0.5 | removed | — | no phone in the path |
-| `latency.fast.gateway_queue`, `latency.vlm.gateway_queue` | — | — | **50**, derived | 0.5 | `data/g2-display-path.yaml#g2path-men-g2-ble-gateway.text_queue_interval_ms` and `.text_queue_wait_max_ms` |
+| `latency.fast.gateway_queue`, `latency.vlm.gateway_queue` | — | — | **50**, derived | 0.5 | `data/g2-display-path.yaml#g2path-men-g2-ble-gateway.text_queue_interval_ms` and `.text_queue_wait_max_ms`; note: fast text goes to one full-screen container, newest text per container kept |
 | `mass.head.protector` | 43, ASSUMED (another product) | 0 | **57.3** (packaged bound) | 0.5 | `#eyepro-mcr-og110af.mass_g` |
 | `mass.head.mount` | 10, ASSUMED | 0 | removed | — | route C |
 | `mass.head.carrier` | — | — | 8, ASSUMED | 0 | M9 |
 | `mass.head.strap` | — | — | **80** | 0.5 | TELESIN record |
 | `mass.head.retainers` | 14.2 | 0.5 | removed | — | protector cord removed |
-| `mass.head.g2_retainer` | — | — | **8.5** | 0.5 | Chums record |
-| `safety.retained` | true, ASSUMED | 0 | true, **derived** | **0.5** | Chums and TELESIN records |
+| `mass.head.g2_retainer` | — | — | **8.5** | 0.5 | Chums record (adult Universal Fit 3 mm) |
+| `mass.head.cable_head_share` | 10, ASSUMED (a third of the 1 m kit cable) | 0 | 10, ASSUMED (about 0.4 m of the 7 ft Cat6 link) | 0 | M10 |
+| `safety.retained` | true, ASSUMED | 0 | true, **ASSUMED** (names the cord, the band, the latch-cut RJ45 and the unretained protector; replaced by M12, M23 and open question 4) | 0 | the worker's derived version graded 0.5; withdrawn (see R-SAF-4 above) |
 | `safety.z87` | true, OG110AF record | 0.5 | same; note updated (route C, M26, M12-HF) | 0.5 | edition CONFLICT recorded in the record |
 | `safety.cleanable` | false | 1.0 | false; note names protocol (c) | 1.0 | section 7a |
-| `power.hot_swap` | false ($991.64) | 0.5 | false ($1,001.97) | 0.5 | section 4 |
+| `power.hot_swap` | false ($991.64) | 0.5 | false ($1,005.76) | 0.5 | section 4 |
 | `ai.channels.step.fp_per_min` | 0.1, ASSUMED | 0 | **1.96** | 0.5 | `data/perception-gaps.yaml#gap-step-vlm-zeroshot-proactive-glasses.fp_per_min`; `step.delay_s` stays the stand-in for its timing |
-| `ai.policy.label_matcher` | — | — | `exact` | declared | bench/LOOKALIKE.md; nothing reads it until B-29(a) |
+| `ai.policy.label_matcher` | — | — | `exact` | declared | bench/LOOKALIKE.md; the scored simulator and calc do not read it; the unscored live replay (`assistant/sim/live_run.py` `matcher_for`) does, and `exact` is also its default |
 | `ai.policy.value_parser` | — | — | `fit` | declared | bench/LOOKALIKE.md (M5); nothing reads it until B-29(a) |
 
 `ai.policy.ask_min_severity` and `cue_min_severity` stay ASSUMED (M25): no source was found. No `ai.channels.confirm`,
 `device_ok`, `false_press_per_hour` or `audio.asr_limit_snr_db` leaf is added (section 5e).
 
-**Sourced leaves (B-57(6)).** Of the fifteen leaves rev 1.1 listed as ASSUMED, cycle 2 sourced five. Rev 1.2 sources two
-more: `ai.channels.step.fp_per_min` (1.96, the perception-gaps record) and `mass.head.protector` (57.3 g, the OG110AF's
-own packaged figure). That makes seven of fifteen, so the sixth sourced leaf is in. `safety.retained` also moves from
-ASSUMED to derived. Still ASSUMED: transfer (M3), decide (M4), zone recall (M25), Tx board (M8), cable share (M10),
-extender power (M17) and the carrier (M9, which replaces the mount leaf).
+**Sourced leaves (B-57(6)).** B-57's acceptance asks for six of the fifteen leaves rev 1.1 listed as ASSUMED to be
+sourced. Of those fifteen, five that still exist are now sourced: `camera.aim_pitch_deg`, `audio.asr_noise_dba`,
+`ai.channels.well.frames` (cycle 2), and `ai.channels.step.fp_per_min` (1.96, the perception-gaps record) and
+`mass.head.protector` (57.3 g, the OG110AF's own packaged figure) (rev 1.2). The two `relay_to_phone` leaves were not
+sourced but removed, and their place in the latency sums is taken by the derived `gateway_queue` leaves (0.5); the
+mount leaf was replaced by the ASSUMED carrier leaf. Counting the replaced relay leaves gives six; counting only leaves
+that still exist gives five. Which count B-57(6) means is the integrator's call. Still ASSUMED: transfer (M3), decide
+(M4), zone recall (M25), Tx board (M8), cable share (M10), extender power (M17), the carrier (M9) and
+`safety.retained` (M12, M23).
 
 ### Current expected values (after)
 
 | Req | Metric | Expected | Target | Credit | Evidence | Main basis |
 |---|---|---|---|---|---|---|
-| R-BUD-1 | BOM | $945.35 (worst $980.48) | ≤ 1,000 | 1.00 | 0.86 | 2 lines read, 11 extracts |
+| R-BUD-1 | BOM | $952.44 (worst $984.27) | ≤ 1,000 | 1.00 | 0.86 | 2 lines read (G2 page; Pi published maximum), 12 extracts |
 | R-DSP-1 | FOV diag | 27.5° | ≥ 20 | 1.00 | 1.00 | record |
 | R-DSP-2 | ppd | 23.3 | ≥ 25 | 0.87 | 1.00 | 576 px canvas (M14) |
 | R-DSP-3 | CR lab | 6.45 | ≥ 1.5 | 1.00 | 0.75 | |
@@ -823,57 +922,65 @@ extender power (M17) and the carrier (M9, which replaces the mount leaf).
 | R-SNS-2 | Near focus | yes | yes | 1.00 | 1.00 | |
 | R-SNS-3 | Blur | 0.14 | ≤ 0.3 | 1.00 | 0.83 | |
 | R-SNS-4 | ASR noise | 63.8 dBA | ≥ 75 | 0.25 | 0.50 | derived (M19) |
-| R-SNS-5 | Connected tools | 0 | ≥ 1 | 0.00 | 1.00 | |
-| R-AI-1 | Fast latency | 583 ms mean (633 at the longest queue wait) | ≤ 600 | 1.00 | 0.50 | section 2a; M1 |
+| R-SNS-5 | Connected tools | 0 | ≥ 1 | 0.00 | 0.00 | |
+| R-AI-1 | Fast latency | 583 ms mean (633 at the longest queue wait) | ≤ 600 | 1.00 | 0.44 | section 2a; M1 |
 | R-AI-2 | VLM latency | 3,516 ms | ≤ 4,000 | 1.00 | 0.50 | |
 | R-AI-3 | Offline | no | no (LoFi) | 1.00 | 0.50 | |
-| R-AI-4 | Sim recall | 0.813 | ≥ 0.75 | 1.00 | 0.42 | simulator |
-| R-AI-5 | Caught before commit | 0.707 | ≥ 0.6 | 1.00 | 0.42 | simulator |
-| R-AI-6 | FA/h | 0.97 | ≤ 2 | 1.00 | 0.42 | simulator |
-| R-AI-7 | Asks/h | 3.50 | ≤ 10 | 1.00 | 0.42 | simulator |
-| R-AI-8 | Protected | 0.729 | ≥ 0.7 | 1.00 | 0.42 | simulator |
-| R-WER-1 | Head mass | 218.8 g | ≤ 130 | 0.26 | 0.44 | section 4 |
-| R-WER-2 | Runtime | 9.03 h (≥ 3.9 h floor) | ≥ 3 | 1.00 | 0.43 | |
-| R-WER-3 | Hot swap | no | yes | 0.00 | 0.50 | $1,001.97 > $1,000 |
+| R-AI-4 | Sim recall | 0.813 | ≥ 0.75 | 1.00 | 0.35 | simulator |
+| R-AI-5 | Caught before commit | 0.707 | ≥ 0.6 | 1.00 | 0.35 | simulator |
+| R-AI-6 | FA/h | 0.97 | ≤ 2 | 1.00 | 0.35 | simulator |
+| R-AI-7 | Asks/h | 3.50 | ≤ 10 | 1.00 | 0.35 | simulator |
+| R-AI-8 | Protected | 0.729 | ≥ 0.7 | 1.00 | 0.35 | simulator |
+| R-WER-1 | Head mass | 218.8 g | ≤ 130 | 0.26 | 0.38 | section 4 |
+| R-WER-2 | Runtime | 9.03 h (≥ 3.9 h floor) | ≥ 3 | 1.00 | 0.42 | |
+| R-WER-3 | Hot swap | no | yes | 0.00 | 0.50 | $1,005.76 > $1,000 |
 | R-SAF-1 | Z87 | yes | yes | 1.00 | 0.50 | reseller extracts; M26, M12-HF |
 | R-SAF-2 | Ethanol-cleanable | no | yes | 0.00 | 1.00 | Even FAQ; protocol (c) |
 | R-SAF-3 | IP code | 0 | 0 (LoFi) | weight 0 | 0.50 | bare PCBs |
-| R-SAF-4 | Retained | yes | yes | 1.00 | 0.50 | G2 cord and strap; the protector is not retained |
+| R-SAF-4 | Retained | yes | yes | 1.00 | 0.00 | ASSUMED: G2 cord and strap band; the protector is not retained (open question 4) |
 
 ## 10. Open questions
 
-1. **Even enterprise access.** Will Even approve a lab application, and how does Even install the first enterprise image
-   on a retail G2 A (not by `startOta`)? Does enterprise firmware remove consumer features? Does the Even Hub path put a
-   vendor cloud in the runtime loop?
+1. **Even enterprise access.** Will Even approve a lab application, and how is the first Enterprise-enabled image put on
+   a retail G2 A? The SDK README (step 3) says approved users obtain "device licenses and Enterprise-enabled firmware";
+   it does not say who installs the first image or how, and `startOta` cannot (section 2a). Does enterprise firmware remove consumer
+   features? Does the Even Hub path put a vendor cloud in the runtime loop?
 2. **Does R-BUD-1 count the phone?** Rev 1.2 needs a phone only as an optional hotspot; the co-primary branch needs one.
-   At the reference price ($169.99) the build would be $1,115.34.
+   At the reference price ($169.99) the build would be $1,122.43.
 3. **The gateway on current firmware.** It names stock firmware v2.2.20; the current G2 firmware is 2.4.0
    (UNVERIFIED). Does it work on the delivered unit (M27 step 1)? Is there a Linux user report?
-4. **R-SAF-4 and the protector.** Does "Glasses are tethered or retained" cover the protector? If so, MCR must name a
-   retainer tested under §5.6 with the OG110AF, or the site must supply a protector whose maker lists one.
+4. **R-SAF-4 and the protector.** Does "Glasses are tethered or retained" cover the protector? If so, a cord on the
+   OG110AF needs MCR's statement that it was tested with it: Z87.1-2020 §5.6 covers "OEM and non-OEM aftermarket
+   components or accessories not sold with the original device", so MCR's own cord 222 (a separate product) is not
+   enough by itself. Otherwise the site supplies a protector whose maker lists a tested retainer. `safety.retained` is
+   ASSUMED until this and M12 / M23 are answered.
 5. **R-WER-1 and strap-borne mass.** The metric sums all head mass against a 130 g target whose own source says
    "headband designs can carry more". Should strap-borne mass count the same as nose-borne mass?
 6. **The $975 order-safety margin.** Cycle 2 held rev 1.1 to $975; CYCLE.md build readiness uses $1,000. Rev 1.2 is at
-   $980.48. Which line applies on order day?
-7. **MCR §5.6.** Does MCR Safety approve any retainer or accessory for the OG110AF?
+   $984.27 under the cycle-2 rule ($9.27 over $975) and $1,001.26 if the seller-unknown listings (Newegg Pi, Walmart Chums,
+   Walmart TELESIN) are counted too (section 5b). Which line applies on order day?
+7. **MCR §5.6.** Does MCR Safety state that its cord 222, or any other retainer or accessory, was tested with the
+   OG110AF as worn? If it does, adding cord 222 ($3.59, worst case $987.86) would answer question 4 without a lab test.
 8. **Cloud data policy.** May bench or aircraft images go to a cloud API at all?
-9. **Pi price source.** Is the read official list price for line 2, ordered from an Approved Reseller whose page could
-   not be read, acceptable evidence, or must the PiShop page itself be read?
+9. **Pi price source.** The maker's post (read) says Approved Resellers "abide by our official published maximum
+   prices". Is that read ceiling acceptable evidence for line 2, ordered from PiShop whose page could not be read, or
+   must the PiShop page itself be read? If not, line 2 goes back to `.price_usd` (0.5) and R-BUD-1 evidence falls 0.86
+   → 0.82 (−0.32 points).
 10. **G2 decontamination.** Will Even name a permitted disinfectant? Otherwise R-SAF-2 stays failed.
-11. **Shipping and tax.** Ten vendors; only the G2's $15 is known.
+11. **Shipping and tax.** Eleven vendors; only the G2's $15 is known.
 12. **Arducam kit.** The U6248 box contents (FPC, screws), the Tx board outline and holes (M8), the Rx feed and
     hot-unplug tolerance (M17).
 13. **OCR crop localisation** (B-57(5)): a 2D-code-anchored box or a fixed central crop on a cue, and its latency leaf.
-14. **Hosts to allow** (each would turn extracts into reads): shop.mcrsafety.com and mcrsafety.com (OG110AF marking,
-    VLT, price), my.arbill.com (marking), www.pishop.us (lines 2-4, B-56), www.adafruit.com (lines 5 and 7),
-    www.robotshop.com (line 6), baseus.com (line 8), www.bhphotovideo.com (line 11), www.sportsmans.com and
-    www.campmor.com (line 10), www.evike.com and www.zoro.com (line 13, the pouch CONFLICT), www.newegg.com and
+14. **Hosts to allow** (each would turn extracts into reads): shop.mcrsafety.com, mcrsafety.com, www.mcrsafety.com
+    and connect.mcrsafety.com (OG110AF marking, VLT, price, the cord 222 statement), my.arbill.com (marking), www.pishop.us (lines 2-4, B-56), www.adafruit.com (lines 5 and 7),
+    www.robotshop.com (line 6), baseus.com (line 8), www.bhphotovideo.com (line 11), www.campmor.com and
+    www.academy.com (line 10), www.monoprice.com (line 14), www.evike.com and www.zoro.com (line 13, the pouch CONFLICT), www.newegg.com and
     www.klarna.com (the unnamed Newegg seller), pip.raspberrypi.com (Camera Module 3 drawings) and apps.dtic.mil (the
     ANSUR II report ADA611869, which answered 403).
 
 ## 11. Excluded, tracked
 
-Not in the $945.35 total. Track them in the next budget review.
+Not in the $952.44 total. Track them in the next budget review.
 
 | Item | Why excluded | Reference cost | Source |
 |---|---|---|---|
@@ -882,7 +989,9 @@ Not in the $945.35 total. Track them in the next budget review.
 | G2 shipping; other shipping and tax | not parts | G2 $15; others not shown | G2 A product page (structured data, read) |
 | Shop tools and first-article instruments | tools, not parts | see `data/lofi-first-article-kit.yaml` | — |
 | ≥ 65 W USB-C PD charger (hot swap) | over $1,000 at the worst case (section 4) | $21.49-26.37 | search extracts |
-| Second protector (SF3701) | contingency only (section 5d) | $14.23 | `data/eye-protection-integration.yaml#eyepro-3m-securefit-3700-otg` |
+| Second protector (SF3701) | contingency only (section 5d): added, worst case $998.50; replacing the OG110AF, $980.21 | $14.23 | `data/eye-protection-integration.yaml#eyepro-3m-securefit-3700-otg` |
+| Second head unit for protocol (c) (lab-only G2 A, camera, Tx board, strap, cord, carrier) | only if the site has BSL-2 steps (section 7a) | about $713 at worst-case prices (G2, cord, strap, Camera Module 3, a second U6248 kit, Cat6) plus the site's protector | section 7a |
+| MCR cord 222 on the OG110AF | only if MCR states it was tested with the OG110AF (open questions 4 and 7) | $3.59 (worst case $987.86) | Zoro extract (section 1a) |
 | Option B cameras | not adopted (section 3a) | B0471 $129.99; B0290 $49.99-89.99 | `data/lofi-parts.yaml` |
 | **Claude API (Haiku 5.5) at the planned rate** | running cost | see below | `data/software-platforms.yaml#anthropic-claude-haiku-5-5` |
 

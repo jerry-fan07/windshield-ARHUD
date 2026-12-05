@@ -1,0 +1,41 @@
+{
+ "id": "lofi-rev1-2",
+ "role": "designer-lofi",
+ "title": "LoFi rev 1.2: route C (nothing on the protector), primary reads of the Z87 marking and the 0.5-graded prices, Pi re-price, gateway display path and RAM lines, BSL-2 protocol, rev 1.2 order sheet within $1,000",
+ "status": "done",
+ "report": "cycles/c003/lofi-rev1-2.md",
+ "done": false,
+ "quality": 4,
+ "counts": {
+  "confirmed": 24,
+  "refuted": 9,
+  "unverifiable": 1
+ },
+ "summary": "Fixer pass on LoFi rev 1.2. Of 34 worker claims, 24 held, 9 were refuted and 1 could not be checked. I fixed them all in the four owned files: safety.retained back to ASSUMED, the gateway container, BSL-2 B.5, enterprise firmware wording, the hash, slip sources, the youth Chums cord and the pouch CONFLICT. The engineering gaps are also closed (a Cat6 link cable line, gateway RAM line, temple-tap limits, D3 goggles, parallax, carrier drawing, G2 battery, display bring-up). BOM is now $952.44, worst case $984.27, headroom $15.73. The private score is 63.5 -> 63.0 -> 62.6, with honest regressions and no hard fail. Acceptance is not met: B-56 is unread, pytest has an unowned failure, and the B-57(6) count needs an integrator ruling.",
+ "rule_changes": [],
+ "issues_left": [
+  "R-SAF-1 marking read. Allow MCR hosts (shop./www./connect.mcrsafety.com, mcrsafety.com) or my.arbill.com, or read the marking on the delivered part (M26). Acceptance: mcr-safety-og110af.z87_plus is a read URL or M26 record quoting marking and edition, the 2020/2025 CONFLICT is resolved, and a private run shows R-SAF-1 evidence 1.0",
+  "B-56 Pi offer. Read an Approved Reseller Pi 5 2 GB page (allow www.pishop.us) or name the Newegg $95.99 seller. Acceptance: rpi-5-2gb.price_src is a read page with price and stock, or the seller is named, or the Q9 ruling is recorded",
+  "Integrator rulings Q4 (R-SAF-4 covers protector?), Q6 ($975 vs $1,000; count seller-unknown listings -> $1,001.26), Q9 (maker published maximum backs a reseller line at 1.0?) and the B-57(6) counting. Acceptance: rulings recorded and design/params updated to match, e.g. a named cut if the worst case must be <= $1,000 with seller-unknown listings",
+  "eval/test_sources.py:9 fails after the calc/sources.py P11(c) change (unowned; patch at cycles/c003/patches/eval_test_sources.patch). Acceptance: python3 -m pytest -q reports 0 failed",
+  "data/eye-protection-integration.yaml#eyepro-bsl-headworn-decon-finding notes overstate B.5 ('(c) ... meets B.5 without disinfecting it'); for that file's owner. Acceptance: the notes quote B.5 in full and state the (c)+(b) condition",
+  "B-57(5) OCR crop localisation rule. Acceptance: the rule is in design.md, its latency leaf is in the R-AI-1 path (sourced or ASSUMED with M-id), and the detector input size is stated",
+  "B-57(7) seven-segment / Otsu step for LCD digits. Acceptance: a sourced or bench-backed step is in design.md and params",
+  "Cycle-4 P8 confirm switch. Acceptance: off-head glove-operable switch on its own head_worn false line at worst price <= $15.73 (or a named cut); device_ok and false_press_per_hour from a glove log only"
+ ],
+ "followups": [
+  "B-57(5): define the OCR crop-localisation rule and its latency leaf in R-AI-1. Acceptance: a params leaf with a source, and the R-AI-1 sum updated.",
+  "B-57(7): still outstanding. Acceptance: the item named in backlog.md is done.",
+  "R-SAF-1: read the OG110AF Z87 marking on a primary page once an MCR or Arbill host is allowed, or on the delivered part (M26). Acceptance: safety.z87 src grades 1.0.",
+  "B-56: read an Approved Reseller's price page for the Pi 5 2 GB, and name the Newegg $95.99 seller. Acceptance: a URL-first price source read on PiShop (or another listed reseller).",
+  "Cycle 4 P8: price an off-head mechanical confirm switch (foot or body button). Acceptance: worst price \u2264 $19.52; a head_worn-false BOM line; device_ok and false_press_per_hour from a glove log only.",
+  "Fix eval/test_sources.py::test_url_and_placeholders vs the concurrently edited calc/sources.py (owner: the analyst item). Acceptance: pytest green.",
+  "M27 step 1 on the delivered G2: the gateway connects on its firmware, text renders, LC3 frames decode. Acceptance: logged firmware version and pass/fail.",
+  "Wear-gate hash changed twice this cycle (now 398e02f26a4304637bf6957a25dfccf3a16b8f39309cd1b515e70457d9cc7e77); the user's record must take it on the day",
+  "Allow the hosts in Q14 (MCR, Arbill, PiShop, Adafruit, RobotShop, Baseus, B&H, Campmor, Academy, Monoprice, Evike, Zoro, Newegg, Klarna, pip.raspberrypi.com, apps.dtic.mil) to turn extracts into reads",
+  "Ask MCR whether cord 222 was tested with the OG110AF as worn. If yes, add it at $3.59 (worst $987.86), which answers Q4",
+  "Ask Even for the first enterprise-image install route (Q1) and a permitted disinfectant (Q10)",
+  "First-article measurements: M1 under full load, M10 slack, M12/M23 cord grip and gloves, M16 G2 runtime, M20 aim sweep at 30-45 cm, M27 firmware before onboarding, M28 gateway RSS",
+  "If a BSL-2 site is served, budget review for a second head unit (about $713 worst case)"
+ ]
+}

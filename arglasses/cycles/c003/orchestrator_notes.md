@@ -40,3 +40,9 @@
    model.yaml, and gives LoFi 63.0 -> 60.4, HiFi 61.0 -> 58.2 on today's tree).
 12. **sim-live-constants is cut down** (Rule 7): 1 of 4 constants re-sourced, patch proposed for cycle 4; log it so
    and link the three remainders (in_view_display and assoc_err to B-50, cue_lead_frac to B-31).
+13. **LoFi rev 1.2 integrator rulings** (lofi-rev1-2 report, questions Q4, Q6, Q9 and B-57(6)): BOM $952.44, worst case
+   $984.27 under the cycle-2 same-SKU named-seller rule, but $1,001.26 if seller-unknown listings count (Q6). Rule on
+   Q6 explicitly because the P1 build trigger depends on it: the trigger condition (b) uses the cycle-2 order-safety
+   ruling (named US sellers), so state whether LoFi stays build-triggered and record it in STATE.md "Build status".
+   Also rule Q4 (does R-SAF-4 cover the protector), Q9 (a maker's published maximum backing a reseller line at grade
+   1.0) and the B-57(6) count, and record each in the cycle log under "Integrator rulings".
