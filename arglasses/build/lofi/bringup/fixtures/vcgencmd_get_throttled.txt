@@ -1,0 +1,6 @@
+# Fixture for `lofi_bringup.py check --dry-run`: `vcgencmd get_throttled` with no flag set. Bit meanings:
+# https://raw.githubusercontent.com/raspberrypi/documentation/dca9d9cedacc285d6376b89a3079dfea04a304d2/documentation/asciidoc/computers/os/graphics-utilities.adoc
+# (lines 45-84); "A value of zero indicates that none of the above conditions is true" (raspberrypi/utils
+# vcgencmd/vcgencmd.1 at 5c4dd65, line 66). The 'throttled=' prefix is shown only in a community README
+# (fivesixzero/telegraf-pi-bash, UNVERIFIED); the parser accepts any 0x... value with or without it.
+throttled=0x0

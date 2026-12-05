@@ -1,0 +1,39 @@
+# Fixture for `lofi_bringup.py m28 --dry-run`. SYNTHETIC TEST DATA: round numbers typed for the parser test, not a
+# reading from any board. Each "@t=<s>" block holds /proc/meminfo lines (format of fs/proc/meminfo.c: label, value
+# right-aligned in 8 characters, " kB") and /proc/vmstat lines ("<name> <decimal>", mm/vmstat.c), sampled every 10 s.
+@t=0
+MemTotal:        2000000 kB
+MemFree:         1500000 kB
+MemAvailable:    1600000 kB
+SwapTotal:        500000 kB
+SwapFree:         500000 kB
+pswpin 0
+pswpout 0
+zswpin 0
+@t=10
+MemTotal:        2000000 kB
+MemFree:         1100000 kB
+MemAvailable:    1200000 kB
+SwapTotal:        500000 kB
+SwapFree:         500000 kB
+pswpin 0
+pswpout 0
+zswpin 0
+@t=20
+MemTotal:        2000000 kB
+MemFree:         1000000 kB
+MemAvailable:    1100000 kB
+SwapTotal:        500000 kB
+SwapFree:         500000 kB
+pswpin 0
+pswpout 0
+zswpin 0
+@t=30
+MemTotal:        2000000 kB
+MemFree:         1050000 kB
+MemAvailable:    1150000 kB
+SwapTotal:        500000 kB
+SwapFree:         500000 kB
+pswpin 0
+pswpout 0
+zswpin 0

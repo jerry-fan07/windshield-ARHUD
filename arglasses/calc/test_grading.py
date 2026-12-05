@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 from calc import sources
-from calc.params import ROOT, Leaf, load_params
+from calc.params import ROOT, Leaf, Params, load_params
 from calc.sources import check, leaf_grade, measurement, src_form_grade
 
 REAL_RECORDS = sources.records  # the repo's data/ records, for the tests that read the real params
@@ -72,6 +72,8 @@ SYNTH = {f"{F}#{r['id']}": r for r in [
     _rec("meas", {"mass_g": {"v": 43.0, "src": "MEASURED: measurements/lofi/mass.yaml#m7-protector", "tag": None},
                   "bad_mass_g": {"v": 43.0, "src": "MEASURED: README.md", "tag": None}}),
     _rec("meas-hop", {"mass_g": {"v": 43.0, "src": f"data/{F}#meas.mass_g", "tag": None}}),
+    # a hop with a note after the reference: check() and the ladder exemption both follow its first token
+    _rec("meas-hop2", {"mass_g": {"v": 43.0, "src": f"data/{F}#meas.mass_g (re-read 2026-12-05)", "tag": None}}),
 ]}
 
 
@@ -214,27 +216,35 @@ def test_src_form_grade_forms():
 # P2(a): a valid measurement (calc.sources.measurement), and P1's DRYRUN rule. Fixtures in tmp_path only.
 
 MEAS = "MEASURED: measurements/lofi/mass.yaml#m7-protector"
+MEAS_HIFI = "MEASURED: measurements/hifi/mass.yaml#m7-protector"
 BOM_HEADER = "item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes\n"
-YESTERDAY = (dt.date.today() - dt.timedelta(days=1)).isoformat()
+TODAY = dt.date.today()
+YESTERDAY = (TODAY - dt.timedelta(days=1)).isoformat()
+WEEK_AGO = (TODAY - dt.timedelta(days=7)).isoformat()
+DESIGN_MD = {
+    "lofi": "## 8. First measurements\n\n- M7: weigh the protector on a 0.1 g scale (replaces mass.head.protector).\n",
+    "hifi": "## 9. Measurements\n\n- FM-7: weigh the goggle. Hardware: 2x Seeed Grove M2 screw packs.\n",
+}
 
 
 def _tree(root, head="", units=None, units_head="", bom_ref="lofi-parts.yaml#mcr-safety-og110af", readings_file=None,
-          **over):
-    """A complete LoFi measurement fixture under root. over replaces record fields; a value None deletes the field."""
-    (root / "designs" / "lofi").mkdir(parents=True, exist_ok=True)
-    (root / "designs" / "lofi" / "design.md").write_text(
-        "## 8. First measurements\n\n- M7: weigh the protector on a 0.1 g scale (replaces mass.head.protector).\n")
-    (root / "designs" / "lofi" / "bom.csv").write_text(
+          tier="lofi", **over):
+    """A complete measurement fixture under root (LoFi by default). over replaces record fields; a value None deletes
+    the field."""
+    (root / "designs" / tier).mkdir(parents=True, exist_ok=True)
+    (root / "designs" / tier / "design.md").write_text(DESIGN_MD[tier])
+    (root / "designs" / tier / "bom.csv").write_text(
         BOM_HEADER + "MCR OG110AF,lofi-parts.yaml#mcr-safety-og110af,1,7.0,https://www.vendor.org/a,2026-12-04,"
                      "false,true,\n")
-    m = root / "measurements" / "lofi"
+    m = root / "measurements" / tier
     m.mkdir(parents=True, exist_ok=True)
     if units is None:
-        units = [{"id": "lofi-protector-1", "bom_ref": bom_ref, "acquired": "vendor order 123, 2026-12-01",
+        units = [{"id": "lofi-protector-1", "bom_ref": bom_ref, "acquired": f"vendor order 123, {WEEK_AGO}",
                   "serial": "lot 4471"}]
     (m / "units.yaml").write_text(units_head + yaml.safe_dump(units, sort_keys=False))
-    rec = dict(id="m7-protector", value=43.0, unit="g", stat="mean", readings=[42.9, 43.0, 43.1], n=3, method="M7",
-               instrument=f"data/{F}#scale", unit_id="lofi-protector-1", date=YESTERDAY, by="builder A")
+    rec = dict(id="m7-protector", value=43.0, unit="g", stat="mean", readings=[42.9, 43.0, 43.1], n=3,
+               method="M7" if tier == "lofi" else "FM-7", instrument=f"data/{F}#scale", unit_id="lofi-protector-1",
+               date=YESTERDAY, by="builder A")
     if readings_file is not None:
         name, text = readings_file
         (m / name).write_text(text)
@@ -273,7 +283,8 @@ def test_bench_output_is_not_a_measurement(tmp_path):
     assert g == 0.0 and "MEASURED (a) form" in err and "derived:" in err
 
 
-@pytest.mark.parametrize("head", ["DRYRUN\n", "DRYRUN mock backend, 2026-12-05\n", "# DRYRUN\n"])
+@pytest.mark.parametrize("head", ["DRYRUN\n", "DRYRUN mock backend, 2026-12-05\n", "# DRYRUN\n", "\ufeff# DRYRUN\n",
+                                  "\ufeffDRYRUN\n"])
 def test_dryrun_record_file_grades_zero(tmp_path, head):
     _tree(tmp_path, head=head)
     g, err = check(MEAS, 43.0, root=tmp_path)
@@ -287,6 +298,41 @@ def test_dryrun_readings_or_units_file_grades_zero(tmp_path):
     _tree(tmp_path, units_head="DRYRUN\n")
     g, err = check(MEAS, 43.0, root=tmp_path)
     assert g == 0.0 and "P1 DRYRUN" in err
+
+
+def _record():
+    return dict(value=43.0, unit="g", stat="mean", readings=[42.9, 43.0, 43.1], n=3, method="M7",
+                instrument=f"data/{F}#scale", unit_id="lofi-protector-1", date=YESTERDAY, by="builder A")
+
+
+def test_dryrun_key_flag_grades_zero(tmp_path):
+    """The build/ dry-run tools print JSON {"DRYRUN": true, ...}; JSON is YAML, so a flag key counts as the header."""
+    import json
+    _tree(tmp_path)
+    f = tmp_path / "measurements" / "lofi" / "mass.yaml"
+    f.write_text(json.dumps({"DRYRUN": True, "m7-protector": _record()}, indent=1))
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "P1 DRYRUN" in err
+    f.write_text(yaml.safe_dump([{"id": "m7-protector", "dryrun": "yes", **_record()}], sort_keys=False))
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "P1 DRYRUN" in err  # the record itself is flagged
+    _tree(tmp_path, units=_unit(DRYRUN=True))
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "P1 DRYRUN" in err  # the unit entry is flagged
+    _tree(tmp_path)
+    f.write_text("dryrun: false\n" + yaml.safe_dump({"m7-protector": _record()}, sort_keys=False))
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)  # an explicit "not a dry run" is no DRYRUN header
+
+
+def test_readings_file_may_not_link_outside(tmp_path):
+    import os
+    _tree(tmp_path)
+    outside = tmp_path / "elsewhere.txt"
+    outside.write_text("42.9\n43.0\n43.1\n")
+    os.symlink(outside, tmp_path / "measurements" / "lofi" / "m7.txt")
+    _tree(tmp_path, readings="m7.txt")
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) readings" in err
 
 
 @pytest.mark.parametrize("field", sources.MEAS_FIELDS)
@@ -336,9 +382,47 @@ def test_unit_id_must_be_listed_in_units_yaml(tmp_path):
     _tree(tmp_path, unit_id="lofi-protector-2")
     g, err = check(MEAS, 43.0, root=tmp_path)
     assert g == 0.0 and "MEASURED (a) unit_id" in err
-    _tree(tmp_path, units=[{"id": "lofi-protector-1", "bom_ref": "lofi-parts.yaml#mcr-safety-og110af"}])
+    _tree(tmp_path, units=[{"id": "lofi-protector-1", "bom_ref": "lofi-parts.yaml#mcr-safety-og110af",
+                            "serial": "lot 4471"}])
     g, err = check(MEAS, 43.0, root=tmp_path)
     assert g == 0.0 and "MEASURED (a) acquired" in err
+
+
+def _unit(**kw):
+    u = {"id": "lofi-protector-1", "bom_ref": "lofi-parts.yaml#mcr-safety-og110af",
+         "acquired": f"Acme order 9, {WEEK_AGO}", "serial": "lot 4471"}
+    u.update(kw)
+    return [{k: v for k, v in u.items() if v is not None}]
+
+
+@pytest.mark.parametrize("acq", ["TBD", "not yet", "TODO", False, "no", WEEK_AGO, dt.date.fromisoformat(WEEK_AGO),
+                                 f"pending, {WEEK_AGO}", f"expected {WEEK_AGO} from Acme"])
+def test_acquired_must_give_vendor_and_date_or_owned(tmp_path, acq):
+    """P2(a): an `acquired` field is 'vendor and date, or owned'; presence alone is not enough."""
+    _tree(tmp_path, units=_unit(acquired=acq))
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) acquired" in err
+
+
+def test_acquired_owned_or_dated_and_measured_after_delivery(tmp_path):
+    for acq in ("owned", "Owned (site stock, asset 77)", f"Acme order 9, {WEEK_AGO}", f"{YESTERDAY} Acme order 9"):
+        _tree(tmp_path, units=_unit(acquired=acq))
+        assert check(MEAS, 43.0, root=tmp_path) == (1.0, None), acq
+    _tree(tmp_path, units=_unit(acquired=f"Acme order 9, {(TODAY + dt.timedelta(days=3)).isoformat()}"))
+    assert "MEASURED (a) acquired" in check(MEAS, 43.0, root=tmp_path)[1]  # not delivered yet
+    _tree(tmp_path, units=_unit(acquired=f"Acme order 9, {YESTERDAY}"), date=WEEK_AGO)
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED P1 delivery" in err  # measured before the unit arrived
+
+
+@pytest.mark.parametrize("serial", [None, "", "  ", False])
+def test_unit_must_name_a_serial(tmp_path, serial):
+    """CYCLE.md (P1): a valid log names the unit serial."""
+    _tree(tmp_path, units=_unit(serial=serial) if serial is not None else _unit(serial=None))
+    g, err = check(MEAS, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED P1 serial" in err
+    _tree(tmp_path, units=_unit(serial=4471))  # a numeric serial is a serial
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)
 
 
 def test_bom_ref_must_be_a_bom_ref_id(tmp_path):
@@ -356,6 +440,15 @@ def test_citing_value_must_be_within_2pct(tmp_path):
         assert g == 0.0 and "MEASURED (a) citing value" in err
 
 
+def test_true_false_leaf_cannot_cite_measured(tmp_path):
+    """P2(a) needs a numeric value, so a pass/fail leaf (safety.retained, LoFi M23) cannot cite MEASURED directly. The
+    designs/README.md route until a ruling: a derived: src naming the pass record (0.5)."""
+    _tree(tmp_path)
+    g, err = leaf_grade(Leaf("safety.retained", True, MEAS, None), root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) citing value" in err
+    assert check(f"derived: M7 passed, {MEAS}", True, root=tmp_path) == (0.5, None)
+
+
 def test_method_instrument_and_date(tmp_path):
     _tree(tmp_path, method="M99")  # not in design.md
     assert "MEASURED (a) method" in check(MEAS, 43.0, root=tmp_path)[1]
@@ -369,6 +462,17 @@ def test_method_instrument_and_date(tmp_path):
     assert "MEASURED (a) date" in check(MEAS, 43.0, root=tmp_path)[1]
     _tree(tmp_path, date="last Tuesday")
     assert "MEASURED (a) date" in check(MEAS, 43.0, root=tmp_path)[1]
+
+
+def test_method_id_is_the_tiers_own(tmp_path):
+    """HiFi methods are FM-<n>; an 'M2' found in HiFi design.md is a screw size, not a method."""
+    _tree(tmp_path, tier="hifi")
+    assert check(MEAS_HIFI, 43.0, root=tmp_path) == (1.0, None)
+    _tree(tmp_path, tier="hifi", method="M2")
+    g, err = check(MEAS_HIFI, 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) method" in err
+    _tree(tmp_path, method="FM-7")  # LoFi methods are M<n>
+    assert "MEASURED (a) method" in check(MEAS, 43.0, root=tmp_path)[1]
 
 
 def test_form_and_record_lookup(tmp_path):
@@ -433,6 +537,52 @@ def test_ladder_lifts_for_a_valid_measurement(tmp_path):
     assert g == 0.0 and "MEASURED (a) form" in err
 
 
+def test_ladder_lift_follows_the_first_token_of_a_hop(tmp_path):
+    _tree(tmp_path)
+    assert check(ref("meas-hop2", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
+    assert leaf_grade(Leaf("mass.head.protector", 43.0, ref("meas-hop2", "mass_g"), None), root=tmp_path) == (1.0, None)
+
+
+def _params_file(root, tier, src, v=43.0):
+    (root / "designs" / tier).mkdir(parents=True, exist_ok=True)
+    (root / "designs" / tier / "params.yaml").write_text(
+        yaml.safe_dump({"mass": {"head": {"protector": {"v": v, "src": src}}}}))
+
+
+def test_measurement_tier_must_be_the_citing_designs_tier(tmp_path):
+    """P2(a): a MEASURED src in designs/<tier>/params.yaml reads measurements/<tier>/ (the same tier's own unit)."""
+    _tree(tmp_path)  # a valid LoFi record
+    leaf = Leaf("mass.head.protector", 43.0, MEAS, None)
+    g, err = leaf_grade(leaf, params=Params("hifi", {}, {}), root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) tier" in err
+    assert leaf_grade(leaf, params=Params("lofi", {}, {}), root=tmp_path) == (1.0, None)
+    assert leaf_grade(leaf, tier="hifi", root=tmp_path)[1].startswith("MEASURED (a) tier")
+    g, err = check(MEAS, 43.0, root=tmp_path, tier="hifi")
+    assert g == 0.0 and "MEASURED (a) tier" in err
+    # through a data/ spec: the spec grades 1.0 for either tier, but only the LoFi leaf's ladder cap lifts
+    dleaf = Leaf("mass.head.protector", 43.0, ref("meas", "mass_g"), None)
+    assert leaf_grade(dleaf, params=Params("hifi", {}, {}), root=tmp_path) == (0.75, None)
+    assert leaf_grade(dleaf, params=Params("lofi", {}, {}), root=tmp_path) == (1.0, None)
+    # a derived: input stays tier-neutral (a derivation may scale another unit's reading; derived caps it at 0.5)
+    assert check(f"derived: scaled from {MEAS}", root=tmp_path, tier="hifi") == (0.5, None)
+
+
+def test_tier_found_on_disk_when_the_scorer_passes_no_params(tmp_path):
+    """The scorer calls leaf_grade(leaf) alone: the tier is the params.yaml that holds the leaf; if both do, the lower
+    grade."""
+    _tree(tmp_path)
+    leaf = Leaf("mass.head.protector", 43.0, MEAS, None)
+    _params_file(tmp_path, "lofi", MEAS)
+    assert leaf_grade(leaf, root=tmp_path) == (1.0, None)
+    (tmp_path / "designs" / "lofi" / "params.yaml").unlink()
+    _params_file(tmp_path, "hifi", MEAS)
+    g, err = leaf_grade(leaf, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) tier" in err
+    _params_file(tmp_path, "lofi", MEAS)  # the same leaf in both tiers: the HiFi copy is a cross-tier citation
+    g, err = leaf_grade(leaf, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) tier" in err
+
+
 @pytest.mark.parametrize("path", ["display.res_h_px", "display.luminance_eye_nits", "camera.fps", "power.hot_swap",
                                   "tracking.pose_err_deg", "latency_fast", "mass.headroom"])
 def test_off_ladder_leaves_unchanged(path):
@@ -473,6 +623,14 @@ def test_derived_with_assumed_text_or_input_is_zero():
     assert check(f"derived: 2 x {ref('c0', 'z')}") == (0.0, None)  # names an ASSUMED-tagged spec
     assert check(f"derived: 2 x {ref('cam', 'assumed_src_spec')}") == (0.0, None)  # a spec whose src is ASSUMED
     assert check(f"derived: 10 x {ref('cam', 'url_spec')} and {ref('a0', 'x')}") == (0.0, None)  # lowest input
+
+
+def test_unverified_naming_an_assumed_input_pins_the_adopted_text():
+    """P11(c)(2) zeroes ASSUMED text and inputs for derived: only, and (c)(3) covers an UNVERIFIED src that names no
+    input. An UNVERIFIED src that names an ASSUMED input therefore grades 0.5 under the adopted text. That is a relabel
+    lever (red team: treat it as ASSUMED, Rule 3) and a cycle-4 P11 question; this test changes with the amendment."""
+    assert check("UNVERIFIED: 2 W (ASSUMED) + 4 W from https://www.vendor.org/a") == (0.5, None)
+    assert check(f"UNVERIFIED: 2 x {ref('c0', 'z')}") == (0.5, None)
 
 
 def test_derived_takes_min_of_half_and_inputs():

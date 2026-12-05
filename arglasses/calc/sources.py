@@ -20,10 +20,11 @@ leaf_grade() then applies the tag rules and the integration ladder):
   research/<slug>.md[#anchor]                   a research note exists (0.5: a note is not a primary source)
   MEASURED: measurements/<tier>/<file>.yaml#<id>
                                                 a valid measurement record (1.0), checked by measurement() (P2(a),
-                                                cycles/c003/rule-review/P2.md). Every other MEASURED src fails (0),
-                                                and the error names the clause: repo files such as README.md,
-                                                bench/ outputs (cite those as derived:), and any file whose first line
-                                                is DRYRUN (CYCLE.md "Dry runs are not measurements").
+                                                cycles/c003/rule-review/P2.md). In designs/<tier>/ the path's <tier>
+                                                must be that tier. Every other MEASURED src fails (0), and the error
+                                                names the clause: repo files such as README.md, bench/ outputs (cite
+                                                those as derived:), a unit with no serial or not yet acquired, and any
+                                                file marked DRYRUN (CYCLE.md "Dry runs are not measurements").
                                                 model.yaml only: MEASURED: measurements/pilot/<tier>/<path> passes the
                                                 form check and grades PILOT_FORM_GRADE (0.5) until B-46 / B-47 add
                                                 its content check
@@ -40,7 +41,8 @@ resolve is not an input, and lint warns about it. P11(c) applies to params, BOM 
 srcs keep the rules below (B-26).
 
 Integration ladder (P2(b)): leaf_grade caps the params leaves on LADDER_PREFIXES / LADDER_PATHS at LADDER_CAP (0.75),
-whatever their src form, unless the leaf's src, or the data/ spec it cites, is a valid measurement.
+whatever their src form, unless the leaf's src, or the data/ spec it cites, is a valid measurement of the leaf's own
+tier's unit.
 
 A cited record value grades no higher than the record's own source. src_form_grade(src) grades the src string stored
 in a record (a spec's src, or price_src). The lowest rule that applies wins:
@@ -312,21 +314,30 @@ def _readings(rec: dict, folder: Path):
     return None, "readings must be a list of numbers or a one-number-per-line file in the same directory"
 
 
-def measurement(src, value=None, *, root=None, today=None, cite=True, scope="design") -> tuple[float, str | None]:
-    """(grade, error) of a MEASURED src: P2(a) (cycles/c003/rule-review/P2.md) plus P1's DRYRUN rule.
+def measurement(src, value=None, *, root=None, today=None, cite=True, scope="design",
+                tier=None) -> tuple[float, str | None]:
+    """(grade, error) of a MEASURED src: P2(a) (cycles/c003/rule-review/P2.md) plus P1's grader half (CYCLE.md "Dry
+    runs are not measurements").
 
     Valid (1.0) only as `MEASURED: measurements/<tier>/<file>.yaml#<id>` where record <id> has value, unit, stat
     (mean | median | p95 | min | max), readings (a list, or a one-number-per-line file in the same directory),
-    n = len(readings), method (an M- or FM- id that appears in designs/<tier>/design.md), instrument (a data/ record id
-    that resolves), unit_id, date (ISO, not after today) and by; stat(readings) equals value within 1%; unit_id is
-    listed in measurements/<tier>/units.yaml with an `acquired` field and a `bom_ref` equal to a ref_id of
-    designs/<tier>/bom.csv (ids compared after any '<file>.yaml#' prefix); and, if cite, the citing value is within 2%
-    of value (pass cite=False to check the record alone, as a derived: input does). A record, units or readings file
-    whose first line is DRYRUN grades 0. Every other MEASURED src grades 0 and the error names the failed clause.
+    n = len(readings), method (the tier's method id, LoFi M<n> or HiFi FM-<n>, appearing in designs/<tier>/design.md),
+    instrument (a data/ record id that resolves), unit_id, date (ISO, not after today) and by; stat(readings) equals
+    value within 1%; unit_id is listed in measurements/<tier>/units.yaml with a `serial` (P1), an `acquired` field
+    ('<vendor and order> <ISO date>' not after today, or 'owned') and a `bom_ref` equal to a ref_id of
+    designs/<tier>/bom.csv (ids compared after any '<file>.yaml#' prefix); the record is not dated before that
+    acquired date (P1: measured after delivery); and, if cite, the citing value is within 2% of value (pass
+    cite=False to check the record alone, as a derived: input does). tier: the citing design's tier; when given, the
+    path's <tier> must equal it (P2(a)). A record, units or readings file whose first line is DRYRUN, or a record file,
+    record, units file or unit entry with a truthy DRYRUN key, grades 0. Every other MEASURED src grades 0 and the
+    error names the failed clause.
 
     scope='model' (assistant/sim/model.yaml): the src must sit under measurements/pilot/<tier>/ (a form check only; the
     content check belongs to B-46 / B-47). A passing src grades PILOT_FORM_GRADE.
-    root defaults to the repo; tests pass a tmp_path. today defaults to the scoring day."""
+    root defaults to the repo; tests pass a tmp_path. today defaults to the scoring day.
+
+    Not checked here, so the integrity red team checks it on every new record: that the file was first committed after
+    STATE.md "Build status" records delivery (CYCLE.md), and that the readings are honest (P2(a) Review)."""
     root = Path(root) if root else ROOT
     today = today or dt.date.today()
     s = str(src or "").strip()
@@ -344,27 +355,33 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
         f = root / path
         if not f.is_file() or not _inside(f, root / "measurements" / "pilot"):
             return 0.0, f"MEASURED (a) model.yaml clause: pilot log {path!r} not found inside measurements/pilot/"
-        if _first_line_dryrun(f):
-            return 0.0, f"MEASURED P1 DRYRUN: {path} begins with DRYRUN; a dry run, mock or replay is not a measurement"
+        if _first_line_dryrun(f) or _dryrun_flag(_load_yaml(f, max_bytes=5_000_000)[0]):
+            return 0.0, f"MEASURED P1 DRYRUN: {path} is marked DRYRUN; a dry run, mock or replay is not a measurement"
         return PILOT_FORM_GRADE, None
     if pilot:
         return 0.0, (f"MEASURED (a) form: {ref!r} is a pilot log; measurements/pilot/ backs assistant/sim/model.yaml "
                      "only. A design or data value cites measurements/<tier>/<file>.yaml#<id>")
     fm = re.match(r"^measurements/(lofi|hifi)/([\w.-]+\.yaml)$", path)
     if not fm or not rid or not re.match(r"^[\w.+-]+$", rid):
-        why = " (bench/ and software outputs are cited as derived:, never MEASURED)" if path.startswith("bench/") else ""
+        why = (" (bench/ and software outputs are cited as derived:, never MEASURED)" if path.startswith("bench/")
+               else "")
         return 0.0, f"MEASURED (a) form: {ref!r} is not measurements/<tier>/<file>.yaml#<id>{why}"
-    tier = fm.group(1)
-    tdir = root / "measurements" / tier
+    mtier = fm.group(1)
+    if tier and mtier != tier:
+        return 0.0, (f"MEASURED (a) tier: {ref!r} is a {mtier} measurement; a designs/{tier} value cites "
+                     f"measurements/{tier}/ (a measurement of that tier's own unit)")
+    tdir = root / "measurements" / mtier
     f = tdir / fm.group(2)
     if not f.is_file() or not _inside(f, tdir):
         return 0.0, f"MEASURED (a) record: {path} not found"
     if _first_line_dryrun(f):
         return 0.0, f"MEASURED P1 DRYRUN: {path} begins with DRYRUN; a dry run, mock or replay is not a measurement"
-    recs = _yaml_records(f)
-    if recs is None:
+    raw, ok = _load_yaml(f)
+    if not ok:
         return 0.0, f"MEASURED (a) record: {path} does not parse as YAML"
-    rec = recs.get(rid)
+    if _dryrun_flag(raw):
+        return 0.0, f"MEASURED P1 DRYRUN: {path} carries a DRYRUN flag; a dry run, mock or replay is not a measurement"
+    rec = _yaml_records(raw).get(rid)
     if rec is None:
         return 0.0, f"MEASURED (a) record: no record {rid!r} in {path}"
     where = f"{path}#{rid}"
@@ -389,10 +406,11 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
     if abs(st - v) > STAT_TOL * max(abs(v), 1e-9):
         return 0.0, f"MEASURED (a) stat: {where} {stat}(readings) = {st:.6g}, value says {v:g} (over 1% apart)"
     method = str(rec["method"]).strip()
-    if not METHOD_ID.match(method):
-        return 0.0, f"MEASURED (a) method: {where} method {method!r} is not an M- or FM- id"
-    if not _method_in_design(method, root / "designs" / tier / "design.md"):
-        return 0.0, f"MEASURED (a) method: {method} does not appear in designs/{tier}/design.md"
+    if not METHOD_ID[mtier].match(method):
+        want = "M<n> (LoFi)" if mtier == "lofi" else "FM-<n> (HiFi)"
+        return 0.0, f"MEASURED (a) method: {where} method {method!r} is not a {want} method id"
+    if not _method_in_design(method, root / "designs" / mtier / "design.md"):
+        return 0.0, f"MEASURED (a) method: {method} does not appear in designs/{mtier}/design.md"
     if not _instrument_ok(rec["instrument"]):
         return 0.0, f"MEASURED (a) instrument: {where} instrument {rec['instrument']!r} is not a data/ record id"
     d = _date(rec["date"])
@@ -404,39 +422,62 @@ def measurement(src, value=None, *, root=None, today=None, cite=True, scope="des
         return 0.0, f"MEASURED (a) fields: {where} lacks by"
     if not str(rec["unit"]).strip():
         return 0.0, f"MEASURED (a) fields: {where} lacks unit"
+    if _dryrun_flag(rec):
+        return 0.0, f"MEASURED P1 DRYRUN: {where} carries a DRYRUN flag"
     uf = tdir / "units.yaml"
     if not uf.is_file():
-        return 0.0, f"MEASURED (a) unit_id: measurements/{tier}/units.yaml not found"
+        return 0.0, f"MEASURED (a) unit_id: measurements/{mtier}/units.yaml not found"
     if _first_line_dryrun(uf):
-        return 0.0, f"MEASURED P1 DRYRUN: measurements/{tier}/units.yaml begins with DRYRUN"
-    units = _yaml_records(uf)
-    if units is None:
-        return 0.0, f"MEASURED (a) unit_id: measurements/{tier}/units.yaml does not parse as YAML"
+        return 0.0, f"MEASURED P1 DRYRUN: measurements/{mtier}/units.yaml begins with DRYRUN"
+    uraw, ok = _load_yaml(uf)
+    if not ok:
+        return 0.0, f"MEASURED (a) unit_id: measurements/{mtier}/units.yaml does not parse as YAML"
+    if _dryrun_flag(uraw):
+        return 0.0, f"MEASURED P1 DRYRUN: measurements/{mtier}/units.yaml carries a DRYRUN flag"
     uid = _rid(rec["unit_id"])
-    unit = units.get(uid)
+    unit = _yaml_records(uraw).get(uid)
     if unit is None:
-        return 0.0, f"MEASURED (a) unit_id: {uid!r} is not listed in measurements/{tier}/units.yaml"
-    if unit.get("acquired") in (None, "", [], {}):
-        return 0.0, f"MEASURED (a) acquired: unit {uid!r} in measurements/{tier}/units.yaml has no acquired field"
+        return 0.0, f"MEASURED (a) unit_id: {uid!r} is not listed in measurements/{mtier}/units.yaml"
+    if _dryrun_flag(unit):
+        return 0.0, f"MEASURED P1 DRYRUN: unit {uid!r} in measurements/{mtier}/units.yaml carries a DRYRUN flag"
+    serial = unit.get("serial")
+    if isinstance(serial, bool) or not str(serial if serial is not None else "").strip():
+        return 0.0, (f"MEASURED P1 serial: unit {uid!r} in measurements/{mtier}/units.yaml names no serial "
+                     "(CYCLE.md: the log names the unit serial)")
+    acq = unit.get("acquired")
+    acq_s = acq.strip() if isinstance(acq, str) else ""
+    if not re.fullmatch(r"owned\b.*", acq_s, re.I | re.S):
+        dm = ISO_DAY.search(acq_s)
+        acq_d = _date(dm.group(1)) if dm else None
+        vendor = re.search(r"[A-Za-z]{2,}", ISO_DAY.sub(" ", acq_s))
+        if acq_d is None or not vendor or NOT_ACQUIRED.search(acq_s):
+            return 0.0, (f"MEASURED (a) acquired: unit {uid!r} in measurements/{mtier}/units.yaml must read "
+                         f"'<vendor and order> <ISO date>' or 'owned', not {acq!r}")
+        if acq_d > today:
+            return 0.0, f"MEASURED (a) acquired: unit {uid!r} acquired {acq_d}, after today ({today})"
+        if d < acq_d:
+            return 0.0, (f"MEASURED P1 delivery: {where} is dated {d}, before unit {uid!r} was acquired ({acq_d}); "
+                         "a measurement follows delivery")
     bom_ref = _rid(unit.get("bom_ref"))
-    bf = root / "designs" / tier / "bom.csv"
+    bf = root / "designs" / mtier / "bom.csv"
     try:
-        bom_ids = {_rid(b.ref_id) for b in load_bom(tier, bf)} if bf.is_file() else set()
+        bom_ids = {_rid(b.ref_id) for b in load_bom(mtier, bf)} if bf.is_file() else set()
     except (OSError, ValueError):
         bom_ids = set()
     if not bom_ref or bom_ref not in bom_ids:
         return 0.0, (f"MEASURED (a) bom_ref: unit {uid!r} bom_ref {unit.get('bom_ref')!r} is not a ref_id in "
-                     f"designs/{tier}/bom.csv")
+                     f"designs/{mtier}/bom.csv")
     if cite:
         if not _is_num(value):
-            return 0.0, f"MEASURED (a) citing value: {value!r} is not a number to compare with {where} value {v:g}"
+            return 0.0, (f"MEASURED (a) citing value: {value!r} is not a number to compare with {where} value {v:g} "
+                         "(a true/false leaf cannot cite MEASURED; see designs/README.md)")
         if abs(value - v) > CITE_TOL * max(abs(v), 1e-9):
             return 0.0, f"MEASURED (a) citing value: {value:g} is over 2% from {where} value {v:g}"
     return 1.0, None
 
 
 def _measured(s: str, value, ctx: _Ctx, cite: bool = True) -> tuple[float, str | None]:
-    return measurement(s, value, root=ctx.root, today=ctx.today, cite=cite, scope=ctx.scope)
+    return measurement(s, value, root=ctx.root, today=ctx.today, cite=cite, scope=ctx.scope, tier=ctx.tier)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -484,8 +525,9 @@ def _form_grade(src, depth: int, value, seen: frozenset, ctx: _Ctx) -> tuple[flo
         if PLACEHOLDER.search(s):
             return 0.0, f"placeholder URL {s!r}"
         return cap, None
-    if up.startswith("MEASURED"):  # a record's value is a design/data value: the record form, never the pilot form
-        g, err = _measured(s, value, replace(ctx, scope="design"))
+    if up.startswith("MEASURED"):  # a record's value is a design/data value: the record form, never the pilot form.
+        # Tier-neutral: data/ records serve both tiers. The ladder lift (_measured_backed) binds the tier.
+        g, err = _measured(s, value, replace(ctx, scope="design", tier=None))
         return (0.0, err) if err else (min(cap, g), None)
     if s.startswith("data/"):
         if depth >= MAX_HOPS:
@@ -519,7 +561,7 @@ def _inputs(s: str, ctx: _Ctx) -> tuple[list[tuple[str, float]], str | None]:
     inputs, text = [], s
     for m in MEAS_MENTION.finditer(s):
         tok = m.group(1).rstrip(TRAIL)
-        g, err = _measured(f"MEASURED: {tok}", None, ctx, cite=False)
+        g, err = _measured(f"MEASURED: {tok}", None, replace(ctx, tier=None), cite=False)  # derived caps it at 0.5
         if err:
             return [], f"names an invalid measurement: {err}"
         inputs.append((tok, g))
@@ -594,12 +636,14 @@ def _named(s: str, ctx: _Ctx) -> tuple[float, str | None]:
 
 
 def check(src: str | None, value=None, *, root=None, params=None, warnings: list | None = None,
-          scope: str = "design") -> tuple[float, str | None]:
+          scope: str = "design", tier: str | None = None) -> tuple[float, str | None]:
     """(grade, error). error is None when the source is acceptable.
 
     params: the Params (or path -> Leaf mapping) of the file the src sits in, for params:<path> inputs. warnings: a list
-    that collects lint WARN messages (P11(c)). scope: 'model' for assistant/sim/model.yaml srcs (the MEASURED form)."""
-    return _check(src, value, 0, frozenset(), _ctx(root, None, params, warnings, scope))
+    that collects lint WARN messages (P11(c)). scope: 'model' for assistant/sim/model.yaml srcs (the MEASURED form).
+    tier: the tier of the design the src sits in (defaults to params.tier); a MEASURED src must then cite
+    measurements/<that tier>/ (P2(a))."""
+    return _check(src, value, 0, frozenset(), _ctx(root, None, params, warnings, scope, tier))
 
 
 def _check(src, value, depth: int, seen: frozenset, ctx: _Ctx) -> tuple[float, str | None]:
@@ -668,7 +712,7 @@ def _measured_backed(src, value, depth: int, ctx: _Ctx) -> bool:
     s = str(src or "").strip()
     if s.upper().startswith("MEASURED"):
         return _measured(s, value, replace(ctx, scope="design"))[0] >= 1.0
-    m = DATA_SPEC.match(s) if s.startswith("data/") else None
+    m = DATA_SPEC.match(s.split()[0]) if s.startswith("data/") else None  # the first token, as _form_grade follows it
     if not m or not m.group(3) or m.group(3) == "price_usd" or depth >= MAX_HOPS:
         return False
     spec = ((records().get(f"{m.group(1)}#{m.group(2)}") or {}).get("specs") or {}).get(m.group(3))
@@ -690,18 +734,36 @@ def _leaf_grade(l: Leaf, ctx: _Ctx) -> tuple[float, str | None]:
     return g, err
 
 
-def leaf_grade(l: Leaf, *, params=None, root=None, warnings: list | None = None) -> tuple[float, str | None]:
+def leaf_grade(l: Leaf, *, params=None, root=None, warnings: list | None = None,
+               tier: str | None = None) -> tuple[float, str | None]:
     """(grade, error) of a params or model.yaml leaf: check(), then the tag rules, then the integration ladder.
 
-    params: the leaves of the same file, for params:<path> inputs; found on disk when omitted. A leaf whose path is a
-    top-level key of assistant/sim/model.yaml is graded in the model scope (the MEASURED pilot form)."""
+    params: the leaves of the same file (a Params or a path -> Leaf mapping), for params:<path> inputs. A leaf whose
+    path is a top-level key of assistant/sim/model.yaml is graded in the model scope (the MEASURED pilot form), with no
+    tier.
+    tier: the design tier of a params leaf (P2(a): its MEASURED src must cite measurements/<tier>/, and only a
+    measurement of that tier's own unit lifts the ladder). It defaults to params.tier; with no params it is found on
+    disk, as the tier whose designs/<tier>/params.yaml holds a leaf with the same path and src (that file's leaves then
+    serve params:<path> inputs). If both tiers hold one, the leaf is graded under each and the lower grade is kept, so
+    the scorer (which calls leaf_grade(leaf) without params) never grades a leaf above what lint, which knows the tier,
+    allows."""
     root = Path(root) if root else ROOT
-    scope = "model" if _is_model_leaf(l, root) else "design"
-    leaves = _leaf_map(params)
-    if leaves is None and "params:" in str(l.src or ""):
-        leaves = _same_file_leaves(l, root)
-    ctx = _Ctx(root, dt.date.today(), leaves, warnings, scope, frozenset({l.path}))
-    return _leaf_grade(l, ctx)
+    today, seen = dt.date.today(), frozenset({l.path})
+    if _is_model_leaf(l, root):
+        leaves = _leaf_map(params)
+        if leaves is None and "params:" in str(l.src or ""):
+            x = _model_leaves(root).get(l.path)
+            leaves = _model_leaves(root) if x is not None and x.src == l.src else None
+        return _leaf_grade(l, _Ctx(root, today, leaves, warnings, "model", seen, None))
+    if params is not None:
+        cands = [(tier or getattr(params, "tier", None), _leaf_map(params))]
+    else:
+        found = _design_files_of(l, root)
+        if tier:
+            found = [(t, lv) for t, lv in found if t == tier] or [(tier, None)]
+        cands = found or [(None, None)]
+    results = [_leaf_grade(l, _Ctx(root, today, lv, warnings, "design", seen, t)) for t, lv in cands]
+    return min(results, key=lambda r: (r[0], r[1] is None))  # on a tie, keep the one that says why
 
 
 def _mtime(f: Path) -> float:
@@ -726,24 +788,28 @@ def _model_leaves(root: Path) -> dict[str, Leaf]:
 
 @lru_cache(maxsize=16)
 def _params_leaves_cached(tier: str, path: str, mtime: float) -> dict[str, Leaf]:
-    return load_params(tier, Path(path)).leaves if mtime >= 0 else {}
+    if mtime < 0:
+        return {}
+    try:
+        return load_params(tier, Path(path)).leaves
+    except (OSError, yaml.YAMLError, ValueError, TypeError, AttributeError):
+        return {}
 
 
 def _is_model_leaf(l: Leaf, root: Path) -> bool:
     return "." not in l.path and "[" not in l.path and l.path in _model_leaves(root)
 
 
-def _same_file_leaves(l: Leaf, root: Path) -> dict[str, Leaf] | None:
-    """The leaves of the file a leaf came from (matched by path and src), for params:<path> inputs."""
-    cands = [_model_leaves(root)]
+def _design_files_of(l: Leaf, root: Path) -> list[tuple[str, dict[str, Leaf]]]:
+    """[(tier, leaves)] of each designs/<tier>/params.yaml that holds a leaf with this path and src."""
+    out = []
     for tier in MEAS_TIERS:
         f = root / "designs" / tier / "params.yaml"
-        cands.append(_params_leaves_cached(tier, str(f), _mtime(f)))
-    for leaves in cands:
+        leaves = _params_leaves_cached(tier, str(f), _mtime(f))
         x = leaves.get(l.path)
         if x is not None and x.src == l.src:
-            return leaves
-    return None
+            out.append((tier, leaves))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -773,9 +839,9 @@ def _lint_all() -> tuple[list[str], list[str]]:
                 continue
             ws = []
             if src.upper().startswith(("UNVERIFIED", "DERIVED")):  # graded whole: its inputs are in the text
-                _, e = check(src, b.unit_usd, warnings=ws)
+                _, e = check(src, b.unit_usd, warnings=ws, tier=tier)
             else:
-                _, e = check(src.split()[0], b.unit_usd, warnings=ws)
+                _, e = check(src.split()[0], b.unit_usd, warnings=ws, tier=tier)
             if e:
                 errs.append(f"designs/{tier}/bom.csv {b.item}: {e}")
             collect(f"designs/{tier}/bom.csv {b.item}", ws)

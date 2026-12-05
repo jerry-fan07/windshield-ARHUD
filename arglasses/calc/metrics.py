@@ -22,6 +22,10 @@ says what the code does when a design omits the path:
 A guard limits an entry to designs whose values make the code reach the read (CHANNEL(name): the design has
 ai.channels.<name>; MODE: tracking.mode is world_6dof; UNSET(path): the path is missing or zero). calc/test_read_sets.py
 checks every set against the code both ways with recording proxies.
+Two fail-safe refinements (cycle-3 fixer; Rule changes, judge to confirm): (i) a summed subtree's summands are its
+numeric leaves, and a zero summand enters only at grade 0 (_subtree_entries); (ii) the connected_tools[i] leaves of an
+entry P11 (b) does not count (or a second entry for an already counted record), and a counted entry's range.<kind> for a
+kind whose range covers no procedure value, enter at grade 0 (graded()).
 
 R-SNS-5 (P11 (b), P10 §6): connected_tools() counts distinct cited records; R-BUD-1 (P10): part lines only, with an
 unscored landed estimate; R-SAF-1 (P5): z87().
@@ -32,6 +36,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -240,9 +245,21 @@ def _bom_id(ref_id: str) -> str:
     return (ref_id or "").strip().split("#")[-1]
 
 
-def _tool_ids(p: Params | None) -> set[str]:
-    """Record ids a connected_tools entry names (its ref_id and the id its kinds.src cites)."""
+def _data_ids(text) -> set[str]:
+    """Record ids of every data/<file>.yaml#<id>[.<key>] reference in a src text (trailing punctuation dropped)."""
     from .sources import DATA_SPEC
+    out = set()
+    for tok in str(text or "").split():
+        m = DATA_SPEC.match(tok.strip("()[],;'\""))
+        if m:
+            out.add(m.group(2))
+    return out
+
+
+def _tool_ids(p: Params | None) -> set[str]:
+    """Record ids the design names, which no bom.csv line can carry out of the budget as a tool (P10 §5: a tool is not
+    named in params.yaml, connected_tools or the simulator): a connected_tools entry's ref_id and kinds.src id, and every
+    data/ record id any params src cites."""
     out: set[str] = set()
     if p is None:
         return out
@@ -252,10 +269,9 @@ def _tool_ids(p: Params | None) -> set[str]:
         if t.get("ref_id"):
             out.add(_bom_id(str(t.get("ref_id"))))
         kl = t.get("kinds")
-        src = str(kl.get("src") or "").strip() if isinstance(kl, dict) else ""
-        m = DATA_SPEC.match(src.split()[0]) if src else None
-        if m:
-            out.add(m.group(2))
+        out |= _data_ids(kl.get("src") if isinstance(kl, dict) else None)
+    for leaf in p.leaves.values():
+        out |= _data_ids(leaf.src)
     return out
 
 
@@ -313,14 +329,22 @@ def bom_total(bom: list[BomLine], ref: dict | None = None, p: Params | None = No
 def bom_cell_grade(src: str, unit_usd: float) -> float:
     """Grade of one bom.csv source cell. A cell starting UNVERIFIED or derived is graded whole by calc.sources.check
     (P11 (c)3: its named inputs decide), any other cell by its first token (a URL or data/ reference may be followed by
-    a note)."""
+    a note). A tag later in the cell is the line's tag (a bom.csv line has no tag column), as a params tag is: ASSUMED
+    anywhere grades 0, UNVERIFIED or CONFLICT caps the grade at 0.5."""
     from .sources import check
     s = (src or "").strip()
     if not s:
         return 0.0
-    if s.upper().startswith(("UNVERIFIED", "DERIVED")):
-        return check(s, unit_usd)[0]
-    return check(s.split()[0], unit_usd)[0]
+    up = s.upper()
+    if up.startswith(("UNVERIFIED", "DERIVED")):
+        g = check(s, unit_usd)[0]
+    else:
+        g = check(s.split()[0], unit_usd)[0]
+    if "ASSUMED" in up:
+        return 0.0
+    if "UNVERIFIED" in up or "CONFLICT" in up:
+        g = min(g, 0.5)
+    return g
 
 
 def bom_grade(bom: list[BomLine], p: Params | None = None) -> float:
@@ -372,7 +396,9 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
     gives a non-null range for a listed kind containing value.expected of at least one scored procedure step of that
     value.kind; (3) the record has a non-null live_interface spec. Distinct records are counted; grades do not gate the
     count. grade = mean over the counted records of min(kinds leaf grade, range grade, check(record.live_interface));
-    0.0 when nothing counts."""
+    0.0 when nothing counts. entries: the index of the first entry counted for each record -> the listed kinds whose
+    range covers a procedure value; graded() enters every other entry's leaves, and a counted entry's range.<kind> for
+    any other kind, at grade 0."""
     from . import sources
     from assistant.sim.perception import tool_ranges
     tools = p.raw.get("connected_tools") or []
@@ -380,6 +406,7 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
     priced = {_bom_id(b.ref_id) for b in bom if bom_kind(b, ids) == "part" and b.qty * b.unit_usd > 0}
     pv = _procedure_values()
     counted: dict[str, float] = {}
+    entries: dict[int, set[str]] = {}  # index of the first entry counted for each record -> its covering kinds
     skipped: list[str] = []
     for i, t in enumerate(tools):
         if not isinstance(t, dict):
@@ -416,6 +443,8 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
         kg = sources.leaf_grade(kleaf)[0] if kleaf is not None else 0.0
         rg = max(_range_grade(p, i, t, key, k) for k in ok)
         lg = sources.check(f"data/{key}.live_interface")[0]
+        if rid not in counted:
+            entries[i] = set(ok)
         counted[rid] = max(counted.get(rid, 0.0), min(kg, rg, lg))
     n = len(counted)
     how = (f"{n} counted (priced part line, range covers a procedure value, live interface)"
@@ -423,7 +452,8 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
            + (f"; not counted: {'; '.join(skipped)}" if skipped else ""))
     if not tools:
         how = "no connected_tools entries"
-    return dict(count=n, grade=(sum(counted.values()) / n if n else 0.0), how=how, counted=counted, skipped=skipped)
+    return dict(count=n, grade=(sum(counted.values()) / n if n else 0.0), how=how, counted=counted, skipped=skipped,
+                entries=entries)
 
 
 def connected_tool_count(p: Params, bom: list[BomLine]):
@@ -435,25 +465,38 @@ def connected_tool_count(p: Params, bom: list[BomLine]):
 # R-SAF-1 (cycles/c003/rule-review/P5.md)
 
 
+_MEASURED = re.compile(r"(?:^MEASURED\b\s*:?|MEASURED\s*:)\s*(\S*)", re.I)  # a src starting MEASURED, or MEASURED: anywhere
+
+
 def _measured_outside(tier: str, key: str, spec_key: str) -> str | None:
-    """P5 condition 3: a MEASURED src in the cited spec's chain must lie under build/<tier>/safety/. Returns the first
-    offending path, or None. Follows record-to-record data/ hops as calc.sources does."""
+    """P5 condition 3: every MEASURED path in the cited spec's chain lies under build/<tier>/safety/. Returns the first
+    offending path, or None. The chain is the cited spec and every data/<file>.yaml#<id>.<key> its src text names, then
+    theirs, up to calc.sources.MAX_HOPS hops; each MEASURED in a src text is checked, wherever it sits (a derived: text
+    that names a MEASURED input included)."""
     from . import sources
     base = (ROOT / "build" / tier / "safety").resolve()
-    seen = set()
+    seen: set[tuple[str, str]] = set()
+    level = [(key, spec_key)]
     for _ in range(sources.MAX_HOPS + 1):
-        spec = ((sources.records().get(key) or {}).get("specs") or {}).get(spec_key)
-        src = str(spec.get("src") or "").strip() if isinstance(spec, dict) else ""
-        if src.upper().startswith("MEASURED"):
-            rest = src.split(":", 1)[1].split() if ":" in src else []
-            path = rest[0] if rest else ""
-            f = (ROOT / path.split("#")[0]).resolve() if path else None
-            return None if f is not None and f.is_relative_to(base) else (path or "(no path)")
-        m = sources.DATA_SPEC.match(src.split()[0]) if src.startswith("data/") else None
-        if not m or not m.group(3) or (key, spec_key) in seen:
+        nxt = []
+        for k, sk in level:
+            if (k, sk) in seen:
+                continue
+            seen.add((k, sk))
+            spec = ((sources.records().get(k) or {}).get("specs") or {}).get(sk)
+            src = str(spec.get("src") or "").strip() if isinstance(spec, dict) else ""
+            for m in _MEASURED.finditer(src):
+                path = m.group(1).strip("()[],;'\"")
+                f = (ROOT / path.split("#")[0]).resolve() if path else None
+                if f is None or not f.is_relative_to(base):
+                    return path or "(no path)"
+            for tok in src.split():
+                d = sources.DATA_SPEC.match(tok.strip("()[],;'\""))
+                if d and d.group(3):
+                    nxt.append((f"{d.group(1)}#{d.group(2)}", d.group(3)))
+        if not nxt:
             return None
-        seen.add((key, spec_key))
-        key, spec_key = f"{m.group(1)}#{m.group(2)}", m.group(3)
+        level = nxt
     return None
 
 
@@ -674,17 +717,50 @@ def _leaf_entry(l) -> float | None:
     return leaf_grade(l)[0]
 
 
-def graded(p: Params, decl: list[tuple]) -> dict[str, float | None]:
-    """Concrete path -> evidence grade (None: stays out) for one declared set (module docstring)."""
+_TOOL_PATH = re.compile(r"^connected_tools\[(\d+)\](?:\.range\.([^.\[\]]+))?")
+
+
+def _subtree_entries(prefix: str, sub: dict) -> dict[str, float | None]:
+    """The graded summands of a summed subtree. A leaf whose value is not a number is not a summand (_sum_tree and
+    perception._sum_ms skip it): it stays out. A zero summand changes no sum: it enters only at grade 0 (an ASSUMED or
+    unsourced 0 lowers the grade, a sourced 0 cannot raise it). Every other leaf enters at its grade."""
     out: dict[str, float | None] = {}
+    for k, l in sub.items():
+        x = _num(l.v)
+        if x is None:
+            continue
+        g = _leaf_entry(l)
+        if x == 0 and g:
+            continue
+        out[f"{prefix}.{k}"] = g
+    return out
+
+
+def graded(p: Params, decl: list[tuple], bom: list[BomLine] | None = None) -> dict[str, float | None]:
+    """Concrete path -> evidence grade (None: stays out) for one declared set (module docstring). A connected_tools[i]
+    leaf enters at its grade only for the first entry P11 (b) counts for its record, and range.<kind> only for a kind
+    whose range covers a procedure value; every other connected_tools leaf the design writes enters at grade 0 (the
+    simulator still reads it, but it rests on no bought, connected instrument). bom: the tier's bom.csv (read from disk
+    when None and the set has a connected_tools path)."""
+    out: dict[str, float | None] = {}
+    tool_ok: dict[int, set[str]] | None = None
     for path, fb in expand(p, decl):
         if fb[0] == "label":
             continue
+        mt = _TOOL_PATH.match(path)
+        if mt:
+            if tool_ok is None:
+                from .params import load_bom
+                tool_ok = connected_tools(p, bom if bom is not None else load_bom(p.tier))["entries"]
+            i, kind = int(mt.group(1)), mt.group(2)
+            if i not in tool_ok or (kind is not None and kind not in tool_ok[i]):
+                if path in p.leaves:
+                    out[path] = 0.0
+                continue
         if path.endswith(".*"):
             sub = p.subtree(path[:-2])
             if sub:
-                for k, l in sub.items():
-                    out[f"{path[:-2]}.{k}"] = _leaf_entry(l)
+                out.update(_subtree_entries(path[:-2], sub))
                 continue
             out[path] = _omitted_grade(p, path, fb)
         elif path in p.leaves:
@@ -694,15 +770,18 @@ def graded(p: Params, decl: list[tuple]) -> dict[str, float | None]:
     return out
 
 
-def set_grade(p: Params, decl: list[tuple]) -> float | None:
-    gs = [g for g in graded(p, decl).values() if g is not None]
+def set_grade(p: Params, decl: list[tuple], bom: list[BomLine] | None = None) -> float | None:
+    gs = [g for g in graded(p, decl, bom).values() if g is not None]
     return sum(gs) / len(gs) if gs else None
 
 
-def _union(p: Params) -> dict[str, float | None]:
+def _union(p: Params, bom: list[BomLine] | None = None) -> dict[str, float | None]:
+    if bom is None:
+        from .params import load_bom
+        bom = load_bom(p.tier)
     allg: dict[str, float | None] = {}
     for decl in [*READS.values(), sim_reads()]:
-        for path, g in graded(p, decl).items():
+        for path, g in graded(p, decl, bom).items():
             if path not in allg or allg[path] is None:
                 allg[path] = g
             elif g is not None:
@@ -710,9 +789,10 @@ def _union(p: Params) -> dict[str, float | None]:
     return allg
 
 
-def evidence(p: Params) -> tuple[float, int, int]:
-    """Scorecard evidence: (mean grade over the union of the read sets, entries graded 1.0, entries graded)."""
-    gs = [g for g in _union(p).values() if g is not None]
+def evidence(p: Params, bom: list[BomLine] | None = None) -> tuple[float, int, int]:
+    """Scorecard evidence: (mean grade over the union of the read sets, entries graded 1.0, entries graded). bom: the
+    tier's bom.csv, read from disk when None (the connected_tools entries P11 (b) counts)."""
+    gs = [g for g in _union(p, bom).values() if g is not None]
     if not gs:
         return 0.0, 0, 0
     return sum(gs) / len(gs), sum(1 for g in gs if g == 1.0), len(gs)
@@ -733,8 +813,8 @@ def unread_leaves(p: Params) -> list[str]:
     covered = set()
     for decl in [*READS.values(), sim_reads()]:
         for path, _ in expand(p, decl):
-            if path.endswith(".*"):
-                covered |= {f"{path[:-2]}.{k}" for k in p.subtree(path[:-2])}
+            if path.endswith(".*"):  # a summed subtree reads its numeric leaves only (_subtree_entries)
+                covered |= {f"{path[:-2]}.{k}" for k, l in p.subtree(path[:-2]).items() if _num(l.v) is not None}
             else:
                 covered.add(path)
     return [k for k in p.leaves if k not in covered]
@@ -757,10 +837,10 @@ def confidence(metric: str, p: Params, bom: list[BomLine]) -> tuple[float, float
     elif metric == "connected_tool_count":
         g = connected_tools(p, bom)["grade"]
     elif metric.startswith("sim_"):
-        gi = set_grade(p, sim_reads())
+        gi = set_grade(p, sim_reads(), bom)
         g = 0.5 * (gi or 0.0) + 0.5 * sim_model_grade()
     else:
-        g = set_grade(p, READS.get(metric, []))
+        g = set_grade(p, READS.get(metric, []), bom)
         if g is None:
             g = 0.0
     return CONF_FLOOR + (1 - CONF_FLOOR) * g, g

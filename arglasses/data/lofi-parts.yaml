@@ -84,9 +84,9 @@
     usb_max_a_on_5a_supply: {v: 1.6, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
     active_current_typ_a: {v: 0.8, src: "https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc", tag: null}
   notes: >-
-    Not in the rev 1.1 BOM: the 2 GB board (rpi-5-2gb) replaces it, because with this board no sourced substitute
-    brings the worst-case BOM to $975 or less (designs/lofi/design.md section 5). Kept as the fallback if M28 shows the
-    2 GB board below 30% free RAM. US prices seen 2026-12-04: Adafruit $130.00 (search extract, in stock in the cycle-1
+    Not in the rev 1.1 or rev 1.2 BOM: the 2 GB board (rpi-5-2gb) replaces it. With this board the rev 1.2 worst case
+    would be $1,025.23, over the $1,000 R-BUD-1 target (designs/lofi/design.md section 2d). Kept as the last fallback if
+    M28 shows the 2 GB board below 30% free RAM after the two-buffer and Vosk-off steps (design.md section 2d). US prices seen 2026-12-04: Adafruit $130.00 (search extract, in stock in the cycle-1
     extract); PiShop $110.00, SKU SC1111, stock not shown (UNVERIFIED: search extract of
     https://www.pishop.us/product/raspberry-pi-5-4gb/); SparkFun $110.00, out of stock (UNVERIFIED: search extract of
     https://www.sparkfun.com/raspberry-pi-5-4gb.html). Official list $110, derived from three raspberrypi.com posts read

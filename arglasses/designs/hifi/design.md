@@ -728,9 +728,19 @@ Private runs, 100 runs, seed 7, `--tier hifi`, on a `git archive` copy of HEAD e
 | R-AI-7 | <= 5 | 3.61 / 3.67 | 1.00 / 1.00 | 0.42 / 0.43 | single-seed noise |
 | R-AI-8 | >= 0.9 | 0.796 / 0.851 | 0.74 / 0.88 | 0.42 / 0.43 | as R-AI-4 |
 
-Every other row is unchanged (R-DSP-1 to -7, R-SNS-4, R-AI-3, R-WER-3, R-SAF-2 to -4). The research note expected +1.6 score / +2.9 claimed on the rev 1.1 tree (61.2 / 92.3); on HEAD's scorer the gain is +2.5 / +2.4. The claimed gain is smaller mainly because R-AI-1 is 413 ms here, not the note's 323 ms (section 12, catch 18). Acceptance: score ≥ 61.0 and claimed ≥ 91.5 are met.
+Every other row is unchanged (R-DSP-1 to -7, R-SNS-4, R-AI-3, R-WER-3, R-SAF-2 to -4). The research note expected +1.6 score / +2.9 claimed on the rev 1.1 tree (61.2 / 92.3); on HEAD's scorer the gain is +2.5 / +2.4. The claimed gain is smaller mainly because R-AI-1 is 413 ms here, not the note's 323 ms (section 12, catch 18). Acceptance (score ≥ 61.0, claimed ≥ 91.5) is met on ee48086's scorer; on the later 366204e scorer the score is 60.8, explained below.
 
-On the shared working tree (other items' uncommitted `calc/sources.py` P11(c) and `calc/metrics.py` P11(b)/P5 changes included) the same comparison gives 58.5 / 89.2 / 49.1% → 60.8 / 91.6 / 51.2%; there R-AI-4..8 evidence is 0.37, R-SNS-5 evidence 0.50 and R-WER-1 evidence 0.31 after the change. The integrator's rerun into `eval/` is authoritative.
+A later WIP snapshot commit, 366204e (2026-12-05 03:03), carries other cycle-3 items' scorer changes (P2(b) ladder cap 0.75 on latency, mass and power leaves; P11(c) named inputs in `calc/sources.py`; P11(b) and P5 in `calc/metrics.py`). Rerun there the same way (before = rev 1.1 files from ee48086 overlaid), and on the shared working tree, it gives **58.5 / 89.2 / 49.1% → 60.8 / 91.6 / 51.2%**, the same +2.3 / +2.4. The 0.2 shortfall against 61.0 comes from those scorer changes, which lower before and after alike, not from this design:
+
+| Row (after) | Evidence on ee48086 | Evidence on 366204e | Cause |
+|---|---:|---:|---|
+| R-AI-4 to R-AI-8 | 0.43 | 0.37 | sim-input grades: latency leaves capped at 0.75 (P2(b)), with the other grading changes in that commit |
+| R-SNS-5 | 0.67 | 0.50 | the P11(b) code grades each counted tool at min(kinds, range, live_interface); both kinds tags stay UNVERIFIED (0.5), as the plan requires |
+| R-WER-2 | 0.50 | 0.42 | power leaves capped at 0.75 (P2(b)) |
+| R-AI-1 | 0.50 | 0.46 | latency leaves capped at 0.75 (P2(b)) |
+| R-WER-1 | 0.33 | 0.31 | mass leaves capped at 0.75 (P2(b)) |
+
+Under 366204e's P11(c) every `derived:` leaf of this design names its inputs and grades 0.5; no leaf grades 0 except the ASSUMED ones listed above. The integrator's rerun into `eval/` is authoritative.
 
 ### Refusals met in this item
 

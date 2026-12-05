@@ -17,7 +17,7 @@ The file, written by the user:
       M26: {date: 2027-01-10, operator: ..., lab_or_site: ..., part_lot_or_serial: ..., revision: 1.1, result: pass,
             log: build/lofi/safety/m26-marking.pdf}
       ...
-    site_acceptance:                  # (c) the written certification of 29 CFR 1910.132(d)(2)
+    site_acceptance:                  # (c) the site's written acceptance; its log is the employer's certification
       {workplace: ..., certifier: ..., date: ..., revision: 1.1, log: build/lofi/safety/site-acceptance.pdf}
 
 Required tests (P5 (b)). LoFi: M26 (Z87+ marking read on the delivered protector), M12-HF (lateral check, 1.5 mm rod
@@ -26,6 +26,19 @@ protector, route C) or ASWORN-LAB (a sec. 5.6 lab report on the as-worn assembly
 screen with the head unit installed) and GOGGLE-MARK (marking read on the delivered goggle).
 A log path is read from the repository root (build/<tier>/safety/...) or, without that prefix, from
 build/<tier>/safety/; it must be a file inside build/<tier>/safety/ other than wear-gate.yaml.
+
+site_acceptance (P5 (c)): its log must be the employer's written certification of hazard assessment under
+29 CFR 1910.132(d)(2), which (eCFR, read 2026-12-05) "identifies the workplace evaluated; the person certifying that the
+evaluation has been performed; the date(s) of the hazard assessment; and, which identifies the document as a
+certification of hazard assessment". The gate checks the P5 fields (workplace, certifier, date, revision, log) and that
+the log file exists; it cannot read the document, so it does not check the fourth element, and the regulation
+certifies a hazard assessment, not this device: the user's own records decide both.
+
+config_sha256 binds every column of each head_worn bom.csv row except the price read (unit_usd, seen): item, ref_id,
+qty, source (the listing bought), owned, head_worn, notes (e.g. the attachment route) and kind, plus the safety.* leaves
+(v, src, tag). A re-price alone leaves the gate open; a new source cell or note closes it until the user re-checks and
+writes the new hash (P5 (a) says 'the head_worn: true BOM rows'; the price exclusion is a cycle-3 fixer choice, logged
+under Rule changes for the judge to confirm).
 """
 from __future__ import annotations
 
@@ -43,7 +56,8 @@ GATE_FILE = "wear-gate.yaml"
 REQUIRED = {"lofi": ("M26", "M12-HF", "M12", ("NO-ATTACH", "ASWORN-LAB")), "hifi": ("FM-1", "GOGGLE-MARK")}
 TEST_FIELDS = ("date", "operator", "lab_or_site", "part_lot_or_serial", "revision", "result", "log")
 SITE_FIELDS = ("workplace", "certifier", "date", "revision", "log")
-BOM_KEYS = ("item", "ref_id", "qty")  # what a head-worn line is: its price, seen date, source and notes are not worn
+# every bom.csv column of a head-worn row but the price read (unit_usd, seen): module docstring
+BOM_KEYS = ("item", "ref_id", "qty", "source", "owned", "head_worn", "notes", "kind")
 
 
 def safety_dir(tier: str, root: Path = ROOT) -> Path:
@@ -51,9 +65,9 @@ def safety_dir(tier: str, root: Path = ROOT) -> Path:
 
 
 def config_sha256(tier: str, root: Path = ROOT) -> str:
-    """sha256 over the head_worn bom.csv rows (item, ref_id, qty, in file order) and the safety.* leaves (v, src, tag)
-    of designs/<tier>/. Changing the protector, a clip, a mount line or any head-worn part, or any safety.* value or
-    source, changes it and closes the gate."""
+    """sha256 over the head_worn bom.csv rows (BOM_KEYS: every column but unit_usd and seen, in file order) and the
+    safety.* leaves (v, src, tag) of designs/<tier>/. Changing the protector, a clip, a mount line or any head-worn part,
+    its listing (source) or notes, or any safety.* value or source, changes it and closes the gate."""
     root = Path(root)
     bom = load_bom(tier, root / "designs" / tier / "bom.csv")
     p = load_params(tier, root / "designs" / tier / "params.yaml")

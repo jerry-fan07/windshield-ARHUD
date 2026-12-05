@@ -77,6 +77,8 @@ htmlcov
 *.rlog
 
 build/
+# the arglasses build tree is source (builder-slot code, CAD and tests), not a build output
+!arglasses/build/
 
 !**/.gitkeep
 

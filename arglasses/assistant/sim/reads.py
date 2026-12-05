@@ -5,7 +5,7 @@ tool_ranges), run.policy_for and engine.Policy. SIM_READS lists every params pat
 code does when a design omits the path. calc/metrics.py grades the simulated rows by the mean leaf grade over this set
 (half of their evidence grade; the other half is assistant/sim/model.yaml), and the scorecard evidence % takes the
 union of this set and the calc metrics' sets. A leaf outside every set changes neither score nor evidence:
-`python3 -m calc.metrics --unread` lists them.
+`python3 -m calc.metrics` lists them.
 
 Fallbacks (the second field), from calc.metrics:
   LIT(x)     the code substitutes the literal x: an omitted path enters at grade 0, like a bare number written in the

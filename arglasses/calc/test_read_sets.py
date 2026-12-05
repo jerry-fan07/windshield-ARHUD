@@ -183,18 +183,24 @@ def sim_recording(monkeypatch):
     return box
 
 
-def _episode(box, p, seed_rng, procs):
+def _modes(proc) -> dict:
+    """step id -> the error modes the procedure lists for it, in file order."""
+    out: dict = {}
+    for e in proc.errors:
+        out.setdefault(e.step, []).append(e)
+    return out
+
+
+def _episode(box, p, seed_rng, procs, episode: int = 0):
+    """One fixed-seed run of every procedure with one error mode injected per step: episode k injects each step's
+    mode k mod (modes of that step), so max_modes() episodes inject every listed mode at least once."""
     from assistant.sim import perception as P
     from assistant.sim import run as R
     rec = Rec()
     box["rec"] = rec
     rp = RecParams(p, rec)
     for proc in procs:
-        inject, used = [], set()
-        for e in proc.errors:  # every error mode the procedure lists, one per step, so error-only reads happen
-            if e.step not in used:
-                inject.append(e)
-                used.add(e.step)
+        inject = [ms[episode % len(ms)] for ms in _modes(proc).values()]
         R.run_once(proc, rp, REF, seed_rng, inject)
     P.step_delay(rp)  # simulate() reads these once more for its output
     P.tool_ranges(rp)
@@ -233,16 +239,19 @@ def test_sim_read_set_both_ways(sim_recording):
     def unread():
         return [path for path, pat in pats if not any(pat.match(r) for r in seen)]
 
-    # one fixed-seed episode of every procedure per fixture; ai.channels.count.fp is read only after a missed count
-    # detection (about 0.15 per count step, 4 count steps), so further episodes of the same stream run, at most 20,
-    # only until every declared path has been read once
+    # fixed-seed episodes of every procedure per fixture, each injecting one error mode per step, rotating so that
+    # every listed mode is injected at least once (max_modes episodes); ai.channels.count.fp is read only after a
+    # missed count detection (about 0.15 per count step, 4 count steps), so further episodes of the same stream run, at
+    # most 20, only until every declared path has been read once
+    n_modes = max(len(ms) for proc in procs for ms in _modes(proc).values())
+    assert n_modes >= 2  # the scored set lists steps with two modes (AM-1 torque_seat, WL-4 ph, ...)
     for episode in range(20):
         for fx, p in fixtures.items():
-            reads = _episode(sim_recording, p, rngs[fx], procs)
+            reads = _episode(sim_recording, p, rngs[fx], procs, episode)
             bad = _undeclared(reads, p, SIM_READS)
             assert not bad, f"{fx} episode {episode}: the simulator reads undeclared paths: {sorted(bad)}"
             seen |= reads
-        if not unread():
+        if episode + 1 >= n_modes and not unread():
             break
     assert not unread(), f"declared in assistant/sim/reads.py but read in neither tier: {unread()}"
 
@@ -311,6 +320,68 @@ def test_omitted_paths_follow_the_code_fallback():
     raw = copy.deepcopy(p.raw)
     raw["ai"]["channels"]["step"]["delay_s"] = {"v": 20.0, "src": "ASSUMED: bench"}
     assert M.graded(_params("lofi", raw), M.sim_reads())["ai.channels.step.delay_s"] == 0.0
+
+
+def _grades(p, bom):
+    """Every grade a padding could lift: evidence %, the sim input grade, and each calc metric's set grade."""
+    return (M.evidence(p, bom)[0], M.set_grade(p, M.sim_reads(), bom),
+            {k: M.set_grade(p, d, bom) for k, d in M.READS.items()})
+
+
+def _not_above(after, base):
+    ev, sim, per = after
+    assert ev <= base[0] + 1e-12 and (sim or 0) <= (base[1] or 0) + 1e-12
+    for k, g in per.items():
+        assert (g or 0) <= (base[2][k] or 0) + 1e-12, k
+
+
+@pytest.mark.parametrize("tier", ["lofi", "hifi"])
+@pytest.mark.parametrize("pad", [0, 0.0, "see datasheet"])
+def test_summed_subtree_padding_raises_nothing(tier, pad):
+    """16 sourced pads (4 each under the four summed subtrees) that change no sum: a zero or a non-number."""
+    p, bom = FIXTURES[tier]()
+    base = _grades(p, bom)
+    vals = {k: v for k, (v, _) in M.compute_all(p, bom, REF).items() if not k.startswith("sim_")}
+    raw = copy.deepcopy(p.raw)
+    for sub in M.SUBTREES:
+        node = raw
+        for k in sub.split("."):
+            node = node.setdefault(k, {})
+        node.update({f"pad_{i}": {"v": pad, "src": URL} for i in range(4)})
+    q = _params(tier, raw)
+    assert {k: v for k, (v, _) in M.compute_all(q, bom, REF).items() if not k.startswith("sim_")} == vals
+    assert _grades(q, bom) == base
+    # an ASSUMED zero summand may lower the grade, never raise it
+    raw2 = copy.deepcopy(p.raw)
+    raw2["power"]["items"]["pad_assumed"] = {"v": 0, "src": "ASSUMED: not measured"}
+    _not_above(_grades(_params(tier, raw2), bom), base)
+
+
+@pytest.mark.parametrize("tier", ["lofi", "hifi"])
+def test_uncounted_tool_entries_raise_nothing(tier):
+    """Entries P11 (b) does not count (phantoms with no BOM line, a second entry for a counted record, kinds whose
+    range covers no procedure value) leave the count, evidence and every set grade where they were."""
+    p, bom = FIXTURES[tier]()
+    base, n0 = _grades(p, bom), M.connected_tools(p, bom)["count"]
+    raw = copy.deepcopy(p.raw)
+    tools = raw.setdefault("connected_tools", []) or []
+    raw["connected_tools"] = tools
+    real = copy.deepcopy(tools)
+    for i in range(15):  # phantoms: URL-sourced kinds and range, no BOM line
+        tools.append({"name": f"fake {i}", "kinds": {"v": ["torque_ftlb"], "src": URL},
+                      "range": {"torque_ftlb": {"v": [1, 1000], "src": URL}}})
+    for t in real:  # a second, untagged copy of every real entry
+        dup = copy.deepcopy(t)
+        if isinstance(dup.get("kinds"), dict):
+            dup["kinds"].pop("tag", None)
+        tools.append(dup)
+    if real:  # a counted entry listing 5 made-up kinds, each with a URL-sourced range
+        t = tools[0]
+        t["kinds"] = dict(t["kinds"], v=list(M._v(t["kinds"])) + [f"madeup_{i}" for i in range(5)])
+        t["range"] = {f"madeup_{i}": {"v": [0, 1], "src": URL} for i in range(5)}
+    q = _params(tier, raw)
+    assert M.connected_tools(q, bom)["count"] == n0
+    _not_above(_grades(q, bom), base)
 
 
 def test_evidence_counts_each_path_once():

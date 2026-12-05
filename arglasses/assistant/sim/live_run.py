@@ -396,8 +396,9 @@ def _row(cells):
 
 def markdown(rep: dict) -> str:
     t = rep["tier"]
+    bg = rep["constants"]["bg_read_per_min"]["lab_bench"]["v"]
     L = [f"### {t}: oracle vs live ({rep['runs']} runs, seed {rep['seed']}, matcher {rep['matcher']}, "
-         f"k_confirm {rep['k_confirm']}, max_jump {rep['max_jump']}, bg {rep['constants']['bg_read_per_min']['lab_bench']['v']:g}/min)",
+         f"hold {rep.get('hold', HOLD)}, k_confirm {rep['k_confirm']}, max_jump {rep['max_jump']}, bg {bg:g}/min)",
          "", _row(["mode", "R-AI-4 recall", "R-AI-5 before commit", "R-AI-6 FA/h", "R-AI-7 asks/h", "R-AI-8 protected",
                    "ASK precision at base rates"]), _row(["---"] * 7)]
     for m, o in rep["modes"].items():

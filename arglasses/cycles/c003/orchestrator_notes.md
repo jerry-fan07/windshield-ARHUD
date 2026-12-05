@@ -21,3 +21,6 @@
    --also-offsite voice` and `python3 -m assistant.sim.net_benefit` after `assistant.sim.run`; the scorecard must be
    unchanged by them. STATE.md B-53 line: LoFi with egress off misses R-AI-4/5/8 (0.695 / 0.566 / 0.609 at 300 runs;
    0.409 before-commit if the phone ASR is a cloud service).
+8. **arglasses/build/ was git-ignored** by the repo-root `.gitignore` line `build/` (hifi-registration-sw, issue 1).
+   The orchestrator added `!arglasses/build/` right after it on 2026-12-05; `__pycache__/` and `*.pyc` stay ignored.
+   Builder files are now tracked; the audit should confirm `git status --short arglasses/build` shows no `.pyc`.

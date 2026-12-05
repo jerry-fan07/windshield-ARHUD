@@ -1,0 +1,6 @@
+# Fixture for `lofi_bringup.py check --dry-run`: the strings a Raspberry Pi 5 shows in /proc/device-tree/compatible
+# (NUL-separated on the board; one per line here), as documented in
+# https://raw.githubusercontent.com/raspberrypi/documentation/dca9d9cedacc285d6376b89a3079dfea04a304d2/documentation/asciidoc/computers/raspberry-pi/revision-codes.adoc
+# (lines 834-859, read 2026-12-05: `cat /proc/device-tree/compatible | tr '\0' '\n'` prints these on a Pi 5).
+raspberrypi,5-model-b
+brcm,bcm2712

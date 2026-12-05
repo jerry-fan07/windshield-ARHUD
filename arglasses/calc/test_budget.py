@@ -56,6 +56,16 @@ def test_misfiled_lines_still_count_as_parts():
     wrench = _line("wrench", 1677.95, kind="tool", ref_id="norbar-nortronic-43536")
     assert M.bom_total(base + [wrench], REF, p)[0] == pytest.approx(1777.95)
     assert M.bom_total(base + [wrench], REF, None)[0] == pytest.approx(100.0)
+    # a tool line whose record any params src cites is named in params.yaml: a part (P10 §5)
+    q = _params("hifi", {"compute": {"tops": {"v": 100, "src": "data/sensing-compute-power.yaml#seeed-recomputer-j4012.tops"}}})
+    j = _line("Jetson carrier", 1451.99, kind="tool", ref_id="seeed-recomputer-j4012")
+    assert M.bom_total(base + [j], REF, q)[0] == pytest.approx(1551.99)
+    for tier in TIERS:  # every line the current designs' params cite stays a part if relabelled tool
+        p, bom = load_params(tier), load_bom(tier)
+        ids = M._tool_ids(p)
+        cited = [b for b in bom if not b.head_worn and M._bom_id(b.ref_id) in ids]
+        relabelled = [dataclasses.replace(b, kind="tool") if b in cited else b for b in bom]
+        assert M.bom_total(relabelled, REF, p)[0] == pytest.approx(M.bom_total(bom, REF, p)[0])
 
 
 def test_kind_column_is_read(tmp_path):
@@ -90,6 +100,20 @@ def test_bom_cell_graded_whole(monkeypatch):
     assert seen == [cells[0], cells[1], cells[2], "https://www.evenrealities.com/products/g2-a"]
 
 
+def test_a_tag_later_in_the_cell_still_counts():
+    """A bom.csv line has no tag column: a tag after the first token is the line's tag."""
+    url = "https://www.adafruit.com/product/5657"
+    g = M.bom_cell_grade(url, 10.0)
+    assert M.bom_cell_grade(f"{url} (UNVERIFIED search extract)", 10.0) == min(g, 0.5)
+    assert M.bom_cell_grade(f"{url} (CONFLICT: two prices)", 10.0) == min(g, 0.5)
+    assert M.bom_cell_grade(f"{url} (shipping ASSUMED free)", 10.0) == 0.0
+    for tier in TIERS:  # no current cell carries a later tag, so the designs' grades do not move
+        for b in load_bom(tier):
+            up = b.source.upper()
+            if not up.startswith(("UNVERIFIED", "DERIVED", "ASSUMED")):
+                assert not any(t in up for t in ("ASSUMED", "UNVERIFIED", "CONFLICT")), b.source
+
+
 def test_unverified_cell_needs_a_named_input():
     if sources.check("UNVERIFIED: forum post")[0] != 0.0:
         pytest.skip("calc/sources.py check() does not yet grade an UNVERIFIED src that names no input 0 (P11 (c), "
@@ -109,8 +133,10 @@ def test_landed_line_for_both_tiers(tier):
     ref = dict(REF, sales_tax_rate=0.0753)
     how = M.bom_total(bom, ref, p)[1]
     tax = 0.0753 * value
+    ids = M._tool_ids(p)
+    ship = sum(b.total for b in bom if M.bom_kind(b, ids) == "shipping")
     assert f"tax ${tax:,.2f} at 0.0753" in how
-    assert f"landed est. ${value + tax:,.2f} =" in how  # no shipping lines in either BOM at the cycle-3 base
+    assert f"landed est. ${value + ship + tax:,.2f} =" in how
     assert M.bom_total(bom, dict(REF, sales_tax_rate=None), p)[1].count("tax rate not set") == 1
 
 

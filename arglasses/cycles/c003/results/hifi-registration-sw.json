@@ -1,0 +1,39 @@
+{
+ "id": "hifi-registration-sw",
+ "role": "builder",
+ "title": "HiFi registration software on synthetic data before any waveguide is bought: AprilTag pose, SPAAM DLT, side-by-side render, FM-5 analysis",
+ "status": "done",
+ "report": "cycles/c003/hifi-registration-sw.md",
+ "done": false,
+ "quality": 4,
+ "counts": {
+  "confirmed": 17,
+  "refuted": 4,
+  "unverifiable": 1
+ },
+ "summary": "The fixer checked and applied every red-team point inside build/hifi/registration/. The B-44 verdict ('optimistic for a 16 px/deg tracker') was wrong: the TopoTag source camera is no denser than the OAK-D SR, and the old verdict compared p95 values with a mean term. The verdict is now computed from the numbers and conditional, and it includes newly added off-plane lever arms. The 0.20 deg term holds in the tag plane but is exceeded 50 mm or more off it at the roughly 0.43 px corner noise the benchmark implies. Other fixes: LM refinement (noise-free max 0.032 deg), FM-5 now handles short flashes and early spurious onsets, the distortion-array crash is fixed, square pixels, the run-time budget load, and corrected source labels. The item has 45 passing tests. The full suite fails only in another item's calc/sources.py change, and the root .gitignore still hides the lane from git.",
+ "rule_changes": [],
+ "issues_left": [
+  "Integrator, blocker: the repo-root .gitignore line 79 'build/' hides all of arglasses/build/. Insert '!arglasses/build/' directly after it; do not use git add -f, which stages __pycache__/*.pyc (scratch-repo check). Acceptance: 'git check-ignore arglasses/build/hifi/registration/hifi_tags.py' prints nothing, and 'git status --short arglasses/build' lists the files with no __pycache__ entry.",
+  "Integrator, with the calc/sources.py item: eval/test_sources.py::test_url_and_placeholders fails against the working-tree calc/sources.py ('UNVERIFIED: forum post' grades 0.0, the test expects 0.5). Acceptance: 'python3 -m pytest -q' passes before this item's acceptance 1 is marked met.",
+  "FM-5: a spurious onset between 10 ms and the real flash is taken as the response, and the event log cannot tell them apart. Acceptance: once the FM-5 rig exists, its procedure specifies a shielded photodiode and flashes only on events, and a histogram check (onsets at 10-25 ms below 1%) runs before the median is reported.",
+  "The SBS disparity check is self-consistent, not independent: the blob is drawn at the projection the analytic formula uses. Acceptance: a camera-based per-eye check on the J4012 (FM-5, binocular mode) reports disparity from a photographed frame, labelled DRYRUN until it is a measurement."
+ ],
+ "followups": [
+  "Integrator: re-include arglasses/build/ in git (root .gitignore '!arglasses/build/' after line 79, or git add -f). Acceptance: 'git status --short arglasses/build' lists the build files, 'git check-ignore arglasses/build/hifi/registration/hifi_tags.py' prints nothing, and __pycache__/*.pyc stay ignored.",
+  "B-44 (designer-hifi): budget the pose term per tag layout and lever arm instead of one 0.20 deg number, using hifi_tags.monte_carlo_single/monte_carlo_plate. Acceptance: design.md section 6 lists the pose error at 0/50/100 mm for the chosen plate layout as a derived value citing build/hifi/registration/out/dryrun_results.json (never MEASURED), with FM-3 named as the replacement.",
+  "Tag-plate drawing (HiFi build step 2): replace the ASSUMED PLATE_LAYOUT_M in hifi_tags.py with the drawing's tag positions and rerun hifi_dryrun.py. Acceptance: the plate rows in out/dryrun_report.md cite the drawing file.",
+  "Frame CAD (critique #15): replace the ASSUMED eye-below-camera (30 mm) and eye-behind-camera (20 mm) offsets in hifi_common.py with values from build/hifi/cad/. Acceptance: both constants cite a CAD dimension test and the report is regenerated.",
+  "FM-4 protocol: require at least 12 SPAAM alignments per eye (with 6, the held-out error at 1 px is 0.35 deg mean / 1.14 deg p95). Acceptance: the design.md FM-4 row states the pair count, and hifi_spaam.monte_carlo at the measured click noise gives a held-out median of 0.16 deg or less.",
+  "J4012 bring-up: a DepthAI capture adapter that feeds OAK frames (or OV9282 frames in rev 2) into TagPoseEstimator, with a mock-device test. Acceptance: pytest passes without hardware, and FM-3's calibration (K plus distortion through the goggle) loads into CameraConfig.",
+  "If HiFi rev 2 lands: add a CameraConfig preset citing data/hifi-parts.yaml#luxonis-oak-ffc-ov9282 and regenerate the report. Acceptance: the report header cites the rev-2 record and the B-44 finding is restated for it.",
+  "B-44 (designer-hifi): budget the pose term per tag layout and per lever arm, in plane and off plane. Acceptance: design.md section 6 may add the synthetic means as a sensitivity row with src 'derived: DRYRUN synthetic harness at ASSUMED <sigma> px corner noise (build/hifi/registration/out/dryrun_results.json)' tagged ASSUMED until FM-3; pose_err_deg keeps its src until FM-3 measures it.",
+  "FM-3 protocol: measure the corner noise through the goggle lens and the mean overlay error 50 mm off the tag plane. Acceptance: the FM-3 row lists both, and hifi_dryrun.py is rerun at the measured noise (output stays DRYRUN).",
+  "Tag-plate drawing (build step 2): replace the ASSUMED PLATE_LAYOUT_M. Acceptance: the plate rows in out/dryrun_report.md cite the drawing.",
+  "Frame CAD (critique #15): replace the ASSUMED eye offsets and the parallel-engine assumption. Acceptance: the EYE_* constants cite a CAD dimension test and the report is regenerated.",
+  "FM-4: at least 12 SPAAM alignments per eye, with the stylus-tracking error recorded. Acceptance: the FM-4 row states both, and hifi_spaam.monte_carlo at the measured noise gives a held-out mean of 0.16 deg or less.",
+  "designer-hifi: params.yaml fov_h_deg 41.3 / fov_v_deg 25.8 are not a square-pixel pair (fx/fy 0.972). Acceptance: fov_v_deg is restated in tangent space for 16:10 square pixels (26.5 deg), or its note says why not.",
+  "Critique #12 is only partly retired. Still open: the NorTronic 43536 BLE parser, the Entris II SBI client (only if rev 1.1 stays), the DepthAI VIO / late-pose adapter and the FM-5 prediction-residual analyser. Acceptance: each has mock or recorded-input tests under build/hifi/ that pass without hardware.",
+  "If HiFi rev 2 lands: add a CameraConfig preset citing data/hifi-parts.yaml#luxonis-oak-ffc-ov9282 and regenerate the report. The geometry is the same, so the numbers should not change."
+ ]
+}

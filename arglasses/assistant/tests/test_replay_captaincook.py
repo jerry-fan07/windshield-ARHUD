@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from assistant.engine import Policy
+from assistant.events import Alert, Obs
 from assistant.replay import captaincook as cc
 
 REPLAY = Path(cc.__file__).resolve().parent
@@ -174,7 +175,11 @@ def test_nothing_is_imported_or_executed_from_the_corpus_path():
 
 def test_no_corpus_file_is_kept_in_the_package():
     assert not [p for p in REPLAY.rglob("*") if p.suffix.lower() in {".json", ".csv", ".mp4", ".zip"}]
-    assert not str(cc.cache_dir()).startswith(str(REPLAY.parent.parent))  # the cache lives outside the repo
+    repo = REPLAY.parents[2]  # arglasses/assistant/replay -> the repository root (the parent of arglasses/)
+    assert cc.repo_root() == repo
+    assert not cc.cache_dir().resolve().is_relative_to(repo)  # the cache lives outside the repository
+    with pytest.raises(ValueError, match="outside the repository"):
+        cc.fetch(REPLAY / "cc4d")  # refused before any clone is attempted
 
 
 # ------------------------------------------------------------------------------------------- feeds and statistics
@@ -217,3 +222,83 @@ def test_results_writer_starts_with_dryrun(corpus, tmp_path):
     committed = REPLAY / "RESULTS.md"
     if committed.exists():
         assert committed.read_text().splitlines()[0] == "DRYRUN"
+
+
+# ------------------------------------------------------------------------------------------- review fixes (cycle 3)
+def _rec(rid, spans, tags=None, is_error=True):
+    """A synthetic recording on the fixture graph: spans = {node: (start, end)} (None: not performed)."""
+    tags = tags or {}
+    ents = [cc.Entry(NODE[n], n, None if sp is None else float(sp[0]), None if sp is None else float(sp[1]),
+                     tuple(tags.get(n, ())), n - 1) for n, sp in spans.items()]
+    return cc.Recording(rid, 9, is_error, ents, 60.0, 1)
+
+
+def test_own_gate_engine_opens_only_the_announced_steps_gate(corpus):
+    """D-own vs D on 9_3 (3, 4, 1, 2, 5) when step 4 is never announced and step 3 is never recognised: the base
+    engine's list-index gating opens step 4's gate at step 1's start (taken from the true order); D-own does not."""
+    r = rec(corpus, "9_3")
+    g = corpus.graphs[9]
+    obs = [Obs(0.0, "step_start", "n3"), Obs(20.0, "step_seen", "n4"), Obs(22.0, "step_start", "n1"),
+           Obs(30.0, "step_seen", "n1"), Obs(32.0, "step_start", "n2"), Obs(40.0, "step_seen", "n2"),
+           Obs(42.0, "step_start", "n5")]
+    proc = cc.procedure_for(g, r, "D-own")
+    assert [s.id for s in proc.steps] == [s.id for s in cc.procedure_for(g, r, "D").steps]  # D's list
+    d = [(a.step, a.evidence["gate"]) for a in cc.replay(proc, obs, Policy()) if a.level == "ASK"]
+    own = [(a.step, a.evidence["gate"]) for a in cc.replay(proc, obs, Policy(), cc.OwnGateEngine) if a.level == "ASK"]
+    assert d == [("n3", "n4")] and own == []
+    for x in corpus.recordings:  # on the oracle feed (a start for every performed step) the two agree
+        own_x = cc.replay(cc.procedure_for(g, x, "D-own"), cc.oracle_feed(x), Policy(), cc.OwnGateEngine)
+        assert own_x == oracle_alerts(corpus, x.id, "D")
+    assert cc.run(corpus, "lofi", "oracle", "D-own")["asks"] == cc.run(corpus, "lofi", "oracle", "D")["asks"]
+
+
+def test_order_tag_is_caught_only_by_an_alert_naming_an_inverted_edge(corpus):
+    g = corpus.graphs[9]
+    # step 2 started before its DAG predecessor 1 (inverts 1 -> 2); step 3 is tagged but breaks no DAG edge
+    r = _rec("9_9", {2: (0, 10), 1: (12, 20), 3: (22, 30), 4: (32, 40), 5: (42, 50)},
+             {2: ("Order Error",), 3: ("Order Error",)})
+    e2 = next(e for e in r.entries if e.node == 2)
+    assert cc.order_inversions(r, g, e2) == ({1}, set())
+    alerts = cc.replay(cc.procedure_for(g, r, "D"), cc.oracle_feed(r), Policy())
+    assert [(a.step, a.evidence["gate"], a.t) for a in alerts if a.level == "ASK"] == [("n1", "n2", 0.0)]
+    res = cc.score_recording(r, g, alerts)
+    assert res["tags"]["Order Error"] == [dict(state="scored", caught=True, before=True, refused=0),
+                                          dict(state="legal")]
+    # an ASK about the tagged step at a gate that is not an inverted edge does not catch it (the old lenient rule did)
+    stray = Alert(50.0, "ASK", "unverified", "n2", "Please check.", {"gate": "n5", "check": "step"})
+    assert not cc.catches(stray, "n2", "Order Error", {"n1"}, set())
+    assert cc.score_recording(r, g, [stray])["tags"]["Order Error"][0]["caught"] is False
+    assert cc.catches(stray, "n2", "Missing Step")  # for an omission, any alert about the step names it
+
+
+def test_tie_rule_of_the_oracle_feed(corpus):
+    """Each step starts exactly when the previous one ends: reading the completion first raises nothing; reading the
+    start first makes every gate whose predecessor ends at that instant ask."""
+    r = _rec("9_8", {1: (0, 10), 2: (10, 20), 3: (20, 30), 4: (30, 40), 5: (40, 50)}, is_error=False)
+    g = corpus.graphs[9]
+    asks = {tie: [(a.step, a.evidence["gate"]) for a in cc.replay(cc.procedure_for(g, r, "D"),
+                                                                 cc.oracle_feed(r, tie=tie), Policy())
+                  if a.level == "ASK"] for tie in ("seen", "start")}
+    assert asks["seen"] == [] and asks["start"] == [("n1", "n2"), ("n3", "n4"), ("n4", "n5")]
+
+
+def test_bootstrap_clusters_by_participant_and_dispersion():
+    units = [(1, 1.0, "a"), (3, 1.0, "a"), (0, 1.0, "b"), (4, 1.0, "b")]
+    lo, hi = cc.bootstrap_rate(units, by="recording")
+    assert 0 <= lo < 2.0 < hi <= 4
+    assert cc.bootstrap_rate(units, by="recording") == (lo, hi)  # seeded
+    one = [(1, 1.0, "a"), (3, 1.0, "a")]
+    assert cc.bootstrap_rate(one, by="participant") == pytest.approx((2.0, 2.0))  # a single cluster: no spread
+    assert cc.dispersion([(2, 1.0, None), (2, 1.0, None)]) == 0
+    assert cc.dispersion(units) > 1  # overdispersed against a constant rate
+
+
+def test_results_file_needs_the_pinned_corpus_commit(corpus, tmp_path):
+    out = tmp_path / "R.md"
+    with pytest.raises(SystemExit, match="refusing"):
+        cc.main(["--cache", str(corpus.root), "--all", "--results", str(out)])  # the fixture is no git clone
+    assert not out.exists()
+    cc.main(["--cache", str(corpus.root), "--all", "--results", str(out), "--allow-other-commit",
+             "--code-state", "test"])
+    text = out.read_text()
+    assert text.splitlines()[0] == "DRYRUN" and "(EXPECTED " + cc.CORPUS_COMMIT in text

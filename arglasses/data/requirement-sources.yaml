@@ -58,7 +58,11 @@
       tag: null
     hwd_cr_martinsen_2002:
       v: [1.09, 1.13]
-      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16: 'Luminance contrast - 1.09:1 - 1.13:1 HWD Martinsen et al.')"
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16: 'Luminance contrast - recommended for colored symbology legibility 1.09:1 - 1.13:1 HWD Martinsen et al., 2002')"
+      tag: null
+    hwd_cr_legibility_havig_2001:
+      v: [1.13, 1.17]
+      src: "https://www.faa.gov/data_research/research/med_humanfacs/oamtechreports/media/202507.pdf#page=26 (Table 4, printed p. 16, Havig et al. 2001: 'Luminance contrast for red color symbology - legibility 1.13:1', green 1.16:1, yellow 1.17:1)"
       tag: null
     cdm2_per_fl:
       v: 3.4263
@@ -73,8 +77,13 @@
     All Table 4 values are secondary: the FAA report tabulates the original studies (Weintraub & Ensing 1992, Rash et
     al. 1996 and 1998, Havig et al. 2001 and 2003, Martinsen et al. 2002, Patterson et al. 2006), which were not
     opened. The row 'Luminance contrast preferred (monochromatic) 1.522 HUD' is garbled as printed and is not used.
-    The same table gives Cupero et al. 2009: monocular HWD, minimum Michelson 0.1, about 1.2:1 against about
-    27,400 cd/m2. FAA AC 25-11B gives no numeric HUD contrast ratio (it refers to SAE AS8055;
+    The same table gives Cupero et al. 2009: monocular HWD, minimum Michelson 0.1, with an HWD image of about
+    27,400 cd/m2 'which results in a contrast of about 1.2:1' (#page=26); the 27,400 cd/m2 is the image luminance,
+    not the background. Table 4 is headed 'Suggested or Recommended Value' and introduced as 'values for visual
+    display dimensions used in empirical studies' (#page=25); none of its HWD contrast rows is labelled a detection
+    threshold. Havig et al. 2003 measured the contrast 'required for reliable recognition of stimuli colors presented
+    in night-vision goggles' (#page=25), not a see-through display against a daylit scene.
+    FAA AC 25-11B gives no numeric HUD contrast ratio (it refers to SAE AS8055;
     data/display-human-factors.yaml#sae-as8055-hud). No source on an allowed host gives 2.0 (the HiFi R-DSP-3 target):
     a DTIC HMD-guidelines extract (AD1197234, Michelson 0.36 = CR 2.125 'good') could not be read (apps.dtic.mil
     blocked the request).
@@ -253,7 +262,10 @@
       v: 0.683
       src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4733666/ (same sentence: 41 arcmin/s = 0.683 deg/s)"
       tag: null
-  notes: Full text read 2026-12-05 via the PMC OAI API. Mean instantaneous speed while fixating a target, 4 observers.
+  notes: >-
+    Full text read 2026-12-05 via the PMC OAI API. Mean instantaneous speed over 'only the very steady periods of
+    fixation' (Data analysis), from 4 seated head-free observers looking sequentially at fixation markers
+    (Experimental Procedures): a selected lower bound, not a label-reading rate.
 
 - id: reqsrc-aria-egocentric-rotation-speed
   category: statistic
@@ -272,11 +284,22 @@
       v: 0.63
       src: "UNVERIFIED: read off Figs. 3 and 23 of https://arxiv.org/pdf/2504.13060 by a cycle-3 scout (0.61-0.65 deg/s); sub-sequences selected below 3 deg/s, so a lower bound"
       tag: UNVERIFIED
+    head_still_threshold_dps:
+      v: 3
+      src: "https://arxiv.org/pdf/2504.13060 (Sec. 4.2.2: head motion 'is stabilized either consciously or unconsciously (e.g. while reading, watching TV, or purposely posing)'; sub-sequences kept where 'all IMU rotational velocities were below 3 degrees per second'; Supplement C: 'A threshold of 3 deg/sec categorizes this behavior well')"
+      tag: null
+    rotation_speed_p35_dps_min:
+      v: 6.7
+      src: "derived: minimal motion blur means a smear of at most 1 pixel (Sec. 4.2.1, Eq. 8: t_max = delta_theta / omega), so at 5 ms and delta_theta 2 arcmin a frame is minimally blurred only below 2 arcmin / 5 ms = 6.67 deg/s; Sec. 4.2.1 prints 'less than 35 % of captured egocentric data with this distribution would yield minimally motion-blurred frames' at those values, so fewer than 35 % of samples are below 6.7 deg/s and the 35th percentile (and the median) exceeds it (https://arxiv.org/pdf/2504.13060)"
+      tag: null
   notes: >-
-    Text read 2026-12-05 (arxiv.org PDF): the motion distribution is from Aria Pilot Dataset recordings of everyday
-    activity, including walking; 'less than 35 % of captured egocentric data with this distribution would yield
-    minimally motion-blurred frames' at 5 ms and 2 arcmin; head-still recordings were made while wearers kept 'the
-    head as still as possible'. A general-motion value, not a reading or label-fixation value.
+    Text read 2026-12-05 (arxiv.org PDF; re-read by the cycle-3 fixer): the motion distribution is from 100 Aria
+    Pilot Dataset recordings in which the wearer is 'navigating their environment and performing everyday
+    activities' (Sec. 4.2.1; walking is not named); 'less than 35 % of captured egocentric data with this
+    distribution would yield minimally motion-blurred frames' at 5 ms and 2 arcmin; head-still recordings were made
+    while wearers 'sat, stood, or read a book while consciously keeping the head as still as possible' (Sec. 4.2.2).
+    A general-motion value, not a reading or label-fixation value: the paper names reading among the activities in
+    which head motion 'is stabilized'.
 
 # ---------------------------------------------------------------- focus mismatch (R-DSP-6)
 
@@ -318,7 +341,9 @@
     caption). The zone is for stereo content whose vergence distance is the work (world-locked overlays). It does not
     cover a head-locked glance image at another distance (refocus between work and image, not a vergence-accommodation
     conflict), so it does not source the LoFi R-DSP-6 target. Check against the paper's own example: a phone at 0.33 m
-    (3.03 D) gives comfortable content from 0.28 to 0.44 m.
+    (3.03 D) gives comfortable content from 0.28 to 0.44 m. The zone is an estimate: 'the discomfort data do not
+    definitively specify the positions and shapes of the boundaries', and its relative widths were assumed to lie
+    between 0.3 D (the eye's depth of focus) and 0.8 D (PMC3369815, read via the PMC OAI API 2026-12-05).
 
 # ---------------------------------------------------------------- R-SAF-2 scope (covers and barriers at BSL-2)
 

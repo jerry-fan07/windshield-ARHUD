@@ -73,6 +73,12 @@ accepts the record. **Every other MEASURED src grades 0** and the lint names the
 `README.md` or `pyproject.toml`, a `bench/` output (software and synthetic-bench results are cited as `derived:`),
 a missing field, and so on.
 
+**Same tier.** In `designs/<tier>/params.yaml` (and `bom.csv`) the `<tier>` in the path must be that design's tier: a
+HiFi leaf cannot cite a measurement of the LoFi unit (`MEASURED (a) tier`). A data/ spec is shared by both tiers, so its
+own MEASURED src is checked without a tier, but only a measurement of the citing design's own unit lifts the
+integration ladder (below). The scorer finds a leaf's tier from the `params.yaml` that holds it; a leaf copied
+unchanged into both tiers is graded under each and keeps the lower grade.
+
 `measurements/` is the B-25 log root. It is created by a builder when data exist (B-48 / B-49), never by a grader or
 design item, and never filled from a dry run.
 
@@ -86,7 +92,8 @@ design item, and never filled from a dry run.
   readings: [42.9, 43.0, 43.1]     # a list of numbers, or the name of a one-number-per-line file in the same
                                    # directory (blank lines and '#' comment lines are skipped)
   n: 3                             # = len(readings)
-  method: M7                       # an M- (LoFi) or FM- (HiFi) id that appears in designs/<tier>/design.md
+  method: M7                       # the tier's method id (LoFi M<n>, HiFi FM-<n>) as it appears in
+                                   # designs/<tier>/design.md (a HiFi "M2 screw" is not a method)
   instrument: data/lofi-parts.yaml#<scale-record>   # a data/ record id that resolves (data/<f>.yaml#<id>, <f>.yaml#<id> or <id>)
   unit_id: lofi-protector-1        # listed in measurements/<tier>/units.yaml
   date: 2026-12-20                 # ISO date, not after the scoring day
@@ -99,25 +106,42 @@ design item, and never filled from a dry run.
 - id: lofi-protector-1
   bom_ref: lofi-parts.yaml#mcr-safety-og110af   # equal to a ref_id in designs/<tier>/bom.csv (ids are compared after
                                                 # any '<file>.yaml#' prefix, so mcr-safety-og110af also matches)
-  acquired: "<vendor> order <id>, <date>"       # vendor and date, or `owned`
-  serial: <unit serial or lot>                  # not graded; P1 asks the log to name the unit serial
+  acquired: "<vendor> order <id>, 2026-12-18"   # vendor or order text plus the ISO delivery date (not after today),
+                                                # or text beginning `owned`. "TBD", "not yet", "pending", "expected
+                                                # ...", a bare date or `false` fail
+  serial: <unit serial or lot>                  # required (CYCLE.md: the log names the unit serial)
 ```
 
-Checks, each named in the lint message: form; record found; every field present; value a number; stat one of the five
-and stat(readings) within 1% of value (p95 is linear interpolation between closest ranks, numpy's default); n equal to
-the number of readings; method in design.md; instrument resolves; date ISO and not in the future; unit_id in
-units.yaml with `acquired`; `bom_ref` on the tier's BOM; **the citing value within 2% of value** (a params leaf's `v`,
-or a data spec's `v`).
+Checks, each named in the lint message: form; tier (the citing design's own); record found; every field present;
+value a number; stat one of the five and stat(readings) within 1% of value (p95 is linear interpolation between
+closest ranks, numpy's default); n equal to the number of readings; readings file inside the record's own directory;
+method the tier's id and in its design.md; instrument resolves; date ISO and not in the future; unit_id in units.yaml
+with a `serial` and an `acquired` that reads as above; **the reading date not before the acquired date** (P1: measured
+after delivery); `bom_ref` on the tier's BOM; **the citing value within 2% of value** (a params leaf's `v`, or a data
+spec's `v`).
+
+Not checked by the grader, so the integrity red team checks every new record: that the record file was first
+committed after STATE.md "Build status" records delivery of the measured part (order id and date), and that the
+readings are honest.
+
+**True/false leaves.** P2(a) needs a numeric value, so a pass/fail leaf such as `safety.retained` (LoFi M23, HiFi
+FM-15) cannot be cited as `MEASURED:`: the citing value `true` fails the 2% check and grades 0. Until a ruling, log
+the trials as readings of 1 (pass) and 0 (fail) with `stat: min`, and cite the leaf as
+`derived: M23 passed, MEASURED: measurements/<tier>/<file>.yaml#<id>` (0.5). `safety.z87` is never backed by a log
+(P1). Whether a 0/1 record may back a true/false leaf at 1.0 is a cycle-4 rule question.
 
 **Dry runs are not measurements** (CYCLE.md, P1). Every file a dry run, mock or replay writes begins with the line
-`DRYRUN`. A record file, `units.yaml` or readings file whose first line is `DRYRUN` (or `# DRYRUN`) grades 0. The
+`DRYRUN`. A record file, `units.yaml` or readings file whose first line is `DRYRUN` (or `# DRYRUN`, also after a
+byte-order mark) grades 0, and so does a record file, record, `units.yaml` or unit entry carrying a truthy `DRYRUN`
+key (the JSON form the `build/` dry-run tools print, `{"DRYRUN": true, ...}`). A first line `dryrun: false` is not a
+header. The
 scorer cannot tell honest readings from invented ones, so a new measurement record counts only after it is listed in
 the cycle log and red-teamed, and only after STATE.md "Build status" records delivery of the measured part. No log
 backs `safety.z87` (as-worn impact needs an accredited-lab report or a site safety acceptance record).
 
 **Simulator constants.** A `MEASURED:` src in `assistant/sim/model.yaml` must sit under `measurements/pilot/<tier>/`
 (the pilot logs of `research/pilot-protocol.md` section 5.5). This is a form check only: the file must exist and not
-begin with `DRYRUN`. Until B-46 / B-47 add the content check it grades 0.5 (`PILOT_FORM_GRADE`, POLICY-ASSUMED), no
+be marked `DRYRUN` (first line or a `DRYRUN` key). Until B-46 / B-47 add the content check it grades 0.5 (`PILOT_FORM_GRADE`, POLICY-ASSUMED), no
 more than a `derived:` src. A params or data value may not cite `measurements/pilot/`.
 
 ### The integration ladder (P2(b))
@@ -131,8 +155,8 @@ a data/ chain ending in a URL:
 - `power.items.*`, `power.battery_wh`, `power.conversion_eff`
 - `audio.asr_noise_dba`
 
-The cap lifts to 1.0 only when the leaf's src, or the data/ spec it cites (followed up to 3 record hops), is a valid
-measurement record. A derived leaf still grades 0.5 and an UNVERIFIED one 0.5. Why: these are integration quantities.
+The cap lifts to 1.0 only when the leaf's src, or the data/ spec it cites (followed up to 3 record hops, by the first
+token of each hop's src, as check() follows it), is a valid measurement record of the leaf's own tier's unit. A derived leaf still grades 0.5 and an UNVERIFIED one 0.5. Why: these are integration quantities.
 A vendor or paper figure says little about the assembled unit, so a measurement of our own unit outranks it.
 `display.res_h_px`, `display.luminance_eye_nits` and `camera.fps` are not on the ladder. A leaf joins the list only
 when a metric reads it and integration changes its value.
@@ -158,11 +182,17 @@ finds these inputs anywhere in the text:
 - `derived:` grades min(0.5, lowest input grade). It grades 0 if its text contains `ASSUMED` (any case) or names an
   input that grades 0 (an ASSUMED-tagged spec, a spec with an ASSUMED or missing src, an ASSUMED leaf).
 - `UNVERIFIED:` grades 0.5 if it names at least one input, else 0 (WARN). Write where the claim came from:
-  `UNVERIFIED: search extract of https://vendor/page (host refused, seen 2026-12-05)`.
+  `UNVERIFIED: search extract of https://vendor/page (host refused, seen 2026-12-05)`. The adopted text zeroes
+  `ASSUMED` text and ASSUMED inputs for `derived:` only, so an `UNVERIFIED:` src whose text contains `ASSUMED`, or
+  whose only inputs grade 0, still grades 0.5. Do not write one: the red team treats it as ASSUMED (a refuted claim,
+  Rule 3), and closing the gap is a cycle-4 P11 question.
 - `derived:` naming no input: WARN, and 0.5 while `STRICT_DERIVED = False` in `calc/sources.py`, 0 once it is
   flipped. The flip is pre-approved for a later cycle, after B-44 (HiFi) and B-57 (LoFi) re-cite; it needs only a
   Rule-changes line. A reference that does not resolve is not an input, and the lint warns about it.
-- Whether a named input is relevant to the derivation cannot be checked by machine; the red team checks it.
+- Whether a named input is relevant to the derivation cannot be checked by machine; the red team checks it. Any
+  existing repo file counts as an input today, including code and config (`calc/metrics.py`, `pyproject.toml`), which
+  says nothing about a value. Name the leaves (`params:display.fov_h_deg`) or the record the derivation uses instead;
+  whether code and config files stop counting before the `STRICT_DERIVED` flip is a cycle-4 P11 question.
 
 ### `safety.z87` (P5)
 
@@ -196,6 +226,8 @@ The code lands with the grading-hygiene item (`calc/params.py`, `calc/metrics.py
   `connected_tools` ref_id, is a lint error (cycle 4). Turning an existing part line into a tool is a Rule-changes
   entry.
 
+Any other `kind` value is a lint error (cycle 4, `calc/sources.py`).
+
 `bom_total_usd` (R-BUD-1, hard) and the BOM grade use `part` lines only, at pre-tax market price. A landed estimate
 (parts + shipping + tax at `requirements.yaml` `reference.sales_tax_rate`; tools listed apart) is printed but not
 scored; a rate set in a design is ignored. Each printed part is counted once: as material (a part) with the printer as
@@ -211,7 +243,7 @@ cited records. A `connected_tools` entry counts only if all hold:
    `bom.csv` part line with qty × unit_usd > 0 (`owned=true` allowed). The match is on the `kinds.src` id, not on the
    entry's own `ref_id`.
 2. The tool's range (`tool_ranges()` in `assistant/sim/perception.py`: the record's `<kind>_range` spec, narrowed but
-   never widened by an entry `range`) is non-null for a listed kind and contains `value.expected` of at least one
+   never widened by an entry `range`; the entry's own `range` alone when the record has none) is non-null for a listed kind and contains `value.expected` of at least one
    `assistant/procedures/*.yaml` step with that `value.kind`.
 3. The cited record has a non-null `live_interface` spec.
 
