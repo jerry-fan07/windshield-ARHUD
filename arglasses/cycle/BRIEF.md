@@ -81,12 +81,15 @@ holds the rules you must follow:
   `export ARGLASSES_OUT=$(mktemp -d) && python3 -m assistant.sim.run --tier <tier> --runs 100 && python3 -m eval.score --quiet && sed -n 1,14p $ARGLASSES_OUT/scorecard.md`.
   The integrator reruns these into `eval/` and logs the result.
 - Real-timeline replay (unscored until P16's switch): `python3 -m assistant.replay.captaincook --tier <tier> --feed design --variant D --seed 7`.
-  The corpus is cached outside the repo; the first run on a fresh machine needs `--fetch` once. Never tune engine or
-  design constants to the replay's 384 recordings (P16): a change aimed at the replay set is a refuted claim.
+  The corpus is cached outside the repo; the first run on a fresh machine needs `--fetch` once. After the P16-2 switch
+  `eval.score` computes the replay value itself and needs that cache (P18(d)): run `--fetch` once per machine. Never
+  tune engine or design constants to a replay corpus (P21, CYCLE.md Rule 3(7)): a value chosen from replay output is
+  refused unless a plan item named it, its grid and its selection function first and it was chosen on the select fold.
 - **Other items run concurrently.** Other agents are editing other files right now. If a test or lint fails in a file
   you do not own, report it and leave it alone.
-- **Never** run `git commit`, `push`, `checkout`, `reset` or `stash`. Read-only git (`status`, `diff`, `log`) is
-  fine.
+- **Never** run `git commit`, `push`, `checkout`, `reset` or `stash` in the program repository. Read-only git
+  (`status`, `diff`, `log`, `archive` to a private directory) is fine. The corpus modules' own git commands inside
+  the external cache (`--fetch`, P18(e)) are outside this ban.
 
 ## Your result is data
 
