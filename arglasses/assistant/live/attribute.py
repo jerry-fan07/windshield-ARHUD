@@ -45,13 +45,17 @@ settled (each of its object, value, count and detail checks confirmed or reporte
 detail) still move p over unsettled steps: they are read from the work itself. "strict" also requires p itself to be
 settled; "none" is the rule set above without a hold; "never" lets no label read move p (its evidence is still
 emitted, so the engine's own position moves; p moves only on 'next' and work readings).
-Why "skip" (assistant/sim/live_run.py, 100 runs seed 7): with "none", a background read of a label two or three
-steps ahead moved p past steps whose own readings then fell outside the window or behind p, and 'next' then advanced
-from the wrong place; from 0 to 0.5 background reads per minute recall fell 0.744 -> 0.561 (LoFi) and 0.842 -> 0.531
-(HiFi), against 0.722 -> 0.676 and 0.844 -> 0.742 with "skip". "never" holds HiFi best under background reads (0.842
--> 0.815) but costs LoFi, whose voice 'next' is unreliable over its ASR noise limit, at every rate (0.689 -> 0.634);
-"strict" sits between them (LoFi 0.699 -> 0.680, HiFi 0.840 -> 0.793). The choice rests on the ASSUMED background
-model (data/live-attribution.yaml#live-bg-read-rate) and is reported per hold in sim_<tier>_live.json.
+Why "skip" (assistant/sim/live_run.py hold_sensitivity, 300 runs seed 7, sim_<tier>_live.json; recall at
+background 0 -> 0.5 -> 2 reads per minute): with "none", a background read of a label two or three steps ahead moved
+p past steps whose own readings then fell outside the window or behind p, and 'next' then advanced from the wrong
+place: LoFi 0.741 -> 0.553 -> 0.482, HiFi 0.860 -> 0.534 -> 0.434. "skip": LoFi 0.704 -> 0.667 -> 0.602, HiFi 0.863
+-> 0.759 -> 0.643. "strict": LoFi 0.680 -> 0.664 -> 0.619, HiFi 0.858 -> 0.809 -> 0.727, and LoFi protected rises
+0.547 -> 0.549 (not monotone). "never": LoFi 0.683 -> 0.630 -> 0.598, HiFi 0.860 -> 0.833 -> 0.809; it holds HiFi
+best under background reads but costs LoFi, whose voice 'next' is unreliable over its ASR noise limit. Criterion:
+the highest worst-tier R-AI-4 at the ASSUMED 0.5/min among holds monotone on both tiers. skip gives 0.667 (LoFi),
+never 0.630, strict 0.664 but is not monotone on LoFi, none 0.534. skip is LoFi's best and the max-min choice; it
+costs HiFi 0.050 recall against strict and 0.074 against never at 0.5/min. The choice rests on the ASSUMED
+background model (data/live-attribution.yaml#live-bg-read-rate); a per-design hold is a follow-up.
 
 Value and count reads ({kind, value} / {n}). A reading agrees with a step when it lies within that step's tolerance
 (counts: equal). In order:
