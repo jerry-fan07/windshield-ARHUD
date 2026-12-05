@@ -1,0 +1,38 @@
+{
+ "id": "sim-live-constants",
+ "role": "researcher",
+ "title": "Source the four live ASSUMED simulator constants (in_view_display, assoc_err, asr_ok_over_spec, cue_lead_frac): records and a ready model.yaml patch for cycle 4 (B-28 part 1)",
+ "status": "done",
+ "report": "cycles/c003/sim-live-constants.md",
+ "done": false,
+ "quality": 3,
+ "counts": {
+  "confirmed": 21,
+  "refuted": 6,
+  "unverifiable": 2
+ },
+ "summary": "The fixer re-checked all review points and applied them in the item's two files. The asr_ok_over_spec mapping now uses the in-spec benchmark's 6-24 dB band mean as its anchor, instead of the +6 dB point. It is weighted over the simulator's 30 hangar and 9 wl3 over-limit boundaries, giving a proposed v of 0.75 (hangar-only 0.69 as a variant). The false curve-choice reasons are replaced by a stated consistency rule and a disclosed 0.35-0.88 bracket, and the patch gains preconditions for the HiFi limit and B-46. The in_view_display, cue_lead_frac and data-record errors are also corrected. Private runs give sim_model_grade 0.267 -> 0.300: LoFi +0.3-0.4 and HiFi +0.3, HiFi's being evidence-only because its sim is byte-identical. Only 1 of 4 constants is honestly re-sourced, so acceptance (1) is not met and the item should be logged as cut down.",
+ "rule_changes": [
+  "Proposed for cycle 4, not applied; model.yaml is unchanged this cycle. asr_ok_over_spec v 0.5 -> 0.75; src goes from ASSUMED to 'derived: asr_ok_in_spec x acc(SNR at setting) / mean acc over 6..24 dB, boundary-weighted 30:9 = (30 x 0.694 + 9 x 0.954)/39 = 0.754'. It cites arXiv 2211.10565v2 Table 1, Picovoice bench.py line 30, six lopez-espejo data specs, procedure.py SETTINGS and the LoFi audio.asr_noise_dba; grade 0 -> 0.5. Preconditions: HiFi limit >= 85 dBA; LoFi limit < 65 dBA (else v 0.69); B-46, or log HiFi's gain as non-progress; fresh cycle-4 figures. Private effect: sim_model_grade 0.267 -> 0.300; c1102e2 LoFi 63.0 -> 63.4 and HiFi 60.8 -> 61.1 (evidence only); claimed unchanged.",
+  "Proposed text-only changes (no value moves): in_view_display (still ASSUMED; the replacement measurement moves to the set/read frames over k_confirm of n frames), assoc_err and cue_lead_frac (still ASSUMED), and p_notice (51/60 -> 54/60, pooled 115/140 -> equal-weight mean 0.83, per PMC3252590, B-66; v 0.8 unchanged)."
+ ],
+ "issues_left": [
+  "Acceptance (1) not met: 1 of 4 constants re-sourced, and 2 are required. The integrator logs a cut-down item (Rule 7) with backlog links: in_view_display part (b) and the look rate -> B-50 pilot 7.3; assoc_err -> B-50; cue_lead_frac -> B-31. Acceptance: three backlog entries exist and the item is logged as cut down.",
+  "B-50 pilot 7.3, in_view_display per tier: label the set/read frames and the plunger-press frame for in-field, facing and occlusion, counted over k_confirm of n frames, plus the share of steps in which the wearer looks at the display. Acceptance: Wilson 95% CI per tier, and the src becomes MEASURED via the pilot path.",
+  "B-50, assoc_err per tier (the tube-rack protocol in the patched src). Acceptance: >= 200 picks, Wilson 95% CI per tier, MEASURED src.",
+  "Engineer: compute per-design ASR success from the SNR at the mic, using data/sim-live-constants.yaml#stat-kws-accuracy-snr-lopez-espejo-2023 with the band-mean anchor, instead of the binary in/over-limit constant. Acceptance: wl3 at +9.2 dB gives 0.954; a monotonicity test in noise; a HiFi limit of 82 dBA gives about 0.88 in the hangar; before/after R-AI-4..8 for both tiers.",
+  "B-46: per-tier, sensitivity-weighted sim_model_grade. Acceptance: the HiFi score is unchanged when only asr_ok_over_spec is re-sourced (HiFi sim byte-identical).",
+  "Engineer: an injected omission's trace step lasts 0.5 s (trace.py 64-66), so its cue is never timely and cue_prevention never applies to omissions. Decide whether this is intended. Acceptance: a test pinning the chosen behaviour, and before/after R-AI-8 for both tiers.",
+  "eval/test_sources.py::test_url_and_placeholders fails at HEAD (another item's P11(c) change to calc/sources.py). Its owner updates the assertion with integrator sign-off. Acceptance: pytest green."
+ ],
+ "followups": [
+  "Cycle 4 model.yaml owner: apply the five-block patch in research/sim-live-constants.md ('Proposed model.yaml patch'), after checking LoFi audio.asr_noise_dba at cycle-4 HEAD. Acceptance: git diff of model.yaml touches only in_view_display, assoc_err, asr_ok_over_spec, cue_lead_frac and p_notice; calc.sources 0 errors; sim_model_grade 0.300 on HEAD rules; the Rules-changes entry reproduces LoFi R-AI-4/5/8 0.836/0.741/0.765 at 100 runs, seed 7.",
+  "B-31 engineer: replace run.py's fractional timely-cue window with an absolute window (selection about 0.9-1.9 s into a unit per Keshava 2024; commit_grace's 5 s cap). Acceptance: test that a check-triggered cue after the window never counts as cued; before/after R-AI-8 for both tiers; cue_lead_frac then re-defined or retired under Rule 3.",
+  "B-50 pilot 7.3: measure in_view_display per tier, labelling frames during value setting and reading as well as at plunger press, for in-field, facing and occlusion, plus the share of steps in which the wearer looks at the display. Acceptance: a Wilson 95% CI per tier; the src becomes MEASURED under the pilot path.",
+  "Engineer follow-up: compute ASR success from the SNR at the mic per design and procedure (curve from data/sim-live-constants.yaml#stat-kws-accuracy-snr-lopez-espejo-2023) instead of the binary in/over-limit constant. Acceptance: wl3 at +9.2 dB gets in-spec success; test of monotonicity in noise; before/after R-AI-4..8 for both tiers.",
+  "B-46: weight sim_model_grade per tier by measured sensitivity, so that a constant byte-identical in one tier's sim earns that tier no evidence. Acceptance: the HiFi score is unchanged when only asr_ok_over_spec is re-sourced.",
+  "Cycle-4 model.yaml owner: apply the 5-block patch in research/sim-live-constants.md after checking its preconditions: HiFi asr_noise_dba >= 85 dBA, else keep HEAD's asr block; LoFi < 65 dBA, else v 0.69 hangar-only; B-46, or log HiFi's gain as non-progress. Acceptance: the model.yaml diff touches only the 5 keys; calc.sources 0 errors; LoFi model grade rises and HiFi is unchanged under B-46; fresh private before/after at cycle-4 HEAD (100 runs, seed 7, both tiers, +/-50%).",
+  "B-31 engineer: replace run.py's fractional timely-cue window with an absolute window (selection about 0.9-1.9 s into a unit, Keshava 2024; commit_grace 5 s cap). Acceptance: a test that a late check-triggered cue never counts; before/after R-AI-8 for both tiers; cue_lead_frac redefined or retired under Rule 3.",
+  "M19 bench: Vosk small-en-us-0.15 via the G2/gateway path at 65/75/85/95 dBA playback. Acceptance: command accuracy with a Wilson CI per setting, replacing the derived asr_ok_over_spec and testing asr_ok_in_spec's recogniser assumption."
+ ]
+}

@@ -80,8 +80,9 @@ the first meaning (wrong_value for p, no move; unless the reading also agrees wi
 reading): it is a decided event tied to the action in hand. A camera reading takes the second (agrees with j, p moves,
 no ALERT): what a camera value read cannot tell (test_camera_value_equal_to_a_later_spec_jumps_documented_limit).
 "always" applies the first to every channel ("never" to none). In the simulator, which never injects a wrong value
-equal to another step's spec, "tool" changes nothing and "always" costs FA/h (100 runs seed 7, bg 0.5/min: LoFi
-1.31 -> 1.36, HiFi 1.07 -> 1.08; recall LoFi 0.672 -> 0.669, HiFi unchanged).
+equal to another step's spec, "tool" gives the same summary as "never" (300 runs seed 7, bg 0.5/min, both tiers; it
+fires 3 times in HiFi, 0 in LoFi), and "always" costs FA/h (LoFi 1.26 -> 1.33, HiFi 0.94 -> 0.96) and LoFi recall
+(0.667 -> 0.664).
 Well reads: to p if p has wells, else the nearest wells step ahead (p moves), else p-1. Detail reads: to p if p has
 an unconfirmed detail check, else the nearest unconfirmed one ahead (p moves), else an unconfirmed p-1, else p again.
 Zone breaches: to p if p is a zone step, else the nearest zone step in [p-1, p+max_jump]; they never move p.
