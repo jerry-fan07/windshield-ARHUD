@@ -22,7 +22,8 @@ Models (MODELS; each file's sha256 is pinned and checked before use):
                   model family LoFi runs (under ncnn, not onnxruntime).
   ppocrv6_tiny    PP-OCRv6 tiny det + rec as bundled in onnxocr 4.0.0 (byte-identical to PaddlePaddle's official
                   PP-OCRv6_tiny_det_onnx / PP-OCRv6_tiny_rec_onnx on Hugging Face). The model HiFi's params cite
-                  (it runs TensorRT FP16 on the Orin NX, not onnxruntime FP32).
+                  for OCR time; the HiFi design names no OCR runtime or precision on its Orin NX (ASSUMED: TensorRT
+                  FP16). This bench runs onnxruntime FP32 on x86.
 
 Pipelines:
   system    what the designs run: text detection (DB) on the rendered label placed on a paper canvas at native scale
@@ -54,7 +55,14 @@ seeded by bench/lookalike.py sample_rng. Every pixel height is pinned to bench/r
 cameras; pinned_pairs, pinned_cases), so each cell holds the very images the Tesseract cell was read from.
 
 These are synthetic renders (ideal optics, flat targets, DejaVu fonts, 2 DN noise) read on an x86 CPU with
-onnxruntime FP32: not a measurement of a head camera, of ncnn on a Pi 5 or of TensorRT on an Orin NX.
+onnxruntime FP32: not a measurement of a head camera, of ncnn on a Pi 5 or of any runtime on an Orin NX.
+
+Supplement (cycle-3 fixer pass, `--supplement`; bench/results/ppocr/supplement.json, supplement_raw.csv.gz):
+  det_post   the DB post-process settings of the LoFi's cited ncnn ports and of v6 tiny's own inference.yml
+             (DET_POSTS), on v5m and v6t: every label string at the LoFi size and the short codes at the HiFi size,
+             both fonts, clean, the same images as the main run (the 'paddlex_1.5' row must reproduce it).
+  hifi_rev2  v6t only, at the sizes the live HiFi rev-2 camera gives (OAK-FFC IMX378, 4056 px over 69 deg:
+             bench/lookalike.py design_px('hifi') and stream_px(69 deg)), labels clean and defocus1, values clean.
 """
 from __future__ import annotations
 
@@ -137,8 +145,9 @@ MODELS = {
         "provenance": "byte-identical (sha256) to PaddlePaddle's official Hugging Face repos PP-OCRv6_tiny_det_onnx and "
                       "PP-OCRv6_tiny_rec_onnx (inference.onnx, read 2026-12-05); dictionary (6,904 entries) from the "
                       "model's own inference.yml PostProcess.character_dict",
-        "design_role": "HiFi params cite PP-OCRv6 tiny for OCR time (designs/hifi/params.yaml latency.ocr); HiFi "
-                       "runs it under TensorRT on the Orin NX",
+        "design_role": "HiFi params cite PP-OCRv6 tiny for OCR time only (designs/hifi/params.yaml latency.ocr, an "
+                       "A100 figure); the HiFi design names no OCR model, runtime or precision on its Orin NX "
+                       "(ASSUMED: TensorRT FP16)",
     },
 }
 MODEL_ORDER = ("ppocrv4_mobile", "ppocrv5_mobile", "ppocrv6_tiny")
@@ -152,7 +161,29 @@ DET_POST = {"thresh": 0.3, "box_thresh": 0.6, "unclip_ratio": 1.5, "max_candidat
             "score_mode": "fast", "min_size": 3,
             "src": "https://raw.githubusercontent.com/PaddlePaddle/PaddleX/develop/paddlex/configs/pipelines/OCR.yaml "
                    "(TextDetection: thresh 0.3, box_thresh 0.6, unclip_ratio 1.5; limit_side_len 64 / limit_type min, "
-                   "an identity resize on the padded canvas), read 2026-12-05"}
+                   "an identity resize on the padded canvas), read 2026-12-05; the same three values are in "
+                   "https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/main/inference.yml "
+                   "PostProcess (read 2026-12-05)"}
+# DB post-process settings for the supplement's sensitivity check (--supplement, block det_post): the bench's own
+# setting, the LoFi's two cited ncnn ports and v6 tiny's own model config. Score mode, dilation and min_size stay the
+# bench's (the ports' own were not checked); no port's orientation classifier is run.
+DET_POSTS = {
+    "paddlex_1.5": DET_POST,
+    "qengineering_1.6": {**DET_POST, "thresh": 0.3, "box_thresh": 0.5, "unclip_ratio": 1.6,
+                         "src": "https://raw.githubusercontent.com/Qengineering/PaddleOCR-Lite-Document/main/README.md "
+                                "config.txt (max_side_len 960, det_db_thresh 0.3, det_db_box_thresh 0.5, "
+                                "det_db_unclip_ratio 1.6, use_direction_classify 0), read 2026-12-05; the LoFi "
+                                "latency source (designs/lofi/params.yaml latency.ocr_detect)"},
+    "avafly_2.0": {**DET_POST, "thresh": 0.3, "box_thresh": 0.5, "unclip_ratio": 2.0,
+                   "src": "https://raw.githubusercontent.com/avafly/paddleocr-ncnn-cpp/"
+                          "611e5bf8a3551917c832b524a4968991905c6756/config.json (det max_side_len 768, bitmap_thres "
+                          "0.3, box_thres 0.5, unclip_ratio 2.0; cls enable true, not run here), read 2026-12-05; the "
+                          "LoFi RAM source (designs/lofi/design.md section 2d)"},
+    "v6tiny_yml_1.4": {**DET_POST, "thresh": 0.2, "box_thresh": 0.4, "unclip_ratio": 1.4, "max_candidates": 3000,
+                       "src": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx/resolve/main/inference.yml "
+                              "PostProcess (thresh 0.2, box_thresh 0.4, unclip_ratio 1.4, max_candidates 3000), read "
+                              "2026-12-05"},
+}
 DET_MIN_SIDE = 64
 PIPES = ("system", "rec_crop")
 REC_CROP_SIZES = ("lofi",)               # rec_crop runs on clean LoFi cells, which Tesseract read (lookalike.json)
@@ -416,10 +447,12 @@ class Detector:
         self.sess = _session(st["files"]["det"]["path"])
         self.inp = self.sess.get_inputs()[0].name
 
-    def __call__(self, bgr: np.ndarray) -> list[np.ndarray]:
+    def prob(self, bgr: np.ndarray) -> np.ndarray:
         x = ((bgr.astype(np.float32) / 255.0 - DET_MEAN) / DET_STD).transpose(2, 0, 1)[None].astype(np.float32)
-        prob = self.sess.run(None, {self.inp: x})[0][0, 0]
-        return db_boxes(prob, bgr.shape[:2])
+        return self.sess.run(None, {self.inp: x})[0][0, 0]
+
+    def __call__(self, bgr: np.ndarray, post: dict = DET_POST) -> list[np.ndarray]:
+        return db_boxes(self.prob(bgr), bgr.shape[:2], post)
 
 
 class Engine:
@@ -439,6 +472,30 @@ class Engine:
         t2 = time.perf_counter()
         return {"out": " ".join(t for t, _ in reads), "conf": float(np.mean([c for _, c in reads])) if reads else 0.0,
                 "nbox": len(boxes), "det_s": t1 - t0, "rec_s": t2 - t1, "crops": len(boxes)}
+
+    def system_posts(self, gray: np.ndarray, posts: dict) -> dict:
+        """`system` under several DB post-process settings ({name: post}): one detector pass, the boxes of each
+        setting, each distinct crop recognised once. With post = DET_POST it gives exactly `system`."""
+        t0 = time.perf_counter()
+        canvas = det_canvas(gray)
+        prob = self.det.prob(cv2.cvtColor(canvas, cv2.COLOR_GRAY2BGR))
+        det_s = time.perf_counter() - t0
+        cache: dict[bytes, tuple[str, float]] = {}
+        out = {}
+        for name, post in posts.items():
+            t1 = time.perf_counter()
+            boxes = sort_boxes(db_boxes(prob, canvas.shape, post))
+            t2 = time.perf_counter()
+            reads = []
+            for b in boxes:
+                k = np.asarray(b, np.float32).tobytes()
+                if k not in cache:
+                    cache[k] = self.rec(cv2.cvtColor(crop_box(canvas, b), cv2.COLOR_GRAY2BGR))
+                reads.append(cache[k])
+            out[name] = {"out": " ".join(t for t, _ in reads),
+                         "conf": float(np.mean([c for _, c in reads])) if reads else 0.0, "nbox": len(boxes),
+                         "det_s": det_s + t2 - t1, "rec_s": time.perf_counter() - t2, "crops": len(boxes)}
+        return out
 
     def rec_crop(self, gray: np.ndarray) -> dict:
         t0 = time.perf_counter()
@@ -535,8 +592,11 @@ def run_job(job: dict) -> dict:
         img, _h_act = R.render_text(cond["text"], cond["h"], LA.sample_rng(cond, i), style=cond["style"], deg=deg)
         for m in job["models"]:
             eng = _ENGINES.get(m) or _ENGINES.setdefault(m, Engine(m))
+            posts = [x.split("@", 1)[1] for x in job["pipes"] if x.startswith("system@")]
+            multi = {f"system@{k}": v for k, v in eng.system_posts(img, {k: DET_POSTS[k] for k in posts}).items()} \
+                if posts else {}
             for pipe in job["pipes"]:
-                r = eng.system(img) if pipe == "system" else eng.rec_crop(img)
+                r = multi[pipe] if pipe in multi else (eng.system(img) if pipe == "system" else eng.rec_crop(img))
                 t = timing[f"{m}|{pipe}"]
                 t[0] += r["det_s"]
                 t[1] += r["rec_s"]
@@ -811,9 +871,14 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=max(1, min(3, (os.cpu_count() or 1) - 1)))
     ap.add_argument("--models", help="comma-separated subset of " + ",".join(MODEL_ORDER))
     ap.add_argument("--out", help="output directory (default bench/results/ppocr; --quick: a new temp dir)")
+    ap.add_argument("--supplement", action="store_true",
+                    help="the fixer-pass supplement (DB post-process settings; v6t at the HiFi rev-2 sizes) -> "
+                         "<out>/supplement.json; with --report / --analyse-only / --quick as for the main run")
     a = ap.parse_args(argv)
     cfg = QUICK if a.quick else FULL
     out = Path(a.out) if a.out else (Path(tempfile.mkdtemp(prefix="ppocr_quick_")) if a.quick else RESULTS)
+    if a.supplement:
+        return supplement_main(a, out)
     if a.report:
         print(report(json.loads((out / "ppocr.json").read_text())))
         return 0
@@ -1418,6 +1483,290 @@ def report(res: dict) -> str:
                 a(f"| {c['id']} | {SHORT[cell['model']]} | {cell['size']} | {_pc(st['false_alarm'], ci=False)} | "
                   f"{_pc(st['silent_confirm'], ci=False)} | {tops} |")
     a("")
+    return "\n".join(lines)
+
+
+
+# ------------------------------------------------------------------------------------------- supplement
+# Cycle-3 fixer pass (red-team findings on bench/PPOCR.md): (1) det_post, how far the `system` result depends on the
+# DB post-process setting; (2) hifi_rev2, v6t at the sizes the live HiFi rev-2 camera gives (the main run is pinned
+# to the cycle-2 cameras). Output: <out>/supplement.json and <out>/supplement_raw.csv.gz.
+SUPP_DET_MODELS = ("ppocrv5_mobile", "ppocrv6_tiny")
+SUPP_REV2_MODELS = ("ppocrv6_tiny",)
+REV2_SIZES = {"hifi": "hifi", "stream": "stream_hifi"}     # supplement size name -> pairs[].sizes_live_params key
+SUPP_QUICK = dict(n=6, pairs=3, cases=2)
+
+
+def supplement_cells(pairs: list[dict], cases: list[dict], n: int) -> tuple[dict, dict]:
+    """(det_post cells, hifi_rev2 cells), each {cell key: (cond, n, pipes, priority)}.
+    det_post: every label string at the pinned LoFi size and the short codes also at the pinned HiFi size, both
+    fonts, clean, read under every DET_POSTS setting (the same images as the main run's cells).
+    hifi_rev2: every label string at the live HiFi rev-2 design and HiFi stream sizes (sizes_live_params), both fonts,
+    clean and defocus1, and every value case in its primary style at the same two sizes, clean."""
+    det, rev2 = {}, {}
+    pipes = tuple(f"system@{k}" for k in DET_POSTS)
+    for p in pairs:
+        short = LA.string_class(p["expected"]) == "short_code"
+        for text in (p["expected"], p["lookalike"]):
+            for font in FONTS:
+                for sname in ("lofi", "hifi") if short else ("lofi",):
+                    cond = {"part": "A", "text": text, "style": font, "deg": "clean", "h": p["sizes"][sname]}
+                    det[LA._key(cond)] = (cond, n, pipes, 0 if short else 1)
+                for live in REV2_SIZES.values():
+                    for deg in LABEL_DEGS:
+                        cond = {"part": "A", "text": text, "style": font, "deg": deg,
+                                "h": p["sizes_live_params"][live]}
+                        rev2[LA._key(cond)] = (cond, n, ("system",), 0 if deg == "clean" else 2)
+    for c in cases:
+        for text in (c["expected_display"], c["wrong_display"]):
+            for live in REV2_SIZES.values():
+                cond = {"part": "B", "text": text, "style": c["primary_style"], "deg": "clean",
+                        "h": c["sizes_live_params"][live]}
+                rev2[LA._key(cond)] = (cond, n, ("system",), 1)
+    return det, rev2
+
+
+def _supp_label_cells(pairs: list[dict], idx: dict, model: str, pipe: str, sizes: dict, degs, n_req: int) -> list:
+    """Pairs with their cells for one model and pipe; `sizes` maps a cell's size name to each pair's sizes key."""
+    out = []
+    for p in pairs:
+        cells = []
+        for sname, skey in sizes.items():
+            h = p[skey[0]][skey[1]]
+            for font in FONTS:
+                for deg in degs:
+                    L = idx.get(("A", p["lookalike"], font, deg, round(h, 2), model, pipe))
+                    E = idx.get(("A", p["expected"], font, deg, round(h, 2), model, pipe))
+                    if not L or not E or len(L) < n_req or len(E) < n_req:
+                        continue
+                    cells.append({"model": model, "model_version": model_version(model), "pipe": pipe,
+                                  "size": sname, "size_class": size_class(sname), "h_px": h, "font": font,
+                                  "deg": deg, "seeds": seeds_of(E), **label_cell(p, L, E)})
+        out.append({**{k: p[k] for k in ("id", "expected", "lookalike", "variant", "edit_distance_norm")},
+                    "cells": cells})
+    return out
+
+
+def _top_short(pp: list[dict]) -> dict:
+    """Top reads of the expected S1 / S2 per size and font."""
+    return {f"{p['expected']} | {c['size']} | {c['font']}": c["top_reads_expected"]
+            for p in pp if not p["variant"] and LA.string_class(p["expected"]) == "short_code" for c in p["cells"]}
+
+
+def analyse_supplement(rows: list[dict], pairs: list[dict], cases: list[dict], n_req: int,
+                       main_raw: Path | None = None) -> dict:
+    idx = index(rows)
+    det = {}
+    for m in SUPP_DET_MODELS:
+        for k in DET_POSTS:
+            pipe = f"system@{k}"
+            pp = _supp_label_cells(pairs, idx, m, pipe, {"lofi": ("sizes", "lofi"), "hifi": ("sizes", "hifi")},
+                                   ("clean",), n_req)
+            if not any(p["cells"] for p in pp):
+                continue
+            eng = f"{m} | {pipe}"
+            pool = pool_labels(pp, lambda c, e=eng: e)[eng]
+            det[eng] = {"model": m, "model_version": model_version(m), "det_post": DET_POSTS[k],
+                        "short_code_reject_design": headline_short_codes(pp, lambda c, e=eng: e).get(eng),
+                        "false_alarm": {mt: {key: v for key, v in d.items() if key.endswith("| lofi | clean")
+                                             or key.startswith("short_code | design")}
+                                        for mt, d in pool["false_alarm"].items()},
+                        "silent_confirm": {mt: {key: v for key, v in d.items() if key.endswith("| lofi | clean")}
+                                           for mt, d in pool["silent_confirm"].items()},
+                        "any_wrong": {key: v for key, v in pool["any_wrong"].items()
+                                      if key.endswith("| lofi | clean") or key.startswith("short_code | design")},
+                        "split_boxes_expected_other_lofi": rate(*map(sum, zip(*[
+                            (c["split_boxes_expected"]["k"], c["split_boxes_expected"]["n"])
+                            for p in pp if not p["variant"] and LA.string_class(p["expected"]) == "other"
+                            for c in p["cells"] if c["size"] == "lofi"] or [(0, 0)]))),
+                        "short_code_top_reads": _top_short(pp)}
+    repro = None
+    if main_raw is not None and main_raw.exists():
+        main = {(r["text"], r["style"], r["deg"], round(r["h"], 2), r["model"], r["i"]): (r["out"], r["nbox"])
+                for r in read_raw(main_raw) if r["pipe"] == "system" and r["part"] == "A"}
+        cmp = [(main.get((r["text"], r["style"], r["deg"], round(r["h"], 2), r["model"], r["i"])),
+                (r["out"], r["nbox"])) for r in rows if r["pipe"] == "system@paddlex_1.5"]
+        cmp = [(a, b) for a, b in cmp if a is not None]
+        repro = {"compared": len(cmp), "mismatched": sum(a != b for a, b in cmp),
+                 "what": "system@paddlex_1.5 reads against the main run's system reads of the same images "
+                         "(bench/results/ppocr/raw.csv.gz)"}
+    rev2 = {}
+    for m in SUPP_REV2_MODELS:
+        pp = _supp_label_cells(pairs, idx, m, "system",
+                               {s: ("sizes_live_params", live) for s, live in REV2_SIZES.items()}, LABEL_DEGS, n_req)
+        if not any(p["cells"] for p in pp):
+            continue
+        eng = f"{m} | system | hifi_rev2"
+        vc = []
+        for c in cases:
+            cells = []
+            for sname, live in REV2_SIZES.items():
+                h = c["sizes_live_params"][live]
+                W = idx.get(("B", c["wrong_display"], c["primary_style"], "clean", round(h, 2), m, "system"))
+                X = idx.get(("B", c["expected_display"], c["primary_style"], "clean", round(h, 2), m, "system"))
+                if not W or not X or len(W) < n_req or len(X) < n_req:
+                    continue
+                blk = LA._value_block(c, [{"out": canon(r["out"])} for r in W], [{"out": canon(r["out"])} for r in X])
+                cells.append({"model": m, "size": sname, "h_px": h, "style": c["primary_style"],
+                              "seeds": seeds_of(X), **blk})
+            vc.append({"id": c["id"], "expected_display": c["expected_display"],
+                       "wrong_display": c["wrong_display"], "primary_style": c["primary_style"], "cells": cells})
+        rev2[eng] = {"model": m, "model_version": model_version(m),
+                     "label_pooled": pool_labels(pp, lambda c, e=eng: e).get(eng),
+                     "short_code_reject_design": headline_short_codes(pp, lambda c, e=eng: e).get(eng),
+                     "short_code_top_reads": _top_short([{**p, "cells": [c for c in p["cells"]
+                                                                         if c["deg"] == "clean"]} for p in pp]),
+                     "values_pooled": pool_values(vc, lambda case, cell, e=eng: e).get(eng),
+                     "label_pairs": pp, "value_cases": vc}
+    return {"det_post": det, "det_post_reproduces_main_run": repro, "hifi_rev2": rev2}
+
+
+def supplement_meta(n: int, wall_s: float, rows: list[dict], workers: int) -> dict:
+    return {
+        "generated": date.today().isoformat(), "base_seed": LA.BASE_SEED, "n": n,
+        "seeding": "bench/lookalike.py sample_rng(cell, i), as the main run: the det_post cells are the main run's "
+                   "images; the hifi_rev2 cells are new sizes, so new images",
+        "blocks": {
+            "det_post": "models " + ", ".join(SUPP_DET_MODELS) + "; every label string at the pinned LoFi size and "
+                        "the short codes S1 / S2 / S3 also at the pinned HiFi size; DejaVu Sans and Sans Mono; "
+                        "clean; `system` under each DET_POSTS setting (one detector pass, the boxes of each setting)",
+            "hifi_rev2": "models " + ", ".join(SUPP_REV2_MODELS) + "; every label string at the live HiFi rev-2 "
+                         "design size and the HiFi stream size (pairs[].sizes_live_params hifi, stream_hifi), both "
+                         "fonts, clean and defocus1; every value case in its primary style at the same two sizes, "
+                         "clean; `system` with DET_POST"},
+        "det_posts": DET_POSTS, "versions": versions(), "workers": workers,
+        "live_params_cameras_at_run": LA.cameras(), "wall_s": round(wall_s, 1) if wall_s is not None else None,
+        "renders": len({(r["part"], r["text"], r["style"], r["deg"], r["h"], r["i"]) for r in rows}),
+        "reads": len(rows),
+        "status": "synthetic render bench output (ideal optics, flat targets, DejaVu fonts, onnxruntime FP32 on an "
+                  "x86 CPU): cite as 'derived: bench/results/ppocr/supplement.json, ...', never as MEASURED",
+    }
+
+
+def supplement_main(a, out: Path) -> int:
+    cfg = SUPP_QUICK if a.quick else FULL
+    if a.report:
+        print(report_supplement(json.loads((out / "supplement.json").read_text()),
+                                json.loads((RESULTS / "ppocr.json").read_text())))
+        return 0
+    pairs = select_pairs(pinned_pairs(), cfg["pairs"])
+    cases = pinned_cases()[:cfg["cases"]] if cfg["cases"] else pinned_cases()
+    if a.analyse_only:
+        meta = json.loads((out / "supplement.json").read_text())["meta"]
+        rows = read_raw(out / "supplement_raw.csv.gz")
+    else:
+        for m in sorted(set(SUPP_DET_MODELS) | set(SUPP_REV2_MODELS)):
+            st = model_status(m)
+            if not st["available"]:
+                print(f"[ppocr] {m}: {st['reason']}")
+                return 1
+        det, rev2 = supplement_cells(pairs, cases, cfg["n"])
+        ck = Path(a.checkpoint) if a.checkpoint else None
+        r1, _t1, w1 = collect(det, list(SUPP_DET_MODELS), a.workers, ck, run=not a.checkpoint_only)
+        r2, _t2, w2 = collect(rev2, list(SUPP_REV2_MODELS), a.workers, ck, run=not a.checkpoint_only)
+        seen, rows = set(), []
+        for r in r1 + r2:                     # a shared checkpoint holds both blocks: keep each read once
+            k = (r["part"], r["text"], r["style"], r["deg"], float(r["h"]), r["model"], r["pipe"], int(r["i"]))
+            if k not in seen:
+                seen.add(k)
+                rows.append(r)
+        write_raw(out / "supplement_raw.csv.gz", rows)
+        meta = supplement_meta(cfg["n"], None if a.checkpoint_only else w1 + w2, rows, a.workers)
+    res = {"meta": meta, **analyse_supplement(rows, pairs, cases, cfg["n"],
+                                              None if a.quick else RESULTS / "raw.csv.gz")}
+    _dump(out / "supplement.json", res)
+    print(f"[ppocr] wrote {out / 'supplement.json'} and {out / 'supplement_raw.csv.gz'}")
+    return 0
+
+
+def report_supplement(sup: dict, main: dict | None = None) -> str:
+    lines: list[str] = []
+    a = lines.append
+    a("### S1. DB post-process sensitivity: `system` under four DB settings, clean, both fonts, % [95 % CI]")
+    a("")
+    a("Short codes: `S1` / `S2` expected at the LoFi + HiFi design sizes (n per row in the column); other labels "
+      "and silent confirm: the LoFi size (`supplement.json` det_post).")
+    a("")
+    a("| model | DB setting (thresh / box_thresh / unclip) | n S1 / S2 | `exact` rejects S1 / S2 | "
+      "`norm` rejects S1 / S2 | "
+      "`exact` FA, other, LoFi | `norm` FA, other, LoFi | `aware` FA, other, LoFi | `lev1` SC, d = 1, LoFi | "
+      "`norm` SC, d = 1, LoFi | any-wrong, other, LoFi | split boxes, other, LoFi |")
+    a("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for eng, d in sup["det_post"].items():
+        dp = d["det_post"]
+        sc = d["short_code_reject_design"] or {}
+        fa, sc1 = d["false_alarm"], d["silent_confirm"]
+        a(f"| {SHORT[d['model']]} | `{eng.split('@')[1]}` ({dp['thresh']} / {dp['box_thresh']} / "
+          f"{dp['unclip_ratio']}) | {(sc.get('exact | pooled') or {}).get('n', '-')} | "
+          f"{_pc(sc.get('exact | pooled'))} | {_pc(sc.get('norm | pooled'))} | "
+          f"{_pc(fa['exact'].get('other | lofi | clean'))} | {_pc(fa['norm'].get('other | lofi | clean'))} | "
+          f"{_pc(fa['aware'].get('other | lofi | clean'))} | {_pc(sc1['lev1'].get('d=1 | lofi | clean'))} | "
+          f"{_pc(sc1['norm'].get('d=1 | lofi | clean'))} | {_pc(d['any_wrong'].get('other | lofi | clean'))} | "
+          f"{_pc(d['split_boxes_expected_other_lofi'])} |")
+    rp = sup.get("det_post_reproduces_main_run")
+    if rp:
+        a("")
+        a(f"`paddlex_1.5` against the main run's reads of the same images: {rp['mismatched']} of {rp['compared']} "
+          "reads differ.")
+    a("")
+    a("Top reads of `S1` / `S2` where a setting rejects them (`exact`):")
+    a("")
+    a("| model | DB setting | label, size, font | top reads (count of n) |")
+    a("|---|---|---|---|")
+    for eng, d in sup["det_post"].items():
+        for key, tops in d["short_code_top_reads"].items():
+            lab = key.split(" | ")[0]
+            if any(t != lab for t, _ in tops):
+                a(f"| {SHORT[d['model']]} | `{eng.split('@')[1]}` | {key.replace(' | ', ', ')} | "
+                  + ", ".join(f"`{t}` {k}" for t, k in tops) + " |")
+    a("")
+    a("### S2. v6t at the HiFi rev-2 camera's sizes against the cycle-2 HiFi sizes, `system`, % [95 % CI]")
+    a("")
+    a("Rev 2: OAK-FFC IMX378, 4056 px over 69 deg (16.84 px for a 2 mm label at 400 mm; HiFi stream 6.98 px). Cycle 2: "
+      "Arducam IMX519, 4656 px over 66 deg (20.21 px; stream 7.39 px), from `ppocr.json` labels.pooled and "
+      "values.pooled. Both fonts.")
+    a("")
+    rows = [("any-wrong, other labels", "any_wrong", None, "other | {s} | {d}"),
+            ("any-wrong, short codes", "any_wrong", None, "short_code | {s} | {d}"),
+            ("`exact` FA, short codes", "false_alarm", "exact", "short_code | {s} | {d}"),
+            ("`exact` FA, other labels", "false_alarm", "exact", "other | {s} | {d}"),
+            ("`norm` FA, short codes", "false_alarm", "norm", "short_code | {s} | {d}"),
+            ("`norm` FA, other labels", "false_alarm", "norm", "other | {s} | {d}"),
+            ("`aware` FA, other labels", "false_alarm", "aware", "other | {s} | {d}"),
+            ("`norm` SC, d = 1", "silent_confirm", "norm", "d=1 | {s} | {d}"),
+            ("`lev1` SC, d = 1", "silent_confirm", "lev1", "d=1 | {s} | {d}"),
+            ("`aware` SC, d = 1", "silent_confirm", "aware", "d=1 | {s} | {d}")]
+    for eng, d in sup["hifi_rev2"].items():
+        m = d["model"]
+        mp = (main or {}).get("labels", {}).get("pooled", {}).get(f"{m} | system", {})
+        R2 = d["label_pooled"]
+        for deg in LABEL_DEGS:
+            a(f"{SHORT[m]}, {deg}:")
+            a("")
+            a("| quantity | HiFi design, rev 2 | HiFi design, cycle 2 | HiFi stream, rev 2 (69 deg) | "
+              "stream, cycle 2 (66 deg) |")
+            a("|---|---|---|---|---|")
+            for name, kind, mt, key in rows:
+                def g(src, s, kind=kind, mt=mt, key=key, deg=deg):
+                    x = src.get(kind, {})
+                    x = x.get(mt, {}) if mt else x
+                    return _pc(x.get(key.format(s=s, d=deg)))
+                a(f"| {name} | {g(R2, 'hifi')} | {g(mp, 'hifi')} | {g(R2, 'stream')} | {g(mp, 'stream')} |")
+            a("")
+        VP = d.get("values_pooled") or {}
+        MV = (main or {}).get("values", {}).get("pooled", {}).get(f"{m} | system", {})
+        if VP:
+            a(f"{SHORT[m]} values, primary style, clean, pooled over the 15 cases:")
+            a("")
+            a("| quantity | HiFi design, rev 2 | design (LoFi + HiFi), cycle 2 | HiFi stream, rev 2 | "
+              "stream, cycle 2 |")
+            a("|---|---|---|---|---|")
+            for k, name in (("strict.silent_confirm", "`strict` SC"), ("strict.false_alarm", "`strict` FA"),
+                            ("fit.silent_confirm", "`fit` SC"), ("exact_read_expected", "exact read, expected"),
+                            ("exact_read_wrong", "exact read, wrong display")):
+                a(f"| {name} | {_pc(VP.get('design | all', {}).get(k))} | {_pc(MV.get('design | all', {}).get(k))} | "
+                  f"{_pc(VP.get('stream | all', {}).get(k))} | {_pc(MV.get('stream | all', {}).get(k))} |")
+            a("")
     return "\n".join(lines)
 
 

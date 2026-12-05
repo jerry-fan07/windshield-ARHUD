@@ -415,23 +415,39 @@ Also pending:
 - R-DSP-6 HiFi 0.6 -> 0.548 D, tightened (`data/requirement-sources.yaml#reqsrc-shibata-zone-at-work-045m`).
 - `reference.sales_tax_rate` 0.0753, UNVERIFIED (P10 §4).
 - Text-only sources for 10 requirements, and the AM-4 use-case relabel.
-- Before/after: LoFi 65.5 / 92.1 -> 65.5 / 92.0; HiFi unchanged; simulator output byte-identical.
+- Kept, no change: `ocr_min_px` 12 and `read_head_rate_dps` 10 (probes at 6.0 / 14.2 and 2.7 / 12.8 left every
+  simulator summary key and both scores unchanged).
+- Before/after (`ee48086`, 100 runs, seed 7): LoFi 65.5 / 92.1 -> 65.5 / 92.0; HiFi 59.4 / 89.2 unchanged; simulator
+  output byte-identical.
 
 **M. P3 validate guard** (rule-reports, `rule-review/P3.md` item B). `procedure.validate` rejects step check-dict keys
-that are top-level model.yaml keys (16 today). Before and after are identical.
+that are top-level model.yaml keys (16 today). Private before and after (`ee48086`, 100 runs, seed 7) are identical:
+LoFi 65.5 / 92.1, HiFi 59.4 / 89.2, sim JSON byte-identical. The no-verify baseline (all 36 verify entries emptied in
+memory) is LoFi 65.5 / 92.1 -> 63.2 / 88.1 and HiFi 59.4 / 89.2 -> 55.3 / 81.8, with R-AI-4..8, the
+`ask_probability_matching` recall and the asks/h of all 8 procedures in `cycles/c003/rule-reports.md` (Rule changes).
 
-**N. P6 egress-off and P9 net-benefit reports**, unscored. No s or c value enters scored code.
+**N. P6 egress-off and P9 net-benefit reports** (`rule-review/P6.md` rules 2-3, `P9.md` (b)-(d)), unscored; score
+change 0.0. No s or c value enters scored code. The new constants (`egress.py` CLOUD_RECORD, PLATFORM_RECORD,
+VLM_ALWAYS, KEYS; `net_benefit.py` S_POINTS, C_THRESHOLDS) feed no scored metric.
 
-**O. Live-attribution constants**, live mode only and unscored until the P4b switch (`data/live-attribution.yaml`):
-- matcher exact;
+**O. Live-attribution constants and choices**, live mode only and unscored until the P4b switch (table in
+`cycles/c003/live-step-attribution.md` Rule changes; values in `data/live-attribution.yaml`):
+- matcher exact (was norm; bench/LOOKALIKE.md finding 2 and both designs' `ai.policy.label_matcher`);
 - hold skip, chosen on worst-tier R-AI-4 at the ASSUMED rate;
-- due tool;
-- max_jump 3 (ASSUMED);
-- bg reads 0.5/min per setting (ASSUMED);
+- due tool (code choice; sim effect 0 at 300 runs);
+- max_jump 3 (ASSUMED); k_confirm 2 (the design's, documented only);
+- bg reads 0.5/min per setting (ASSUMED, critique #2 exp2 value);
 - false 'next' 0/h by default (ASSUMED, B-51), with sweeps at 0 / 10 / 30 per hour and 0 / 0.5 / 2 per minute;
-- measured confusion pairs only;
-- neighbour substitution 50/50;
-- side streams seeded per (seed, procedure, run, stream).
+- structural: the repeat rule, the attribution window [p-1, p+max_jump], event-channel readings as k_confirm votes and
+  frame-voted readings expanded into k_confirm frames;
+- measured confusion pairs only (0->6 and S->5 removed), uniform draw; misread fallback deletes one character
+  (ASSUMED);
+- neighbour substitution 50/50; background pool = other steps' expected labels, uniform, current step excluded (an
+  upper bound for wrong_object), timed on the 'fast' latency on channel 'text'; voice false accepts uniform over the
+  run at VOICE_LATENCY_S;
+- side streams seeded per (seed, procedure, run, stream);
+- at the switch, `assistant/sim/reads.py` SIM_READS gains `('ai.policy.label_matcher', LIT('exact'), None)` (in the
+  patch; 0.0 at one decimal).
 
 **P. eval/ changes by the integrator** (orchestrator notes 4, 6, 10 and 11).
 - Applied `cycles/c003/patches/eval_score.patch`, `eval_test_score.patch` and `eval_test_sources.patch`, after
@@ -440,6 +456,15 @@ that are top-level model.yaml keys (16 today). Before and after are identical.
   - `render()` prints the wear-gate line;
   - the docstring merges grader-measured-ladder's P2 and P11(c) text.
 - Not applied: `p4b-live-switch.patch`, which is the cycle-4 owner's.
+
+**Q. Proposed for cycle 4, not applied** (sim-live-constants, `research/sim-live-constants.md` "Proposed model.yaml
+patch"; model.yaml is unchanged this cycle).
+- `asr_ok_over_spec` 0.5 -> 0.75, src ASSUMED -> derived (band-mean anchor, boundary-weighted 30:9; arXiv 2211.10565v2
+  Table 1), grade 0 -> 0.5. Preconditions: HiFi limit >= 85 dBA, LoFi < 65 dBA (else 0.69), and B-46 first or HiFi's
+  gain logged as non-progress. Private effect (`c1102e2`): sim_model_grade 0.267 -> 0.300; LoFi 63.0 -> 63.4 and HiFi
+  60.8 -> 61.1 (HiFi's by evidence only: its sim is byte-identical); claimed unchanged.
+- Text only: in_view_display, assoc_err and cue_lead_frac stay ASSUMED with new replacement measurements; p_notice
+  51/60 -> 54/60 in its note, v 0.8 unchanged (PMC3252590).
 
 ## Integrator rulings
 
@@ -514,6 +539,7 @@ orchestrator notes 2 and 13. No target, weight, zero or constant changes.
    - The Picus 2 command form is unconfirmed (FM-12).
    - The pose term holds only in the tag plane.
    - No frame CAD, and the FM-1 lab quote is missing (critique #15).
+   - No `audio.*` leaf names the speech recogniser (egress voice what-if 0.634 before-commit; B-77).
 7. **Wrong well:** wrong_well_mm a = 0 in both tiers. The fill channel is specified but not built. LoFi WL-1 omit_seal
    is a new P9 flag.
 8. **Hosts.** Every marking read (R-SAF-1: LoFi +2.0, HiFi +1.55 if read), reseller page and kit price still needs

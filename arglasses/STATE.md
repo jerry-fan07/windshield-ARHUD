@@ -20,8 +20,8 @@ both tiers: no user record exists in `build/<tier>/safety/`.
 | LoFi | Gap | Kind | HiFi | Gap | Kind |
 |---|---|---|---|---|---|
 | R-AI-4 recall 0.813 | 3.9 | evidence | R-DSP-7 registration 0.504 deg (target 0.3) | 4.0 | performance |
-| R-AI-5 before commit 0.694 | 3.9 | evidence | R-AI-4 recall 0.882 (0.9; credit 0.95) | 3.9 | mostly evidence |
-| R-WER-1 head mass 219 g (target 130) | 3.4 | performance | R-AI-5 before commit 0.839 (0.85; credit 0.98) | 3.9 | mostly evidence |
+| R-AI-5 before commit 0.694 | 3.9 | evidence | R-AI-4 recall 0.882 (0.9; credit 0.95) | 3.9 | performance (mostly evidence) |
+| R-WER-1 head mass 219 g (target 130) | 3.4 | performance | R-AI-5 before commit 0.839 (0.85; credit 0.98) | 3.9 | performance (mostly evidence) |
 | R-AI-6 false alarms 0.91/h | 2.9 | evidence | R-WER-1 head mass 358 g (target 200) | 3.6 | performance |
 | R-SNS-5 no connected tool | 2.0 | performance | R-AI-6 false alarms 0.60/h | 2.8 | evidence |
 | R-SAF-2 G2 cannot be wiped with alcohol | 2.0 | performance | R-BUD-1 BOM evidence 0.69 | 2.3 | evidence |
@@ -71,9 +71,9 @@ Schedule
 
 ## Build status
 
-**LoFi: build-triggered** (P1). Recorded at rev 1.1 on 2026-12-05 and kept at rev 1.2 (cycle-3 ruling Q6).
-- The 14-line order sheet (design.md §5) totals $952.44 + shipping. Worst case $984.27 <= $1,000 under the
-  named-seller rule; counting seller-unknown listings gives $1,001.26.
+**LoFi: build-triggered (P1); orderable today.** Recorded at rev 1.1 on 2026-12-05, kept at rev 1.2 (ruling Q6).
+- Orderable today: the whole 14-line order sheet (design.md §5), $952.44 + shipping. Worst case $984.27 <= $1,000
+  under the named-seller rule; counting seller-unknown listings gives $1,001.26.
 - Order day: re-price every line (dated copy); over $1,000, apply a named cut (pouch or PETG). Before the $599 G2 A,
   apply for Even alpha access or rent one ($49/month, Whim). Needs an Android 12+ phone (not in BOM) and a printer.
 - Ready now (hardware-free tests): runtime, gateway path dry-run ready (`build/lofi/runtime/`); bring-up, gateway
@@ -84,11 +84,11 @@ Schedule
 - First on delivery: M27 (firmware first), M1, M3, M28, M23, M7-M10, M12-HF, M26
   (kit: `data/lofi-first-article-kit.yaml`).
 
-**HiFi: not build-triggered.** The IMX378 AF line grades 0 (ASSUMED price), and the binocular driver board is a $701
-proxy line awaiting the DisplayModule quote. The other 28 of 30 lines have vendor pages ($8,623.90; J4012 owned,
-costed at $1,452). Gating function: the Picus 2 command form and 0.1 uL acceptance (FM-12), Norbar's BLE profile,
-Lensabl edging, the OAK-FFC 5 V lead. `build/hifi/registration/` is a dry-run harness (tag pose, SPAAM, SBS render,
-FM-5); the NorTronic parser, VIO adapter and frame CAD do not exist.
+**HiFi: not build-triggered; not orderable as a kit today.** The IMX378 AF line ($84.99) grades 0 (ASSUMED price) and
+the binocular driver board is a $701 proxy line awaiting the DisplayModule quote. Only the other 28 of 30 lines could
+be ordered today ($7,837.91 of the $8,623.90 nominal; J4012 owned, costed at $1,452). Gating function: Picus 2 command
+form and 0.1 uL acceptance (FM-12), Norbar BLE profile, Lensabl edging, OAK-FFC 5 V lead. `build/hifi/registration/`
+is a dry-run harness (tag pose, SPAAM, SBS, FM-5); no NorTronic parser, VIO adapter or frame CAD yet.
 
 ## User decisions (B-53)
 

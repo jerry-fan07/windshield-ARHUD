@@ -7,7 +7,8 @@ the two value parsers with **Tesseract 5.3.4**. Both designs read text with **Pa
 * LoFi runs PP-OCRv5 mobile det + rec under ncnn on the Pi 5 (`designs/lofi/params.yaml` latency.ocr_detect, from
   the Qengineering PaddleOCR-Lite-Document README).
 * HiFi's OCR time cites PP-OCRv6 tiny (`designs/hifi/params.yaml` latency.ocr,
-  `data/procedural-error-detection-ai.yaml#pp-ocrv6.s_per_image_a100_tiny`).
+  `data/procedural-error-detection-ai.yaml#pp-ocrv6.s_per_image_a100_tiny`, an A100 figure). The HiFi design names
+  no other OCR model and no OCR runtime or precision on its Orin NX (`designs/hifi/design.md` says "PP-OCR").
 
 This note reruns the same cells, with the same seeds, through three PP-OCR model families, and applies the same four
 matchers and two parsers to the reads.
@@ -17,13 +18,21 @@ matchers and two parsers to the reads.
 * 459 cells, 92,259 renders, 314,163 PP-OCR reads (three models, `system` on every render, `rec_crop` on the clean
   LoFi label renders). Every cell has n = 201 renders, and every one of the 216 label cells (18 pairs x 3 sizes x 2
   fonts x 2 conditions) and 45 value cells (15 cases x 3 sizes) is complete for all three models, so none was dropped
-  (`labels.coverage`, `values.coverage`, `labels.dropped_incomplete` = []). The degrade setting was **not** dropped.
+  (`labels.coverage`, `values.coverage`, `labels.dropped_incomplete` = []). The degrade setting was run on every
+  label cell; values ran clean and in each display's primary style only (Cells and seeds; the item spec's order of
+  cuts drops the degrade setting before n).
 * Every label cell carries the model version, its seeds (`render_i` 0-200, `sample_rng`), and per matcher the
   silent-confirm and false-alarm counts with Wilson 95 % intervals, plus any-wrong and no-read for both strings.
 * Data: `bench/results/ppocr/ppocr.json` (analysis), `bench/results/ppocr/raw.csv.gz` (every read).
 * "v4m", "v5m" and "v6t" below are PP-OCRv4 mobile (a proxy), PP-OCRv5 mobile (the LoFi family) and PP-OCRv6 tiny
   (the model HiFi's params cite), all through the `system` pipeline unless the row says `rec_crop`. All rates are per
   frame, % [Wilson 95 % CI].
+* Every "HiFi" size in the main tables is the **cycle-2 HiFi camera's** (Arducam IMX519, 4656 px over 66 deg: 20.21 px
+  for a 2 mm label at 400 mm), not HiFi rev 2's (OAK-FFC IMX378, 4056 px over 69 deg: 16.84 px); the sizes were
+  pinned so that every cell pairs with a Tesseract cell (Cells and seeds). v6t at the rev-2 sizes is in table S2.
+* Tesseract read every label with a whitelist of exactly the labels' characters and its dictionaries off
+  (`adapt-format`, Matching); PP-OCR read with its full dictionary, as the designs would. A gap between the two
+  readers is therefore reader plus configuration.
 
 ### Does `exact` still reject S1 / S2 in about 55.9 % of design frames?
 
@@ -90,8 +99,9 @@ PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) an
    (Tesseract reading `S1` as `Sil`, `Sl` or `Sul` and `S2` as `SZ` or `Sz`; `bench/results/lookalike.json` top
    reads) is absent. Cycle 2's 55.9 % should not be carried into the simulator as a property of the designs' OCR.
 2. **The crop decides it.** Given the render with Tesseract's white margin of max(h, 6) px instead of the detector's
-   box, v5m reads `S1` as `s1` (90.8 %) and v6t reads `S1` / `S2` as `51` / `52` (95-100 %), which even `norm`
-   rejects (80.7 %); v4m reads `S2` as `s2` (16.2 %). The longer labels move too, mostly for the worse (any-wrong,
+   box, v5m reads `S1` as `s1` (90.8 %); v6t rejects `S1` in 100 % (read `51` 88.6 %, `s1` 11.2 %) and `S2` in
+   95.3 % (`52` 72.4 %, `s2` 22.6 %; `P6`), and even `norm` rejects 80.7 % of v6t's short-code frames; v4m reads
+   `S2` as `s2` (16.2 %). The longer labels move too, mostly for the worse (any-wrong,
    other labels, LoFi size, clean, `system` against `rec_crop`: v5m 3.7 % against 12.6 %, v6t 0.39 % against
    10.0 %, v4m 9.4 % against 5.6 %; `P2` and `labels.pooled[...].any_wrong["other | lofi | clean"]`; e.g. v6t
    `P/N 5011625-1 whel assy` in 201 of 201 frames). So the designs' label read is only as
@@ -99,7 +109,10 @@ PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) an
    boxes (DB, unclip 1.5) as the recogniser's input, not a padded object or ROI box.
 3. **On the longer labels PP-OCR misreads more than Tesseract, and most of it is folding.** Any-wrong per
    frame, other labels (27 strings), design sizes, clean (`P2`): Tesseract 0.40 % [0.33, 0.50], v4m 9.4 %
-   [9.0, 9.8], v5m 4.5 % [4.2, 4.8], v6t 0.58 % [0.48, 0.69] (n 21,708 each). The font matters more than the model
+   [9.0, 9.8], v5m 4.5 % [4.2, 4.8], v6t 0.58 % [0.48, 0.69] (n 21,708 each). Tesseract read these labels with a
+   whitelist of exactly the label strings' characters (`bench/lookalike.py` LABEL_WHITELIST, `adapt-format`,
+   dictionaries off); PP-OCR read with its full dictionary, as the designs do (no design declares a whitelist), so
+   part of the gap is the whitelist: v6t's `2×` (U+00D7) below, for one, cannot occur under it. The font matters more than the model
    for v5m: 0.14 % [0.08, 0.23] in DejaVu Sans against 8.9 % [8.4, 9.4] in Sans Mono, where it reads `1` as `l`
    (`CH48110-l filter`, `Aeroshell Wl00 Plus`); v6t is 0.81 % (Sans) and 0.34 % (Mono); v4m 5.6 % and 13.1 %. The
    errors are mostly I / l / 1, O / 0 and case (`GAPDH-F 1OuM`, `AeroshellW1ooPlus`), which `norm` folds: the
@@ -117,19 +130,25 @@ PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) an
    frames for every model, as for Tesseract: the collision is in the digits. v5m reads the bench's seven-segment `7`
    as `1` (`7.40` read `1.40`, `10.70` read `10.10`): on the seven LCD cases it reads the expected value exactly in
    62.2 % of design frames, a wrong value in 28.7 % [27.1, 30.4] and no number in 9.1 %, so `strict` false-alarms
-   on 13.4 % [12.6, 14.3] of all value frames. v4m and v6t read every LCD and DejaVu value at the design sizes
-   (v4m 3.8 % wrong on LCDs at the stream size, `18.70` for `10.70`). The 15 cases contain no pair that differs by
-   a 7 / 1 swap; such a pair on an LCD would be silently confirmed by v5m (not benched).
+   on 13.4 % [12.6, 14.3] of all value frames. v6t read every value, expected and wrong, at every size
+   (6,030 / 6,030 at the design sizes). v4m read 6,029 / 6,030 expected and 6,021 / 6,030 wrong displays exactly at
+   the design sizes (`values.pooled["ppocrv4_mobile | system"]["design | all"]`): on mass_g 10.7 vs 1.07 (an LCD) it
+   read `18.70` for `10.70` in 1 of 402 design frames (`strict` false alarm 1 / 6,030) and `1.87` for `1.07` in 9 of
+   402, and on LCDs at the stream size it read 3.8 % wrong (`18.70` for `10.70`). The 15 cases contain no pair that
+   differs by a 7 / 1 swap; such a pair on an LCD would be silently confirmed by v5m (not benched). The bench draws
+   the seven-segment 7 with three segments (a, b, c; `bench/render.py` _SEG7_DIGITS); a four-segment 7 (a, b, c, f)
+   was not rendered, so the 7 / 1 rate applies to three-segment displays.
 6. **Defocus (sigma 1 px) costs little at the design sizes and a lot at the stream size.** Other labels, `exact`
    false alarm, LoFi size: v4m 12.9 %, v5m 3.2 %, v6t 1.1 %, Tesseract 0.1 %; stream size: v4m 19.5 %, v5m 11.0 %,
    v6t 3.7 %, Tesseract 50.4 % (`P3`). Short codes stay at 0-0.25 % for PP-OCR under defocus at every size.
 7. **v4 is not a good proxy for v5 / v6 here.** v4m agrees with v5m and v6t on the short codes and on every silent
    confirm, but misreads the longer labels 2-16x as often (9.4 % against 4.5 % and 0.58 %), in line with the
-   vendor's printed-English line accuracy (v4 mobile 0.6598 against v5 mobile 0.8753; Method). Use the v5m rows for
-   LoFi and the v6t rows for HiFi.
+   vendor's printed-English recognition accuracy (v4 mobile 0.6598 against v5 mobile 0.8753; Method). Use the v5m
+   rows at the LoFi size for LoFi. The v6t "HiFi" rows are at the superseded cycle-2 HiFi camera size; for HiFi rev 2
+   use table S2 (v6t at the rev-2 sizes).
 8. **No empty reads, no NFKC effect.** PP-OCR `system` returned a non-empty string for every label render, clean
-   and defocused, at every size (0 empty of 260,496 string reads; Tesseract: 3.5 % empty on defocused stream
-   renders), and NFKC changed no read in the analysed cells (`labels.nfkc_changed_reads` = 0).
+   and defocused, at every size (0 empty of 224,316 distinct `system` label reads, 74,772 renders x 3 models, and of
+   37,386 `rec_crop` reads; Tesseract: 3.5 % empty on defocused stream renders), and NFKC changed no read in the analysed cells (`labels.nfkc_changed_reads` = 0).
 9. **CPU time.** One x86 core, onnxruntime FP32, `time.process_time` on a 147-render sample per model after the run
    (`meta.cpu_timing`): `system` per render v4m 45.8 ms, v5m 46.9 ms, v6t 7.8 ms; recognition per crop 36.8,
    31.7 and 4.2 ms; detection per render 9.1, 15.2 and 3.6 ms (`P0`). These are not Pi 5 ncnn or Orin TensorRT
@@ -160,18 +179,22 @@ bench/results/ppocr/ppocr.json, <key>` (synthetic render bench output, never MEA
 | key | what runs | wheel | provenance of the files | role |
 |---|---|---|---|---|
 | `ppocrv4_mobile` | PP-OCRv4 mobile det + rec (`ch_PP-OCRv4_det_infer.onnx`, `ch_PP-OCRv4_rec_infer.onnx`) | rapidocr-onnxruntime 1.4.4 (14,915,192 B, sha256 `971d7d5f...2cbf`) | RapidAI's ONNX conversion; sha256 equal to RapidAI's registry entries ch_PP-OCRv4_det_mobile / rec_mobile (cycle-3 scout 1). Mixed Chinese/English dictionary (ppocr_keys_v1, 6,623 entries) embedded in the rec file | **proxy**: neither design runs v4 |
-| `ppocrv5_mobile` | PP-OCRv5 mobile det + rec (`models/ppocrv5/{det,rec}`) | onnxocr 4.0.0 (75,163,439 B, sha256 `71c570a3...845b`) | RapidAI's conversion (sha256 equal to RapidAI's ch_PP-OCRv5_det_mobile / rec_mobile); **not** byte-identical to PaddlePaddle's own PP-OCRv5_mobile_rec_onnx, numeric equivalence unchecked (scout 1). Dictionary ppocrv5_dict (18,383 entries) embedded | the LoFi family (LoFi runs it under ncnn) |
-| `ppocrv6_tiny` | PP-OCRv6 tiny det + rec (`models/ppocrv6/tiny/{det,rec}`) | onnxocr 4.0.0 | byte-identical (sha256) to PaddlePaddle's official Hugging Face repos PP-OCRv6_tiny_det_onnx (`193bab7a...19f8`) and PP-OCRv6_tiny_rec_onnx (`9ef676d6...63e6`), read through the Hugging Face API on 2026-12-05. Dictionary (6,904 entries) from the model's own `inference.yml` | the model HiFi's params cite (HiFi runs TensorRT FP16 on the Orin NX) |
+| `ppocrv5_mobile` | PP-OCRv5 mobile det + rec (`models/ppocrv5/{det,rec}`) | onnxocr 4.0.0 (75,163,439 B, sha256 `71c570a3...845b`) | RapidAI's conversion (sha256 equal to RapidAI's ch_PP-OCRv5_det_mobile / rec_mobile); **not** byte-identical to PaddlePaddle's own PP-OCRv5_mobile_det_onnx / PP-OCRv5_mobile_rec_onnx on Hugging Face (inference.onnx 4,826,518 B, sha256 `a4319856...e61d` / 16,534,782 B, `da72dc72...0092`, against 4,819,576 B `4d97c44a...78ae` / 16,631,306 B `5825fc7e...42c5` run here; HF API tree read 2026-12-05), numeric equivalence unchecked (scout 1). Dictionary ppocrv5_dict (18,383 entries) embedded | the LoFi family (LoFi runs it under ncnn) |
+| `ppocrv6_tiny` | PP-OCRv6 tiny det + rec (`models/ppocrv6/tiny/{det,rec}`) | onnxocr 4.0.0 | byte-identical (sha256) to PaddlePaddle's official Hugging Face repos PP-OCRv6_tiny_det_onnx (`193bab7a...19f8`) and PP-OCRv6_tiny_rec_onnx (`9ef676d6...63e6`), read through the Hugging Face API on 2026-12-05. Dictionary (6,904 entries) from the model's own `inference.yml` | the model HiFi's params cite for OCR time (an A100 figure); the HiFi design names no OCR runtime or precision on its Orin NX (ASSUMED: TensorRT FP16) |
 
 `bench/ppocr.py` `MODELS` pins the sha256 of every file it runs; a different file makes that model unavailable.
 rapidocr-onnxruntime 1.4.4 declares Requires-Python < 3.13. On the program's Python 3.13.18 it was installed with
 `pip install --no-deps --ignore-requires-python rapidocr-onnxruntime==1.4.4` (`bench/requirements.txt` says how);
-only its model files are used. The `paddleocr` package was not used: its models download at run time from hosts the
-sandbox refuses (scout 1).
+only its model files are used. The `paddleocr` package was not used: it downloads its models at run time (PaddleX's
+default model source is huggingface.co, `paddlex/utils/flags.py` MODEL_SOURCE =
+`os.environ.get("PADDLE_PDX_MODEL_SOURCE", "huggingface")`,
+https://raw.githubusercontent.com/PaddlePaddle/PaddleX/develop/paddlex/utils/flags.py, read 2026-12-05), which the
+item rule "run nothing from a download except the pip package itself" excludes.
 
 **v4 is a proxy.** Every result is labelled with the model that produced it. The vendor's own tables put v4 mobile
-behind v5 mobile on printed English (line accuracy 0.6598 against 0.8753) and confusable characters (0.4599 against
-0.5570), but ahead on its "general scenario" set (0.8106 against 0.7703)
+behind v5 mobile on printed English (recognition accuracy in the page's "Text Recognition Metrics" table, metric not
+defined there: 0.6598 against 0.8753) and confusable characters (0.4599 against 0.5570), but ahead on its "general
+scenario" set (0.8106 against 0.7703)
 (https://github.com/PaddlePaddle/PaddleOCR/blob/main/docs/version3.x/algorithm/PP-OCRv5/PP-OCRv5.en.md, via scout
 2). No vendor table gives accuracy against character height or for mixed-case Latin strings, so this bench is the
 first such measurement in the program.
@@ -186,7 +209,20 @@ first such measurement in the program.
   https://raw.githubusercontent.com/PaddlePaddle/PaddleX/develop/paddlex/configs/pipelines/OCR.yaml, read
   2026-12-05; its limit_side_len 64 / limit_type min resize is the identity on the padded canvas). Each box is cropped
   with PaddleOCR's `get_rotate_crop_image` and recognised; boxes are read top-to-bottom, left-to-right and joined
-  with a space. No text-line orientation classifier and no score threshold (PaddleX `score_thresh: 0.0`).
+  with a space. No text-line orientation classifier and no score threshold (PaddleX `score_thresh: 0.0`). The same
+  three DB values are in PP-OCRv5 mobile det's own `inference.yml`
+  (https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx/resolve/main/inference.yml, read 2026-12-05). The
+  LoFi's cited ncnn ports differ: Qengineering PaddleOCR-Lite-Document (the LoFi latency source) ships config.txt
+  with det_db_thresh 0.3, det_db_box_thresh 0.5, det_db_unclip_ratio 1.6, max_side_len 960 and no direction
+  classifier (https://raw.githubusercontent.com/Qengineering/PaddleOCR-Lite-Document/main/README.md); avafly
+  paddleocr-ncnn-cpp@611e5bf (the LoFi RAM source, `designs/lofi/design.md` section 2d) ships bitmap_thres 0.3,
+  box_thres 0.5, unclip_ratio 2.0, max_side_len 768 and its classifier on
+  (https://raw.githubusercontent.com/avafly/paddleocr-ncnn-cpp/611e5bf8a3551917c832b524a4968991905c6756/config.json);
+  v6 tiny det's own `inference.yml` says thresh 0.2, box_thresh 0.4, unclip_ratio 1.4
+  (https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx/resolve/main/inference.yml); all read 2026-12-05. The
+  max_side_len resizes are the identity on the bench's canvases (at most 640 px on a side). The fixer-pass supplement
+  reruns v5m and v6t under each of these settings (`DET_POSTS`, table S1); score mode, dilation and the ports'
+  classifier stay as above.
 * **`rec_crop`** (a paired comparison and a crop-margin check). Recognition only, on exactly the image Tesseract read
   in `bench/lookalike.py`: the render with a white margin of max(h, 6) px on every side. Clean label cells at the LoFi
   size only (the run's time budget).
@@ -244,15 +280,20 @@ its value outcomes unchanged.
 
 The Tesseract columns are recomputed from `bench/results/lookalike.json` by the same pooling code; the test
 `test_tesseract_side_by_side_reproduces_the_cycle_2_headline` checks that it gives the cycle-2 figure (899 / 1,608 =
-55.9 % [53.5, 58.3]).
+55.9 % [53.5, 58.3]). They are the cycle-2 `adapt-format` reads: `--psm 7`, a whitelist of exactly the characters in
+the 31 label strings (`bench/lookalike.py` LABEL_WHITELIST), system and frequency dictionaries off, crops below 14 px
+upscaled to a 32 px cap height (`bench/lookalike.py` LABEL_CONFIG, `bench/decode.py` tesseract_args, prep_for_ocr,
+ADAPT_BELOW_PX). The PP-OCR reads use no whitelist, so a difference in any-wrong is reader plus configuration.
 
 ## Caveats
 
 * **Synthetic, single line, ideal optics.** Flat DejaVu renders with 2 DN noise; no real label fonts, handwriting
   (real `S1` / `S2` tubes are often hand-labelled), curvature, glare or motion. Not a measurement of a head camera.
-* **Runtime numerics.** onnxruntime FP32 on an x86 CPU. LoFi runs v5 mobile under ncnn on a Pi 5 and HiFi runs v6
-  under TensorRT FP16 on an Orin NX; how far their reads differ on small text is not published (scout 1).
-* **v5 mobile is RapidAI's conversion**, not PaddlePaddle's own ONNX export; equivalence is unchecked.
+* **Runtime numerics.** onnxruntime FP32 on an x86 CPU. LoFi runs v5 mobile under ncnn on a Pi 5; HiFi runs PP-OCR
+  on its Orin NX with a runtime and precision `designs/hifi/` does not declare (ASSUMED: TensorRT FP16). How far
+  those reads differ from onnxruntime FP32 on small text is not published (scout 1).
+* **v5 mobile is RapidAI's conversion**, not PaddlePaddle's own ONNX export (det and rec both differ from
+  PaddlePaddle's Hugging Face files, Models); equivalence is unchecked.
 * **The detector sees a padded single label.** A real frame has other text and clutter near the label, which can
   merge or split boxes; the crop the recogniser gets is the variable that matters most here (finding 2).
 * **Design sizes are optimistic.** `calc.metrics.char_px` uses average pixels per degree, 1.13x the image-centre

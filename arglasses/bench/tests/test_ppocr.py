@@ -148,6 +148,63 @@ def test_tesseract_side_by_side_reproduces_the_cycle_2_headline():
     assert h["ci95"][0] == pytest.approx(0.5347, abs=1e-4)
 
 
+def test_det_posts_are_sourced_and_the_baseline_is_det_post():
+    assert P.DET_POSTS["paddlex_1.5"] is P.DET_POST
+    for name, post in P.DET_POSTS.items():
+        assert "https://" in post["src"]
+        assert 0 < post["thresh"] < post["box_thresh"] < 1
+        assert name.endswith(str(post["unclip_ratio"]))
+
+
+def test_db_boxes_grow_with_the_unclip_ratio():
+    pytest.importorskip("pyclipper")
+    pytest.importorskip("shapely")
+    prob = np.zeros((64, 160), np.float32)
+    prob[28:38, 20:140] = 0.95
+    w = {k: P.db_boxes(prob, prob.shape, post)[0] for k, post in P.DET_POSTS.items()}
+    width = {k: b[1][0] - b[0][0] for k, b in w.items()}
+    assert width["v6tiny_yml_1.4"] <= width["paddlex_1.5"] <= width["qengineering_1.6"] < width["avafly_2.0"]
+    assert width["v6tiny_yml_1.4"] < width["qengineering_1.6"]           # integer pixels: 1.4 vs 1.5 may tie
+
+
+def test_supplement_cells_cover_both_blocks():
+    pairs, cases = P.pinned_pairs(), P.pinned_cases()
+    det, rev2 = P.supplement_cells(pairs, cases, 201)
+    posts = {f"system@{k}" for k in P.DET_POSTS}
+    for p in pairs:
+        for t in (p["expected"], p["lookalike"]):
+            for f in P.FONTS:
+                cond = {"part": "A", "text": t, "style": f, "deg": "clean", "h": p["sizes"]["lofi"]}
+                _c, n, pipes, _prio = det[LA._key(cond)]
+                assert n >= 200 and set(pipes) == posts                 # the main run's LoFi images
+                for live in P.REV2_SIZES.values():
+                    for deg in P.LABEL_DEGS:
+                        cond = {"part": "A", "text": t, "style": f, "deg": deg, "h": p["sizes_live_params"][live]}
+                        assert rev2[LA._key(cond)][2] == ("system",)
+    s1 = next(p for p in pairs if p["expected"] == "S1")
+    assert LA._key({"part": "A", "text": "S1", "style": "mono", "deg": "clean", "h": s1["sizes"]["hifi"]}) in det
+    assert s1["sizes_live_params"]["hifi"] < s1["sizes"]["hifi"]       # rev 2 (69 deg, 4056 px) is smaller
+    vals = [c for c in rev2.values() if c[0]["part"] == "B"]
+    assert len(vals) == len({(c[0]["text"], c[0]["style"], c[0]["h"]) for c in vals}) > 0
+
+
+def test_supplement_analysis_pools_each_setting():
+    p = next(x for x in P.pinned_pairs() if x["id"] == "WL-2:t2")       # S1 / S2
+    rows = []
+    for size in ("lofi", "hifi"):
+        h = p["sizes"][size]
+        rows += _rows("S1", "sans", "clean", h, "ppocrv5_mobile", "system@avafly_2.0", ["S1", "s1", "S1"])
+        rows += _rows("S2", "sans", "clean", h, "ppocrv5_mobile", "system@avafly_2.0", ["S2", "S2", "S1"])
+    res = P.analyse_supplement(rows, [p], [], 3)
+    d = res["det_post"]["ppocrv5_mobile | system@avafly_2.0"]
+    sc = d["short_code_reject_design"]["exact | pooled"]
+    assert (sc["k"], sc["n"]) == (2, 6)                                         # s1 at both sizes
+    assert d["short_code_reject_design"]["norm | pooled"]["k"] == 0
+    assert d["silent_confirm"]["exact"]["d=1 | lofi | clean"]["k"] == 1         # S1 read off the S2 tube
+    assert d["det_post"]["unclip_ratio"] == 2.0
+    assert res["hifi_rev2"] == {} and res["det_post_reproduces_main_run"] is None
+
+
 # ------------------------------------------------------------------------------------------- models
 @pytest.fixture(scope="module")
 def ort():
@@ -200,3 +257,17 @@ def test_run_job_is_deterministic(ort):
     a, b = P.run_job(job), P.run_job(job)
     assert [(r["out"], r["nbox"]) for r in a["rows"]] == [(r["out"], r["nbox"]) for r in b["rows"]]
     assert len(a["rows"]) == 6
+
+
+def test_system_posts_reproduces_system(ort):
+    name = next((m for m in ("ppocrv6_tiny", "ppocrv5_mobile") if P.model_status(m)["available"]), None)
+    if name is None:
+        pytest.skip("no PP-OCRv5 / v6 wheel installed")
+    eng = P.Engine(name)
+    for text, h in (("S1", 30.0), ("GAPDH-R 10uM", 20.0)):
+        cond = {"part": "A", "text": text, "style": "mono", "deg": "clean", "h": h}
+        img, _ = R.render_text(text, h, LA.sample_rng(cond, 0), style="mono")
+        multi = eng.system_posts(img, {"base": P.DET_POST, "wide": P.DET_POSTS["avafly_2.0"]})
+        one = eng.system(img)
+        assert (multi["base"]["out"], multi["base"]["nbox"]) == (one["out"], one["nbox"])
+        assert multi["wide"]["nbox"] >= 1
