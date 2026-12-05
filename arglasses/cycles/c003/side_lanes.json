@@ -1,0 +1,239 @@
+[
+ {
+  "id": "hifi-registration-sw",
+  "kind": "side item (item.workflow.js, spec in cycles/c003/side_items.json)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 17,
+   "refuted": 4,
+   "unverifiable": 1
+  },
+  "report": "cycles/c003/hifi-registration-sw.md",
+  "summary": "The fixer checked and applied every red-team point inside build/hifi/registration/. The B-44 verdict ('optimistic for a 16 px/deg tracker') was wrong: the TopoTag source camera is no denser than the OAK-D SR, and the old verdict compared p95 values with a mean term. The verdict is now computed from the numbers and conditional, and it includes newly added off-plane lever arms. The 0.20 deg term holds in the tag plane but is exceeded 50 mm or more off it at the roughly 0.43 px corner noise the benchmark implies. Other fixes: LM refinement (noise-free max 0.032 deg), FM-5 now handles short flashes and early spurious onsets, the distortion-array crash is fixed, square pixels, the run-time budget load, and corrected source labels. The item has 45 passing tests. The full suite fails only in another item's calc/sources.py change, and the root .gitignore still hides the lane from git.",
+  "rule_changes": [],
+  "issues_left": [
+   "Integrator, blocker: the repo-root .gitignore line 79 'build/' hides all of arglasses/build/. Insert '!arglasses/build/' directly after it; do not use git add -f, which stages __pycache__/*.pyc (scratch-repo check). Acceptance: 'git check-ignore arglasses/build/hifi/registration/hifi_tags.py' prints nothing, and 'git status --short arglasses/build' lists the files with no __pycache__ entry.",
+   "Integrator, with the calc/sources.py item: eval/test_sources.py::test_url_and_placeholders fails against the working-tree calc/sources.py ('UNVERIFIED: forum post' grades 0.0, the test expects 0.5). Acceptance: 'python3 -m pytest -q' passes before this item's acceptance 1 is marked met.",
+   "FM-5: a spurious onset between 10 ms and the real flash is taken as the response, and the event log cannot tell them apart. Acceptance: once the FM-5 rig exists, its procedure specifies a shielded photodiode and flashes only on events, and a histogram check (onsets at 10-25 ms below 1%) runs before the median is reported.",
+   "The SBS disparity check is self-consistent, not independent: the blob is drawn at the projection the analytic formula uses. Acceptance: a camera-based per-eye check on the J4012 (FM-5, binocular mode) reports disparity from a photographed frame, labelled DRYRUN until it is a measurement."
+  ],
+  "followups": [
+   "Integrator: re-include arglasses/build/ in git (root .gitignore '!arglasses/build/' after line 79, or git add -f). Acceptance: 'git status --short arglasses/build' lists the build files, 'git check-ignore arglasses/build/hifi/registration/hifi_tags.py' prints nothing, and __pycache__/*.pyc stay ignored.",
+   "B-44 (designer-hifi): budget the pose term per tag layout and lever arm instead of one 0.20 deg number, using hifi_tags.monte_carlo_single/monte_carlo_plate. Acceptance: design.md section 6 lists the pose error at 0/50/100 mm for the chosen plate layout as a derived value citing build/hifi/registration/out/dryrun_results.json (never MEASURED), with FM-3 named as the replacement.",
+   "Tag-plate drawing (HiFi build step 2): replace the ASSUMED PLATE_LAYOUT_M in hifi_tags.py with the drawing's tag positions and rerun hifi_dryrun.py. Acceptance: the plate rows in out/dryrun_report.md cite the drawing file.",
+   "Frame CAD (critique #15): replace the ASSUMED eye-below-camera (30 mm) and eye-behind-camera (20 mm) offsets in hifi_common.py with values from build/hifi/cad/. Acceptance: both constants cite a CAD dimension test and the report is regenerated.",
+   "FM-4 protocol: require at least 12 SPAAM alignments per eye (with 6, the held-out error at 1 px is 0.35 deg mean / 1.14 deg p95). Acceptance: the design.md FM-4 row states the pair count, and hifi_spaam.monte_carlo at the measured click noise gives a held-out median of 0.16 deg or less.",
+   "J4012 bring-up: a DepthAI capture adapter that feeds OAK frames (or OV9282 frames in rev 2) into TagPoseEstimator, with a mock-device test. Acceptance: pytest passes without hardware, and FM-3's calibration (K plus distortion through the goggle) loads into CameraConfig.",
+   "If HiFi rev 2 lands: add a CameraConfig preset citing data/hifi-parts.yaml#luxonis-oak-ffc-ov9282 and regenerate the report. Acceptance: the report header cites the rev-2 record and the B-44 finding is restated for it.",
+   "B-44 (designer-hifi): budget the pose term per tag layout and per lever arm, in plane and off plane. Acceptance: design.md section 6 may add the synthetic means as a sensitivity row with src 'derived: DRYRUN synthetic harness at ASSUMED <sigma> px corner noise (build/hifi/registration/out/dryrun_results.json)' tagged ASSUMED until FM-3; pose_err_deg keeps its src until FM-3 measures it.",
+   "FM-3 protocol: measure the corner noise through the goggle lens and the mean overlay error 50 mm off the tag plane. Acceptance: the FM-3 row lists both, and hifi_dryrun.py is rerun at the measured noise (output stays DRYRUN).",
+   "Tag-plate drawing (build step 2): replace the ASSUMED PLATE_LAYOUT_M. Acceptance: the plate rows in out/dryrun_report.md cite the drawing.",
+   "Frame CAD (critique #15): replace the ASSUMED eye offsets and the parallel-engine assumption. Acceptance: the EYE_* constants cite a CAD dimension test and the report is regenerated.",
+   "FM-4: at least 12 SPAAM alignments per eye, with the stylus-tracking error recorded. Acceptance: the FM-4 row states both, and hifi_spaam.monte_carlo at the measured noise gives a held-out mean of 0.16 deg or less.",
+   "designer-hifi: params.yaml fov_h_deg 41.3 / fov_v_deg 25.8 are not a square-pixel pair (fx/fy 0.972). Acceptance: fov_v_deg is restated in tangent space for 16:10 square pixels (26.5 deg), or its note says why not.",
+   "Critique #12 is only partly retired. Still open: the NorTronic 43536 BLE parser, the Entris II SBI client (only if rev 1.1 stays), the DepthAI VIO / late-pose adapter and the FM-5 prediction-residual analyser. Acceptance: each has mock or recorded-input tests under build/hifi/ that pass without hardware.",
+   "If HiFi rev 2 lands: add a CameraConfig preset citing data/hifi-parts.yaml#luxonis-oak-ffc-ov9282 and regenerate the report. The geometry is the same, so the numbers should not change."
+  ],
+  "owned_files": [
+   "build/hifi/registration/"
+  ]
+ },
+ {
+  "id": "lofi-first-article-kit",
+  "kind": "side item (item.workflow.js, spec in cycles/c003/side_items.json)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 15,
+   "refuted": 6,
+   "unverifiable": 10
+  },
+  "report": "cycles/c003/lofi-first-article-kit.md",
+  "summary": "The fixer checked every refuted claim and problem from the three lenses against the primary sources and the repo, then fixed nearly all of them in the two owned files. The main fixes are the M1 pass lines (250 ms on phone paths, 260 ms with the Pi as host, gateway timestamp at the POST), the scope of the P10 tools total (measurement subtotal $1,563.93, high case $1,853.57, fabrication tools listed as not priced), and the T7 price ($224.79), which puts the B-69 items at $857.02 against $630 ASSUMED. Other fixes: a one-id P2 instrument column, the NIOSH licence and engine-repair row, a strict-side probe rule, Mitutoyo marked discontinued, and several downgrades to CONFLICT or ASSUMED. calc.sources reports 0 errors. The single working-tree test failure, and 27 HEAD failures that are identical with or without these files, belong to other items. No score change.",
+  "rule_changes": [],
+  "issues_left": [
+   "B-67 remainder: get a dated EN 168 medium headform quote (Cadex or Humanetics), or a lab quote from ICS, Colts or Intertek for the one-device \u00a79.10 test on G2 + OG110AF. Acceptance: kit-cadex-en168-headform-medium.price_usd is non-null with a dated quote src, or a new record holds the lab quote",
+   "User decision: the site safety officer's written acceptance or refusal of a mannequin measured against Figure B1, including the missing 12 mm (50 \u00b1 5) IRHD skin, filed under build/lofi/safety/. Acceptance: the M12-HF route is recorded as headform bought, lab, or accepted substitute",
+   "Verifier: allow www.zoro.com, www.walmart.com, www.bestbuy.com, www.staples.com, www.homedepot.com, omega.com, www.globaltestsupply.com, www.testequipmentdepot.com, www.testequity.com, www.bhphotovideo.com and manuals.plus, then verify this slug. Acceptance: at least 10 kit-* price_src fields move to read pages, or each failed host is named",
+   "Order day: price the Mitutoyo 500-196-32 or an equivalent caliper and the T7 with a dated checkout, and confirm the KM003C connectors and accuracy on the delivered unit. Acceptance: kit-mitutoyo and kit-samsung-t7-2tb carry dated checkout srcs, and the KM003C ports and accuracy specs lose their UNVERIFIED/CONFLICT tags",
+   "Integrator: decide whether kit-* ids satisfy B-69, which asks for pilot-eq-* ids. Acceptance: the decision is recorded, or pilot-eq-* aliases are added in data/pilot-protocol.yaml",
+   "Pre-existing failures: 27 calc/ test failures at HEAD come from the WIP snapshot, and the working tree's eval/test_sources.py::test_url_and_placeholders fails because of the uncommitted P11(c) change to calc/sources.py. Acceptance: python3 -m pytest -q is green after the calc items land"
+  ],
+  "followups": [
+   "designer-lofi: in designs/lofi/design.md section 6, replace 'not priced' with the kit-* record ids and state the tools total separately. In section 8, change the M1 method to photodiode and scope with a Pi GPIO time reference (fallback: 120 fps phone video with a Pi-driven LED), drop the 3 mm feeler from M12, add an M12-HF row, and use kit-klein-935dag-angle-gauge in M20. Acceptance: design.md cites data/lofi-first-article-kit.yaml ids, M12-HF appears in section 8, and python3 -m calc.sources reports 0 errors.",
+   "researcher (B-67 remainder): get a dated quote for an EN 168 medium headform (Cadex or Humanetics), or a lab quote (ICS, Colts or Intertek) for the one-device \u00a79.10 test on G2 + OG110AF. Acceptance: kit-cadex-en168-headform-medium.price_usd is non-null with a dated quote src, or a new record holds the lab's quote.",
+   "user decision: the site safety officer's written acceptance or refusal of a mannequin headform measured against Figure B1 within a stated tolerance, filed by the user under build/lofi/safety/. Acceptance: the M12-HF route is recorded as headform bought, lab, or accepted substitute.",
+   "verifier side lane: run cycle/verify.workflow.js with slug lofi-first-article-kit once the listed retailer hosts are allowed. Acceptance: at least 10 kit-* price_src fields move from UNVERIFIED extracts to read pages, or each failed host is named.",
+   "builder (build/lofi): an M1 timing harness. It toggles a Pi GPIO at the cue write and parses OpenHantek6022 CSV exports into Pi-send-to-photon median and p95. Tests run on a DRYRUN fixture without hardware. Acceptance: pytest collects and passes the tests without hardware, and every output file starts with DRYRUN.",
+   "owner of calc/sources.py (P11(c) item): update eval/test_sources.py::test_url_and_placeholders, which expects check('UNVERIFIED: forum post') == 0.5 while the new P11(c) rule gives 0.0. Acceptance: python3 -m pytest -q is green.",
+   "designer-lofi, section 6: cite the kit-* ids and state $1,563.93 as the measurement-tool subtotal; the fabrication tools stay 'not priced' and the laptop stays excluded",
+   "designer-lofi, section 8: M1 by photodiode and scope with a Pi GPIO time reference, judged against \u2264250 ms on the phone paths and \u2264260 ms with the Pi as host, with the gateway timestamp at the POST call. Drop or qualify the '240 fps video'. Drop the 3 mm feeler and add an M12-HF row. Use kit-klein-935dag-angle-gauge in M20. Add an image-distance method to M14. Acceptance: design.md cites the data/lofi-first-article-kit.yaml ids, M12-HF is in section 8, and calc.sources reports 0 errors",
+   "Owner of research/eye-protection-integration.md: align the line 124 ASSUMED ('a mannequin headform approximates the Z87.1 headform') with this item's more conservative ASSUMED (not acceptable until accepted in writing). Acceptance: the two notes no longer conflict",
+   "Builder (build/lofi): an M1 timing harness that toggles a Pi GPIO before the cue write or POST call and parses OpenHantek6022 CSV exports into median and p95 for Pi-send-to-photon. Acceptance: pytest passes on a DRYRUN fixture without hardware, and every output file starts with DRYRUN",
+   "Owner of calc/sources.py (P11(c)): update eval/test_sources.py::test_url_and_placeholders to the new rule. Acceptance: python3 -m pytest -q is green",
+   "Integrator: once design.md rev 1.2 lands (params.yaml at HEAD is already rev 1.2), re-check the F6 rows for M9, M19, M20 and M23"
+  ],
+  "owned_files": [
+   "research/lofi-first-article-kit.md",
+   "data/lofi-first-article-kit.yaml"
+  ]
+ },
+ {
+  "id": "captaincook4d-replay",
+  "kind": "side item (item.workflow.js, spec in cycles/c003/side_items.json)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 63,
+   "refuted": 6,
+   "unverifiable": 1
+  },
+  "report": "cycles/c003/captaincook4d-replay.md",
+  "summary": "Fixed every major red-team problem in the CaptainCook4D replay. Order recall now counts only alerts that name an inverted DAG edge, and the 371 tags that break no edge count as misses: oracle D drops from 0.587 to 0.496, design D from 0.880 to 0.490. A new variant D-own gives the lower bound for a DAG-aware gate: design false ASKs/h are 25.4-31.4 (LoFi) and 20.2-23.3 (HiFi). Bootstrap intervals now cover between-recording and between-participant spread (oracle D 3.31/h, participant bootstrap [2.18, 4.74]), and RESULTS adds a tie-rule sensitivity (4.64/h with starts read first). The 3.3/h anchor is matched, not proven, and the design gates ask about 0.42-0.53 of steps that were in fact performed. At HEAD 366204e, LoFi fp_per_min 1.96 cuts LoFi false ASKs to 9.1/h through an artefact (spurious recognitions confirm predecessors), and the HiFi rev 2 voice compliance of 0.95 raises HiFi false ASKs to 26.9/h; both are reported to the integrator.",
+  "rule_changes": [],
+  "issues_left": [
+   "Engine DAG-aware gate (G4) in assistant/engine.py, replacing the replay's D/D-own emulation, with a DAG-based max_jump filter and DAG-based sequence ALERTs. Acceptance: with the canonical procedure, CaptainCook4D oracle false ASKs/h fall inside [2.18, 4.74]; design false ASKs/h fall between D-own and D at the same code state; fixture recording 9_3 gives 0 ASKs and 0 sequence ALERTs.",
+   "Spurious step recognitions count as positive evidence (an engine/model artefact). At HEAD 366204e, LoFi fp_per_min 1.96 cuts design false ASKs from 31.35 to 9.13/h (D) while Missing Step before-commit falls from 0.498 to 0.477 and L Missing Step recall from 0.484 to 0.297. Acceptance: after the fix, replay LoFi D-own false ASKs/h do not fall as fp_per_min rises over {0.1, 0.5, 1.96} at fixed recall.",
+   "Session-end gate (G18) for 45 Missing Step tags, and transitive-predecessor verify for 47 more. Acceptance: the replay reports them as caught at session end or by the transitive gate, separately from before-commit, and oracle-D normal false ASKs/h rise by at most 0.2.",
+   "Seed spread. Acceptance: RESULTS.md gains the seed-to-seed SD over 20 seeds of design false ASKs/h and recall for each tier x variant.",
+   "Kitchen noise level is ASSUMED at 60 dBA. Acceptance: a data record with a URL gives a domestic-kitchen dBA level, and the LoFi rows are recomputed at it, or the bsc sensitivity is shown to bracket it.",
+   "Integrator: rerun `python3 -m assistant.replay.captaincook --all --results assistant/replay/RESULTS.md --code-state '<integrated commit>'` after the cycle-3 design items merge. Acceptance: the HiFi and LoFi design-row changes are logged as unscored in the cycle log.",
+   "The step_sequence() fix (spurious recognitions may name omitted steps) has had no red-team review. Acceptance: the next red-team pass of assistant/replay/ confirms or refutes it against perception.py's choice of step for a spurious recognition."
+  ],
+  "followups": [
+   "Engineer (assistant/engine.py): DAG-aware gating for G4. A step_start opens only that step's gate, checked against its DAG predecessors (a new procedure field such as `after`), not by list index. Acceptance: the CaptainCook4D replay with the canonical-order procedure and the new gate gives oracle false ASKs/h within the 95% CI of today's variant D (3.31 [2.81, 3.87]), and the inline fixture's legal reorder (test_replay_captaincook.py, recording 9_3) yields 0 ASKs and 0 sequence ALERTs.",
+   "Engineer (engine, critique #13): give late step recognitions a use at gates whose check is 'step' only. For example, defer the ASK about a predecessor until its end + the recogniser delay has passed without a report, bounded by the commit deadline. Acceptance: CaptainCook4D design-feed variant D false ASKs/h falls below R-AI-7 (10 LoFi, 5 HiFi), with Missing Step before-commit within 0.05 of today's 0.498 / 0.502 (RESULTS.md Table 1).",
+   "Engineer (engine, G18): a session-end gate that asks about every required step not yet seen. Acceptance: the replay counts the 92 Missing Step tags that have no performed successor as caught at session end (reported apart from before-commit), with normal-recording false ASKs/h rising by at most 0.2 on oracle D.",
+   "Engineer (assistant/replay/): a second replay on EgoOops (CC BY-SA 4.0, GitHub Y-Haneji/EgoOops-annotations @ec0746d) with the same DRYRUN results format. Acceptance: offline fixture tests pass, and the RESULTS file starts with DRYRUN and reports false ASKs/h with Garwood bounds on the 20 label-free videos.",
+   "Analyst (rule proposal for P4a): decide whether CaptainCook4D replay rows (oracle and design, variant D) become an unscored-then-scored real-timeline block. Acceptance: a Rule-changes entry with red-team review, and private-sim before/after per CYCLE.md Rule 3(1).",
+   "Engineer (assistant/replay/): report the seed spread of the design feed over 20 seeds. Acceptance: RESULTS.md gains a column with the seed-to-seed SD of false ASKs/h and recall for each tier x variant.",
+   "Engineer (engine, critique #13): defer step-only gate ASKs until the predecessor's end plus the recogniser delay, bounded by the commit deadline. The bound is fixed from the recogniser record's psr_delay_s, or chosen on one participant half and accepted on the other. Report on D-own. Acceptance: false ASKs/h fall below R-AI-7 (10 LoFi, 5 HiFi), with Missing Step before-commit within 0.05 of the post-integration RESULTS values (0.498 / 0.502 at ee48086; 0.477 / 0.611 at 366204e).",
+   "Designer-HiFi and integrator: on real timelines, HiFi rev 2's voice compliance of 0.95 raises false ASKs on step-only gates (design D 23.25 to 26.92/h), while Missing Step before-commit rises from 0.502 to 0.611.",
+   "Designer-LoFi and analyst: treat the drop to 9.13/h that comes with LoFi fp_per_min 1.96 as an artefact (noise confirming predecessors), not as LoFi meeting R-AI-7 on real timelines.",
+   "Engineer (assistant/replay/): second replay on EgoOops (CC BY-SA 4.0, Y-Haneji/EgoOops-annotations @ec0746d), in the same DRYRUN format with Garwood and participant-bootstrap bounds.",
+   "Analyst: P4a rule proposal on whether CaptainCook4D replay rows (oracle and design, D-own and D, strict Order rule) become an unscored-then-scored real-timeline block, with red-team review and a private-sim before/after per CYCLE.md Rule 3(1)."
+  ],
+  "owned_files": [
+   "assistant/replay/",
+   "assistant/tests/test_replay_captaincook.py"
+  ]
+ },
+ {
+  "id": "ppocr-procedure-strings-bench",
+  "kind": "side item",
+  "status": "STILL RUNNING at integration time: keep it under backlog 'In progress (side lane)'; the orchestrator folds it in when it lands",
+  "owned_files": [
+   "bench/ppocr.py",
+   "bench/tests/test_ppocr.py",
+   "bench/PPOCR.md",
+   "bench/results/ppocr/",
+   "bench/requirements.txt"
+  ]
+ },
+ {
+  "id": "wrong-well-catch-path-research",
+  "kind": "side item (item.workflow.js, spec in cycles/c003/side_items.json)",
+  "status": "done",
+  "quality": 4,
+  "counts": {
+   "confirmed": 21,
+   "refuted": 8,
+   "unverifiable": 2
+  },
+  "report": "cycles/c003/wrong-well-catch-path-research.md",
+  "summary": "The fixer re-checked all three red-team lenses at the primary pages and in the code, then corrected both owned files.\n- The HiFi pixel budget now uses the rev-2 IMX378.\n- Expected wrong_well_mm recall has no floor: 0.17-0.94 with a prompted snapshot, 0 unprompted, so P9(d) stays open.\n- The spec now requires the scorer to match flags by well, times the snapshot by the engine's trigger, makes M2 the default and gates Route A alerts off until a measured false-flag rate is <= 0.0030 (LoFi) or <= 0.0013 (HiFi).\n- Also corrected: the tip-channel flag rate, the Picus 2 price and the guide values.\ncalc.sources reports 0 errors. The only persistent test failure is outside the item (eval/test_sources.py vs the concurrent calc/sources.py change).",
+  "rule_changes": [],
+  "issues_left": [
+   "Engineer, cycle 4: implement ai.channels.fill per data/wrong-well-catch.yaml#wwc-sim-channel-fill: trigger-timed prompted snapshot (a CUE that is not an info pre-cue), a separate generator, fill_alerts gated by the WL-1 ceiling, M2 by default. Acceptance: private sim (100 runs, seed 7) in both tiers; wrong_well_mm recall within the CI of trigger_fires x v*h for the inputs used; tests that (a) raising fa_per_well never raises wrong_well recall, (b) a flag on a non-missed well is a false alarm even in an error run, (c) the prompt earns no cue_prevention. The Rule-changes entry gives R-AI-4..8 and ask_probability_matching recall at view_ok 0.74 and 0.85.",
+   "Scorer well-match rule change: assistant/sim/run.py score_run credits a wrong_well injection only to a flag whose evidence well is the missed well. Acceptance: a Rule-changes entry with private before/after for both tiers; current numbers are unchanged because well_alerts is false in both designs.",
+   "Bench WWC-B1/B2: prompted and unprompted arms; LoFi IMX708 and HiFi IMX378 mounts; dyed, undyed and blue-vs-green arms; >= 2,400 clean wells. Acceptance: measurement records with Wilson CIs that replace view_ok, view_ok_unprompted, hit_per_well_dyed, hit_per_well_tpl_dyed and fa_per_well.",
+   "Procedure owner (Rule 3): add a dye key to WL-1 dispense_mm and add_template, plus a template-dye step with its own error modes. Acceptance: procedure.validate passes, and a Rule-changes entry gives the private before/after for both tiers and WL-1 asks/h.",
+   "Analyst (model.yaml): decide whether p_notice depends on whether an ASK names its target (White 2010: 0.82 specific vs 0-0.6 unspecific). Acceptance: a Rule-changes entry with before/after on wrong_well_tpl recall.",
+   "Engineer and analyst: credit ai.channels.guide as p_prevented for wrong_well (tablet 0.47, world-locked 0.3, both ASSUMED). Acceptance: only R-AI-8 moves, and a test shows a design without the guide is unchanged.",
+   "P9(d) backlog item for WL-1 wrong_well_mm stays open. Acceptance: a private run with measured WWC-B1/B2 inputs shows protected >= 0.231 in both tiers.",
+   "Outside this item: eval/test_sources.py::test_url_and_placeholders fails against the P11(c) calc/sources.py (UNVERIFIED with no input now grades 0). Acceptance: the calc/sources.py owner updates the test, and python3 -m pytest -q is green."
+  ],
+  "followups": [
+   "Engineer (cycle 4): implement ai.channels.fill as specified in data/wrong-well-catch.yaml#wwc-sim-channel-fill. Work: a snapshot per wells step, flags drawn from a separate generator, a new ai.policy.fill_alerts flag, mapping M1, plus a test that raising fa_per_well never raises recall. Acceptance: private sim (100 runs, seed 7) shows wrong_well_mm recall within the derived range for the inputs used, with R-AI-4..8 before/after logged under Rule changes (P3).",
+   "Procedure owner (Rule 3 entry): add a sourced or ASSUMED dye key to WL-1 dispense_mm and add_template. Acceptance: procedure.validate passes and the Rule-changes entry has the private before/after for both tiers.",
+   "Engineer + analyst: credit ai.channels.guide as p_prevented for wrong_well modes (planning 0.47 tablet / 0.34 world-locked, from data/wrong-well-catch.yaml#wwc-sim-channel-guide). Acceptance: only R-AI-8 moves, and a test shows a design without the guide is unchanged.",
+   "Analyst (model.yaml): decide whether p_notice depends on whether a question names its target (White 2010: 0.82 specific vs 0.15 unspecific). Acceptance: a Rule-changes entry with the before/after on wrong_well_tpl recall.",
+   "Bench lane: run WWC-B1/B2 with the LoFi IMX708 and HiFi IMX519 mounts. Acceptance: measurement records that replace view_ok, hit_per_well_dyed and fa_per_well, with Wilson CIs.",
+   "Integrator: rerun python3 research/make_index.py for the new note. Also note that eval/test_sources.py::test_url_and_placeholders fails against the concurrently changed calc/sources.py (UNVERIFIED with no input now grades 0).",
+   "Integrator: rerun python3 research/make_index.py for research/wrong-well-catch.md.",
+   "The cycle-4 fill-channel run must report wrong_well_mm recall at view_ok 0.74 and 0.85, and Route B under sensitivity.ask_probability_matching.",
+   "Hosts to allow:\n- www.biorxiv.org (Well-Lit error rate and 2 h baseline)\n- www.jove.com (M.A.P.L.E. full text, 0% vs 6% claim)\n- www.gilson.com (TRACKMAN/PipettePilot claims and price)\n- www.bio-rad.com (Precision Blue price and Ct claim)\n- www.the-scientist.com (Well-Watcher sensing method)",
+   "Pilot-protocol owner: re-check the dye-based truth readout if a blue tracking dye and a yellow template buffer are adopted.",
+   "P10 user question: does a bench-side light guide (Well-Lit US$550-600) count in R-BUD-1? The LoFi worst case of US$970.15 leaves no room for it.",
+   "Report for the integrator: /home/user/windshield-ARHUD/arglasses/cycles/c003/wrong-well-catch-path-research.md"
+  ],
+  "owned_files": [
+   "research/wrong-well-catch.md",
+   "data/wrong-well-catch.yaml"
+  ]
+ },
+ {
+  "id": "sim-live-constants",
+  "kind": "side item (item.workflow.js, spec in cycles/c003/side_items.json)",
+  "status": "done",
+  "quality": 3,
+  "counts": {
+   "confirmed": 21,
+   "refuted": 6,
+   "unverifiable": 2
+  },
+  "report": "cycles/c003/sim-live-constants.md",
+  "summary": "The fixer re-checked all review points and applied them in the item's two files. The asr_ok_over_spec mapping now uses the in-spec benchmark's 6-24 dB band mean as its anchor, instead of the +6 dB point. It is weighted over the simulator's 30 hangar and 9 wl3 over-limit boundaries, giving a proposed v of 0.75 (hangar-only 0.69 as a variant). The false curve-choice reasons are replaced by a stated consistency rule and a disclosed 0.35-0.88 bracket, and the patch gains preconditions for the HiFi limit and B-46. The in_view_display, cue_lead_frac and data-record errors are also corrected. Private runs give sim_model_grade 0.267 -> 0.300: LoFi +0.3-0.4 and HiFi +0.3, HiFi's being evidence-only because its sim is byte-identical. Only 1 of 4 constants is honestly re-sourced, so acceptance (1) is not met and the item should be logged as cut down.",
+  "rule_changes": [
+   "Proposed for cycle 4, not applied; model.yaml is unchanged this cycle. asr_ok_over_spec v 0.5 -> 0.75; src goes from ASSUMED to 'derived: asr_ok_in_spec x acc(SNR at setting) / mean acc over 6..24 dB, boundary-weighted 30:9 = (30 x 0.694 + 9 x 0.954)/39 = 0.754'. It cites arXiv 2211.10565v2 Table 1, Picovoice bench.py line 30, six lopez-espejo data specs, procedure.py SETTINGS and the LoFi audio.asr_noise_dba; grade 0 -> 0.5. Preconditions: HiFi limit >= 85 dBA; LoFi limit < 65 dBA (else v 0.69); B-46, or log HiFi's gain as non-progress; fresh cycle-4 figures. Private effect: sim_model_grade 0.267 -> 0.300; c1102e2 LoFi 63.0 -> 63.4 and HiFi 60.8 -> 61.1 (evidence only); claimed unchanged.",
+   "Proposed text-only changes (no value moves): in_view_display (still ASSUMED; the replacement measurement moves to the set/read frames over k_confirm of n frames), assoc_err and cue_lead_frac (still ASSUMED), and p_notice (51/60 -> 54/60, pooled 115/140 -> equal-weight mean 0.83, per PMC3252590, B-66; v 0.8 unchanged)."
+  ],
+  "issues_left": [
+   "Acceptance (1) not met: 1 of 4 constants re-sourced, and 2 are required. The integrator logs a cut-down item (Rule 7) with backlog links: in_view_display part (b) and the look rate -> B-50 pilot 7.3; assoc_err -> B-50; cue_lead_frac -> B-31. Acceptance: three backlog entries exist and the item is logged as cut down.",
+   "B-50 pilot 7.3, in_view_display per tier: label the set/read frames and the plunger-press frame for in-field, facing and occlusion, counted over k_confirm of n frames, plus the share of steps in which the wearer looks at the display. Acceptance: Wilson 95% CI per tier, and the src becomes MEASURED via the pilot path.",
+   "B-50, assoc_err per tier (the tube-rack protocol in the patched src). Acceptance: >= 200 picks, Wilson 95% CI per tier, MEASURED src.",
+   "Engineer: compute per-design ASR success from the SNR at the mic, using data/sim-live-constants.yaml#stat-kws-accuracy-snr-lopez-espejo-2023 with the band-mean anchor, instead of the binary in/over-limit constant. Acceptance: wl3 at +9.2 dB gives 0.954; a monotonicity test in noise; a HiFi limit of 82 dBA gives about 0.88 in the hangar; before/after R-AI-4..8 for both tiers.",
+   "B-46: per-tier, sensitivity-weighted sim_model_grade. Acceptance: the HiFi score is unchanged when only asr_ok_over_spec is re-sourced (HiFi sim byte-identical).",
+   "Engineer: an injected omission's trace step lasts 0.5 s (trace.py 64-66), so its cue is never timely and cue_prevention never applies to omissions. Decide whether this is intended. Acceptance: a test pinning the chosen behaviour, and before/after R-AI-8 for both tiers.",
+   "eval/test_sources.py::test_url_and_placeholders fails at HEAD (another item's P11(c) change to calc/sources.py). Its owner updates the assertion with integrator sign-off. Acceptance: pytest green."
+  ],
+  "followups": [
+   "Cycle 4 model.yaml owner: apply the five-block patch in research/sim-live-constants.md ('Proposed model.yaml patch'), after checking LoFi audio.asr_noise_dba at cycle-4 HEAD. Acceptance: git diff of model.yaml touches only in_view_display, assoc_err, asr_ok_over_spec, cue_lead_frac and p_notice; calc.sources 0 errors; sim_model_grade 0.300 on HEAD rules; the Rules-changes entry reproduces LoFi R-AI-4/5/8 0.836/0.741/0.765 at 100 runs, seed 7.",
+   "B-31 engineer: replace run.py's fractional timely-cue window with an absolute window (selection about 0.9-1.9 s into a unit per Keshava 2024; commit_grace's 5 s cap). Acceptance: test that a check-triggered cue after the window never counts as cued; before/after R-AI-8 for both tiers; cue_lead_frac then re-defined or retired under Rule 3.",
+   "B-50 pilot 7.3: measure in_view_display per tier, labelling frames during value setting and reading as well as at plunger press, for in-field, facing and occlusion, plus the share of steps in which the wearer looks at the display. Acceptance: a Wilson 95% CI per tier; the src becomes MEASURED under the pilot path.",
+   "Engineer follow-up: compute ASR success from the SNR at the mic per design and procedure (curve from data/sim-live-constants.yaml#stat-kws-accuracy-snr-lopez-espejo-2023) instead of the binary in/over-limit constant. Acceptance: wl3 at +9.2 dB gets in-spec success; test of monotonicity in noise; before/after R-AI-4..8 for both tiers.",
+   "B-46: weight sim_model_grade per tier by measured sensitivity, so that a constant byte-identical in one tier's sim earns that tier no evidence. Acceptance: the HiFi score is unchanged when only asr_ok_over_spec is re-sourced.",
+   "Cycle-4 model.yaml owner: apply the 5-block patch in research/sim-live-constants.md after checking its preconditions: HiFi asr_noise_dba >= 85 dBA, else keep HEAD's asr block; LoFi < 65 dBA, else v 0.69 hangar-only; B-46, or log HiFi's gain as non-progress. Acceptance: the model.yaml diff touches only the 5 keys; calc.sources 0 errors; LoFi model grade rises and HiFi is unchanged under B-46; fresh private before/after at cycle-4 HEAD (100 runs, seed 7, both tiers, +/-50%).",
+   "B-31 engineer: replace run.py's fractional timely-cue window with an absolute window (selection about 0.9-1.9 s into a unit, Keshava 2024; commit_grace 5 s cap). Acceptance: a test that a late check-triggered cue never counts; before/after R-AI-8 for both tiers; cue_lead_frac redefined or retired under Rule 3.",
+   "M19 bench: Vosk small-en-us-0.15 via the G2/gateway path at 65/75/85/95 dBA playback. Acceptance: command accuracy with a Wilson CI per setting, replacing the derived asr_ok_over_spec and testing asr_ok_in_spec's recogniser assumption."
+  ],
+  "owned_files": [
+   "research/sim-live-constants.md",
+   "data/sim-live-constants.yaml"
+  ]
+ },
+ {
+  "id": "orchestrator-notes",
+  "kind": "notes",
+  "file": "cycles/c003/orchestrator_notes.md",
+  "summary": "Cross-item findings and rulings owed: read the whole file (13 notes)."
+ },
+ {
+  "id": "rule-review",
+  "kind": "rule changes adopted before planning",
+  "file": "cycles/c003/rule-review.md",
+  "summary": "11 proposals adopted as modified; P1, P3 and P5 text applied to CYCLE.md and the workflows by the orchestrator; per-proposal verdicts in cycles/c003/rule-review/P*.md. Log each under Rule changes."
+ },
+ {
+  "id": "critique",
+  "kind": "program critique (input to planning)",
+  "file": "cycles/c003/critique.md",
+  "summary": "17 ranked findings against the user goal; say in the cycle log which ones this cycle addressed."
+ },
+ {
+  "id": "gitignore",
+  "kind": "repo fix",
+  "summary": "Root .gitignore 'build/' hid arglasses/build/; orchestrator added '!arglasses/build/' (commit e935fd4). Builder code is now tracked; __pycache__ stays ignored."
+ }
+]
