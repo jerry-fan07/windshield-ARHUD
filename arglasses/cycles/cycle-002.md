@@ -187,9 +187,10 @@ unreachable; audit = sampled checks upheld):
   expected one. Inputs are synthetic renders of the procedures' own strings (the B-14 renderer, Tesseract 5.3.4, seed
   20261207): the 17 `object.lookalike` pairs plus a derived AN3-5A / AN3-4A variant, and 15 value cases from the 19
   value steps. Sizes are both designs' pixel sizes, the 1920 px stream and fixed sizes. The run has 1,474 cells,
-  219,474 renders and 341,646 reads, with n 201 per cell and Wilson 95% CIs. Label matchers: `exact`, `norm` (O=0,
-  I=l=1 folding), `lev1` (<= 1 edit) and `aware` (closer to the expected label than to the listed lookalike). Value
-  parsers: `strict` (one decimal number) and `fit` (digits only, decimal re-inserted).
+  219,474 renders and 341,646 reads, with n 201 per label cell and per value cell at the design and stream sizes
+  (each value-curve point pools >= 204) and Wilson 95% CIs. Label matchers: `exact`, `norm` (O=0, I=l=1 folding),
+  `lev1` (<= 1 edit) and `aware` (closer to the expected label than to the listed lookalike). Value parsers: `strict`
+  (one decimal number) and `fit` (digits only, decimal re-inserted).
 - **Headline (the fixer's corrected figures):**
   - `lev1` accepts the lookalike as the expected label in 94.9% [94.3, 95.4] of design-size frames and 93.5% [92.6,
     94.4] at the stream, over the 7 one-edit pairs. No pair two or more edits apart was ever confirmed (d = 2 is one

@@ -47,7 +47,8 @@ Technical
    image; the Pi-hosted community BLE gateway is the fallback (583 / 633 ms paper sums vs 600 ms).
 7. **Silent confirms** (synthetic bench): a one-edit label matcher accepts the one-edit lookalikes in 94.9% of
    design-size frames and a digits-only parser accepts pipette-counter collisions 100%. The simulated recalls hold
-   only for exact-style checks, which neither design declares (B-29, B-57, B-44).
+   only for an exact, normalised or lookalike-aware label check and a value parser that reads the decimal position;
+   neither design declares its checks (B-29, B-57, B-44; bench part 2 B-73).
 
 Safety
 1. **Modified eye protection.** Z87.1 §5.6: every attachment on the LoFi protector (camera mount, tether clips)
@@ -94,8 +95,8 @@ a CONFLICT (Uline / Airgas S3970HSF alternative). FM-1 and FM-21 gate any wear.
    bench, R-DSP-5 source, R-SAF-2 scope, shipping and the phone in R-BUD-1, R-AI-6 basis.
 4. **B-57 LoFi rev 1.2 + B-56**: correct the G2 path and M12 text, state the BSL-2 protocol and attachment route,
    re-cite step.fp_per_min 1.96, add the OCR crop rule and a sixth sourced leaf, re-price the Pi.
-5. **Simulator structure (B-29, B-58, B-33, B-59)** before alert-policy work (B-27), so policy is tuned on a model
-   without known levers.
+5. **Simulator structure (B-29, B-58, B-33, B-59)**, including the label matcher and value parser with the
+   silent-confirm-bench constants, before alert-policy work (B-27), so policy is tuned on a model without known levers.
 6. **B-7 measurement plan** merged with the pilot protocol, ready for the kit.
 
 User decisions that unblock the most (B-53): order the LoFi kit or rent the G2 first; request the DisplayModule
