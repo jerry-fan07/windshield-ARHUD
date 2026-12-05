@@ -17,6 +17,9 @@ Writes out_dir()/sim_<tier>_live.json (eval/, or $ARGLASSES_OUT for a private ru
                               docstring, Hold) at each bg sweep point, with the monotonicity check per hold;
   lost_by_type                per injected error, oracle vs live on common random numbers: caught / before commit
                               lost and gained, by error type;
+  bg_include_current          live mode with the current step's own label in the background pool (unscored);
+  precue_check (every mode)   run.score_run's pre-cue prevention credit, and what it would be counting only CUEs at or
+                              after the step's start (diagnostic; HOOKS_FOR_CYCLE4);
   hooks_for_cycle4            what run.py lacks for this to be a mode of run.simulate (the cycle-4 merge).
 
 Modes. oracle: Perception(...).observe(tr) goes to the engine as run.run_once does it (a test checks the per-run
@@ -30,7 +33,8 @@ _split, the constants). run.simulate has no hook for another run_once, so simula
 summary maths line for line around run_once_mode(); a test checks that oracle mode reproduces run.simulate's summary.
 Constants: data/live-attribution.yaml (bg_read_per_min per setting, ASSUMED, until the P4b 6 switch moves it to
 assistant/sim/model.yaml, which constants() then reads; the sweeps; max_jump; hold); k_confirm is the design's
-ai.policy.k_confirm; max_jump the engine policy's (Policy default 3, which neither design sets).
+ai.policy.k_confirm; max_jump the engine policy's (Policy default 3, which neither design sets); the label matcher
+is the design's ai.policy.label_matcher (both declare exact; matcher_for), else the data record's matcher_default.
 """
 from __future__ import annotations
 
@@ -44,8 +48,8 @@ import yaml
 from calc.params import ROOT, load_params, load_requirements, out_dir
 
 from ..engine import Engine
-from ..live.attribute import DEFAULT_HOLD, HOLDS, Attributor, Read
-from ..live.match import DEFAULT_MATCHER, MATCHERS
+from ..live.attribute import DEFAULT_DUE, DEFAULT_HOLD, HOLDS, Attributor, Read
+from ..live.match import MATCHERS
 from ..procedure import SETTINGS, load_all
 from . import run as R
 from .perception import Perception, step_delay, tool_ranges
@@ -58,9 +62,12 @@ MODES = ("oracle", "live")
 SUMMARY_KEYS = ("recall", "caught_before_commit", "protected", "fa_per_hour", "asks_per_hour",
                 "ask_precision_at_base_rates")
 HOOKS_FOR_CYCLE4 = [
+    "The exact switch patch (run.py, perception.py, model.yaml; git apply from the repo root) is in "
+    "cycles/c003/live-step-attribution.md, section 'Cycle-4 switch patch', verified there against the 2026-12-05 tree.",
     "run.run_once(proc, params, ref, rng, inject) has no step_tag: the switch adds step_tag (default STEP_TAG) and "
     "keyword seed / run / bg_per_min, and delegates step_tag 'live' to run_once_mode here (the side streams are "
-    "seeded from (seed, procedure, run index), so run_once needs the run index).",
+    "seeded from (seed, procedure, run index), so run_once needs the run index). A caller that passes only rng gets "
+    "seed = crc32 of the generator's state (read without drawing), so its runs do not share one background stream.",
     "run.simulate loops over run_once with the run index discarded ('for _ in range(runs)') and has no step_tag: the "
     "switch names the index, passes step_tag through, and adds out['step_tag'].",
     "sim_<tier>.json has one mode: P4b 4 wants both modes and the bg sweep in it; the switch's write path adds "
@@ -73,6 +80,15 @@ HOOKS_FOR_CYCLE4 = [
     "into perception.py would need its own generator there to keep oracle draws unchanged.",
     "assistant/modality.py knows the physical channels only; live reads keep them (background reads 'text', false "
     "accepts 'voice'), so test_modality's channel check holds in live mode.",
+    "run.score_run credits pre-cue prevention for any CUE with a.t <= lead and no lower bound. In live mode background "
+    "reads and false 'next's move the position early, so CUEs fire before the step starts and earn prevention credit "
+    "that rises with noise (precue_check in sim_<tier>_live.json). Change to 's.start <= a.t <= lead' in score_run's "
+    "`cued`; oracle is unchanged (no credited oracle CUE precedes its step's start). This is a scoring change: the "
+    "run.py owner logs it under Rule 3 with before / after, with or before the switch.",
+    "The LoFi runtime builds Obs(step=engine.cur + 1) from voice 'next' itself "
+    "(build/lofi/runtime/lofi_cue_inputs.py); with live attribution on it must send Read('next') to the attributor "
+    "(assistant/live/source.py AttributedSource), or the glasses run two position trackers. The build/lofi owner "
+    "makes that edit.",
 ]
 
 
@@ -109,12 +125,26 @@ def bg_default() -> dict:
     return {s: c["v"] for s, c in constants()["bg_read_per_min"].items()}
 
 
+def matcher_for(params) -> tuple[str, str]:
+    """(matcher, src): the design's ai.policy.label_matcher when it declares one of MATCHERS (both designs declare
+    exact), else data/live-attribution.yaml#live-attributor-policy.matcher_default (= match.DEFAULT_MATCHER)."""
+    raw = getattr(params, "raw", None) or {}
+    m = ((raw.get("ai") or {}).get("policy") or {}).get("label_matcher")
+    v = m.get("v") if isinstance(m, dict) else m
+    if v in MATCHERS:
+        return str(v), f"designs/{getattr(params, 'tier', '?')}/params.yaml ai.policy.label_matcher"
+    c = constants()
+    return c["matcher"], "data/live-attribution.yaml#live-attributor-policy.matcher_default"
+
+
 # ---------------------------------------------------------------------------------------------- one run
 def run_once_mode(proc, params, ref, rng, inject, mode: str = "oracle", *, seed: int = 0, run: int = 0,
-                  bg_per_min=0.0, false_accept_per_hour: float = 0.0, matcher: str = DEFAULT_MATCHER,
-                  max_jump: int | None = None, hold: str = HOLD, info: dict | None = None):
-    """run.run_once in either mode (module docstring). Returns (trace, alerts). `info`, if given, receives the
-    attributor's decision counts and the sentinel counts of the oracle Obs and of the Reads (live mode)."""
+                  bg_per_min=0.0, false_accept_per_hour: float = 0.0, matcher: str | None = None,
+                  max_jump: int | None = None, hold: str = HOLD, due: str = DEFAULT_DUE, bg_include_current=False,
+                  info: dict | None = None):
+    """run.run_once in either mode (module docstring). Returns (trace, alerts). matcher None: the design's
+    (matcher_for). `info`, if given, receives the attributor's decision counts and the sentinel counts of the oracle
+    Obs and of the Reads (live mode)."""
     if mode not in MODES:
         raise ValueError(f"mode {mode!r}: one of {MODES}")
     tr = R.make_trace(proc, rng, inject)
@@ -127,9 +157,10 @@ def run_once_mode(proc, params, ref, rng, inject, mode: str = "oracle", *, seed:
         items = obs
     else:
         reads, direct = convert(obs, tr, proc, perc, seed=seed, run=run, bg_per_min=bg_per_min,
-                                false_accept_per_hour=false_accept_per_hour, k=perc.k)
-        att = Attributor(proc, matcher, k_confirm=perc.k, max_jump=max_jump if max_jump is not None else pol.max_jump,
-                         hold=hold)
+                                false_accept_per_hour=false_accept_per_hour, k=perc.k,
+                                bg_include_current=bg_include_current)
+        att = Attributor(proc, matcher if matcher is not None else matcher_for(params)[0], k_confirm=perc.k,
+                         max_jump=max_jump if max_jump is not None else pol.max_jump, hold=hold, due=due)
         items = sorted(reads + direct, key=lambda x: x.t)  # stable: ties keep reads before recognitions
         if info is not None:
             info.setdefault("sentinels_in_obs", 0)
@@ -159,24 +190,28 @@ def run_once_mode(proc, params, ref, rng, inject, mode: str = "oracle", *, seed:
 
 # ---------------------------------------------------------------------------------------------- Monte Carlo
 def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_per_min=None,
-                  false_accept_per_hour: float = 0.0, matcher: str = DEFAULT_MATCHER, max_jump: int | None = None,
-                  hold: str = HOLD, params=None, pairs: list | None = None) -> dict:
+                  false_accept_per_hour: float = 0.0, matcher: str | None = None, max_jump: int | None = None,
+                  hold: str = HOLD, due: str = DEFAULT_DUE, bg_include_current=False, params=None,
+                  pairs: list | None = None) -> dict:
     """run.simulate's loop and summary around run_once_mode (run.py has no hook; module docstring). Writes nothing.
     bg_per_min: {setting: reads/min} or one number; None = data/live-attribution.yaml. `pairs`, if given, receives one
     (procedure, run, error, type, caught, before) per injection in order, for the oracle/live comparison."""
     params = params if params is not None else load_params(tier)
+    matcher = matcher if matcher is not None else matcher_for(params)[0]
     bg = bg_default() if bg_per_min is None else bg_per_min
     ref = load_requirements()["reference"]
     rng = np.random.default_rng(seed)
     procs = load_all()
     ins = R._Instrument(R.SPEAK_MIN_SEVERITY)
-    per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, prevented=0.0, protected=0.0, lat=[]))
+    per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, prevented=0.0, protected=0.0, lat=[],
+                                        prevented_lb=0.0, protected_lb=0.0))
     per_proc = {}
     tot_hours = tot_fa = tot_asks = 0.0
     tot_alerts = 0
     fa_types = defaultdict(int)
     early = dict(refused=0, by_level=defaultdict(int), by_type=defaultdict(int), injections_only_early=0)
     info: dict = {}
+    precue: dict = {}
     for proc in procs:
         hours = fa = asks = 0.0
         for ri in range(runs):
@@ -187,8 +222,10 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
                     used_steps.add(e.step)
             tr, alerts = run_once_mode(proc, params, ref, rng, inject, mode, seed=seed, run=ri, bg_per_min=bg,
                                        false_accept_per_hour=false_accept_per_hour, matcher=matcher,
-                                       max_jump=max_jump, hold=hold, info=info)
+                                       max_jump=max_jump, hold=hold, due=due, bg_include_current=bg_include_current,
+                                       info=info)
             res, f, a = R.score_run(tr, alerts, rng)
+            precue_check(tr, alerts, res, precue)
             ins.add(proc, tr, alerts, res)
             tot_alerts += sum(x.level == "ALERT" for x in alerts)
             hours += tr.duration / 3600
@@ -211,6 +248,8 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
                 m["before"] += r["before"]
                 m["prevented"] += r["p_prevented"]
                 m["protected"] += r["protected"]
+                m["prevented_lb"] += r["p_prevented_lb"]
+                m["protected_lb"] += r["p_prevented_lb"] + (1 - r["p_prevented_lb"]) * float(r["before"])
                 m["type"], m["severity"] = r["type"], r["severity"]
                 if r["latency"] is not None:
                     m["lat"].append(r["latency"])
@@ -220,7 +259,7 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
         tot_fa += fa
         tot_asks += asks
     modes = []
-    wsum = rsum = bsum = psum = qsum = 0.0
+    wsum = rsum = bsum = psum = qsum = plb = qlb = 0.0
     for (pid, eid), m in sorted(per_mode.items()):
         rec, bef = m["caught"] / m["n"], m["before"] / m["n"]
         prev, prot = m["prevented"] / m["n"], m["protected"] / m["n"]
@@ -230,6 +269,8 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
         bsum += w * bef
         psum += w * prev
         qsum += w * prot
+        plb += w * m["prevented_lb"] / m["n"]
+        qlb += w * m["protected_lb"] / m["n"]
         modes.append(dict(proc=pid, error=eid, type=m["type"], severity=w, n=m["n"], recall=round(rec, 3),
                           before_commit=round(bef, 3), prevented=round(prev, 3), protected=round(prot, 3),
                           median_latency_s=round(float(np.median(m["lat"])), 2) if m["lat"] else None))
@@ -266,13 +307,41 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
                top_false_alarms=sorted(({"where": k, "per_hour": round(v / tot_hours, 3)} for k, v in fa_types.items()),
                                        key=lambda x: -x["per_hour"])[:10],
                per_channel=per_channel, asks=asks_prec, modality=mod,
-               sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel))
+               sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel),
+               precue_check=dict(
+                   note="run.score_run credits pre-cue prevention for any CUE at or before the lead time, with no "
+                        "lower bound; the *_with_lower_bound values count only CUEs at or after the step's start "
+                        "(HOOKS_FOR_CYCLE4). Diagnostic, not a scored metric.",
+                   injections_cued=precue.get("cued", 0),
+                   cued_only_before_step_start=precue.get("only_early", 0),
+                   prevented=summary["prevented"], protected=summary["protected"],
+                   prevented_with_lower_bound=round(plb / wsum, 3) if wsum else None,
+                   protected_with_lower_bound=round(qlb / wsum, 3) if wsum else None))
     if mode == "live":
-        out.update(matcher=matcher, hold=hold, bg_read_per_min=bg, false_accept_per_hour=false_accept_per_hour,
+        out.update(matcher=matcher, hold=hold, due=due, bg_include_current=bool(bg_include_current),
+                   bg_read_per_min=bg, false_accept_per_hour=false_accept_per_hour,
                    attribution=dict(sorted(info.get("attribution", Counter()).items())),
                    sentinels=dict(in_oracle_obs=info.get("sentinels_in_obs", 0),
                                   in_reads=info.get("sentinels_in_reads", 0)))
     return out
+
+
+def precue_check(tr, alerts, res, acc: dict):
+    """Adds to each score_run result `p_prevented_lb`: run.score_run's pre-cue prevention credit if only CUEs at or
+    after the step's start counted (score_run has no lower bound; HOOKS_FOR_CYCLE4). Counts in `acc` the injections
+    credited (cued) and those credited only by CUEs before the step started (only_early). Reads run.py's constants;
+    no random numbers."""
+    errs = {x.id: x for x in tr.proc.errors}
+    for r in res:
+        e = errs[r["error"]]
+        s = tr.by_id(e.step)
+        lead = s.start + R.CUE_LEAD_FRAC * max(s.end - s.start, 0.5)
+        ts = [a.t for a in alerts if a.level == "CUE" and a.type == "info" and a.step == e.step and a.t <= lead]
+        late = any(t >= s.start for t in ts)
+        r["p_prevented_lb"] = R.CUE_PREVENTION if (late and e.type in R.PREVENTABLE) else 0.0
+        if r["p_prevented"] > 0:
+            acc["cued"] = acc.get("cued", 0) + 1
+            acc["only_early"] = acc.get("only_early", 0) + (not late)
 
 
 def brief(out: dict) -> dict:
@@ -281,7 +350,7 @@ def brief(out: dict) -> dict:
                 per_procedure={k: dict(fa_per_hour=v["fa_per_hour"], asks_per_hour=v["asks_per_hour"])
                                for k, v in out["per_procedure"].items()},
                 ask_precision_at_base_rates=out["asks"]["precision_at_base_rates"],
-                attribution=out.get("attribution"))
+                precue_check=out.get("precue_check"), attribution=out.get("attribution"))
 
 
 def compare_pairs(oracle: list, live: list) -> dict:
@@ -307,10 +376,13 @@ def monotone(points: dict) -> dict:
     xs = sorted(points, key=float)
     rows = [points[x]["summary"] for x in xs]
     res = {}
-    for k, sign in (("recall", -1), ("caught_before_commit", -1), ("protected", -1), ("fa_per_hour", 1)):
+    keys = (("recall", -1), ("caught_before_commit", -1), ("protected", -1), ("fa_per_hour", 1))
+    for k, sign in keys:
         vals = [r[k] for r in rows]
         res[k] = dict(values=vals, ok=all(sign * (b - a) >= 0 for a, b in zip(vals, vals[1:])))
-    res["ok"] = all(v["ok"] for v in res.values() if isinstance(v, dict))
+    res["ok"] = all(res[k]["ok"] for k, _ in keys)
+    # information, not asserted: the pre-cue prevention credit, which rises with noise (precue_check, HOOKS_FOR_CYCLE4)
+    res["prevented_info"] = [r.get("prevented") for r in rows]
     return res
 
 
@@ -319,12 +391,14 @@ def live_report(tier: str, runs: int, seed: int, modes=MODES, sweeps: bool = Tru
     c = constants()
     bg = {s: v["v"] for s, v in c["bg_read_per_min"].items()}
     params = load_params(tier)
+    matcher, matcher_src = matcher_for(params)
     k = int(Perception(params, load_requirements()["reference"], load_all()[0], None).k)
     out = dict(tier=tier, seed=seed, runs=runs, scored=False,
                note="unscored: the scored sim stays sim_<tier>.json (oracle) until the P4b 6 switch "
                     "(cycles/c003/rule-review/P4.md)",
-               matcher=DEFAULT_MATCHER, hold=HOLD, k_confirm=k, k_confirm_src="design ai.policy.k_confirm",
-               max_jump=R.policy_for(params).max_jump, constants=c, modes={}, hooks_for_cycle4=HOOKS_FOR_CYCLE4)
+               matcher=matcher, matcher_src=matcher_src, hold=HOLD, due=DEFAULT_DUE, k_confirm=k,
+               k_confirm_src="design ai.policy.k_confirm", max_jump=R.policy_for(params).max_jump, constants=c,
+               modes={}, hooks_for_cycle4=HOOKS_FOR_CYCLE4)
     pairs = {}
     for m in modes:
         pairs[m] = []
@@ -350,9 +424,14 @@ def live_report(tier: str, runs: int, seed: int, modes=MODES, sweeps: bool = Tru
                                          scored=False, src=c["false_accept_sweep_src"], monotone=monotone(pts))
         if matchers:
             out["matcher_sensitivity"] = {
-                mt: brief(live if mt == DEFAULT_MATCHER else simulate_mode(tier, runs, seed, "live", bg_per_min=bg,
-                                                                            matcher=mt, params=params))
+                mt: brief(live if mt == matcher else simulate_mode(tier, runs, seed, "live", bg_per_min=bg,
+                                                                    matcher=mt, params=params))
                 for mt in MATCHERS}
+        inc = simulate_mode(tier, runs, seed, "live", bg_per_min=bg, bg_include_current=True, params=params)
+        out["bg_include_current"] = dict(
+            brief(inc), scored=False,
+            note="background pool includes the current step's own label (assistant/sim/untagged.py docstring); the "
+                 "headline excludes it (rule P4b 2's wording), so its wrong_object recall is an upper bound")
         if holds:
             hs = {}
             for h in HOLDS:
@@ -398,13 +477,14 @@ def markdown(rep: dict) -> str:
     t = rep["tier"]
     bg = rep["constants"]["bg_read_per_min"]["lab_bench"]["v"]
     L = [f"### {t}: oracle vs live ({rep['runs']} runs, seed {rep['seed']}, matcher {rep['matcher']}, "
-         f"hold {rep.get('hold', HOLD)}, k_confirm {rep['k_confirm']}, max_jump {rep['max_jump']}, bg {bg:g}/min)",
+         f"hold {rep.get('hold', HOLD)}, due {rep.get('due', DEFAULT_DUE)}, k_confirm {rep['k_confirm']}, "
+         f"max_jump {rep['max_jump']}, bg {bg:g}/min)",
          "", _row(["mode", "R-AI-4 recall", "R-AI-5 before commit", "R-AI-6 FA/h", "R-AI-7 asks/h", "R-AI-8 protected",
-                   "ASK precision at base rates"]), _row(["---"] * 7)]
+                   "ASK precision at base rates", "prevented", "R-AI-8 with cue lower bound"]), _row(["---"] * 9)]
     for m, o in rep["modes"].items():
-        s = o["summary"]
+        s, pc = o["summary"], o.get("precue_check") or {}
         L.append(_row([m, s["recall"], s["caught_before_commit"], s["fa_per_hour"], s["asks_per_hour"], s["protected"],
-                       s["ask_precision_at_base_rates"]]))
+                       s["ask_precision_at_base_rates"], s.get("prevented"), pc.get("protected_with_lower_bound")]))
     if len(rep["modes"]) == 2:
         L += ["", _row(["procedure", "asks/h oracle", "asks/h live", "FA/h oracle", "FA/h live"]), _row(["---"] * 5)]
         po, pl = rep["modes"]["oracle"]["per_procedure"], rep["modes"]["live"]["per_procedure"]
@@ -418,30 +498,36 @@ def markdown(rep: dict) -> str:
             L.append(_row([k, d.get("n", 0), d.get("oracle_caught", 0), d.get("live_caught", 0), d.get("lost", 0),
                            d.get("gained", 0), d.get("oracle_before", 0), d.get("live_before", 0),
                            d.get("lost_before", 0), d.get("gained_before", 0)]))
-    for name, key in (("bg_read_per_min sweep (P4b 4)", "bg_sweep"),
-                      ("voice false-accept sweep (critique #8, unscored)", "false_accept_sweep"),
-                      ("matcher sensitivity", "matcher_sensitivity")):
+    sweeps = [("bg_read_per_min sweep (P4b 4)", "bg_sweep"),
+              ("voice false-accept sweep (critique #8, unscored)", "false_accept_sweep"),
+              ("matcher sensitivity", "matcher_sensitivity")]
+    if rep.get("bg_include_current"):
+        sweeps.append(("background pool with the current step's own label (unscored)", "bg_include_current"))
+    for name, key in sweeps:
         sw = rep.get(key)
         if not sw:
             continue
-        pts = sw.get("points", sw)
+        pts = sw.get("points", sw) if "summary" not in sw else {"include_current": sw}
         L += ["", f"{name}" + (f": monotone {sw['monotone']['ok']}" if "monotone" in sw else ""), "",
-              _row(["point", "recall", "before commit", "protected", "FA/h", "asks/h", "ASK precision"]),
-              _row(["---"] * 7)]
+              _row(["point", "recall", "before commit", "protected", "prevented", "FA/h", "asks/h", "ASK precision",
+                    "wrong_object recall"]),
+              _row(["---"] * 9)]
         for x, o in pts.items():
             s = o["summary"]
-            L.append(_row([x, s["recall"], s["caught_before_commit"], s["protected"], s["fa_per_hour"],
-                           s["asks_per_hour"], s["ask_precision_at_base_rates"]]))
+            L.append(_row([x, s["recall"], s["caught_before_commit"], s["protected"], s.get("prevented"),
+                           s["fa_per_hour"], s["asks_per_hour"], s["ask_precision_at_base_rates"],
+                           (o.get("by_type") or {}).get("wrong_object", {}).get("recall")]))
     hs = rep.get("hold_sensitivity")
     if hs:
         L += ["", f"attributor hold x bg_read_per_min (default {hs['default']})", "",
-              _row(["hold", "bg/min", "recall", "before commit", "protected", "FA/h", "asks/h", "monotone"]),
-              _row(["---"] * 8)]
+              _row(["hold", "bg/min", "recall", "before commit", "protected", "prevented", "FA/h", "asks/h",
+                    "monotone"]),
+              _row(["---"] * 9)]
         for h, d in hs["holds"].items():
             for x, o in d["points"].items():
                 s = o["summary"]
-                L.append(_row([h, x, s["recall"], s["caught_before_commit"], s["protected"], s["fa_per_hour"],
-                               s["asks_per_hour"], d["monotone"]["ok"]]))
+                L.append(_row([h, x, s["recall"], s["caught_before_commit"], s["protected"], s.get("prevented"),
+                               s["fa_per_hour"], s["asks_per_hour"], d["monotone"]["ok"]]))
     return "\n".join(L) + "\n"
 
 

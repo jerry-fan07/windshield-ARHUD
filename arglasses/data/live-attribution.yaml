@@ -26,10 +26,16 @@
     (steps not yet done and steps omitted in the run included). The B-7 log should count distinct non-step label
     strings that pass the OCR confidence gate and the vote, per minute of procedure time, per setting. Where the
     scout looked (cycle 3, scout 1): no published per-minute rate of incidental text or label reads by a head-worn
-    camera at bench or maintenance work was found. Closest context, not a rate: EgoTextVQA kept 1,800 of EgoSchema's
-    5,063 three-minute egocentric clips because more than 5 % of their frames held scene text, and describes the clips
-    as 'without the visual focus on scene text' (https://arxiv.org/pdf/2502.07411v2#page=3, read 2026-12-05). A rate
-    measured on another camera would not transfer: it depends on angular resolution, distance and light.
+    camera at bench or maintenance work was found. Closest context, not a rate: EgoTextVQA's automatic filter (scene
+    text in more than 5 % of frames) passed 1,800 of EgoSchema's 5,063 three-minute egocentric clips; 933 were kept
+    after manual filtering, and the paper describes the clips as 'without the visual focus on scene text'
+    (https://arxiv.org/pdf/2502.07411v2#page=3, read 2026-12-05). A rate measured on another camera would not
+    transfer: it depends on angular resolution, distance and light. Model limits (assistant/sim/untagged.py
+    docstring): the rate is per setting, not per labelled item, so in procedures with one labelled item (AM-1
+    install, AM-2 fastener_pick) every background read is that item's correct label; this concentration, not the rate
+    alone, drives AM-2 wrong_fastener's live loss. The pool excludes the current step's own label, so live
+    wrong_object recall is an upper bound for a right item still in view while a wrong one is in hand. B-7 should log
+    non-step reads per labelled item in view, so the model can be per item if the log supports it.
 
 - id: live-attribution-sweeps
   category: other
@@ -45,11 +51,13 @@
     voice_false_accept_sweep_per_hour: {v: [0, 10, 30], src: "derived: simulation design choice, not a physical constant; the two rates critique #8 ran (cycles/c003/critique.md finding 8: 10/h and 30/h) and zero", tag: null}
     voice_false_accept_per_hour_default: {v: 0, src: "ASSUMED: live mode's headline adds no voice false accepts, so oracle and live differ only by attribution; replace with false 'next' per hour at 65 and 85 dBA with two people talking (critique #8 asks this of B-51)", tag: ASSUMED}
   notes: >-
-    The voice false-accept sweep is reported and unscored. Published false-accept rates differ by about two orders of
-    magnitude between a bare command spotter amid real sounds and speech and a gated or tuned wake word (records
-    kws-uav-rotor-false-alarms and nasa-clarissa-side-talk-rejection below; scout 2, cycle 3), so 10 and 30 per hour
-    sit inside the measured range of an ungated small spotter and are not an upper bound for a hangar with two people
-    talking.
+    The voice false-accept sweep is reported and unscored. One published small command spotter at one threshold fires
+    1.1/h on rotor noise alone, 27/h on environmental sounds and 143/h on bystander speech (record
+    kws-uav-rotor-false-alarms; its authors recommend, but did not test, a wake word). Clarissa accepted about 4 % of
+    played side-talk utterances, a per-utterance rate with no per-hour figure (record
+    nasa-clarissa-side-talk-rejection). No measured per-hour false-accept rate for a gated or wake-word command
+    spotter was found (scout 2, cycle 3). So 10 and 30 per hour sit inside the measured range of an ungated small
+    spotter and are not an upper bound for a hangar with two people talking.
 
 - id: live-attributor-policy
   category: software
@@ -63,7 +71,7 @@
   specs:
     k_confirm: {v: 2, src: "research/procedural-error-detection-ai.md#f9-expected-detection-performance-per-error-class-cycle-0-estimate-calibrate-on-our-own-recordings", tag: null}
     max_jump: {v: 3, src: "ASSUMED: the engine's Policy.max_jump default (assistant/engine.py), which neither design sets in ai.policy; replace with the largest forward jump between consecutive confirmed steps in the B-7 seeded-error pilot logs", tag: ASSUMED}
-    matcher_default: {v: norm, src: "bench/LOOKALIKE.md (headline table and findings 1-3, full run 2026-12-05): silent confirm of the listed one-edit lookalike 0.0 [0.0, 0.1] % at design sizes for exact, norm and aware, 94.9 % for lev1; aware accepts an unlisted one-edit lookalike at the lev1 rate (proposal 3)", tag: null}
+    matcher_default: {v: exact, src: "bench/LOOKALIKE.md finding 2 (full run 2026-12-05): over 86,832 lookalike frames exact accepted 2, norm 6 and aware 12, so exact is the most conservative; headline table: silent confirm of the listed one-edit lookalike 0.0 [0.0, 0.1] % at design sizes for exact, norm and aware, 94.9 % for lev1; proposal 3: aware accepts an unlisted one-edit lookalike at the lev1 rate. Both designs declare it (designs/lofi/params.yaml and designs/hifi/params.yaml ai.policy.label_matcher: exact)", tag: null}
     hold_default: {v: skip, src: "derived: simulation design choice, not a physical constant; assistant/sim/live_run.py live mode, 100 runs seed 7, both tiers, holds none / skip / strict at bg_read_per_min 0 / 0.5 / 2 (assistant/live/attribute.py docstring, Hold; cycle 3 live-step-attribution report)", tag: null}
   notes: >-
     k_confirm is the design's ai.policy.k_confirm (both designs set 2 and cite this research note); live_run.py reads
@@ -71,7 +79,11 @@
     reads; an event channel's reading (connected tool, VLM count or detail answer, zone detection) is one decided
     reading and counts as k_confirm votes (assistant/live/attribute.py EVENT_CHANNELS). The simulator's perception
     already ran the k-of-n vote, so assistant/sim/untagged.py turns each camera reading back into k_confirm agreeing
-    frame reads. Why norm and not aware: assistant/live/match.py docstring. hold: may a label read move the position
+    frame reads. matcher_default is the fallback: assistant/sim/live_run.py uses the design's ai.policy.label_matcher
+    when it declares one (both declare exact), and this value only for a design that declares none; why exact:
+    assistant/live/match.py docstring. due: a reading from a connected tool that misses the current step's due value
+    but equals a later step's spec is the current step's wrong reading (assistant/live/attribute.py docstring, Value
+    and count reads; a design choice in code, DEFAULT_DUE). hold: may a label read move the position
     past a step whose own check is still due; skip lets it pass none of the steps between the current one and the
     label's step (assistant/live/attribute.py docstring, Hold).
 
@@ -91,6 +103,7 @@
     firings_per_100_noncommand_words: {v: 3.8, src: "https://arxiv.org/pdf/2609.31699#page=4 (Table 2, log-mel row, unk. /100 column)", tag: null}
   notes: >-
     Read with curl and pdftotext 2026-12-05. Vocabulary {up, down, left, right, forward, backward, go, stop, on, off}.
+    The running text beside Fig. 2 gives 0.8/h for plain log-mel at threshold 0.7 on rotor noise; Table 2 gives 1.1.
     Section 3.4 (page 5): 'Every front-end fires 25-50 times per hour on real environmental sounds and >100 times per
     hour on nearby speech', and training negatives 'roughly halves these rates'; the authors conclude the remaining
     bystander triggers 'argue for a wake word rather than for a better front-end'. Noise is given only as SNR, never in

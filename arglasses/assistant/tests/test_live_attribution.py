@@ -15,7 +15,8 @@ import yaml
 
 from assistant.engine import Engine, Policy
 from assistant.events import Obs
-from assistant.live import DEFAULT_HOLD, DEFAULT_MATCHER, MATCHERS, Attributor, Read, match
+from assistant.live import (DEFAULT_DUE, DEFAULT_HOLD, DEFAULT_MATCHER, MATCHERS, AttributedSource, Attributor, Read,
+                            match)
 from assistant.procedure import load_all
 from assistant.sim import live_run as L
 from assistant.sim import run as R
@@ -59,14 +60,29 @@ A_READS = ["Nuclease-free water", "2x qPCR Master Mix\nLOT 2611A EXP 2027-06", "
            "2x qPCR Master Mix"]
 
 
-def test_a_wl1_label_reads_raise_no_alert():
-    """'next' x2 (at mm_mix), the previous step's tube, the mix with its lot line, a case variant, the mix: 0 ALERTs."""
+@pytest.mark.parametrize("matcher", MATCHERS)
+def test_a_wl1_label_reads_raise_no_alert(matcher):
+    """'next' x2 (at mm_mix), the previous step's tube, the mix with its lot line, a case variant, the mix: 0 ALERTs
+    under every matcher. The normalising matchers also read the lot line and the case variant, so the mix is
+    confirmed; exact (the default, both designs' label_matcher) drops those two reads, so the mix is not confirmed by
+    the one exact read and its verify gate will ask (acceptance (a) asks only for 0 ALERTs)."""
     p = proc("WL-1")
-    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    att, eng = Attributor(p, matcher, k_confirm=K), Engine(p)
     out = feed(att, eng, nav(2) + labels(A_READS, 10))
     assert alerts_of(out) == []
     assert att.pos == p.index("mm_mix")
-    assert "object" in eng.s["mm_mix"].ok  # the k reads of the mix (lot line and case variant) confirmed it
+    if matcher == "exact":
+        assert "object" not in eng.s["mm_mix"].ok and att.stats["label:drop_nonstep"] == 2
+    else:
+        assert "object" in eng.s["mm_mix"].ok  # the k reads of the mix (lot line and case variant) confirmed it
+
+
+def test_a_default_matcher_is_exact():
+    assert DEFAULT_MATCHER == "exact"
+    p = proc("WL-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(2) + labels(A_READS, 10))
+    assert alerts_of(out) == [] and att.matcher == "exact"
 
 
 def test_a_naive_attribution_raises_three_alerts():
@@ -179,6 +195,82 @@ def test_c_hold_skip_keeps_label_reads_from_skipping_unsettled_steps():
     feed(att, eng, reads)
     assert att.pos == p.index("mm_primer_f") and "object" in eng.s["mm_probe"].ok
     assert DEFAULT_HOLD == "skip"
+
+
+# ------------------------------------------------------------------------------------------------- value reads
+def values(v, t0, n=K, channel="text", kind="pipette_volume"):
+    return [Read(t0 + 0.1 * i, "value", {"kind": kind, "value": v}, channel) for i in range(n)]
+
+
+def test_value_repeat_of_confirmed_step_does_not_confirm_a_later_step():
+    """WL-1 at mm_primer_f: the pipette still showing 84.5 after it was confirmed does not confirm mm_primer_r (same
+    spec) nor move the position: a read that matches a future step must not mark it ok."""
+    p = proc("WL-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(3) + values(84.5, 10) + values(84.5, 20))
+    assert att.pos == p.index("mm_primer_f")
+    assert "value" in eng.s["mm_primer_f"].ok and "value" not in eng.s["mm_primer_r"].ok
+    assert alerts_of(out) == [] and att.stats["value:drop_repeat"] == K
+
+
+def test_tool_repeat_of_confirmed_step_does_not_confirm_a_later_step():
+    """AM-4 at tension_up: a connected tensiometer re-sending 80 lb does not confirm tension_dn."""
+    p = proc("AM-4")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    feed(att, eng, nav(2) + values(80, 10, 1, "tool", "tension_lb") + values(80, 20, 1, "tool", "tension_lb"))
+    assert att.pos == p.index("tension_up")
+    assert "value" in eng.s["tension_up"].ok and "value" not in eng.s["tension_dn"].ok
+
+
+def test_wrong_value_after_a_confirmed_step_goes_to_the_next_step():
+    """WL-1: 84.5 confirmed at mm_primer_f, the 'next' missed, then 8.45: one wrong_value ALERT naming mm_primer_r
+    (it is not suppressed as a wrong reading of the confirmed mm_primer_f)."""
+    p = proc("WL-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(3) + values(84.5, 10) + values(8.45, 20))
+    assert [(a.type, a.step) for a in alerts_of(out)] == [("wrong_value", "mm_primer_r")]
+
+
+def test_tool_value_equal_to_a_later_spec_is_the_current_steps_wrong_value():
+    """AM-1 at torque_seat (150 ft-lb due): a connected wrench reading 40 ft-lb (torque_final's spec) raises a
+    wrong_value ALERT for torque_seat and does not confirm torque_final (due 'tool', DEFAULT_DUE)."""
+    p = proc("AM-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    assert DEFAULT_DUE == "tool"
+    out = feed(att, eng, nav(4) + values(40, 10, 1, "tool", "torque_ftlb"))
+    assert att.pos == p.index("torque_seat")
+    assert [(a.type, a.step) for a in alerts_of(out)] == [("wrong_value", "torque_seat")]
+    assert "value" not in eng.s["torque_final"].ok
+
+
+def test_camera_value_equal_to_a_later_spec_jumps_documented_limit():
+    """What a camera value read cannot tell (assistant/live/attribute.py docstring): the same 40 ft-lb read off a
+    display by the camera is taken as torque_final's reading (a missed 'next' looks the same), so it confirms
+    torque_final and moves the position, with no ALERT. Pinned; due 'always' would alert here at a false-alarm cost."""
+    p = proc("AM-1")
+    att, eng = Attributor(p, k_confirm=K), Engine(p)
+    out = feed(att, eng, nav(4) + values(40, 10, K, "text", "torque_ftlb"))
+    assert alerts_of(out) == [] and att.pos == p.index("torque_final")
+    assert "value" in eng.s["torque_final"].ok
+    att, eng = Attributor(p, k_confirm=K, due="always"), Engine(p)
+    out = feed(att, eng, nav(4) + values(40, 10, K, "text", "torque_ftlb"))
+    assert [(a.type, a.step) for a in alerts_of(out)] == [("wrong_value", "torque_seat")]
+
+
+def test_attributed_source_yields_attributed_obs_in_order():
+    """AttributedSource (the perception Source for the session loop) gives the engine the same Obs as feeding the
+    attributor directly, passes step_seen through and tracks now()."""
+    p = proc("WL-1")
+    reads = nav(4) + labels(["GAPDH-F 10uM"] * K, 20)
+    seen = Obs(25.0, "step_seen", "mm_primer_r", {}, 25.0, "step")
+    src = AttributedSource(reads + [seen], Attributor(p, k_confirm=K))
+    got = list(src)
+    att = Attributor(p, k_confirm=K)
+    ref = [o for r in reads for o in att.feed(r)] + [seen]
+    assert [(o.t, o.kind, o.step, o.data) for o in got] == [(o.t, o.kind, o.step, o.data) for o in ref]
+    assert src.now() == 25.0
+    with pytest.raises(TypeError):
+        list(AttributedSource([Obs(1.0, "object", "mm_mix", {"label": "x"})], Attributor(p, k_confirm=K)))
 
 
 # ------------------------------------------------------------------------------------------------------- (d)
@@ -307,7 +399,7 @@ def test_f_lot_lines_are_read_by_the_normalising_matchers():
         assert not match(read, e, lk, "exact")
         assert not match(lk + "\n" + tail, e, lk, "norm")
     assert not match(e + "\n10 uL", e, lk, "norm")  # a line that is not a lot or date line is kept
-    assert DEFAULT_MATCHER == "norm"
+    assert DEFAULT_MATCHER == "exact"
 
 
 # ------------------------------------------------------------------------------------------------------- (g)
@@ -405,3 +497,30 @@ def test_data_constants_match_the_code():
         params = load_params(tier)
         assert Perception(params, load_requirements()["reference"], p, None).k == k == K
         assert R.policy_for(params).max_jump == c["max_jump"]
+
+
+def test_live_run_uses_the_designs_label_matcher():
+    """Both designs declare ai.policy.label_matcher: exact; live_run uses it, and DEFAULT_MATCHER (the data record's
+    matcher_default) only for a design that declares none."""
+    for tier in TIERS:
+        m, src = L.matcher_for(load_params(tier))
+        assert m == load_params(tier).raw["ai"]["policy"]["label_matcher"]["v"] == "exact", (tier, m)
+        assert "label_matcher" in src
+    params = load_params(TIERS[0])
+    raw = dict(params.raw, ai=dict(params.raw["ai"], policy={k: v for k, v in params.raw["ai"]["policy"].items()
+                                                              if k != "label_matcher"}))
+    assert L.matcher_for(dataclasses.replace(params, raw=raw))[0] == DEFAULT_MATCHER == L.constants()["matcher"]
+
+
+def test_background_pool_excludes_the_current_step_unless_asked():
+    p = proc("WL-1")
+    params, ref = load_params(TIERS[0]), load_requirements()["reference"]
+    rng = np.random.default_rng(3)
+    tr = R.make_trace(p, rng, [])
+    perc = Perception(params, ref, p, rng)
+    from assistant.sim.untagged import step_at
+
+    def own(reads):
+        return sum(r.payload["text"] == (p.step(step_at(tr, r.t_cap).id).object or {}).get("label") for r in reads)
+    assert own(background_reads(tr, p, perc, seed=7, run=5, bg_per_min=20.0, k=K)) == 0
+    assert own(background_reads(tr, p, perc, seed=7, run=5, bg_per_min=20.0, k=K, include_current=True)) > 0

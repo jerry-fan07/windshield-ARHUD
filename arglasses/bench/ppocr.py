@@ -1347,7 +1347,8 @@ def report(res: dict) -> str:
     a("### P5. Per pair, design sizes (LoFi + HiFi), clean, both fonts: % of frames")
     a("")
     a("FA = false alarm (expected shown, rejected); SC = silent confirm (lookalike shown, accepted). T = Tesseract, "
-      "v4 / v5 / v6 = PP-OCR `system`. n = 804 per entry (2 sizes x 2 fonts x 201).")
+      "v4 / v5 / v6 = PP-OCR `system`. Each entry pools 201 renders per (size, font) cell in the coverage set "
+      "(P0): 804 with both fonts, 402 with DejaVu Sans only.")
     a("")
     engs = [("tesseract", "T")] + [(f"{m} | system", SHORT[m].replace("m", "").replace("t", ""))
                                    for m in MODEL_ORDER if m in meta["models"]]

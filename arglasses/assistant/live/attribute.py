@@ -54,12 +54,30 @@ from the wrong place; from 0 to 0.5 background reads per minute recall fell 0.74
 model (data/live-attribution.yaml#live-bg-read-rate) and is reported per hold in sim_<tier>_live.json.
 
 Value and count reads ({kind, value} / {n}). A reading agrees with a step when it lies within that step's tolerance
-(counts: equal). In order: agrees with p (not yet confirmed); agrees with the nearest unconfirmed j ahead within
-max_jump (p moves); agrees with an unconfirmed p-1 (late). A reading that agrees with no step is a wrong reading for
-p if p has that check, else for the nearest unconfirmed step ahead (p moves), else for an unconfirmed p-1, and it
-emits only if no agreeing reading for that step came since p entered it. Repeats of a confirmed step are dropped. A
-reading that agrees only with a step outside [p-1, p+max_jump] is a wrong reading for p if p has that check (as R7),
-else dropped: it is not blamed on a nearer step (an omitted step's neighbour reading its own value further on).
+(counts: equal). In order:
+  - agrees with p, p not yet confirmed: agrees with p;
+  - agrees with p, p already confirmed: dropped as a repeat (the display or tool still showing p's value). It never
+    confirms a later step with the same spec (WL-1 mm_primer_f / mm_primer_r 84.5 uL, AM-4 tension_up / tension_dn
+    80 lb): a read that matches a future step must not mark it ok;
+  - agrees with the nearest unconfirmed j ahead within max_jump: agrees with j and p moves, except under `due`
+    (below);
+  - agrees with an unconfirmed p-1: late evidence for p-1;
+  - agrees only with a confirmed step in [p-1, p+max_jump]: dropped as a repeat;
+  - agrees only with a step outside [p-1, p+max_jump]: a wrong reading for p if p has that check (as R7), else
+    dropped; it is not blamed on a nearer step (an omitted step's neighbour reading its own value further on);
+  - agrees with no step: a wrong reading for p if p has that check still unconfirmed; else for the nearest
+    unconfirmed step ahead that takes it (p moves: p's reading is done, so a new reading belongs to the next step);
+    else for p again; else for an unconfirmed p-1.
+A wrong reading emits only if no agreeing reading for that step came since p entered it, and once per step.
+Due (DEFAULT_DUE = "tool"). A reading that misses p's still-due value but equals a later step's spec is either p's
+wrong value (the next step's spec applied at p: AM-1 torque_seat 150 ft-lb wrenched to torque_final's 40) or the later
+step's right value (p's own reading missed and 'next' not said). With due "tool", a connected tool's reading takes
+the first meaning (wrong_value for p, no move; unless the reading also agrees with an unconfirmed p-1, a late
+reading): it is a decided event tied to the action in hand. A camera reading takes the second (agrees with j, p moves,
+no ALERT): what a camera value read cannot tell (test_camera_value_equal_to_a_later_spec_jumps_documented_limit).
+"always" applies the first to every channel ("never" to none). In the simulator, which never injects a wrong value
+equal to another step's spec, "tool" changes nothing and "always" costs FA/h (100 runs seed 7, bg 0.5/min: LoFi
+1.31 -> 1.36, HiFi 1.07 -> 1.08; recall LoFi 0.672 -> 0.669, HiFi unchanged).
 Well reads: to p if p has wells, else the nearest wells step ahead (p moves), else p-1. Detail reads: to p if p has
 an unconfirmed detail check, else the nearest unconfirmed one ahead (p moves), else an unconfirmed p-1, else p again.
 Zone breaches: to p if p is a zone step, else the nearest zone step in [p-1, p+max_jump]; they never move p.
@@ -78,6 +96,10 @@ from .match import DEFAULT_MATCHER, MATCHERS, match
 # hold: may a LABEL read move the position past a step whose own check is still due (module docstring, Hold)?
 HOLDS = ("none", "skip", "strict", "never")
 DEFAULT_HOLD = "skip"
+# due: which readings that miss the current step's due value but agree with a later step are the current step's wrong
+# reading, not the later step's (module docstring, Value and count reads)
+DUES = ("never", "tool", "always")
+DEFAULT_DUE = "tool"
 SETTLE_CHECKS = ("object", "value", "count", "detail")
 READ_KINDS = ("start", "next", "label", "value", "well", "count", "detail", "zone_breach")
 # channels whose reading is one decided event, not a camera frame (module docstring, votes)
@@ -105,12 +127,14 @@ class Read:
 
 class Attributor:
     def __init__(self, proc: Procedure, matcher: str = DEFAULT_MATCHER, k_confirm: int = 2, max_jump: int = 3,
-                 event_channels=EVENT_CHANNELS, hold: str = DEFAULT_HOLD):
+                 event_channels=EVENT_CHANNELS, hold: str = DEFAULT_HOLD, due: str = DEFAULT_DUE):
         if matcher not in MATCHERS:
             raise ValueError(f"unknown matcher {matcher!r}; one of {MATCHERS}")
         if hold not in HOLDS:
             raise ValueError(f"unknown hold {hold!r}; one of {HOLDS}")
-        self.hold = hold
+        if due not in DUES:
+            raise ValueError(f"unknown due {due!r}; one of {DUES}")
+        self.hold, self.due = hold, due
         if k_confirm < 1 or max_jump < 1:
             raise ValueError("k_confirm and max_jump must be >= 1")
         self.p, self.matcher, self.k, self.max_jump = proc, matcher, int(k_confirm), int(max_jump)
@@ -257,6 +281,12 @@ class Attributor:
             self.stats[f"label:{rule}"] += 1
             self._wrong("object", j, r, {"label": text}, out, "object", rule, move)
 
+    def _due(self, check: str, j: int, r: Read, steps: list) -> bool:
+        """Is step j's own `check` still due, so that a reading on a `due` channel which does not agree with j is j's
+        wrong reading even if it agrees with a later step (module docstring, Value and count reads)?"""
+        return (self.due == "always" or (self.due == "tool" and r.channel == "tool")) and j in steps and \
+            (check, j) not in self.confirmed
+
     def _numeric(self, r: Read, out: list, check: str, kind: str, data: dict, steps: list, agrees):
         """Values and counts (module docstring). steps: the steps whose check takes this reading; agrees(j) -> bool."""
         p, mj = self.pos, self.max_jump
@@ -264,8 +294,13 @@ class Attributor:
         unconf = [j for j in ok if (check, j) not in self.confirmed]
         if p in unconf:
             return self._agree(check, p, r, data, out, kind)
+        if p in ok:  # the confirmed current step's reading, still on show: it never confirms a later step
+            self.stats[f"{kind}:drop_repeat"] += 1
+            return
         ahead = [j for j in unconf if p < j <= p + mj]
         if ahead:
+            if self._due(check, p, r, steps) and p - 1 not in unconf:
+                return self._wrong(check, p, r, data, out, kind, "due")  # a later step's spec applied at p
             return self._agree(check, min(ahead), r, data, out, kind)
         if p - 1 in unconf:
             return self._agree(check, p - 1, r, data, out, kind)
@@ -277,11 +312,13 @@ class Attributor:
                 return self._wrong(check, p, r, data, out, kind, "far")
             self.stats[f"{kind}:drop_far"] += 1
             return
-        if p in steps:
+        if p in steps and (check, p) not in self.confirmed:
             return self._wrong(check, p, r, data, out, kind, "here")
         ahead = [j for j in steps if p < j <= p + mj and (check, j) not in self.confirmed]
-        if ahead:
+        if ahead:  # p's reading is confirmed: a new wrong reading belongs to the next step that takes it
             return self._wrong(check, min(ahead), r, data, out, kind, "ahead")
+        if p in steps:
+            return self._wrong(check, p, r, data, out, kind, "here")
         if p - 1 in steps and (check, p - 1) not in self.confirmed:
             return self._wrong(check, p - 1, r, data, out, kind, "late")
         self.stats[f"{kind}:drop_nostep"] += 1

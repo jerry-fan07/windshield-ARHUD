@@ -1,0 +1,41 @@
+{
+ "id": "hifi-rev2",
+ "role": "designer-hifi",
+ "title": "HiFi rev 2: apply the researched package (B-44), read the goggle Z87 marking and the large BOM prices, and conform to P10, P11(b) and P11(c)",
+ "status": "done",
+ "report": "cycles/c003/hifi-rev2.md",
+ "done": false,
+ "quality": 4,
+ "counts": {
+  "confirmed": 25,
+  "refuted": 3,
+  "unverifiable": 1
+ },
+ "summary": "HiFi rev 2 (B-44) is done in the four owned files, but acceptance is not fully met. On the current HEAD scorer (81aafc4) the score is 60.8, 0.2 below the 61.0 target; claimed 91.6 is met, and the score reaches 61.9 on the ee48086 base. Every row behind the shortfall changed because of later scorer changes, not the design, and section 17 explains each one. pytest has one failure in eval/ (not this item's file), which the integrator patches. The fixer checked every red-team point against primary pages and applied all three refuted claims and the substantive problems. The main fixes: the OAK-FFC 4P now runs on the external power Luxonis recommends, built from parts already bought; the Picus record now separates its two control modes, with a gravimetric check of the command unit; the FFC module masses now come from the docs catalog; and the IMX378 and Anker price highs are added. Nominal stays $8,623.90; conflicts-high rises to $9,609.46 (driver-board ceiling $1,091.54) and the landed estimate is $9,273.28.",
+ "rule_changes": [],
+ "issues_left": [
+  "B-29(a): make the simulator read ai.policy.label_matcher and value_parser. Acceptance: sim_hifi.json reports both, and WL-1 mm_water 422/42.2 shows as a silent confirm under fit.",
+  "Picus 2 command interface (order condition, FM-12): get Sartorius's semi-automated command form, the LH-747041 command unit and 0.1 uL acceptance in writing or from the API Integration Manual. Acceptance: data/hifi-parts.yaml#sartorius-picus-2-lh-747041 gains sourced specs for the semi-automated command, volume unit and increment, and the FM-12 gravimetric 84.5 uL check passes (84.0-85.0 mg).",
+  "IMX378 AF price and stock. Acceptance: #luxonis-oak-ffc-imx378-af.price_src is a read URL or an UNVERIFIED extract of the AF listing, availability is a single sourced status, and the BOM line no longer grades 0.",
+  "FFC module and cable masses (FM-2). Acceptance: mass.head.ffc_camera_modules and ffc_cables cite measurements or a per-module datasheet mass, and the 12 g ASSUMED cable leaf is gone.",
+  "OAK-FFC 4P 5 V lead: polarity, reach and voltage under load (build step 5, FM-8). Acceptance: barrel polarity recorded from the Luxonis supply label, and barrel voltage 4.5-5.5 V under VLM + YOLO load.",
+  "Goggle Z87+/D3 marking read (R-SAF-1 evidence). Acceptance: #uvex-stealth-otg-s3970hs.z87 cites a read maker or reseller page with quote, tool and date, with no UNVERIFIED tag. Needs a host allowlist, e.g. sps.honeywell.com or ca.pipglobal.com.",
+  "B-67: lab quote for the FM-1 Rx-lens-carrier screen (4 HM + 12 HV at 76.2 m/s on dummies, \u00b15.0 D test lenses or a stated departure, 16 goggles). Acceptance: a quoted price in data/eye-protection-integration.yaml#eyepro-z87-test-labs and in design.md section 8.",
+  "Landed gate at conflicts high ($10,333.05 > $10,000). Acceptance: a dated order-day checkout copy per P10 \u00a78, or the user's ruling on the landed scope (B-53).",
+  "Out-of-scope remainders (plan E): OCR detector input size, LCD/seven-segment recogniser, 1080p60/ROI latency, bank cables, DM-ADTTR-019 HDMI connector, 15 W mode (FM-20), late warp, connected pH meter (B-65), registration software (cycle 4), build/assistant/calc/eval. Acceptance: as in each backlog entry."
+ ],
+ "followups": [
+  "Integrator: change eval/test_sources.py:9 to the P11(c) value (check('UNVERIFIED: forum post')[0] == 0.0, per the grader item's patch). Acceptance: python3 -m pytest -q is green.",
+  "B-67: get a lab quote for the HiFi FM-1 Rx-lens-carrier screen (4 HM + 12 HV at 76.2 m/s, dummies carrying the real eye-side lens and carrier plus a 1.5 mm glass blank). Acceptance: a quoted price recorded in data/eye-protection-integration.yaml#eyepro-z87-test-labs and in the HiFi design.md section 8.",
+  "B-29(a): make the simulator read ai.policy.label_matcher and value_parser. Acceptance: sim_hifi.json reports both, and WL-1 mm_water 422/42.2 shows as a silent confirm under fit.",
+  "Camera-read pipette volumes: add a counter-separator detector or pipette model identification for WL-1 422 and 1056 uL. Acceptance: bench/LOOKALIKE.md reports the 422/42.2 silent-confirm rate below 100% with the chosen method.",
+  "Picus 2 decimal volumes: obtain Sartorius's written statement or the API Integration Manual excerpt. Acceptance: data/hifi-parts.yaml#sartorius-picus-2-lh-747041 gains a sourced spec stating whether 0.1 uL command volumes are accepted.",
+  "Read the IMX378 AF price at order or via an allowed host. Acceptance: data/hifi-parts.yaml#luxonis-oak-ffc-imx378-af.price_src is a read URL or UNVERIFIED extract, and the BOM line no longer grades 0.",
+  "FM-20/FM-10 (builder, B-49): stream IMX378 4056x3040 at 15 fps and two OV9282 at 15 fps over the 2 m StarTech cable while Qwen3-VL-4B runs. Acceptance: a measured capture-to-host latency replaces latency.fast.transfer 123.4 ms.",
+  "Integrator: change eval/test_sources.py:9 to `assert check(\"UNVERIFIED: forum post\")[0] == 0.0` (P11(c) rule, grading-hygiene item). Acceptance: python3 -m pytest -q is green.",
+  "Integrator: rerun HiFi into eval/ on HEAD. Expected about 60.8 / 91.6 / 51.2% on the 81aafc4 scorer.",
+  "Camera-read pipette volumes: add a counter-separator detector or pipette model identification for WL-1 422 and 1,056 uL. Acceptance: bench/LOOKALIKE.md reports the 422/42.2 silent-confirm rate below 100% with the chosen method.",
+  "FM-20 / FM-10 (builder, B-49): stream the IMX378 at 4056x3040 / 15 fps plus two OV9282 at 15 fps over the 2 m cable and adapter while Qwen3-VL-4B runs, logging the negotiated USB speed. Acceptance: a measured capture-to-host latency replaces latency.fast.transfer 123.4 ms.",
+  "FM-9 / FM-16: test OCR on 2 mm labels while walking and during wrench use, for the AF vibration risk (catch 21). Acceptance: per-frame OCR >= 0.82 in motion, or the -FF fallback is evaluated."
+ ]
+}
