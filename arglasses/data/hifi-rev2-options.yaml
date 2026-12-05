@@ -259,7 +259,7 @@
     camera_hfov_deg: {v: 65, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0471: 78(D) x 65(H) x 51(V) deg)", tag: null}
     camera_af: {v: true, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0471: Motorized Focus)", tag: null}
     power_w: {v: 1.48, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0471: Max 1.48 W, Min 0.77 W)", tag: null}
-    label_px: {v: 20.52, src: "derived: 2 mm at 400 mm = 0.2865 deg x 4656 px / 65 deg", tag: null}
+    label_px: {v: 20.52, src: "derived: 2 mm at 400 mm = 0.2865 deg x 4656 px / 65 deg", tag: UNVERIFIED}
     camera_min_focus_mm: {v: "not published", src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table gives focus type only)", tag: null}
     mass_g: {v: "not published", src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (no mass in either table)", tag: null}
     ir_emitter: {v: none, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (no illuminator listed)", tag: null}
@@ -298,7 +298,7 @@
     camera_fps: {v: 10, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (comparison table: 4056*3040@10fps)", tag: null}
     camera_af: {v: false, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0459: Manual Focus)", tag: null}
     power_w: {v: 1.31, src: "https://docs.arducam.com/UVC-Camera/USB3-UVC-Camera-Kit/Introduction/ (product table, B0459: Max 1.31 W)", tag: null}
-    label_px: {v: 15.49, src: "derived: 0.2865 deg x 4056 px / 75 deg; below the 16 px HiFi target", tag: null}
+    label_px: {v: 15.49, src: "derived: 0.2865 deg x 4056 px / 75 deg; below the 16 px HiFi target", tag: UNVERIFIED}
   notes: Fails R-SNS-1 (16 px) with the stock M12 lens. Listed to close the option.
 
 - id: rev2-luxonis-oak-d-pro-af
@@ -313,15 +313,16 @@
     res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Variant Auto Focus, Sensor 2 IMX378: FOV-calculator link horizontalResolution=4056; read 2026-12-04)", tag: null}
     camera_hfov_deg: {v: 66, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Variant Auto Focus, IMX378: DFOV / HFOV / VFOV 78 / 66 / 54 deg)", tag: null}
     camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Variant Auto Focus, IMX378: Focus Auto)", tag: null}
-    camera_min_focus_mm: {v: 100, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (table: Auto-Focus focus range 10 cm to infinity); a search extract says 8 cm", tag: null}
-    camera_fps: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (resolution table: THE_12_MP 4056x3040 max 30 FPS)", tag: null}
+    camera_min_focus_mm: {v: 100, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (table: Auto-Focus focus range 10 cm to infinity); the OAK-D Pro datasheet (https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf, Dec 2021, RGB camera table) says 'Auto Focus 8cm - ∞ / Fixed Focus 50cm- ∞' (re-read 2026-12-05); 100 mm kept as the conservative value", tag: CONFLICT}
+    camera_fps: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (resolution table: THE_12_MP 4056x3040 max 30 FPS); the sensor-mode maximum, not a rate shown at the Jetson: see usb_full_res_fps_gen1; FM-20 measures it", tag: UNVERIFIED}
+    usb_full_res_fps_gen1: {v: "not shown: 12 MP NV12 at 30 fps plus stereo needs about 4.9 Gb/s, above a USB 3.1 Gen 1 link", src: "derived: 4056 x 3040 px x 1.5 B (NV12) x 30 fps = 4.44 Gb/s, plus about 0.49 Gb/s for two 1280 x 800 mono streams at 30 fps, against 4.0 Gb/s of payload on a USB 3.1 Gen 1 link (5 Gb/s line rate, 8b/10b), the rate of the rev 1.1 OAK link adapter (data/hifi-parts.yaml#startech-usb31caadp.usb_gen, UNVERIFIED); on-device encode is listed only to '4K/30FPS' (https://docs.luxonis.com/hardware/products/oak-ffc-4p.md); ceiling about (4.0 - 0.49) / 0.148 = 23 fps before protocol overhead", tag: UNVERIFIED}
     shutter: {v: rolling, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (IMX378: Shutter Rolling; OV9282 stereo pair: Global)", tag: null}
-    label_px: {v: 17.61, src: "derived: 0.2865 deg x 4056 px / 66 deg", tag: null}
+    label_px: {v: 17.61, src: "derived: 0.2865 deg x 4056 px / 66 deg", tag: UNVERIFIED}
     baseline_mm: {v: 75, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Stereo depth perception: 'a baseline of 7.5 cm (75 mm)')", tag: null}
     depth_min_mm: {v: 200, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (MinZ ~20cm at 400P + extended disparity; ~40 cm 400P or 800P + extended; ~80 cm 800P)", tag: null}
     ir_flood_led: {v: "940 nm IR LED (SFH 4725AS), FOI 80 deg, compliance IEC 62471:2006, strobed from the left stereo camera", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (Dec 2021, p.1 features and sec. 6.2 IR flood illumination LED table: Wavelength 940 nm, Compliance IEC 62471:2006, FOI 80 deg)", tag: null}
     ir_flood_power_w: {v: 1, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (Power consumption: 'Illumination LED (night vision): Up to 1W'; 'disabled by default')", tag: null}
-    dot_projector: {v: "940 nm VCSEL Belago 1.1, 4700 dots, Class 1 IEC 60825-1:2014, up to 1 W", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 6.1 table: Compliance Class 1, IEC 60825-1:2014 Edition 3; HFOI 61 / VFOI 78 deg); docs page: 'Dot projector (active stereo): Up to 1W'", tag: null}
+    dot_projector: {v: "940 nm VCSEL Belago 1.1, 4700 dots, Class 1 IEC 60825-1:2014, up to 1 W; no magnifying optics (eye loupes, magnifiers) allowed", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 6.1 table: Compliance Class 1, IEC 60825-1:2014 Edition 3; HFOI 61 / VFOI 78 deg); docs page https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md: 'Dot projector (active stereo): Up to 1W' and, under Laser Safety, 'No magnifying optical elements, such as eye loupes and magnifiers, are allowed' (re-read 2026-12-05)", tag: null}
     stereo_ir_filter: {v: "940 nm notch filters on the OV9282 pair (production units)", src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md (IR perception: 'notch IR filters at 940nm on the stereo camera pair')", tag: null}
     power_w: {v: 6, src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 4.2 Recommended Operating Conditions: power consumption 4 min / 6 typ / 7.5 max W, idle 2.5 W); the docs page gives 2.5-3 W base + streaming plus up to 2 W of subsystems and up to 1 W per IR emitter", tag: CONFLICT}
     max_w: {v: 15, src: "https://docs.luxonis.com/hardware/products/OAK-D%20Pro.md ('Pro devices can consume up to 15W'); datasheet sec. 4.2 max 7.5 W", tag: CONFLICT}
@@ -333,7 +334,11 @@
     2 mm label, AF to 10 cm, 30 fps at 12 MP, no CSI driver. It is also the only candidate with a head-worn IR
     illuminator for IR-fiducial (retro-reflective) tool tracking. Costs: about +4 g against the 72 g OAK-D SR + 15 g
     ASSUMED camera and LAN board, +1.5 W against 3.5 + 1.5 W (datasheet typ), +$25 against $403.98. Stereo MinZ is
-    about 20 cm, which covers a 40 cm bench but not the OAK-D SR's 10 cm.
+    about 20 cm, which covers a 40 cm bench but not the OAK-D SR's 10 cm. If it is chosen, the IR flood and the dot
+    projector stay disabled (the default) on the head-worn unit until an IEC 62471 exempt-group assessment with the SFH
+    4725AS radiance is shown (CYCLE.md safety invariants); loupes and magnifiers are common at both benches, and the
+    Class 1 label excludes them. Against the rev 1.1 BOM (OAK-D SR $329 + B0371 $24.99 + LAN kit $69.20 = $423.19) it
+    adds $5.81.
 
 - id: rev2-luxonis-oak-d-s2-af
   category: depth
@@ -347,7 +352,7 @@
     camera_hfov_deg: {v: 66, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (Variant Auto Focus, IMX378: DFOV / HFOV / VFOV 78 / 66 / 54 deg; read 2026-12-04)", tag: null}
     res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (IMX378 FOV-calculator link horizontalResolution=4056)", tag: null}
     camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (IMX378: Focus Auto)", tag: null}
-    label_px: {v: 17.61, src: "derived: 0.2865 deg x 4056 px / 66 deg", tag: null}
+    label_px: {v: 17.61, src: "derived: 0.2865 deg x 4056 px / 66 deg", tag: UNVERIFIED}
     ir_emitter: {v: none, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (spec table: Dot projector No, Infrared No)", tag: null}
     baseline_mm: {v: 75, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (Stereo depth perception: 75 mm baseline)", tag: null}
     power_w: {v: 3, src: "https://docs.luxonis.com/hardware/products/OAK-D%20S2.md (Power consumption: base + camera streaming 2.5-3 W)", tag: null}
@@ -368,30 +373,43 @@
     power_w: {v: 3, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (Power consumption: base + camera streaming 2.5-3 W; AI up to 1 W, stereo depth up to 0.5 W, encoder up to 0.5 W)", tag: null}
     imu: {v: BNO086, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (BNO086 IMU)", tag: null}
     ir_emitter: {v: none, src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (spec table: Dot projector No, Infrared No)", tag: null}
+    power_input: {v: "5 V barrel jack, or USB for power and data", src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md ('5V power input via barrel jack'; 'USB2 / USB3 for power delivery and communication'; re-read 2026-12-05)", tag: null}
+    usb_link: {v: "USB 2/3, up to 10 Gbps", src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (spec table: Connection USB 2/3 (up to 10 Gbps))", tag: null}
+    encoder: {v: "H.264, H.265, MJPEG: 4K/30FPS, 1080P/60FPS", src: "https://docs.luxonis.com/hardware/products/oak-ffc-4p.md (Encoding: H.264, H.265, MJPEG - 4K/30FPS, 1080P/60FPS)", tag: null}
+    usb_full_res_fps_gen1: {v: "not shown: 12 MP NV12 at 30 fps plus two OV9282 streams needs about 4.9 Gb/s, above the rev 1.1 USB 3.1 Gen 1 link; a Gen 2 head-to-belt cable path would be needed", src: "derived: 4056 x 3040 px x 1.5 B (NV12) x 30 fps = 4.44 Gb/s, plus about 0.49 Gb/s for two 1280 x 800 mono streams at 30 fps, against 4.0 Gb/s of payload on a USB 3.1 Gen 1 link (5 Gb/s line rate, 8b/10b), the rate of the rev 1.1 OAK link adapter (data/hifi-parts.yaml#startech-usb31caadp.usb_gen, UNVERIFIED); on-device encode is listed only to '4K/30FPS' (https://docs.luxonis.com/hardware/products/oak-ffc-4p.md); ceiling about (4.0 - 0.49) / 0.148 = 23 fps before protocol overhead", tag: UNVERIFIED}
   notes: >-
     With 2x OAK-FFC-OV9282 (stereo tracking) and 1x OAK-FFC-IMX378 (AF world camera) it replaces the OAK-D SR and the
     IMX519 + LAN kit: 41 g board against 72 + 15 g, plus module and FFC cable masses that are not published. Module
-    prices $59.99 (OV9282) and $84.99 (IMX378 FF) are UNVERIFIED search extracts; set total about $413.97 against
-    $403.98 today.
+    prices $59.99 (OV9282, UNVERIFIED) and the IMX378 ($84.99 or $79.99, ASSUMED: AF price not confirmed): set total
+    $413.97 ($408.97 at $79.99) against $423.19 in the rev 1.1 BOM (OAK-D SR $329 + B0371 $24.99 + LAN kit $69.20).
+    Not in that delta (ASSUMED, prices not read): FFC cables, a printed enclosure for the bare board (the head unit
+    claims IP54), a 5 V lead if USB power is short, and a ChArUco print for the user stereo calibration that replaces
+    the factory-calibrated OAK-D SR. Power 3.0 W is the docs base (+0.5 W with stereo depth); on the OAK-D Pro
+    datasheet basis (4-6 W typ for the same RVC2, IMX378 and 2x OV9282) the set would draw about the same as today's
+    3.5 + 1.5 W.
 
 - id: rev2-luxonis-oak-ffc-imx378
   category: camera
   name: Luxonis OAK-FFC-IMX378 12 MP colour FFC module
   vendor: Luxonis
   price_usd: 84.99
-  price_src: "UNVERIFIED: search extract 2026-12-04 (OAK-FFC IMX378 FF $84.99 on the Luxonis shop; $79.99 standard at a reseller)"
+  price_src: "ASSUMED: AF variant price not confirmed. Search extract 2026-12-04 names 'OAK-FFC IMX378 FF' at $84.99 on the Luxonis shop; a red-team search extract (2026-12-04) of new-store.luxonis.com/collections/oak-modules-1 lists 'OAK-FFC IMX378' at $79.99; the docs list one variant, Focus Auto (https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md). A fixed-focus module focuses only from 50 cm (https://docs.luxonis.com/hardware/platform/sensors/focus-type.md) and must not be ordered. shop.luxonis.com not fetched"
   seen: 2026-12-04
   availability: shipping
   specs:
     camera_hfov_deg: {v: 69, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (DFOV / HFOV / VFOV 81 / 69 / 55 deg; read 2026-12-04)", tag: null}
     res_h_px: {v: 4056, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (THE_12_MP 4056x3040)", tag: null}
-    camera_fps: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (THE_12_MP max 30 FPS)", tag: null}
-    camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (Focus: Auto)", tag: null}
+    camera_fps: {v: 30, src: "https://docs.luxonis.com/hardware/sensors/IMX378.md (THE_12_MP max 30 FPS); sensor-mode maximum, not a rate shown at the Jetson (data/hifi-rev2-options.yaml#rev2-luxonis-oak-ffc-4p.usb_full_res_fps_gen1); FM-20", tag: UNVERIFIED}
+    camera_af: {v: true, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (Variant: OAK-FFC IMX378, Focus: Auto; the only variant listed, re-read 2026-12-05)", tag: null}
+    ff_variant_min_focus_mm: {v: 500, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (Fixed-Focus 50 cm to infinity)", tag: null}
     camera_min_focus_mm: {v: 100, src: "https://docs.luxonis.com/hardware/platform/sensors/focus-type.md (table: Auto-Focus focus range 10 cm to infinity; Fixed-Focus 50 cm to infinity)", tag: null}
     shutter: {v: rolling, src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (Shutter: Rolling)", tag: null}
-    label_px: {v: 16.84, src: "derived: 0.2865 deg x 4056 px / 69 deg", tag: null}
+    label_px: {v: 16.84, src: "derived: 0.2865 deg x 4056 px / 69 deg", tag: UNVERIFIED}
     mass_g: {v: "not published", src: "https://docs.luxonis.com/hardware/products/oak-ffc-imx378.md (no weight field)", tag: null}
-  notes: The $84.99 extract names the fixed-focus (FF) variant; the AF variant price was not found.
+  notes: >-
+    Order the AF module only. The $84.99 extract names a fixed-focus (FF) variant and a $79.99 extract names the plain
+    'OAK-FFC IMX378' (price CONFLICT); the AF price is not confirmed, so the price is a proxy (ASSUMED). An FF module
+    (50 cm to infinity) would defocus the 2 mm labels at 400 mm.
 
 - id: rev2-luxonis-oak-ffc-ov9282
   category: camera
@@ -410,18 +428,22 @@
 # ------------------------------------------------------------------------------ Part C: head mass and runtime
 - id: rev2-3m-goggle-gear-500
   category: other
-  name: 3M GoggleGear 500 safety goggle (not an over-the-glasses model)
+  name: 3M GoggleGear 500 Series safety goggle (not an over-the-glasses model)
   vendor: 3M
   price_usd: null
   price_src: "UNVERIFIED: not found"
   seen: 2026-12-04
   availability: shipping
   specs:
-    mass_g: {v: 49, src: "UNVERIFIED: 3M datasheet search extract via scout c2 2026-12-04 (not read)", tag: UNVERIFIED}
+    mass_g: {v: 49, src: "UNVERIFIED: search extracts 2026-12-04/05 of the 3M GoggleGear 500 Series spec sheet (https://images.salsify.com/image/upload/s--FOv-NfTd--/3236646f7182afc2e5f0f4e2d781634028c2fa5c.pdf, not fetched): about 49 g (1.8 oz), width 155 mm, height 65 mm; a red-team extract cites 50 g on an older CE datasheet", tag: UNVERIFIED}
+    z87: {v: "Z87.1-2020 impact-rated (distributor listing); not read on a 3M page", src: "UNVERIFIED: search extract 2026-12-05 of a distributor listing ('meets the Impact-Rated Protector requirement of the ANSI-ISEA Z87.1-2020 Standard'); a red-team extract of the 3M spec sheet gives Z87+ (ANSI/ISEA Z87.1-2020, CSA Z94.3-2020; D3 D4); www.3m.com and images.salsify.com not allowed. CYCLE.md requires a sourced Z87.1 marking before adoption", tag: UNVERIFIED}
+    d3_d4: {v: "D3 (droplet and splash) and D4 (dust)", src: "UNVERIFIED: search extract 2026-12-05 of https://3m.com/3M/en_US/p/d/b5005059068 (product page not fetched)", tag: UNVERIFIED}
     otg: {v: false, src: "UNVERIFIED: scout c2 2026-12-04 (3M lists it as a goggle, not an OTG goggle)", tag: UNVERIFIED}
   notes: >-
-    Saves 47 g against the 96 g Uvex Stealth OTG (itself CONFLICT 96 vs 68 g). Internal clearance for two 47 x 22 x
-    19 mm engines, the push-pull lenses and a tracker is not published for either goggle (FM-1).
+    Saves 19-47 g against the Uvex Stealth OTG, whose own mass is a CONFLICT (96 g or 68 g,
+    data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.mass_g). Admissible only with a Z87.1 marking read on a primary page
+    and a passed FM-1 clearance check: internal clearance for two 47 x 22 x 19 mm engines, the push-pull lenses and a
+    tracker is not published for either goggle, and this is not an OTG model.
 
 - id: rev2-orin-nx-power-modes
   category: compute
@@ -541,20 +563,24 @@
     market_price_usd: {v: [988, 1716.04], src: "UNVERIFIED: search extracts 2026-12-04 (pipettesupplies.com $988, pipette.com $1,170 / $1,116.41, Genesee $1,403.02, Fisher US punchout $1,698.00, Cenmed $1,716.04)", tag: CONFLICT}
     interface: {v: "Bluetooth and wired USB", src: "https://www.sartorius.com/en/products/oem/dispensing ('connected both wireless via Bluetooth and wired with USB'; 'Contact Us for Integration Help and Documentation'; read 2026-12-04)", tag: null}
     external_control: {v: "receives commands from an external system and reports back completed actions; semi-automated mode waits for user input", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (FAQ: 'can receive commands / instructions from an external system and report back completed actions'); https://www.sartorius.com/en/products/oem/dispensing ('the pipette waits for user input to complete the commands')", tag: null}
-    open_driver: {v: "line-based JSON over USB-CDC or Bluetooth SPP at 230400 baud (third-party MIT driver; vendor API Integration Manual not redistributed)", src: "https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md (read 2026-12-04)", tag: UNVERIFIED}
+    open_driver: {v: "line-based JSON over USB-CDC or Bluetooth SPP at 230400 baud; host-driven Protocol mode (ENABLE_MOTOR_CONTROL) with aspirate / dispense / blow-out commands in uL (third-party driver; vendor API Integration Manual not redistributed)", src: "https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md (read 2026-12-04, re-read 2026-12-05); licence MIT per https://raw.githubusercontent.com/kelvinchow23/picus2/main/pyproject.toml", tag: UNVERIFIED}
+    user_set_volume_reporting: {v: "not shown: every source describes host-commanded operation (commands in, completed actions out); no source shows the pipette reporting a volume the user set by hand", src: "https://www.sartorius.com/en/products/oem/dispensing (semi-automated: 'pipetting instructions are coming from outside and pipette waits for user input'); https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (FAQ); https://raw.githubusercontent.com/kelvinchow23/picus2/main/README.md", tag: UNVERIFIED}
     mass_g: {v: 100, src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 ('only 100 grams, single-channel 1,000 uL'; the 5-120 uL model's mass is not stated)", tag: UNVERIFIED}
     battery: {v: "a full working day; recharged in an hour", src: "https://www.sartorius.com/en/products/pipetting/electronic-pipettes/picus-2 (battery text)", tag: null}
   notes: >-
     Hand-held, not head-worn (head mass 0). Covers the WL-1 small volumes (84.5 uL expected, 8.45 / 42.2 uL wrong
-    values). The live read is the set volume and the completed-action acknowledgement, not a gravimetric check. Latency
-    not published. A connected-tool entry citing this record gets its sim range from pipette_volume_range.
+    values). The sourced mode is host-commanded (semi-automated): the assistant sends the step volume and the pipette
+    acknowledges the completed action. Passive reporting of a user-set volume is not shown (vendor API Integration Manual
+    not read; FM-12), so the design must use the commanded mode; the simulator's connected-tool reading is a stand-in for
+    it. Not a gravimetric check. Latency not published. A connected-tool entry citing this record gets its sim range from
+    pipette_volume_range.
 
 - id: rev2-sartorius-picus-2-lh-747101
   category: connected_tool
   name: Sartorius Picus 2 electronic pipette, 1-channel, 100-5000 uL (LH-747101)
   vendor: Sartorius
   price_usd: 1150
-  price_src: "UNVERIFIED: Sartorius 2024 US suggested list $1,150.00 from https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (promotion valid to 2024-12-31); no 2026 listing for this SKU was read; Fisher US lists the 50-1000 uL LH-747081 at $1,751.00 (search extract)"
+  price_src: "UNVERIFIED: Sartorius 2024 US suggested list $1,150.00 from https://www.sartorius.com/resource/blob/1589348/d7848328d6d1f3f0c1771428db9ac770/link-promo-pipette-upgrade-data.pdf (promotion valid to 2024-12-31); stale: no 2026 listing for this SKU was read, and 2026 listings of sister SKUs are higher ($1,170 pipette.com LH-747041; $1,751.00 Fisher US LH-747081, search extracts)"
   seen: 2026-12-04
   availability: shipping
   specs:
@@ -577,16 +603,18 @@
     err_deg_static_median_kalman: {v: 1.81, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: rotation error, static, with Kalman filter: median 1.81 deg)", tag: null}
     err_mm_dynamic_median_kalman: {v: 2.81, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: translation error, dynamic, with Kalman filter: median 2.81 mm, max 16.15, RMS 3.76)", tag: null}
     err_deg_dynamic_median_kalman: {v: 1.70, src: "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:9515035&metadataPrefix=pmc (Table 1: rotation error, dynamic, with Kalman filter: median 1.70 deg)", tag: null}
-    sigma_mm_per_event_static: {v: 1.29, src: "derived: 1.98 mm median 3D error / 1.538 (median of a 3D Maxwell error = 1.538 sigma per axis); excludes the pipette-tip lever arm", tag: null}
-    sigma_mm_per_event_dynamic: {v: 1.83, src: "derived: 2.81 mm / 1.538; excludes the tip lever arm", tag: null}
-    sigma_mm_sim_equiv_static: {v: 1.725, src: "derived: per-event sigma 1.29 mm gives p_wrong = 0.5 x (1 - erf(4.5 / (1.29 sqrt 2))^2) per well; the simulator's 2-of-3 vote gives that p_wrong at sigma 1.725 (method of data/perception-channels.yaml#chan-well-marker-tool.sigma_mm)", tag: null}
-    sigma_mm_sim_equiv_dynamic: {v: 2.306, src: "derived: per-event sigma 1.83 mm, same method", tag: null}
-    sigma_mm_sim_equiv_bound: {v: 2.069, src: "derived: per-event sigma 1.6 mm (the designs/hifi/params.yaml ai.policy.well_alerts bound), same method", tag: null}
+    sigma_mm_per_event_static: {v: 1.29, src: "derived: 1.98 mm median 3D error / 1.538 (median of a 3D Maxwell error = 1.538 sigma per axis); excludes the pipette-tip lever arm", tag: UNVERIFIED}
+    sigma_mm_per_event_dynamic: {v: 1.83, src: "derived: 2.81 mm / 1.538; excludes the tip lever arm", tag: UNVERIFIED}
+    sigma_mm_sim_equiv_static: {v: 1.725, src: "derived: per-event sigma 1.29 mm gives p_wrong = 0.5 x (1 - erf(4.5 / (1.29 sqrt 2))^2) per well; the simulator's 2-of-3 vote gives that p_wrong at sigma 1.725 (method of data/perception-channels.yaml#chan-well-marker-tool.sigma_mm)", tag: UNVERIFIED}
+    sigma_mm_sim_equiv_dynamic: {v: 2.306, src: "derived: per-event sigma 1.83 mm, same method", tag: UNVERIFIED}
+    sigma_mm_sim_equiv_bound: {v: 2.069, src: "derived: per-event sigma 1.6 mm (the designs/hifi/params.yaml ai.policy.well_alerts bound), same method", tag: UNVERIFIED}
   notes: >-
     Tracker-only error of a marker seen by a head-worn IR depth camera; no pipette, no plate. A tip 100 mm from the
     marker (lever arm ASSUMED) adds about 100 mm x sin(1.7-1.8 deg) = 3.0-3.2 mm, which would put the per-event error
-    above the 1.6 mm bound. The OAK-D Pro's IR stereo pair is a different sensor; its marker accuracy is not
-    published (FM-18).
+    above the 1.6 mm bound. The only published tool-tip-to-target figure in the repo is 2.45 mm per event
+    (data/perception-channels.yaml#chan-well-marker-tool.sigma_mm_per_event, STTAR, arXiv 2208.08880 p.11), already above
+    the 1.6 mm bound; the lever-arm estimate is a secondary, ASSUMED argument. The OAK-D Pro's IR stereo pair is a
+    different sensor; its marker accuracy is not published (FM-18).
 
 - id: rev2-oak-d-pro-ir-flood-iec62471-check
   category: statistic
@@ -597,37 +625,104 @@
   seen: 2026-12-04
   availability: unknown
   specs:
-    e_ir_w_m2_at_100mm: {v: 45.2, src: "derived: 1 W (docs 'up to 1W', taken as the optical output, an upper bound ASSUMED) spread uniformly over the 80 deg FOI cone (datasheet sec. 6.2; uniform spread ASSUMED): 1 / (pi x (0.1 x tan 40 deg)^2) W/m2", tag: ASSUMED}
-    e_ir_w_m2_at_300mm: {v: 5.0, src: "derived: same at 0.3 m (ASSUMED uniform spread and optical = electrical power)", tag: ASSUMED}
-    min_distance_mm_for_exempt: {v: 67, src: "derived: distance at which the same ASSUMED model reaches the 100 W/m2 exempt E_IR limit (data/optics-components-diy.yaml#iec-62471-exempt-ir-eye-limit.e_ir_exempt_w_m2)", tag: ASSUMED}
+    e_ir_w_m2_at_100mm: {v: 68.0, src: "derived: on-axis E = Phi / (Omega d^2) with Phi 1 W (docs 'up to 1W', taken as the optical output, an upper bound ASSUMED) at uniform intensity over the 80 deg FOI cone (datasheet sec. 6.2; uniform intensity ASSUMED), Omega = 2 pi (1 - cos 40 deg) = 1.470 sr, I = 0.680 W/sr, d = 0.1 m", tag: ASSUMED}
+    e_ir_w_m2_at_200mm: {v: 17.0, src: "derived: same model at 0.2 m (the IEC 62471 measurement distance for general lamps)", tag: ASSUMED}
+    e_ir_w_m2_at_300mm: {v: 7.6, src: "derived: same model at 0.3 m", tag: ASSUMED}
+    min_distance_mm_for_exempt: {v: 82, src: "derived: distance at which the same ASSUMED model reaches the 100 W/m2 exempt E_IR limit (data/optics-components-diy.yaml#iec-62471-exempt-ir-eye-limit.e_ir_exempt_w_m2): sqrt(0.680 / 100) m", tag: ASSUMED}
     vendor_compliance: {v: "IEC 62471:2006 (risk group not stated)", src: "https://raw.githubusercontent.com/luxonis/oak-hardware/master/DM9098_OAK-D-Pro/Datasheet/OAK-D-Pro_Datasheet.pdf (sec. 6.2 table: Compliance IEC 62471:2006)", tag: null}
   notes: >-
     Screening only: the LED points away from the wearer, and the closest eye is a bystander's at the bench. The
     retinal-thermal weak-visual-stimulus limit needs the LED source size and radiance, which were not read (the SFH
     4725AS datasheet would give them). Running the flood at a reduced duty cycle lowers the mean irradiance further.
-    The flood and the dot projector are 'disabled by default' and set through the API.
+    The flood and the dot projector are 'disabled by default' and set through the API; on a head-worn unit they stay
+    disabled until an exempt assessment with the SFH 4725AS radiance is shown (CYCLE.md safety invariants). Corrected
+    2026-12-05: the first pass divided the flux by the lit disk area pi (d tan 40)^2 instead of the solid angle, which
+    understated on-axis irradiance about 1.5x (45.2 / 5.0 W/m2 and 67 mm before).
 
 - id: rev2-sim-r-ai-options
   category: statistic
-  name: Scratch simulator results for rev 2 R-AI options (HiFi, 300 runs, seed 7, same scratch copy)
+  name: Scratch simulator results for rev 2 R-AI options (HiFi rev 1.1 tree, final sim-honesty-2 code, 300 runs, seed 7)
   vendor: derived (this note)
   price_usd: null
   price_src: null
-  seen: 2026-12-04
+  seen: 2026-12-05
   availability: unknown
   specs:
-    sim_code_sha256: {v: "engine.py 34dcb178dd03eb76c87ca472de542b99c2f3b281253ceddc21ebad0f336ff404; sim/perception.py 8731b4279583d18090296a5ee18d07f5ed7f8296fe3d67fda81aab7e8a643d8c; sim/run.py ba06c2c23d6bfa02eb0bf39aad929d3b75f665a72c304816a1b3498791cb94de; sim/trace.py 54df5c725d54d59cc19e70f9bc363dda680423fc3c2216d2fffe71f8575859a2; sim/model.yaml 16ab198f09be1be09cd10c81cd0889192207cf570d5b555acf800c0c717f3229", src: "derived: sha256sum of the scratch copy taken 2026-12-04 (working tree including other items' in-progress edits)", tag: null}
-    cbc_base: {v: 0.794, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on the unmodified scratch params (caught_before_commit)", tag: null}
-    protected_base: {v: 0.816, src: "derived: same run (protected)", tag: null}
-    cbc_pip2: {v: 0.822, src: "derived: same copy, two Picus 2 entries (5-120 and 100-5000 uL) added to connected_tools", tag: null}
-    protected_pip2: {v: 0.838, src: "derived: same run", tag: null}
-    cbc_voice95: {v: 0.838, src: "derived: same copy, ai.channels.voice.compliance 0.74 -> 0.95", tag: null}
-    protected_voice95: {v: 0.861, src: "derived: same run", tag: null}
-    cbc_pip2_voice95: {v: 0.865, src: "derived: same copy, both changes", tag: null}
-    protected_pip2_voice95: {v: 0.881, src: "derived: same run", tag: null}
-    cbc_pip2_voice95_well_bound: {v: 0.899, src: "derived: same copy, both changes + well.sigma_mm 2.069 and well_alerts true", tag: null}
-    protected_pip2_voice95_well_bound: {v: 0.914, src: "derived: same run", tag: null}
+    sim_code_sha256: {v: "assistant/engine.py 43469db59f4eec147ef57d2e43c84be6d943cf42a120f38a7bc1f1e2f1e7b148; assistant/sim/perception.py 3adf5c951e30f7b5aab4c529ca28af1265f1410c3c56ecefdc179ee62d3bffc2; assistant/sim/run.py a1a9436986d8b5daab671cebb7db97a83b50827a8b1049b3ddf352657478e611; assistant/sim/trace.py 54df5c725d54d59cc19e70f9bc363dda680423fc3c2216d2fffe71f8575859a2; assistant/sim/__init__.py e3b0c442 (empty); assistant/sim/model.yaml b03324eca23b6b4fdfd20682561a2111dda716e7b3f52fccd6c6b17b597d7c99; designs/hifi/params.yaml 4d43e37cb7fe9c92cdb9c6dd689c444f7e7aa77980a18bc5c5197b912a746b62", src: "derived: sha256sum of the working tree at HEAD 3f3cb40, copied to scratch 2026-12-05 (sim-honesty-2 committed in 91f58d0)", tag: UNVERIFIED}
+    cbc_base: {v: 0.774, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: the unmodified rev 1.1 params; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_base: {v: 0.798, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_base: {v: 0.6, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.59", tag: UNVERIFIED}
+    cbc_pip2: {v: 0.797, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: two Picus 2 connected_tools entries (LH-747041 5-120 uL, LH-747101 100-5000 uL) citing these records' pipette_volume_range; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2: {v: 0.817, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2: {v: 0.59, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 2.84", tag: UNVERIFIED}
+    cbc_pip1: {v: 0.797, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: one Picus 2 entry (LH-747041); caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip1: {v: 0.817, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip1: {v: 0.62, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.06", tag: UNVERIFIED}
+    cbc_voice95: {v: 0.815, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: ai.channels.voice.compliance 0.74 -> 0.95; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_voice95: {v: 0.841, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_voice95: {v: 0.6, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 4.01", tag: UNVERIFIED}
+    cbc_voice85: {v: 0.797, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: ai.channels.voice.compliance 0.74 -> 0.85; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_voice85: {v: 0.822, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_voice85: {v: 0.6, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.83", tag: UNVERIFIED}
+    cbc_nobal: {v: 0.768, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: Sartorius Entris II connected_tools entry removed (and its two BOM lines); caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_nobal: {v: 0.793, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_nobal: {v: 0.61, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.85", tag: UNVERIFIED}
+    cbc_pip2_voice95: {v: 0.837, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + voice95; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_voice95: {v: 0.857, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_voice95: {v: 0.59, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.14", tag: UNVERIFIED}
+    cbc_pip2_nobal: {v: 0.791, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal: {v: 0.811, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal: {v: 0.6, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.11", tag: UNVERIFIED}
+    cbc_pip1_nobal: {v: 0.791, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip1 + nobal; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip1_nobal: {v: 0.812, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip1_nobal: {v: 0.63, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.33", tag: UNVERIFIED}
+    cbc_pip1_voice95: {v: 0.84, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip1 + voice95, balance kept; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip1_voice95: {v: 0.861, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip1_voice95: {v: 0.62, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.37", tag: UNVERIFIED}
+    cbc_pip2_nobal_voice95: {v: 0.834, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal + voice95; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal_voice95: {v: 0.855, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal_voice95: {v: 0.6, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.41", tag: UNVERIFIED}
+    cbc_pip2_nobal_voice85: {v: 0.815, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal + voice 0.85; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal_voice85: {v: 0.835, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal_voice85: {v: 0.6, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.29", tag: UNVERIFIED}
+    cbc_pip1_nobal_voice95: {v: 0.837, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip1 + nobal + voice95; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip1_nobal_voice95: {v: 0.858, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip1_nobal_voice95: {v: 0.63, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.64", tag: UNVERIFIED}
+    cbc_well_a: {v: 0.81, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: well.sigma_mm 1.725 (IR static, rev2-ir-marker-tracking-hololens2) and well_alerts true; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_well_a: {v: 0.833, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_well_a: {v: 0.61, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.29", tag: UNVERIFIED}
+    cbc_well_b: {v: 0.809, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: well.sigma_mm 2.306 (IR dynamic) and well_alerts true; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_well_b: {v: 0.833, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_well_b: {v: 1.18, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.33", tag: UNVERIFIED}
+    cbc_well_c: {v: 0.806, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: well.sigma_mm 2.069 (the 1.6 mm bound) and well_alerts true; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_well_c: {v: 0.83, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_well_c: {v: 0.81, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.33", tag: UNVERIFIED}
+    cbc_pip2_voice95_well_c: {v: 0.866, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + voice95 + well_c; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_voice95_well_c: {v: 0.885, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_voice95_well_c: {v: 0.78, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 2.84", tag: UNVERIFIED}
+    cbc_pip2_nobal_voice95_well_a: {v: 0.863, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal + voice95 + well_a; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal_voice95_well_a: {v: 0.883, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal_voice95_well_a: {v: 0.63, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.09", tag: UNVERIFIED}
+    cbc_pip2_nobal_voice95_well_b: {v: 0.862, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal + voice95 + well_b; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal_voice95_well_b: {v: 0.883, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal_voice95_well_b: {v: 1.18, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.11", tag: UNVERIFIED}
+    cbc_pip2_nobal_voice95_well_c: {v: 0.862, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal + voice95 + well_c; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal_voice95_well_c: {v: 0.883, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal_voice95_well_c: {v: 0.77, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 3.1", tag: UNVERIFIED}
+    cbc_pip2_nobal_well_c: {v: 0.821, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; variant: pip2 + nobal + well_c; caught_before_commit (R-AI-5)", tag: UNVERIFIED}
+    protected_pip2_nobal_well_c: {v: 0.84, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; protected (R-AI-8)", tag: UNVERIFIED}
+    fa_per_hour_pip2_nobal_well_c: {v: 0.77, src: "derived: python3 -m assistant.sim.run --tier hifi --runs 300 --seed 7 on a scratch copy of the HiFi rev 1.1 tree (sim_code_sha256 above), 2026-12-05; same run; false alarms per hour (R-AI-6); asks per hour 2.8", tag: UNVERIFIED}
+    superseded_first_pass: {v: "earlier simulator code (engine.py 34dcb178... / 4e6d72cd..., sim/perception.py 8731b427... / 61feacae..., sim/run.py ba06c2c2... / d290fdd6...) on the rev 1 params: base 0.794 / 0.816, pip2 0.822 / 0.838, voice95 0.838 / 0.861, pip2 + nobal (ME203E) + voice95 0.862 / 0.879; do not use", src: "derived: the first-pass runs of this item, 2026-12-04", tag: UNVERIFIED}
   notes: >-
-    Full table, including nobal (ME203E removed) and well variants, in research/hifi-rev2-trades.md Part D. The
-    scratch baseline (0.794 / 0.816) differs from eval/ (0.802 / 0.826) because other items' simulator edits were in
-    the copied working tree; compare variants against cbc_base / protected_base only.
+    Replaces the first-pass numbers, which ran on earlier simulator code and the rev 1 params (ME203E balance). On the
+    final code the HiFi baseline is 0.774 / 0.798 (the value cycles/c002/sim-honesty-2.md reports), and no evidenced
+    package within $10,000 reaches R-AI-5 0.85: the best is pip1 + nobal + voice95 at 0.837 (pip1 + voice95 with the
+    balance kept gives 0.840 but costs $10,563.85 before any display saving). Every variant at or above 0.85 turns on
+    wrong-well alerts at a per-event error of 1.29-1.6 mm, which no source shows for a head-worn tracker. R-AI-8 0.9 is
+    not reached by any variant run (best 0.885). voice95 is the upper end of an analogy
+    (data/perception-channels.yaml#chan-voice-scan-confirmation.compliance; the same record notes 66% workarounds in
+    Dutch hospitals), so every voice95 row is conditional on FM-17. The Picus entries cite the rev2 records with no
+    explicit range, so the simulator took pipette_volume_range from them. Variant srcs used 'ASSUMED: variant' on the
+    edited leaves, so the scorer grades in these runs are slightly low; the score deltas in the research note were
+    recomputed with the citations the designer would use.
+
