@@ -153,8 +153,8 @@ None.
 | `cd arglasses && python3 -m calc.sources` | **0 source errors**; 1 warning, `assistant/sim/model.yaml inject_p`, which is not this item's file; 749 data records. |
 | `yaml.safe_load` of `designs/hifi/params.yaml`, `data/hifi-parts.yaml`, `data/hifi-rev2-1.yaml`; csv read of `bom.csv` | ok; bom.csv has 31 rows (header + 30 lines). |
 | `calc.sources.check()` on every spec src of `data/hifi-rev2-1.yaml` (scratch script) | 6 grade-0 specs, all ASSUMED on purpose: `present_to_photon_ms_this_chain`, `one_frame_buffer_kept`, `motion_to_photon_ms_late_warp`, `prediction_residual_constant_accel_33ms`, `registration_err_deg`, `scale_used_in_design`. No errors or warnings. |
-| P12 chain of `safety.z87` | `params safety.z87` → `data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.z87` (UNVERIFIED, Honeywell URL): no `MEASURED`, `measurements/` or `build/` token. R-SAF-1 passes (1.00, evidence 0.50). |
-| `python3 -m pytest -q` | @@PYTEST@@ |
+| P12 chain of `safety.z87` | `params safety.z87` → `data/hifi-parts.yaml#uvex-stealth-otg-s3970hs.z87` (UNVERIFIED, Honeywell URL): no `MEASURED`, `measurements/` or `build/` token. `calc.metrics.z87_chain_hit(load_params('hifi'))` returns None on HEAD 0b53e03 (the newest commit, whose P12 regex now also matches paths after ':'). R-SAF-1 passes (1.00, evidence 0.50). `calc.sources` on 0b53e03 still reports 0 errors. |
+| `python3 -m pytest -q` | 1 failed, 1396 passed, 1 skipped in 795.53 s. The failure is `bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported` (`KeyError: 'w_quad'` at `bench/realtext.py:783`), in a file this item does not own; another lane is changing it, and `bench/results/realtext/realtext.json` is modified in the working tree. This item changed no Python. The earlier fixer run, on 8803d49 plus concurrent edits, had 2 failures and 13 errors in `build/lofi/tests`, all unowned; they are gone now. |
 
 **Private snapshots.** Each is `git archive HEAD arglasses` (HEAD b379848) with overlays, run as `ARGLASSES_OUT=<scratch> python3 -m assistant.sim.run --tier hifi --runs 100 --seed 7 && python3 -m eval.score --quiet`. All exit 0. A final rescore of the files as delivered against the "rev 2.1" simulator output gives an identical scorecard (the last edits were text only).
 
@@ -193,7 +193,7 @@ The same six runs on the earlier HEAD 8803d49 gave identical HiFi numbers; the s
 | IMX378 line grade ≥ 0.5; R-SNS-1 ≥ 16 and R-SNS-2 kept | Met. R-SNS-1 16.8 by the scorer's average ppd; 14.8 at the centre is an analyst issue. |
 | `latency.fast.ocr` mapping and effect stated | Met. |
 | `calc.sources` 0 errors | Met. |
-| pytest | @@PYTEST_SHORT@@ |
+| pytest | Not met by the suite: one failure in an unowned file (`bench/tests/test_realtext.py`, another lane's work in progress). Nothing in this item's files fails, and the item changed no Python. |
 | Before/after reported | Met. |
 | BOM totals ≤ $10,000 with landed estimate and trigger status | Met: $8,618.90 / $9,609.46, landed $9,267.90, not triggered. |
 
@@ -219,7 +219,8 @@ The same six runs on the earlier HEAD 8803d49 gave identical HiFi numbers; the s
    - Acceptance: a docs page naming the 4-lane sockets, or a board photo at FM-20, is cited in the IMX378 note, and build step 4 names the socket.
 9. **Plan O decision (user / planner).**
    - Acceptance: STATE.md records "keep rev 2.1 and send Q1" or "switch to Plan O" before the order date. Plan O is checked first against the 18 mm eye-to-LOE fit and the kit's per-eye input.
-10. @@PYTEST_ISSUE@@
+10. **Unowned test failure.** `bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported` raises `KeyError: 'w_quad'` at `bench/realtext.py:783`. It belongs to the item that owns `bench/` (realtext lane).
+   - Acceptance: `python3 -m pytest -q bench/tests/test_realtext.py` passes.
 
 ## Follow-ups
 

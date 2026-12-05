@@ -1,0 +1,38 @@
+{
+ "id": "lofi-m1-m3-harness",
+ "role": "builder",
+ "title": "LoFi measurement harnesses (B-86): M1 gateway probe and latency analyser, M3 frame-drop counter, M4 engine-step timer",
+ "status": "done",
+ "report": "cycles/c004/lofi-m1-m3-harness.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 38,
+  "refuted": 8,
+  "unverifiable": 5
+ },
+ "summary": "Each red-team point on the B-86 LoFi measurement harnesses was checked against primary sources (gateway at ea00f2b, rpicam-apps, RPi docs, PyPI). The confirmed problems are fixed in build/lofi/measure and its tests, including: the gateway's raw-packet debug channel (new stdlib --ws-raw logger); a write model derived from the gateway code; width-coded anchors for non-contiguous exports; guards for ripple, missed events, truncation and debounce that keep records DRYRUN; the M3 run margin and transfer-backs rule; and an M4 timer over cue events including render and guard. Six review points were rejected or changed with reasons, and calc.sources and all 37 measure tests pass. Remaining work is bench verification (G2 response per text, per-write time, photodiode step) and designer rulings on median vs p95, a photon leaf and M4 DRYRUN.",
+ "rule_changes": [],
+ "issues_left": [
+  "Bench: find what the G2 answers per text update. Acceptance: on the delivered unit, with the gateway started --debug-raw-events, `probe --interval-ms 100 --spacing-ms 600 --n 100 --ws-raw` shows the count of Even Hub (0xE0) responses per text, resends included; a decoder with a test on recorded hex then sets replaced_detectable true.",
+  "Replace PER_WRITE_MS (ASSUMED 0 ms). Acceptance: a value cited from --ws-raw response timing or a photodiode bench run, and the 8 ms at-risk figure rechecked.",
+  "Designer: reconcile the M1 pass statistic (the data record says compare the median, design.md says p95). Acceptance: one rule in both, and pass_rule in lofi_m1.py updated to match.",
+  "Designer: add a photon leaf for M1 (e.g. latency.fast.display_photon), or a derived: src naming the M1 records. Acceptance: the leaf exists, calc.sources passes, and BACKS_ANALYSE points at it.",
+  "Designer: the design.md section 8 M4 row should name the cue render and guard check that M4 now times. Acceptance: the row reads 'engine step, string compare and cue render with the guard check'.",
+  "Integrator: rule whether an M4 compute-time record from replayed simulator sessions may lose DRYRUN (CYCLE.md 'Dry runs are not measurements'). Acceptance: a cycle-log ruling or a CYCLE.md exception.",
+  "Kit-record owner: price the M1 parts not in data/lofi-first-article-kit.yaml (BNC cable/tee, load resistor, jumpers, anchor LED and resistor, eyebox holder, shroud). Acceptance: records with sourced prices, or a design.md note that they are owned.",
+  "Bench: measure the photodiode step (lit-pixel fraction ASSUMED 0.2, responsivity ASSUMED 0.3 A/W). Acceptance: the measured CH2 step at 1 MOhm replaces the README estimate."
+ ],
+ "followups": [
+  "Update build/lofi/README.md (owner lofi-route-c-cad): add the measure/ index row and the M1/M3/M4 rows from this report, and replace the 'M1 probe and the M1-M4 analysis harnesses' remainder. Acceptance: the README index lists measure/, and no remainder line claims the M1 probe is unbuilt.",
+  "Add the other M1 cases to lofi_m1.py probe: an ALERT then a CUE posted 20 ms apart, the first cue after connecting, and a cue while the dashboard is visible. Acceptance: a mock-gateway test shows each case's sends logged with distinct case tags, in order.",
+  "Automate M1 scope capture: OpenHantek exports one frame per dialog, so about 60 exports per interval at 600 ms spacing. Evaluate a comparator into a Pi GPIO edge logger, or a scripted capture. Acceptance: 1,000 events at one interval are captured without manual export, and the analyser reads the result.",
+  "Bench-verify the send-log time base: a GPIO-driven anchor LED that the photodiode sees, with a series resistor value sourced or measured. Acceptance: on a real capture, both time bases agree within 1 ms in median and p95.",
+  "After delivery, run M1 (sweep plus photon runs), M3 (both modes, 600 s) and M4 on the Pi 5 with --unit-id. Acceptance: non-DRYRUN candidate records exist in $ARGLASSES_OUT and the user copies them into measurements/lofi/ after review.",
+  "build/lofi/README.md (owner lofi-route-c-cad): add a measure/ index row (M1 probe with --ws-raw, analyser, M3, M4, DRYRUN rule) and M1/M3/M4 rows in 'First on delivery'; change the remainder text so it no longer says the M1 probe is unbuilt. Acceptance: the index lists measure/.",
+  "Add the other M1 cases to lofi_m1.py probe (ALERT then CUE 20 ms apart, first cue after connecting, dashboard visible) and a full-load driver. Acceptance: a mock-gateway test logs each case's sends, tagged and in order.",
+  "Automate the OpenHantek6022 capture for M1. Acceptance: 1,000 events at one interval are captured without manual export and analysed.",
+  "Bench-verify the send-log time base. Acceptance: on a real capture, the marker and send-log bases agree within 1 ms in median and p95.",
+  "After delivery, run M1 (sweep plus photon runs), M3 (full and binned) and M4 on the Pi 5 with --unit-id and --by. Acceptance: non-DRYRUN candidate records in $ARGLASSES_OUT, reviewed by the user before copying into measurements/lofi/."
+ ]
+}

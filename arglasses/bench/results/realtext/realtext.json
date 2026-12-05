@@ -397,7 +397,7 @@
    "model": "stats.bootstrap_logistic, logistic2 and logistic3 on fine bins (>= 5 words each)",
    "B": 400
   },
-  "runtime_s": 170.8,
+  "runtime_s": 149.2,
   "decode_timing_s": {
    "tesseract": 256.3,
    "ppocr": 351.3

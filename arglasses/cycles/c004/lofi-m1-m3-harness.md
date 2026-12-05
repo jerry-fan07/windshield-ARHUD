@@ -207,10 +207,13 @@ Other:
 
 ## Checks
 
-- `python3 -m pytest -q build/lofi/tests/test_lofi_measure.py`: **37 passed** (34.9 s; the M4 test takes about 19 s).
+- `python3 -m pytest -q build/lofi/tests/test_lofi_measure.py`: **37 passed** (38.6 s on the final re-run after the last README edit; the M4 test takes about 19 s).
   None needs hardware.
 - `python3 -m pytest -q build/lofi`: **127 passed** (90.5 s).
-- `python3 -m pytest -q` (full suite): see the line appended below (run in the background on the shared tree).
+- `python3 -m pytest -q` (full suite, on the shared tree while other lanes landed): **1396 passed, 1 skipped, 1 failed**
+  (815.7 s). The failure, `bench/tests/test_realtext.py::test_vertical_quads_are_excluded_and_reported` (`KeyError:
+  'w_quad'` at bench/realtext.py:781), is not in this item's files. It passes when re-run alone at HEAD (0b53e03, which
+  changed bench/realtext.py during the run), so it was a mid-run edit by another lane, not a regression from this item.
 - `python3 -m calc.sources`: **0 source errors**, 1 warning (`assistant/sim/model.yaml inject_p`, not this item's file),
   749 data records.
 - YAML: the item writes no YAML into the repository. Tool records are DRYRUN-first YAML in the out dir, and the tests

@@ -42,6 +42,9 @@ Everything here runs without hardware. **A dry run is not a measurement** (CYCLE
 | `wiring/lofi_wiring.py` | Connection list C1-C5 (design.md section 4), the G2-Pi BLE link and the G2 Chums cord: endpoints, connectors, length, head or belt, bom.csv ref_id and item text, source. CLI `--out DIR`: text diagram, Graphviz `.dot` and JSON, each starting DRYRUN. | lofi-route-c-cad (c4) |
 | `wiring/README.md` | The ASCII wiring diagram and notes. | lofi-route-c-cad (c4) |
 | `tests/test_lofi_*.py` | Hardware-free tests: `python3 -m pytest -q build/lofi`. The CAD geometry tests need build123d and skip without it. | this item; `test_lofi_cad.py` and `test_lofi_wiring.py`: lofi-route-c-cad (c4) |
+| `measure/lofi_m1.py` | M1 harness: `probe` (1,000 cue-size POSTs per queue interval 100/50/20/8 ms, host send and reply times, optional GPIO marker, `--ws-raw` raw-packet log), `analyse` (OpenHantek6022 CSV photodiode join: median, p95, bootstrap CIs, pass/fail at 260 / 250 ms) and `synth` (DRYRUN fixtures). | lofi-m1-m3-harness (c4) |
+| `measure/lofi_m3.py`, `measure/lofi_m4.py` | M3 dropped-frame and fps counter (`rpicam-vid --save-pts`, `--metadata` JSON or Picamera2 JSONL; 4608 x 2592 and 2304 x 1296, 10 min each). M4 decide-step timer (label compare, `Engine.observe`, cue render with the guard check, >= 10,000 cue events). | lofi-m1-m3-harness (c4) |
+| `measure/README.md`, `measure/lofi_measure_*.py` | Run order on delivery, M1 wiring and scope capture, the DRYRUN rule, and what a record can back. Shared record writer, statistics, GPIO marker backends and the stdlib WebSocket logger. | lofi-m1-m3-harness (c4) |
 | `safety/` | **Reserved. Only the user writes here (Rule 5).** No cycle item creates or edits it. | user only |
 
 Other folders may appear here from other items.
@@ -132,8 +135,9 @@ These tools never write into `measurements/`. You review a record and copy it th
 | M | What (design.md section 8) | Command here | Not built yet |
 |---|---|---|---|
 | M27 | Display-path bring-up. Step 1 gateway; step 2 enterprise | Step 1, in part: `lofi_bringup.py check` (`glasses.ready`, a HELLO POST accepted; confirm the render by eye and record the firmware version by hand). Step 2: none (Android, Even SDK). | step 1: a `glasses.mic_audio` + liblc3 decode check and a `glasses.touch` event check; step 2: the Android enterprise-SDK relay backend |
-| M1 | G2 text-update latency | none that meets M1 yet. `lofi_runtime.py --backend gateway` is a rehearsal: DRYRUN replay logs of composed screens (up to 999 B, non-ALERT cues spaced at 2 x interval); time from `t_render_unix`, not `t_send_unix` | M1 probe: 1,000 cue-size POSTs at intervals 100/50/20/8 ms with per-POST host times, non-DRYRUN only with `--unit-id` on a Pi 5, plus the photodiode / 240 fps join |
-| M3 | Camera frame rate and drops | `lofi_bringup.py check` lists the cameras: a precondition of M3, not an M3 result | 10-minute frame-drop counter at 4608 x 2592 and 2304 x 1296 |
+| M1 | G2 text-update latency | `measure/lofi_m1.py probe` then `analyse` (see `measure/README.md` steps 1a-1b; non-DRYRUN only with `--unit-id` on a Pi 5). `lofi_runtime.py --backend gateway` stays a rehearsal | the other M1 cases (ALERT then CUE 20 ms apart, first cue after connect, dashboard visible); automated scope capture; a decoder for the G2's per-text response |
+| M3 | Camera frame rate and drops | `lofi_bringup.py check` lists the cameras (a precondition); `measure/lofi_m3.py` counts drops and fps from the 10-minute runs at 4608 x 2592 and 2304 x 1296 | n/a |
+| M4 | Engine decide-step time (not on the STATE.md list; needs no glasses) | `measure/lofi_m4.py` over >= 10,000 cue events from 10 exported sessions, on the Pi after M28 | whether a record from replayed simulator sessions may lose DRYRUN (integrator ruling) |
 | M28 | RAM on the 2 GB board | `lofi_bringup.py m28` (the RAM and swap-in criteria) | the camera, OCR and ASR stack it watches; the dma-buf / CMA check is by eye |
 | M23 | Retention and tether | none (mechanical) | n/a |
 | M7-M10 | Masses, cable share and breakaway | none (scale, calipers). The M8 caliper checks before the final carrier print and the M9 weighing steps are in `cad/README.md`; the cable route and breakaway are in `wiring/README.md` | n/a |
@@ -172,7 +176,8 @@ These tools never write into `measurements/`. You review a record and copy it th
 - Live camera / OCR `Source`. It waits for `assistant/live` (P4b).
 - Live input loop. The switch reader and the voice mapper exist, but the runtime takes inputs only from a script
   during a replay.
-- M1 probe and the M1-M4 analysis harnesses.
+- Bench verification of the M1 harness on the delivered unit: the G2's response per text update, the per-write time
+  (ASSUMED 0 ms), the photodiode step and the send-log time base (cycles/c004/lofi-m1-m3-harness.md, issues left).
 - Line counting from the pretext width table instead of 31 characters, once M14 photographs confirm the font.
 - Wizard-of-Oz endpoint (research/pilot-protocol.md 5.4, "Wizard-of-Oz ASKs", logged only in the sidecar; feeds
   `p_notice` in 7.3).

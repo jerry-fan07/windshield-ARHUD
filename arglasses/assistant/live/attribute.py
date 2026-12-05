@@ -45,7 +45,9 @@ wrong_object losses (cycles/c003/live-step-attribution.md, Where live mode loses
   0.706 / 0.668 / 0.603, "next" 0.704 / 0.680 / 0.616, "late" 0.707 / 0.682 / 0.615; HiFi "never" 0.865 / 0.762 /
   0.647, "next" 0.862 / 0.798 / 0.692, "late" 0.867 / 0.802 / 0.691. R-AI-5 at background 0: LoFi 0.552 / 0.550 /
   0.553, HiFi 0.804 / 0.799 / 0.804. wrong_object catches lost against oracle at 0.5/min: LoFi 242 / 206 / 206 of
-  1,021, HiFi 307 / 174 / 175 of 1,044. Held-out seed 11 (same runs at background 0 / 0.5): SEED11_NOTE. Criterion:
+  1,021, HiFi 307 / 174 / 175 of 1,044. Held-out seed 11 (same runs, background 0 / 0.5): R-AI-4 LoFi "never" 0.706 / 0.663,
+  "next" 0.704 / 0.677, "late" 0.707 / 0.679; HiFi 0.857 / 0.755, 0.854 / 0.793, 0.857 / 0.794; R-AI-5 at
+  background 0 LoFi 0.563 / 0.559 / 0.564, HiFi 0.794 / 0.790 / 0.794: the same ordering. Criterion:
   a resync must not lose at background 0 (no background reads, nothing to resync) against "never" on either tier,
   R-AI-4 or R-AI-5; among those, the highest worst-tier R-AI-4 at the ASSUMED 0.5/min
   (data/live-attribution.yaml#live-bg-read-rate), sweeps monotone. "next" loses at background 0 on both tiers;
@@ -126,8 +128,10 @@ dialled at mm_primer_f; AM-1 150 ft-lb still set and read at back_off, which als
 cycle-3 rule dropped these as repeats (settle_s = inf restores it); documented limits pinned in
 assistant/tests/test_live_attribution_ii.py. The simulator emits one value reading per value step, of the value set
 there, and none before a re-set, so this false-alarm cost is not in the scored numbers, and the FA/h before/after
-does not test this rule. A private sensitivity run that re-reads the display still showing the previous step's
-value (item report cycles/c004/live-attribution-ii.md, Checks) gives its size under an ASSUMED re-read rate.
+does not test this rule. Private sensitivity (100 runs seed 7, bg 0.5/min; item report
+cycles/c004/live-attribution-ii.md): with an ASSUMED probability 0.5, per transition out of a camera-read value step,
+of the display being read again 12 s into the next step still showing that value, live FA/h rises LoFi 1.28 -> 1.49
+and HiFi 0.97 -> 1.22 with settle_s 10, against 1.28 -> 1.39 and 0.97 -> 1.07 with settle_s = inf.
 Then, in order:
   - agrees with p, p not yet confirmed: agrees with p;
   - agrees with p, p already confirmed: dropped as a repeat (the display or tool still showing p's value). It never

@@ -292,7 +292,7 @@ Tesseract-format's 3.64 [1.35, 10.16] exceed it; v6t's 1.03 [0.41, 2.66] does no
 4. **Large sizes.** After the vertical words are set aside, PP-OCR on capitals and digits holds its ceiling to >= 40
    px; its all-words dip at 28-40 px comes from mixed-case words (v5m 69.5 -> 54.9 -> 54.8 % at 20-28 / 28-40 / >= 40
    px), and Tesseract falls modestly on capitals and digits (49.6 / 50.1 / 44.6 %) and steeply on mixed case (50.1 /
-   38.4 / 31.1 %), which the synthetic grid (4-30 px) cannot show. For Tesseract a documented cause applies: "Using
+   38.4 / 31.1 %), which the synthetic grid (4-30 px) cannot show. For Tesseract a documented limit may apply: "Using
    LSTM there seems also to be a maximum x-height somewhere around 30 px. Above that, Tesseract doesn't produce
    accurate results" (https://raw.githubusercontent.com/tesseract-ocr/tessdoc/main/tess3/FAQ-Old.md, line 328); a
    DejaVu Sans x-height is about 0.75 of the cap height, so mixed-case words reach it from about 40 px cap height. The
