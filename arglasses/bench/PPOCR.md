@@ -24,6 +24,12 @@ matchers and two parsers to the reads.
 * Every label cell carries the model version, its seeds (`render_i` 0-200, `sample_rng`), and per matcher the
   silent-confirm and false-alarm counts with Wilson 95 % intervals, plus any-wrong and no-read for both strings.
 * Data: `bench/results/ppocr/ppocr.json` (analysis), `bench/results/ppocr/raw.csv.gz` (every read).
+* **Fixer-pass supplement** (2026-12-05, `python3 -m bench.ppocr --supplement`; `bench/results/ppocr/supplement.json`,
+  `supplement_raw.csv.gz`; tables S1 and S2; 75,174 renders, 170,850 reads, n = 201 per cell, the same seeds):
+  (1) `det_post`: v5m and v6t under the DB post-process settings of the LoFi's two cited ncnn ports and of v6 tiny's
+  own config, on every label string at the LoFi size and the short codes also at the HiFi size, both fonts, clean.
+  These are the main run's images: the `paddlex_1.5` setting reproduces the main run's reads exactly (0 of 27,336
+  differ). (2) `hifi_rev2`: v6t at the sizes the HiFi rev-2 camera gives, labels clean and defocused, values clean.
 * "v4m", "v5m" and "v6t" below are PP-OCRv4 mobile (a proxy), PP-OCRv5 mobile (the LoFi family) and PP-OCRv6 tiny
   (the model HiFi's params cite), all through the `system` pipeline unless the row says `rec_crop`. All rates are per
   frame, % [Wilson 95 % CI].
@@ -54,6 +60,14 @@ the same 1,608 images for Tesseract and every `system` row, the 804 LoFi-size on
 The `system` result holds at the stream size (v4m 0 / 804, v5m 0 / 804, v6t 4 / 804 = 0.5 % against Tesseract
 407 / 804 = 50.6 %) and under defocus sigma 1 px (PP-OCR 0-2 of 804 per size against Tesseract 65.0 % at the LoFi
 size, `P3`).
+
+**It depends on the DB post-process setting for v6t, not for v5m** (table S1, `supplement.json` det_post). v5m (the
+LoFi family) rejects 0 of 1,608 under all four settings tested, including both of the LoFi's cited ncnn ports
+(Qengineering: box_thresh 0.5, unclip 1.6; avafly: box_thresh 0.5, unclip 2.0, its orientation classifier not run).
+v6t rejects 0-0.25 % at unclip 1.4-1.6 (its own `inference.yml` setting: 0 / 1,608), but at unclip 2.0 `exact` and
+`norm` reject `S2` in 30.2 % [27.2, 33.5] of design frames (243 / 804, read `52`; S1 + S2 pooled 15.2 %
+[13.5, 17.0]). At the HiFi rev-2 camera's size v6t (paddlex setting) rejects 0.37 % [0.13, 1.09] (3 / 804, `S1`
+read `51`; table S2). The HiFi design declares no DB setting.
 
 ### Headline by matcher
 
@@ -86,10 +100,23 @@ n per reader: silent confirm d = 1 5,628 (design) and 2,814 (stream) frames; fal
 
 ### Recommendation for the live attributor
 
-**Keep `norm` (`assistant/live/match.py` `DEFAULT_MATCHER`) and recognise the text detector's own boxes:** with
-PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) and false-alarmed on 0.02 % (v5m) and
-0.39 % (v6t) of the longer labels and 0-0.12 % of the short codes at the design sizes, where `exact` pays 5.9 % /
-1.0 % and `lev1` confirms 99.9-100 % of the one-edit lookalikes.
+**Switch from `exact` to `norm`, and recognise the text detector's own boxes (DB unclip <= 1.6 for v6t).** This is
+a proposal for the owners of `assistant/live/` and of both designs (B-29 (a), B-57 (5), B-44); nothing is changed
+here. Today `assistant/live/match.py` `DEFAULT_MATCHER` is `exact`, and both designs declare
+`ai.policy.label_matcher: exact` (`designs/lofi/params.yaml`, `designs/hifi/params.yaml`), chosen on the Tesseract
+bench for its 0 silent confirms at the price of Tesseract's 51-56 % per-frame false alarm on the two-character
+codes. With PP-OCR on detector boxes that false alarm is 0-0.12 % (P1), and `norm` keeps `exact`'s 0 silent
+confirms: 0 of 5,628 one-edit lookalike frames at the design sizes per model, and 0 of 41,004 lookalike frames over
+every pair, size, font and condition for v5m and v6t (v4m: 1, stream size, defocus; `labels.pooled`), and 0 of
+27,336 for v6t at the HiFi rev-2 sizes (S2). At the design sizes `norm` false-alarms on 0.02 % (v5m) and 0.39 %
+(v6t) of the longer labels, where `exact` pays 5.9 % and 1.0 %, mostly for I / l / 1, O / 0 and case (finding 3);
+at the HiFi rev-2 size v6t's are 0 / 6,030 (`norm`) and 0.12 % (`exact`; S2). In the attributor a rejected read is dropped, not
+alerted (`assistant/live/match.py` docstring), so `exact`'s price is fewer confirmations and more verify-gate ASKs.
+`lev1` confirms 99.9-100 % of the one-edit lookalikes and is out. `aware` false-alarms slightly less (0.0 % v5m,
+0.27 % v6t) but guards only the step's listed lookalike: a wrong label one edit from the expected one that the
+procedure does not list (`GAPDH-R 1uM` for `GAPDH-R 10uM`, whose listed lookalike is `GAPDH-F 10uM`) is accepted
+whenever `lev1` would accept it, unless it is also within one edit of the listed lookalike, so `norm` is preferred.
+The figures hold only for the crop rule of finding 2 and the DB settings of S1.
 
 ### Findings
 
@@ -109,7 +136,9 @@ PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) an
    10.0 %, v4m 9.4 % against 5.6 %; `P2` and `labels.pooled[...].any_wrong["other | lofi | clean"]`; e.g. v6t
    `P/N 5011625-1 whel assy` in 201 of 201 frames). So the designs' label read is only as
    good as their crop rule: LoFi's "OCR crop localisation rule" (B-57 point 5) should name the text detector's
-   boxes (DB, unclip 1.5) as the recogniser's input, not a padded object or ROI box.
+   boxes as the recogniser's input, not a padded object or ROI box, and state the DB unclip ratio. v5m held at
+   every setting tested (unclip 1.4-2.0, both LoFi ports' settings); v6t held up to unclip 1.6 and rejected `S2` in
+   30.2 % of design frames at 2.0 (read `52`; S1).
 3. **On the longer labels PP-OCR misreads more than Tesseract, and most of it is folding.** Any-wrong per
    frame, other labels (27 strings), design sizes, clean (`P2`): Tesseract 0.40 % [0.33, 0.50], v4m 9.4 %
    [9.0, 9.8], v5m 4.5 % [4.2, 4.8], v6t 0.58 % [0.48, 0.69] (n 21,708 each). Tesseract read these labels with a
@@ -154,22 +183,31 @@ PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) an
    37,386 `rec_crop` reads; Tesseract: 3.5 % empty on defocused stream renders), and NFKC changed no read in the analysed cells (`labels.nfkc_changed_reads` = 0).
 9. **CPU time.** One x86 core, onnxruntime FP32, `time.process_time` on a 147-render sample per model after the run
    (`meta.cpu_timing`): `system` per render v4m 45.8 ms, v5m 46.9 ms, v6t 7.8 ms; recognition per crop 36.8,
-   31.7 and 4.2 ms; detection per render 9.1, 15.2 and 3.6 ms (`P0`). These are not Pi 5 ncnn or Orin TensorRT
-   times and are not design latencies.
+   31.7 and 4.2 ms; detection per render 9.1, 15.2 and 3.6 ms (`P0`). These are not Pi 5 ncnn or Orin NX times
+   and are not design latencies.
+10. **v6t at the HiFi rev-2 sizes (S2).** At the rev-2 design size (16.84-25.26 px; 4056 px over 69 deg) v6t misread
+   the longer labels in 0.08 % [0.04, 0.16] of frames (9 / 10,854; 0.77 % at the cycle-2 size), `exact` false-alarmed
+   on 0.12 % [0.06, 0.24] of them and `norm` on 0 / 6,030, the short codes were rejected in 0.37 % [0.13, 1.09]
+   (`S1` read `51`, 3 / 804), and every value was read exactly (3,015 / 3,015 expected and wrong). At the rev-2 HiFi
+   stream size (6.98-10.48 px) defocus costs more than at the cycle-2 stream size: other labels any-wrong 12.6 %
+   [12.0, 13.2] against 4.5 %, `norm` false alarm 11.3 % against 3.2 %. Silent confirm under `exact`, `norm` and
+   `aware` stays 0 (0 / 27,336 lookalike frames).
 
 ## What the results would re-derive for B-29
 
 `assistant/sim/model.yaml` and the simulator are not edited here. Every value below would be cited as `derived:
-bench/results/ppocr/ppocr.json, <key>` (synthetic render bench output, never MEASURED; CYCLE.md).
+bench/results/ppocr/ppocr.json, <key>` or `derived: bench/results/ppocr/supplement.json, <key>` (synthetic render
+bench output, never MEASURED; CYCLE.md). Each design's value is its own model at its own camera's size: v5m at the
+LoFi size for LoFi, v6t at the HiFi rev-2 size (S2) for HiFi.
 
 | constant | now | what this run gives | status |
 |---|---|---|---|
-| `misread_base` (model.yaml, 0.017, ASSUMED; its src asks for "the design's own OCR (PP-OCR) on rendered and printed crops ... n >= 10,000 frames") | one number for both tiers | any wrong string per frame, labels, design sizes, clean, both fonts (`labels.pooled[<model> \| system].any_wrong["other \| design \| clean"]`, n 21,708): **LoFi family (v5m) 0.045 [0.042, 0.048]**, **HiFi (v6t) 0.0058 [0.0048, 0.0069]**; short codes 0 / 2,412 and 2 / 2,412; DejaVu Sans only: v5m 0.0014, v6t 0.0081; values (`values.cases[].cells`): v5m seven-segment 0.287 wrong + 0.091 no number, digits 0; v6t 0 | re-derivable for the rendered half of the requested measurement (no printed crops). Still structurally inert: `perception.py` draws a misread only after a failed vote (model.yaml note; B-29 (b)) |
-| `lookalike_ocr.p_false_confirm` (proposed in `bench/LOOKALIKE.md` "What this implies for the simulator" point 1; not yet in model.yaml) | Tesseract values | per design: `lev1` d1 LoFi (v5m) design 1.000, stream 0.9996; HiFi (v6t) 0.9986 / 0.973; `exact`, `norm`, `aware` 0 (upper 95 % CI 0.0007 design, 0.0014 stream); d >= 2: 0 | re-derived (`labels.pooled[...].silent_confirm`) |
-| `lookalike_ocr.p_false_alarm` (same proposal) | Tesseract: `exact` short code 0.559 design | v5m: `exact` short 0 / 0, other 0.0585 / 0.0438 (design / stream); `norm` short 0 / 0, other 0.0002 / 0.0216; `lev1` and `aware` other 0 / 0.0002. v6t: `exact` short 0.0012 / 0.0050, other 0.0104 / 0.0164; `norm` short 0.0012 / 0, other 0.0039 / 0.0088; `aware` short 0 / 0, other 0.0027 / 0.0060; `lev1` other 0 / 0.0007 | re-derived (`labels.pooled[...].false_alarm`), valid only for a design that recognises the detector's boxes (finding 2) |
-| `ai.policy.value_parser` evidence (B-29 (a)) | Tesseract | `strict` silent confirm 0 for every PP-OCR model; `fit` collisions 1.0; v5m on seven-segment LCDs needs a seven-segment step: 28.7 % wrong values | re-derived for the 15 cases |
-| per-class misread on frames that read (B-29 (b): "lot 0.81 / any-wrong 0.20, part number 0.994 / 0.017, raw digits 0.25, LCD 0.61-0.80") | Tesseract classes | PP-OCR per class above: mixed-case labels and part numbers (other) 0.045 / 0.0058, short codes 0 / 0.0008, DejaVu digit displays 0 / 0, seven-segment 0.287 / 0 (v5m / v6t, design sizes) | re-derivable at the design sizes only; lot numbers not rendered |
-| `ocr_logistic_width_px` (0.36) and `ocr_min_px` (12, `assistant/requirements.yaml`) | Tesseract part numbers, 4-16 px | nothing: this run has three sizes per string (labels 7.4-11.1 px at the stream size and 20.0-30.3 px at the design sizes; values 8.9-71.9 px), at or near the plateau, so no logistic rise can be fitted. B-64's "refitted on mixed case" needs a PP-OCR size sweep (about 4-16 px, n >= 200 per point) | not re-derived |
+| `misread_base` (model.yaml, 0.017, ASSUMED; its src asks for "the design's own OCR (PP-OCR) on rendered and printed crops ... n >= 10,000 frames") | one number for both tiers | any wrong string per frame, the 27 longer label strings, clean, both fonts, each design's model at its own design size (`any_wrong["other \| <size> \| clean"]`, n 10,854 per size): **LoFi: v5m at the LoFi size 0.0369 [0.0335, 0.0406]** (400 / 10,854; `ppocr.json` labels.pooled["ppocrv5_mobile \| system"]; DejaVu Sans 0 / 5,427, Sans Mono 0.0737 [0.0671, 0.0810]); **HiFi rev 2: v6t at the rev-2 size 0.0008 [0.0004, 0.0016]** (9 / 10,854; `supplement.json` hifi_rev2["ppocrv6_tiny \| system \| hifi_rev2"].label_pooled); v6t at the superseded cycle-2 HiFi size 0.0077 [0.0062, 0.0095] (83 / 10,854). The pooled "design" values (v5m 0.045, v6t 0.0058) mix the LoFi and the cycle-2 HiFi camera and are not per-design values. Short codes: v5m 0 / 1,206 at the LoFi size, v6t 3 / 1,206 at the rev-2 size. Values: v5m seven-segment 0.287 wrong + 0.104 no number at the LoFi size (`values.cases[].cells`), DejaVu digits 0; v6t 0 at every size (rev 2: 3,015 / 3,015 expected and wrong read exactly) | re-derivable for the rendered half of the requested measurement (no printed crops). The DB setting moves v5m's LoFi value from 0.026 (Qengineering, unclip 1.6) to 0.042 (unclip 1.4) (S1), so B-29 should take the value at the setting the design declares (none does today). HiFi names no OCR model: v6t is the model its latency leaf cites. Still structurally inert: `perception.py` draws a misread only after a failed vote (model.yaml note; B-29 (b)) |
+| `lookalike_ocr.p_false_confirm` (proposed in `bench/LOOKALIKE.md` "What this implies for the simulator" point 1; not yet in model.yaml) | Tesseract values | each design's model at its own size, `lev1`, d = 1: LoFi v5m 1.000 [0.9986, 1] (2,814 / 2,814; LoFi stream 0.9996); HiFi rev 2 v6t 1.000 [0.9986, 1] (2,814 / 2,814; rev-2 HiFi stream 0.979 [0.973, 0.984]); `exact`, `norm`, `aware` 0 / 2,814 per size (upper 95 % CI 0.0014); d >= 2: 0. Superseded cycle-2 HiFi size: v6t 0.9989 [0.9969, 0.9996] | re-derived (`ppocr.json` labels.pooled[...].silent_confirm["d=1 \| lofi \| clean"]; `supplement.json` hifi_rev2 label_pooled.silent_confirm["d=1 \| hifi \| clean"]) |
+| `lookalike_ocr.p_false_alarm` (same proposal) | Tesseract: `exact` short code 0.559 design | **LoFi, v5m at the LoFi size:** `exact` other 0.0493 [0.0441, 0.0550] (297 / 6,030), `norm` 0.0003 [0.0001, 0.0012] (2 / 6,030), `aware` and `lev1` 0 (upper 0.0006); short codes 0 / 804 for every matcher; LoFi stream: `exact` other 0.0438, `norm` 0.0216, `aware` and `lev1` 0.0002, short 0. **HiFi rev 2, v6t at the rev-2 size:** `exact` other 0.0012 [0.0006, 0.0024] (7 / 6,030), `norm`, `aware` and `lev1` 0 / 6,030; short codes `exact` and `norm` 0.0037 [0.0013, 0.0109] (3 / 804), `aware` and `lev1` 0; rev-2 HiFi stream: `exact` other 0.0153, `norm` 0.0109, `aware` 0.0076, `lev1` 0; short `exact` 0.0025, others 0. Superseded cycle-2 HiFi size: `exact` other 0.0138 [0.0111, 0.0170], `norm` 0.0025, `aware` 0.0020, short 0 / 804 | re-derived (`labels.pooled[...].false_alarm[<m>]["<class> \| <size> \| clean"]`; `supplement.json` hifi_rev2), valid only for a design that recognises the detector's boxes (finding 2) at a DB setting S1 covers: v5m holds at unclip 1.4-2.0; v6t's short-code value is 0.30 for `S2` at unclip 2.0 |
+| `ai.policy.value_parser` evidence (B-29 (a)) | Tesseract | `strict` silent confirm 0 for every PP-OCR model (v6t also at the rev-2 sizes, 0 / 3,015); `fit` collisions 1.0; v5m on seven-segment LCDs needs a seven-segment step: 28.7 % wrong values | re-derived for the 15 cases |
+| per-class misread on frames that read (B-29 (b): "lot 0.81 / any-wrong 0.20, part number 0.994 / 0.017, raw digits 0.25, LCD 0.61-0.80") | Tesseract classes | PP-OCR per class, each design's model at its own size (v5m at the LoFi size / v6t at the rev-2 HiFi size): mixed-case labels and part numbers (other) 0.0369 / 0.0008, short codes 0 / 0.0025, DejaVu digit displays 0 / 0, seven-segment 0.287 / 0 | re-derivable at the design sizes only; lot numbers not rendered |
+| `ocr_logistic_width_px` (0.36) and `ocr_min_px` (12, `requirements/requirements.yaml` reference.ocr_min_px) | width: Tesseract digit part numbers at 4-16 px (model.yaml src); `ocr_min_px`: ASSUMED ("centre (50 % point) of the simulator's OCR logistic") | nothing: this run has three sizes per string (labels 7.4-11.1 px at the stream size and 20.0-30.3 px at the design sizes; values 8.9-71.9 px; S2 adds 6.98-10.48 and 16.84-25.26 px for v6t), at or near the plateau, so no logistic rise can be fitted. B-64's "refitted on mixed case" needs a PP-OCR size sweep (about 4-16 px, n >= 200 per point) | not re-derived |
 | `blur_frac_max` (0.38) | Tesseract motion smear | nothing: no motion smear was rendered | not re-derived |
 | `defocus_px_factor` (0.3) | ASSUMED | one condition (Gaussian sigma 1 px) at three sizes; the equivalent-size relation needs several sigmas and sizes | not re-derived |
 | frame repeat P (0.84) / per-cell 2-of-3 | Tesseract | per-cell 2-of-3 and k-of-n "if independent" figures are in every cell; renderer-only independence, so not a repeat rate | not re-derived (B-52) |
@@ -304,13 +342,19 @@ ADAPT_BELOW_PX). The PP-OCR reads use no whitelist, so a difference in any-wrong
 * **Frame independence is the renderer's.** Renders of one cell differ only in sub-pixel phase and noise; real
   consecutive frames share pose, blur and focus. The per-cell 2-of-3 figures in the JSON are an upper bound on
   independence (as in `bench/LOOKALIKE.md` finding 4).
-* **The crop is part of the result.** Every `system` number assumes the recogniser sees the DB detector's box
-  (unclip 1.5) around a single isolated label. `rec_crop` shows how far a looser crop moves the short codes
-  (finding 2); a tighter or rotated crop, or a box merged with neighbouring text, was not tested.
-* **HiFi sizes are the cycle-2 camera's.** The HiFi rev-2 camera (OAK-FFC IMX378, 4056 px over 69 deg) gives 16.84 px
-  for a 2 mm label at 400 mm instead of the 20.21 px rendered here (Cells and seeds).
-* **No orientation classifier.** The PaddleX pipeline enables a text-line orientation classifier by default; a 180
-  degree flip of a short code by that classifier is not modelled.
+* **The crop is part of the result.** Every `system` number in the main tables assumes the recogniser sees the DB
+  detector's box (PaddleX / v5 mobile setting: thresh 0.3, box_thresh 0.6, unclip 1.5) around a single isolated
+  label. S1 reruns v5m and v6t at unclip 1.4, 1.6 and 2.0: v5m's short-code result holds at all of them, v6t's
+  breaks at 2.0 (`S2` 30.2 %). `rec_crop` shows how far a looser crop moves the short codes (finding 2); a rotated
+  crop, or a box merged with neighbouring text, was not tested.
+* **HiFi sizes are the cycle-2 camera's in the main tables.** The HiFi rev-2 camera (OAK-FFC IMX378, 4056 px over
+  69 deg) gives 16.84 px for a 2 mm label at 400 mm instead of the 20.21 px rendered there (Cells and seeds); S2
+  reruns v6t, the model HiFi's params cite, at the rev-2 sizes. v4m and v5m were not run at them.
+* **No orientation classifier.** The PaddleX pipeline enables a text-line orientation classifier by default, and the
+  avafly ncnn port (a LoFi source) ships with its classifier on; a 180 degree flip of a short code by a classifier is
+  not modelled, in the main run or in S1.
+* **Seven-segment glyphs.** The bench's seven-segment 7 has three segments (finding 5); v5m's 7 / 1 confusion was not
+  tested on a four-segment 7.
 
 ## Runtime
 
@@ -322,6 +366,10 @@ sizes were pinned after a concurrent item changed the HiFi camera (Cells and see
 `--checkpoint-only` from the 1,377 completed jobs, which also ran the CPU-time sample. The det + rec wall time
 summed over every read is 5.05 h; per-read CPU times are in finding 9 and `P0`. Under that load the throughput was
 about 2-20 jobs (134-1,340 renders, all three models) per minute.
+
+The fixer-pass supplement (`--supplement`) took 966 s of wall time (04:52:26 to 05:08:43 UTC on 2026-12-05) on three
+worker processes on the same shared machine: 204 `det_post` jobs (v5m and v6t, four DB settings from one detector
+pass per render) and 918 `hifi_rev2` jobs (v6t), 75,174 renders and 170,850 reads.
 
 ## How to run
 
@@ -341,7 +389,8 @@ python3 -m bench.ppocr --supplement --report           # tables S1 and S2, from 
 
 ## Tables
 
-Generated by `python3 -m bench.ppocr --report` from `bench/results/ppocr/ppocr.json`.
+Generated by `python3 -m bench.ppocr --report` from `bench/results/ppocr/ppocr.json` (P0-P7) and by
+`python3 -m bench.ppocr --supplement --report` from `bench/results/ppocr/supplement.json` (S1, S2; at the end).
 
 ### P0. Run
 
@@ -621,3 +670,79 @@ Value cells with any strict-parser false alarm or silent confirm above 1 % (PP-O
 | ph 7.4 vs 6.9 | v5m | lofi | 99.0 | 0.0 | `1.40` 199, `7.40` 2 |
 | ph 7.4 vs 6.9 | v5m | hifi | 94.5 | 0.0 | `1.40` 190, `7.40` 11 |
 | ph 7.4 vs 6.9 | v5m | stream | 99.5 | 0.0 | `1.40` 200, `7.40` 1 |
+
+### S1. DB post-process sensitivity: `system` under four DB settings, clean, both fonts, % [95 % CI]
+
+Short codes: `S1` / `S2` expected at the LoFi + HiFi design sizes (n per row in the column); other labels and silent confirm: the LoFi size (`supplement.json` det_post).
+
+| model | DB setting (thresh / box_thresh / unclip) | n S1 / S2 | `exact` rejects S1 / S2 | `norm` rejects S1 / S2 | `exact` FA, other, LoFi | `norm` FA, other, LoFi | `aware` FA, other, LoFi | `lev1` SC, d = 1, LoFi | `norm` SC, d = 1, LoFi | any-wrong, other, LoFi | split boxes, other, LoFi |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v5m | `paddlex_1.5` (0.3 / 0.6 / 1.5) | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 4.9 [4.4, 5.5] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 3.7 [3.3, 4.1] | 0.0 [0.0, 0.1] |
+| v5m | `qengineering_1.6` (0.3 / 0.5 / 1.6) | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 4.1 [3.6, 4.6] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 2.6 [2.3, 2.9] | 0.0 [0.0, 0.1] |
+| v5m | `avafly_2.0` (0.3 / 0.5 / 2.0) | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 4.7 [4.2, 5.3] | 0.1 [0.1, 0.3] | 0.1 [0.1, 0.3] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 2.7 [2.4, 3.0] | 0.0 [0.0, 0.1] |
+| v5m | `v6tiny_yml_1.4` (0.2 / 0.4 / 1.4) | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 5.8 [5.2, 6.4] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 100.0 [99.9, 100.0] | 0.0 [0.0, 0.1] | 4.2 [3.8, 4.6] | 0.0 [0.0, 0.1] |
+| v6t | `paddlex_1.5` (0.3 / 0.6 / 1.5) | 1608 | 0.1 [0.0, 0.5] | 0.1 [0.0, 0.5] | 0.7 [0.5, 0.9] | 0.5 [0.4, 0.7] | 0.3 [0.2, 0.5] | 99.8 [99.6, 99.9] | 0.0 [0.0, 0.1] | 0.4 [0.3, 0.5] | 0.0 [0.0, 0.1] |
+| v6t | `qengineering_1.6` (0.3 / 0.5 / 1.6) | 1608 | 0.2 [0.1, 0.6] | 0.2 [0.1, 0.6] | 0.1 [0.0, 0.2] | 0.1 [0.0, 0.1] | 0.0 [0.0, 0.1] | 99.9 [99.7, 100.0] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| v6t | `avafly_2.0` (0.3 / 0.5 / 2.0) | 1608 | 15.2 [13.5, 17.0] | 15.2 [13.5, 17.0] | 0.2 [0.1, 0.4] | 0.2 [0.1, 0.4] | 0.2 [0.1, 0.4] | 89.6 [88.4, 90.7] | 0.0 [0.0, 0.1] | 1.1 [1.0, 1.4] | 0.0 [0.0, 0.1] |
+| v6t | `v6tiny_yml_1.4` (0.2 / 0.4 / 1.4) | 1608 | 0.0 [0.0, 0.2] | 0.0 [0.0, 0.2] | 1.4 [1.1, 1.7] | 0.6 [0.4, 0.8] | 0.3 [0.2, 0.5] | 99.9 [99.7, 100.0] | 0.0 [0.0, 0.1] | 0.8 [0.6, 0.9] | 0.0 [0.0, 0.1] |
+
+`paddlex_1.5` against the main run's reads of the same images: 0 of 27336 reads differ.
+
+Top reads of `S1` / `S2` where a setting rejects them (`exact`):
+
+| model | DB setting | label, size, font | top reads (count of n) |
+|---|---|---|---|
+| v6t | `paddlex_1.5` | S1, lofi, sans | `S1` 200, `51` 1 |
+| v6t | `paddlex_1.5` | S2, lofi, sans | `S2` 200, `52` 1 |
+| v6t | `qengineering_1.6` | S1, lofi, sans | `S1` 200, `51` 1 |
+| v6t | `qengineering_1.6` | S2, lofi, sans | `S2` 199, `52` 2 |
+| v6t | `qengineering_1.6` | S2, hifi, sans | `S2` 200, `52` 1 |
+| v6t | `avafly_2.0` | S1, lofi, sans | `S1` 200, `51` 1 |
+| v6t | `avafly_2.0` | S2, lofi, sans | `52` 121, `S2` 80 |
+| v6t | `avafly_2.0` | S2, lofi, mono | `S2` 184, `52` 17 |
+| v6t | `avafly_2.0` | S2, hifi, sans | `52` 101, `S2` 100 |
+| v6t | `avafly_2.0` | S2, hifi, mono | `S2` 197, `52` 4 |
+
+### S2. v6t at the HiFi rev-2 camera's sizes against the cycle-2 HiFi sizes, `system`, % [95 % CI]
+
+Rev 2: OAK-FFC IMX378, 4056 px over 69 deg (16.84 px for a 2 mm label at 400 mm; HiFi stream 6.98 px). Cycle 2: Arducam IMX519, 4656 px over 66 deg (20.21 px; stream 7.39 px), from `ppocr.json` labels.pooled and values.pooled. Both fonts.
+
+v6t, clean:
+
+| quantity | HiFi design, rev 2 | HiFi design, cycle 2 | HiFi stream, rev 2 (69 deg) | stream, cycle 2 (66 deg) |
+|---|---|---|---|---|
+| any-wrong, other labels | 0.1 [0.0, 0.2] | 0.8 [0.6, 0.9] | 1.4 [1.2, 1.7] | 1.7 [1.5, 1.9] |
+| any-wrong, short codes | 0.2 [0.1, 0.7] | 0.0 [0.0, 0.3] | 0.2 [0.0, 0.6] | 0.3 [0.1, 0.9] |
+| `exact` FA, short codes | 0.4 [0.1, 1.1] | 0.0 [0.0, 0.5] | 0.2 [0.1, 0.9] | 0.5 [0.2, 1.3] |
+| `exact` FA, other labels | 0.1 [0.1, 0.2] | 1.4 [1.1, 1.7] | 1.5 [1.2, 1.9] | 1.6 [1.4, 2.0] |
+| `norm` FA, short codes | 0.4 [0.1, 1.1] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] | 0.0 [0.0, 0.5] |
+| `norm` FA, other labels | 0.0 [0.0, 0.1] | 0.2 [0.2, 0.4] | 1.1 [0.9, 1.4] | 0.9 [0.7, 1.1] |
+| `aware` FA, other labels | 0.0 [0.0, 0.1] | 0.2 [0.1, 0.3] | 0.8 [0.6, 1.0] | 0.6 [0.4, 0.8] |
+| `norm` SC, d = 1 | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| `lev1` SC, d = 1 | 100.0 [99.9, 100.0] | 99.9 [99.7, 100.0] | 97.9 [97.3, 98.4] | 97.3 [96.6, 97.8] |
+| `aware` SC, d = 1 | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+
+v6t, defocus1:
+
+| quantity | HiFi design, rev 2 | HiFi design, cycle 2 | HiFi stream, rev 2 (69 deg) | stream, cycle 2 (66 deg) |
+|---|---|---|---|---|
+| any-wrong, other labels | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.1] | 12.6 [12.0, 13.2] | 4.5 [4.1, 4.9] |
+| any-wrong, short codes | 0.2 [0.1, 0.7] | 0.0 [0.0, 0.3] | 0.9 [0.5, 1.6] | 0.4 [0.2, 1.0] |
+| `exact` FA, short codes | 0.4 [0.1, 1.1] | 0.0 [0.0, 0.5] | 0.6 [0.3, 1.4] | 0.2 [0.1, 0.9] |
+| `exact` FA, other labels | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 11.9 [11.1, 12.8] | 3.7 [3.3, 4.2] |
+| `norm` FA, short codes | 0.4 [0.1, 1.1] | 0.0 [0.0, 0.5] | 0.6 [0.3, 1.4] | 0.2 [0.1, 0.9] |
+| `norm` FA, other labels | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 11.3 [10.5, 12.1] | 3.2 [2.8, 3.7] |
+| `aware` FA, other labels | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.8 [0.6, 1.0] | 0.1 [0.1, 0.2] |
+| `norm` SC, d = 1 | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| `lev1` SC, d = 1 | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] | 92.9 [91.8, 93.8] | 96.1 [95.3, 96.8] |
+| `aware` SC, d = 1 | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+
+v6t values, primary style, clean, pooled over the 15 cases:
+
+| quantity | HiFi design, rev 2 | design (LoFi + HiFi), cycle 2 | HiFi stream, rev 2 | stream, cycle 2 |
+|---|---|---|---|---|
+| `strict` SC | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| `strict` FA | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] | 0.0 [0.0, 0.1] |
+| `fit` SC | 20.0 [18.6, 21.5] | 20.0 [19.0, 21.0] | 20.0 [18.6, 21.5] | 20.0 [18.6, 21.5] |
+| exact read, expected | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] |
+| exact read, wrong display | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] | 100.0 [99.9, 100.0] |
