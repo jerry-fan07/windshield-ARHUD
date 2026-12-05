@@ -1,18 +1,85 @@
-{"base_ref": "804270f",
+{
+ "base_ref": "804270f",
  "items": {
-  "lofi-route-c-cad": {"task": "wlnlz4pb1", "run": "wf_b1e7851b-c56", "spec": "plan.json"},
-  "grading-rules-c4": {"task": "wydvgz6md", "run": "wf_24c181a1-540", "spec": "plan.json"},
-  "sim-p4b-switch-c4": {"task": "wk90wwet2", "run": "wf_346e9c04-7d5", "spec": "plan.json"},
-  "lofi-rev1-3": {"task": "wdwmqae3c", "run": "wf_581e5ad5-fff", "spec": "plan.json"},
-  "hifi-rev2-1": {"task": "w70z3fjqs", "run": "wf_6f864920-110", "spec": "plan.json"},
-  "live-attribution-ii": {"task": "wm7l9un32", "run": "wf_cd28fce8-4c4", "spec": "plan.json"},
-  "replay-r-ai-7": {"task": "wh8pc90pm", "run": "wf_529bc20a-db2", "spec": "plan.json"},
-  "engine-real-timeline-gates": {"task": "w3m1f3gjr", "run": "wf_5f163eb5-9ff", "spec": "plan.json"},
-  "lofi-order-killfacts": {"task": "wu2n48fjj", "run": "wf_3d55094f-0e2", "spec": "side_items.json"},
-  "lofi-m1-m3-harness": {"task": "w09bvnd45", "run": "wf_2f97da69-153", "spec": "side_items.json"},
-  "guard-procedure-text": {"task": "wqv19v3ye", "run": "wf_da553364-78a", "spec": "side_items.json"},
-  "pilot-session-scorer": {"task": "wfyx5zw67", "run": "wf_bd16510f-130", "spec": "side_items.json"},
-  "sim-model-constants-c4": {"task": "w9a1xor6l", "run": "wf_992a2ef3-772", "spec": "side_items.json"},
-  "egooops-lab-replay": {"task": "wmfcnr7gb", "run": "wf_d39e587d-f12", "spec": "side_items.json"},
-  "real-image-ocr-gap": {"task": "wh2djuv9d", "run": "wf_01c89980-61b", "spec": "side_items.json"}
- }}
+  "lofi-route-c-cad": {
+   "task": "wlnlz4pb1",
+   "run": "wf_b1e7851b-c56",
+   "spec": "plan.json"
+  },
+  "grading-rules-c4": {
+   "task": "wydvgz6md",
+   "run": "wf_24c181a1-540",
+   "spec": "plan.json"
+  },
+  "sim-p4b-switch-c4": {
+   "task": "wk90wwet2",
+   "run": "wf_346e9c04-7d5",
+   "spec": "plan.json"
+  },
+  "lofi-rev1-3": {
+   "task": "wdwmqae3c",
+   "run": "wf_581e5ad5-fff",
+   "spec": "plan.json"
+  },
+  "hifi-rev2-1": {
+   "task": "w70z3fjqs",
+   "run": "wf_6f864920-110",
+   "spec": "plan.json"
+  },
+  "live-attribution-ii": {
+   "task": "wm7l9un32",
+   "run": "wf_cd28fce8-4c4",
+   "spec": "plan.json"
+  },
+  "replay-r-ai-7": {
+   "task": "wh8pc90pm",
+   "run": "wf_529bc20a-db2",
+   "spec": "plan.json"
+  },
+  "engine-real-timeline-gates": {
+   "task": "w3m1f3gjr",
+   "run": "wf_5f163eb5-9ff",
+   "spec": "plan.json"
+  },
+  "lofi-order-killfacts": {
+   "task": "wu2n48fjj",
+   "run": "wf_3d55094f-0e2",
+   "spec": "side_items.json"
+  },
+  "lofi-m1-m3-harness": {
+   "task": "w09bvnd45",
+   "run": "wf_2f97da69-153",
+   "spec": "side_items.json"
+  },
+  "guard-procedure-text": {
+   "task": "wqv19v3ye",
+   "run": "wf_da553364-78a",
+   "spec": "side_items.json"
+  },
+  "pilot-session-scorer": {
+   "task": "wfyx5zw67",
+   "run": "wf_bd16510f-130",
+   "spec": "side_items.json"
+  },
+  "sim-model-constants-c4": {
+   "task": "w9a1xor6l",
+   "run": "wf_992a2ef3-772",
+   "spec": "side_items.json"
+  },
+  "egooops-lab-replay": {
+   "task": "wmfcnr7gb",
+   "run": "wf_d39e587d-f12",
+   "spec": "side_items.json"
+  },
+  "real-image-ocr-gap": {
+   "task": "wh2djuv9d",
+   "run": "wf_01c89980-61b",
+   "spec": "side_items.json"
+  }
+ },
+ "integration": {
+  "task": "wa5frhsj7",
+  "run": "wf_40f097d3-37b",
+  "base_ref": "804270f"
+ }
+}
