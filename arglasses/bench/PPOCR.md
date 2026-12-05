@@ -93,11 +93,14 @@ PP-OCR it confirmed no lookalike (0 / 5,628 one-edit design frames per model) an
 
 ### Findings
 
-1. **The short-code false alarm was Tesseract's, not the task's.** With detection crops all three PP-OCR models read
-   `S1` and `S2` correctly in at least 198 of 201 frames in every (size, font, condition) cell (any-wrong on the
+1. **With the text detector's box, the short-code false alarm was Tesseract's, not the task's.** With detection crops
+   all three PP-OCR models read `S1` and `S2` correctly in at least 198 of 201 frames in every (size, font,
+   condition) cell (any-wrong on the
    short codes: v4m 0 / 2,412, v5m 0 / 2,412, v6t 2 / 2,412 at the design sizes; `P2`). The cycle-2 mechanism
    (Tesseract reading `S1` as `Sil`, `Sl` or `Sul` and `S2` as `SZ` or `Sz`; `bench/results/lookalike.json` top
-   reads) is absent. Cycle 2's 55.9 % should not be carried into the simulator as a property of the designs' OCR.
+   reads) is absent. Cycle 2's 55.9 % should not be carried into the simulator as a property of the designs' OCR
+   for a design that recognises the DB detector's box of an isolated printed label. With a padded crop v5m and v6t
+   reproduce or exceed it (finding 2), and hand-labelled tubes were not benched.
 2. **The crop decides it.** Given the render with Tesseract's white margin of max(h, 6) px instead of the detector's
    box, v5m reads `S1` as `s1` (90.8 %); v6t rejects `S1` in 100 % (read `51` 88.6 %, `s1` 11.2 %) and `S2` in
    95.3 % (`52` 72.4 %, `s2` 22.6 %; `P6`), and even `norm` rejects 80.7 % of v6t's short-code frames; v4m reads
@@ -332,6 +335,8 @@ python3 -m bench.ppocr --analyse-only                  # re-analyse raw.csv.gz (
 python3 -m bench.ppocr --report                        # the tables below, from ppocr.json
 python3 -m bench.ppocr --checkpoint FILE               # append finished jobs to FILE; a rerun skips them
 python3 -m bench.ppocr --checkpoint FILE --checkpoint-only   # finalise from FILE without running more jobs
+python3 -m bench.ppocr --supplement [--checkpoint FILE]  # fixer-pass supplement -> supplement.json, supplement_raw.csv.gz
+python3 -m bench.ppocr --supplement --report           # tables S1 and S2, from supplement.json and ppocr.json
 ```
 
 ## Tables

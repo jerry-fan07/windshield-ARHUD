@@ -42,7 +42,7 @@
     "dist_version": "4.0.0",
     "wheel_sha256": "71c570a347ec688cd47dbc400c77e9abcbd3f48e497519234e0f5ce575c5845b",
     "provenance": "byte-identical (sha256) to PaddlePaddle's official Hugging Face repos PP-OCRv6_tiny_det_onnx and PP-OCRv6_tiny_rec_onnx (inference.onnx, read 2026-12-05); dictionary (6,904 entries) from the model's own inference.yml PostProcess.character_dict",
-    "design_role": "HiFi params cite PP-OCRv6 tiny for OCR time (designs/hifi/params.yaml latency.ocr); HiFi runs it under TensorRT on the Orin NX",
+    "design_role": "HiFi params cite PP-OCRv6 tiny for OCR time only (designs/hifi/params.yaml latency.ocr, an A100 figure); the HiFi design names no OCR model, runtime or precision on its Orin NX (ASSUMED: TensorRT FP16)",
     "available": true,
     "files": {
      "det": {"path": "/usr/local/lib/python3.13/site-packages/onnxocr/models/ppocrv6/tiny/det/det.onnx", "sha256": "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8", "bytes": 1780590},
