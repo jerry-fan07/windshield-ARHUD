@@ -73,9 +73,9 @@
     "system": {"renders": 92259, "crops": 92259, "det_ms_per_render": 8.16, "rec_ms_per_crop": 10.47, "ms_per_render": 18.62}
    }
   },
-  "wall_s": 4873.9,
-  "wall_s_note": "wall time of the last run segment only; a run resumed from a checkpoint does not count the earlier segments (onnx_cpu_s counts every read)",
-  "onnx_cpu_s": 18171.6,
+  "wall_s": null,
+  "wall_s_note": "wall time of the last run segment only (None when finalised from a checkpoint with --checkpoint-only); a run resumed from a checkpoint does not count the earlier segments (read_wall_s_sum sums the det + rec wall time of every read)",
+  "read_wall_s_sum": 18171.6,
   "cells": 459,
   "renders": 92259,
   "reads": 314163,
@@ -108,7 +108,31 @@
     "src": {"res_h_px": "data/hifi-parts.yaml#luxonis-oak-ffc-imx378-af.res_h_px", "hfov_deg": "data/hifi-parts.yaml#luxonis-oak-ffc-imx378-af.camera_hfov_deg"}
    }
   },
-  "status": "synthetic render bench output (ideal optics, flat targets, DejaVu fonts, onnxruntime FP32 on an x86 CPU): cite as 'derived: bench/results/ppocr/ppocr.json, ...', never as MEASURED (CYCLE.md)"
+  "status": "synthetic render bench output (ideal optics, flat targets, DejaVu fonts, onnxruntime FP32 on an x86 CPU): cite as 'derived: bench/results/ppocr/ppocr.json, ...', never as MEASURED (CYCLE.md)",
+  "cpu_timing": {
+   "method": "time.process_time around each det / rec call in one process, cv2 and onnxruntime single threaded, onnxruntime CPU FP32; sample: 147 renders per model (every expected label at the LoFi and stream size, every expected value at the LoFi size, 3 seeds each)",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "by_model": {
+    "ppocrv4_mobile": {
+     "all": {"renders": 147, "crops": 147, "det_ms_per_render": 9.1, "rec_ms_per_crop": 36.8, "system_ms_per_render": 45.8, "rec_crop_ms_per_crop": 25.4},
+     "labels, design size": {"renders": 51, "crops": 51, "det_ms_per_render": 10.5, "rec_ms_per_crop": 46.2, "system_ms_per_render": 56.7, "rec_crop_ms_per_crop": 25.0},
+     "labels, stream size": {"renders": 51, "crops": 51, "det_ms_per_render": 4.2, "rec_ms_per_crop": 36.5, "system_ms_per_render": 40.6, "rec_crop_ms_per_crop": 24.8},
+     "values, design size": {"renders": 45, "crops": 45, "det_ms_per_render": 13.0, "rec_ms_per_crop": 26.4, "system_ms_per_render": 39.4, "rec_crop_ms_per_crop": 26.5}
+    },
+    "ppocrv5_mobile": {
+     "all": {"renders": 147, "crops": 147, "det_ms_per_render": 15.2, "rec_ms_per_crop": 31.7, "system_ms_per_render": 46.9, "rec_crop_ms_per_crop": 25.7},
+     "labels, design size": {"renders": 51, "crops": 51, "det_ms_per_render": 19.0, "rec_ms_per_crop": 34.9, "system_ms_per_render": 53.9, "rec_crop_ms_per_crop": 26.0},
+     "labels, stream size": {"renders": 51, "crops": 51, "det_ms_per_render": 6.8, "rec_ms_per_crop": 34.1, "system_ms_per_render": 40.8, "rec_crop_ms_per_crop": 26.3},
+     "values, design size": {"renders": 45, "crops": 45, "det_ms_per_render": 20.4, "rec_ms_per_crop": 25.5, "system_ms_per_render": 46.0, "rec_crop_ms_per_crop": 24.8}
+    },
+    "ppocrv6_tiny": {
+     "all": {"renders": 147, "crops": 147, "det_ms_per_render": 3.6, "rec_ms_per_crop": 4.2, "system_ms_per_render": 7.8, "rec_crop_ms_per_crop": 3.4},
+     "labels, design size": {"renders": 51, "crops": 51, "det_ms_per_render": 4.3, "rec_ms_per_crop": 4.7, "system_ms_per_render": 9.0, "rec_crop_ms_per_crop": 3.4},
+     "labels, stream size": {"renders": 51, "crops": 51, "det_ms_per_render": 1.8, "rec_ms_per_crop": 4.2, "system_ms_per_render": 6.0, "rec_crop_ms_per_crop": 3.4},
+     "values, design size": {"renders": 45, "crops": 45, "det_ms_per_render": 4.9, "rec_ms_per_crop": 3.6, "system_ms_per_render": 8.5, "rec_crop_ms_per_crop": 3.4}
+    }
+   }
+  }
  },
  "labels": {
   "pairs": [
@@ -41942,6 +41966,20 @@
     "norm | pooled": {"k": 660, "n": 1608, "p": 0.41045, "ci95": [0.38665, 0.43468]}
    }
   },
+  "short_code_reject_design_tesseract_all_cells": {
+   "aware | S1": {"k": 6, "n": 804, "p": 0.00746, "ci95": [0.00342, 0.01619]},
+   "aware | S2": {"k": 219, "n": 804, "p": 0.27239, "ci95": [0.24275, 0.30419]},
+   "aware | pooled": {"k": 225, "n": 1608, "p": 0.13993, "ci95": [0.12383, 0.15774]},
+   "exact | S1": {"k": 638, "n": 804, "p": 0.79353, "ci95": [0.76419, 0.82008]},
+   "exact | S2": {"k": 261, "n": 804, "p": 0.32463, "ci95": [0.29316, 0.35776]},
+   "exact | pooled": {"k": 899, "n": 1608, "p": 0.55908, "ci95": [0.5347, 0.58318]},
+   "lev1 | S1": {"k": 2, "n": 804, "p": 0.00249, "ci95": [0.00068, 0.00902]},
+   "lev1 | S2": {"k": 2, "n": 804, "p": 0.00249, "ci95": [0.00068, 0.00902]},
+   "lev1 | pooled": {"k": 4, "n": 1608, "p": 0.00249, "ci95": [0.00097, 0.00638]},
+   "norm | S1": {"k": 402, "n": 804, "p": 0.5, "ci95": [0.46552, 0.53448]},
+   "norm | S2": {"k": 258, "n": 804, "p": 0.3209, "ci95": [0.28954, 0.35395]},
+   "norm | pooled": {"k": 660, "n": 1608, "p": 0.41045, "ci95": [0.38665, 0.43468]}
+  },
   "per_pair_design_clean": {
    "AM-1:install": {
     "ppocrv4_mobile | system": {
@@ -50292,6 +50330,11 @@
      "dp_loss_expected": {"k": 0, "n": 2211, "p": 0.0, "ci95": [0.0, 0.00173]}
     }
    }
+  },
+  "coverage": {
+   "cells": 45,
+   "by_size": {"hifi": 15, "lofi": 15, "stream": 15},
+   "note": "(case, size) cells complete for every model; Tesseract is pooled over the same cells"
   },
   "tesseract_source": "bench/results/lookalike.json values.cases[].cells (primary style, headline config: sans -> eng-adaptbin, lcd7 -> 7seg-fitbin)"
  }
