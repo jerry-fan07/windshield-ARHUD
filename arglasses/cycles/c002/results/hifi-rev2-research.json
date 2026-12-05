@@ -1,0 +1,45 @@
+{
+ "id": "hifi-rev2-research",
+ "role": "researcher",
+ "title": "HiFi rev-2 research (B-44 prep): kill facts a6 (per-eye display drive and buffering) and g2b (JetPack/camera stack), and sourced options for R-DSP-7, R-WER-1, R-WER-2 and R-AI-5/R-AI-8",
+ "status": "done",
+ "report": "cycles/c002/hifi-rev2-research.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 63,
+  "refuted": 13,
+  "unverifiable": 7
+ },
+ "summary": "The fixer rebased the HiFi rev-2 research onto the committed rev 1.1 tree (3d1d219: BOM $9,414.35, 38.2 W, VLM 1,183.5 ms, sim 0.781 / 0.804) and fixed all 13 refuted claims and nearly all lens problems. The headline is reversed: no evidenced package within $10k reaches R-AI-5 0.85 (best 0.836-0.839) or R-AI-8 0.9. DM-ADTTR-028 does not fit the ECX343 as listed, and the 15 W P1d option may fail R-AI-2 (1,118-1,687 ms). The recommended package (voice95 conditional + pip1 + nobal + M3) scores 61.2 / 92.3 (+1.6 / +2.9) at a BOM of $8,623.90 on a scratch copy; calc.sources, YAML, pytest (314) and the private score check (HiFi 59.6 / 89.4) all pass.",
+ "rule_changes": [],
+ "issues_left": [
+  "Send the B-53 DisplayModule quote (text in research/hifi-rev2-trades.md, now with the dual-link and 5 V questions). Acceptance: a data record with the reply reference holds the answers on per-eye mode, dual-link LVDS for the ECX343, buffering, 120 Hz, price, lead time, mass and power, and a6 is marked resolved or failed.",
+  "Run FM-20 on the J4012 with JetPack 7.2. Measure Qwen3-VL-4B ViT, prefill and decode at 15 W and 25 W with a 5-token answer. Meanwhile stream an OAK at 4056x3040 over the planned USB path (Gen 1 adapter or a Gen 2 cable). Acceptance: MEASURED logs replace the ASSUMED per-mode leaves and the 33.3 ms capture leaf, and P1d is accepted (VLM <= 1.5 s) or dropped.",
+  "Run FM-5: measure MTP for the chosen chain at 0 and 1 buffered frames, with and without late warp, and fit the residual model. Acceptance: a MEASURED log feeds tracking.motion_to_photon_ms and prediction_residual, and R-DSP-7 is recomputed.",
+  "HiFi designer (B-44 rev 2) applies the recommended package:\n- voice 0.95, with a blocking-UI note and the voice85 sensitivity;\n- one Picus 2 LH-747041 in commanded mode, kinds tagged UNVERIFIED;\n- Entris II and Seeed USB-RS232 removed;\n- the OAK-FFC 4P set, with the Cat6 removed and IMX378 price_src ASSUMED.\nAcceptance: a private scorer run gives about 61.2 / 92.3 (+/-0.3) with BOM <= $8,700, R-SNS-1 >= 16, R-SNS-5 >= 2 and calc.sources at 0 errors. M1, M2 and P1d stay out until FM-2, FM-1 + Z87.1 and FM-20.",
+  "Research a connected pH meter (WL-4) and higher-recall step recognisers (AM omissions) as R-AI channels. Acceptance: at least one sourced option whose committed-tree scratch sim (300 runs, seed 7) gives protected >= 0.9, or R-AI-5 >= 0.85, with well_alerts false and FA <= 1.0/h.",
+  "Run FM-2: weigh the OAK-FFC 4P with its modules and cables, the OAK-D Pro AF, and the DMGTX engines. Acceptance: MEASURED masses replace the ASSUMED module mass, the UNVERIFIED 91 g and the 19.5 vs 25 g CONFLICT.",
+  "Read primary prices and markings: the shop.luxonis.com IMX378 AF price, a 2026 LH-747101 price, and a 3M primary Z87.1 marking for the GoggleGear 500. Acceptance: URL-graded specs replace the ASSUMED/UNVERIFIED ones in those three records.",
+  "Integrator: rebuild research/INDEX.md with python3 research/make_index.py. Acceptance: INDEX.md lists research/hifi-rev2-trades.md.",
+  "Planner: item acceptance 10 says 'URL src or UNVERIFIED/CONFLICT tag', but 37 derived specs that rest on ASSUMED inputs carry ASSUMED. Acceptance: the plan template accepts ASSUMED as a flag, or says such specs must be tagged ASSUMED."
+ ],
+ "followups": [
+  "Send the B-53 DisplayModule quote using the text in research/hifi-rev2-trades.md. Acceptance: the vendor's answers on per-eye mode, buffering, ECX343 support, price, lead time, mass and power are recorded in a data record with the reply reference, and a6 is marked resolved or failed.",
+  "FM-5: measure motion-to-photon for the chosen chain at 0 and 1 buffered frames, with and without late warp, and fit the residual model. Acceptance: a MEASURED: log in the repo feeds tracking.motion_to_photon_ms and prediction_residual, and R-DSP-7 is recomputed.",
+  "FM-20: on the J4012 with the J401 JetPack 7.2 image, stream an OAK (DepthAI aarch64 wheel) at 4056x3040 and 30 fps while running Qwen3-VL-4B with the real prompt and a 5-token answer, at 15 W and 25 W. Acceptance: measured ViT, prefill and decode logged, and the VLM path \u2264 1.5 s at the chosen mode.",
+  "HiFi designer (B-44 rev 2): apply the recommended package. That is voice compliance 0.95 with a blocking UI, two Picus 2 connected_tools entries citing rev2 records, the ME203E removed, the J4012 at $1,451.99, the OAK-FFC 4P set, 19.5 g engines (CONFLICT tag), and 15 W with the 5-token cap and the derived latency leaves. Acceptance: calc.sources reports 0 errors, the BOM is \u2264 $10,000, and the private sim/score check shows R-AI-5 \u2265 0.85 and R-WER-2 \u2265 3 h.",
+  "Integrator: rebuild research/INDEX.md with `python3 research/make_index.py`. Acceptance: INDEX.md lists research/hifi-rev2-trades.md.",
+  "Research a connected pH meter (WL-4) and higher-recall step recognisers (AM omissions) as R-AI-8 channels that do not need well alerts. Acceptance: at least one sourced option whose scratch sim (300 runs, seed 7) gives projected protected \u2265 0.9 with well_alerts false and FA \u2264 1.0/h.",
+  "FM-2: weigh the OAK-FFC 4P with 2x OV9282, the IMX378 and cables, and the OAK-D Pro AF. Acceptance: MEASURED: mass logs replace the ASSUMED module mass and the UNVERIFIED 91 g.",
+  "B-53 DisplayModule quote (dual-link LVDS, per-eye mode, buffering, 5 V supply)",
+  "FM-5 MTP measurement and residual-model fit",
+  "FM-20: 15 W / 25 W VLM timing plus OAK 12 MP at 30 fps over USB Gen 1 vs a Gen 2 cable",
+  "FM-2 masses (OAK-FFC set, OAK-D Pro, DMGTX engines); FM-1 GoggleGear clearance and a primary Z87.1 marking",
+  "FM-17 spoken-confirmation compliance with a blocking UI (0.85 vs 0.95 moves R-AI-5 by about 0.02)",
+  "FM-12 Picus 2 latency, API manual and whether a user-set volume is reported",
+  "FM-18 IR marker-to-tip accuracy, and an IEC 62471 assessment with the SFH 4725AS radiance before any OAK-D Pro emitter use",
+  "Research a connected pH meter and higher-recall step recognisers for R-AI-8",
+  "Integrator: rebuild research/INDEX.md; the eval/ re-run will show HiFi R-AI-5 0.781 / R-AI-8 0.804 (eval/sim_hifi.json still has cycle 1's 0.802 / 0.826)"
+ ]
+}
