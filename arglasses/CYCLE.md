@@ -212,6 +212,17 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
   private sims for both tiers (100 runs, seed 7) at the old value, the new value and the ends of its range; if they are
   byte-identical, the gain is logged as evidence-only and each tier's score change is reported net of it, with the
   history note "inert-constant gain, not progress".
+  *Drawn estimate floors (P17, `cycles/c005/rule-review/P17.md`).* A head-mass summand named in
+  `calc.sources.ESTIMATE_FLOORS` (today LoFi `mass.head.carrier`, from `build/lofi/cad/estimate.json`) may not sit below
+  the drawn floor E = solid volume of the on-head printed parts x 1.27 g/cm3, rounded down to 0.1 g (25.9 g today).
+  `calc.sources` ERRORs (P17) on a missing, non-DRYRUN or stale estimate file, a missing covered leaf, or a leaf below E
+  whatever its src kind, unless a valid MEASURED record backs the leaf. The file never enters a grade or a score; no
+  `build/` path or DRYRUN file is ever a src input. An open leaf ERROR at cycle end puts a designer item first in the
+  next plan (raise v to at least E, src stays ASSUMED naming the weighing test, logged as an honest regression). E falls
+  only when the drawing changes.
+  *Latency fallback earns nothing (P20, amends P14(a); P23(a)4 governs where they differ).* A scored simulator file
+  whose design has a latency.fast or latency.vlm subtree that does not sum to a positive number, or a step path that is
+  neither fast nor vlm, is refused (P19 clause (f)): R-AI-4..8 get credit 0 and `eval.score --log` exits non-zero.
 
 Run at least one red-team-heavy item every third cycle: an audit of the requirements, the simulator or a design
 against new research.

@@ -1,0 +1,291 @@
+{
+ "items": [
+  {
+   "id": "lofi-live-loop",
+   "role": "builder",
+   "n_scouts": 3,
+   "title": "Side lane (LoFi builder slot, critique c005 #1, B-11 re-scoped): the live catch loop - camera capture, OCR, 2D codes and a Claude client wired through AttributedSource -> engine -> cue render -> gateway",
+   "owned_files": [
+    "build/lofi/live/",
+    "build/lofi/runtime/lofi_runtime.py",
+    "build/lofi/tests/test_lofi_live.py",
+    "build/lofi/tests/fixtures_live/"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (finding 1 and its proposal)",
+    "build/lofi/README.md",
+    "build/lofi/runtime/lofi_runtime.py",
+    "build/lofi/runtime/lofi_cue_render.py",
+    "build/lofi/runtime/lofi_mock_gateway.py",
+    "build/lofi/runtime/lofi_cue_inputs.py",
+    "assistant/live/source.py",
+    "assistant/live/attribute.py",
+    "assistant/live/match.py",
+    "assistant/engine.py",
+    "assistant/guard.py",
+    "assistant/procedures/ (WL-2)",
+    "bench/ppocr.py",
+    "bench/PPOCR.md",
+    "bench/decode.py",
+    "designs/lofi/design.md (camera crop, OCR, cloud zone poll, k_confirm)",
+    "designs/lofi/params.yaml"
+   ],
+   "scouts": [
+    "Picamera2 still capture on a Raspberry Pi 5 with Camera Module 3: the API to capture a single still or a cropped region on demand (ScalerCrop, capture_array, switch_mode_and_capture), the latency of a still from a running preview stream, and how to detect a stalled camera (timeouts, libcamera errors). Give URLs (raw.githubusercontent.com/raspberrypi/picamera2 docs and examples are readable; datasheets.raspberrypi.com is refused).",
+    "Anthropic Messages API for an image-plus-text structured answer from Python: the anthropic SDK call shape for an image block (base64 JPEG) plus a text prompt, how to force a JSON answer (tool use with input_schema, or structured outputs), timeouts and retry settings (max_retries, timeout), the error classes for overload, rate limit and connection failure, and image size limits and token cost per image. Use docs.anthropic.com / platform.claude.com pages or the SDK source on raw.githubusercontent.com/anthropics/anthropic-sdk-python. Do not name a specific model id in the answer.",
+    "How the repo's bench/ppocr.py runs PP-OCRv5 on onnxruntime (entry function, inputs, outputs, model files and where they are pinned), how bench/decode.py decodes 2D codes with zxing-cpp, and what Read objects assistant/live/source.py and assistant/live/attribute.py expect (fields, timing). Give file:line references."
+   ],
+   "targets": [
+    "R-AI-1",
+    "R-AI-4..8 (no score change expected; build readiness)"
+   ],
+   "backlog_ids": [
+    "B-11",
+    "critique c005 #1"
+   ],
+   "instructions": "Build the first live catch loop for the LoFi belt unit under build/lofi/live/ (new package; add an __init__.py if build/lofi uses packages). 1) camera.py: a Camera protocol with two backends - Picamera2Backend (imports picamera2 lazily; still-on-cue capture of the design's 768 px gate crop; a capture timeout) and RecordedBackend (reads a directory of frames with timestamps, for tests and replays). 2) ocr.py: an OCR adapter that reuses bench/ppocr.py on onnxruntime (import it, do not copy the model files; if the model files are absent the adapter raises a clear error and tests skip), returning text lines with boxes and confidences; the ncnn process is named as the later speed path only. 3) codes.py: zxing-cpp 2D-code reads. 4) claude_client.py: a ClaudeChecker that takes an injected client object (anthropic.Anthropic() by default, imported lazily), the model id from config only, one prompt and one JSON schema per check kind (step state, zone, count, detail), image downscaling before upload, a timeout and bounded retries; answers map to the Read objects assistant/live expects and every text that reaches the wearer passes guard.check. An egress switch in the config turns cloud calls off (the P6 site decision), and then the cloud checks report themselves off. 5) loop.py: wires Camera -> OCR/codes/ClaudeChecker -> assistant.live.AttributedSource -> engine -> lofi_cue_render -> the gateway backend (mock or the real HTTP gateway), with the HealthMonitor contract below (use the stub if lofi_health is absent). 6) lofi_runtime.py gains --live --config <yaml> next to --replay (--replay stays the default path; it must no longer be required=True). 7) An example config build/lofi/live/config.example.yaml. Shared contract between the lofi-live-loop and lofi-health side lanes (they run at the same time; neither edits the other's files): build/lofi/runtime/lofi_health.py defines class HealthMonitor(clock=time.monotonic, stale_s=3.0) with beat(name: str, ok: bool, detail: str = '') -> None for the channels 'camera', 'ocr', 'cloud', 'gateway'; token() -> str (one of 'ON', 'NO CAM', 'NO CLOUD: <checks off>', 'NO LINK'); glyph() -> str (a heartbeat character that changes every beat cycle); blind_intervals() -> list of (start_s, end_s, channels); and class Checkpoint(path) with save(state: dict) and load() -> dict | None (atomic write: temp file then os.replace). The live loop calls health.beat(...) after every capture, OCR pass, Claude call and gateway POST, and prefixes each screen with health.token() and health.glyph(); it accepts health=None and then uses a built-in no-op stub with the same methods. Builder-slot rules (CYCLE.md 'Builder slot'): own only the listed paths, write no MEASURED: src and edit no src anywhere, attach nothing to a rated protector, and every test must pass without hardware or network (a missing optional dependency such as anthropic, picamera2 or aiohttp skips that test with pytest.importorskip; never pip-install into the repository). No Claude model id string may appear anywhere in the repository: the model id comes only from the runtime config file or the ARGLASSES_CLAUDE_MODEL environment variable, the example config says '<set to a current Claude model id>', and tests use the fake id 'test-model'. If the Skill tool lists claude-api, read it before writing Claude-client code. Read hosts against cycle/refused_hosts.txt before any fetch.",
+   "acceptance": "A hardware-free, network-free test feeds a WL-2 fixture (build/lofi/tests/fixtures_live/: rendered frames, e.g. via bench/render.py, whose t1 frame shows the wrong stock label such as 'Stock 10 mg/mL') through RecordedBackend and the real OCR adapter if its model files are present (else a recorded-OCR fixture) and sees a wrong_object ALERT at the mock gateway before mix1; a fake Anthropic client's step answers advance attribution; a client raising a timeout makes the cloud channel report off without crashing the loop; no test opens a socket (assert with a socket guard); --replay behaviour is unchanged (existing tests pass); python3 -m pytest -q build/lofi and python3 -m pytest -q pass; grep finds no model id string in the repository.",
+   "expected_effect": "No score change (build readiness). Retires the 'live input loop' Not-ready entry of STATE.md Build status and makes a first catch on the delivered unit possible."
+  },
+  {
+   "id": "lofi-health",
+   "role": "builder",
+   "n_scouts": 2,
+   "title": "Side lane (LoFi builder, critique c005 #2): status token, heartbeat, camera restart, outage gap screen and checkpoint/resume",
+   "owned_files": [
+    "build/lofi/runtime/lofi_health.py",
+    "build/lofi/runtime/lofi_g2_gateway.py",
+    "build/lofi/tests/test_lofi_health.py",
+    "build/lofi/tests/test_lofi_gateway.py"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (finding 2 and its proposal)",
+    "build/lofi/runtime/lofi_g2_gateway.py",
+    "build/lofi/runtime/lofi_runtime.py",
+    "build/lofi/runtime/lofi_cue_render.py",
+    "build/lofi/bringup/lofi_bringup.py",
+    "assistant/engine.py",
+    "assistant/guard.py",
+    "designs/lofi/design.md (lines about camera link lost, pack swap reboot, offline checks, M10)",
+    "research/lofi-order-risks.md (camera restart)"
+   ],
+   "scouts": [
+    "Raspberry Pi 5 + libcamera/Picamera2: known camera stall and recovery behaviour (frame timeouts, 'Dequeue timer expired', the need to stop and wait before restart), and what a user-space watchdog should do; plus systemd watchdog basics (WatchdogSec, sd_notify) for a Python service. URLs from raw.githubusercontent.com or forums readable here.",
+    "The Even Realities G2 gateway in this repo (build/lofi/runtime/lofi_g2_gateway.py and its upstream at the pinned commit): what /api/status returns, how a failed POST is reported, the display's text limits per screen, and how a persistent status line could be shown on every screen without exceeding them. Give file:line references."
+   ],
+   "targets": [
+    "R-SAF-1..4 (no score change expected)"
+   ],
+   "backlog_ids": [
+    "critique c005 #2"
+   ],
+   "instructions": "Implement build/lofi/runtime/lofi_health.py to the contract below. Behaviour: a status token on every screen (ON, NO CAM, NO CLOUD naming the checks that are off, NO LINK when the gateway POSTs fail) plus a heartbeat glyph that changes each cycle so a frozen screen is visible; a camera restart policy object (stop, wait > 5 s, restart, bounded attempts, reported through beat); after recovery, a gap screen that lists the blind interval and turns the steps passed while blind into ASKs (an engine-agnostic list the loop hands to the engine's ASK path; do not edit assistant/engine.py); Checkpoint saves engine.cur and the open gates once per step and restores them at start (kill and restart resumes cur). In lofi_g2_gateway.py, a failed POST is counted and reported to an optional health hook instead of only logging post_failed; existing gateway behaviour and tests stay unchanged otherwise. Every status and gap-screen text passes assistant.guard.check and fits the G2 line limits used by lofi_cue_render. Shared contract between the lofi-live-loop and lofi-health side lanes (they run at the same time; neither edits the other's files): build/lofi/runtime/lofi_health.py defines class HealthMonitor(clock=time.monotonic, stale_s=3.0) with beat(name: str, ok: bool, detail: str = '') -> None for the channels 'camera', 'ocr', 'cloud', 'gateway'; token() -> str (one of 'ON', 'NO CAM', 'NO CLOUD: <checks off>', 'NO LINK'); glyph() -> str (a heartbeat character that changes every beat cycle); blind_intervals() -> list of (start_s, end_s, channels); and class Checkpoint(path) with save(state: dict) and load() -> dict | None (atomic write: temp file then os.replace). The live loop calls health.beat(...) after every capture, OCR pass, Claude call and gateway POST, and prefixes each screen with health.token() and health.glyph(); it accepts health=None and then uses a built-in no-op stub with the same methods. Builder-slot rules (CYCLE.md 'Builder slot'): own only the listed paths, write no MEASURED: src and edit no src anywhere, attach nothing to a rated protector, and every test must pass without hardware or network (a missing optional dependency such as anthropic, picamera2 or aiohttp skips that test with pytest.importorskip; never pip-install into the repository). No Claude model id string may appear anywhere in the repository: the model id comes only from the runtime config file or the ARGLASSES_CLAUDE_MODEL environment variable, the example config says '<set to a current Claude model id>', and tests use the fake id 'test-model'. If the Skill tool lists claude-api, read it before writing Claude-client code. Read hosts against cycle/refused_hosts.txt before any fetch.",
+   "acceptance": "Tests (no hardware, no network, fake clock): a stalled fake camera puts NO CAM in the token within 3 s (the 3 s is ASSUMED and named so); 3 failed POSTs then recovery give the gap screen listing the interval; cloud timeouts reported as beats name the checks that are off; Checkpoint round-trips through a kill (subprocess or simulated) and resumes cur; every status text passes guard.check; python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Retires the outage/status gap the critique ranks as a blocker; required before any field use."
+  },
+  {
+   "id": "lofi-provision",
+   "role": "builder",
+   "n_scouts": 2,
+   "title": "Side lane (LoFi builder, critique c005 #8): headless belt-Pi setup - install script, hashed pins, systemd units, procedure picker, safe shutdown, key file",
+   "owned_files": [
+    "build/lofi/provision/",
+    "build/lofi/tests/test_lofi_provision.py",
+    "build/lofi/wiring/"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (finding 8)",
+    "build/lofi/README.md",
+    "build/lofi/bringup/bringup.sh",
+    "build/lofi/bringup/lofi_bringup.py",
+    "build/lofi/runtime/lofi_g2_gateway.py",
+    "bench/requirements.txt",
+    "designs/lofi/design.md (install prose near line 787, power and pack swap)",
+    "build/lofi/wiring/"
+   ],
+   "scouts": [
+    "Pinned, hash-checked Python installs on Raspberry Pi OS Bookworm (64-bit) for a Pi 5: pip --require-hashes constraints, piwheels availability for onnxruntime, opencv-python-headless, zxing-cpp, anthropic, aiohttp, bleak, Pillow, PyYAML; which come from apt instead (python3-picamera2, libcamera); PEP 668 externally-managed environment and venv --system-site-packages. Give URLs readable here (piwheels.org, raw.githubusercontent.com, pypi.org JSON API).",
+    "systemd unit patterns for a Python service on Raspberry Pi OS: Restart=on-failure, RestartSec, After=network-online.target, a user service vs system service with camera and Bluetooth access (groups video, bluetooth), EnvironmentFile for a 0600 API key file, a long-press GPIO or a tap event triggering 'systemctl poweroff' safely, and how to test unit files offline (systemd-analyze verify). URLs."
+   ],
+   "targets": [
+    "build readiness (no score change)"
+   ],
+   "backlog_ids": [
+    "critique c005 #8"
+   ],
+   "instructions": "Create build/lofi/provision/: install.sh (set -euo pipefail; apt list; a venv with --system-site-packages for picamera2; pip install --require-hashes -r requirements.lock where requirements.lock pins every package with sha256 hashes you obtain from the PyPI JSON API or piwheels - if a hash cannot be fetched here, the line is written as a TODO the test reports rather than an unhashed pin; the gateway checked out at its pinned commit; liblc3 and the Vosk model fetched and checked by sha256 where the design names them, or listed as TODO with the URL; the anthropic SDK); systemd units for the gateway and the runtime (python3 -m build.lofi.runtime.lofi_runtime --live --config /etc/arglasses/live.yaml; Restart=on-failure; EnvironmentFile=/etc/arglasses/claude.env with mode 0600 holding ANTHROPIC_API_KEY and ARGLASSES_CLAUDE_MODEL); a procedure picker (a small CLI or tap/voice menu that writes the selected procedure id into the config); a long-tap safe shutdown hook; uninstall.sh. In build/lofi/wiring/ add a note that the G2 Rx feed is unknown until M17. Builder-slot rules (CYCLE.md 'Builder slot'): own only the listed paths, write no MEASURED: src and edit no src anywhere, attach nothing to a rated protector, and every test must pass without hardware or network (a missing optional dependency such as anthropic, picamera2 or aiohttp skips that test with pytest.importorskip; never pip-install into the repository). No Claude model id string may appear anywhere in the repository: the model id comes only from the runtime config file or the ARGLASSES_CLAUDE_MODEL environment variable, the example config says '<set to a current Claude model id>', and tests use the fake id 'test-model'. If the Skill tool lists claude-api, read it before writing Claude-client code. Read hosts against cycle/refused_hosts.txt before any fetch.",
+   "acceptance": "Tests: every requirements.lock line is name==version plus at least one --hash=sha256 (or a counted TODO list that the test prints); every unit file parses (configparser) and, if systemd-analyze is available, systemd-analyze verify passes on a temp copy with paths stubbed; bash -n passes on every script and shellcheck passes if installed (skip otherwise); the key file is created 0600; python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Makes the unit bootable headless once delivered."
+  },
+  {
+   "id": "lofi-firstcatch-kit",
+   "role": "builder",
+   "n_scouts": 2,
+   "title": "Side lane (LoFi builder, critique c005 #3 builder half): first-catch kit - printable labels and lookalikes at char_mm, seeded WL-2 water-only runs, table-top rig definition",
+   "owned_files": [
+    "build/lofi/firstcatch/",
+    "build/lofi/tests/test_lofi_firstcatch.py"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (finding 3 and its proposal)",
+    "bench/render.py",
+    "bench/lookalike.py",
+    "assistant/procedures/ (WL-2 and its labels)",
+    "designs/lofi/design.md (section 8 measurement rows, wear gate)",
+    "designs/lofi/params.yaml",
+    "build/lofi/README.md"
+   ],
+   "scouts": [
+    "From the repo: every label, lookalike and char_mm the WL-2 procedure (and the other LoFi procedures) define, where bench/render.py renders text at a physical size, and how cap height is set. Give file:line references.",
+    "Printing small text labels at exact physical sizes for vision tests: printer DPI, cap-height vs font-size relation for common fonts (DejaVu Sans), PDF at 1:1 scale with a scale ruler, and the accuracy one can expect from a home laser or inkjet printer. URLs."
+   ],
+   "targets": [
+    "R-AI (no score change; first catch on the built unit)"
+   ],
+   "backlog_ids": [
+    "critique c005 #3"
+   ],
+   "instructions": "Create build/lofi/firstcatch/: labels.py prints each LoFi procedure's labels and lookalikes at their char_mm (via bench/render.py) to a 1:1 PDF or PNG sheet with a scale ruler and a cut line; seeds.py defines a water-only WL-2 subset with the seeded errors wrong_stock and vol_t1 (10 seeded and 10 clean runs, each with its seed, the procedure id and the expected ALERT before mix1 or none) as a YAML run sheet; rig.md describes stage (A), a table-top rig (carrier on a stand at 400 mm, G2 on a stand, a phone camera behind the lens to record the display) and stage (B), worn once the user's wear gate opens; the pass rule is an ALERT on the lens before mix1 in at least 9 of 10 seeded runs with the false ALERTs in 10 clean runs stated (the 9 of 10 is ASSUMED, named so). Do not edit designs/ (the M30 design row is a planner item); write a draft of the M30 row text in build/lofi/firstcatch/M30_row_draft.md for the designer. Builder-slot rules (CYCLE.md 'Builder slot'): own only the listed paths, write no MEASURED: src and edit no src anywhere, attach nothing to a rated protector, and every test must pass without hardware or network (a missing optional dependency such as anthropic, picamera2 or aiohttp skips that test with pytest.importorskip; never pip-install into the repository). No Claude model id string may appear anywhere in the repository: the model id comes only from the runtime config file or the ARGLASSES_CLAUDE_MODEL environment variable, the example config says '<set to a current Claude model id>', and tests use the fake id 'test-model'. If the Skill tool lists claude-api, read it before writing Claude-client code. Read hosts against cycle/refused_hosts.txt before any fetch.",
+   "acceptance": "A test renders each label and checks that rendered cap height equals char_mm within 2% at the sheet's DPI; the run sheet loads and every seeded run names an error the WL-2 procedure defines; the sheet generator runs without network; python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Gives the user a printable kit and a pass rule for the first catch on delivery."
+  },
+  {
+   "id": "site-sop-authoring",
+   "role": "engineer",
+   "n_scouts": 2,
+   "title": "Side lane (engineer, critique c005 #7 and #6 tool half): site SOP authoring - validate CLI, label enrolment, SOP-to-procedure draft with an approved-data document and revision on every value cue",
+   "owned_files": [
+    "assistant/authoring/",
+    "assistant/tests/test_authoring.py",
+    "sites/README.md",
+    "sites/example/"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (findings 6 and 7)",
+    "assistant/procedure.py",
+    "assistant/procedures/ (all)",
+    "assistant/engine.py",
+    "assistant/guard.py",
+    "build/lofi/runtime/lofi_cue_render.py",
+    "research/ (the real SOP notes the critique cites)"
+   ],
+   "scouts": [
+    "From the repo: the procedure YAML schema procedure.validate enforces (step and error keys, value checks, labels, verify lists), how cue text is built from field keys (lofi_cue_render and engine), and where approved-data document or revision fields could live without changing the scored set (Rule 3: assistant/procedure.py and assistant/procedures/ are rule inputs). file:line references.",
+    "How aviation maintenance task cards and lab SOPs identify approved data (AMM chapter-section-subject, revision number and date; SOP document number and version) and what a cue must quote so a technician can trace a value (14 CFR 43.13(a), AC 43.13-1B, FAA Order 8900.1 approved data definitions). URLs readable here (www.ecfr.gov, drs.faa.gov are reachable)."
+   ],
+   "targets": [
+    "coverage (no score change)"
+   ],
+   "backlog_ids": [
+    "B-10",
+    "critique c005 #6",
+    "critique c005 #7"
+   ],
+   "instructions": "Create assistant/authoring/ (a package with __main__): 'validate <file>' runs procedure.validate on a site file and prints errors with line numbers; 'enroll-labels <csv or dir>' builds a site label list (text, lookalikes, char_mm) from a CSV or photographed labels already OCR'd to text; 'draft <sop.txt>' turns SOP text into a draft procedure YAML through an optional Claude call (injected client, model id from config only, mocked in tests) or a rule-based fallback, and marks every value 'needs review'; every value step in a draft carries source: {doc, revision, section} and the cue renderer helper in this package formats 'per <doc> rev <revision> <section>' instead of raw field keys. Site files live under sites/<site>/procedures/, which no scored block loads (write sites/README.md saying so and give one example site). Do not edit assistant/procedure.py, assistant/procedures/ or the engine: propose the schema change (a source block on value steps; cue text from it) as a follow-up with the Rule 3 run it needs. No Claude model id string anywhere in the repository; tests use 'test-model'; no network in tests.",
+   "acceptance": "Tests: validate reports a known bad file's errors and passes a good one; enroll-labels round-trips a CSV; draft on a short SOP fixture with a fake client yields a file that procedure.validate accepts and whose value steps all carry doc and revision; the cue helper never prints a raw field key; procedure.load_all() ids are unchanged (scored set untouched); python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Lets a site load its own SOP and labels and makes value cues traceable to approved data."
+  },
+  {
+   "id": "human-subjects-data-sheet",
+   "role": "researcher",
+   "n_scouts": 3,
+   "title": "Side lane (researcher-writer, critique c005 #9 and #12): human-subjects approval path and people budget; a site data-handling sheet for both tiers",
+   "owned_files": [
+    "research/human-subjects-path.md",
+    "data/human-subjects.yaml",
+    "designs/data-handling.md"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (findings 9 and 12)",
+    "research/pilot-protocol.md",
+    "designs/lofi/design.md (cloud images, egress)",
+    "designs/hifi/design.md",
+    "cycles/c003/rule-review/ (P6)",
+    "STATE.md (user decisions)",
+    "data/ records on cloud egress if any"
+   ],
+   "scouts": [
+    "Human-subjects review for a small workplace pilot that records video and audio of workers (wet lab and aircraft maintenance) with an AI assistant: when 45 CFR 46 applies and when it does not (non-federally funded, QI vs research), commercial/independent IRB options and their typical fees and turnaround (e.g. WCG, Advarra, Sterling), exempt categories, consent for video and audio, deception, data retention, and cloud images. Give URLs (www.ecfr.gov and www.hhs.gov pages; IRB vendor fee pages if readable) and tag extracts UNVERIFIED.",
+    "Anthropic API data handling for images sent by an application: default retention, zero-data-retention availability, whether API inputs are used for training, regions, and the commercial terms or privacy pages that state it. URLs from anthropic.com, docs.anthropic.com, privacy.claude.com or trust.anthropic.com (check refused_hosts first).",
+    "What a lab or MRO site's IT/security review asks for before allowing a camera wearable that uploads images to a cloud API: data inventory, retention, encryption in transit and at rest, access control, incident response, CUI/ITAR/export-controlled data in aviation maintenance, HIPAA/PHI if a clinical lab, and 21 CFR Part 11 if GxP records. URLs and the specific clauses."
+   ],
+   "targets": [
+    "field readiness (no score change)"
+   ],
+   "backlog_ids": [
+    "critique c005 #9",
+    "critique c005 #12"
+   ],
+   "instructions": "Write research/human-subjects-path.md (the decision tree for whether the program's pilots need IRB review, the cheapest compliant path, consent and retention terms, a people budget with sources replacing the ASSUMED ~$22k where possible, and the decisions only the user can make) and data/human-subjects.yaml (records with specs, each {v, src} under the program's source rules). Write designs/data-handling.md: a one-to-two-page sheet a site could approve, per tier - what is captured (image rate per design: LoFi one image every 5 s, etc. from the design files), what leaves the device and to whom, retention and deletion, the egress switch (P6), redaction, access, incident handling, what is never captured; list the open user and site decisions. Follow BRIEF source rules: every number has a source; extracts are UNVERIFIED; do not fetch refused hosts. Do not edit design.md files.",
+   "acceptance": "python3 -m calc.sources reports no error in data/human-subjects.yaml; every number in the two markdown files has a source or says ASSUMED; the data sheet covers both tiers and names the P6 egress decision; python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Unblocks the IRB/people-budget and site-approval decisions that every MEASURED AI row depends on."
+  },
+  {
+   "id": "rx-wearers",
+   "role": "researcher",
+   "n_scouts": 2,
+   "title": "Side lane (researcher, critique c005 #10): spectacle and presbyopic wearers - Rx options for the G2 and the HiFi goggle, costs, return terms, and a pilot inclusion rule",
+   "owned_files": [
+    "research/rx-wearers.md",
+    "data/rx-options.yaml"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (finding 10)",
+    "research/display-human-factors.md",
+    "data/g2-display-path.yaml",
+    "research/pilot-protocol.md (inclusion criteria)",
+    "designs/lofi/bom.csv",
+    "designs/hifi/design.md (goggle, OTG)",
+    "data/eye-protection-integration.yaml"
+   ],
+   "scouts": [
+    "Even Realities G2 prescription options: the Rx range, price, lead time, whether Rx units are returnable, clip-in or insert alternatives, and whether a plano G2 can be worn over spectacles or under OTG safety goggles. Use search extracts (evenrealities.com is refused: tag UNVERIFIED) and readable reviews.",
+    "Z87.1 OTG (over-the-glasses) goggles and Rx inserts for safety goggles; presbyopia and near-vision demands at 300-600 mm working distance in pipetting and torque work; share of the working-age population (40-65) that needs near correction. URLs, tag extracts UNVERIFIED."
+   ],
+   "targets": [
+    "R-BUD-1 context, inclusion (no score change)"
+   ],
+   "backlog_ids": [
+    "critique c005 #10"
+   ],
+   "instructions": "Write research/rx-wearers.md and data/rx-options.yaml: options per tier for spectacle and presbyopic wearers with costs and return terms, the effect on the LoFi $1,000 cap (the critique computes $984.27 + $159 = $1,143.27: verify against the current BOM), the pilot inclusion rule that should replace 'without spectacles', and the user decisions. Follow BRIEF source rules. Do not edit designs/ or research/pilot-protocol.md; list proposed edits as follow-ups.",
+   "acceptance": "python3 -m calc.sources reports no error in data/rx-options.yaml; every number has a source or says ASSUMED; python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Turns an untracked exclusion into a costed option set and an inclusion rule."
+  },
+  {
+   "id": "hifi-goggle-fit-cad",
+   "role": "builder",
+   "n_scouts": 2,
+   "title": "Side lane (HiFi builder, critique c005 #15): parametric head-unit frame CAD inside the goggle envelope, with the goggle's unpublished inner size as measured parameters and a measurement procedure",
+   "owned_files": [
+    "build/hifi/cad/",
+    "build/hifi/tests/test_hifi_cad.py",
+    "build/hifi/README.md"
+   ],
+   "read_first": [
+    "cycles/c005/critique.md (finding 15)",
+    "designs/hifi/design.md",
+    "designs/hifi/params.yaml",
+    "designs/hifi/bom.csv",
+    "data/eye-protection-integration.yaml",
+    "data/hifi-parts.yaml",
+    "build/lofi/cad/ (the LoFi build123d CAD and its tests, as the pattern)",
+    "build/hifi/registration/"
+   ],
+   "scouts": [
+    "The HiFi goggle named in designs/hifi/bom.csv (the S3970HS or its replacement): published outer and inner dimensions, lens geometry, strap, OTG volume, and whether it is discontinued; any CAD or 3D scan available. Tag search extracts UNVERIFIED.",
+    "The HiFi optics and electronics envelopes from data/hifi-parts.yaml (display module, Picus driver board, OAK-FFC camera modules): dimensions in mm with sources, and which parts must sit inside the goggle vs on the strap or belt. file:line references."
+   ],
+   "targets": [
+    "R-WER (no score change; build readiness)"
+   ],
+   "backlog_ids": [
+    "B-87",
+    "critique c005 #15"
+   ],
+   "instructions": "Create build/hifi/cad/ following the LoFi build123d pattern: a parametric frame that holds the HiFi display and camera modules, with the goggle inner envelope (width, height, depth, lens-to-eye distance) as named parameters whose values are ASSUMED until measured; a fit check that reports the clearance per axis for the current parameter set and flags interference; a measure_goggle.md procedure the user follows with calipers on a delivered goggle (which dimensions, how, tolerance) whose results go into a parameters file; a DRYRUN mass estimate per part. If build123d is unavailable the tests skip. Builder-slot rules (CYCLE.md 'Builder slot'): own only the listed paths, write no MEASURED: src and edit no src anywhere, attach nothing to a rated protector, and every test must pass without hardware or network (a missing optional dependency such as anthropic, picamera2 or aiohttp skips that test with pytest.importorskip; never pip-install into the repository). No Claude model id string may appear anywhere in the repository: the model id comes only from the runtime config file or the ARGLASSES_CLAUDE_MODEL environment variable, the example config says '<set to a current Claude model id>', and tests use the fake id 'test-model'. If the Skill tool lists claude-api, read it before writing Claude-client code. Read hosts against cycle/refused_hosts.txt before any fetch.",
+   "acceptance": "Tests: the frame builds for the current parameters; the fit check reports per-axis clearance and fails on a fixture envelope that is too small; the mass manifest begins DRYRUN; python3 -m pytest -q passes.",
+   "expected_effect": "No score change. Turns the open 'does it fit inside the goggle' risk into a measured go/no-go once a goggle is in hand."
+  }
+ ]
+}
