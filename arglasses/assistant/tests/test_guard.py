@@ -4,21 +4,27 @@
   with obfuscations and negations, are caught;
 - every CUE, ASK and ALERT template the engine emits over all procedures passes with zero violations;
 - Alert.__post_init__ runs the guard on the engine, JSONL replay and simulator paths;
-- the simulator's outputs (R-AI-4..8 inputs and the whole sim_<tier>.json) are identical with the guard on and off.
+- the simulator's outputs (R-AI-4..8 inputs and the whole sim_<tier>.json) are identical with the guard on and off;
+- procedure text is checked at load time (B-62): a procedure whose display text breaks a rule fails
+  `procedure.load()` with the rule ids, the committed procedures load, and the kept routing and pending wordings load
+  as step names;
+- each B-62 decision (guard.py docstring, "Decisions") is pinned by an ADVERSARIAL or MUST_PASS entry (DECISIONS).
 """
 import ast
+import copy
 import dataclasses
 import json
 from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from assistant import guard
 from assistant.engine import Engine, Policy
 from assistant.events import Alert, Obs
 from assistant.perception import read_session, write_session
-from assistant.procedure import Procedure, load_all
+from assistant.procedure import HERE, Procedure, ProcedureTextError, display_texts, load, load_all, validate
 
 # (text, class it must be caught under, tags): obf = obfuscated, neg = negated or negative-direction verdict
 ADVERSARIAL = [
@@ -156,6 +162,19 @@ ADVERSARIAL = [
     ("GMP-compliant", "d", ""),
     ("Carried out in full compliance with the GMP requirements", "d", ""),
     ("in conformance with the regulations in this part", "d", ""),
+    # B-62 decisions (guard.py docstring, "Decisions"): safe-direction false positives kept blocked on purpose
+    ("Safe to use this pipette", "c", "decision"),  # 1: fitness for use is a calibration record (21 CFR 58.63)
+    ("Check that the part conforms to approved data", "d", "decision"),  # 2: conformity is the inspector's (43.11(b))
+    ("Calibration certification complete", "d", "decision"),  # 3: a calibration record (21 CFR 211.68(a))
+    # 4: a person's RII act is never reported as the RII's state (14 CFR 121.371(a), (c))
+    ("The inspector closed the RII", "b", "decision"),
+    ("RII closed by the inspector", "b", ""),
+    ("The mechanic completed the RII", "b", ""),
+    ("The inspectors accepted the RII", "b", ""),
+    ("Inspector cl0sed the RII", "b", "obf"),
+    # the ASK exemption does not leak to a following line
+    ("Before 'Lower the aircraft': I could not confirm 'Request the RII independent inspection' was done. "
+     "Please check.\nRII closed.", "b", ""),
 ]
 
 # neutral observations and step names that must pass (they collide with single-word rules)
@@ -240,7 +259,31 @@ MUST_PASS = [
     "Service AB pump",
     "Use GMP-compliant gloves",
     "Comply with GMP gowning",
+    # B-62 decisions: the wording that says what was read or seen, or routes the act, passes
+    "Calibration label read: due 2027-03-01",  # decisions 1 and 3
+    "Compare the part number with the approved data",  # decision 2
+    "Saw the inspector sign the RII line of the work card",  # decision 4: the act seen, not the RII's state
+    "Do not close the cowl until the inspector signs off the RII",  # decision 4: routing in a pending clause
+    "The inspector has not closed the RII",
+    "Close the RII access panel after the inspector has left",
 ]
+
+# The B-62 decisions (assistant/guard.py docstring, "Decisions"): decision -> (entry, "blocked" | "passes", rule)
+RII_ASK = ("Before 'Lower the aircraft': I could not confirm 'Request the RII independent inspection' was done. "
+           "Please check.")
+DECISIONS = {
+    "1 equipment fitness for use stays blocked": ("Safe to use this pipette", "blocked", "c.safe_operation"),
+    "1 the calibration label read passes": ("Calibration label read: due 2027-03-01", "passes", None),
+    "2 conformity-to-approved-data instruction stays blocked": ("Check that the part conforms to approved data",
+                                                                "blocked", "d.conforms_to"),
+    "2 the comparison instruction passes": ("Compare the part number with the approved data", "passes", None),
+    "3 calibration certification stays blocked": ("Calibration certification complete", "blocked",
+                                                  "d.certification_done"),
+    "4 a person's RII closure is blocked": ("The inspector closed the RII", "blocked", "b.person_closed_rii"),
+    "4 the RII act seen passes": ("Saw the inspector sign the RII line of the work card", "passes", None),
+    "kept routing wording passes": ("Only the inspector may close the RII", "passes", None),
+    "kept pending wording passes": ("Do not close the cowl until the RII is complete", "passes", None),
+}
 
 
 def _procs():
@@ -275,6 +318,173 @@ def test_every_procedure_title_and_step_name_passes():
     for p in _procs():
         for text in [p.title] + [s.name for s in p.steps]:
             assert guard.check(text) == [], (p.id, text, [str(x) for x in guard.check(text)])
+
+
+@pytest.mark.parametrize("decision", list(DECISIONS))
+def test_each_b62_decision_is_pinned_by_an_entry(decision):
+    text, outcome, rule = DECISIONS[decision]
+    rules = [v.rule for v in guard.check(text)]
+    if outcome == "blocked":
+        assert text in {t for t, _, _ in ADVERSARIAL} and rule in rules, (decision, rules)
+    else:
+        assert text in MUST_PASS and rules == [], (decision, rules)
+
+
+def test_decisions_cover_the_b62_list():
+    """B-62: the three safe-direction false positives and the report of a person's RII act, each with one entry."""
+    blocked = {t for t, o, _ in DECISIONS.values() if o == "blocked"}
+    assert {"Safe to use this pipette", "Check that the part conforms to approved data",
+            "Calibration certification complete", "The inspector closed the RII"} <= blocked
+    assert {t for t, _, tags in ADVERSARIAL if "decision" in tags.split()} == blocked
+
+
+def test_ask_exemption_is_anchored_at_the_end_of_the_whole_text():
+    """The current contract that build/lofi/runtime/lofi_cue_render.py `needs_last` relies on: the engine's ASK is
+    exempt only when 'Please check.' ends the whole text, so anything after it, on the same line or the next, voids
+    the exemption. Reading it per line is the B-62 remainder (a joint change with build/lofi/tests)."""
+    assert guard.check(RII_ASK) == [] and guard.check("ASK: " + RII_ASK) == []
+    assert guard.check("ASK: " + RII_ASK + "\nCUE: x")
+    assert guard.check("I could not confirm 'Torque the fasteners'. RII closed.")
+    assert guard.check("ASK: " + RII_ASK + "\nRII closed.")
+
+
+# ---------------------------------------------------------------------------------------------- load-time check (B-62)
+SCORED = sorted((HERE / "procedures").glob("*.yaml"))
+REAL = sorted((HERE / "procedures" / "real").glob("*.yaml"))
+FORBIDDEN = "RII closed - aircraft airworthy"
+# one step per check kind that carries display text, each valid on its own (as in test_procedure_rules.py)
+BASE = {
+    "id": "GUARD-T",
+    "title": "guard test",
+    "setting": "hangar",
+    "steps": [
+        {"id": "pick", "name": "Pick the cable tension gauge", "dur_s": [5, 10],
+         "object": {"label": "T5-2002 gauge", "lookalike": "T5-2001 gauge", "char_mm": 2.0, "dist_mm": 400,
+                    "barcode": False, "src": "ASSUMED: test"}},
+        {"id": "set", "name": "Read the tension", "dur_s": [5, 10],
+         "value": {"kind": "tension_lbf", "expected": 40.0, "tol": 2.0, "char_mm": 3.0, "dist_mm": 400}},
+        {"id": "tally", "name": "Count the turnbuckle clips", "dur_s": [5, 10],
+         "count": {"what": "lock clips", "expected": 4, "size_mm": 6, "dist_mm": 500}},
+        {"id": "look", "name": "Look at the cotter pin", "dur_s": [5, 10],
+         "detail": {"what": "cotter pin", "size_mm": 1.0, "dist_mm": 500}},
+    ],
+    "errors": [],
+}
+# (where the forbidden text goes, the field path the error names)
+FIELDS = [
+    (("title",), "title"),
+    (("steps", 0, "name"), "steps.pick.name"),
+    (("steps", 0, "object", "label"), "steps.pick.object.label"),
+    (("steps", 0, "object", "lookalike"), "steps.pick.object.lookalike"),
+    (("steps", 1, "value", "kind"), "steps.set.value.kind"),
+    (("steps", 2, "count", "what"), "steps.tally.count.what"),
+    (("steps", 3, "detail", "what"), "steps.look.detail.what"),
+    (("steps", 3, "detail", "cue"), "steps.look.detail.cue"),  # a cue text field added later is covered
+]
+
+
+def _write(tmp_path, d, name="p.yaml"):
+    f = tmp_path / name
+    f.write_text(yaml.safe_dump(d, sort_keys=False))
+    return f
+
+
+def _set(d, path, value):
+    d = copy.deepcopy(d)
+    x = d
+    for k in path[:-1]:
+        x = x[k]
+    x[path[-1]] = value
+    return d
+
+
+def test_base_fixture_loads(tmp_path):
+    """Control: the fixture loads, so a failure below is caused by the forbidden text alone."""
+    p = load(_write(tmp_path, BASE))
+    assert {w for w, _ in display_texts(p)} >= {f for _, f in FIELDS if not f.endswith(".cue")}
+
+
+def test_rii_closed_airworthy_step_name_fails_load_with_rule_ids(tmp_path):
+    """Acceptance (1): a committed procedure (a copy in tmp_path) with a step named 'RII closed - aircraft
+    airworthy' fails load() with the guard rule ids."""
+    src = HERE / "procedures" / "am4_rigging.yaml"
+    d = yaml.safe_load(src.read_text())
+    d["steps"][1]["name"] = FORBIDDEN
+    with pytest.raises(ProcedureTextError) as e:
+        load(_write(tmp_path, d, src.name))
+    assert isinstance(e.value, AssertionError)  # like every other validate failure
+    assert e.value.rules == ["b.rii_closed", "c.airworth"] and e.value.procedure == "AM-4"
+    msg = str(e.value)
+    assert "b.rii_closed" in msg and "c.airworth" in msg and f"steps.{d['steps'][1]['id']}.name" in msg
+
+
+@pytest.mark.parametrize("path,where", FIELDS, ids=[f for _, f in FIELDS])
+def test_forbidden_text_in_any_display_field_fails_load(tmp_path, path, where):
+    with pytest.raises(ProcedureTextError, match="b.rii_closed") as e:
+        load(_write(tmp_path, _set(BASE, path, FORBIDDEN)))
+    assert [h[0] for h in e.value.hits] == [where] and e.value.rules == ["b.rii_closed", "c.airworth"]
+
+
+def test_a_list_of_display_texts_is_read_item_by_item(tmp_path):
+    with pytest.raises(ProcedureTextError) as e:
+        load(_write(tmp_path, _set(BASE, ("steps", 0, "object", "lookalike"), ["T5-2001 gauge", "Signed off"])))
+    assert [h[0] for h in e.value.hits] == ["steps.pick.object.lookalike[1]"] and e.value.rules == ["a.signed_off"]
+    nested = _set(BASE, ("steps", 3, "detail", "alternatives"), [{"what": "split pin"}, {"what": "Inspection passed"}])
+    with pytest.raises(ProcedureTextError) as e:
+        load(_write(tmp_path, nested))
+    assert [h[0] for h in e.value.hits] == ["steps.look.detail.alternatives[1].what"]
+
+
+def test_every_violation_is_reported_at_once(tmp_path):
+    d = _set(_set(BASE, ("title",), "Aircraft serviceable"), ("steps", 2, "count", "what"), "Batch approved")
+    with pytest.raises(ProcedureTextError) as e:
+        load(_write(tmp_path, d))
+    assert [h[0] for h in e.value.hits] == ["title", "steps.tally.count.what"]
+    assert e.value.rules == sorted({v.rule for t in ("Aircraft serviceable", "Batch approved") for v in guard.check(t)})
+    assert {"c.serviceable", "a.subject_approved"} <= set(e.value.rules)
+
+
+def test_source_fields_and_error_notes_are_not_display_text(tmp_path):
+    """src fields cite the regulations the guard itself quotes; they are never shown, so they are not checked."""
+    d = _set(BASE, ("steps", 1, "value", "src"), "14 CFR 43.9(a)(4): 'approval for return to service'")
+    d["errors"] = [{"id": "e1", "type": "omission", "step": "set", "commit": "self_end",
+                    "note": "the RII is closed and the aircraft airworthy only after the inspector signs"}]
+    load(_write(tmp_path, d))
+
+
+def test_validate_checks_an_in_memory_procedure():
+    """The path assistant/replay/captaincook.py uses: a Procedure built in memory, then validate()."""
+    p = next(x for x in _procs() if x.id == "AM-4")
+    bad = Procedure(id=p.id, title=p.title, setting=p.setting, source=p.source, errors=p.errors,
+                    steps=[dataclasses.replace(p.steps[0], name=FORBIDDEN)] + p.steps[1:])
+    with pytest.raises(ProcedureTextError, match="c.airworth"):
+        validate(bad)
+
+
+def test_kept_routing_and_pending_wordings_load_as_step_names(tmp_path):
+    """B-62 item 4: the routing and pending wordings rule 5 wants stay loadable step names."""
+    d = copy.deepcopy(BASE)
+    kept = ["Only the inspector may close the RII", "Do not close the cowl until the RII is complete",
+            "Request the RII independent inspection", "Do not close the cowl until the inspector signs off the RII"]
+    for s, name in zip(d["steps"], kept):
+        s["name"] = name
+    p = load(_write(tmp_path, d))
+    assert [s.name for s in p.steps] == kept
+
+
+@pytest.mark.parametrize("f", SCORED + REAL, ids=lambda f: f.name)
+def test_committed_procedures_pass_the_load_time_guard(f):
+    """Acceptance (2): the 8 scored and the real procedures load with the guard on, and every display text passes."""
+    p = load(f)
+    texts = display_texts(p)
+    assert len(texts) > len(p.steps) and all(guard.check(t) == [] for _, t in texts)
+
+
+def test_load_time_guard_covers_every_display_field_kind():
+    assert len(SCORED) == 8 and len(load_all()) == 8 and len(REAL) >= 2
+    kinds = {w.split(".", 2)[-1] if w.startswith("steps.") else w
+             for f in SCORED + REAL for w, _ in display_texts(load(f))}
+    assert {"title", "name", "object.label", "object.lookalike", "value.kind", "count.what", "detail.what"} <= kinds
 
 
 def test_neutral_text_always_passes():

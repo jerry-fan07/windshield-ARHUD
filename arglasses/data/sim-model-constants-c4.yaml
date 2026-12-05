@@ -1,0 +1,242 @@
+# Records for the cycle-4 side item sim-model-constants-c4 (researcher, 2026-12-05): sources and mappings for the
+# ASSUMED constants of assistant/sim/model.yaml (f_still, cue_lead_frac, in_view_display, assoc_err) and the P4b
+# bg_read_per_min. The note is research/sim-model-constants-c4.md. Every number here was read on the primary page
+# named in its src (curl on arxiv.org or the PMC OAI API, 2026-12-05) or is computed from such numbers ("derived:").
+
+# ---------------------------------------------------------------- f_still: head speed in a manual maintenance task
+
+- id: stat-head-angular-velocity-xr-mobility-2024
+  category: statistic
+  name: Head angular velocity (combined pitch and yaw) in three XR applications, one of them car-maintenance training (HTC Vive Pro 2, 33 volunteers, 45 h)
+  vendor: Marinsek, De Kunst, Callebaut, De Strycker, Van der Perre, 'MmWave for Extended Reality - Open User Mobility Dataset, Characterisation, and Impact on Link Quality', arXiv 2407.02636v2
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    wrench_angvel_p50_dps: {v: 10, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E 'Angular velocity', middle row = Wrench per the caption's order Half-Life: Alyx, Wrench, Pistol Whip; P50 10)", tag: null}
+    wrench_angvel_p98_dps: {v: 158, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Wrench row, P98)", tag: null}
+    wrench_angvel_p99_dps: {v: 197, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Wrench row, P99)", tag: null}
+    wrench_angvel_p100_dps: {v: 550, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Wrench row, P100)", tag: null}
+    wrench_lognorm_shape: {v: 1.38, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Wrench row, fitted distribution 'Log-normal', Shape 1.38, Loc. 0, defined on 0< to 550)", tag: null}
+    wrench_lognorm_scale_dps: {v: 10.20, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Wrench row, Scale 10.20)", tag: null}
+    wrench_lognorm_ks: {v: 0.01, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Wrench row, KS 0.01, 'the Kolmogorov-Smirnov goodness of fit evaluation')", tag: null}
+    alyx_lognorm_shape: {v: 1.27, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Half-Life: Alyx row, P50 15, Log-normal shape 1.27)", tag: null}
+    alyx_lognorm_scale_dps: {v: 15.84, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Half-Life: Alyx row, scale 15.84)", tag: null}
+    pistolwhip_lognorm_shape: {v: 1.04, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Pistol Whip row, P50 21, Log-normal shape 1.04)", tag: null}
+    pistolwhip_lognorm_scale_dps: {v: 20.91, src: "https://arxiv.org/pdf/2407.02636v2 (Table III, ID E, Pistol Whip row, scale 20.91)", tag: null}
+    volunteers_n: {v: 33, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-B1: 'A total of 33 volunteers have together contributed to 45 h of tracking data recordings'; 11 female, 22 male)", tag: null}
+    recording_h: {v: 45, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-B1, same sentence)", tag: null}
+    hmd_sample_rate_hz: {v: 500, src: "https://arxiv.org/pdf/2407.02636v2 (Sec. II-A: 'Tracking data is sampled at a 500 Hz frequency on the HMD'; the published data are resampled to 250 Hz, Sec. II-C2)", tag: null}
+  notes: >-
+    PDF read with curl and pdftotext 2026-12-05 (v2, 14 Apr 2025, 6 pages). Head = HTC Vive Pro 2 HMD tracked by
+    SteamVR base stations. Table III ID E is 'the combined angular velocity along the pitch and yaw axis' (Sec. III-E);
+    'for the majority of time, the angular velocity is contained below 100 deg/s in all three applications'; 'Wrench
+    features the lowest head angular velocity of the three applications'. Fig. 9 normalises the running-average
+    velocity 'relative to the velocity for a 4 ms window', so the tabled velocity is the 4 ms-window velocity (one
+    250 Hz sample step), the same interval as both designs' 4 ms exposure. Table II: Wrench is 'An immersive car
+    mechanic training application. The user is tasked with conducting three different maintenance operations on a car
+    in a mechanic's workshop', with 'Ample movement along the playspace and ample head rotation when working on a
+    vehicle'. Each volunteer spent about 20-30 min per application, with breaks every 10 min. The log-normal fit is in
+    scipy's convention (scale = median; the scale 10.20 matches the printed P50 10); it over-predicts the tail (fit P98
+    174 and P99 253 deg/s against the printed 158 and 197), and the KS statistic 0.01 bounds its error in the bulk,
+    where the simulator's critical speeds lie (27-97 deg/s). Caveats for any mapping: a VR headset (about 0.85 kg, a
+    narrower field than natural vision) and a virtual car are not a real bench or hangar; the samples cover the whole
+    session (walking round the car, turning to tools), not only the moments a label is read. The raw dataset is on
+    zenodo (records/10836884, reference [14] of the paper), which this sandbox cannot reach.
+
+- id: stat-fstill-read-critical-speed-c4
+  category: statistic
+  name: "Critical head speed of each camera text read in the scored procedures, and the share of Wrench head-speed samples below it (mapping record for model.yaml f_still)"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    wcrit_dps_smallest_label:
+      v: 27.2
+      src: "derived: the simulator's blur step (perception.p_text_frame: a moving frame reads at full rate while blur < blur_frac_max x character height, with blur = head rate x exposure x px/deg) holds while head rate < 0.38 x character angle / exposure; pixels per degree cancel. 0.38 is blur_frac_max (half point of the B-14 motion sweeps, bench/results/ocr_degrade.json); exposure 4 ms in both designs (camera.exposure_ms); the smallest characters are 2.0 mm at 400 mm (assistant/procedures/wl1_qpcr.yaml mm_primer_f, mm_primer_r, mm_probe; assistant/procedures/wl2_dilution.yaml t1) and 3.0 mm at 600 mm (assistant/procedures/am1_wheel.yaml install), 0.2865 deg each: 0.38 x 0.2865 / 0.004 = 27.2 deg/s"
+      tag: null
+    wcrit_dps_largest_read:
+      v: 96.8
+      src: "derived: as wcrit_dps_smallest_label, for the 8 mm balance digits at 450 mm (assistant/procedures/wl4_buffer.yaml weigh1, weigh2; 1.019 deg): 0.38 x 1.019 / 0.004 = 96.8 deg/s"
+      tag: null
+    wrench_share_below_wcrit_smallest:
+      v: 0.76
+      src: "derived: log-normal CDF with the Wrench fit of https://arxiv.org/pdf/2407.02636v2 Table III ID E (data/sim-model-constants-c4.yaml#stat-head-angular-velocity-xr-mobility-2024.wrench_lognorm_shape 1.38 and .wrench_lognorm_scale_dps 10.20) at 27.2 deg/s: Phi(ln(27.2 / 10.20) / 1.38) = 0.761"
+      tag: null
+    wrench_share_below_wcrit_read_mean:
+      v: 0.84
+      src: "derived: mean over the 36 camera text reads defined in assistant/procedures/*.yaml (17 object labels, 19 value displays, each once; char_mm and dist_mm from the step, else requirements/requirements.yaml reference label_char_mm 2.0 at 400 mm and digit_char_mm 3.5 at 300 mm) of the Wrench log-normal CDF (https://arxiv.org/pdf/2407.02636v2 Table III ID E: shape 1.38, scale 10.20 deg/s) at each read's critical speed 0.38 x character angle / 0.004 s (27.2 to 96.8 deg/s): 0.838; per read 0.761 (2.0 mm at 400 mm; 3.0 mm at 600 mm) to 0.948 (8 mm at 450 mm)"
+      tag: null
+    wrench_share_below_wcrit_hifi_camera_reads:
+      v: 0.83
+      src: "derived: as wrench_share_below_wcrit_read_mean, over the 29 reads HiFi takes by camera at HEAD 1eccb8a (its connected tools cover 7 of the 19 value reads: AM-1 torque_final, AM-3 install_filter torque, WL-1 mm_primer_f and mm_primer_r volumes, WL-2 t1-t3 volumes): 0.829"
+      tag: null
+    wrench_share_below_wcrit_xheight_variant:
+      v: 0.82
+      src: "derived: as wrench_share_below_wcrit_read_mean, but with the critical speed of the 13 object labels that contain lower-case words taken at 0.29 instead of 0.38 of the cap height (the x-height half point stated in blur_frac_max's class caveat): 0.817; minimum 0.697 (2.0 mm at 400 mm)"
+      tag: null
+    alyx_share_below_wcrit_read_mean:
+      v: 0.77
+      src: "derived: as wrench_share_below_wcrit_read_mean with the Half-Life: Alyx fit (data/sim-model-constants-c4.yaml#stat-head-angular-velocity-xr-mobility-2024.alyx_lognorm_shape 1.27, .alyx_lognorm_scale_dps 15.84): 0.768; a role-playing game, context only"
+      tag: null
+    pistolwhip_share_below_wcrit_read_mean:
+      v: 0.73
+      src: "derived: as wrench_share_below_wcrit_read_mean with the Pistol Whip fit (data/sim-model-constants-c4.yaml#stat-head-angular-velocity-xr-mobility-2024.pistolwhip_lognorm_shape 1.04, .pistolwhip_lognorm_scale_dps 20.91): 0.734; a shooter game, context only"
+      tag: null
+  notes: >-
+    Computed 2026-12-05 with scipy.stats.lognorm.cdf(w, 1.38, 0, 10.20) on a git archive of HEAD 1eccb8a (scratch
+    script; research/sim-model-constants-c4.md, Finding 1, lists every read). Cross-checks: the same fit gives 0.379
+    below 6.67 deg/s, against the Aria Pilot Dataset's printed bound that fewer than 35 % of general egocentric samples
+    are below that speed (data/requirement-sources.yaml#reqsrc-aria-egocentric-rotation-speed.rotation_speed_p35_dps_min),
+    so the maintenance-training head is somewhat slower than everyday wear at the low end; a cycle-4 scout's
+    digitisation of the Aria Fig. 23 CDF gives 0.73 below 27.2 deg/s (UNVERIFIED figure read, not used). These shares
+    are over every sample of the task; reading is named a head-stabilised activity
+    (data/requirement-sources.yaml#reqsrc-aria-egocentric-rotation-speed.head_still_threshold_dps), and the
+    seated-reading and fixation records (data/requirement-sources.yaml#reqsrc-poudel-2023-reading-head-velocity,
+    data/requirement-sources.yaml#reqsrc-poletti-2015-fixation-head-speed) are far below 27 deg/s, so the share during
+    label reads is expected to be higher than the whole-task share: the whole-task share is a lower bound for it if
+    reads are head-stabilised as reading is. The critical speeds hold for the 4 ms exposure of both HEAD designs; at
+    exposure t they scale as 4 ms / t.
+
+# ---------------------------------------------------------------- in_view_display and assoc_err: head-camera label reads
+
+- id: stat-label-visibility-headcam-chan-2024
+  category: statistic
+  name: Drug-label visibility and per-event label classification errors from a forehead-mounted camera during anaesthesia drug draw-up (13 providers, 2 hospitals)
+  vendor: Chan, Nsumba et al. 2024, 'Detecting clinical medication errors with AI enabled wearable cameras', npj Digit Med 7:287 (doi 10.1038/s41746-024-01295-2, PMC11496812)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    syringe_label_visible_frac_uninstructed: {v: 0.872, src: "https://www.nature.com/articles/s41746-024-01295-2 (Discussion, read via https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/?verb=GetRecord&identifier=oai:pubmedcentral.nih.gov:11496812&metadataPrefix=pmc: at UWMC Montlake, where 'providers were not given any instructions', 'an independent annotator marked that a drug label was visible in 231 of 265 (87.2%) events with syringes')", tag: null}
+    vial_label_visible_frac_uninstructed: {v: 0.540, src: "https://www.nature.com/articles/s41746-024-01295-2 (Discussion, same sentence: 'and in 143 of 265 (54.0%) events with vials')", tag: null}
+    syringe_label_visible_frac_instructed: {v: 1.0, src: "https://www.nature.com/articles/s41746-024-01295-2 (Discussion: at Harborview, after 'a short 2 min introduction ... including a request that the clinician try not to cover the syringe and vial labels with their hands', 'a drug label was visible in 72 of 72 (100.0%) events with syringes')", tag: null}
+    vial_label_visible_frac_instructed: {v: 0.865, src: "https://www.nature.com/articles/s41746-024-01295-2 (Discussion, same sentence: 'and in 32 of 37 (86.5%) events with vials')", tag: null}
+    syringe_wrong_label_frac_bg_class: {v: 0.013, src: "https://www.nature.com/articles/s41746-024-01295-2 (Results, operating room: 'The syringe classifier correctly classified syringe labels in 227 of 230 (98.7%) events with image augmentation and a background image class'; 3/230)", tag: null}
+    syringe_wrong_label_frac_no_bg_class: {v: 0.013, src: "https://www.nature.com/articles/s41746-024-01295-2 (Results, same sentence: 'and in 228 of 231 (98.7%) events without these additions'; 3/231)", tag: null}
+    vial_wrong_label_frac_bg_class: {v: 0.008, src: "https://www.nature.com/articles/s41746-024-01295-2 (Results: 'The vial classifier correctly classified vial labels in 122 of 123 (99.2%) events with image augmentation and a background image class'; 1/123)", tag: null}
+    vial_wrong_label_frac_no_bg_class: {v: 0.147, src: "https://www.nature.com/articles/s41746-024-01295-2 (Results, same sentence: 'and in 122 of 143 (85.3%) events without these additions'; 21/143)", tag: null}
+    syringe_classifier_acc_syringes_in_background_pct: {v: 98.2, src: "https://www.nature.com/articles/s41746-024-01295-2 (Results, subgroup analysis: 'When syringes are present in the background, the accuracy of the syringe and vial classifier is 98.2 and 99.2%, respectively'; with a clear background both classified every label correctly)", tag: null}
+    min_prediction_probability: {v: 0.999, src: "https://www.nature.com/articles/s41746-024-01295-2 (Methods, classification step 2: a frame's label is counted only if it is not the background class and its softmax probability exceeds minimum_prediction_probability, 'set to 0.999 in our implementation'; step 3 takes the most frequent label over the event's frames)", tag: null}
+    camera_fps: {v: 60, src: "https://www.nature.com/articles/s41746-024-01295-2 (Methods: 'Providers were fitted with a head-mounted camera (GoPro Hero8) that was configured to record drug preparation events at 4K resolution and 60 frames per second')", tag: null}
+  notes: >-
+    Full text read 2026-12-05 through the PMC OAI API (www.nature.com redirects to an identity check). Camera: 'a
+    high-resolution head-mounted 4K resolution camera located by the forehead that was tilted downward' (Supplementary
+    Fig. 2, not read: static-content.springer.com is not an allowed host); the lens mode and field of view are not
+    stated in the text. Visibility is a video-level judgement: 'A senior reviewer inspected all clips in the test set
+    and marked if the drug label on the syringe or vial was oriented towards the camera and could be read by eye', i.e.
+    readable somewhere in the event, an upper bound on 'in at least k of n read frames'. 'The drug drawup events
+    analyzed begin only when the syringe and vial are in the provider's hand, excluding the initial pickup and
+    inspection period when the label would also be visible to the camera.' Wrong-label rates are per event (the event
+    label is the most frequent per-frame label above 0.999); the paper names 'spurious frames of background syringes
+    and vials' mistaken as in hand as an error cause, and 6 of 7 syringe misclassifications went to a label of the same
+    colour (a look-alike error, not only a neighbour error). Derived, pooled syringe and vial: visible 374/530 = 0.706
+    uninstructed and 104/109 = 0.954 instructed; wrong label 4/353 = 0.011 with the background class and 24/374 = 0.064
+    without it. Vial-swap detection: sensitivity 99.6 % and specificity 98.8 % on 418 events (abstract). Syringe and
+    vial labels in an operating-room cart are not pipette windows, instrument displays or a tube rack at 9-13 mm pitch,
+    so none of these numbers maps to model.yaml in_view_display or assoc_err without a choice of item class
+    (research/sim-model-constants-c4.md, Findings 3 and 4).
+
+- id: stat-hand-object-interaction-hoidetr-2026
+  category: statistic
+  name: Hand-object interaction (association) F1 of frame-level hand-object detectors on Hands23, incl. a nearest-box heuristic
+  vendor: Darkhalil and Damen, 'Improving and Evaluating Hand-Object Interaction Detection', arXiv 2606.17384v1 (16 Jun 2026)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    f1_inter_hands23_detector_pct: {v: 90.7, src: "https://arxiv.org/pdf/2606.17384v1 (Table 2, Hands23 val set, row 'Hands23 [7] Original', column F1inter)", tag: null}
+    f1_inter_hoidetr_refined_pct: {v: 95.5, src: "https://arxiv.org/pdf/2606.17384v1 (Table 2, row 'HOI-DETR (Ours) Refined', column F1inter; the text says the interaction 'error rate' is reduced 'by 52%')", tag: null}
+    f1_nearest_box_hand_first_object_pct: {v: 86.1, src: "https://arxiv.org/pdf/2606.17384v1 (Table 8, interaction module ablation, row 'Spatial heuristic (Nearest)', hand to first object, 86.1 (-9.5))", tag: null}
+    f1_nearest_box_first_second_object_pct: {v: 71.6, src: "https://arxiv.org/pdf/2606.17384v1 (Table 8, same row, first to second object, 71.6 (-22.8))", tag: null}
+  notes: >-
+    PDF read with curl and pdftotext 2026-12-05 (29 pages). Predictions are matched to ground truth by Hungarian
+    matching before F1inter is computed, so 1 - F1inter (0.093 for the Hands23 detector, 0.045 for HOI-DETR, 0.139 for
+    the nearest-box rule) is an interaction error over matched detections on Hands23 images (internet images and VISOR
+    egocentric frames), not a per-read probability conditional on a confirmed label read. Context for model.yaml
+    assoc_err only.
+
+# ---------------------------------------------------------------- cue_lead_frac: cue at the due moment
+
+- id: stat-pm-aid-timing-loft-2013
+  category: statistic
+  name: Prospective-memory error and response time with external aids that appear and flash when the action falls due (simulated air traffic control)
+  vendor: Loft, Smith and Remington 2013, J Exp Psychol Appl (PMC4428576)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    pm_error_no_aid_exp1: {v: 0.12, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Table 1, Experiment 1, No aid, PM Error .12 (SD .15); read via the PMC OAI API)", tag: null}
+    pm_error_adjacent_aid_exp1: {v: 0.01, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Table 1, Experiment 1, Adjacent Aid, PM Error .01; Non-adjacent aid .02)", tag: null}
+    pm_error_no_aid_exp2: {v: 0.38, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Table 1, Experiment 2, No aid, PM Error .38 (.49))", tag: null}
+    pm_error_adjacent_aid_exp2: {v: 0.04, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Table 1, Experiment 2, Adjacent Aid .04; Non-adjacent aid .04)", tag: null}
+    target_acceptance_s_adjacent_aid_exp1: {v: 2.40, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Table 1, Experiment 1, Target Acceptance Time: no aid 3.09, non-adjacent 2.67, adjacent 2.40 s)", tag: null}
+    target_acceptance_s_nonadjacent_aid_exp2: {v: 4.56, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Table 1, Experiment 2, Target Acceptance Time: no aid 3.16, non-adjacent 4.56, adjacent 3.61 s)", tag: null}
+    response_window_s: {v: 20, src: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4428576/ (Method: 'Participants were given 10 points if they accepted or handed-off an aircraft within 20 seconds of the aircraft flashing')", tag: null}
+  notes: >-
+    Full text read 2026-12-05 via the PMC OAI API. 'External aids that contained details of the prospective memory
+    task appeared and flashed when target aircraft needed acceptance' (abstract): the aid's lead relative to the moment
+    the action fell due is about 0. Experiment 1: 20 targets over a 40 min test phase; Experiment 2: one target 39-42
+    min after the instruction. Discussion: controllers 'may take considerable time to recognize the relevance of an
+    external aid onset if these external aids are presented only once or twice over several hours'. A cue at the due
+    moment works; the data give no window length after which a cue is too early or too late, so they do not set
+    model.yaml cue_lead_frac (research/sim-model-constants-c4.md, Finding 2). The 2011 companion study is
+    data/sim-live-constants.yaml#stat-pm-aid-timing-loft-2011.
+
+# ---------------------------------------------------------------- bg_read_per_min: incidental text in egocentric video
+
+- id: stat-egocentric-scene-text-share-egotextvqa
+  category: statistic
+  name: Share of egocentric (Ego4D / EgoSchema) three-minute clips with scene text detected in more than 5 % of frames
+  vendor: EgoTextVQA, arXiv 2502.07411v2
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    egoschema_clips_n: {v: 5063, src: "https://arxiv.org/pdf/2502.07411v2 (Sec. 3.1: 'EgoSchema features 5,063 three-minute' egocentric clips)", tag: null}
+    clips_text_over_5pct_frames_n: {v: 1800, src: "https://arxiv.org/pdf/2502.07411v2 (Sec. 3.1: videos kept if they have 'a significant percentage of frames with scene text: exceeding 5% for Ego4D'; '1,800 from EgoSchema')", tag: null}
+    clips_kept_after_manual_filter_n: {v: 933, src: "https://arxiv.org/pdf/2502.07411v2 (Sec. 3.1: 'obtain 933/700 videos from Ego4D/RoadTextVQA')", tag: null}
+    clips_text_over_5pct_frames_frac: {v: 0.356, src: "derived: 1,800 / 5,063 from data/sim-model-constants-c4.yaml#stat-egocentric-scene-text-share-egotextvqa.clips_text_over_5pct_frames_n and .egoschema_clips_n (https://arxiv.org/pdf/2502.07411v2 Sec. 3.1)", tag: null}
+  notes: >-
+    PDF read with curl 2026-12-05. The automatic filter is a scene-text detector run on everyday Ego4D clips; 64 % of
+    clips had detected text in 5 % of frames or fewer. 'EgoTextVQA-Indoor' videos have a long-tailed distribution of
+    OCR tokens, 'the majority having less than 200' per video (p.4). These count any text, legible or not, in everyday
+    scenes, and give no frame rate of reads that pass a vote, so they do not map to bg_read_per_min (procedure labels
+    of other steps read per minute); context only.
+
+- id: stat-wetlab-coded-objects-biovl-qr
+  category: statistic
+  name: Coded objects per protocol video and Micro QR read recall in a head-camera wet-lab dataset (BioVL-QR)
+  vendor: BioVL-QR, arXiv 2404.03161v3
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    dna_extraction_objects_n: {v: 7.0, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, video side, DNA extraction: avg. duration 143.2 s, #objects 7.0)", tag: null}
+    dna_extraction_duration_s: {v: 143.2, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, DNA extraction, avg. duration 143.2 s)", tag: null}
+    electrophoresis_objects_n: {v: 10.0, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, electrophoresis: 409.1 s, 10.0 objects)", tag: null}
+    electrophoresis_duration_s: {v: 409.1, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, electrophoresis, 409.1 s)", tag: null}
+    agarose_gel_objects_n: {v: 5.6, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, making agarose gel: 395.6 s, 5.6 objects)", tag: null}
+    agarose_gel_duration_s: {v: 395.6, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, making agarose gel, 395.6 s)", tag: null}
+    dna_purification_objects_n: {v: 11.0, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, DNA purification: 369.2 s, 11.0 objects)", tag: null}
+    dna_purification_duration_s: {v: 369.2, src: "https://arxiv.org/pdf/2404.03161v3 (Table 2, DNA purification, 369.2 s)", tag: null}
+    coded_objects_per_min_max: {v: 2.93, src: "derived: DNA extraction 7.0 objects / (143.2 s / 60) = 2.93 per min (https://arxiv.org/pdf/2404.03161v3 Table 2); the other protocols give 1.47 (electrophoresis), 0.85 (agarose gel) and 1.79 (DNA purification)", tag: null}
+    micro_qr_recall_total_pct: {v: 60.9, src: "https://arxiv.org/pdf/2404.03161v3 (Table 3, 'Recall of Micro QR Codes detection', total row: 1 cm 45.4, 2 cm 58.3, 3 cm 67.8, total 60.9)", tag: null}
+    camera_fps: {v: 30, src: "https://arxiv.org/pdf/2404.03161v3 (Sec. 3.1: a head-mounted camera (Panasonic HX-A50); 'We recorded videos at 30 fps and 4K (3,840x2,160) resolution')", tag: null}
+  notes: >-
+    PDF read with curl 2026-12-05. Micro QR codes were attached 'to as many objects relevant to the experiment' as
+    possible; total duration 2.09 h after idle periods were cut. The method reads codes only inside the boxes of a
+    hand-object detector (objects in contact with hands), so the paper publishes no count of codes read on objects not
+    in hand, i.e. no background-read rate. The object counts show how many labelled items one real bench protocol
+    handles per minute (0.85-2.93), against 0.10-0.71 labelled steps per minute in the simulator's wet-lab procedures
+    (research/sim-model-constants-c4.md, Finding 5). The videos are on zenodo (doi 10.5281/zenodo.14703910, linked
+    from the project page), which this sandbox cannot reach; re-reading them with a design's reader would give an
+    offline proxy count of not-in-hand reads per minute.

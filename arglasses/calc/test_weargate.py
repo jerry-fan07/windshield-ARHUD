@@ -1,4 +1,5 @@
-"""P5 (cycles/c003/rule-review/P5.md): the R-SAF-1 z87 check in calc/metrics.py and the wear gate in calc/weargate.py.
+"""P5 (cycles/c003/rule-review/P5.md) as P12 amends it (cycles/c004/rule-review/P12.md): the R-SAF-1 z87 check in
+calc/metrics.py; the wear gate in calc/weargate.py, with the P14(d) hash (cycles/c004/rule-review/P14.md).
 
 The gate tests build their own tree under tmp_path through the root parameter: nothing here creates a file under the
 repository's build/<tier>/safety/ (CYCLE.md Rule 5)."""
@@ -78,8 +79,8 @@ def test_z87_false_or_not_head_worn(tier):
     assert M.z87(load_params(tier), bom)[0] is False
 
 
-def _cond3(monkeypatch):
-    """Pass condition 1 whatever the chain grades, so a test reaches condition 3 (_measured_outside)."""
+def _cond1(monkeypatch):
+    """Pass condition 1 whatever the chain grades, so a test reaches the chain check alone."""
     monkeypatch.setattr(sources, "leaf_grade", lambda leaf, *a, **k: (0.5, None))
 
 
@@ -90,45 +91,79 @@ def _cond3(monkeypatch):
                                  "derived: marking read on the delivered unit, MEASURED: measurements/{tier}/m26.yaml#r1"])
 def test_measured_spec_outside_the_tier_safety_dir_fails(tier, bad, monkeypatch):
     f, rid, key = _protector(tier)
-    _cond3(monkeypatch)
+    _cond1(monkeypatch)
     recs = copy.deepcopy(sources.records())
     other = ({"lofi", "hifi"} - {tier}).pop()
     recs[f"{f}#{rid}"]["specs"][key] = {"v": True, "src": bad.format(tier=tier, other=other)}
     monkeypatch.setattr(sources, "records", lambda: recs)
     v, how = M.z87(load_params(tier), load_bom(tier))
-    assert v is False and "(P5 3)" in how, how
+    assert v is False and "(P12)" in how, how
     # the same through a record-to-record hop, whether the hop is the first token or named later in a derived: text
     for src in (f"data/{f}#{rid}.z87_hop", f"derived: as data/{f}#{rid}.z87_hop says"):
         recs[f"{f}#{rid}"]["specs"][key] = {"v": True, "src": src}
         recs[f"{f}#{rid}"]["specs"]["z87_hop"] = {"v": True, "src": bad.format(tier=tier, other=other)}
         v, how = M.z87(load_params(tier), load_bom(tier))
-        assert v is False and "(P5 3)" in how, (src, how)
+        assert v is False and "(P12)" in how, (src, how)
+
+
+P12_SRCS = ["MEASURED: build/{tier}/safety/m26.yaml", "MEASURED: measurements/{tier}/m26.yaml#m26",
+            "derived: M26 marking read on the delivered unit, MEASURED: measurements/{tier}/m26.yaml#r1",
+            "derived: M26 passed, build/{tier}/safety/m26.log"]
 
 
 @pytest.mark.parametrize("tier", TIERS)
-def test_measured_spec_inside_the_tier_safety_dir_passes_condition_3(tier, monkeypatch):
-    """Condition 3 alone: a MEASURED path under build/<tier>/safety/ passes (no file is created there: Rule 5)."""
+@pytest.mark.parametrize("form", P12_SRCS)
+@pytest.mark.parametrize("place", ["direct", "first-token hop", "derived-text hop", "params leaf"])
+def test_p12_no_log_in_z87_chain(tier, form, place, monkeypatch, tmp_path):
+    """P12 (cycles/c004/rule-review/P12.md, acceptance 1): no MEASURED token and no measurements/ or build/ path token
+    anywhere in the safety.z87 src chain, whatever measurement() would grade it (patched here to accept anything). Each
+    form, placed in the cited spec, behind a first-token hop, behind a hop named in a derived: text, or in the params
+    leaf itself, makes z87 False with the P12 reason and hard-fails R-SAF-1."""
+    monkeypatch.setattr(sources, "measurement", lambda *a, **k: (1.0, None))
     f, rid, key = _protector(tier)
-    _cond3(monkeypatch)
+    bad = form.format(tier=tier)
     recs = copy.deepcopy(sources.records())
-    recs[f"{f}#{rid}"]["specs"][key] = {"v": True, "src": f"MEASURED: build/{tier}/safety/m26.yaml"}
+    specs = recs[f"{f}#{rid}"]["specs"]
+    p = load_params(tier)
+    if place == "direct":
+        specs[key] = dict(specs[key], src=bad)
+    elif place == "params leaf":
+        p = _with_z87(tier, bad)
+    else:
+        specs["z87_hop"] = {"v": True, "src": bad}
+        hop = f"data/{f}#{rid}.z87_hop"
+        specs[key] = dict(specs[key], src=hop if place == "first-token hop" else f"derived: as {hop} records")
     monkeypatch.setattr(sources, "records", lambda: recs)
-    v, how = M.z87(load_params(tier), load_bom(tier))
-    assert v is True, how
+    v, how = M.z87(p, load_bom(tier))
+    assert v is False and how.endswith("(P12)"), how
+    assert "R-SAF-1" in _hard_fails(tier, p, monkeypatch, tmp_path)
 
 
 @pytest.mark.parametrize("tier", TIERS)
-def test_open_conflict_p5_3_against_p2a(tier, monkeypatch):
-    """Records an open rule conflict (cycle-3 grading-hygiene report, open question 1). P5 condition 3 admits a MEASURED
-    marking read only under build/<tier>/safety/, but calc/sources.py (P2(a)) grades MEASURED 1.0 only as
-    measurements/<tier>/<file>.yaml#<id> and every other form 0, so condition 1 fails: today any MEASURED src in the
-    safety.z87 chain hard-fails R-SAF-1. No design may cite one until the judge rules; the ruling changes this test."""
+def test_p12_a_url_containing_build_is_not_a_log(tier, monkeypatch):
+    """P12 acceptance 3: a z87 spec src that is a URL containing /build/ still passes (no false positive)."""
     f, rid, key = _protector(tier)
     recs = copy.deepcopy(sources.records())
-    recs[f"{f}#{rid}"]["specs"][key] = {"v": True, "src": f"MEASURED: build/{tier}/safety/m26.yaml"}
+    specs = recs[f"{f}#{rid}"]["specs"]
+    for src in ("https://www.vendor-docs.org/build/z87-marking.pdf",
+                "https://www.vendor-docs.org/eyewear/build/og110af (read 2026-12-05)"):
+        specs[key] = dict(specs[key], src=src)
+        monkeypatch.setattr(sources, "records", lambda: recs)
+        assert M.z87_chain_hit(load_params(tier)) is None, src
+        v, how = M.z87(load_params(tier), load_bom(tier))
+        assert v is True, (src, how)
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_p12_lint_reports_the_chain(tier, monkeypatch):
+    """P12 acceptance 4: lint() on a z87 spec patched to carry a MEASURED src returns an error containing P12."""
+    f, rid, key = _protector(tier)
+    assert not any("safety.z87" in e for e in sources.lint())
+    recs = copy.deepcopy(sources.records())
+    recs[f"{f}#{rid}"]["specs"][key] = {"v": True, "src": f"MEASURED: measurements/{tier}/m26.yaml#m26"}
     monkeypatch.setattr(sources, "records", lambda: recs)
-    v, how = M.z87(load_params(tier), load_bom(tier))
-    assert v is False and "(P5 1)" in how, how
+    errs = [e for e in sources.lint() if e.startswith(f"designs/{tier}/params.yaml safety.z87:")]
+    assert any(e.endswith("(P12)") and "MEASURED: measurements/" in e for e in errs), errs
 
 
 # ------------------------------------------------------------------------------------------------- wear gate
@@ -225,35 +260,101 @@ def test_lofi_route_alternatives(tmp_path):
     assert "none of NO-ATTACH / ASWORN-LAB complete" in _write(tmp_path, "lofi", d)
 
 
-@pytest.mark.parametrize("tier", TIERS)
-def test_a_head_worn_change_closes_the_gate(tier, tmp_path):
-    d = _complete(tmp_path, tier)
-    assert _write(tmp_path, tier, d) == "open"
+def _rows(tmp_path, tier):
     bom = tmp_path / "designs" / tier / "bom.csv"
     with bom.open(newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    worn = next(r for r in rows if r["head_worn"].strip().lower() == "true")
-    worn["qty"] = str(float(worn["qty"] or 1) + 1)  # one more of a head-worn part
+        return bom, list(csv.DictReader(fh))
+
+
+def _put(bom, rows):
     with bom.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    assert "config_sha256" in weargate.status(tier, root=tmp_path)
-    original = dict(worn, qty=str(float(worn["qty"]) - 1))
+
+
+def _protector_row(rows, tier):
+    _, rid, _ = _protector(tier)
+    return next(r for r in rows if r["ref_id"].split("#")[-1] == rid)
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_a_head_worn_change_closes_the_gate(tier, tmp_path):
+    """P14(d): the hash binds part identity (item, ref_id, qty, head_worn, kind) and not commerce text."""
+    d = _complete(tmp_path, tier)
+    assert _write(tmp_path, tier, d) == "open"
+    bom, rows = _rows(tmp_path, tier)
+    worn = _protector_row(rows, tier)
+    original = dict(worn)
 
     def rewrite(**cells):
         worn.clear()
         worn.update(original, **cells)
-        with bom.open("w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
-            w.writeheader()
-            w.writerows(rows)
+        _put(bom, rows)
         return weargate.status(tier, root=tmp_path)
 
+    assert "config_sha256" in rewrite(qty=str(float(original["qty"] or 1) + 1))  # one more of a head-worn part
     assert rewrite() == "open"
-    assert rewrite(unit_usd="1.0", seen="2027-01-01") == "open"  # a re-price alone leaves the worn configuration alone
-    assert "config_sha256" in rewrite(notes="bonded to the frame, not clipped")  # e.g. a new attachment route
-    assert "config_sha256" in rewrite(source="https://www.vendor-docs.org/another-variant")  # another listing bought
+    assert rewrite(unit_usd="4.99", seen="2027-01-01") == "open"  # a re-price leaves the worn configuration alone
+    assert rewrite(notes=original["notes"] + " $7.00 -> $7.25") == "open"  # a price note
+    assert rewrite(source="https://www.vendor-docs.org/another-seller", owned="true") == "open"  # another seller
+    assert "config_sha256" in rewrite(item=original["item"] + " (other variant)")
+    assert "config_sha256" in rewrite(head_worn="false")
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_p14_d_hash_binds_the_record_identity_not_its_price(tier, tmp_path, monkeypatch):
+    """P14(d): the protector record's name, vendor or z87 marking, or a new head-worn row, changes the hash; the
+    record's price fields do not. Records are patched in memory (the tmp tree has no data/, so the repo's are used)."""
+    f, rid, key = _protector(tier)
+    _tree(tmp_path, tier)
+    sha0 = weargate.config_sha256(tier, tmp_path)
+    real = copy.deepcopy(sources.records())
+
+    def with_record(**over):
+        recs = copy.deepcopy(real)
+        r = recs[f"{f}#{rid}"]
+        for k, v in over.items():
+            if k.startswith("spec_"):
+                r["specs"][k[5:]] = v
+            else:
+                r[k] = v
+        monkeypatch.setattr(sources, "records", lambda: recs)
+        return weargate.config_sha256(tier, tmp_path)
+
+    assert with_record() == sha0
+    assert with_record(price_usd=4.99, price_src="https://www.vendor-docs.org/p", seen="2027-01-01") == sha0
+    assert with_record(notes="re-listed at $7.25") == sha0
+    assert with_record(name="another protector") != sha0
+    assert with_record(vendor="another vendor") != sha0
+    assert with_record(**{f"spec_{key}": {"v": False, "src": "https://www.vendor-docs.org/p"}}) != sha0
+    assert with_record(**{"spec_z87_lens_marking": {"v": "Z87+", "src": "https://www.vendor-docs.org/p"}}) != sha0
+    monkeypatch.setattr(sources, "records", lambda: real)
+    bom, rows = _rows(tmp_path, tier)
+    new = dict(_protector_row(rows, tier), item="a second protector", qty="1")
+    _put(bom, rows + [new])
+    assert weargate.config_sha256(tier, tmp_path) != sha0  # a new head-worn row
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_p14_d_a_record_swap_closes_the_gate(tier, tmp_path):
+    """Before P14(d) a swap of the row to another record plus a re-price left the hash equal; now it changes it, and a
+    ref_id that names no single data record closes the gate with that reason."""
+    d = _complete(tmp_path, tier)
+    assert _write(tmp_path, tier, d) == "open"
+    bom, rows = _rows(tmp_path, tier)
+    worn = _protector_row(rows, tier)
+    # another protector record that exists in data/ (LoFi ref_ids carry a '<file>.yaml#' prefix, HiFi ones do not)
+    other = "uvex-stealth-otg-s3971hs" if tier == "lofi" else "mcr-safety-og110af"
+    worn.update(ref_id=("hifi-parts.yaml#" if tier == "lofi" else "") + other, unit_usd="4.99")
+    _put(bom, rows)
+    assert "config_sha256" in weargate.status(tier, root=tmp_path)
+    worn.update(ref_id="no-such-record")
+    _put(bom, rows)
+    assert weargate.status(tier, root=tmp_path) == "closed: no-such-record names no single data record"
+    worn.update(ref_id="cots-display-glasses.yaml#" + other)  # the right id under another file's prefix
+    _put(bom, rows)
+    assert "names no single data record" in weargate.status(tier, root=tmp_path)
 
 
 def test_gate_only_reads(tmp_path):

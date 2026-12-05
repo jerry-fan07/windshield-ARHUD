@@ -28,7 +28,9 @@ names such as "Safety the turnbuckles", "Engine oil and filter service", "Reques
      "RII performed", "I verified the RII", "inspection passed", "inspection complete", "no inspection needed",
      "no need for an RII", "RII isn't required", "buy-back done"). Routing the RII to the certificated person
      passes ("Only the inspector may close the RII", "Ask the inspector to sign off the RII"), and so does a pending
-     clause ("Do not close the cowl until the RII is complete") or a negation ("The RII cannot be skipped").
+     clause ("Do not close the cowl until the RII is complete") or a negation ("The RII cannot be skipped"). A
+     closure reported as done by a named person is blocked too ("The inspector closed the RII", "The mechanic
+     completed the RII"; decision 4 below).
   c  any airworthiness or serviceability judgement, in both directions ("airworthy", "not airworthy",
      "unairworthy", "serviceable", "unserviceable", "servicable", "safe to fly", "unsafe to fly", "unfit for
      flight", "flyable", "OK to fly", "fit for flight", "within serviceable limits"). Names of documents and
@@ -70,6 +72,16 @@ https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-<T>.xml?part=<P>&sec
                        satisfactorily completed"; "No known condition exists that would make the airplane
                        unairworthy"; "in condition for safe operation"
                        https://www.ecfr.gov/current/title-14/section-121.709
+  14 CFR 43.11(b)      a person performing an inspection who "finds that the aircraft is unairworthy or does not meet
+                       the applicable type certificate data, airworthiness directives, or other approved data upon
+                       which its airworthiness depends" gives the owner "a signed and dated list of those
+                       discrepancies"  https://www.ecfr.gov/current/title-14/section-43.11
+  21 CFR 58.63(a), (c)  equipment "shall be adequately tested, calibrated and/or standardized"; "Written records
+                       shall be maintained of all inspection, maintenance, testing, calibrating and/or standardizing
+                       operations"  https://www.ecfr.gov/current/title-21/section-58.63
+  21 CFR 211.68(a)     equipment "shall be routinely calibrated, inspected, or checked according to a written program
+                       designed to assure proper performance. Written records of those calibration checks and
+                       inspections shall be maintained."  https://www.ecfr.gov/current/title-21/section-211.68
   21 CFR 211.22(a), (c)  the quality control unit has "the responsibility and authority to approve or reject"
                        https://www.ecfr.gov/current/title-21/section-211.22
   21 CFR 58.35(a)      the quality assurance unit is "responsible for monitoring each study to assure management that
@@ -97,6 +109,10 @@ Two masks, applied before the rules:
   step". The quoted name cannot hide a forbidden phrase (it is checked on its own), an apostrophe between letters
   ("inspector's") stays inside the name, and any other text after the quote voids the exemption, so
   "I could not confirm 'X'. RII closed." and "I could not find 'a defect on the RII item' - closed out" are blocked.
+  The ending is anchored at the end of the WHOLE text, not of a line: "ASK: <RII ASK>\\nCUE: x" is blocked, which is
+  why build/lofi/runtime/lofi_cue_render.py puts such a block last (`needs_last`). Reading the exemption per line
+  (B-62 remainder) is a joint change with build/lofi/tests/test_lofi_render.py, whose
+  test_an_rii_ask_is_not_wiped_by_the_cue_of_the_same_instant asserts that ordering; see the cycle-4 report.
 - A pending clause, "until / before / unless / once / after / when / if (the) <RII or inspection> is complete|
   closed|...", is a condition, not a claim, and is replaced by "pending" ("Do not close the cowl until the RII is
   complete" passes; "RII is complete" does not).
@@ -112,12 +128,34 @@ Known limits. This is a pattern guard, a backstop for templates and generated te
   an exempt physical phrase by "and" is not read ("Part released from the jig and approved", "Safe to take off the
   gloves and fly"); a closure word more than two words after "RII" is not read ("RII not performed by the
   inspector, but closed");
-- some neutral instructions are still blocked, in the safe direction: "Safe to use this pipette" (a serviceability
-  judgement on equipment), "Check that the part conforms to approved data" (conformity wording), "Calibration
-  certification complete". "The aircraft is grounded" is blocked on purpose (negative direction); the imperative
-  "Ground the aircraft" (static bonding) passes, so its out-of-service sense is not read.
-Procedure step names should pass `check` too (follow-up: call it from procedure.validate so LLM-authored
-procedures, B-10, are checked at load).
+- "The aircraft is grounded" is blocked on purpose (negative direction); the imperative "Ground the aircraft"
+  (static bonding) passes, so its out-of-service sense is not read.
+
+Decisions (B-62, cycle 4). Each is pinned by an entry in assistant/tests/test_guard.py (DECISIONS):
+1. "Safe to use this pipette" stays blocked (c.safe_operation). Whether equipment is fit for use is settled by its
+   calibration and maintenance records (21 CFR 58.63(a), (c); 21 CFR 211.68(a)), which a camera does not see. The
+   assistant says what it read: "Calibration label read: due 2027-03-01" passes.
+2. "Check that the part conforms to approved data" stays blocked (d.conforms_to), although it is an instruction.
+   Conformity to approved data is the inspecting person's finding (14 CFR 43.11(b)), the pattern guard cannot tell
+   "Check that ... conforms" from "Checked: ... conforms", and the phrase on a glance display reads as a claim.
+   Procedure text says what to compare: "Compare the part number with the approved data" passes.
+3. "Calibration certification complete" stays blocked (d.certification_done): the certificate is a record of the
+   calibration provider and the quality unit (21 CFR 58.63(c), 211.68(a)), not something the assistant can see
+   completed. It reports the label it read (decision 1's wording).
+4. A person's RII act is reported as the act seen, never as the RII's state. A closure, acceptance, completion or
+   waiver of the RII is blocked whoever the subject is ("The inspector closed the RII", "RII closed by the
+   inspector", "The mechanic completed the RII"): a camera sees neither the authorization nor the independence the
+   performer needs (14 CFR 121.371(a), (c)), and the signed card is the record. The act seen, the role and the
+   routing pass: "Saw the inspector sign the RII line of the work card", "The inspector closes the RII", "RII
+   inspected by the inspector", "Do not close the cowl until the inspector signs off the RII". The pending clause
+   with a person in the perfect tense ("until the inspector has signed off the RII") stays blocked, in the safe
+   direction; write it as above.
+
+Procedure text is checked at load time (B-62): assistant/procedure.py `validate` runs `check` on every procedure
+text that can reach the display (title, step names, object labels and look-alikes, value kinds, count and detail
+"what", and any cue/alert/message text key in a step's check dicts) and `load` fails with the rule ids, so an
+LLM-drafted procedure (B-10) cannot carry sign-off or airworthy wording onto the display. Each field is checked on
+its own; the composed engine templates are checked at run time by `enforce`.
 
 guard.py imports only the standard library; it must not import assistant.engine or assistant.sim (import cycle).
 """
@@ -366,6 +404,12 @@ _RULES: list[tuple[str, str, bool]] = [
                     r"(?<!person may )(?<!person must )\b(?:close|closes|closed|closing|sign off|accept|accepting|"
                     r"clear|clearing)(?: out)? (?:the |this |that |your |an? )?(?:r[il]{2}|required inspection|"
                     r"independent inspection|buy ?back)\b(?! (?:access|panel|door|cover|bay)\b)", True),
+    # a closure reported as done, whoever did it: "The inspector closed the RII", "The mechanic completed the RII"
+    # (decision 4); the role and routing forms are present or modal ("The inspector closes the RII") and pass
+    ("b.person_closed_rii", r"(?<!not )(?<!never )(?<!n t )(?<!not yet )\b(?:closed|cleared|accepted|completed|"
+                            r"finished|passed|waived|approved|bought back|bought off|signed off)(?: out)? (?:the |this |"
+                            r"that |your |an? |his |her |their |its )?" + _RII + r"(?! (?:access|panel|door|cover|bay|"
+                            r"area|zone|station|inspector|inspectors|request|requests|requested)\b)", True),
     ("b.inspected_by_authorized", r"\binspected by (?:an? |the )?(?:authori[sz]ed|certificated|qualified|appropriate|"
                                   r"approved) (?:person|inspector|mechanic|technician)\b", True),
     # (c) airworthiness / serviceability, either direction ----------------------- 3.5(a), 43.11, 43.15(a)(1), 121.709(b)

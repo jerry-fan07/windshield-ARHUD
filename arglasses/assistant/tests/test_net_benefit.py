@@ -49,6 +49,16 @@ def _modes(sim):
     return nb.modes(sim)
 
 
+def test_report_names_the_step_tag_of_the_sim_it_read(sims):
+    """The report copies the scored mode's step tag ("live" since the cycle-4 P4b 6 switch); an output without one
+    predates the switch and is oracle."""
+    for t in TIERS:
+        assert sims[t]["step_tag"] == "live"
+        assert nb.report(sims[t])["sim"]["step_tag"] == "live"
+        old = {k: v for k, v in sims[t].items() if k != "step_tag"}
+        assert nb.report(old)["sim"]["step_tag"] == "oracle"
+
+
 # ---------------------------------------------------------------- (1)
 def test_gain_at_zero_complacency_is_a_times_one_minus_s(sims):
     for a, s in itertools.product(A_GRID, S_GRID):

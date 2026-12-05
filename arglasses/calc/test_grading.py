@@ -1,6 +1,8 @@
 """Grading rules in calc.sources: a cited record spec or price grades no higher than the record's own source;
 P2(a) valid measurements and P1's DRYRUN rule; the P2(b) integration ladder; P11(c) named inputs
-(cycles/c003/rule-review/P2.md, P11.md, P1.md). Measurement fixtures live in tmp_path, never in the repo."""
+(cycles/c003/rule-review/P2.md, P11.md, P1.md); P15 (cycles/c004/rule-review/P15.md): UNVERIFIED graded like derived,
+the true/false record form, the `backs:` binding, the non-inputs and the STRICT_DERIVED flip. Measurement fixtures live
+in tmp_path, never in the repo."""
 import datetime as dt
 
 import pytest
@@ -185,7 +187,7 @@ def test_broken_record_source_is_reported():
 def test_unchanged_forms():
     assert check(f"data/{F}#cam") == (1.0, None)  # bare record reference with no number
     assert check(f"data/{F}#cam", "Model X") == (1.0, None)
-    assert check("derived: sum of the above") == (0.5, None)
+    assert check("derived: sum of the above") == (0.0, None)  # STRICT_DERIVED (P15): a derived: naming no input
     assert check("UNVERIFIED: forum post") == (0.0, None)  # P11(c): an UNVERIFIED src naming no input
     assert check("ASSUMED: measure it") == (0.0, None)
     assert check(URL_SRC) == (1.0, None)
@@ -222,17 +224,18 @@ TODAY = dt.date.today()
 YESTERDAY = (TODAY - dt.timedelta(days=1)).isoformat()
 WEEK_AGO = (TODAY - dt.timedelta(days=7)).isoformat()
 DESIGN_MD = {
-    "lofi": "## 8. First measurements\n\n- M7: weigh the protector on a 0.1 g scale (replaces mass.head.protector).\n",
+    "lofi": "## 8. First measurements\n\n- M7: weigh the protector on a 0.1 g scale (replaces mass.head.protector).\n"
+            "- M23: retention, 20 shakes + 20 bends, pass = no movement (backs safety.retained).\n",
     "hifi": "## 9. Measurements\n\n- FM-7: weigh the goggle. Hardware: 2x Seeed Grove M2 screw packs.\n",
 }
 
 
 def _tree(root, head="", units=None, units_head="", bom_ref="lofi-parts.yaml#mcr-safety-og110af", readings_file=None,
-          tier="lofi", **over):
+          tier="lofi", design_md=None, **over):
     """A complete measurement fixture under root (LoFi by default). over replaces record fields; a value None deletes
-    the field."""
+    the field. The record backs mass.head.protector (P15(c)) unless over says otherwise."""
     (root / "designs" / tier).mkdir(parents=True, exist_ok=True)
-    (root / "designs" / tier / "design.md").write_text(DESIGN_MD[tier])
+    (root / "designs" / tier / "design.md").write_text(DESIGN_MD[tier] if design_md is None else design_md)
     (root / "designs" / tier / "bom.csv").write_text(
         BOM_HEADER + "MCR OG110AF,lofi-parts.yaml#mcr-safety-og110af,1,7.0,https://www.vendor.org/a,2026-12-04,"
                      "false,true,\n")
@@ -244,7 +247,7 @@ def _tree(root, head="", units=None, units_head="", bom_ref="lofi-parts.yaml#mcr
     (m / "units.yaml").write_text(units_head + yaml.safe_dump(units, sort_keys=False))
     rec = dict(id="m7-protector", value=43.0, unit="g", stat="mean", readings=[42.9, 43.0, 43.1], n=3,
                method="M7" if tier == "lofi" else "FM-7", instrument=f"data/{F}#scale", unit_id="lofi-protector-1",
-               date=YESTERDAY, by="builder A")
+               date=YESTERDAY, by="builder A", backs="mass.head.protector")
     if readings_file is not None:
         name, text = readings_file
         (m / name).write_text(text)
@@ -435,18 +438,97 @@ def test_bom_ref_must_be_a_bom_ref_id(tmp_path):
 
 def test_citing_value_must_be_within_2pct(tmp_path):
     _tree(tmp_path)
-    for v in (44.0, 42.0, None, True, "43 g"):
+    for v in (44.0, 42.0, None, "43 g"):
         g, err = check(MEAS, v, root=tmp_path)
         assert g == 0.0 and "MEASURED (a) citing value" in err
+    g, err = check(MEAS, True, root=tmp_path)  # P15(b): check() with no citing site never accepts a true/false value
+    assert g == 0.0 and "MEASURED (b) true/false" in err
 
 
-def test_true_false_leaf_cannot_cite_measured(tmp_path):
-    """P2(a) needs a numeric value, so a pass/fail leaf (safety.retained, LoFi M23) cannot cite MEASURED directly. The
-    designs/README.md route until a ruling: a derived: src naming the pass record (0.5)."""
-    _tree(tmp_path)
-    g, err = leaf_grade(Leaf("safety.retained", True, MEAS, None), root=tmp_path)
-    assert g == 0.0 and "MEASURED (a) citing value" in err
-    assert check(f"derived: M7 passed, {MEAS}", True, root=tmp_path) == (0.5, None)
+# P15(b) true/false leaves and P15(c) backs (cycles/c004/rule-review/P15.md)
+
+RET = "MEASURED: measurements/lofi/mass.yaml#m23-retained"
+PASS40 = dict(id="m23-retained", value=1, unit="pass", stat="min", readings=[1] * 40, n=40, method="M23",
+              backs="safety.retained")
+
+
+def test_p15_b_true_false_leaf_passing_record(tmp_path):
+    """(b) pass: readings [1]*40, n 40, stat min, value 1, method M23, backs safety.retained and a design.md line naming
+    M23 and safety.retained: the true leaf grades 1.0. (Replaces the cycle-3 "a true/false leaf cannot cite MEASURED".)"""
+    _tree(tmp_path, **PASS40)
+    assert leaf_grade(Leaf("safety.retained", True, RET, None), root=tmp_path) == (1.0, None)
+    _tree(tmp_path, **dict(PASS40, value=0, readings=[1] * 39 + [0]))  # a failed trial: value 0 backs v false
+    assert leaf_grade(Leaf("safety.retained", False, RET, None), root=tmp_path) == (1.0, None)
+    # a MEASURED named inside a derived: text is not bound (cite=False, capped at 0.5)
+    assert check(f"derived: M23 passed, {RET}", True, root=tmp_path) == (0.5, None)
+
+
+@pytest.mark.parametrize("case,leaf,over,want", [
+    ("v false", ("safety.retained", False), {}, "MEASURED (b) value"),
+    ("stat max", ("safety.retained", True), {"stat": "max"}, "MEASURED (b) stat"),
+    ("a single 0 reading with value 1", ("safety.retained", True), {"readings": [1] * 39 + [0]}, "MEASURED (a) stat"),
+    ("YAML true readings", ("safety.retained", True), {"readings": [True] * 40}, "MEASURED (a) readings"),
+    ("a reading of 2", ("safety.retained", True), {"readings": [1] * 39 + [2]}, "MEASURED (b) readings"),
+    ("value 2", ("safety.retained", True), {"value": 2, "readings": [2] * 40}, "MEASURED (b) value"),
+    ("backs missing", ("safety.retained", True), {"backs": None}, "MEASURED (a) backs"),
+    ("backs safety.cleanable", ("safety.retained", True), {"backs": "safety.cleanable"}, "MEASURED (a) backs"),
+    ("cited by safety.cleanable", ("safety.cleanable", True), {}, "MEASURED (a) backs"),
+    ("no design.md line", ("safety.retained", True), {"design_md": "- M23: retention\n- safety.retained\n"},
+     "MEASURED (b) design.md"),
+    ("site ai.policy.trust_sequence", ("ai.policy.trust_sequence", True), {"backs": "ai.policy.trust_sequence"},
+     "MEASURED (b) site"),
+    ("site safety.z87", ("safety.z87", True), {"backs": "safety.z87"}, "MEASURED (b) site"),
+])
+def test_p15_b_true_false_failing_records(tmp_path, case, leaf, over, want):
+    """(b) fail: each case grades 0 and names its clause."""
+    _tree(tmp_path, **dict(PASS40, **over))
+    g, err = leaf_grade(Leaf(leaf[0], leaf[1], RET, None), root=tmp_path)
+    assert g == 0.0 and err and want in err, (case, err)
+
+
+def test_p15_b_safety_z87_stays_false(tmp_path, monkeypatch):
+    """(b)3 and P12: a 0/1 record citing site safety.z87 never makes metrics.z87 true."""
+    from calc import metrics as M
+    from calc.params import load_bom
+    monkeypatch.setattr(sources, "records", REAL_RECORDS)
+    p = load_params("lofi")
+    raw = dict(p.raw, safety=dict(p.raw["safety"], z87={"v": True, "src": RET}))
+    leaves = {}
+    from calc.params import _walk
+    _walk(raw, "", leaves)
+    v, how = M.z87(Params("lofi", raw, leaves), load_bom("lofi"))
+    assert v is False and "(P12)" in how
+
+
+def test_p15_b_check_with_no_site_never_accepts_true_false(tmp_path):
+    _tree(tmp_path, **PASS40)
+    for v in (True, False):
+        g, err = check(RET, v, root=tmp_path)
+        assert g == 0.0 and "MEASURED (b) true/false" in err
+    assert measurement(RET, root=tmp_path, cite=False) == (1.0, None)  # the record alone is valid
+
+
+def test_p15_c_numeric_backs(tmp_path):
+    """(c) A numeric leaf with a matching backs grades 1.0; a leaf of v 0 citing a value-0 record that backs another
+    path grades 0; check(MEAS, 43.0) with no site is unchanged."""
+    _tree(tmp_path)  # backs mass.head.protector
+    assert leaf_grade(Leaf("mass.head.protector", 43.0, MEAS, None), root=tmp_path) == (1.0, None)
+    assert check(MEAS, 43.0, root=tmp_path) == (1.0, None)
+    g, err = leaf_grade(Leaf("mass.head.camera", 43.0, MEAS, None), root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) backs" in err
+    _tree(tmp_path, value=0.0, readings=[0.0, 0.0], n=2, stat="min", backs="power.items.spare")
+    g, err = leaf_grade(Leaf("power.items.fan", 0.0, MEAS, None), root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) backs" in err
+    assert leaf_grade(Leaf("power.items.spare", 0.0, MEAS, None), root=tmp_path) == (1.0, None)
+
+
+def test_p15_c_data_spec_site(tmp_path):
+    """(c) A data/ spec whose own src is MEASURED binds the record to that spec, data/<file>.yaml#<id>.<spec_key>."""
+    _tree(tmp_path, backs=f"data/{F}#meas.mass_g")
+    assert check(ref("meas", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
+    _tree(tmp_path)  # backs mass.head.protector, not the spec
+    g, err = check(ref("meas", "mass_g"), 43.0, root=tmp_path)
+    assert g == 0.0 and "MEASURED (a) backs" in err
 
 
 def test_method_instrument_and_date(tmp_path):
@@ -485,7 +567,7 @@ def test_form_and_record_lookup(tmp_path):
 
 
 def test_data_spec_with_measured_src(tmp_path):
-    _tree(tmp_path)
+    _tree(tmp_path, backs=f"data/{F}#meas.mass_g")
     assert check(ref("meas", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
     assert check(ref("meas-hop", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
     g, err = check(ref("meas", "bad_mass_g"), 43.0, root=tmp_path)
@@ -528,9 +610,10 @@ def test_ladder_caps_url_and_data_chain(path):
 
 
 def test_ladder_lifts_for_a_valid_measurement(tmp_path):
-    _tree(tmp_path)
     for path in ("mass.head.protector", "power.battery_wh"):
+        _tree(tmp_path, backs=path)  # P15(c): the record backs the leaf that cites it
         assert leaf_grade(Leaf(path, 43.0, MEAS, None), root=tmp_path) == (1.0, None)
+        _tree(tmp_path, backs=f"data/{F}#meas.mass_g")  # through a data/ spec, the record backs the spec
         assert leaf_grade(Leaf(path, 43.0, ref("meas", "mass_g"), None), root=tmp_path) == (1.0, None)
         assert leaf_grade(Leaf(path, 43.0, ref("meas-hop", "mass_g"), None), root=tmp_path) == (1.0, None)
     g, err = leaf_grade(Leaf("mass.head.protector", 43.0, "MEASURED: README.md", None))
@@ -538,7 +621,7 @@ def test_ladder_lifts_for_a_valid_measurement(tmp_path):
 
 
 def test_ladder_lift_follows_the_first_token_of_a_hop(tmp_path):
-    _tree(tmp_path)
+    _tree(tmp_path, backs=f"data/{F}#meas.mass_g")
     assert check(ref("meas-hop2", "mass_g"), 43.0, root=tmp_path) == (1.0, None)
     assert leaf_grade(Leaf("mass.head.protector", 43.0, ref("meas-hop2", "mass_g"), None), root=tmp_path) == (1.0, None)
 
@@ -560,6 +643,7 @@ def test_measurement_tier_must_be_the_citing_designs_tier(tmp_path):
     g, err = check(MEAS, 43.0, root=tmp_path, tier="hifi")
     assert g == 0.0 and "MEASURED (a) tier" in err
     # through a data/ spec: the spec grades 1.0 for either tier, but only the LoFi leaf's ladder cap lifts
+    _tree(tmp_path, backs=f"data/{F}#meas.mass_g")
     dleaf = Leaf("mass.head.protector", 43.0, ref("meas", "mass_g"), None)
     assert leaf_grade(dleaf, params=Params("hifi", {}, {}), root=tmp_path) == (0.75, None)
     assert leaf_grade(dleaf, params=Params("lofi", {}, {}), root=tmp_path) == (1.0, None)
@@ -581,6 +665,32 @@ def test_tier_found_on_disk_when_the_scorer_passes_no_params(tmp_path):
     _params_file(tmp_path, "lofi", MEAS)  # the same leaf in both tiers: the HiFi copy is a cross-tier citation
     g, err = leaf_grade(leaf, root=tmp_path)
     assert g == 0.0 and "MEASURED (a) tier" in err
+
+
+def test_b79_a_hifi_params_citing_a_lofi_measurement_grades_0_in_the_metrics(tmp_path, monkeypatch):
+    """B-79: calc.metrics grades each leaf with params=p, so a Params that is not on disk is graded under its own tier.
+    A HiFi Params citing a valid LoFi measurement grades 0 in its read set, its confidence and both evidence means, as
+    the scorer computes them next to compute_all; the LoFi Params citing the same record grades 1.0. Before B-79 the
+    in-memory HiFi Params found no tier on disk and graded 1.0."""
+    from calc import metrics as M
+    from calc.params import _walk
+    _tree(tmp_path)  # a valid LoFi record backing mass.head.protector
+    monkeypatch.setattr(sources, "ROOT", tmp_path)  # leaf_grade's default root: no designs/<tier>/params.yaml there
+
+    def params(tier):
+        raw = {"mass": {"head": {"protector": {"v": 43.0, "src": MEAS}}}}
+        leaves = {}
+        _walk(raw, "", leaves)
+        return Params(tier, raw, leaves)
+
+    lo, hi = params("lofi"), params("hifi")
+    assert leaf_grade(hi.leaves["mass.head.protector"])[0] == 1.0  # with no params and no tier on disk: no tier check
+    for p, want in ((lo, 1.0), (hi, 0.0)):
+        assert M.graded(p, M.READS["head_mass_g"]) == {"mass.head.*": want}
+        assert M.confidence("head_mass_g", p, [])[1] == want
+        assert M._union(p, [])["mass.head.*"] == want
+        assert M.evidence_all_leaves(p)[0] == want
+        assert M.head_mass(p)[0] == pytest.approx(43.0)  # the value is unchanged; only its grade
 
 
 @pytest.mark.parametrize("path", ["display.res_h_px", "display.luminance_eye_nits", "camera.fps", "power.hot_swap",
@@ -625,12 +735,16 @@ def test_derived_with_assumed_text_or_input_is_zero():
     assert check(f"derived: 10 x {ref('cam', 'url_spec')} and {ref('a0', 'x')}") == (0.0, None)  # lowest input
 
 
-def test_unverified_naming_an_assumed_input_pins_the_adopted_text():
-    """P11(c)(2) zeroes ASSUMED text and inputs for derived: only, and (c)(3) covers an UNVERIFIED src that names no
-    input. An UNVERIFIED src that names an ASSUMED input therefore grades 0.5 under the adopted text. That is a relabel
-    lever (red team: treat it as ASSUMED, Rule 3) and a cycle-4 P11 question; this test changes with the amendment."""
-    assert check("UNVERIFIED: 2 W (ASSUMED) + 4 W from https://www.vendor.org/a") == (0.5, None)
-    assert check(f"UNVERIFIED: 2 x {ref('c0', 'z')}") == (0.5, None)
+def test_p15_a_unverified_is_graded_like_derived():
+    """P15(a): an UNVERIFIED src grades min(0.5, its lowest named input), and 0 if its text contains ASSUMED (the
+    cycle-3 text gave both strings below 0.5, a relabel lever)."""
+    assert check("UNVERIFIED: 2 W (ASSUMED) + 4 W from https://www.vendor.org/a") == (0.0, None)
+    assert check(f"UNVERIFIED: 2 x {ref('c0', 'z')}") == (0.0, None)  # names an ASSUMED-tagged spec
+    assert check("UNVERIFIED: vendor range; rest assumed (https://www.vendor.org/a)") == (0.0, None)  # any case
+    assert check("UNVERIFIED: search extract of https://www.adafruit.com/product/5657") == (0.5, None)
+    assert check(f"UNVERIFIED: proxy from {ref('cu', 'z')}") == (0.5, None)
+    assert src_form_grade("UNVERIFIED: vendor range; rest ASSUMED") == 0.0  # a data-record src, _form_grade
+    assert src_form_grade("UNVERIFIED: vendor range from the shop page") == 0.5
 
 
 def test_derived_takes_min_of_half_and_inputs():
@@ -642,22 +756,23 @@ def test_derived_takes_min_of_half_and_inputs():
 
 
 def test_derived_naming_no_input_warns(monkeypatch):
-    w = []
-    assert check("derived: my guess", warnings=w) == (0.5, None)
-    assert any("names no input" in x and "STRICT_DERIVED" in x for x in w)
-    monkeypatch.setattr(sources, "STRICT_DERIVED", True)
+    assert sources.STRICT_DERIVED is True  # flipped in cycle 4 with P15(d) (cycles/c004/rule-review/P15.md)
     w = []
     assert check("derived: my guess", warnings=w) == (0.0, None)
-    assert any("names no input" in x for x in w)
+    assert any("names no input" in x and "STRICT_DERIVED" in x for x in w)
     assert check("derived: x from https://www.vendor.org/a") == (0.5, None)  # a named input is unaffected
+    monkeypatch.setattr(sources, "STRICT_DERIVED", False)  # the cycle-3 setting
+    w = []
+    assert check("derived: my guess", warnings=w) == (0.5, None)
+    assert any("names no input" in x for x in w)
 
 
 def test_unresolved_references_are_not_inputs():
     w = []
-    assert check(f"derived: from data/{F}#nope.x", warnings=w) == (0.5, None)  # flag off: no input, so 0.5 + WARN
+    assert check(f"derived: from data/{F}#nope.x", warnings=w) == (0.0, None)  # no input: 0 under the flag, + WARN
     assert any(f"data/{F}#nope.x" in x for x in w) and any("names no input" in x for x in w)
     w = []
-    assert check("derived: see research/no-such-note.md", warnings=w) == (0.5, None)
+    assert check("derived: see research/no-such-note.md", warnings=w) == (0.0, None)
     assert any("does not exist" in x for x in w)
 
 
@@ -666,8 +781,7 @@ def test_research_note_and_repo_file_inputs(tmp_path):
     (tmp_path / "research" / "note.md").write_text("# note\n")
     (tmp_path / "bench" / "results").mkdir(parents=True)
     (tmp_path / "bench" / "results" / "ocr.json").write_text("{}")
-    (tmp_path / "README.md").write_text("# r\n")
-    for text in ("research/note.md#f2-the-ppv-check", "bench/results/ocr.json, curve 3", "README.md"):
+    for text in ("research/note.md#f2-the-ppv-check", "bench/results/ocr.json, curve 3"):
         w = []
         assert check(f"derived: from {text}", root=tmp_path, warnings=w) == (0.5, None), text
         assert w == [], text
@@ -692,7 +806,7 @@ def test_params_inputs_in_the_same_file():
     assert check("derived: 2 x params:latency.fast.capture", params=leaves) == (0.5, None)
     assert check("derived: params:latency.fast.capture + params:latency.fast.decide", params=leaves) == (0.0, None)
     w = []
-    assert check("derived: params:latency.fast.nothing", params=leaves, warnings=w) == (0.5, None)
+    assert check("derived: params:latency.fast.nothing", params=leaves, warnings=w) == (0.0, None)
     assert any("not a leaf of the same file" in x for x in w)
     w = []
     assert leaf_grade(leaves["a.x"], params=leaves, warnings=w)[0] in (0.0, 0.5)  # a cycle ends, it does not loop
@@ -700,6 +814,45 @@ def test_params_inputs_in_the_same_file():
 
 
 def test_record_srcs_keep_their_rules():
-    """P11(c) is check() only: a data record's own derived src that names no input still caps at 0.5 (B-26)."""
+    """P11(c) is check() only: a data record's own derived src that names no input still caps at 0.5 (B-26); P15(a)
+    adds only the ASSUMED zero for an UNVERIFIED record src."""
     assert check(ref("cam", "derived_spec"), 3.0) == (0.5, None)
     assert src_form_grade("UNVERIFIED: forum post") == 0.5
+    assert src_form_grade("UNVERIFIED: forum post, ASSUMED unit") == 0.0
+
+
+# P15(d): files that are not named inputs (land with the STRICT_DERIVED flip)
+
+def _deny_tree(root):
+    for rel in ("pyproject.toml", "calc/metrics.py", "research/INDEX.md", "bench/README.md", "designs/lofi/params.yaml",
+                "bench/results/ocr_degrade.json", "designs/lofi/design.md", "STATE.md", "backlog.md", "CYCLE.md",
+                "cycles/c004/plan.json", "eval/score.py", "tools/setup.sh", "cycle/BRIEF.md", "README.md",
+                "requirements.txt", "assistant/sim/model.yaml", "designs/hifi/bom.csv", "research/some-note.md",
+                "requirements/requirements.yaml", "assistant/procedures/wl1.yaml", "assistant/replay/notes.md"):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text("x\n")
+
+
+@pytest.mark.parametrize("x", ["pyproject.toml", "calc/metrics.py", "research/INDEX.md", "bench/README.md",
+                               "designs/lofi/params.yaml", "STATE.md", "backlog.md", "CYCLE.md",
+                               "cycles/c004/plan.json", "eval/score.py", "tools/setup.sh", "cycle/BRIEF.md",
+                               "README.md", "requirements.txt", "assistant/sim/model.yaml", "designs/hifi/bom.csv"])
+def test_p15_d_not_named_inputs(tmp_path, x):
+    """(d) 'derived: my guess (X)' names no input for each denied X: 0 under STRICT_DERIVED, a WARN naming X."""
+    _deny_tree(tmp_path)
+    w = []
+    assert check(f"derived: my guess ({x})", root=tmp_path, warnings=w) == (0.0, None), x
+    assert any(x in m and "not an input (P15(d)" in m for m in w), w
+    assert check(f"UNVERIFIED: my guess ({x})", root=tmp_path)[0] == 0.0
+
+
+@pytest.mark.parametrize("text", ["derived: half point, bench/results/ocr_degrade.json",
+                                  "derived: drawing value, designs/lofi/design.md section 6",
+                                  "derived: from research/some-note.md", "derived: requirements/requirements.yaml R-X",
+                                  "derived: assistant/procedures/wl1.yaml step 3",
+                                  "derived: assistant/replay/notes.md table 2"])
+def test_p15_d_evidence_files_stay_inputs(tmp_path, text):
+    _deny_tree(tmp_path)
+    w = []
+    assert check(text, root=tmp_path, warnings=w) == (0.5, None)
+    assert w == []

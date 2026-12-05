@@ -22,13 +22,16 @@ says what the code does when a design omits the path:
 A guard limits an entry to designs whose values make the code reach the read (CHANNEL(name): the design has
 ai.channels.<name>; MODE: tracking.mode is world_6dof; UNSET(path): the path is missing or zero). calc/test_read_sets.py
 checks every set against the code both ways with recording proxies.
-Two fail-safe refinements (cycle-3 fixer; Rule changes, judge to confirm): (i) a summed subtree's summands are its
-numeric leaves, and a zero summand enters only at grade 0 (_subtree_entries); (ii) the connected_tools[i] leaves of an
+Summed subtrees (cycles/c004/rule-review/P13.md): each S in SUBTREES enters every set that declares `S.*`, and the
+evidence union, as ONE entry keyed `S.*` with the value-weighted grade g_S = sum(w_i g_i) / sum(w_i) over its numeric
+leaves (summands), w_i = v_i when g_i > 0 and max(v_i, SUBTREE_FLOOR x T) when g_i = 0, T = sum(v_i); any negative
+summand, or T = 0, gives g_S = 0 (_subtree_entries). A sourced 0 weighs 0 and cannot raise g_S; an ASSUMED 0 weighs
+SUBTREE_FLOOR x T and lowers it. An S with no summand takes its declared fallback. The connected_tools[i] leaves of an
 entry P11 (b) does not count (or a second entry for an already counted record), and a counted entry's range.<kind> for a
-kind whose range covers no procedure value, enter at grade 0 (graded()).
+kind whose range covers no procedure value, enter at grade 0 (graded(); cycle-3 fixer refinement).
 
 R-SNS-5 (P11 (b), P10 §6): connected_tools() counts distinct cited records; R-BUD-1 (P10): part lines only, with an
-unscored landed estimate; R-SAF-1 (P5): z87().
+unscored landed estimate; R-SAF-1 (P5, P12): z87().
 
 params.yaml keys read here (see designs/README.md for the full schema): the READS sets below.
 """
@@ -207,13 +210,23 @@ def blur_frac(p, ref):
     return b / lp, f"{ref['read_head_rate_dps']} dps x {exp:g} ms x {cppd:.1f} px/deg = {b:.1f} px / {lp:.1f} px char"
 
 
+def is_summand(v) -> bool:
+    """P14(a) (cycles/c004/rule-review/P14.md): the one summand predicate of the summed subtrees (SUBTREES), shared by
+    _sum_tree, _subtree_entries and assistant/sim/perception._sum_ms: an int or float, not a bool, finite and >= 0. A
+    string (a quoted number included), a bool, None, a negative, NaN or inf is not a summand."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+
+
 def _sum_tree(p: Params, prefix: str):
+    """The sum of a summed subtree. P14(a): if any leaf under it is not a summand (is_summand), the metric fails loudly
+    (None, which credits 0) and calc.sources reports an ERROR naming the leaf."""
     items = p.subtree(prefix)
-    vals = [(k, _num(l.v)) for k, l in items.items()]
-    vals = [(k, v) for k, v in vals if v is not None]
-    if not vals:
+    bad = [k for k, l in items.items() if not is_summand(l.v)]
+    if bad:
+        return None, f"{prefix}.{bad[0]} = {items[bad[0]].v!r} is not a summand (a finite number >= 0; P14(a))"
+    if not items:
         return None, f"no {prefix} items"
-    return sum(v for _, v in vals), " + ".join(f"{k} {v:g}" for k, v in vals)
+    return sum(float(l.v) for l in items.values()), " + ".join(f"{k} {l.v:g}" for k, l in items.items())
 
 
 def latency(p, which):
@@ -276,10 +289,10 @@ def _tool_ids(p: Params | None) -> set[str]:
 
 
 def bom_kind(b: BomLine, tool_ids: set[str] = frozenset()) -> str:
-    """The kind a line counts as. P10 §3: part (an empty kind), shipping or tool. Until calc/sources.py lints kinds
-    (cycle 4, P10 §3 and §5), every line that would be a lint error counts as a part, so no line leaves the budget by a
-    typo or a misfiled kind: an unknown kind, a head-worn shipping or tool line, and a tool line whose record a
-    connected_tools entry names (a connected instrument is a part, P10 §6)."""
+    """The kind a line counts as. P10 §3: part (an empty kind), shipping or tool. Every line the kind lint reports as an
+    ERROR (calc.sources.bom_kind_errors, B-75, cycle 4) still counts as a part, so no line leaves the budget by a typo
+    or a misfiled kind: an unknown kind, a head-worn shipping or tool line, and a tool line whose record params.yaml
+    names (a connected instrument is a part, P10 §6)."""
     k = (getattr(b, "kind", "") or "part").strip().lower()
     if k == "shipping" and not b.head_worn:
         return "shipping"
@@ -326,11 +339,17 @@ def bom_total(bom: list[BomLine], ref: dict | None = None, p: Params | None = No
     return t, f"{len(parts)} part lines; {owned:,.0f} of it already owned; " + landed(bom, ref, p)
 
 
+_BOM_ASSUMED = re.compile(r"\bASSUMED\b")  # P14(c): a tag is an upper-case whole word, matched case-sensitively
+_BOM_CAP = re.compile(r"\b(?:UNVERIFIED|CONFLICT)\b")
+
+
 def bom_cell_grade(src: str, unit_usd: float) -> float:
     """Grade of one bom.csv source cell. A cell starting UNVERIFIED or derived is graded whole by calc.sources.check
     (P11 (c)3: its named inputs decide), any other cell by its first token (a URL or data/ reference may be followed by
-    a note). A tag later in the cell is the line's tag (a bom.csv line has no tag column), as a params tag is: ASSUMED
-    anywhere grades 0, UNVERIFIED or CONFLICT caps the grade at 0.5."""
+    a note). A tag later in the cell is the line's tag (a bom.csv line has no tag column), as the params `tag` field is
+    a leaf's tag. P14(c): a tag counts only as an upper-case whole word, matched case-sensitively: ASSUMED anywhere
+    grades 0, UNVERIFIED or CONFLICT caps the grade at 0.5; prose such as "no price conflict" or "was unverified" is
+    not a tag (calc.sources WARNs on it)."""
     from .sources import check
     s = (src or "").strip()
     if not s:
@@ -340,9 +359,9 @@ def bom_cell_grade(src: str, unit_usd: float) -> float:
         g = check(s, unit_usd)[0]
     else:
         g = check(s.split()[0], unit_usd)[0]
-    if "ASSUMED" in up:
+    if _BOM_ASSUMED.search(s):
         return 0.0
-    if "UNVERIFIED" in up or "CONFLICT" in up:
+    if _BOM_CAP.search(s):
         g = min(g, 0.5)
     return g
 
@@ -386,7 +405,7 @@ def _range_grade(p: Params, i: int, t: dict, key: str, kind: str) -> float:
     explicit = _v(t.get("range")) or {}
     if isinstance(explicit, dict) and kind in explicit:
         leaf = p.leaves.get(f"connected_tools[{i}].range.{kind}") or p.leaves.get(f"connected_tools[{i}].range")
-        gs.append(sources.leaf_grade(leaf)[0] if isinstance(leaf, Leaf) else 0.0)
+        gs.append(sources.leaf_grade(leaf, params=p)[0] if isinstance(leaf, Leaf) else 0.0)
     return min(gs) if gs else 0.0
 
 
@@ -395,7 +414,8 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
     same-tier part line with qty x unit_usd > 0 (matched on the kinds.src id, not the entry's ref_id); (2) tool_ranges()
     gives a non-null range for a listed kind containing value.expected of at least one scored procedure step of that
     value.kind; (3) the record has a non-null live_interface spec. Distinct records are counted; grades do not gate the
-    count. grade = mean over the counted records of min(kinds leaf grade, range grade, check(record.live_interface));
+    count. grade = mean over the counted records of min(kinds leaf grade, range grade, check(record.live_interface)),
+    each record taken from its first counted entry (P14(b), cycles/c004/rule-review/P14.md);
     0.0 when nothing counts. entries: the index of the first entry counted for each record -> the listed kinds whose
     range covers a procedure value; graded() enters every other entry's leaves, and a counted entry's range.<kind> for
     any other kind, at grade 0."""
@@ -440,12 +460,12 @@ def connected_tools(p: Params, bom: list[BomLine]) -> dict:
             skipped.append(f"{label}: record {rid} has no live_interface")
             continue
         kleaf = p.leaves.get(f"connected_tools[{i}].kinds")
-        kg = sources.leaf_grade(kleaf)[0] if kleaf is not None else 0.0
+        kg = sources.leaf_grade(kleaf, params=p)[0] if kleaf is not None else 0.0
         rg = max(_range_grade(p, i, t, key, k) for k in ok)
         lg = sources.check(f"data/{key}.live_interface")[0]
-        if rid not in counted:
+        if rid not in counted:  # P14(b): a record is graded by its first counted entry, never the best of several
             entries[i] = set(ok)
-        counted[rid] = max(counted.get(rid, 0.0), min(kg, rg, lg))
+            counted[rid] = min(kg, rg, lg)
     n = len(counted)
     how = (f"{n} counted (priced part line, range covers a procedure value, live interface)"
            + (f": {', '.join(counted)}" if counted else "")
@@ -466,34 +486,52 @@ def connected_tool_count(p: Params, bom: list[BomLine]):
 
 
 _MEASURED = re.compile(r"(?:^MEASURED\b\s*:?|MEASURED\s*:)\s*(\S*)", re.I)  # a src starting MEASURED, or MEASURED: anywhere
+_LOG_PATH = ("measurements/", "build/")  # P12: a token (after stripping ()[],;'") that begins with one of these
+_TOKEN_STRIP = "()[],;'\""
+Z87_P12 = ("safety.z87 is never backed by a measurement record or log; the marking read is the user's wear-gate test "
+           "M26 / GOGGLE-MARK (P12)")
 
 
-def _measured_outside(tier: str, key: str, spec_key: str) -> str | None:
-    """P5 condition 3: every MEASURED path in the cited spec's chain lies under build/<tier>/safety/. Returns the first
-    offending path, or None. The chain is the cited spec and every data/<file>.yaml#<id>.<key> its src text names, then
-    theirs, up to calc.sources.MAX_HOPS hops; each MEASURED in a src text is checked, wherever it sits (a derived: text
-    that names a MEASURED input included)."""
+def _barred_token(src: str) -> str | None:
+    """P12: the first MEASURED token, or whitespace token beginning measurements/ or build/, in one src text."""
+    m = _MEASURED.search(src)
+    if m:
+        return m.group(0).strip()
+    for tok in src.split():
+        t = tok.strip(_TOKEN_STRIP)
+        if t.startswith(_LOG_PATH):
+            return t
+    return None
+
+
+def z87_chain_hit(p: Params) -> str | None:
+    """P12 (cycles/c004/rule-review/P12.md): the chain is the safety.z87 src, plus the src of every
+    data/<f>.yaml#<id>.<key> token it names, plus theirs in turn, up to calc.sources.MAX_HOPS hops (one more is
+    followed, so no chain the P5 check covered is dropped). Returns '<token> in <where>' for the first barred token
+    (_barred_token: a MEASURED token, including one inside a derived: or UNVERIFIED: text, or a token beginning
+    measurements/ or build/; a URL that contains /build/ is not one), else None. It applies whatever grade
+    calc.sources.measurement() would give the token."""
     from . import sources
-    base = (ROOT / "build" / tier / "safety").resolve()
-    seen: set[tuple[str, str]] = set()
-    level = [(key, spec_key)]
-    for _ in range(sources.MAX_HOPS + 1):
+    leaf = p.leaves.get("safety.z87")
+    if leaf is None:
+        return None
+    seen: set[str] = set()
+    level = [(f"designs/{p.tier}/params.yaml safety.z87", str(leaf.src or ""))]
+    for _ in range(sources.MAX_HOPS + 2):
         nxt = []
-        for k, sk in level:
-            if (k, sk) in seen:
+        for where, src in level:
+            if where in seen:
                 continue
-            seen.add((k, sk))
-            spec = ((sources.records().get(k) or {}).get("specs") or {}).get(sk)
-            src = str(spec.get("src") or "").strip() if isinstance(spec, dict) else ""
-            for m in _MEASURED.finditer(src):
-                path = m.group(1).strip("()[],;'\"")
-                f = (ROOT / path.split("#")[0]).resolve() if path else None
-                if f is None or not f.is_relative_to(base):
-                    return path or "(no path)"
+            seen.add(where)
+            hit = _barred_token(src)
+            if hit:
+                return f"{hit!r} in the src of {where}"
             for tok in src.split():
-                d = sources.DATA_SPEC.match(tok.strip("()[],;'\""))
+                d = sources.DATA_SPEC.match(tok.strip(_TOKEN_STRIP))
                 if d and d.group(3):
-                    nxt.append((f"{d.group(1)}#{d.group(2)}", d.group(3)))
+                    spec = ((sources.records().get(f"{d.group(1)}#{d.group(2)}") or {}).get("specs") or {}).get(d.group(3))
+                    nxt.append((f"data/{d.group(1)}#{d.group(2)}.{d.group(3)}",
+                                str(spec.get("src") or "") if isinstance(spec, dict) else ""))
         if not nxt:
             return None
         level = nxt
@@ -501,16 +539,24 @@ def _measured_outside(tier: str, key: str, spec_key: str) -> str | None:
 
 
 def z87(p: Params, bom: list[BomLine]):
-    """P5: z87 is true only if (1) safety.z87.v is true and leaf_grade >= 0.5 (UNVERIFIED: a vendor or reseller page at
-    least); (2) its src is data/<f>.yaml#<id>.<key>, <key> starting 'z87', <id> the record id of a head_worn line of this
-    tier's bom.csv (the marking of a protector that is bought), and that spec's value is not false; (3) a MEASURED src in
-    the cited spec's chain lies under build/<tier>/safety/. R-SAF-1 is a hard row: false hard-fails the tier."""
+    """R-SAF-1 (P5 as P12 amends it). First (P12), no MEASURED token and no measurements/ or build/ path token anywhere
+    in the safety.z87 src chain (z87_chain_hit): the marking read on the delivered protector is the user's wear-gate
+    record only and never enters a grade. Then z87 is true only if (1) safety.z87.v is true and leaf_grade >= 0.5
+    (UNVERIFIED: a vendor or reseller page at least); (2) its src is data/<f>.yaml#<id>.<key>, <key> starting 'z87',
+    <id> the record id of a head_worn line of this tier's bom.csv (the marking of a protector that is bought), and that
+    spec's value is not false. R-SAF-1 is a hard row: false hard-fails the tier. (P5 condition 3, the build/<tier>/safety/
+    exemption, is deleted by P12.)"""
     from . import sources
     v = p.get("safety.z87", False)
     leaf = p.leaves.get("safety.z87")
-    if v is not True or leaf is None:
+    if leaf is None:
         return False, "safety.z87 is not true"
-    g = sources.leaf_grade(leaf)[0]
+    hit = z87_chain_hit(p)
+    if hit:
+        return False, f"{hit}: {Z87_P12}"
+    if v is not True:
+        return False, "safety.z87 is not true"
+    g = sources.leaf_grade(leaf, params=p)[0]
     if g < 0.5:
         return False, f"safety.z87 evidence grade {g:g} < 0.5: an ASSUMED or missing marking fails (P5 1)"
     src = str(leaf.src or "").strip()
@@ -528,9 +574,6 @@ def z87(p: Params, bom: list[BomLine]):
     spec = ((sources.records().get(f"{f}#{rid}") or {}).get("specs") or {}).get(k)
     if _v(spec) is False:
         return False, f"data/{f}#{rid}.{k} says false"
-    bad = _measured_outside(p.tier, f"{f}#{rid}", k)
-    if bad:
-        return False, f"MEASURED {bad} in the cited chain is not under build/{p.tier}/safety/ (P5 3)"
     return True, f"marking {rid}.{k} of a head-worn BOM line (grade {g:g})"
 
 
@@ -631,6 +674,9 @@ READS: dict[str, list[tuple]] = {
     "retained": [("safety.retained", LIT(False), None)],
 }
 SUBTREES = ("latency.fast", "latency.vlm", "mass.head", "power.items")  # the only `.*` paths (P11 (a)1)
+# P13 clause 5: the grade-0 floor F of a summed subtree, as a share of its total. ASSUMED grader policy (no source can set
+# it); changing it is a Rule change with a private before/after for both tiers.
+SUBTREE_FLOOR = 0.05
 CONF_FLOOR = 0.25  # credit multiplier for a metric whose inputs are all ASSUMED
 
 
@@ -710,29 +756,57 @@ def _omitted_grade(p: Params, path: str, fb: tuple) -> float | None:
     return None  # NONE, LABEL
 
 
-def _leaf_entry(l) -> float | None:
+def _leaf_entry(l, p: Params | None = None) -> float | None:
+    """The read-set grade of one leaf. B-79: graded with params=p, so the leaf is graded under the tier of the Params it
+    sits in (a MEASURED src must cite measurements/<p.tier>/, P2(a)) and its params:<path> inputs resolve in p, also for
+    a Params that is not on disk."""
     from .sources import leaf_grade
     if isinstance(l.v, str) and not l.src:
         return None  # model names and other text choices are not evidence
-    return leaf_grade(l)[0]
+    return leaf_grade(l, params=p)[0]
 
 
 _TOOL_PATH = re.compile(r"^connected_tools\[(\d+)\](?:\.range\.([^.\[\]]+))?")
 
 
-def _subtree_entries(prefix: str, sub: dict) -> dict[str, float | None]:
-    """The graded summands of a summed subtree. A leaf whose value is not a number is not a summand (_sum_tree and
-    perception._sum_ms skip it): it stays out. A zero summand changes no sum: it enters only at grade 0 (an ASSUMED or
-    unsourced 0 lowers the grade, a sourced 0 cannot raise it). Every other leaf enters at its grade."""
-    out: dict[str, float | None] = {}
-    for k, l in sub.items():
-        x = _num(l.v)
-        if x is None:
-            continue
-        g = _leaf_entry(l)
-        if x == 0 and g:
-            continue
-        out[f"{prefix}.{k}"] = g
+def _subtree_entries(prefix: str, sub: dict, p: Params | None = None) -> dict[str, float | None]:
+    """P13 (cycles/c004/rule-review/P13.md): the one entry {prefix.*: g_S} of a summed subtree, or {} when it has no
+    summand (its declared fallback then applies). The summands are the leaves whose value is a number; g_i is the leaf
+    grade (a numeric leaf with no src grades 0); T = sum(v_i); w_i = v_i if g_i > 0, else max(v_i, SUBTREE_FLOOR x T);
+    g_S = sum(w_i g_i) / sum(w_i). Any negative summand (calc.sources lints it) or T = 0 gives g_S = 0. Value weighting
+    makes a pad of tiny sourced summands, or a split of one summand into many, move g_S by about its share of the sum;
+    the floor keeps an ASSUMED or unsourced summand, even a zero, weighing at least SUBTREE_FLOOR of the total.
+    P14(a): a leaf that is not a summand (is_summand: a string or quoted number, a bool, None, a negative, NaN, inf)
+    fails the metric (_sum_tree) and enters at grade 0, so g_S = 0; calc.sources reports it as an ERROR."""
+    if not sub:
+        return {}
+    if not all(is_summand(l.v) for l in sub.values()):
+        return {f"{prefix}.*": 0.0}
+    items = [(float(l.v), _leaf_entry(l, p) or 0.0) for l in sub.values()]
+    total = sum(x for x, _ in items)
+    if total <= 0:
+        return {f"{prefix}.*": 0.0}
+    w = [x if g > 0 else max(x, SUBTREE_FLOOR * total) for x, g in items]
+    return {f"{prefix}.*": sum(wi * g for wi, (_, g) in zip(w, items)) / sum(w)}
+
+
+def summand_errors(p: Params) -> list[tuple[str, str]]:
+    """(path, why) for every leaf under a summed subtree that is not a summand (is_summand); calc.sources lints each as
+    an ERROR. A negative number (P13 clause 2) zeroes the subtree grade; any other non-summand (P14(a)) also fails its
+    metric."""
+    out = []
+    for s in SUBTREES:
+        for k, l in p.subtree(s).items():
+            if is_summand(l.v):
+                continue
+            x = l.v
+            if isinstance(x, (int, float)) and not isinstance(x, bool) and x < 0:
+                why = (f"negative summand {x!r} under {s} zeroes the subtree grade (P13 clause 2: mass, power and stage "
+                       "latency are non-negative; write an overlap as a shorter stage with a derived: src)")
+            else:
+                why = (f"{x!r} under {s} is not a summand (an int or float, not a bool, finite and >= 0): the metric "
+                       "fails and the subtree grades 0 (P14(a)); write the number as {v: <number>, src: ...}")
+            out.append((f"{s}.{k}", why))
     return out
 
 
@@ -758,13 +832,13 @@ def graded(p: Params, decl: list[tuple], bom: list[BomLine] | None = None) -> di
                     out[path] = 0.0
                 continue
         if path.endswith(".*"):
-            sub = p.subtree(path[:-2])
-            if sub:
-                out.update(_subtree_entries(path[:-2], sub))
+            ent = _subtree_entries(path[:-2], p.subtree(path[:-2]), p)
+            if ent:  # P13: one value-weighted entry, keyed S.*
+                out.update(ent)
                 continue
             out[path] = _omitted_grade(p, path, fb)
         elif path in p.leaves:
-            out[path] = _leaf_entry(p.leaves[path])
+            out[path] = _leaf_entry(p.leaves[path], p)
         else:
             out[path] = _omitted_grade(p, path, fb)
     return out
@@ -804,7 +878,7 @@ def evidence_all_leaves(p: Params) -> tuple[float, int, int]:
     leaves = [l for l in p.leaves.values() if not isinstance(l.v, str) or l.src]
     if not leaves:
         return 0.0, 0, 0
-    gs = [leaf_grade(l)[0] for l in leaves]
+    gs = [leaf_grade(l, params=p)[0] for l in leaves]  # B-79: under p's own tier
     return sum(gs) / len(gs), sum(1 for g in gs if g == 1.0), len(gs)
 
 
@@ -813,8 +887,8 @@ def unread_leaves(p: Params) -> list[str]:
     covered = set()
     for decl in [*READS.values(), sim_reads()]:
         for path, _ in expand(p, decl):
-            if path.endswith(".*"):  # a summed subtree reads its numeric leaves only (_subtree_entries)
-                covered |= {f"{path[:-2]}.{k}" for k, l in p.subtree(path[:-2]).items() if _num(l.v) is not None}
+            if path.endswith(".*"):  # every leaf of a summed subtree is read: a non-summand fails it (P14(a))
+                covered |= {f"{path[:-2]}.{k}" for k in p.subtree(path[:-2])}
             else:
                 covered.add(path)
     return [k for k in p.leaves if k not in covered]

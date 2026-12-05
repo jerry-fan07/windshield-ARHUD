@@ -1,15 +1,30 @@
 """Replay the engine on CaptainCook4D's real step timelines and task graphs (unscored evidence; files written: DRYRUN).
 
     python3 -m assistant.replay.captaincook --fetch                       # clone the annotations into the cache
+    python3 -m assistant.replay.captaincook --score-json --tier lofi      # P16 value: $ARGLASSES_OUT/replay_lofi.json
     python3 -m assistant.replay.captaincook --tier lofi --feed oracle --variant D
     python3 -m assistant.replay.captaincook --all --results assistant/replay/RESULTS.md
+
+P16 value (cycles/c004/rule-review/P16.md items 1-2; unscored until the P16-2 switch). `--score-json --tier <t>` writes
+<out>/replay_<t>.json (out = $ARGLASSES_OUT, else eval/): the line DRYRUN, then JSON holding
+    replay_asks_per_hour = max over f in {the design's ai.channels.step.fp_per_min, 0} of (A_f / S) x R,
+A_f the ASKs on the normal recordings (design feed, variant D, SEED, every other input from designs/<t>/params.yaml,
+except a step report delay the design does not declare: see DESIGN_KEYS), S their performed (timed, mapped) steps,
+R = steps / sum of mean dur_s x 3600 over assistant.procedure.load_all(); its participant-bootstrap 95% interval
+(BOOT_DRAWS draws, SEED); A_f, S and R; false ASKs/h of D and D-own at both f and Missing Step before-commit (printed,
+never scored); the design's fingerprint (design_fingerprint). It fails closed: an existing file of that name is
+removed first, and the command exits non-zero with no file if --seed is not SEED, the cache is missing, its HEAD is
+not CORPUS_COMMIT, any file load_corpus parsed differs from its sha256 in corpus_manifest.json (the hash is taken of
+the bytes parsed), or a design key in DESIGN_KEYS (or latency.<step path>) is missing. Rule inputs (P16 item 6): CORPUS_COMMIT, the manifest,
+SEED, SETTING, SEVERITY, the tie and seen-at rules, the false-ASK definition and the formula. Never choose a design or
+engine value from this output (P16 item 7).
 
 Corpus. github.com/CaptainCook4D/annotations (CORPUS_COMMIT below), cloned with `git clone --depth 1` into
 $ARGLASSES_CACHE/captaincook4d, or ~/.cache/arglasses/captaincook4d when ARGLASSES_CACHE is unset; fetch() refuses a
 cache inside the repository. The clone is untrusted data: this module parses its JSON and CSV files and nothing else.
 It never imports, executes or writes anything from that path (assistant/tests/test_replay_captaincook.py checks the
-imports). `--fetch` clones the remote HEAD; the results writer refuses any corpus commit other than CORPUS_COMMIT
-unless --allow-other-commit is given.
+imports). `--fetch` clones the remote HEAD; the results writer refuses any corpus commit other than CORPUS_COMMIT, or
+a parsed file that differs from corpus_manifest.json, unless --allow-other-commit is given (--score-json always does).
 
 What is replayed (README.md gives the reasons and the deviations from the item spec):
   graphs      task_graphs/<activity name, lower case, no spaces>.json = {steps: {node: text}, edges: [[pred, succ]]};
@@ -68,8 +83,11 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import copy
 import csv
+import hashlib
 import heapq
+import io
 import json
 import math
 import os
@@ -83,12 +101,12 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from calc.params import ROOT, load_params, load_requirements
+from calc.params import ROOT, load_params, load_requirements, out_dir
 
 from ..engine import Engine, Policy
 from ..events import Alert, Obs
-from ..procedure import SETTINGS, ErrorMode, Procedure, Step, validate
-from ..sim.perception import VOICE_LATENCY_S, Perception, _record_spec, poisson_quantile
+from ..procedure import SETTINGS, ErrorMode, Procedure, Step, load_all, validate
+from ..sim.perception import VOICE_LATENCY_S, Perception, _record_spec, poisson_quantile, step_delay
 from ..sim.run import policy_for
 from ..sim.trace import commit_grace
 
@@ -99,6 +117,21 @@ SETTING = "lab_bench"  # ASSUMED: no noise level is published for the CaptainCoo
 LOUD_SETTING = "bsc"  # noise sensitivity only: the next louder setting in assistant/procedure.py SETTINGS
 SEED = 7
 BOOT_DRAWS = 4000
+# P16 (cycles/c004/rule-review/P16.md): the sha256 of every file load_corpus parses at CORPUS_COMMIT. A rule input
+# (item 6) on an audited path (CYCLE.md Rule 3(4)); --score-json and the results writer refuse a cache that differs.
+MANIFEST = Path(__file__).resolve().parent / "corpus_manifest.json"
+FP_KEY = "ai.channels.step.fp_per_min"  # item 1: the one design input the value run sets (to f in {design, 0})
+VALUE_FEED, VALUE_VARIANT = "design", "D"  # item 1: the value is the design feed, variant D, at SEED
+# Item 2: the design keys the value run reads; one missing (or null) refuses the run, so no fallback is used for these
+# keys (Perception treats a missing voice or step channel as absent, and policy_for falls back to engine defaults).
+# Also required: latency.<ai.channels.step.path> (a leaf or a summed subtree). ai.channels.step.delay_s is optional:
+# perception.step_delay() resolves a missing one through the record ai.channels.step.recall cites (its rule ii), else
+# through the ASSUMED STORM-PSR stand-in FALLBACK_STEP_DELAY_REF (rule iii, 15.5 s), as the scored simulator does. LoFi
+# at HEAD 1eccb8a takes rule iii: the one input of its value not read from designs/lofi/params.yaml besides f. The
+# output names the rule in design.delay_rule and the source in design.delay_src (README.md, Open questions).
+DESIGN_KEYS = ("ai.channels.voice.compliance", "ai.channels.step.recall", FP_KEY, "ai.channels.step.path",
+               "audio.asr_noise_dba", "ai.policy.trust_sequence", "ai.policy.ask_min_severity",
+               "ai.policy.cue_min_severity")
 TIERS = ("lofi", "hifi")
 FEEDS = ("oracle", "design")
 VARIANTS = ("L", "D", "D-own")
@@ -255,6 +288,7 @@ class Corpus:
     graphs: dict[int, Graph]
     recordings: list[Recording]
     diag: dict
+    sha256: dict[str, str] = field(default_factory=dict)  # every file load_corpus parsed (path under root) -> sha256
 
     def normal(self) -> list[Recording]:
         return [r for r in self.recordings if not r.is_error]
@@ -292,27 +326,39 @@ def _map_entries(raw: list[dict], g: Graph, id_text: dict[int, str], diag: Count
     return out
 
 
+def _reader(root: Path, sums: dict[str, str]):
+    """read(rel) -> text of root/rel. The bytes are read once, hashed and then parsed, so the sha256 recorded in
+    `sums` is the hash of exactly what was parsed (no second read for the manifest check)."""
+    def read(rel: str) -> str:
+        data = (root / rel).read_bytes()
+        sums[rel] = hashlib.sha256(data).hexdigest()
+        return data.decode("utf-8")
+    return read
+
+
 def load_corpus(root: Path | None = None) -> Corpus:
-    """Parse the cached annotations (JSON and CSV only)."""
+    """Parse the cached annotations (JSON and CSV only). Corpus.sha256 holds the sha256 of every file parsed, for
+    verify_corpus() against corpus_manifest.json."""
     root = Path(root or cache_dir())
     if not (root / "annotation_json" / "error_annotations.json").exists():
         raise FileNotFoundError(f"{root}: no CaptainCook4D annotations; run with --fetch (clones {CORPUS_URL})")
-    aj = root / "annotation_json"
-    id_text = {int(k): v for k, v in json.loads((aj / "step_idx_description.json").read_text()).items()}
+    sums: dict[str, str] = {}
+    read = _reader(root, sums)
+    id_text = {int(k): v for k, v in json.loads(read("annotation_json/step_idx_description.json")).items()}
     acts = {}
-    with open(root / "annotation_csv" / "activity_idx_step_idx.csv", newline="") as f:
-        for row in csv.DictReader(f):
-            acts[int(row["activity_idx"])] = (row["activity_name"],
-                                              {int(x) for x in row["step_indices"].split(",") if x.strip()})
-    graphs = {a: parse_graph(json.loads((root / "task_graphs" / graph_file(name)).read_text()), a, name, id_text, ids)
+    for row in csv.DictReader(io.StringIO(read("annotation_csv/activity_idx_step_idx.csv"), newline="")):
+        acts[int(row["activity_idx"])] = (row["activity_name"],
+                                          {int(x) for x in row["step_indices"].split(",") if x.strip()})
+    graphs = {a: parse_graph(json.loads(read(f"task_graphs/{graph_file(name)}")), a, name, id_text, ids)
               for a, (name, ids) in acts.items()}
-    with open(root / "metadata" / "video_information.csv", newline="") as f:
-        vinfo = {r["recording_id"]: r for r in csv.DictReader(f)}
-    csa = aj / "complete_step_annotations.json"
-    person_csa = {k: int(v["person_id"]) for k, v in json.loads(csa.read_text()).items()} if csa.exists() else {}
+    vinfo = {r["recording_id"]: r
+             for r in csv.DictReader(io.StringIO(read("metadata/video_information.csv"), newline=""))}
+    csa = "annotation_json/complete_step_annotations.json"
+    person_csa = ({k: int(v["person_id"]) for k, v in json.loads(read(csa)).items()} if (root / csa).exists()
+                  else {})
     diag = Counter()
     recs = []
-    for r in json.loads((aj / "error_annotations.json").read_text()):
+    for r in json.loads(read("annotation_json/error_annotations.json")):
         rid, a = r["recording_id"], int(r["activity_id"])
         entries = _map_entries(r["step_annotations"], graphs[a], id_text, diag)
         last_end = max((e.end for e in entries if e.timed), default=0.0)
@@ -325,7 +371,7 @@ def load_corpus(root: Path | None = None) -> Corpus:
             diag["person_id_conflicts"] += 1
             pid = None
         recs.append(Recording(rid, a, bool(r["is_error"]), entries, max(dur, last_end), pid))
-    return Corpus(root, corpus_commit(root), graphs, recs, dict(diag))
+    return Corpus(root, corpus_commit(root), graphs, recs, dict(diag), dict(sorted(sums.items())))
 
 
 # ---------------------------------------------------------------------------------------------------- procedures
@@ -800,6 +846,255 @@ def missing_reach(corpus: Corpus) -> Counter:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------- P16 value
+class ReplayRefused(RuntimeError):
+    """The P16 value run (P16 item 2) or the results writer refuses: nothing is written."""
+
+
+def load_manifest(path: Path | None = None) -> dict:
+    """corpus_manifest.json: {commit, files: {path under the cache: sha256}}. Unreadable or empty: ReplayRefused."""
+    path = Path(path or MANIFEST)
+    try:
+        m = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        raise ReplayRefused(f"corpus manifest {path} unreadable: {e}") from None
+    if not isinstance(m, dict) or not isinstance(m.get("files"), dict) or not m["files"]:
+        raise ReplayRefused(f"corpus manifest {path} lists no files")
+    return m
+
+
+def manifest_problems(corpus: Corpus, manifest: dict, commit: str | None = None) -> list[str]:
+    """Why the parsed corpus is not the pinned one: its HEAD, the manifest's commit, and the sha256 of every file
+    load_corpus parsed against the manifest (a file missing from either side counts). [] when everything matches."""
+    commit = commit or CORPUS_COMMIT
+    out = []
+    if corpus.commit != commit:
+        out.append(f"cache HEAD {corpus.commit or 'unknown (not a git clone)'} is not the pinned {commit}")
+    if manifest.get("commit") != commit:
+        out.append(f"the manifest is for commit {manifest.get('commit')}, not the pinned {commit}")
+    want, got = manifest.get("files") or {}, corpus.sha256
+    missing = sorted(set(want) - set(got))
+    extra = sorted(set(got) - set(want))
+    changed = sorted(k for k in set(want) & set(got) if want[k] != got[k])
+    if changed:
+        out.append(f"{len(changed)} parsed file(s) differ from their sha256 in the manifest: {', '.join(changed)}")
+    if missing:
+        out.append(f"{len(missing)} manifest file(s) were not parsed: {', '.join(missing)}")
+    if extra:
+        out.append(f"{len(extra)} parsed file(s) are not in the manifest: {', '.join(extra)}")
+    return out
+
+
+def verify_corpus(corpus: Corpus, manifest: dict | Path | None = None, commit: str | None = None) -> dict:
+    """The manifest, if the corpus is the pinned commit and every parsed file matches it; else ReplayRefused."""
+    m = manifest if isinstance(manifest, dict) else load_manifest(manifest)
+    bad = manifest_problems(corpus, m, commit)
+    if bad:
+        raise ReplayRefused("; ".join(bad))
+    return m
+
+
+def design_inputs(params) -> dict:
+    """{key: value} of the design keys the value run reads (DESIGN_KEYS, and latency.<step path> as present). A
+    missing or null key raises ReplayRefused: none of these keys falls back to a default (the step report delay may:
+    see DESIGN_KEYS and step_delay_rule)."""
+    missing, out = [], {}
+    for k in DESIGN_KEYS:
+        if params.has(k) and params.get(k) is not None:
+            out[k] = params.get(k)
+        else:
+            missing.append(k)
+    path = out.get("ai.channels.step.path")
+    if path is not None:
+        lk = f"latency.{path}"
+        if params.has(lk) and params.get(lk) is not None:
+            out[lk] = params.get(lk)
+        elif params.subtree(lk):
+            out[lk] = "summed subtree"
+        else:
+            missing.append(lk)
+    if missing:
+        raise ReplayRefused(f"designs/{params.tier}/params.yaml lacks {', '.join(missing)}")
+    return out
+
+
+def step_delay_rule(params) -> str | None:
+    """Which rule of assistant.sim.perception.step_delay() sets the step report delay of this design: 'i' (the design's
+    ai.channels.step.delay_s), 'ii' (psr_delay_s of the record ai.channels.step.recall cites) or 'iii' (the ASSUMED
+    stand-in FALLBACK_STEP_DELAY_REF); None without a step channel."""
+    delay, src = step_delay(params)
+    if delay is None:
+        return None
+    if params.has("ai.channels.step.delay_s") and params.get("ai.channels.step.delay_s") is not None:
+        return "i: design ai.channels.step.delay_s"
+    if str(src).startswith("ASSUMED"):
+        return "iii: ASSUMED stand-in FALLBACK_STEP_DELAY_REF (not read from the design)"
+    return "ii: psr_delay_s of the record ai.channels.step.recall cites"
+
+
+def design_fingerprint(params) -> str:
+    """sha256 of the design as parsed: json.dumps(params.raw, sort_keys=True, separators=(",", ":"), default=str).
+    The scorecard line recomputes it from load_params(tier).raw and prints 'replay not run' for a file computed on
+    another design (a stale replay_<tier>.json). Comments and layout do not change it; any value or src does."""
+    canon = json.dumps(params.raw, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canon.encode()).hexdigest()
+
+
+def with_step_fp(params, f: float):
+    """A copy of the design with ai.channels.step.fp_per_min set to f (the one input item 1 varies)."""
+    p = copy.deepcopy(params)
+    step = p.raw["ai"]["channels"]["step"]
+    if isinstance(step.get("fp_per_min"), dict):
+        step["fp_per_min"]["v"] = f
+    else:
+        step["fp_per_min"] = f
+    if FP_KEY in p.leaves:
+        p.leaves[FP_KEY].v = f
+    return p
+
+
+def step_rate(procs: list[Procedure] | None = None) -> dict:
+    """R of P16 item 1: the program's step rate, steps / sum over steps of mean dur_s ((lo + hi) / 2) x 3600, over
+    every procedure a scored simulator pass loads (assistant.procedure.load_all(), as assistant/sim/run.py does)."""
+    procs = load_all() if procs is None else procs
+    steps = [s for p in procs for s in p.steps]
+    secs = sum((s.dur_s[0] + s.dur_s[1]) / 2 for s in steps)
+    if not steps or secs <= 0:
+        raise ReplayRefused("no procedure step with a positive mean dur_s: R is undefined")
+    return dict(R=len(steps) / secs * 3600, steps=len(steps), seconds=secs, procedures=[p.id for p in procs])
+
+
+def performed_steps(recs: list[Recording]) -> int:
+    """S of P16 item 1: performed (timed, mapped) steps."""
+    return sum(len(r.timeline()) for r in recs)
+
+
+def value_bootstrap(per_rec_by_f: list[dict], recs: list[Recording], rate: float, draws: int = BOOT_DRAWS,
+                    seed: int = SEED, conf: float = 0.95) -> tuple[float, float]:
+    """Participant-cluster percentile bootstrap of max over f of (A_f / S) x R. Participants are resampled with all
+    their recordings, and each draw takes the max over f of the resampled sums (one resample for every f). A recording
+    with no person_id is its own cluster. per_rec_by_f: one {recording id: ASKs} per f."""
+    clusters: dict[tuple, list[float]] = {}
+    for r in recs:
+        c = clusters.setdefault(("p", r.person_id) if r.person_id is not None else ("r", r.id),
+                                [0.0] * (len(per_rec_by_f) + 1))
+        for j, pr in enumerate(per_rec_by_f):
+            c[j] += pr[r.id]
+        c[-1] += len(r.timeline())
+    if not clusters:
+        return float("nan"), float("nan")
+    arr = np.array(list(clusters.values()), float)
+    idx = np.random.default_rng(seed).integers(0, len(arr), size=(draws, len(arr)))
+    s = arr[idx].sum(1)
+    vals = s[:, :-1].max(1) / s[:, -1] * rate
+    a = 100 * (1 - conf) / 2
+    lo, hi = np.percentile(vals, [a, 100 - a])
+    return float(lo), float(hi)
+
+
+def _fkey(f: float) -> str:
+    return f"{f:g}"
+
+
+def replay_value(corpus: Corpus, tier: str, params=None, seed: int = SEED, procs: list[Procedure] | None = None,
+                 draws: int = BOOT_DRAWS) -> dict:
+    """P16 items 1-2: replay_asks_per_hour = max over f in {the design's ai.channels.step.fp_per_min, 0} of
+    (A_f / S) x R, with A_f the ASKs on the normal recordings (design feed, variant D, `seed`), S their performed
+    steps and R step_rate(). Also the unscored companions: false ASKs/h of D and D-own at both f, and Missing Step
+    before-commit of D at both f (every recording). Does not check the corpus pin (score_json does)."""
+    params = params if params is not None else load_params(tier)
+    inputs = design_inputs(params)
+    fingerprint, delay_rule = design_fingerprint(params), step_delay_rule(params)
+    f_design = float(inputs[FP_KEY])
+    fs = [f_design] + ([0.0] if f_design != 0 else [])
+    norm = corpus.normal()
+    s_steps = performed_steps(norm)
+    if not s_steps:
+        raise ReplayRefused("no performed step on the normal recordings: S is 0")
+    rate = step_rate(procs)
+    runs = {(f, v): run(corpus, tier, VALUE_FEED, v, seed, params=with_step_fp(params, f))
+            for f in fs for v in (VALUE_VARIANT, "D-own")}
+    a = {f: runs[(f, VALUE_VARIANT)]["asks"] for f in fs}
+    vals = {f: a[f] / s_steps * rate["R"] for f in fs}
+    f_bind = max(fs, key=vals.get)
+    lo, hi = value_bootstrap([runs[(f, VALUE_VARIANT)]["per_rec"] for f in fs], norm, rate["R"], draws, seed)
+    ch = runs[(f_design, VALUE_VARIANT)]["channels"]
+    ms = {f: runs[(f, VALUE_VARIANT)]["Missing Step"] for f in fs}
+    return dict(
+        tier=tier, unscored=True, replay_asks_per_hour=vals[f_bind], interval_95=[lo, hi],
+        interval_method=(f"participant-cluster percentile bootstrap of the value, {draws} draws, seed {seed}; each "
+                         "draw takes the max over f of the resampled (A_f / S) x R"),
+        formula="max over f in {design ai.channels.step.fp_per_min, 0} of (A_f / S) x R (P16 item 1)",
+        feed=VALUE_FEED, variant=VALUE_VARIANT, seed=seed, binding_f=f_bind,
+        runs=[dict(f=f, role="design value" if f == f_design else "floor (f = 0)", A=a[f], value=vals[f],
+                   A_D_own=runs[(f, "D-own")]["asks"]) for f in fs],
+        A={_fkey(f): a[f] for f in fs}, S=s_steps, R=rate["R"], R_steps=rate["steps"], R_seconds=rate["seconds"],
+        R_procedures=rate["procedures"],
+        normal_recordings=len(norm), normal_hours=runs[(f_design, VALUE_VARIANT)]["normal_h"],
+        false_asks_per_hour_unscored={v: {_fkey(f): runs[(f, v)]["asks_per_h"] for f in fs}
+                                      for v in (VALUE_VARIANT, "D-own")},
+        missing_step_before_commit=dict(
+            variant=VALUE_VARIANT, n=ms[f_design]["n"], by_f={_fkey(f): ms[f]["before_frac"] for f in fs},
+            wilson95_by_f={_fkey(f): list(ms[f]["before_ci"]) for f in fs},
+            at_binding_f=ms[f_bind]["before_frac"]),
+        design=dict(params=f"designs/{tier}/params.yaml", params_raw_sha256=fingerprint, inputs=inputs,
+                    p_voice_next=ch.p_next, recall=ch.recall, delay_s=ch.delay_s, delay_rule=delay_rule,
+                    delay_src=ch.src.get("delay"), lat_s=ch.lat_s, setting=SETTING, asr_ok=ch.src.get("asr_ok")),
+    )
+
+
+def value_line(res: dict) -> str:
+    """The scorecard line of P16 item 3."""
+    lo, hi = res["interval_95"]
+    return f"CaptainCook4D replay (DRYRUN, unscored): {res['replay_asks_per_hour']:.2f}/h [{lo:.2f}, {hi:.2f}]"
+
+
+def value_summary(res: dict) -> str:
+    fa = res["false_asks_per_hour_unscored"]
+    ms = res["missing_step_before_commit"]
+    return (f"{res['tier']}: {value_line(res)}; binding f {_fkey(res['binding_f'])}; "
+            + ", ".join(f"A_{k} {v}" for k, v in res["A"].items())
+            + f"; S {res['S']}; R {res['R']:.2f}/h ({res['R_steps']} steps, {res['R_seconds']:,.1f} s). Printed, "
+            "never scored: false ASKs/h " + "; ".join(f"{v} " + ", ".join(f"f {k}: {x:.2f}" for k, x in d.items())
+                                                       for v, d in fa.items())
+            + f"; Missing Step before-commit ({ms['variant']}, n {ms['n']}) "
+            + ", ".join(f"f {k}: {x:.3f}" for k, x in ms["by_f"].items()))
+
+
+def score_json(tier: str, root: Path | None = None, out: Path | None = None, params=None,
+               procs: list[Procedure] | None = None, manifest: Path | None = None, commit: str | None = None,
+               code_state: str | None = None, fetch_missing: bool = False) -> Path:
+    """P16 item 2: write <out>/replay_<tier>.json (out: $ARGLASSES_OUT, else eval/), first line DRYRUN, then JSON.
+    Fails closed: any existing file of that name is removed first, and ReplayRefused is raised with nothing written
+    if the cache is missing, its HEAD is not the pinned commit, a parsed file differs from its sha256 in the
+    manifest, or a design key the replay reads is missing."""
+    out = Path(out) if out is not None else out_dir()
+    target = out / f"replay_{tier}.json"
+    target.unlink(missing_ok=True)  # a refused run must not leave an older value behind
+    mpath = Path(manifest or MANIFEST)
+    try:
+        root = fetch(root) if fetch_missing else Path(root or cache_dir())
+        corpus = load_corpus(root)
+    except (OSError, ValueError, KeyError, StopIteration, subprocess.CalledProcessError) as e:
+        raise ReplayRefused(f"corpus not loaded: {e}") from None
+    m = verify_corpus(corpus, load_manifest(mpath), commit)
+    try:
+        params = params if params is not None else load_params(tier)
+        res = replay_value(corpus, tier, params, SEED, procs)
+    except (OSError, KeyError, TypeError, ValueError) as e:
+        raise ReplayRefused(f"{tier}: {type(e).__name__}: {e}") from None
+    res["corpus"] = dict(url=CORPUS_URL, commit=corpus.commit, manifest="assistant/replay/corpus_manifest.json",
+                         manifest_sha256=hashlib.sha256(mpath.read_bytes()).hexdigest(),
+                         files_verified=len(m["files"]))
+    res["code_state"] = recorded_code_state(code_state)
+    res["generated"] = date.today().isoformat()
+    res["scorecard_line"] = value_line(res)
+    tmp = target.with_name(target.name + ".tmp")
+    tmp.write_text("DRYRUN\n" + json.dumps(res, indent=1) + "\n")
+    os.replace(tmp, target)
+    return target
+
+
 # ---------------------------------------------------------------------------------------------------- report
 def _f(x, nd=2):
     return "n/a" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.{nd}f}"
@@ -900,18 +1195,49 @@ def write_results(corpus: Corpus, path: Path, seed: int = SEED, code_state: str 
             if e.tags.count(t) > 1]
     L = []
     w = L.append
+    problems = corpus_problems(corpus)
     w("DRYRUN")
     w("# CaptainCook4D replay: the engine on real step timelines (unscored, not a measurement)")
     w("")
-    w(f"Generated {today} by `python3 -m assistant.replay.captaincook --all --results <this file>` (seed {seed}). "
-      f"Corpus: {CORPUS_URL} at commit `{corpus.commit or 'unknown'}`"
+    w(f"- Code state: {code_state or 'not recorded'}.")
+    w(f"- Corpus: {CORPUS_URL} at commit `{corpus.commit or 'unknown'}`"
       f"{'' if corpus.commit == CORPUS_COMMIT else ' (EXPECTED ' + CORPUS_COMMIT + ')'}, read from the cache "
-      f"outside the repository. Code state: {code_state or 'not recorded'}. The design rows read "
-      "designs/<tier>/params.yaml at that code state: regenerate this file after any change to a design's ai.*, "
-      "audio.asr_noise_dba or latency.* values. Method, mapping and deviations from the item spec: `README.md` in "
-      "this directory and the module docstring of `captaincook.py`. This is a replay of annotations through the "
-      "engine, not a run of the glasses: no number here may be cited as `MEASURED:` (CYCLE.md, dry runs are not "
-      "measurements), and nothing here is scored.")
+      "outside the repository; "
+      + (f"all {len(corpus.sha256)} parsed files match their sha256 in `corpus_manifest.json`." if not problems
+         else "DOES NOT MATCH the pin: " + "; ".join(problems) + "."))
+    w(f"- Generated {today} by `python3 -m assistant.replay.captaincook --all --results <this file>` (seed {seed}).")
+    w("")
+    w("The design rows read designs/<tier>/params.yaml at that code state: regenerate this file after any change to a "
+      "design's ai.*, audio.asr_noise_dba or latency.* values. Method, mapping and deviations from the item spec: "
+      "`README.md` in this directory and the module docstring of `captaincook.py`. This is a replay of annotations "
+      "through the engine, not a run of the glasses: no number here may be cited as `MEASURED:` (CYCLE.md, dry runs "
+      "are not measurements), and nothing here is scored. The scorer never reads this file (P16 item 2); the P16 "
+      "value it prints comes from `--score-json`.")
+    w("")
+    w("## P16 value (DRYRUN; unscored until the P16-2 switch)")
+    w("")
+    w("`replay_asks_per_hour = max over f in {the design's ai.channels.step.fp_per_min, 0} of (A_f / S) x R` "
+      "(cycles/c004/rule-review/P16.md item 1): A_f = ASKs on the normal recordings (design feed, variant D, seed "
+      f"{seed}), S = their performed steps, R = the program's step rate from assistant.procedure.load_all(). The same "
+      "numbers as `--score-json` at this code state; interval: participant-cluster bootstrap, "
+      f"{BOOT_DRAWS} draws. False ASKs/h of D and D-own and Missing Step before-commit are printed, never scored.")
+    w("")
+    w("| Tier | Value (asks/h) | Participant bootstrap 95% | Binding f | A_f at design f / at 0 | S | R (steps/h) | "
+      "False ASKs/h D, design f / 0 | D-own, design f / 0 | Missing Step before-commit, D, design f / 0 |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
+    for t in TIERS:
+        try:
+            pv = replay_value(corpus, t, params[t], seed)
+        except ReplayRefused as e:
+            w(f"| {t} | not computed: {e} | | | | | | | | |")
+            continue
+        fk = list(pv["A"])
+        fa = pv["false_asks_per_hour_unscored"]
+        msb = pv["missing_step_before_commit"]["by_f"]
+        w(f"| {t} | **{pv['replay_asks_per_hour']:.2f}** | {_ci(pv['interval_95'])} | {_fkey(pv['binding_f'])} | "
+          + " / ".join(f"{pv['A'][k]} (f {k})" for k in fk) + f" | {pv['S']} | {pv['R']:.2f} | "
+          + " / ".join(_f(fa['D'][k]) for k in fk) + " | " + " / ".join(_f(fa['D-own'][k]) for k in fk) + " | "
+          + " / ".join(f"{_f(msb[k], 3)}" for k in fk) + f" (n {pv['missing_step_before_commit']['n']}) |")
     w("")
     w("## Corpus as replayed")
     w("")
@@ -1239,14 +1565,33 @@ def write_results(corpus: Corpus, path: Path, seed: int = SEED, code_state: str 
 
 # ---------------------------------------------------------------------------------------------------- CLI
 def _code_state() -> str:
+    """'git <commit>, dirty: yes (<n> uncommitted paths under arglasses/)' or '..., dirty: no'; '' outside git."""
     try:
         head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True,
                               text=True, check=True).stdout.strip()
         dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "."], capture_output=True,
-                               text=True, check=True).stdout.strip()
-        return f"git {head}" + (" with uncommitted changes in arglasses/" if dirty else "")
+                               text=True, check=True).stdout.splitlines()
+        return f"git {head}, dirty: " + (f"yes ({len(dirty)} uncommitted paths under arglasses/)" if dirty else "no")
     except (OSError, subprocess.CalledProcessError):
         return ""
+
+
+def recorded_code_state(note: str | None = None) -> str:
+    """The code state a results or score file records. Inside a git checkout it is always _code_state() (commit and
+    dirty flag); --code-state text is then appended as a note and never replaces it. The text alone is used only
+    outside git (a git archive snapshot), where nothing else can name the code state."""
+    st = _code_state()
+    if note is None:
+        return st or "not recorded"
+    return f"{st}; note: {note}" if st else note
+
+
+def corpus_problems(corpus: Corpus) -> list[str]:
+    """manifest_problems against the committed manifest; an unreadable manifest is itself a problem."""
+    try:
+        return manifest_problems(corpus, load_manifest(), CORPUS_COMMIT)
+    except ReplayRefused as e:
+        return [str(e)]
 
 
 def main(argv=None):
@@ -1266,20 +1611,39 @@ def main(argv=None):
     ap.add_argument("--fetch", action="store_true", help="clone the annotations into the cache if missing")
     ap.add_argument("--all", action="store_true", help="every tier x feed x variant, plus the sensitivity tables")
     ap.add_argument("--results", type=Path, default=None, help="with --all: write the DRYRUN results file here")
-    ap.add_argument("--code-state", default=None, help="text recorded as the code state in the results file")
+    ap.add_argument("--code-state", default=None,
+                    help="outside a git checkout (a git archive snapshot): text recorded as the code state in the "
+                         "results or score file; inside one it is appended as a note to the git commit and dirty "
+                         "flag, which it never replaces")
     ap.add_argument("--allow-other-commit", action="store_true",
-                    help="write the results file even if the corpus is not at CORPUS_COMMIT (the header flags it)")
+                    help="write the results file even if the corpus is not at CORPUS_COMMIT or differs from "
+                         "corpus_manifest.json (the header flags it); never applies to --score-json")
+    ap.add_argument("--score-json", action="store_true",
+                    help="P16: write $ARGLASSES_OUT/replay_<tier>.json (eval/ when unset), first line DRYRUN; "
+                         "design feed, variant D and seed 7 are fixed by the rule; exits non-zero and writes no "
+                         "file if the corpus or the design fails a check")
     a = ap.parse_args(argv)
+    if a.score_json:
+        if a.seed != SEED:
+            (out_dir() / f"replay_{a.tier}.json").unlink(missing_ok=True)  # fail closed: no older value left behind
+            raise SystemExit(f"--score-json runs at the rule's seed {SEED} (P16 item 1); --seed {a.seed} refused")
+        try:
+            path = score_json(a.tier, a.cache, code_state=a.code_state, fetch_missing=a.fetch)
+        except ReplayRefused as e:
+            raise SystemExit(f"replay refused ({a.tier}), no file written: {e}")
+        print(value_summary(json.loads(path.read_text().split("\n", 1)[1])))
+        print(f"wrote {path}")
+        return
     root = fetch(a.cache) if a.fetch else Path(a.cache or cache_dir())
     corpus = load_corpus(root)
-    if corpus.commit != CORPUS_COMMIT:
-        msg = f"corpus commit {corpus.commit or 'unknown'} is not the pinned {CORPUS_COMMIT}"
+    problems = corpus_problems(corpus)
+    if problems:
+        msg = "; ".join(problems)
         if a.all and a.results is not None and not a.allow_other_commit:
             raise SystemExit(f"{msg}; refusing to write {a.results} (pass --allow-other-commit to override)")
         print(f"note: {msg}")
     if a.all:
-        text = write_results(corpus, a.results or Path(os.devnull), a.seed,
-                             a.code_state if a.code_state is not None else _code_state())
+        text = write_results(corpus, a.results or Path(os.devnull), a.seed, recorded_code_state(a.code_state))
         print(text if a.results is None else f"wrote {a.results}")
         return
     r = run(corpus, a.tier, a.feed, a.variant, a.seed, seen_at=a.seen_at, step=not a.no_step, tie=a.tie)

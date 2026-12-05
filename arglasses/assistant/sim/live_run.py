@@ -1,5 +1,7 @@
 """Live (untagged) mode of the simulator, reported next to oracle mode (rule P4b, cycles/c003/rule-review/P4.md;
-critique #2 and #8). Unscored: the scored output stays assistant/sim/run.py's oracle mode until the P4b 6 switch.
+critique #2 and #8). Scored since the cycle-4 P4b 6 switch: assistant/sim/run.py's run_once delegates step_tag "live"
+(its default, run.STEP_TAG) to run_once_mode here, so sim_<tier>.json is live mode. This module's own report,
+sim_<tier>_live.json, is the full comparison (sweeps, sensitivities, losses by type); it is not read by the scorer.
 
     python3 -m assistant.sim.live_run --tier lofi --runs 300 --seed 7           # both modes and the sweeps
     python3 -m assistant.sim.live_run --tier both --runs 100 --mode live --no-sweeps
@@ -18,9 +20,11 @@ Writes out_dir()/sim_<tier>_live.json (eval/, or $ARGLASSES_OUT for a private ru
   lost_by_type                per injected error, oracle vs live on common random numbers: caught / before commit
                               lost and gained, by error type;
   bg_include_current          live mode with the current step's own label in the background pool (unscored);
-  precue_check (every mode)   run.score_run's pre-cue prevention credit, and what it would be counting only CUEs at or
-                              after the step's start (diagnostic; HOOKS_FOR_CYCLE4);
-  hooks_for_cycle4            what run.py lacks for this to be a mode of run.simulate (the cycle-4 merge).
+  precue_check (every mode)   run.score_run's pre-cue prevention credit recomputed apart: with its lower bound (only
+                              CUEs from the step's start to the lead time, the rule since the switch; must equal the
+                              summary) and without it (the pre-switch rule), with the injections credited only by CUEs
+                              before the step started (diagnostic);
+  hooks_for_cycle4            the cycle-3 list of what the switch needed, each marked landed or open.
 
 Modes. oracle: Perception(...).observe(tr) goes to the engine as run.run_once does it (a test checks the per-run
 alert lists are equal). live: the same Obs list goes through assistant/sim/untagged.py (no step, real strings,
@@ -28,11 +32,13 @@ background reads, optional false 'next') and assistant/live/attribute.py (the mo
 engine; recognitions (step_seen) go to the engine directly. Neither mode draws from the oracle generator beyond what
 run.run_once draws, so with the same seed both modes see the same traces, injections and notice draws.
 
-run.py is used read-only by import (make_trace via run, Perception, Engine, policy_for, _tag, score_run, _Instrument,
-_split, the constants). run.simulate has no hook for another run_once, so simulate_mode() below repeats its loop and
-summary maths line for line around run_once_mode(); a test checks that oracle mode reproduces run.simulate's summary.
-Constants: data/live-attribution.yaml (bg_read_per_min per setting, ASSUMED, until the P4b 6 switch moves it to
-assistant/sim/model.yaml, which constants() then reads; the sweeps; max_jump; hold); k_confirm is the design's
+run.py is used by import (make_trace via run, Perception, Engine, policy_for, _tag, score_run, _Instrument, _split, the
+constants). simulate_mode() below repeats run.simulate's loop and summary maths line for line around run_once_mode()
+(it adds precue_check, the attribution counts and the injection pairs); tests check that oracle mode reproduces
+run.simulate's summary with step_tag "oracle", and run.simulate's write path (modes_block) checks that the scored
+mode's brief here equals its headline. Constants: assistant/sim/model.yaml bg_read_per_min (per setting, ASSUMED; P4b
+3, moved there at the switch; data/live-attribution.yaml#live-bg-read-rate is read only if model.yaml has no such key),
+data/live-attribution.yaml (the sweeps; max_jump; hold); k_confirm is the design's
 ai.policy.k_confirm; max_jump the engine policy's (Policy default 3, which neither design sets); the label matcher
 is the design's ai.policy.label_matcher (both declare exact; matcher_for), else the data record's matcher_default.
 """
@@ -61,45 +67,38 @@ HOLD = DEFAULT_HOLD
 MODES = ("oracle", "live")
 SUMMARY_KEYS = ("recall", "caught_before_commit", "protected", "fa_per_hour", "asks_per_hour",
                 "ask_precision_at_base_rates")
-HOOKS_FOR_CYCLE4 = [
-    "The exact switch patch (run.py, perception.py, model.yaml, reads.py; git apply from the repo root) is in "
-    "cycles/c003/live-step-attribution.md, section 'Cycle-4 switch patch', verified there against the 2026-12-05 tree.",
-    "matcher_for() reads the design's ai.policy.label_matcher: once live mode is scored, assistant/sim/reads.py "
-    "SIM_READS must declare it (the patch adds ('ai.policy.label_matcher', LIT('exact'), None)), or "
-    "calc/test_read_sets.py fails on an undeclared read.",
-    "run.run_once(proc, params, ref, rng, inject) has no step_tag: the switch adds step_tag (default STEP_TAG) and "
-    "keyword seed / run / bg_per_min, and delegates step_tag 'live' to run_once_mode here (the side streams are "
-    "seeded from (seed, procedure, run index), so run_once needs the run index). A caller that passes only rng gets "
-    "seed = crc32 of the generator's state (read without drawing), so its runs do not share one background stream.",
-    "run.simulate loops over run_once with the run index discarded ('for _ in range(runs)') and has no step_tag: the "
-    "switch names the index, passes step_tag through, and adds out['step_tag'].",
-    "sim_<tier>.json has one mode: P4b 4 wants both modes and the bg sweep in it; the switch's write path adds "
-    "modes_block() from here (the other mode's brief, bg_sweep 0 / 0.5 / 2 with its monotonicity check).",
-    "bg_read_per_min lives in data/live-attribution.yaml#live-bg-read-rate: P4b 3 needs it in "
-    "assistant/sim/model.yaml as {v: {lab_bench, bsc, hangar, ramp}, src: ASSUMED ...}; perception.py exposes it as "
-    "BG_READ_PER_MIN and constants() here reads model.yaml first, so this file needs no edit at the switch.",
-    "perception.py keeps its sentinels ('NEIGHBOUR ITEM', 'MISREAD'): untagged.convert replaces them with real "
-    "strings from the trace on its own generator, so the switch need not touch observe(); moving the substitution "
-    "into perception.py would need its own generator there to keep oracle draws unchanged.",
-    "assistant/modality.py knows the physical channels only; live reads keep them (background reads 'text', false "
-    "accepts 'voice'), so test_modality's channel check holds in live mode.",
-    "run.score_run credits pre-cue prevention for any CUE with a.t <= lead and no lower bound. In live mode background "
-    "reads and false 'next's move the position early, so CUEs fire before the step starts and earn prevention credit "
-    "that rises with noise (precue_check in sim_<tier>_live.json). Change to 's.start <= a.t <= lead' in score_run's "
-    "`cued`; oracle is unchanged (no credited oracle CUE precedes its step's start). This is a scoring change: the "
-    "run.py owner logs it under Rule 3 with before / after, with or before the switch.",
-    "The LoFi runtime builds Obs(step=engine.cur + 1) from voice 'next' itself "
+HOOKS_FOR_CYCLE4 = [  # the cycle-3 list of what the P4b 6 switch needed; status as of the cycle-4 switch item
+    "LANDED (cycle 4): the 4-file switch patch of cycles/c003/live-step-attribution.md, section 'Cycle-4 switch "
+    "patch' (run.py, perception.py, model.yaml, reads.py).",
+    "LANDED (cycle 4): assistant/sim/reads.py SIM_READS declares ('ai.policy.label_matcher', LIT('exact'), None), the "
+    "design's label matcher that matcher_for() reads.",
+    "LANDED (cycle 4): run.run_once(proc, params, ref, rng, inject, step_tag=STEP_TAG, *, seed=None, run=None, "
+    "bg_per_min=None) delegates 'live' to run_once_mode; the side streams are seeded from (seed, procedure, run), and "
+    "a caller that passes only rng gets seed = crc32 of the generator's state (read without drawing).",
+    "LANDED (cycle 4): run.simulate names the run index, passes step_tag through and writes out['step_tag'].",
+    "LANDED (cycle 4): sim_<tier>.json carries both modes and the bg sweep 0 / 0.5 / 2 with its monotonicity check "
+    "(modes_block, P4b 4 and 5).",
+    "LANDED (cycle 4): bg_read_per_min is an ASSUMED {v: {lab_bench, bsc, hangar, ramp}, src} entry of "
+    "assistant/sim/model.yaml (P4b 3); perception.BG_READ_PER_MIN exposes it and constants() reads it first.",
+    "KEPT: perception.py keeps its sentinels ('NEIGHBOUR ITEM', 'MISREAD'); untagged.convert replaces them with real "
+    "strings from the trace on its own generator, so observe() and the oracle draws are unchanged.",
+    "KEPT: assistant/modality.py knows the physical channels only; live reads keep them (background reads 'text', "
+    "false accepts 'voice').",
+    "LANDED (cycle 4): run.score_run counts a pre-cue only if s.start <= a.t <= lead (the lower bound), logged under "
+    "Rule 3; precue_check recomputes the credit with and without the bound.",
+    "OPEN (build/lofi owner): the LoFi runtime builds Obs(step=engine.cur + 1) from voice 'next' itself "
     "(build/lofi/runtime/lofi_cue_inputs.py); with live attribution on it must send Read('next') to the attributor "
-    "(assistant/live/source.py AttributedSource), or the glasses run two position trackers. The build/lofi owner "
-    "makes that edit.",
+    "(assistant/live/source.py AttributedSource), or the glasses run two position trackers.",
+    "OPEN (cycle 5): a per-design attributor hold (ai.policy.attrib_hold) from hold_sensitivity; the code default "
+    "'skip' stays until then.",
 ]
 
 
 # ---------------------------------------------------------------------------------------------- constants
 def constants() -> dict:
     """The live-mode constants from data/live-attribution.yaml, each with its src. bg_read_per_min comes from
-    assistant/sim/model.yaml instead once the P4b 6 switch puts it there (key bg_read_per_min, v a {setting: rate}
-    map; perception.MODEL), so the switch item need not edit this file."""
+    assistant/sim/model.yaml (key bg_read_per_min, v a {setting: rate} map; perception.MODEL), where the cycle-4 P4b 6
+    switch put it (P4b 3); the data record's bg_read_per_min_* specs are read only if model.yaml has no such key."""
     recs = {r["id"]: r for r in yaml.safe_load(DATA.read_text())}
     rate = recs["live-bg-read-rate"]["specs"]
     sw = recs["live-attribution-sweeps"]["specs"]
@@ -197,8 +196,9 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
                   hold: str = HOLD, due: str = DEFAULT_DUE, bg_include_current=False, params=None,
                   pairs: list | None = None) -> dict:
     """run.simulate's loop and summary around run_once_mode (run.py has no hook; module docstring). Writes nothing.
-    bg_per_min: {setting: reads/min} or one number; None = data/live-attribution.yaml. `pairs`, if given, receives one
-    (procedure, run, error, type, caught, before) per injection in order, for the oracle/live comparison."""
+    bg_per_min: {setting: reads/min} or one number; None = bg_default() (model.yaml bg_read_per_min). `pairs`, if
+    given, receives one (procedure, run, error, type, caught, before) per injection in order, for the oracle/live
+    comparison."""
     params = params if params is not None else load_params(tier)
     matcher = matcher if matcher is not None else matcher_for(params)[0]
     bg = bg_default() if bg_per_min is None else bg_per_min
@@ -207,7 +207,7 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
     procs = load_all()
     ins = R._Instrument(R.SPEAK_MIN_SEVERITY)
     per_mode = defaultdict(lambda: dict(n=0, caught=0, before=0, prevented=0.0, protected=0.0, lat=[],
-                                        prevented_lb=0.0, protected_lb=0.0))
+                                        prevented_lb=0.0, protected_lb=0.0, prevented_nolb=0.0, protected_nolb=0.0))
     per_proc = {}
     tot_hours = tot_fa = tot_asks = 0.0
     tot_alerts = 0
@@ -253,6 +253,8 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
                 m["protected"] += r["protected"]
                 m["prevented_lb"] += r["p_prevented_lb"]
                 m["protected_lb"] += r["p_prevented_lb"] + (1 - r["p_prevented_lb"]) * float(r["before"])
+                m["prevented_nolb"] += r["p_prevented_nolb"]
+                m["protected_nolb"] += r["p_prevented_nolb"] + (1 - r["p_prevented_nolb"]) * float(r["before"])
                 m["type"], m["severity"] = r["type"], r["severity"]
                 if r["latency"] is not None:
                     m["lat"].append(r["latency"])
@@ -262,7 +264,7 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
         tot_fa += fa
         tot_asks += asks
     modes = []
-    wsum = rsum = bsum = psum = qsum = plb = qlb = 0.0
+    wsum = rsum = bsum = psum = qsum = plb = qlb = pno = qno = 0.0
     for (pid, eid), m in sorted(per_mode.items()):
         rec, bef = m["caught"] / m["n"], m["before"] / m["n"]
         prev, prot = m["prevented"] / m["n"], m["protected"] / m["n"]
@@ -274,6 +276,8 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
         qsum += w * prot
         plb += w * m["prevented_lb"] / m["n"]
         qlb += w * m["protected_lb"] / m["n"]
+        pno += w * m["prevented_nolb"] / m["n"]
+        qno += w * m["protected_nolb"] / m["n"]
         modes.append(dict(proc=pid, error=eid, type=m["type"], severity=w, n=m["n"], recall=round(rec, 3),
                           before_commit=round(bef, 3), prevented=round(prev, 3), protected=round(prot, 3),
                           median_latency_s=round(float(np.median(m["lat"])), 2) if m["lat"] else None))
@@ -312,14 +316,19 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
                per_channel=per_channel, asks=asks_prec, modality=mod,
                sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel),
                precue_check=dict(
-                   note="run.score_run credits pre-cue prevention for any CUE at or before the lead time, with no "
-                        "lower bound; the *_with_lower_bound values count only CUEs at or after the step's start "
-                        "(HOOKS_FOR_CYCLE4). Diagnostic, not a scored metric.",
+                   note="run.score_run credits pre-cue prevention only for a CUE from the step's start to the lead "
+                        "time (the lower bound, since the cycle-4 switch). precue_check recomputes that credit apart "
+                        "(*_with_lower_bound, which must equal prevented and protected) and the pre-switch credit with "
+                        "no lower bound (*_without_lower_bound); cued_only_before_step_start counts the injections "
+                        "the old rule credited only for CUEs fired before the step started. Diagnostic.",
                    injections_cued=precue.get("cued", 0),
+                   injections_cued_without_lower_bound=precue.get("cued_nolb", 0),
                    cued_only_before_step_start=precue.get("only_early", 0),
                    prevented=summary["prevented"], protected=summary["protected"],
                    prevented_with_lower_bound=round(plb / wsum, 3) if wsum else None,
-                   protected_with_lower_bound=round(qlb / wsum, 3) if wsum else None))
+                   protected_with_lower_bound=round(qlb / wsum, 3) if wsum else None,
+                   prevented_without_lower_bound=round(pno / wsum, 3) if wsum else None,
+                   protected_without_lower_bound=round(qno / wsum, 3) if wsum else None))
     if mode == "live":
         out.update(matcher=matcher, hold=hold, due=due, bg_include_current=bool(bg_include_current),
                    bg_read_per_min=bg, false_accept_per_hour=false_accept_per_hour,
@@ -330,10 +339,11 @@ def simulate_mode(tier: str, runs: int, seed: int, mode: str = "oracle", *, bg_p
 
 
 def precue_check(tr, alerts, res, acc: dict):
-    """Adds to each score_run result `p_prevented_lb`: run.score_run's pre-cue prevention credit if only CUEs at or
-    after the step's start counted (score_run has no lower bound; HOOKS_FOR_CYCLE4). Counts in `acc` the injections
-    credited (cued) and those credited only by CUEs before the step started (only_early). Reads run.py's constants;
-    no random numbers."""
+    """Adds to each score_run result, computed here apart from score_run: `p_prevented_lb`, the pre-cue prevention
+    credit counting only CUEs from the step's start to the lead time (score_run's rule since the switch, so it must
+    equal p_prevented), and `p_prevented_nolb`, the pre-switch credit with no lower bound. Counts in `acc` the
+    injections credited under each rule (cued, cued_nolb) and those the old rule credited only for CUEs fired before the
+    step started (only_early). Reads run.py's constants; no random numbers."""
     errs = {x.id: x for x in tr.proc.errors}
     for r in res:
         e = errs[r["error"]]
@@ -341,9 +351,12 @@ def precue_check(tr, alerts, res, acc: dict):
         lead = s.start + R.CUE_LEAD_FRAC * max(s.end - s.start, 0.5)
         ts = [a.t for a in alerts if a.level == "CUE" and a.type == "info" and a.step == e.step and a.t <= lead]
         late = any(t >= s.start for t in ts)
-        r["p_prevented_lb"] = R.CUE_PREVENTION if (late and e.type in R.PREVENTABLE) else 0.0
-        if r["p_prevented"] > 0:
-            acc["cued"] = acc.get("cued", 0) + 1
+        prev = e.type in R.PREVENTABLE
+        r["p_prevented_lb"] = R.CUE_PREVENTION if (late and prev) else 0.0
+        r["p_prevented_nolb"] = R.CUE_PREVENTION if (ts and prev) else 0.0
+        acc["cued"] = acc.get("cued", 0) + (r["p_prevented_lb"] > 0)
+        if r["p_prevented_nolb"] > 0:
+            acc["cued_nolb"] = acc.get("cued_nolb", 0) + 1
             acc["only_early"] = acc.get("only_early", 0) + (not late)
 
 
@@ -396,9 +409,10 @@ def live_report(tier: str, runs: int, seed: int, modes=MODES, sweeps: bool = Tru
     params = load_params(tier)
     matcher, matcher_src = matcher_for(params)
     k = int(Perception(params, load_requirements()["reference"], load_all()[0], None).k)
-    out = dict(tier=tier, seed=seed, runs=runs, scored=False,
-               note="unscored: the scored sim stays sim_<tier>.json (oracle) until the P4b 6 switch "
-                    "(cycles/c003/rule-review/P4.md)",
+    out = dict(tier=tier, seed=seed, runs=runs, scored=False, scored_step_tag=R.STEP_TAG,
+               note="this report is not read by the scorer: the scored sim is sim_<tier>.json, step_tag "
+                    f"{R.STEP_TAG!r} since the cycle-4 P4b 6 switch (cycles/c003/rule-review/P4.md), whose summary "
+                    "equals modes.live.summary here at the same seed, runs and bg_read_per_min",
                matcher=matcher, matcher_src=matcher_src, hold=HOLD, due=DEFAULT_DUE, k_confirm=k,
                k_confirm_src="design ai.policy.k_confirm", max_jump=R.policy_for(params).max_jump, constants=c,
                modes={}, hooks_for_cycle4=HOOKS_FOR_CYCLE4)
@@ -449,16 +463,31 @@ def live_report(tier: str, runs: int, seed: int, modes=MODES, sweeps: bool = Tru
     return out
 
 
-def modes_block(tier: str, runs: int, seed: int, scored_mode: str, params=None) -> dict:
-    """For run.simulate after the P4b 6 switch (the cycle-4 patch, hooks_for_cycle4): the other mode's brief and the
-    live bg sweep (P4b 4), to sit next to the scored summary in sim_<tier>.json."""
+def modes_block(tier: str, runs: int, seed: int, scored_mode: str, params=None, bg_per_min=None,
+                scored: dict | None = None) -> dict:
+    """For run.simulate's written sim_<tier>.json (P4b 4): step_tag, both modes' briefs (modes.oracle, modes.live) and
+    the live bg sweep 0 / 0.5 / 2 with its monotonicity check (P4b 5), all at the same seed and runs (common random
+    numbers). bg_per_min: live mode's rate (None = model.yaml); a sweep point equal to it everywhere is reused as the
+    live brief. `scored`, if given, is run.simulate's own output for `scored_mode`: its summary must equal that mode's
+    brief here, or the block is not written (RuntimeError)."""
     params = params if params is not None else load_params(tier)
-    other = "live" if scored_mode == "oracle" else "oracle"
-    pts = {f"{x:g}": brief(simulate_mode(tier, runs, seed, "live", bg_per_min=x, params=params))
-           for x in constants()["bg_sweep"]}
-    return dict(step_tag=scored_mode, modes={other: brief(simulate_mode(tier, runs, seed, other, params=params))},
+    bg = bg_default() if bg_per_min is None else bg_per_min
+    flat = {s: float(bg) for s in SETTINGS} if isinstance(bg, (int, float)) else {s: float(bg[s]) for s in SETTINGS}
+    pts, live = {}, None
+    for x in constants()["bg_sweep"]:
+        o = simulate_mode(tier, runs, seed, "live", bg_per_min=x, params=params)
+        pts[f"{x:g}"] = brief(o)
+        if all(abs(v - x) < 1e-12 for v in flat.values()):
+            live = pts[f"{x:g}"]
+    if live is None:
+        live = brief(simulate_mode(tier, runs, seed, "live", bg_per_min=bg, params=params))
+    modes = dict(oracle=brief(simulate_mode(tier, runs, seed, "oracle", params=params)), live=live)
+    if scored is not None and scored["summary"] != modes[scored_mode]["summary"]:
+        raise RuntimeError(f"{tier}: run.simulate's {scored_mode} summary differs from live_run's {scored_mode} brief "
+                           "at the same seed and runs (common random numbers broken)")
+    return dict(step_tag=scored_mode, modes=modes,
                 bg_sweep=dict(points=pts, unit="background label reads per minute, every setting",
-                              monotone=monotone(pts)))
+                              bg_read_per_min=flat, monotone=monotone(pts)))
 
 
 def _json(x):

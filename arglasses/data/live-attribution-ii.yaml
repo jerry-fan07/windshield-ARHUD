@@ -1,0 +1,29 @@
+# Live step attribution II: the constants assistant/live/attribute.py adds in cycle 4 item live-attribution-ii
+# (backlog B-83): resync after a label-driven move, the display settle window, and the readings a provisional entry's
+# left step takes first. The cycle-3 attributor constants (k_confirm, max_jump, matcher, hold) stay in
+# data/live-attribution.yaml#live-attributor-policy.
+
+- id: live-attributor-ii-policy
+  category: software
+  name: "Live step attributor settings added in cycle 4 (resync, display settle window, provisional checks)"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  verified_online: false
+  specs:
+    settle_s: {v: 10, src: "ASSUMED: replace with the 95th percentile, over the B-7 pilot logs, of the gap between consecutive camera reads of one unchanged display value at one step (wrench, pipette, tensiometer); a longer gap than that is taken as the display reset and set again", tag: ASSUMED}
+    resync_default: {v: late, src: "derived: simulation design choice, not a physical constant; assistant/sim/live_run.py live mode, resync never / next / late at bg_read_per_min 0 / 0.5 / 2, seed 7, both tiers, in a private copy of the switched tree (cycles/c003/live-step-attribution.md, Cycle-4 switch patch). Criterion: a resync may not lose at background 0 (no background reads, nothing to resync) against never on either tier, R-AI-4 or R-AI-5; among those, the highest worst-tier R-AI-4 at the background rate of data/live-attribution.yaml#live-bg-read-rate (ASSUMED 0.5/min). 300 runs, R-AI-4 at 0 / 0.5 / 2 per min, LoFi: never 0.706 / 0.668 / 0.603, next 0.704 / 0.680 / 0.616, late 0.707 / 0.681 / 0.614; HiFi: never 0.865 / 0.762 / 0.647, next 0.862 / 0.798 / 0.692, late 0.866 / 0.801 / 0.690; R-AI-5 at 0, never / next / late: LoFi 0.552 / 0.550 / 0.553, HiFi 0.804 / 0.799 / 0.804. next loses at background 0 on both tiers, late does not and has the higher worst-tier (LoFi) R-AI-4 at 0.5/min", tag: ASSUMED}
+    provisional_checks: {v: [value, count, wells], src: "derived: simulation design choice; with detail answers included LoFi background-0 R-AI-4 fell 0.721 -> 0.717 (late, 100 runs seed 7, same private copy as resync_default; in the runs compared the differing answer was mostly the step after p's, AM-3 cap, filed under the left step), below never's 0.721, though HiFi R-AI-4 at 0.5/min rose 0.785 -> 0.796; value, count and wells readings come from an instrument or dispense still showing the left step's work", tag: null}
+  notes: >-
+    settle_s: no published figure for how long a held display value stays in a head-worn camera's view between reads
+    was found (none searched for: it depends on the camera's frame vote and the person's gaze, so only a pilot log
+    can give it). In the simulator every display reading is one k-of-n vote at a scheduled time, so the AM-1
+    final_torque_wrong rule and the summaries are the same for 2, 10 and 30 s (100 runs seed 7, both tiers); the
+    value matters only for real reads. A peak-hold display read again after the window into the next step is taken
+    as a new setting (a false wrong_value for the next step that takes it): the simulator emits no stale reads, so
+    that cost is unmeasured. resync_default rests on the ASSUMED background read model; at background 0, against never,
+    late moves R-AI-4, R-AI-5 and R-AI-8 by at most +0.001 on either tier and HiFi asks/h 3.88 -> 3.84 (300 runs).
+    The 300-run figures in resync_default are from the private scratch run of 2026-12-05 reported in the item's
+    result (cycle 4, live-attribution-ii); the integrator's rerun replaces them.

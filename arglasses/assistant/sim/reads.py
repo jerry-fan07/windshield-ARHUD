@@ -76,6 +76,9 @@ SIM_READS: list[tuple] = [
     ("ai.channels.text.frames", LIT(5), None),
     *[(f"ai.channels.{c}.{k}", fb, CHANNEL(c)) for c, k, fb in _CH],
     *_policy_reads(),
+    # live step attribution (P4b 6): assistant/sim/live_run.matcher_for reads the design's label matcher; a design
+    # that declares none gets data/live-attribution.yaml#live-attributor-policy.matcher_default (exact)
+    ("ai.policy.label_matcher", LIT("exact"), None),
     # connected tools: tool_ranges() and Perception.tool_kinds
     ("connected_tools[*].kinds", NONE, None),
     ("connected_tools[*].range", NONE, None),

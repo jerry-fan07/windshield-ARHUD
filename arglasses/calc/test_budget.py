@@ -44,7 +44,7 @@ def test_shipping_and_tool_rows_change_neither_total_nor_grade(tier):
 
 
 def test_misfiled_lines_still_count_as_parts():
-    """Until the cycle-4 kind lint, a line that would be a lint error stays in the budget (bom_kind docstring)."""
+    """A line the kind lint reports (B-75, test_b75_kind_lint_*) still stays in the budget (bom_kind docstring)."""
     base = [_line("board", 100.0)]
     for b in (_line("typo kind", 50.0, kind="tools"), _line("head-worn tool", 50.0, kind="tool", head_worn=True),
               _line("head-worn shipping", 50.0, kind="shipping", head_worn=True)):
@@ -101,12 +101,29 @@ def test_bom_cell_graded_whole(monkeypatch):
 
 
 def test_a_tag_later_in_the_cell_still_counts():
-    """A bom.csv line has no tag column: a tag after the first token is the line's tag."""
+    """A bom.csv line has no tag column: a tag after the first token is the line's tag. P14(c): only as an upper-case
+    whole word (cycles/c004/rule-review/P14.md)."""
     url = "https://www.adafruit.com/product/5657"
     g = M.bom_cell_grade(url, 10.0)
     assert M.bom_cell_grade(f"{url} (UNVERIFIED search extract)", 10.0) == min(g, 0.5)
     assert M.bom_cell_grade(f"{url} (CONFLICT: two prices)", 10.0) == min(g, 0.5)
     assert M.bom_cell_grade(f"{url} (shipping ASSUMED free)", 10.0) == 0.0
+    assert M.bom_cell_grade(f"{url} (see ASSUMED note)", 10.0) == 0.0
+
+
+@pytest.mark.parametrize("prose,warned", [("(no price conflict: one listing)", ["conflict"]),
+                                          ("(was unverified until the 2026-12-04 read)", ["unverified"]),
+                                          ("(price assumed stable)", ["assumed"]), ("(Conflict resolved)", ["Conflict"]),
+                                          ("(UNVERIFIEDS)", []), ("(conflicts: none)", []), ("(ASSUMEDLY free)", [])])
+def test_p14_c_lower_case_or_partial_words_are_not_tags(prose, warned):
+    """P14(c): prose is not a tag: it neither zeroes nor caps the line, and the lint WARNs on a lower-case tag word."""
+    url = "https://www.adafruit.com/product/5657"
+    assert M.bom_cell_grade(f"{url} {prose}", 10.0) == M.bom_cell_grade(url, 10.0)
+    assert sources.bom_lower_tags(f"{url} {prose}") == warned
+
+
+def test_p14_c_upper_case_tags_get_no_warning():
+    assert sources.bom_lower_tags("https://www.vendor.org/a (UNVERIFIED; CONFLICT; ASSUMED shipping)") == []
     for tier in TIERS:  # no current cell carries a later tag, so the designs' grades do not move
         for b in load_bom(tier):
             up = b.source.upper()
@@ -153,3 +170,54 @@ def test_a_design_set_rate_is_ignored(tier):
     assert "tax rate not set" in M.bom_total(bom, no_rate, q)[1]
     rated = [dataclasses.replace(b) for b in bom] + [_line("tax at 1%", 0.0, kind="shipping", notes="rate 0.01")]
     assert M.bom_total(rated, no_rate, q)[0] == M.bom_total(bom, no_rate, p)[0]
+
+
+def test_p14_c_lint_warns_on_a_lower_case_tag_word(monkeypatch):
+    real = sources.load_bom
+    extra = _line("cable", 5.0, source="https://www.vendor-docs.org/cable (no price conflict: one listing)")
+    monkeypatch.setattr(sources, "load_bom", lambda t, *a: real(t, *a) + ([extra] if t == "lofi" else []))
+    w = [x for x in sources.lint_warnings() if "P14(c)" in x]
+    assert len(w) == 1 and w[0].startswith("designs/lofi/bom.csv cable: 'conflict'"), w
+
+
+# B-75: the P10 kind lint (cycles/c003/rule-review/P10.md §3, §5, §6); three tmp_path bom.csv fixtures
+
+KIND_HEADER = "item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes,kind\n"
+KIND_FIXTURES = {
+    "unknown kind": (f"Bambu Lab A1 mini,,1,249,{URL},2026-12-05,false,false,,tools\n",
+                     "is not part, shipping or tool (P10 §3)"),
+    "head-worn tool": (f"Visor jig,,1,12,{URL},2026-12-05,false,true,,tool\n"
+                       f"Visor shipping,,1,8,{URL},2026-12-05,false,true,,shipping\n", "a head-worn line is a part"),
+    "connected instrument as a tool": ("Torque wrench,hifi-parts.yaml#norbar-nortronic-43536,1,1677.95,"
+                                       f"{URL},2026-12-05,false,false,,tool\n", "(P10 §5, §6)"),
+}
+
+
+@pytest.mark.parametrize("case", list(KIND_FIXTURES))
+def test_b75_kind_lint_reports_each_misfiled_line(tmp_path, case, monkeypatch):
+    rows, why = KIND_FIXTURES[case]
+    f = tmp_path / "bom.csv"
+    f.write_text(KIND_HEADER + f"Board,,1,100,{URL},2026-12-05,false,false,,\n" + rows)
+    extra = load_bom("hifi", f)
+    p = _params("hifi", {"connected_tools": [{"name": "w", "ref_id": "norbar-nortronic-43536",
+                                              "kinds": {"v": ["torque_ftlb"],
+                                                        "src": "data/hifi-parts.yaml#norbar-nortronic-43536"}}]})
+    bad = [b for b in extra if b.item != "Board"]
+    errs = sources.bom_kind_errors(extra, p)
+    assert [i for i, _ in errs] == [b.item for b in bad] and all(why in w for _, w in errs), errs
+    assert M.bom_total(extra, REF, p)[0] == pytest.approx(sum(b.total for b in extra))  # each still counts as a part
+    # the lint itself: the fixture's lines added to the real HiFi BOM give one ERROR per misfiled line, naming it
+    real = sources.load_bom
+    monkeypatch.setattr(sources, "load_bom", lambda t, *a: real(t, *a) + (bad if t == "hifi" else []))
+    hits = [e for e in sources.lint() if "(P10 §" in e]
+    assert len(hits) == len(bad) and all(e.startswith("designs/hifi/bom.csv ") for e in hits), hits
+    if case == "connected instrument as a tool":  # the real HiFi params name the NorTronic record (connected_tools)
+        assert "norbar-nortronic-43536" in hits[0]
+
+
+@pytest.mark.parametrize("tier", TIERS)
+def test_b75_kind_lint_honest_boms_are_clean(tier):
+    p, bom = load_params(tier), load_bom(tier)
+    assert sources.bom_kind_errors(bom, p) == []
+    ok = [_line("Shipping, vendor A", 40.0, kind="shipping"), _line("Printer", 249.0, kind="tool"), _line("x", 1.0)]
+    assert sources.bom_kind_errors(ok, p) == []

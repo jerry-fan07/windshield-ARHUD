@@ -229,12 +229,15 @@ def test_tool_range_on_the_entry_narrows_but_never_widens_the_record():
     obs = _tool_obs(params, am1, [], n=40)
     assert not [1 for st, ch, _ in obs if st == "torque_seat" and ch == "tool"]
     assert [1 for st, ch, _ in obs if st == "torque_final" and ch == "tool"]
-    # an entry range is used alone when the cited record has none
+    # an entry range is reported alone when the cited record has none, but such an entry has no record, so no priced
+    # BOM line: calc.metrics.connected_tools does not count it and the simulator credits no tool reading (P14(b),
+    # cycles/c004/rule-review/P14.md). The old rule read the seat torque here through the entry range alone, which was
+    # the phantom-tool lever; this assertion was rewritten for P14(b).
     entry = {"name": "no record", "kinds": {"v": ["torque_ftlb"], "src": "ASSUMED: test"},
              "range": {"torque_ftlb": {"v": [10, 200], "src": "test"}}}
     params = _with(load_params("hifi"), "connected_tools", [entry])
     assert tool_ranges(params)["torque_ftlb"][0]["range"] == [10.0, 200.0]
-    assert [1 for st, ch, _ in _tool_obs(params, am1, [], n=40) if st == "torque_seat" and ch == "tool"]
+    assert not [1 for st, ch, _ in _tool_obs(params, am1, [], n=40) if ch == "tool"]
 
 
 def test_tool_kind_without_a_range_is_reported_and_not_credited():
@@ -245,6 +248,89 @@ def test_tool_kind_without_a_range_is_reported_and_not_credited():
     assert not [1 for st, ch, _ in _tool_obs(params, PROCS["AM-1"], [], n=40) if ch == "tool"]
     out = simulate("hifi", runs=1, seed=1, write=False, params=params)
     assert out["tool_ranges"]["torque_ftlb"][0]["range"] is None
+
+
+# ---------------------------------------------------------------- (c2) P14(b): only counted connected tools read
+# The P14 judge's phantom (cycles/c004/rule-review/P14.md, probe table): a torque entry with a 10-250 range and no BOM
+# line (its kinds.src is a vendor URL, not a data record a priced bom.csv line carries).
+PHANTOM = {"name": "phantom torque wrench", "kinds": {"v": ["torque_ftlb"], "src": "https://www.norbar.com/"},
+           "range": {"torque_ftlb": {"v": [10, 250], "src": "https://www.norbar.com/"}}}
+# a name-only entry: a tool's name with bare kinds and a bare range, no record (the old rule credited the bare range)
+NAME_ONLY = {"name": "Norbar NorTronic 43536 BLE torque wrench", "kinds": ["torque_ftlb"],
+             "range": {"torque_ftlb": [10, 250]}}
+
+
+def _hifi_plus(entry):
+    base = load_params("hifi")
+    tools = copy.deepcopy(base.raw.get("connected_tools") or [])
+    return base, _with(base, "connected_tools", tools + [copy.deepcopy(entry)])
+
+
+@pytest.mark.parametrize("entry", [PHANTOM, NAME_ONLY], ids=["phantom", "name_only"])
+def test_uncounted_tool_entry_yields_no_tool_reads(entry):
+    """P14(b): Perception's tool kinds and ranges come only from the entries calc.metrics.connected_tools counts. An
+    uncounted entry added to HiFi changes no observation, although its 10-250 range covers AM-1's seat torque (150)."""
+    from calc.metrics import connected_tools
+    from calc.params import load_bom
+    from assistant.sim.perception import counted_tools
+    base, p = _hifi_plus(entry)
+    assert counted_tools(p) == counted_tools(base) == connected_tools(base, load_bom("hifi"))["entries"]
+    assert len(tool_ranges(p)["torque_ftlb"]) == len(tool_ranges(base)["torque_ftlb"]) + 1  # still reported
+    am1 = PROCS["AM-1"]
+    assert am1.step("torque_seat").value["expected"] == 150
+    obs = _tool_obs(p, am1, [], n=60)
+    assert not [1 for st, ch, _ in obs if st == "torque_seat" and ch == "tool"]
+    assert obs == _tool_obs(base, am1, [], n=60)
+    alone = _with(base, "connected_tools", [copy.deepcopy(entry)])  # the entry as the design's only tool
+    assert counted_tools(alone) == {}
+    assert not [1 for st, ch, _ in _tool_obs(alone, am1, [], n=60) if ch == "tool"]
+
+
+def test_phantom_tool_raises_neither_the_sim_nor_hifi_claimed(monkeypatch):
+    """P14 acceptance: one phantom torque entry (range 10-250, no BOM line) leaves the simulator output unchanged on
+    common random numbers, and HiFi's claimed score and score do not rise."""
+    from calc import metrics as M
+    from calc.params import load_bom
+    from eval import score as S
+    base, p = _hifi_plus(PHANTOM)
+    a = simulate("hifi", runs=20, seed=7, write=False, params=base)
+    b = simulate("hifi", runs=20, seed=7, write=False, params=p)
+    for k in ("summary", "by_type", "per_procedure", "per_channel", "asks", "sensitivity"):
+        assert a[k] == b[k], k
+
+    def score(params, summary):
+        monkeypatch.setattr(S, "load_params", lambda t: params)
+        monkeypatch.setattr(S, "load_bom", lambda t: load_bom("hifi"))
+        monkeypatch.setattr(M, "sim_metric", lambda t, k: (summary.get(k), "test"))
+        r = S.score_tier("hifi", load_requirements())
+        return r["score"], r["claimed"]
+
+    (s0, c0), (s1, c1) = score(base, a["summary"]), score(p, b["summary"])
+    assert c1 <= c0 and s1 <= s0, ((s0, c0), (s1, c1))
+
+
+def test_sum_ms_uses_the_one_summand_predicate():
+    """P14(a): perception._sum_ms uses calc.metrics.is_summand (the same object once calc.metrics has it). A latency
+    subtree with any non-summand leaf sums to None, so the path takes the 1000 ms fallback."""
+    import calc.metrics as M
+    from assistant.sim import perception as P
+    if hasattr(M, "is_summand"):
+        assert P.is_summand is M.is_summand
+        for v in (0, 0.0, 12, 3.5, -1, -0.5, "12", True, False, None, float("nan"), float("inf"), [1]):
+            assert P._is_summand_local(v) == M.is_summand(v), v
+    for tier in TIERS:
+        p = load_params(tier)
+        for path in ("latency.fast", "latency.vlm"):
+            leaves = p.subtree(path).values()
+            assert P._sum_ms(p, path) == sum(float(l.v) for l in leaves) > 0  # honest designs: every leaf a summand
+    hifi = load_params("hifi")
+    for bad in ("12", True, -5.0, float("nan"), float("inf"), None):
+        q = _with(hifi, "latency.fast.extra_ms", {"v": bad, "src": "test"})
+        assert P._sum_ms(q, "latency.fast") is None, bad
+        perc = Perception(q, REF, PROCS["AM-1"], np.random.default_rng(0))
+        assert perc.lat["fast"] is None and 800.0 / 1000 <= perc._lat("fast") <= 1250.0 / 1000  # the 1000 ms fallback
+    q = _with(hifi, "latency.fast.extra_ms", {"v": 0, "src": "test"})  # a zero is a summand
+    assert P._sum_ms(q, "latency.fast") == P._sum_ms(hifi, "latency.fast")
 
 
 def test_tool_range_src_keeps_the_record_tag():

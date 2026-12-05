@@ -2,6 +2,7 @@
 
     python3 -m assistant.sim.run                 # both tiers, writes eval/sim_<tier>.json
     python3 -m assistant.sim.run --tier lofi --runs 400 --seed 7 -v
+    python3 -m assistant.sim.run --step-tag oracle   # the pre-cycle-4 oracle step tagging, asked for by name
 
 Matching: an injected error is caught by the earliest ALERT (or a timing CUE) of a compatible type about the same
 step, or by an ASK about that step if the person then notices (P_NOTICE). It is caught before commit if that
@@ -18,6 +19,19 @@ draws does not depend on which alerts fired (common random numbers: with the sam
 adds alerts leaves every other draw unchanged).
 Recall and caught-before-commit are severity-weighted over error modes so each mode counts equally per run of its
 procedure regardless of how often the injector picked it.
+Pre-cue window (prevention overlay, R-AI-8): an info CUE about the injected step counts as a pre-cue only if it fires
+from the step's start to s.start + cue_lead_frac x the step's duration (s.start <= cue.t <= lead). The lower bound
+landed with the P4b 6 switch (cycles/c003/live-step-attribution.md, Issues left 1): in live mode a background read or a
+false 'next' can move the position early, and a CUE fired before the step started earned prevention credit that rose
+with the noise. No credited oracle CUE precedes its step's start, so oracle R-AI-8 is unchanged.
+
+Step tagging (rule P4b, cycles/c003/rule-review/P4.md; STEP_TAG): "live" is the scored mode from cycle 4. No work
+reading carries its true step: run_once hands untagged reads to assistant/live/attribute.py, the module the glasses
+run (assistant/sim/live_run.py run_once_mode; background label reads at model.yaml bg_read_per_min). "oracle" gives
+every reading its true step, as before cycle 4; a caller that wants it asks for it by name (step_tag="oracle",
+--step-tag oracle). The written sim_<tier>.json carries step_tag, both modes (modes.oracle and modes.live, each a
+brief from assistant/sim/live_run.py at the same seed and runs; the scored mode's brief equals the headline) and the
+live bg sweep 0 / 0.5 / 2 reads/min with its monotonicity check (P4b 4 and 5).
 
 Instrumentation (backlog B-17; consumes no random numbers, so the headline numbers do not depend on it):
   - every alert carries evidence["channel"]: the channel of the observation that produced it, "timer" for alerts from
@@ -99,7 +113,27 @@ def _tag(alerts, channel):
     return alerts
 
 
-def run_once(proc, params, ref, rng, inject):
+# The scored step tagging (rule P4b, cycles/c003/rule-review/P4.md): "oracle" gives every reading its true step;
+# "live" sends untagged reads through assistant/live/attribute.py (assistant/sim/live_run.py run_once_mode).
+STEP_TAG = "live"
+STEP_TAGS = ("oracle", "live")
+
+
+def run_once(proc, params, ref, rng, inject, step_tag: str = STEP_TAG, *, seed: int | None = None,
+             run: int | None = None, bg_per_min=None):
+    """One run of a procedure: (trace, alerts). step_tag "live" (the default, module docstring) delegates to
+    live_run.run_once_mode; its side streams (background reads, misread and neighbour substitution) are seeded from
+    (seed, procedure, run), and bg_per_min None means model.yaml bg_read_per_min. "oracle" is the pre-cycle-4 path."""
+    if step_tag not in STEP_TAGS:
+        raise ValueError(f"step_tag {step_tag!r}: one of {STEP_TAGS}")
+    if step_tag == "live":
+        from .live_run import run_once_mode
+        from .perception import BG_READ_PER_MIN
+        if seed is None:  # a caller with only rng: seed the side streams from its state, without drawing from it
+            import zlib
+            seed, run = zlib.crc32(repr(rng.bit_generator.state).encode()), 0
+        return run_once_mode(proc, params, ref, rng, inject, "live", seed=seed, run=run or 0,
+                             bg_per_min=BG_READ_PER_MIN if bg_per_min is None else bg_per_min)
     tr = make_trace(proc, rng, inject)
     obs = Perception(params, ref, proc, rng).observe(tr)
     eng = Engine(proc, policy_for(params))
@@ -158,10 +192,13 @@ def score_run(tr, alerts, rng):
             if best is None or a.t < best.t:
                 best = a
         # prevention overlay: a timely pre-cue for this step stops a preventable error with P = CUE_PREVENTION.
-        # Reported separately; catching is still scored as if the error happened.
+        # Reported separately; catching is still scored as if the error happened. Timely = from the step's start to
+        # the lead time (s.start <= a.t <= lead): a CUE fired before the step started (live mode: a background read
+        # or a false 'next' moved the position early) is not a pre-cue of the work (module docstring, pre-cue window).
         s = tr.by_id(e.step)
         lead = s.start + CUE_LEAD_FRAC * max(s.end - s.start, 0.5)
-        cued = any(a.level == "CUE" and a.type == "info" and a.step == e.step and a.t <= lead for a in alerts)
+        cued = any(a.level == "CUE" and a.type == "info" and a.step == e.step and s.start <= a.t <= lead
+                   for a in alerts)
         p_prev = CUE_PREVENTION if (cued and e.type in PREVENTABLE) else 0.0
         before = best is not None and best.t <= inj.deadline
         results.append(dict(error=e.id, type=e.type, severity=e.severity, caught=best is not None, before=before,
@@ -375,9 +412,15 @@ def _split(total: float, parts: dict, nd: int = 2) -> dict:
     return {k: round(v / scale, nd) for k, v in out.items()}
 
 
-def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=None):
+def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=None, step_tag: str = STEP_TAG,
+             bg_per_min=None):
     """Run the Monte Carlo; write eval/sim_<tier>.json unless write is False (tests must not overwrite it).
-    `params` replaces the design's params.yaml (an in-memory copy, for sweeps and tests)."""
+    `params` replaces the design's params.yaml (an in-memory copy, for sweeps and tests). `step_tag`: STEP_TAG (module
+    docstring, step tagging); `bg_per_min`: live mode's background reads per minute ({setting: rate} or one number;
+    None = model.yaml bg_read_per_min). The written file also carries both modes' briefs and the live bg sweep (P4b 4;
+    live_run.modes_block, which checks that the scored mode's brief equals this run's headline)."""
+    if step_tag not in STEP_TAGS:
+        raise ValueError(f"step_tag {step_tag!r}: one of {STEP_TAGS}")
     params = params if params is not None else load_params(tier)
     ref = load_requirements()["reference"]
     rng = np.random.default_rng(seed)
@@ -391,13 +434,13 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=
     early = dict(refused=0, by_level=defaultdict(int), by_type=defaultdict(int), injections_only_early=0)
     for proc in procs:
         hours = fa = asks = 0.0
-        for _ in range(runs):
+        for ri in range(runs):
             inject, used_steps = [], set()
             for e in proc.errors:
                 if e.step not in used_steps and rng.random() < INJECT_P:
                     inject.append(e)
                     used_steps.add(e.step)
-            tr, alerts = run_once(proc, params, ref, rng, inject)
+            tr, alerts = run_once(proc, params, ref, rng, inject, step_tag, seed=seed, run=ri, bg_per_min=bg_per_min)
             res, f, a = score_run(tr, alerts, rng)
             ins.add(proc, tr, alerts, res)
             tot_alerts += sum(x.level == "ALERT" for x in alerts)
@@ -478,7 +521,10 @@ def simulate(tier: str, runs: int, seed: int, verbose=False, write=True, params=
                                        key=lambda x: -x["per_hour"])[:10],
                per_channel=per_channel, asks=asks_prec, modality=mod,
                sensitivity=ins.sensitivity(asks_prec["precision_at_base_rates"], per_channel))
+    out["step_tag"] = step_tag
     if write:
+        from .live_run import modes_block
+        out.update(modes_block(tier, runs, seed, step_tag, params=params, bg_per_min=bg_per_min, scored=out))
         (out_dir() / f"sim_{tier}.json").write_text(json.dumps(out, indent=1) + "\n")
     if verbose:
         print(json.dumps(dict(tier=tier, summary=summary, by_type=out["by_type"],
@@ -491,11 +537,13 @@ def main():
     ap.add_argument("--tier", choices=["lofi", "hifi", "both"], default="both")
     ap.add_argument("--runs", type=int, default=300)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--step-tag", choices=STEP_TAGS, default=STEP_TAG,
+                    help=f"scored step tagging (default {STEP_TAG}; module docstring)")
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
     for t in (["lofi", "hifi"] if a.tier == "both" else [a.tier]):
         if (ROOT / "designs" / t / "params.yaml").exists():
-            simulate(t, a.runs, a.seed, a.v)
+            simulate(t, a.runs, a.seed, a.v, step_tag=a.step_tag)
 
 
 if __name__ == "__main__":

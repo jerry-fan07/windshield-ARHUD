@@ -1,0 +1,78 @@
+# Engine gate options for real timelines (backlog B-80; assistant/engine.py GateOptions; cycle 4).
+# Every free choice in assistant/replay/dag_gate.py and in the options' definitions is listed here with a non-corpus
+# source (P16 item 7, cycles/c004/rule-review/P16.md). None was chosen from CaptainCook4D replay output: dag_gate.py
+# reports on the corpus, it never selects a value from it. No design sets these options this cycle; a design adopts
+# one only through a Policy proposal (cycle 5) with its own Rule-changes entry.
+
+- id: engine-gate-step-ask-defer
+  category: other
+  name: Deferral of step-only gate ASKs (GateOptions.step_ask_defer_s), the rule and its value per tier at the cycle-4 base designs
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    rule: {v: "step_ask_defer_s = the step recogniser's mean completion-to-report delay (the value assistant/sim/perception.py step_delay() resolves for the design) + the design's latency of the step channel's path (latency.<ai.channels.step.path>)", src: "https://arxiv.org/pdf/2310.17323v1#page=5 (Metric 3, Eq. 8: the average delay is the mean, over true positives only, of recognition time minus ground-truth completion time; false negatives have no delay and false positives an undefined or negative one, so both are excluded)", tag: null}
+    lofi_defer_s: {v: 19.016, src: "derived: 15.5 s (data/perception-channels.yaml#chan-step-ondevice-stormpsr.psr_delay_s, the STORM-PSR stand-in that step_delay() uses because the record LoFi's ai.channels.step.recall cites, data/perception-channels.yaml#chan-step-vlm-zeroshot, has no psr_delay_s; ASSUMED there: no delay is published for a VLM step recogniser) + 3.516 s (designs/lofi/params.yaml latency.vlm, the summed subtree, path vlm)", tag: ASSUMED}
+    hifi_defer_s: {v: 20.81291, src: "derived: 20.4 s (data/perception-channels.yaml#chan-step-ondevice-psr-errorruns.psr_delay_s, cited by designs/hifi/params.yaml ai.channels.step.delay_s) + 0.41291 s (designs/hifi/params.yaml latency.fast, the summed subtree, path fast)", tag: null}
+    alert_time: {v: "gate time + step_ask_defer_s (not the tick time)", src: "derived: makes the emission time independent of the caller's tick period (assistant/sim/run.py ticks every 0.5 s, assistant/session.py every 0.5 s, dag_gate.py at every observation); evidence suppresses a held ASK only if it arrives strictly before that time", tag: null}
+  notes: >-
+    What it does: a gate ASK about a verified step whose only check is 'step' is held, not emitted, and is emitted
+    at gate time + step_ask_defer_s unless the step is recognised (an accepted step_seen) or confirmed (Engine.confirm)
+    first. A voice "next" for the verified step is not a confirmation, because the simulated person says "next" even
+    for a step then skipped (assistant/sim/perception.py voice channel: "the UI moves even if the action is then
+    skipped"). Why this value: at the gate of the next step a true report of the verified step has not arrived yet;
+    the recogniser reports a step on average psr_delay_s after it is complete, and the report reaches the engine one
+    path latency later. The published delays are means over true positives with no spread published (IndustReal
+    Table 4, https://arxiv.org/pdf/2310.17323v1#page=8; STORM-PSR Table 1, https://arxiv.org/pdf/2510.12385v1#page=14),
+    so a report later than the mean still yields the ASK. LoFi's value inherits the ASSUMED STORM-PSR stand-in
+    (replace with a design ai.channels.step.delay_s from a bench log, M25). The values here are those of the designs
+    at the cycle-4 base (git 1eccb8a); dag_gate.py recomputes the value from the design it runs on and records whether
+    it matches. The concurrent LoFi rev 1.3 (cycle-4 item lofi-rev1-3) declares ai.channels.step.delay_s 4.07 s, so if
+    it merges the same rule gives 4.07 + 3.516 = 7.586 s for LoFi and dag_gate_lofi.json records matches_record false
+    until lofi_defer_s is re-derived (a cycle-5 edit of this record, no new choice). COST: commit_grace is min(5 s, 0.25 x step duration) (assistant/sim/trace.py, ASSUMED there), so a
+    deferral of 19-21 s moves almost every step-only ASK past the commit point; dag_gate.py reports Missing Step
+    before-commit next to the false-ASK rate. Human-factors context (not used to set the value): prompts at task
+    boundaries cost less (Bailey and Iqbal, ACM TOCHI 14(4) Article 21, 2008, https://doi.org/10.1145/1314683.1314689,
+    abstract), and an alert held while the user is busy should be bounded (Horvitz et al. UM 2005 "bounded deferral",
+    read only in the secondary survey https://arxiv.org/pdf/1711.10171#page=12, UNVERIFIED); a deferral long enough to
+    cover the recogniser usually lands after the person has moved on, which is the trade-off reported.
+
+- id: engine-gate-dag-mode
+  category: other
+  name: "DAG gate (GateOptions.gate_mode 'dag'): own gate on a confirming signal, transitive verify, DAG distance for max_jump and sequence ALERTs"
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    gate_scope: {v: "a confirming signal for step i opens only step i's gate, once; it checks the verify lists of i and of every transitive DAG predecessor of i", src: "https://arxiv.org/pdf/2606.25317#page=11 (ESTANet, Sec. comparison with DTGL: a precomputed task graph enables 'no-delay error detection through pre-condition matching'); preconditions of a step are all of its graph predecessors, not its list neighbours", tag: null}
+    distance_rule: {v: "max_jump counts the steps on the shortest DAG path from the region already passed (confirmed or recognised steps and their predecessors) or from the procedure start; 0 inside that region", src: "derived: restates the engine's list filter (a recognition more than Policy.max_jump list entries past max(cur, rec) is spurious, assistant/engine.py) on the task graph; on a chain the two are equal (assistant/tests/test_engine_gates.py), so a design's max_jump keeps its meaning; no replay output was used", tag: null}
+    preds_replay: {v: "the activity's task-graph edges between inner nodes, i.e. the verify list of each replay step", src: "https://github.com/CaptainCook4D/annotations (task_graphs/*.json at the commit assistant/replay/captaincook.py CORPUS_COMMIT pins): the published graphs, an input of the procedure, not replay output", tag: null}
+  notes: >-
+    preds None means list order (each step after the previous one): the simulator's procedures are lists, so in the
+    simulator dag mode differs from list mode only in cue timing (a step skipped by the signal is not cued) and in
+    opening the gate of a step confirmed late. A procedure field for the DAG (for example `after`) is a cycle-5
+    proposal for the procedure owner (P3); the replay builds preds from the corpus graphs.
+
+- id: engine-gate-end
+  category: other
+  name: Session-end gate (GateOptions.end_gate, Engine.finish) and the replay's session end
+  vendor: null
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    when: {v: "once, at the session end", src: "https://arxiv.org/pdf/2611.25567#page=5 (Sec. 3.5 Omission Detection: an alert that an expected step has not been observed 'can only be provisional: a step performed later is not considered omitted. We therefore finalize omissions only at the end of the video.')", tag: null}
+    evidence_rule: {v: "a step counts as seen if it was recognised, has a positive or mismatched check reading, a confirmed well, a confirm(), or was already asked about; a voice 'next' alone is not evidence", src: "derived: the gate's own evidence rule (a 'step' check is satisfied only by a recognition, assistant/engine.py _gate) applied at session end; a voice start is position only because the simulated person says 'next' even for a skipped step (assistant/sim/perception.py voice channel)", tag: null}
+    severity_min: {v: "Policy.ask_min_severity (the design's value)", src: "derived: the same threshold every gate ASK uses (assistant/engine.py _gate); no new number", tag: null}
+    replay_session_end: {v: "max(video duration, time of the last observation)", src: "derived: the session lasts the video (metadata/video_information.csv duration(sec) at https://github.com/CaptainCook4D/annotations, an input) and the engine receives every report the design feed generates, including those in flight after the video ends (assistant/replay/captaincook.py design_feed: report = step end + delay + path latency)", tag: null}
+  notes: >-
+    The end gate catches omissions no step gate can see (a step whose only successor is END, or whose descendants were
+    never performed) and is reported apart from before-commit: an ASK at the session end is after every commit point.
+    It asks once per step (check = the step's first check kind, gate 'end') and never about a step already asked about.
+    In the simulator (assistant/sim/run.py) nothing calls finish(); a design that adopts end_gate needs the runner to
+    call it, a change to assistant/sim/ (cycle-5 proposal).

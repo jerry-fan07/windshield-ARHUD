@@ -26,7 +26,9 @@ https://doi.org/10.1177/0018720810376055. No point value of s or c may enter mod
 that feeds a scored metric.
 
 This module draws no random numbers, reads nothing under requirements/, and reads only sim_<tier>.json. Nothing in
-calc/ or eval/ imports it or reads its output (assistant/tests/test_net_benefit.py).
+calc/ or eval/ imports it or reads its output (assistant/tests/test_net_benefit.py). It reads the scored mode's
+per_procedure, whose step tag the report copies to sim.step_tag: "live" since the cycle-4 P4b 6 switch (run.STEP_TAG);
+a sim_<tier>.json without step_tag predates the switch and is oracle.
 """
 from __future__ import annotations
 
@@ -103,7 +105,8 @@ def report(sim: dict) -> dict:
              for m in ms if (c := c_star(m[FLAG_BASIS], FLAG_S)) is not None and c < FLAG_C]
     s_meta = sim.get("summary", {})
     return dict(tier=sim.get("tier"), rule=SRC,
-                sim=dict(runs=s_meta.get("runs"), seed=sim.get("seed"), modes=len(ms), severity_weight=w_all),
+                sim=dict(runs=s_meta.get("runs"), seed=sim.get("seed"), modes=len(ms), severity_weight=w_all,
+                         step_tag=sim.get("step_tag", "oracle")),
                 model="gain = a(1-s) - s c (1-a); c* = a(1-s) / (s(1-a)), null when a = 1",
                 s_points=list(S_POINTS), c_thresholds=list(C_THRESHOLDS), bases=list(BASES),
                 summary=summary,

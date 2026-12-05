@@ -9,8 +9,8 @@ One folder per track. Each has:
   to source is machine-checked. Other forms: a URL, `MEASURED: measurements/<tier>/<file>.yaml#<id>` (a measurement
   record, below), `derived: <how>` (half credit at most), `research/<note>.md` (half credit), `UNVERIFIED: ...` (half),
   `ASSUMED: <what would replace it>` (none). `derived:` and `UNVERIFIED:` must name their inputs (below). A source
-  that fails the linter grades 0. The full rules, with the cycle-3 rulings that adopted them, are in
-  [Source and BOM rules](#source-and-bom-rules).
+  that fails the linter grades 0. The full rules, with the cycle-3 and cycle-4 rulings that adopted them,
+  are in [Source and BOM rules](#source-and-bom-rules).
 - `bom.csv`: `item,ref_id,qty,unit_usd,source,seen,owned,head_worn,notes[,kind]`. `source` may be a URL or
   `data/<file>.yaml#<id>.price_usd` (checked within 5%). Use market prices even for owned items
   (`owned=true`). The scorer sums every line; with the P10 `kind` column (below) it sums `part` lines only.
@@ -44,7 +44,8 @@ ai:
 
 ## Source and BOM rules
 
-One reference for designers. The rulings are in `cycles/c003/rule-review/` (P1, P2, P5, P10, P11); the grader is
+One reference for designers. The rulings are in `cycles/c003/rule-review/` (P1, P2, P5, P10, P11) and
+`cycles/c004/rule-review/` (P12, P13, P14, P15); the grader is
 `calc/sources.py` (`python3 -m calc.sources` prints `ERROR` lines, which grade 0 and fail the lint, and `WARN` lines,
 which do not). What is in force today, and what lands with another item, is said in each part.
 
@@ -58,8 +59,8 @@ which do not). What is in force today, and what lands with another item, is said
 | `data/<file>.yaml#<id>` | 1.0, or 0.5 when it backs a number (it names no field, so no value is checked) |
 | `research/<note>.md[#anchor]` | 0.5 (a note is not a primary source) |
 | `MEASURED: measurements/<tier>/<file>.yaml#<id>` | 1.0 if it is a valid measurement record (below), else 0 |
-| `derived: <how>` | min(0.5, the lowest grade of the inputs it names); 0 if the text contains `ASSUMED` |
-| `UNVERIFIED: <what, from where>` | 0.5 if it names an input, else 0 |
+| `derived: <how>` | min(0.5, the lowest grade of the inputs it names); 0 if the text contains `ASSUMED`; 0 if it names no input |
+| `UNVERIFIED: <what, from where>` | the same as `derived:` (P15(a)): min(0.5, the lowest named-input grade); 0 if it says `ASSUMED` or names no input |
 | `ASSUMED: <what would replace it>`, a bare value, no src | 0 |
 
 A leaf's `tag` then caps it: `UNVERIFIED` or `CONFLICT` at 0.5, `ASSUMED` at 0. The integration ladder (below) caps
@@ -98,6 +99,25 @@ design item, and never filled from a dry run.
   unit_id: lofi-protector-1        # listed in measurements/<tier>/units.yaml
   date: 2026-12-20                 # ISO date, not after the scoring day
   by: <who took the readings>
+  backs: mass.head.protector       # P15(c): the ONE site this record backs: a params leaf's dotted path, or
+                                   # data/<file>.yaml#<id>.<spec_key> for a data spec whose src cites it
+```
+
+A true/false record (P15(b)) for a pass/fail leaf, e.g. LoFi M23 for `safety.retained`:
+
+```yaml
+- id: m23-retained
+  value: 1                         # 1 = every trial passed, 0 = at least one failed (numbers, not true/false)
+  unit: pass
+  stat: min                        # the only stat that backs a true/false leaf
+  readings: m23-trials.txt         # 40 lines, each 1 (pass) or 0 (fail); n is at least the method row's trial count
+  n: 40
+  method: M23                      # one line of design.md names both M23 and safety.retained
+  instrument: data/lofi-parts.yaml#<fixture-record>
+  unit_id: lofi-kit-1
+  date: 2026-12-20
+  by: <who ran the trials>
+  backs: safety.retained
 ```
 
 `measurements/<tier>/units.yaml` lists the delivered units, one record per physical unit:
@@ -118,17 +138,24 @@ closest ranks, numpy's default); n equal to the number of readings; readings fil
 method the tier's id and in its design.md; instrument resolves; date ISO and not in the future; unit_id in units.yaml
 with a `serial` and an `acquired` that reads as above; **the reading date not before the acquired date** (P1: measured
 after delivery); `bom_ref` on the tier's BOM; **the citing value within 2% of value** (a params leaf's `v`, or a data
-spec's `v`).
+spec's `v`); **`backs:` names the citing site** (P15(c): the params leaf's dotted path, or
+`data/<file>.yaml#<id>.<spec_key>` when a data spec's src cites the record). A record cited from any other site grades
+0 (`MEASURED (a) backs`). A `MEASURED:` named inside a `derived:` or `UNVERIFIED:` text is not bound (it is capped at
+0.5 anyway).
 
 Not checked by the grader, so the integrity red team checks every new record: that the record file was first
 committed after STATE.md "Build status" records delivery of the measured part (order id and date), and that the
 readings are honest.
 
-**True/false leaves.** P2(a) needs a numeric value, so a pass/fail leaf such as `safety.retained` (LoFi M23, HiFi
-FM-15) cannot be cited as `MEASURED:`: the citing value `true` fails the 2% check and grades 0. Until a ruling, log
-the trials as readings of 1 (pass) and 0 (fail) with `stat: min`, and cite the leaf as
-`derived: M23 passed, MEASURED: measurements/<tier>/<file>.yaml#<id>` (0.5). `safety.z87` is never backed by a log
-(P1). Whether a 0/1 record may back a true/false leaf at 1.0 is a cycle-4 rule question.
+**True/false leaves (P15(b), `cycles/c004/rule-review/P15.md`).** A params leaf whose `v` is `true` or `false`, such
+as `safety.retained` (LoFi M23, HiFi FM-15), may cite `MEASURED: measurements/<tier>/<file>.yaml#<id>` and grade 1.0
+only if all hold: (1) every P2(a) and P1 check passes, with `value` 1 or 0 (numbers), `stat: min`, readings each 1
+(pass) or 0 (fail) (YAML `true`/`false` fail) and `n` = the number of readings; (2) `v` is true exactly when `value`
+is 1; (3) the leaf is not under `ai.policy.` (a configuration choice, not a test outcome) and is not `safety.z87`, and
+a data spec whose key starts with `z87` never cites one (P12); (4) one line of `designs/<tier>/design.md` contains both
+the record's method id and the leaf's dotted path (LoFi M23 does; HiFi must write `FM-15`, not `15`, first). The
+record's `backs:` names the leaf (P15(c)). `check()` called without a citing site never accepts a true/false value.
+The integrity red team checks that `n` is at least the trial count in the method row (M23: 20 shakes + 20 bends = 40).
 
 **Dry runs are not measurements** (CYCLE.md, P1). Every file a dry run, mock or replay writes begins with the line
 `DRYRUN`. A record file, `units.yaml` or readings file whose first line is `DRYRUN` (or `# DRYRUN`, also after a
@@ -137,7 +164,7 @@ key (the JSON form the `build/` dry-run tools print, `{"DRYRUN": true, ...}`). A
 header. The
 scorer cannot tell honest readings from invented ones, so a new measurement record counts only after it is listed in
 the cycle log and red-teamed, and only after STATE.md "Build status" records delivery of the measured part. No log
-backs `safety.z87` (as-worn impact needs an accredited-lab report or a site safety acceptance record).
+backs `safety.z87` (P12, below; as-worn impact needs an accredited-lab report or a site safety acceptance record).
 
 **Simulator constants.** A `MEASURED:` src in `assistant/sim/model.yaml` must sit under `measurements/pilot/<tier>/`
 (the pilot logs of `research/pilot-protocol.md` section 5.5). This is a form check only: the file must exist and not
@@ -164,57 +191,100 @@ when a metric reads it and integration changes its value.
 POLICY-ASSUMED: 0.75 sits midway between derived (0.5) and a valid measurement (1.0); no source can set it. Once at
 least 10 ladder leaves, pooled over both tiers, have both a vendor value and a valid measurement, it is replaced by
 clamp(1 − median(|vendor − measured| / measured), 0.5, 1.0), logged under Rule changes. The demonstrated share
-(P2(c), DEM) is cycle 4.
+(P2(c), DEM) is not yet graded (planned for cycle 4, not taken up by the cycle-4 grading item; B-79).
 
-### Named inputs for `derived:` and `UNVERIFIED:` (P11(c))
+### Named inputs for `derived:` and `UNVERIFIED:` (P11(c), P15)
 
-In force now, for params, BOM and `model.yaml` srcs (data-record srcs keep their own rules until B-26). The grader
-finds these inputs anywhere in the text:
+In force now, for params, BOM and `model.yaml` srcs (data-record srcs keep their own rules until B-26, except that a
+data-record src starting `UNVERIFIED` that contains `ASSUMED` grades 0, as a `derived` one does). The grader finds
+these inputs anywhere in the text:
 
 | Input | Its grade |
 |---|---|
 | a URL, `https://host/path` | 1.0 if check() passes it (a placeholder is not an input) |
 | `data/<file>.yaml#<id>[.<spec_key>]` | its check() grade, no value compared (a bare record 1.0) |
 | `MEASURED: measurements/<tier>/<file>.yaml#<id>` | 1.0 if valid; an invalid one fails the whole src (0, ERROR) |
-| `research/<note>.md`, or any existing repo file (`designs/lofi/design.md`, `bench/results/x.json`, `calc/metrics.py`) | 0.5 |
+| `research/<note>.md`, or another existing repo file that is not excluded below (`designs/lofi/design.md`, `bench/results/x.json`, `requirements/requirements.yaml`, `assistant/procedures/*.yaml`, files under `assistant/replay/`) | 0.5 |
 | `params:<dotted.path>`, a leaf of the same file (`params:latency.fast.capture`, `params:connected_tools[0].kinds`) | that leaf's grade |
+
+**Not inputs (P15(d)).** These repo files are never named inputs, and the lint WARNs naming each one:
+
+- code and config: files ending `.py .pyc .js .mjs .cjs .ts .sh .toml .cfg .ini .lock`, and any `requirements.txt`;
+- anything under `calc/`, `eval/`, `cycle/`, `cycles/` and `tools/`;
+- `STATE.md`, `backlog.md`, `CYCLE.md`, any `README.md`, and `research/INDEX.md`;
+- the src's own kind of file: `designs/<tier>/params.yaml`, `designs/<tier>/bom.csv`, `assistant/sim/model.yaml`.
+  Name the leaf as `params:<dotted.path>` instead.
+
+Rules:
 
 - `derived:` grades min(0.5, lowest input grade). It grades 0 if its text contains `ASSUMED` (any case) or names an
   input that grades 0 (an ASSUMED-tagged spec, a spec with an ASSUMED or missing src, an ASSUMED leaf).
-- `UNVERIFIED:` grades 0.5 if it names at least one input, else 0 (WARN). Write where the claim came from:
-  `UNVERIFIED: search extract of https://vendor/page (host refused, seen 2026-12-05)`. The adopted text zeroes
-  `ASSUMED` text and ASSUMED inputs for `derived:` only, so an `UNVERIFIED:` src whose text contains `ASSUMED`, or
-  whose only inputs grade 0, still grades 0.5. Do not write one: the red team treats it as ASSUMED (a refuted claim,
-  Rule 3), and closing the gap is a cycle-4 P11 question.
-- `derived:` naming no input: WARN, and 0.5 while `STRICT_DERIVED = False` in `calc/sources.py`, 0 once it is
-  flipped. The flip is pre-approved for a later cycle, after B-44 (HiFi) and B-57 (LoFi) re-cite; it needs only a
-  Rule-changes line. A reference that does not resolve is not an input, and the lint warns about it.
-- Whether a named input is relevant to the derivation cannot be checked by machine; the red team checks it. Any
-  existing repo file counts as an input today, including code and config (`calc/metrics.py`, `pyproject.toml`), which
-  says nothing about a value. Name the leaves (`params:display.fov_h_deg`) or the record the derivation uses instead;
-  whether code and config files stop counting before the `STRICT_DERIVED` flip is a cycle-4 P11 question.
+- `UNVERIFIED:` is graded the same way (P15(a)): min(0.5, lowest input grade), 0 if its text contains `ASSUMED` (any
+  case), 0 with a WARN if it names no input. Write where the claim came from:
+  `UNVERIFIED: search extract of https://vendor/page (host refused, seen 2026-12-05)`.
+- `derived:` naming no input: WARN, and 0 (`STRICT_DERIVED = True` in `calc/sources.py` since cycle 4, flipped with
+  P15(d); it was 0.5 in cycle 3). A reference that does not resolve is not an input, and the lint warns about it.
+- Whether a named input is relevant to the derivation cannot be checked by machine. The integrity red team reads every
+  `derived:` and `UNVERIFIED:` src an item adds or changes, and refutes one whose named inputs neither state the value
+  nor hold the inputs of its arithmetic (an unrelated URL, note or params path; a bare record standing in for an
+  ASSUMED spec; an assumption described without the word ASSUMED). A refuted src returns to ASSUMED (P15(e)).
 
-### `safety.z87` (P5)
+### Summed subtrees (P13, P14(a))
 
-The code lands with the grading-hygiene item (`calc/metrics.py`); R-SAF-1 stays one hard row. `z87` is true only if
-all hold:
+`latency.fast`, `latency.vlm`, `mass.head` and `power.items` are summed. Every leaf under them must be a summand: an
+int or float, not a bool, finite and >= 0 (`calc.metrics.is_summand`). A string (a quoted number or `"15 units"`
+included), a bool, a null, a negative number, NaN or inf is a lint ERROR, fails its metric (credit 0) and grades the
+subtree 0. Write a pipelining overlap as a shorter stage with a `derived:` src, never as a negative stage.
+
+Each subtree enters every read set that declares it, and the evidence %, as ONE entry `S.*` with a value-weighted grade
+(P13): g_S = sum(w_i g_i) / sum(w_i), where w_i is the summand's value if it grades above 0, and max(value, 5% of the
+subtree total) if it grades 0. So a sourced 0 adds nothing and a tiny sourced pad moves g_S by about its share of the
+sum, while an ASSUMED or unsourced summand, even a 0, weighs at least 5% of the total. The scorecard's "(k/n sourced)"
+counts each subtree once. The integrity red team opens the src of every summand carrying 25% or more of its subtree's
+weight, and flags any grade-0 summand lowered, zeroed, removed or folded into another without a new source.
+
+### `safety.z87` (P5, P12)
+
+In force (`calc/metrics.py` `z87()`); R-SAF-1 stays one hard row. `z87` is true only if all hold:
 
 1. `safety.z87.v` is true and its leaf grade is at least 0.5. The marking must come at least from a vendor or
    reseller page; an `ASSUMED` src, or no src, fails.
 2. The src is `data/<f>.yaml#<id>.<key>` where `<key>` starts with `z87` and `<id>` is the record of a
    `head_worn: true` line of the tier's `bom.csv` (the marking of a protector that is actually bought). A
    standard-text record (`eyepro-ansi-*`), a part not on the BOM, a URL or a `MEASURED:` src cited directly fails.
-3. If the cited spec's own src is `MEASURED:`, its path lies under `build/<tier>/safety/`. (A MEASURED src outside
-   `measurements/<tier>/` already grades 0 under P2(a), so in practice the marking is cited from a vendor or reseller
-   page.)
+3. **No log backs `safety.z87` (P12, `cycles/c004/rule-review/P12.md`).** The chain is the `safety.z87` src, the src
+   of every `data/<f>.yaml#<id>.<key>` it names, and theirs in turn, up to `calc.sources.MAX_HOPS` record hops. No
+   `MEASURED` token (also inside a `derived:` or `UNVERIFIED:` text), and no whitespace token that begins
+   `measurements/` or `build/` once `()[],;'"` are stripped, may appear anywhere in it, whatever grade
+   `measurement()` would give it. If one does, `z87` is false and R-SAF-1 hard-fails with the reason ending `(P12)`;
+   `python3 -m calc.sources` reports the same reason as an ERROR on `safety.z87`. A URL that contains `/build/` is
+   not such a token. This check runs before conditions 1 and 2. The `build/<tier>/safety/` exemption of the old
+   condition 3 is deleted.
+
+The marking read on the delivered protector (LoFi M26; HiFi GOGGLE-MARK, the marking step of FM-1) is the user's own
+wear-gate record in `build/<tier>/safety/wear-gate.yaml` only. It never enters a src, grade, score, claimed value or
+evidence %; a design may quote its result in a `note`. It can only lower the z87 credit: a read that is not `pass`, a
+part without the cited mark, or another product sends the next plan a designer item that sets `safety.z87.v` false or
+replaces the protector line. The z87 grade rises above the vendor or reseller record's grade (0.5 today) only through a
+maker page read on a host the user allows (a STATE.md user decision).
 
 The wear gate (`calc/weargate.py`, user-only records in `build/<tier>/safety/`) is a status line and never changes a
-score. No item writes under `build/<tier>/safety/` (CYCLE.md Rule 5).
+score. No item writes under `build/<tier>/safety/` (CYCLE.md Rule 5). Its `config_sha256` binds the head-worn part
+identity (each `head_worn` row's item, ref_id, qty, head_worn and kind; the named data/ record's id, name, vendor and
+`z87*` spec values) and the `safety.*` leaves, not prices, listings or notes (P14(d)); the recipe is frozen from the
+first committed `wear-gate.yaml`.
+
+### bom.csv source cells: tags (P14(c))
+
+A bom.csv line has no tag column, so a tag later in the source cell is the line's tag, but only as an upper-case whole
+word: `ASSUMED` grades the line 0, `UNVERIFIED` or `CONFLICT` caps it at 0.5. Prose such as "no price conflict" or
+"was unverified" is not a tag; the lint WARNs on a lower-case tag word. A cell that starts `UNVERIFIED` or `derived` is
+graded whole, by its named inputs.
 
 ### bom.csv `kind` column (P10)
 
-The code lands with the grading-hygiene item (`calc/params.py`, `calc/metrics.py`); the kind lint in
-`calc/sources.py` is cycle 4. An optional last column, `kind`:
+The code lands with the grading-hygiene item (`calc/params.py`, `calc/metrics.py`); the kind lint
+(`calc.sources.bom_kind_errors`) landed in cycle 4 (B-75). An optional last column, `kind`:
 
 - `part` (the default when empty): anything bought into the unit, worn, carried in operation, named in params.yaml,
   `connected_tools` or the simulator. Material consumed into the unit (filament, print-service parts) is a part.
@@ -222,17 +292,17 @@ The code lands with the grading-hygiene item (`calc/params.py`, `calc/metrics.py
 - `shipping`: one line per vendor. A vendor that shows shipping only at checkout is entered at the highest read
   shipping figure in the same BOM, src `ASSUMED: <vendor> shipping shown only at checkout; replace on order day`.
 - `tool`: equipment used only to fabricate or test the unit: not worn, not carried in operation, not named in
-  params.yaml, `connected_tools` or the simulator. A `tool` line with `head_worn` true, or with a `ref_id` equal to a
-  `connected_tools` ref_id, is a lint error (cycle 4). Turning an existing part line into a tool is a Rule-changes
-  entry.
+  params.yaml, `connected_tools` or the simulator. A `tool` or `shipping` line with `head_worn` true, and a `tool`
+  line whose `ref_id` names a record that params.yaml cites (a `connected_tools` ref_id or `kinds.src`, or any params
+  src), is a lint ERROR. Turning an existing part line into a tool is a Rule-changes entry.
 
-Any other `kind` value is a lint error (cycle 4, `calc/sources.py`).
+Any other `kind` value is a lint ERROR. A line the kind lint reports still counts as a part, so a typo never takes a
+line out of the budget.
 
 `bom_total_usd` (R-BUD-1, hard) and the BOM grade use `part` lines only, at pre-tax market price. A landed estimate
 (parts + shipping + tax at `requirements.yaml` `reference.sales_tax_rate`; tools listed apart) is printed but not
 scored; a rate set in a design is ignored. Each printed part is counted once: as material (a part) with the printer as
-a tool, or as a print-service price, never both. Do not add shipping or tool rows before the `kind` code lands: until
-then every row counts as a part.
+a tool, or as a print-service price, never both.
 
 ### Connected tools (P11(b))
 

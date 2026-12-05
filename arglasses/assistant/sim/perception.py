@@ -41,6 +41,17 @@ value lies inside its range (otherwise the procedure needs another tool, and the
 it then delivers a reading only if the true value lies inside it too. Otherwise the tool channel delivers nothing and
 the reading falls back to the camera text path. tool_ranges() reports each range with its source (and the record's
 UNVERIFIED tag, if any) in the sim output.
+Which tools Perception uses (rule P14(b), cycles/c004/rule-review/P14.md): Perception.tool_kinds and .tool_ranges are
+built only from the entries calc.metrics.connected_tools() counts (`entries`: a priced part line for the cited record in
+the tier's bom.csv, a range covering a procedure value, a live interface on the record), and only for each counted
+entry's covering kinds. An entry with no BOM line, a name-only entry, a second entry for a record already counted and
+a counted entry's non-covering kind yield no tool reading; they stay in tool_ranges()' report. The module-level
+tool_ranges() is unfiltered: calc.metrics.connected_tools calls it on a one-entry copy to decide what counts.
+
+Summed latency subtrees (rule P14(a)): _sum_ms uses the one summand predicate is_summand (calc.metrics.is_summand, the
+same object; a byte-equivalent local copy while calc.metrics has none). If any leaf under latency.fast or latency.vlm
+is not a summand (a string, a quoted number included; a bool; a negative; NaN; inf), _sum_ms returns None and _lat()
+takes its 1000 ms fallback.
 
 Coverage is drawn once per event, as model.yaml defines it ("at the moment of use"): one in_view draw per object event,
 shared by the label and its 2D code, and one in_view_display draw (or the step's own value.in_view) per value-display
@@ -54,8 +65,10 @@ import math
 
 import numpy as np
 
+import calc.metrics as _metrics  # read-only: connected_tools (P14(b)) and is_summand (P14(a))
 from calc.metrics import camera_ppd
-from calc.params import Params
+from calc.params import ROOT as _ROOT
+from calc.params import Params, load_bom
 from calc.sources import DATA_SPEC, records
 
 from ..events import Obs
@@ -79,6 +92,7 @@ ASR_OK_IN_SPEC = MODEL["asr_ok_in_spec"]
 ASR_OK_OVER_SPEC = MODEL["asr_ok_over_spec"]
 OCR_W = MODEL["ocr_logistic_width_px"]
 BARCODE_PPM = MODEL["barcode_min_ppm"]
+BG_READ_PER_MIN = MODEL["bg_read_per_min"]  # {setting: background label reads per minute}; live mode only (P4b 3)
 # rule (iii) of step_delay(): the completion-to-report delay of the best-F1 published recogniser (STORM-PSR on
 # IndustReal), read from the record at run time; ASSUMED for any recogniser whose record has no psr_delay_s
 FALLBACK_STEP_DELAY_REF = "data/perception-channels.yaml#chan-step-ondevice-stormpsr.psr_delay_s"
@@ -164,6 +178,52 @@ def tool_ranges(params: Params) -> dict[str, list[dict]]:
     return out
 
 
+_COUNTED: dict = {}  # cache of counted_tools(): (tier, entries, bom file, records) -> entries
+
+
+def _bom_for(params: Params) -> tuple[list, tuple]:
+    """The tier's bom.csv lines and a fingerprint of the file; no file (an in-memory tier): no lines, so no tool
+    counts."""
+    f = _ROOT / "designs" / str(params.tier) / "bom.csv"
+    try:
+        st = f.stat()
+    except OSError:
+        return [], (str(f), None)
+    return load_bom(params.tier, f), (str(f), st.st_mtime_ns, st.st_size)
+
+
+def counted_tools(params: Params) -> dict[int, set[str]]:
+    """calc.metrics.connected_tools(params, bom)["entries"] for the tier's bom.csv: the index of each counted
+    connected_tools entry -> its covering kinds (P14(b), module docstring). Cached on the entries' content, the BOM file
+    and the data records, because Perception is built once per simulated run."""
+    import calc.sources as _sources
+    tools = params.raw.get("connected_tools") or []
+    if not tools:
+        return {}
+    bom, bom_key = _bom_for(params)
+    key = (str(params.tier), repr(tools), bom_key, id(_sources.records()))
+    if key not in _COUNTED:
+        if len(_COUNTED) > 64:
+            _COUNTED.clear()
+        entries = _metrics.connected_tools(params, bom)["entries"]
+        _COUNTED[key] = {int(i): set(k) for i, k in entries.items()}
+    return {i: set(k) for i, k in _COUNTED[key].items()}
+
+
+def counted_tool_ranges(params: Params) -> tuple[set[str], dict[str, list]]:
+    """(tool kinds, kind -> [range]) of the counted entries only, each for its covering kinds (P14(b)). The ranges are
+    tool_ranges()' for that entry alone: the record's range, narrowed (never widened) by the entry's."""
+    tools = params.raw.get("connected_tools") or []
+    kinds: set[str] = set()
+    ranges: dict[str, list] = {}
+    for i, cover in sorted(counted_tools(params).items()):
+        one = tool_ranges(Params(params.tier, {"connected_tools": [tools[i]]}, {}))
+        for kind in sorted(cover):
+            kinds.add(kind)
+            ranges.setdefault(kind, []).extend(e["range"] for e in one.get(kind, []))
+    return kinds, ranges
+
+
 def sigmoid(x):
     return 1 / (1 + math.exp(-x))
 
@@ -198,10 +258,8 @@ class Perception:
         self.lat = {"fast": _sum_ms(params, "latency.fast"), "vlm": _sum_ms(params, "latency.vlm")}
         asr = params.get("audio.asr_noise_dba")
         self.asr_ok = ASR_OK_IN_SPEC if (asr is not None and proc.noise_dba <= float(asr)) else ASR_OK_OVER_SPEC
-        self.tool_kinds = set()
-        for t in params.raw.get("connected_tools") or []:
-            self.tool_kinds |= set(_v(t.get("kinds", [])) if isinstance(t, dict) else [])
-        self.tool_ranges = {k: [e["range"] for e in v] for k, v in tool_ranges(params).items()}
+        # counted connected_tools entries only, each for its covering kinds (P14(b), module docstring)
+        self.tool_kinds, self.tool_ranges = counted_tool_ranges(params)
         self.step_delay_s, self.step_delay_src = step_delay(params)
 
     # -------------------------------------------------------------- per-frame models
@@ -397,6 +455,19 @@ def _vals(d):
     return {k: _v(v) for k, v in d.items()}
 
 
+def _is_summand_local(v) -> bool:
+    """Byte-equivalent copy of calc.metrics.is_summand (P14(a)), used only while calc.metrics has none."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+
+
+# P14(a): one summand predicate for calc's summed subtrees and _sum_ms; the calc object itself when it exists
+is_summand = getattr(_metrics, "is_summand", None) or _is_summand_local
+
+
 def _sum_ms(p: Params, prefix: str):
-    vals = [float(l.v) for l in p.subtree(prefix).values() if isinstance(l.v, (int, float))]
-    return sum(vals) if vals else None
+    """Sum of a summed latency subtree in ms. None, so _lat() takes its 1000 ms fallback, if the subtree is empty or any
+    leaf under it is not a summand (P14(a), module docstring)."""
+    leaves = list(p.subtree(prefix).values())
+    if not leaves or not all(is_summand(l.v) for l in leaves):
+        return None
+    return sum(float(l.v) for l in leaves)

@@ -1,0 +1,234 @@
+# HiFi rev 2.1 evidence records (cycle 4, item hifi-rev2-1, owned by the designer-hifi item; 2026-12-05).
+# Source convention as in data/hifi-parts.yaml: a bare URL in a src means the page was read with curl on 2026-12-05
+# (line numbers are of the file as served that day); "UNVERIFIED: search extract of <URL>" means the host refused the
+# proxy and the value is a search engine's extract; "derived: ..." gives the formula and names its inputs. Every
+# derived spec here is tagged UNVERIFIED (no URL holds the result itself). Every record id starts with hifi-rev2-1-.
+# Used by designs/hifi/params.yaml tracking.* and latency.fast.ocr, and by design.md section 6 and section 18.
+
+# ------------------------------------------------------------------------------------------- late warp (R-DSP-7)
+- id: hifi-rev2-1-monado-frame-pacing
+  category: software
+  name: Monado OpenXR compositor frame pacing and scan-out compensation (late-warp timing defaults)
+  vendor: freedesktop.org / Collabora (open source)
+  price_usd: 0
+  price_src: "https://gitlab.freedesktop.org/monado/monado (open source, Boost Software License)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    fake_pacer_comp_time_fraction_pct: {v: 20, src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor_fake.c (line 43: DEBUG_GET_ONCE_FLOAT_OPTION(comp_time_fraction_percent, 'U_PACING_COMP_TIME_FRACTION_PERCENT', 20.0f); lines 501-503: 'Set comp_time_ms to a percentage of the frame time')", tag: null}
+    fake_pacer_min_comp_time_ms: {v: 3.0, src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor_fake.c (line 42: min_comp_time_ms default 3.0f; lines 505-511: 'Or at least a certain amount of time', comp_time raised to the minimum)", tag: null}
+    fake_pacer_present_to_display_offset_ms: {v: 4.0, src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor_fake.c (line 41: present_to_display_offset_ms default 4.0f)", tag: null}
+    wake_up_rule: {v: "wake_up_time = desired_present_time - comp_time; the compositor wakes, samples the pose and re-projects in that window", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor_fake.c (lines 313-316: desired_present_time_ns = predict_next_frame_present_time(...); wake_up_time_ns = desired_present_time_ns - ft->comp_time_ns)", tag: null}
+    present_definition: {v: "present = scan-out start; display = when the pixels turn into photons", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/doc/frame-pacing.md (lines 25-28: 'Scanout starts ... We refer to this time as present'; 'the display lights up turning the pixels into photons. We refer to this time as display')", tag: null}
+    real_pacer_margin_ms: {v: 1.0, src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor.c (line 36: margin_ms default 1.0f; line 177: total compositor time = comp_time_ns + margin_ns)", tag: null}
+    real_pacer_comp_time_fraction_pct: {v: [10, 30], src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/auxiliary/util/u_pacing_compositor.c (lines 773-776: 'Start by assuming the compositor takes 10% of the frame', comp_time_fraction = 10; 'Don't allow the compositor to take more than 30% of the frame'; line 37: comp_time_max_fraction_percent default 30)", tag: null}
+    fake_pacer_used_without_display_timing: {v: true, src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_target_swapchain.c (lines 94-104: the display-timing pacer is created only if VK_GOOGLE_display_timing is available, else u_pc_fake_create)", tag: null}
+    nvidia_direct_mode_forces_fake_timing: {v: true, src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_window_direct_nvidia.c (lines 101-102: 'The display timing code hasn't been tested on nVidia and may be broken.', COMP_TARGET_FORCE_FAKE_DISPLAY_TIMING)", tag: null}
+    scanout_compensation: {v: "begin/end scan-out poses only for a ROLLING panel scanned TOP_TO_BOTTOM; a GLOBAL panel gets 0 (begin and end poses coincide)", src: "https://gitlab.freedesktop.org/monado/monado/-/raw/main/src/xrt/compositor/main/comp_renderer.c (lines 268-311: calc_scanout_compensation_ns returns scanout_time_ns for XRT_PANEL_REFRESH_TYPE_ROLLING with XRT_SCANOUT_DIRECTION_TOP_TO_BOTTOM and 0 for XRT_PANEL_REFRESH_TYPE_GLOBAL)", tag: null}
+    warp_lead_ms_60hz: {v: 3.33, src: "derived: max(fake_pacer_comp_time_fraction_pct 20% x 16.67 ms, fake_pacer_min_comp_time_ms 3.0 ms) = 3.33 ms from the pose sample at wake-up to the desired present (scan-out start), with the 60 Hz frame of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz", tag: UNVERIFIED}
+    real_pacer_lead_ms_60hz: {v: [2.67, 6.0], src: "derived: (10% to 30% of 16.67 ms) + real_pacer_margin_ms 1.0 = 2.67 to 6.0 ms, with the 60 Hz frame of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz", tag: UNVERIFIED}
+  notes: >-
+    A late warp re-projects the last rendered frame with a pose sampled just before scan-out, so the age of the render
+    frame drops out of the rotation part of motion-to-photon; frames buffered after the GPU (a converter or driver board
+    that holds a frame) do not. Monado's warp is rotation-only (3DoF; data/hifi-rev2-options.yaml#rev2-monado-late-warp
+    timewarp_type), so translation keeps the render frame's age. The 3.33 ms lead is Monado's default scheduling budget
+    when no display timing is available (the NVIDIA direct-mode case), not a measured Orin NX re-projection time:
+    whether Monado runs on the J4012's L4T display path was not checked, and the design may implement the same rule as
+    an application GPU re-projection pass. It replaces the ASSUMED warp_ms 3 of data/hifi-rev2-options.yaml#rev2-monado-late-warp
+    with a sourced schedule; FM-5 measures the real lead. A GLOBAL-emission panel gets no scan-out compensation, so the
+    scan mode of the ECX343 (not published, record hifi-rev2-1-display-chain-buffering) decides whether rows lit late in
+    the frame are predicted to their own time.
+
+- id: hifi-rev2-1-illixr-jetson-mtp
+  category: statistic
+  name: ILLIXR testbed, motion-to-photon latency with late reprojection on a Jetson AGX Xavier (10 W mode)
+  vendor: Huzaifa et al., ILLIXR (arXiv 2004.04643v2)
+  price_usd: null
+  price_src: not sold
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    mtp_definition: {v: "t_imu_age + t_reprojection + t_swap (age of the reprojected image's pose when its pixels start to appear); t_display excluded", src: "https://arxiv.org/pdf/2004.04643v2 (Sec. 3.5 Metrics: 'latency = t_imu_age + t_reprojection + t_swap. We do not include t_display, the time taken for all the pixels to appear on screen'; Table 10 note 'include t_display (4.2 ms)')", tag: null}
+    platform: {v: "NVIDIA Jetson AGX Xavier (8-core Arm, Volta GPU) in its 10 W mode; Jetson-HP at maximum clocks, Jetson-LP at half", src: "https://arxiv.org/pdf/2004.04643v2 (Sec. 3.5: 'All experiments were run with the Jetson in 10 Watt mode, the lowest possible preset')", tag: null}
+    mtp_ms_jetson_hp: {v: {sponza: 13.5, materials: 7.7, platformer: 6.0, ar_demo: 5.6}, src: "https://arxiv.org/pdf/2004.04643v2 (Table 10, Jetson-hp column, mean; std dev 10.7 / 2.7 / 1.9 / 1.4 ms)", tag: null}
+    mtp_ms_jetson_lp: {v: {sponza: 19.3, materials: 16.4, platformer: 11.3, ar_demo: 12.0}, src: "https://arxiv.org/pdf/2004.04643v2 (Table 10, Jetson-lp column, mean; std dev 14.5 / 4.9 / 4.7 / 3.4 ms)", tag: null}
+    mtp_ms_desktop: {v: [3.0, 3.1], src: "https://arxiv.org/pdf/2004.04643v2 (Table 10, Desktop column: 3.1 / 3.1 / 3.0 / 3.0 ms)", tag: null}
+  notes: >-
+    The nearest measured proxy for the IMU-age-plus-warp part of the HiFi chain on an NVIDIA embedded GPU. It is a
+    Xavier (Volta), not the J4012's Orin NX (Ampere), and ILLIXR's own reprojection, not Monado. In the design's terms
+    its MTP replaces the 5 ms IMU period + 3.33 ms warp lead (8.33 ms): AR Demo 5.6 ms is shorter, Sponza 13.5 ms
+    (mean) is longer, and the half scan-out and any buffered frame come on top. Used only as a sensitivity row in
+    design.md section 6; FM-5 measures the HiFi chain.
+
+- id: hifi-rev2-1-display-chain-buffering
+  category: statistic
+  name: Frame buffering and scan mode of the HiFi display chain (DM-ADTTR-019, DMGTX0068WUNA / Sony ECX343, driver boards) - what is and is not published
+  vendor: DisplayModule; Sony (panel)
+  price_usd: null
+  price_src: not sold
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    dm_adttr_019_buffering: {v: "not published: no bridge IC, latency or frame-buffer statement in the 5-page datasheet; the product page asks buyers to confirm refresh rate and firmware behaviour before integration", src: "https://www.displaymodule.com/cdn/shop/files/DM-ADTTR-019_Datasheet.pdf (pp.3-5, read by the cycle-4 scout 2026-12-05) and https://www.displaymodule.com/products/display-adapter-driver-board-for-hdmi-to-type-c-with-dp-and-pd-function", tag: null}
+    dmgtx0068wuna_latency_scan_mode: {v: "not published: the spec table gives 60 Hz LVDS 1920x1200@60Hz; the datasheet's only timing is the SPI register reflection 'Ref_V 10 *clock'; no scan direction, emission duty or pixel latency", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (all pages; see data/hifi-rev2-options.yaml#rev2-dmgtx0068wuna-interface.pixel_latency_ms)", tag: null}
+    binocular_driver_board_buffering: {v: "not published; the DMGTX FAQ offers a USB-C binocular evaluation board by quote only", src: "https://www.displaymodule.com/products/dmgtx0068wuna-0-68-micro-oled-optical-waveguide-module-ar-smart-glasses (Product FAQs)", tag: null}
+    ecx343e_frame_rate_hz: {v: 120, src: "UNVERIFIED: search extract of https://www.framos.com/en/products/sony-ecx343e-26859 (ECX343E 0.68 in, 1920 x RGB x 1200, Frame Rate 120 Hz, LVDS / Sub-LVDS, 7.65 um pixel, 5000 cd/m2); www.framos.com failed with ENOTFOUND under WebFetch; conflicts with the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz", tag: CONFLICT}
+    ecx343_scan_mode: {v: "not published on any reachable host (rolling or global emission unknown)", src: "https://www.displaymodule.com/cdn/shop/files/DMGTX0068WUNA_Datasheet.pdf (no scan-mode text); Sony datasheet not on an allowed host", tag: null}
+    one_frame_buffer_kept: {v: true, src: "derived: no read source shows the DM-ADTTR-019 + driver-board chain unbuffered (dm_adttr_019_buffering, binocular_driver_board_buffering above), so one 16.67 ms frame at the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz stays in the motion-to-photon chain until the B-53 quote or FM-5", tag: UNVERIFIED}
+  notes: >-
+    The scout read the DisplayModule store catalogue (products.json pages 1-2, 278 products), the product pages with
+    their FAQs and the datasheets through the www.displaymodule.com/cdn/shop/files/ mirror (2026-12-05). DisplayModule
+    publishes no frame-buffering, input-to-panel latency or scan-mode figure for any part of this chain. The same holds
+    for the DM-ADTTR-028, -016 and -041 boards (data/hifi-rev2-options.yaml frame_buffering specs). For the orderable
+    ARM-101-K kit (design.md section 18, Plan O), OmniVision's OVP921 LCoS controller shows an SRAM and frame buffer
+    in its block diagram (search extract of https://www.ovt.com/products/ovp921/, ovt.com not an allowed host,
+    UNVERIFIED), so that chain probably also holds at least one frame.
+
+- id: hifi-rev2-1-registration-budget
+  category: statistic
+  name: HiFi rev 2.1 R-DSP-7 registration budget for a late-warp chain with a constant-acceleration predictor (calc.metrics.registration_err terms)
+  vendor: derived (designs/hifi/design.md section 6)
+  price_usd: null
+  price_src: not sold
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    motion_to_photon_ms_late_warp: {v: 33.3, src: "derived: 5 ms IMU period (200 Hz, https://docs.luxonis.com/software-v3/depthai/examples/vslam/basalt_vio.md) + 3.33 ms warp lead (data/hifi-rev2-1.yaml#hifi-rev2-1-monado-frame-pacing.warp_lead_ms_60hz) + 8.33 ms half scan-out + 16.67 ms one buffered frame (data/hifi-rev2-1.yaml#hifi-rev2-1-display-chain-buffering.one_frame_buffer_kept), both from the 60 Hz of data/optics-components-diy.yaml#displaymodule-dmgtx0068wuna.refresh_hz = 33.33 ms", tag: UNVERIFIED}
+    motion_to_photon_ms_late_warp_unbuffered: {v: 16.7, src: "derived: 5 + 3.33 + 8.33 ms, the same inputs without the buffered frame", tag: UNVERIFIED}
+    motion_to_photon_ms_late_warp_two_buffers: {v: 50.0, src: "derived: 33.33 + 16.67 ms, a second buffered frame at 60 Hz", tag: UNVERIFIED}
+    prediction_ratio_constant_accel_20ms: {v: 0.0519, src: "derived: 0.076 / 1.463 from data/hifi-parts.yaml#lavalle-2014-head-prediction.err_deg_constant_accel_20ms and .err_deg_no_prediction_20ms (average errors at a 20 ms horizon)", tag: UNVERIFIED}
+    prediction_residual_constant_accel_33ms: {v: 0.144, src: "derived: 0.0519 x (33.33 / 20)^2 = 0.144; a constant-acceleration predictor leaves the third-order Taylor term (error ~ t^3) while the unpredicted error grows ~ t, so the ratio grows ~ t^2 (data/hifi-parts.yaml#lavalle-2014-head-prediction.err_deg_constant_accel_20ms)", tag: UNVERIFIED}
+    prediction_residual_constant_rate_33ms: {v: 0.221, src: "derived: 0.194 / 1.463 = 0.1326 x 33.33 / 20 = 0.221; a constant-rate predictor leaves the second-order term (error ~ t^2), so the ratio grows ~ t (data/hifi-parts.yaml#lavalle-2014-head-prediction.err_deg_constant_rate_20ms)", tag: UNVERIFIED}
+    pose_err_deg_by_offset_0_50_100mm: {v: [0.200, 0.201, 0.205], src: "derived: rss(0.20 deg position term, atan(L x tan(0.133 deg) / (400 - L))) for a point L = 0 / 50 / 100 mm off the tag plane toward the viewer at a 400 mm tag distance: rotation lever terms 0 / 0.019 / 0.044 deg, from data/hifi-parts.yaml#topotag-apriltag-pose-benchmark.pose_err_deg_at_400mm and .pose_rotation_jitter_deg_mean (AprilTag 36h11, 5 cm tag, Table 4 mean jitter)", tag: UNVERIFIED}
+    pose_err_deg_worst_0_100mm: {v: 0.205, src: "derived: the largest of pose_err_deg_by_offset_0_50_100mm above (0.2049 at 100 mm; the term rises monotonically with L), used because the per-layout figure exceeds 0.20 (data/hifi-parts.yaml#topotag-apriltag-pose-benchmark.pose_rotation_jitter_deg_mean)", tag: UNVERIFIED}
+    pose_err_deg_100mm_linear_or_max_jitter: {v: [0.244, 0.243], src: "derived: 0.20 + 0.044 (linear sum of the two terms) and rss(0.20, atan(100 x tan(0.416 deg) / 300) = 0.139) with the Table 4 max jitter, data/hifi-parts.yaml#topotag-apriltag-pose-benchmark.pose_rotation_jitter_deg_max", tag: UNVERIFIED}
+    registration_err_deg: {v: 0.297, src: "derived: sqrt(0.205^2 + 0.16^2 + (30 deg/s x 0.0333 s x 0.144)^2) = sqrt(0.042025 + 0.0256 + 0.020695) = 0.297 with calib from data/hifi-parts.yaml#rcicp-ost-calibration-benchmark.calib_err_deg_spaam_stylus", tag: UNVERIFIED}
+    registration_err_deg_by_offset_0_50_100mm: {v: [0.294, 0.295, 0.297], src: "derived: the registration_err_deg formula with pose 0.200 / 0.201 / 0.205 (pose_err_deg_by_offset_0_50_100mm above)", tag: UNVERIFIED}
+    registration_err_deg_unbuffered: {v: 0.261, src: "derived: MTP 16.67 ms, residual 0.0519 x (16.67/20)^2 = 0.036, lag 0.018 deg, pose 0.205, calib 0.16", tag: UNVERIFIED}
+    registration_err_deg_two_buffers: {v: 0.552, src: "derived: MTP 50 ms, residual 0.0519 x (50/20)^2 = 0.325, lag 0.487 deg, pose 0.205, calib 0.16", tag: UNVERIFIED}
+    registration_err_deg_constant_rate: {v: 0.341, src: "derived: MTP 33.33 ms, residual 0.221 (prediction_residual_constant_rate_33ms above), lag 0.221 deg, pose 0.205, calib 0.16", tag: UNVERIFIED}
+    registration_err_deg_worst_case_ratio: {v: 0.333, src: "derived: worst-case constant-acceleration ratio 0.359 / 4.78 = 0.0751 (data/hifi-parts.yaml#lavalle-2014-head-prediction notes, OCR placement uncertain) x (33.33/20)^2 = 0.209, lag 0.209 deg, pose 0.205, calib 0.16", tag: UNVERIFIED}
+    registration_err_deg_illixr_sponza: {v: 0.342, src: "derived: ILLIXR Jetson-HP Sponza 13.5 ms (data/hifi-rev2-1.yaml#hifi-rev2-1-illixr-jetson-mtp.mtp_ms_jetson_hp) in place of the 8.33 ms IMU period + warp lead: MTP 38.5 ms, residual 0.192, lag 0.222 deg", tag: UNVERIFIED}
+    registration_err_deg_real_pacer_max: {v: 0.317, src: "derived: Monado's real pacer at its 30% + 1 ms ceiling, 6.0 ms lead (data/hifi-rev2-1.yaml#hifi-rev2-1-monado-frame-pacing.real_pacer_lead_ms_60hz): MTP 36.0 ms, residual 0.168, lag 0.182 deg", tag: UNVERIFIED}
+    registration_err_deg_global_emission: {v: 0.384, src: "derived: a global-emission panel lit at the end of scan-in (data/hifi-rev2-1.yaml#hifi-rev2-1-display-chain-buffering.ecx343_scan_mode unknown) puts a full 16.67 ms in place of the 8.33 ms half scan-out: MTP 41.67 ms, residual 0.226, lag 0.282 deg", tag: UNVERIFIED}
+    registration_err_deg_linear_ratio: {v: 0.265, src: "derived: the constant-ratio reading of data/hifi-rev2-options.yaml#rev2-gul-2020-head-prediction.error_vs_lookahead (error linear in look-ahead, so the 20 ms ratio 0.0519 holds at 33.33 ms): lag 0.052 deg", tag: UNVERIFIED}
+    break_even_mtp_ms: {v: {constant_accel: 33.7, constant_rate: 27.4}, src: "derived: the MTP at which registration_err_deg reaches 0.300 with pose 0.205 and calib 0.16 (lag 0.1496 deg): constant acceleration t^3 = 0.1496 x 400 / (0.03 x 0.0519), constant rate t^2 = 0.1496 x 20 / (0.03 x 0.1326)", tag: UNVERIFIED}
+  notes: >-
+    calc.metrics.registration_err is rss(pose, calib, 30 deg/s x MTP x residual); 30 deg/s is the requirements head
+    rate. The budget passes the 0.3 deg target by 0.003 deg on inputs that are each comparables from other systems
+    (TopoTag robot-arm tags, Moser and Swan SPAAM on another HMD, LaValle's OCR-copied Rift values, Monado's default
+    schedule), and the break-even MTP is 33.7 ms against 33.3 ms. A second buffered frame, a constant-rate predictor,
+    the worst-case predictor ratio, ILLIXR's Sponza warp latency, Monado's real-pacer ceiling, global emission, and a
+    linear or max-jitter pose term each fail it. FM-3 (tag pose at 0.40 m, absolute) and FM-5 (MTP and the residual on
+    a rotary platform) replace these numbers. The repo's synthetic registration dry run is a cross-check only, quoted in
+    design.md section 6, never a source.
+
+# ------------------------------------------------------------------------------------------- OCR latency (R-AI-1)
+- id: hifi-rev2-1-paddleocr-t4-module-latency
+  category: model
+  name: PaddleOCR 3.x module inference times on an NVIDIA Tesla T4 (PP-OCRv5 / v4 mobile detection and recognition)
+  vendor: Baidu PaddlePaddle
+  price_usd: 0
+  price_src: https://github.com/PaddlePaddle/PaddleOCR
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    pp_ocrv5_mobile_det_ms_t4: {v: [10.67, 6.36], src: "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version3.x/module_usage/text_detection.en.md (table row PP-OCRv5_mobile_det, 'GPU Inference Time (ms) [Normal Mode / High-Performance Mode]' 10.67 / 6.36; test environment 'GPU: NVIDIA Tesla T4', CUDA 11.8 / cuDNN 8.9 / TensorRT 8.6.1.6, paddlepaddle-gpu 3.0.0 / paddleocr 3.0.3; detection input size not stated)", tag: null}
+    pp_ocrv4_mobile_det_ms_t4: {v: [9.87, 4.17], src: "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version3.x/module_usage/text_detection.en.md (table row PP-OCRv4_mobile_det, Normal / High-Performance)", tag: null}
+    pp_ocrv5_mobile_rec_ms_t4: {v: [5.43, 1.46], src: "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version3.x/module_usage/text_recognition.en.md (table row PP-OCRv5_mobile_rec, 'GPU Inference Time (ms) [Normal Mode / High-Performance Mode]' 5.43 / 1.46; test environment 'GPU: NVIDIA Tesla T4', TensorRT 8.6.1.6)", tag: null}
+    pp_ocrv4_mobile_rec_ms_t4: {v: [5.26, 1.12], src: "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version3.x/module_usage/text_recognition.en.md (table row PP-OCRv4_mobile_rec, Normal / High-Performance)", tag: null}
+    pp_ocrv6_module_times: {v: "not published (the PP-OCRv6 rows show '- / -')", src: "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/docs/version3.x/module_usage/text_recognition.en.md (PP-OCRv6 rows)", tag: null}
+  notes: >-
+    Inference only, without pre- or post-processing; normal mode is FP32 Paddle, high-performance mode the best backend
+    found (Paddle, OpenVINO or TensorRT). No PP-OCR v4/v5/v6 latency on a Jetson Orin NX or Orin Nano was found on any
+    readable host (cycle-4 scout, 14 searches); the PaddleOCR Jetson guide (release/2.7) gives no timings.
+
+- id: hifi-rev2-1-yolo26-t4-latency
+  category: model
+  name: Ultralytics YOLO26 detection speed on an NVIDIA T4 (TensorRT 10), the docs performance table
+  vendor: Ultralytics
+  price_usd: 0
+  price_src: https://pypi.org/project/ultralytics/
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    latency_ms_t4_trt10: {v: {n: 1.7, s: 2.5, m: 4.7, l: 6.2, x: 11.8}, src: "https://raw.githubusercontent.com/ultralytics/ultralytics/main/docs/macros/yolo-det-perf.md (column 'Speed T4 TensorRT10 (ms)', 640 px: YOLO26n 1.7 +/- 0.0, s 2.5 +/- 0.0, m 4.7 +/- 0.1, l 6.2 +/- 0.2, x 11.8 +/- 0.2; precision not stated)", tag: null}
+  notes: >-
+    Paired with the Orin NX 16 GB TensorRT FP16 column of data/procedural-error-detection-ai.yaml#yolo26-orin-nx
+    (the Ultralytics Jetson guide) to get an Orin NX / T4 time ratio for CNN inference (record
+    hifi-rev2-1-ocr-orin-mapping). The T4 precision is not stated, so the ratio carries that uncertainty.
+
+- id: hifi-rev2-1-ocr-orin-mapping
+  category: statistic
+  name: Mapping of PP-OCR timings onto the Orin NX for latency.fast.ocr (R-AI-1)
+  vendor: derived (designs/hifi/design.md section 18)
+  price_usd: null
+  price_src: not sold
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    orin_nx_over_t4_ratio_yolo26s: {v: 2.564, src: "derived: 6.41 ms (data/procedural-error-detection-ai.yaml#yolo26-orin-nx.latency_ms, YOLO26s FP16 on the J4012) / 2.5 ms (data/hifi-rev2-1.yaml#hifi-rev2-1-yolo26-t4-latency.latency_ms_t4_trt10, YOLO26s); n / m / x give 2.43 / 2.48 / 2.27", tag: UNVERIFIED}
+    ocr_per_crop_ms_orin_est_hp: {v: 20.05, src: "derived: (6.36 + 1.46 ms) x 2.564 = 20.05 ms, one PP-OCRv5 mobile detection plus one recognition in high-performance mode (data/hifi-rev2-1.yaml#hifi-rev2-1-paddleocr-t4-module-latency.pp_ocrv5_mobile_det_ms_t4 and .pp_ocrv5_mobile_rec_ms_t4), inference only", tag: UNVERIFIED}
+    ocr_per_crop_ms_orin_est_fp32: {v: 41.28, src: "derived: (10.67 + 5.43 ms) x 2.564 = 41.28 ms, the same in normal FP32 mode (data/hifi-rev2-1.yaml#hifi-rev2-1-paddleocr-t4-module-latency.pp_ocrv5_mobile_det_ms_t4)", tag: UNVERIFIED}
+    ocr_a100_image_scaled_to_orin_ms: {v: 333, src: "derived: 130 ms (data/procedural-error-detection-ai.yaml#pp-ocrv6.s_per_image_a100_tiny, end-to-end per full image with I/O) x 2.564 = 333 ms, if the full-image work were kept and the A100 were T4-class (it is faster, so this is a lower bound for full images)", tag: UNVERIFIED}
+    scale_used_in_design: {v: 1.0, src: "derived: latency.fast.ocr carries the A100 end-to-end full-image time unchanged as the time for one label crop on the Orin NX; the two corrections act in opposite directions (slower GPU, much smaller input) and no source pairs them", tag: UNVERIFIED}
+    r_ai_1_ms_by_ocr_mapping: {v: {design_130: 413, crop_hp_20: 303, crop_fp32_41: 324, a100_x2_56_333: 616}, src: "derived: the latency.fast sum 66.7 + 123.4 + 6.41 + OCR + 3 + 66.7 + 16.7 ms with OCR = 130 / 20.05 / 41.28 / 333 ms (designs/hifi/design.md section 18)", tag: UNVERIFIED}
+  notes: >-
+    No Orin-class PP-OCR figure is published, so the design keeps 130 ms and states the mapping (scale 1.0). A secondary
+    report (search extract of https://forums.developer.nvidia.com/t/fps-drop-due-to-ocr-detection/298740, not an
+    allowed host, UNVERIFIED) says an Orin NX detector at 20-25 FPS drops to 8 FPS once PaddleOCR recognition is added,
+    about 75-85 ms more per frame. FM-10 times detection plus one 3x48x320 recognition crop on a label ROI with TensorRT
+    FP16 on the J4012 and replaces all of these.
+
+# ------------------------------------------------------------------------------------------- world camera alternative
+- id: hifi-rev2-1-arducam-b0414
+  category: camera
+  name: Arducam B0414 12MP IMX378 autofocus camera module for DepthAI OAK (alternative to the Luxonis OAK-FFC-IMX378 AF; not adopted)
+  vendor: Arducam
+  price_usd: 29.99
+  price_src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ ($29.99, 2026-12-05); www.arducam.com product pages answer curl and WebFetch with a Cloudflare 'Just a moment' 403 (the home page and sitemap.xml are readable); availability CONFLICT: one extract says 'available only upon request', Fabtolab lists it out of stock"
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    camera_af: {v: true, src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ (Focus Distance 10cm~INF)", tag: UNVERIFIED}
+    camera_min_focus_mm: {v: 100, src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ (Focus Distance 10cm~INF)", tag: UNVERIFIED}
+    efl_mm: {v: 4.81, src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ (EFL 4.81 mm, f/1.8, FoV 78 deg diagonal)", tag: UNVERIFIED}
+    res_h_px: {v: 4056, src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ (4056x3040@30fps)", tag: UNVERIFIED}
+    camera_hfov_deg: {v: 66.3, src: "derived: 2 x atan(4056 x 1.55 um / 2 / 4.81 mm) = 66.3 deg, pixel pitch from data/hifi-parts.yaml#luxonis-oak-ffc-imx378-af.pixel_um and the EFL extract above", tag: UNVERIFIED}
+    size_mm: {v: [10.8, 15.82], src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ (10.8 mm x 15.82 mm; packing list: the module only)", tag: UNVERIFIED}
+    oak_ffc_4p_fit: {v: "not published: listed as supporting 'OAK-D series, OAK-FFC-3P/OAK-FFC-4P', but the connector, pin count and whether it needs a carrier or Arducam's 22-pin to 26-pin DepthAI cable are not stated", src: "UNVERIFIED: search extract of https://www.arducam.com/product/imx378-12mp-color-autofocus-oak/ and https://www.arducam.com/sitemap.xml (lists '15cm-22-pin-to-26-pin-camera-cable-for-depthai')", tag: UNVERIFIED}
+  notes: >-
+    Would give 17.5 px per 2 mm character at 400 mm (R-SNS-1 >= 16) and focus from 10 cm (R-SNS-2), but its 10.8 x
+    15.82 mm size suggests a bare camera module without the 25 x 24 mm Luxonis carrier, its fit to the OAK-FFC 4P is
+    not confirmed, it is sold on request, and its price is an extract like the Luxonis one. Not adopted in rev 2.1;
+    kept as the named alternative if the Luxonis AF module is out of stock.
+
+# ------------------------------------------------------------------------------------------- Plan O display chain
+- id: hifi-rev2-1-arm-101-datasheet
+  category: optical_engine
+  name: DisplayModule DM-ARM-101 waveguide engine datasheet facts for Plan O (the DM-ARM-101-K binocular kit; not adopted)
+  vendor: DisplayModule
+  price_usd: 2699
+  price_src: "https://www.displaymodule.com/products/ar-module-arm-101.json (store JSON read 2026-12-04: binocular development kit, 2 lenses + driver board, $2,699.00; see data/optics-components-diy.yaml#displaymodule-arm-101.price_src)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    mass_g_per_engine: {v: 10.9, src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.2 table: Weight 10.9g; read with curl 2026-12-05)", tag: null}
+    eye_relief_mm: {v: 15, src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.2 table: Eye relief 15mm)", tag: null}
+    eye_to_loe_max_mm: {v: 18, src: "https://www.displaymodule.com/cdn/shop/files/ARM-101.pdf (Binocular Design Explanation item 3: keep the distance between the eyeball and LOE no greater than 18mm; read with curl 2026-12-05)", tag: null}
+    exit_pupil_mm: {v: 8, src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.2 table: Exit pupil diameter 8mm)", tag: null}
+    brightness_nits_range: {v: [500, 1500], src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.2 table: Brightness 500~1500 nits)", tag: CONFLICT}
+    refresh_hz: {v: 60, src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.2 table: Refresh rate 60fps)", tag: null}
+    signal_format: {v: "2-lane MIPI / RGB into one OmniVision OVP921 LCoS driver IC per OVP2200 LCoS panel ('One chip drives one screen')", src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.2 table Signal format MIPI / RGB; p.3 LCOS Type OVP2200, LCOS IC OVP921, Input Signal 2 lane MIPI /RGB)", tag: null}
+    engine_power_w_by_nits: {v: {"500": 0.74, "740": 0.83, "980": 0.95, "1250": 1.17, "1500": 1.40}, src: "https://www.displaymodule.com/cdn/shop/files/DM-ARM-101_Datasheet.pdf (p.8 'Optical engines Brightness and power consumption'; LCoS + LED backlight + LCoS driver IC + backlight driver IC)", tag: null}
+    engine_power_w_at_800_nits: {v: 0.86, src: "derived: linear between 0.83 W at 740 nit and 0.95 W at 980 nit (engine_power_w_by_nits above), 0.83 + 60/240 x 0.12", tag: UNVERIFIED}
+    kit_input: {v: "USB-C DisplayPort Alt Mode, plug-and-play, no firmware or driver", src: "https://www.displaymodule.com/products/ar-module-arm-101 (Product FAQs: 'Any compact host with a USB-C port that supports DisplayPort Alt Mode should be able to drive DM-ARM-101-K as a video display'; 'designed to be plug-and-play'; read with curl 2026-12-05)", tag: null}
+    kit_board_mass_power: {v: "not published", src: "https://www.displaymodule.com/products/ar-module-arm-101 (the page and both sheets give no driver-board mass or power)", tag: null}
+  notes: >-
+    The product page's 800 nits (data/optics-components-diy.yaml#displaymodule-arm-101.luminance_eye_nits) sits inside
+    the datasheet's 500-1500 nits range, which reads as the LED drive range (CONFLICT kept: which value is delivered at
+    the eye is FM-6). The datasheet names the OVP0921 as the driver IC (OVP921), so the existing record's note that
+    OVP0921 is the panel part is read here as the driver IC; the panel is the OVP2200. The kit's own driver board
+    takes USB-C DP Alt Mode video (kit_input); its input mode (per-eye or mirrored), buffering, mass and power
+    are not published. The 18 mm eye-to-LOE limit and the design's eye-side -2.00 D lens at 15 mm leave about 3 mm for a
+    2 mm lens and its mount (design.md section 18, Plan O).

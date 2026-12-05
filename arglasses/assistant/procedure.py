@@ -12,6 +12,10 @@ A commit step lists in `verify` the earlier steps whose evidence must exist befo
 
 `errors` lists the known failure modes. The engine reads them only to decide which steps deserve a pre-cue and a
 gate check. The simulator also uses them to inject errors.
+
+Procedure text is display text. `validate` runs the safety guard (assistant/guard.py, CYCLE.md Rule 5) on every
+field the display can show (DISPLAY_KEYS) and `load` fails with the rule ids, so no procedure, hand-written or
+LLM-drafted (B-10), can put sign-off, RII-closure or airworthy wording on the screen (B-62).
 """
 from __future__ import annotations
 
@@ -19,6 +23,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+
+from . import guard
 
 HERE = Path(__file__).resolve().parent
 ERROR_TYPES = ("omission", "wrong_order", "wrong_object", "wrong_value", "timing", "aseptic", "wrong_well", "count",
@@ -29,6 +35,14 @@ SETTINGS = {  # noise in dBA (ASSUMED, from use-cases.md)
     "hangar": {"noise_dba": 85},
     "ramp": {"noise_dba": 95},
 }
+# Keys whose text can reach the display (B-62). The engine shows step names, object labels, value kinds and count and
+# detail "what" in its CUE, ASK and ALERT templates (assistant/engine.py `_what`, `_cue`, `observe`); the simulator
+# shows an object's look-alike as the label read in a wrong_object ALERT. Any of these keys at any depth of a step's
+# check dicts is checked, so a cue or alert text field added later is covered without a code change. Source fields
+# (src, *_src), error notes and ids are not shown (a step id is shown only inside guard.neutral_text, which withholds
+# an id that breaks the guard).
+DISPLAY_KEYS = frozenset({"name", "title", "label", "lookalike", "kind", "what", "unit", "text", "message", "cue",
+                          "alert", "ask", "prompt", "hint", "say"})
 
 
 @dataclass
@@ -145,3 +159,48 @@ def validate(p: Procedure) -> None:
             assert getattr(st, need), f"{p.id}/{e.id}: {e.type} needs step.{need}"
         if e.type == "aseptic":
             assert st.zone, f"{p.id}/{e.id}: aseptic needs step.zone"
+    # CYCLE.md Rule 5 (B-62): no procedure text that can reach the display may break the safety guard. Raised, not
+    # asserted, so `python -O` cannot strip it.
+    hits = [(where, text, [v.rule for v in guard.check(text)]) for where, text in display_texts(p)]
+    hits = [h for h in hits if h[2]]
+    if hits:
+        raise ProcedureTextError(p.id, hits)
+
+
+class ProcedureTextError(AssertionError):
+    """Procedure text that can reach the display breaks the assistant safety guard (CYCLE.md Rule 5).
+
+    An AssertionError like every other `validate` failure. `hits` lists (field, text, rule ids); `rules` is the
+    sorted set of rule ids."""
+
+    def __init__(self, procedure_id: str, hits: list[tuple[str, str, list[str]]]):
+        self.procedure = procedure_id
+        self.hits = list(hits)
+        self.rules = sorted({r for _, _, rules in self.hits for r in rules})
+        super().__init__(f"{procedure_id}: procedure text breaks the assistant safety guard (CYCLE.md Rule 5, "
+                         f"assistant/guard.py): " +
+                         "; ".join(f"{where} {text!r}: {', '.join(rules)}" for where, text, rules in self.hits))
+
+
+def display_texts(p: Procedure) -> list[tuple[str, str]]:
+    """(field, text) for every procedure text that can reach the display: the title, every step name, and every
+    DISPLAY_KEYS value at any depth of a step's check dicts, lists included (a list under such a key is read item
+    by item)."""
+    out = [("title", p.title)]
+
+    def walk(where, d):
+        for k, v in d.items():
+            items, listed = (v, True) if isinstance(v, (list, tuple)) else ([v], False)
+            for j, x in enumerate(items):
+                at = f"{where}.{k}" + (f"[{j}]" if listed else "")
+                if isinstance(x, dict):
+                    walk(at, x)
+                elif str(k) in DISPLAY_KEYS and x is not None and not isinstance(x, (list, tuple)):
+                    out.append((at, str(x)))
+
+    for s in p.steps:
+        out.append((f"steps.{s.id}.name", s.name))
+        for kind, chk in vars(s).items():
+            if isinstance(chk, dict):
+                walk(f"steps.{s.id}.{kind}", chk)
+    return out

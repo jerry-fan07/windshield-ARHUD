@@ -1,0 +1,77 @@
+# New records for LoFi rev 1.3 (cycle 4, item lofi-rev1-3, 2026-12-05). Design: designs/lofi/design.md.
+# - sigmacollab-end-state-delay-image: a published completion-to-decision delay for zero-shot VLMs polling single
+#   egocentric images at a fixed cadence (backs ai.channels.step.delay_s, B-57 read-set leaf).
+# - vosk-model-small-en-us-0-15: the LoFi speech recogniser (backs audio.asr_engine). It sits here, not in
+#   data/software-platforms.yaml, because this item owns only this file; moving it there (so that
+#   assistant/sim/egress.py can see the recogniser) is a cycle-5 follow-up.
+# Same conventions as data/perception-gaps.yaml: a value computed from a published file is "derived: <arithmetic> from
+# <URL>"; a value mapped onto this design's cadence is tagged UNVERIFIED.
+
+# ---------------------------------------------------------------- step report delay (ai.channels.step.delay_s)
+- id: sigmacollab-end-state-delay-image
+  category: dataset
+  name: SigmaCollab correct-end-state benchmark, fixed-cadence image prompt (A2ImageV3), delay from end state to the model's first "Yes"
+  vendor: Microsoft Research, SigmaCollab (paper "Great! The Next Step Is...", ICMI 2026, doi 10.1145/3776574.3831228)
+  price_usd: null
+  price_src: null
+  seen: 2026-12-05
+  availability: unknown
+  specs:
+    substeps_n: {v: 1179, src: "https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md (read 2026-12-05: 'The evaluation covers the **1,179 sub-steps** that *started* correctly')", tag: null}
+    query_period_default_s: {v: 1, src: "https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md (read 2026-12-05: Default, 'Fixed-cadence: queries every 1 s; the decision point is the first \"Yes\"')", tag: null}
+    query_period_cadence3_s: {v: 3, src: "https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md (read 2026-12-05: Cadence3, 'Uses only every 3rd query (~0.33 Hz); decision point is the first \"Yes\" among them')", tag: null}
+    delta_tp_mean_s_gemini31pro_cadence3: {v: 2.947, src: "derived: mean of Delta over the 441 TruePositive records (OnTime and Late) of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.Gemini31Pro.Cadence3.StepMetrics.json (read 2026-12-05; 250 FalsePositive of 1,179)", tag: null}
+    delta_tp_mean_s_gpt51_cadence3: {v: 3.068, src: "derived: mean of Delta over the 236 TruePositive records (OnTime and Late) of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.GPT_51_2025_11_13_GlobalBatch.Cadence3.StepMetrics.json (read 2026-12-05; 281 FalsePositive of 1,179)", tag: null}
+    delta_tp_mean_s_gpt54_cadence3: {v: 5.183, src: "derived: mean of Delta over the 227 TruePositive records (OnTime and Late) of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.Gpt_54_2026_0305_GlobalStandard.Cadence3.StepMetrics.json (read 2026-12-05; 149 FalsePositive of 1,179)", tag: null}
+    delta_tp_mean_s_median3_cadence3: {v: 3.068, src: "derived: median of the three proprietary models' Cadence3 true-positive mean Delta, Gemini 3.1 Pro 2.947, GPT-5.1 3.068, GPT-5.4 5.183 (the three specs above, from the StepMetrics files at https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/)", tag: null}
+    delta_tp_mean_s_gpt51_default: {v: 2.365, src: "derived: mean of Delta over the 279 TruePositive records of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.GPT_51_2025_11_13_GlobalBatch.Default.StepMetrics.json (read 2026-12-05; context: the 1 s cadence)", tag: null}
+    delta_tp_mean_s_gpt51_cadence2: {v: 2.644, src: "derived: mean of Delta over the 276 TruePositive records of https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/FixedCadence.A2ImageV3.GPT_51_2025_11_13_GlobalBatch.Cadence2.StepMetrics.json (read 2026-12-05; context: the 2 s cadence)", tag: null}
+    step_delay_s_lofi_5s_poll: {v: 4.07, src: "derived: 3.068 + (5 - 3) / 2 = 4.068 s. 3.068 s is the median proprietary-model true-positive mean Delta at the 3 s Cadence3 period (delta_tp_mean_s_median3_cadence3 above, from https://huggingface.co/datasets/microsoft/sigmacollab/resolve/main/correct_end_state_benchmark/MetricsJson/); the LoFi polls one crop every 5 s, and a poll phase uniform over the period adds half the extra period, (5 - 3) / 2 = 1.0 s, of sampling wait. Delta excludes the model's response time: 'All queries were run offline' (https://huggingface.co/datasets/microsoft/sigmacollab/raw/main/correct_end_state_benchmark/README.md)", tag: UNVERIFIED}
+  notes: >-
+    Delta (README, StepMetrics fields): "Signed time (s) from the start of the correct end state interval matched to
+    the decision point, to the decision point. Negative values mean the decision came before that interval started."
+    A decision point is the first query answered "Yes" in a sub-step; TruePositive.OnTime and TruePositive.Late are
+    decisions inside a correct end-state interval (up to 0.5 s early counts as inside). So the true-positive mean of
+    Delta is a completion-to-report delay over true positives, the same statistic as the PSR psr_delay_s records in
+    data/perception-channels.yaml, measured on a zero-shot VLM polling single egocentric images: 85 SigmaCollab
+    sessions with untrained participants guided by the Sigma mixed-reality assistant, 1,179 sub-steps, 1,087
+    with a correct interval; the query images are HoloLens 2 right-front grayscale camera frames, 480 x 640 (README
+    file table), not the LoFi's colour crops. Licence CDLA-Permissive-2.0 (README). Every model was queried offline, so no response time is inside Delta; the
+    LoFi simulator adds latency.vlm after the delay. Spread: medians are lower than means (GPT-5.1 Cadence3 median
+    1.212 s; Gemini 1.567 s; GPT-5.4 2.447 s); the long tail is late true positives (maxima 34-82 s). Context:
+    true-positive mean Delta, image prompt, Default / Cadence2 / Cadence3: Gemini 3.1 Pro 2.179 / 2.651 / 2.947
+    (494 / 465 / 441 TP); GPT-5.1 2.365 / 2.644 / 3.068 (279 / 276 / 236 TP); GPT-5.4 3.615 / 4.349 / 5.183 (332 /
+    273 / 227 TP); Qwen 3.5 27B 2.666 / 2.953 / 3.372 (301 / 296 / 274 TP); Llama 3.2 11B 1.160 / 1.436 / 1.825 with
+    1,109 / 1,054 / 991 false positives, excluded as unusable. The measured slope from 1 s to 3 s is 0.35 s per s of
+    period (GPT-5.1), 0.38 (Gemini), 0.35 (Qwen) and 0.78 (GPT-5.4), against the 0.5 a uniform poll phase adds; so
+    the 1.0 s added for 3 s -> 5 s is above the median model's measured slope and below GPT-5.4's. Range at 5 s on
+    the same rule: 3.95 s (Gemini) to 6.18 s (GPT-5.4). Claude Haiku 5.5, the LoFi's model, was not benchmarked;
+    true-positive counts are low (GPT-5.1 Cadence3 236 of 1,087), and the recall the design uses is a separate record
+    (data/perception-channels.yaml#chan-step-vlm-zeroshot.recall). Mean, not median, because the PSR records the
+    simulator takes publish means. M25 replaces it from bench logs. Files read with curl 2026-12-05 (huggingface.co,
+    an allowed host); counts recomputed from the per-sub-step Outcome and Delta fields.
+
+# ---------------------------------------------------------------- speech recogniser (audio.asr_engine)
+- id: vosk-model-small-en-us-0-15
+  category: software
+  name: Vosk speech recognition model vosk-model-small-en-us-0.15 (small US English model)
+  vendor: Alpha Cephei (Vosk)
+  price_usd: 0
+  price_src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: licence column 'Apache 2.0', a free download)"
+  seen: 2026-12-05
+  availability: shipping
+  specs:
+    model: {v: "vosk-model-small-en-us-0.15", src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: table row '| [vosk-model-small-en-us-0.15](https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip) | 40M | 9.85 (librispeech test-clean) 10.38 (tedlium) | Lightweight wideband model for Android and RPi | Apache 2.0 |')", tag: null}
+    download_mb: {v: 40, src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: size column '40M' for vosk-model-small-en-us-0.15)", tag: null}
+    wer_librispeech_clean_pct: {v: 9.85, src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: '9.85 (librispeech test-clean)')", tag: null}
+    wer_tedlium_pct: {v: 10.38, src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: '10.38 (tedlium)')", tag: null}
+    runtime_ram_mb: {v: 300, src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: 'Small model typically is around 50Mb in size and requires about 300Mb of memory in runtime'; a statement about small models in general)", tag: null}
+    runs_on_device: {v: true, src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: 'They can run on smartphones, Raspberry Pi's' and the row's 'Lightweight wideband model for Android and RPi')", tag: null}
+    licence: {v: "Apache 2.0", src: "https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md (read with curl 2026-12-05: licence column)", tag: null}
+  notes: >-
+    The LoFi runs it on the Pi 5 in grammar mode with the phrase list ["next", "confirm", "[unk]"] (designs/lofi/design.md
+    section 2a). Audio never leaves the Pi: G2 microphone LC3 frames -> liblc3 on the Pi -> 16 kHz PCM -> Vosk. The
+    WER figures are Vosk's own on read and lecture speech, not on a hangar or bench at 63.8 dBA (audio.asr_noise_dba
+    is a separate leaf, R-SNS-4); no published figure covers grammar-mode accuracy in noise (M19). "Small model
+    typically ... about 300Mb of memory in runtime" is a general statement, not a measurement of this model on a Pi 5
+    (M28 reads the process RSS).

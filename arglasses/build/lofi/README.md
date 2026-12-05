@@ -8,9 +8,14 @@ pieces come from cycle 3 (item `lofi-gateway-runtime`, backlog B-11 gateway half
 - a dry-run bring-up check for the gateway path (camera -> Pi 5 -> gateway -> G2);
 - the M28 RAM logger.
 
+Cycle 4 (item `lofi-route-c-cad`, the CAD part of B-8) adds two more pieces:
+
+- the route-C printed parts in build123d, with STL notes and dimension tests: the camera carrier and its lid, two
+  strap cable clips and a collar clip (`cad/`);
+- the connection list and wiring diagram (`wiring/`).
+
 What is not here yet: the Android enterprise-SDK relay backend, and with it the phone leg of B-8's bring-up chain
-(Pi 5 -> phone socket -> Android app -> G2); the rest of B-8 (mount and clip CAD, STL instructions, wiring diagram).
-See "Remainders" below.
+(Pi 5 -> phone socket -> Android app -> G2), which stays with B-11. See "Remainders" below.
 
 Everything here runs without hardware. **A dry run is not a measurement** (CYCLE.md):
 
@@ -31,10 +36,15 @@ Everything here runs without hardware. **A dry run is not a measurement** (CYCLE
 | `bringup/lofi_bringup.py` | `check` (host, camera, gateway status, HELLO render, throttling) and `m28` (MemAvailable share and swap-in). Each writes one record in P2(a) form. The `check` record's method is `none (bring-up check ...)`, not an M-id: it is not an M3 result and can never validate as one. | this item |
 | `bringup/bringup.sh` | Wrapper. `--dry-run` runs both subcommands on the fixtures and exits 0. | this item |
 | `bringup/fixtures/` | Recorded inputs for the dry run. The camera listing is the Raspberry Pi docs example. The M28 sequence is synthetic. | this item |
-| `tests/test_lofi_*.py` | Hardware-free tests: `python3 -m pytest -q build/lofi`. | this item |
+| `cad/lofi_params.py` | Every dimension of the route-C printed parts, each with its provenance: a data record field, a design.md section, a URL, or `ASSUMED: ... (M8/M9/M10/M20/M29)`. Pure Python. | lofi-route-c-cad (c4) |
+| `cad/lofi_carrier.py` | build123d parts: the carrier (datum roof, 10° wedge, screwless CM3 pocket with printed pins and snap lid, screwless Tx tray, ribbon trough, cable saddle, 2-prong tab whose thumbscrew bore is the only through-bore), two strap clips and a collar clip. CLI `--out DIR [--step]`: STL per part (header starts DRYRUN) and a DRYRUN manifest with bounding boxes, volumes and ESTIMATED masses. | lofi-route-c-cad (c4) |
+| `cad/README.md` | STL notes: sourced PETG print settings, orientation and supports, infill, post-processing, the M8 caliper checks before the final print, M9 weighing, and the table of ASSUMED dimensions with their M-ids. | lofi-route-c-cad (c4) |
+| `wiring/lofi_wiring.py` | Connection list C1-C5 (design.md section 4), the G2-Pi BLE link and the G2 Chums cord: endpoints, connectors, length, head or belt, bom.csv ref_id and item text, source. CLI `--out DIR`: text diagram, Graphviz `.dot` and JSON, each starting DRYRUN. | lofi-route-c-cad (c4) |
+| `wiring/README.md` | The ASCII wiring diagram and notes. | lofi-route-c-cad (c4) |
+| `tests/test_lofi_*.py` | Hardware-free tests: `python3 -m pytest -q build/lofi`. The CAD geometry tests need build123d and skip without it. | this item; `test_lofi_cad.py` and `test_lofi_wiring.py`: lofi-route-c-cad (c4) |
 | `safety/` | **Reserved. Only the user writes here (Rule 5).** No cycle item creates or edits it. | user only |
 
-Other folders may appear here from other items, for example mount CAD after the route C redesign (B-57).
+Other folders may appear here from other items.
 
 ## Run it here (no hardware)
 
@@ -44,6 +54,8 @@ export ARGLASSES_OUT=$(mktemp -d)
 python3 -m assistant.session --export WL-1 --design lofi --inject omit_probe --seed 3 --out "$ARGLASSES_OUT/wl1.jsonl"
 python3 build/lofi/runtime/lofi_runtime.py --replay "$ARGLASSES_OUT/wl1.jsonl" --backend mock --out "$ARGLASSES_OUT/run" --dry-run
 bash build/lofi/bringup/bringup.sh --dry-run --out "$ARGLASSES_OUT/bringup"
+python3 build/lofi/cad/lofi_carrier.py --out "$ARGLASSES_OUT/cad"          # needs build123d (bash tools/setup.sh)
+python3 build/lofi/wiring/lofi_wiring.py --out "$ARGLASSES_OUT/wiring"
 python3 -m pytest -q build/lofi
 ```
 
@@ -124,7 +136,7 @@ These tools never write into `measurements/`. You review a record and copy it th
 | M3 | Camera frame rate and drops | `lofi_bringup.py check` lists the cameras: a precondition of M3, not an M3 result | 10-minute frame-drop counter at 4608 x 2592 and 2304 x 1296 |
 | M28 | RAM on the 2 GB board | `lofi_bringup.py m28` (the RAM and swap-in criteria) | the camera, OCR and ASR stack it watches; the dma-buf / CMA check is by eye |
 | M23 | Retention and tether | none (mechanical) | n/a |
-| M7-M10 | Masses, cable share and breakaway | none (scale, calipers) | n/a |
+| M7-M10 | Masses, cable share and breakaway | none (scale, calipers). The M8 caliper checks before the final carrier print and the M9 weighing steps are in `cad/README.md`; the cable route and breakaway are in `wiring/README.md` | n/a |
 | M12 | Protector fit over G2 A | none (calipers, try-on) | n/a |
 | M26 | Z87+ marking | none (read the marks) | n/a |
 
@@ -150,8 +162,8 @@ These tools never write into `measurements/`. You review a record and copy it th
 ## Remainders (not built here)
 
 - Android enterprise-SDK relay backend (M27 step 2, the co-primary branch).
-- Bring-up of the phone leg (Pi 5 -> phone socket -> Android relay -> G2): the rest of B-8's camera -> Pi 5 -> phone
-  -> G2 chain (backlog.md B-8). It waits for the relay backend.
+- Bring-up of the phone leg (Pi 5 -> phone socket -> Android relay -> G2): the last open part of B-8's camera -> Pi 5
+  -> phone -> G2 chain (backlog.md B-8). It stays with B-11 and waits for the relay backend.
 - Real speech recognizer. Only the interface and a fake exist. design.md (rev 1.2) names Vosk on the Pi, fed by
   the G2 microphones through the gateway (`glasses.mic_audio`) and liblc3.
 - G2 touch -> `step_start`: the gateway publishes `glasses.touch` events on its WebSocket `/ws` (API.md, section
@@ -160,7 +172,6 @@ These tools never write into `measurements/`. You review a record and copy it th
 - Live camera / OCR `Source`. It waits for `assistant/live` (P4b).
 - Live input loop. The switch reader and the voice mapper exist, but the runtime takes inputs only from a script
   during a replay.
-- Carrier and mount CAD, STL instructions and the wiring diagram (the rest of B-8). They wait for B-57 route C.
 - M1 probe and the M1-M4 analysis harnesses.
 - Line counting from the pretext width table instead of 31 characters, once M14 photographs confirm the font.
 - Wizard-of-Oz endpoint (research/pilot-protocol.md 5.4, "Wizard-of-Oz ASKs", logged only in the sidecar; feeds

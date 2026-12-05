@@ -267,6 +267,7 @@ def test_cli_writes_only_the_private_out_dir(tmp_path):
                    capture_output=True)
     rep = json.loads((tmp_path / "egress_off.json").read_text())
     assert rep["runs"] == 2 and rep["seed"] == 7
+    assert rep["step_tag"] == "live"  # simulate's default since the cycle-4 P4b 6 switch (run.STEP_TAG)
     for t in TIERS:
         assert set(rep[t]["as_designed"]) == set(KEYS) and rep[t]["consistent"]
         assert isinstance(rep[t]["on_site_assumptions"], list) and "what_if" not in rep[t]

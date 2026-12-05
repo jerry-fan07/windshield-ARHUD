@@ -11,7 +11,9 @@ What a design loses if nothing may leave the site. A tier's off-site channels ar
 The report reruns each tier on an in-memory copy of its params with the off-site channels removed from
 `ai.channels`, through simulate(write=False, params=...) only, and gives recall, caught_before_commit, protected,
 fa_per_hour and asks_per_hour beside the as-designed values (same runs and seed; removing a channel removes its draws,
-so the two runs do not share random numbers draw for draw).
+so the two runs do not share random numbers draw for draw). Both runs use simulate's default step tag, run.STEP_TAG
+("live" since the cycle-4 P4b 6 switch, the scored mode), at model.yaml's bg_read_per_min; the report records it as
+step_tag.
 
 Rule 2 reads only latency.vlm.* and audio.* leaves, so a channel those leaves do not mark counts as on-site whatever
 the design text says. Each tier's on_site_assumptions lists what that rests on (for example a voice channel whose speech
@@ -32,7 +34,7 @@ import sys
 from calc.params import ROOT, Params, _walk, load_params, out_dir
 
 from .perception import _v
-from .run import simulate
+from .run import STEP_TAG, simulate
 
 # A citation of a cloud-API record of data/software-platforms.yaml (P6.md rule 2). Matched anywhere in a leaf's src.
 CLOUD_RECORD = re.compile(r"data/software-platforms\.yaml#((?:anthropic-claude|google-gemini|openai)-[\w+-]*)")
@@ -169,7 +171,7 @@ def tier_report(tier: str, runs: int, seed: int, params: Params | None = None, a
 
 
 def report(tiers=("lofi", "hifi"), runs: int = 100, seed: int = 7, also_offsite=()) -> dict:
-    out = dict(rule=SRC, runs=runs, seed=seed, keys=list(KEYS))
+    out = dict(rule=SRC, runs=runs, seed=seed, step_tag=STEP_TAG, keys=list(KEYS))
     if also_offsite:
         out["also_offsite"] = sorted(also_offsite)
     for t in tiers:

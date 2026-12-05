@@ -1,9 +1,11 @@
-# LoFi rev 1.2: Even G2 A glasses + strap-borne Camera Module 3 over a LAN extender + Pi 5 2 GB belt node, nothing on the protector
+# LoFi rev 1.3: Even G2 A glasses + strap-borne Camera Module 3 over a LAN extender + Pi 5 2 GB belt node, nothing on the protector
 
-Cycle 3, item `lofi-rev1-2` (backlog B-57, B-56, B-41), 2026-12-05. Rev 1.1 was cycle 2, item `lofi-rev1-1-order-safe`;
-rev 1 was cycle 1, item `lofi-design-rev1`. The cycle-3 fixer pass (red-team findings) is folded in and listed in
-section 9. Numbers come from `designs/lofi/params.yaml` (every leaf is `{v, src}`) and
-`designs/lofi/bom.csv`. Part records are in `data/lofi-parts.yaml`.
+Cycle 4, item `lofi-rev1-3` (P12 text follow-ons, integrator ruling Q4, B-57(5) crop rule, the B-57 simulator read
+set, the named recogniser), 2026-12-05. Rev 1.2 was cycle 3, item `lofi-rev1-2` (backlog B-57, B-56, B-41); rev 1.1 was
+cycle 2, item `lofi-rev1-1-order-safe`; rev 1 was cycle 1, item `lofi-design-rev1`. The cycle-3 fixer pass (red-team
+findings) is folded in and listed in section 9. Numbers come from `designs/lofi/params.yaml` (every leaf is `{v, src}`) and
+`designs/lofi/bom.csv`. Part records are in `data/lofi-parts.yaml`; the records new in rev 1.3 are in
+`data/lofi-rev1-3.yaml`.
 
 **Evidence wording.** The sandbox's network proxy allows no retailer host. A value seen only in a web-search extract is
 written `UNVERIFIED: search extract of <URL> (seen <date>)` and grades 0.5. Only a value read on the page itself (curl or
@@ -14,10 +16,24 @@ www.evike.com, www.zoro.com, www.hisco.com, www.bhphotovideo.com, www.sportsmans
 www.klarna.com; curl to connect.mcrsafety.com (MCR's spec-sheet host) and www.monoprice.com got no connection at all.
 WebFetch answered `getaddrinfo ENOTFOUND <host>`, meaning the host is outside the session's allowed domains, for
 shop.mcrsafety.com, www.mcrsafety.com, mcrsafety.com, www.pishop.us, www.adafruit.com, www.bhphotovideo.com and
-www.sportsmans.com. Each price record names its refusal. No value in rev 1.2 is
+www.sportsmans.com. Each price record names its refusal. No value in rev 1.3 is
 `MEASURED`: nothing has been built.
 
-What changed from rev 1.1:
+What changed from rev 1.2 (no part, price or drawing value changes; the BOM stays $952.44, worst $984.27):
+
+| Change | Rev 1.2 | Rev 1.3 | Why |
+|---|---|---|---|
+| P12 wording | M26 "reads the mark"; R-SAF-1 rows named M26 | M26 is the user's wear-gate record and can only lower `safety.z87`; the R-SAF-1 rows name a maker page read on a host the user allows (section 6a) | P12: no MEASURED, measurements/ or build/ token in the `safety.z87` chain |
+| `safety.retained` | true, ASSUMED (0) | **false**, derived (0.5): the protector is not retained | integrator ruling Q4: R-SAF-4 covers the protector (section 4 "Retention"); route (a) searched and not taken; R-SAF-4 fails (honest) |
+| OCR crop rule (B-57(5)) | not designed (Q13) | **fixed central 768 x 768 px crop on the cue**; new leaf `latency.fast.crop_localise` = 0 ms; port and DB setting named (Qengineering, 0.3 / 0.5 / 1.6, no classifier); the recogniser reads only the detector's boxes | section 6 step 4; R-AI-1 stays 583 ms (section 2a); RAM +0 MB (section 2d) |
+| Head strap | TELESIN GP-HMS-T04 | unchanged: no lighter strap met the mount, band, mass and seller tests | section 3d |
+| `ai.channels.step.delay_s` | undeclared (the simulator's STORM-PSR stand-in, 15.5 s, ASSUMED) | **4.07 s**, derived (0.5) from the SigmaCollab end-state benchmark at this design's 5 s poll | B-57 read set; R-AI-4..8 values unchanged, evidence 0.35 → 0.36 (section 9) |
+| `ai.channels.zone.recall` | 0.5 ASSUMED | 0.5 ASSUMED; the src says why the head-worn record does not apply | the ENIGMA-51 record is the HiFi class (trained, offline, 30 fps) |
+| `ai.policy.max_jump`, `well_evidence_frac` | absent (engine defaults) | declared at the engine defaults, 3 and 0.9, ASSUMED with the reason | no source outside code or the replay corpus (P16 item 7) |
+| `audio.asr_engine` | absent (recogniser named only in text) | `vosk-model-small-en-us-0.15`, `data/lofi-rev1-3.yaml#vosk-model-small-en-us-0-15.model` | names the recogniser; on the Pi (section 2a) |
+| Zone check site | unnamed | **off-site**, in the Haiku 5.5 crop poll | section 2a; egress consequence in section 9 |
+
+What changed from rev 1.1 to rev 1.2:
 
 | Change | Rev 1.1 | Rev 1.2 | Why |
 |---|---|---|---|
@@ -45,15 +61,17 @@ at the highest price seen from the maker, an authorised reseller or a first-part
 (section 5b). Its display shows only text and symbols (green, 576 x 288 drawable canvas). It has:
 
 - **Display:** Even Realities G2 A (36 g, binocular green microLED waveguide, 98% passthrough), worn under a $7 Z87+
-  over-the-glasses (OTG) protector that carries **nothing** (section 1a). The G2 has its own retainer cord.
+  over-the-glasses (OTG) protector that carries **nothing** (section 1a). The G2 has its own retainer cord; the
+  protector is not retained, so R-SAF-4 fails (section 4, ruling Q4).
 - **Camera:** a Raspberry Pi Camera Module 3 (12 MP, autofocus down to 10 cm) on a printed carrier on a head strap at
   the forehead, its optical axis 10° ± 2° below the carrier's datum edge.
 - **Camera link:** an Arducam CSI-over-LAN extender carries the CSI-2 signal down a 7 ft (2.13 m) Cat6 patch cable,
   along the strap to the nape and down the back to the belt.
 - **Compute:** a Raspberry Pi 5 **2 GB** in a belt pouch.
-  - It reads labels and 2D codes on its own CPU (PaddleOCR v5 ncnn: 183 ms detect + 67 ms per line on a Pi 5), on
-    label crops of at most 768 x 768 px (section 2d).
-  - It sends a sensor-resolution crop to Claude Haiku 5.5 only for step, count and detail checks.
+  - It reads labels and 2D codes on its own CPU (PaddleOCR v5 ncnn: 183 ms detect + 67 ms per line on a Pi 5), on a
+    fixed central 768 x 768 px crop taken on the cue (section 6 step 4; RAM in section 2d).
+  - It sends a sensor-resolution crop to Claude Haiku 5.5 only for step, zone, count and detail checks (the zone
+    check is off-site, section 2a).
 - **Text path to the display:** the Pi itself is the G2's BLE host. The men-g2-ble-gateway (MIT, Python) runs on the Pi
   and draws text on stock G2 firmware; the engine POSTs cue text to it on 127.0.0.1. No phone and no vendor app are in
   the display path (section 2a).
@@ -130,8 +148,8 @@ original device shall be tested assembled with the original complete device in t
 (https://law.resource.org/pub/us/cfr/ibr/inc/ansi/ansi.isea.z87.1.2020.pdf#page=18, re-read with curl 2026-12-05). So an
 MCR cord bought separately is also an accessory needing that test, and no readable MCR statement says the 222 was tested
 with the OG110AF (MCR's hosts are not reachable from the sandbox: proxy 403, WebFetch ENOTFOUND). **The cord is removed,
-and the 222 is not added.** The cost is a residual FOD risk: the bare protector is not retained (section 4, open
-questions 4 and 7). If MCR states that the 222 was tested with the OG110AF as worn, it becomes a $3.59 head-worn line
+and the 222 is not added.** The cost is a residual FOD risk: the bare protector is not retained, and since rev 1.3
+`safety.retained` is false (section 4, ruling Q4; open question 7). If MCR states that the 222 was tested with the OG110AF as worn, it becomes a $3.59 head-worn line
 (worst case $987.86) and the NO-ATTACH record names it.
 
 **D3 goggle steps.** At a chemical-splash step the OG110AF comes off and an OTG indirect-vent goggle (Uvex Stealth OTG
@@ -175,7 +193,7 @@ for the check and returns the same way. Voice goes G2 microphones → gateway �
 | b | Camera close focus and label_px ≥ 12 | **Focus:** autofocus from 10 cm, so 40-45 cm work is in range.<br>**Resolution:** 4608 px / 66° = 69.8 px/deg, so a 2 mm character at 400 mm is **20.0 px**; in the 2304 x 1296 binned mode it is 10.0 px (fails).<br>**Frame rate:** 14.35 fps at full resolution, 56.03 fps at 2304 x 1296 (imx708 mode list). | `data/sensing-compute-power.yaml#rpi-camera-module-3`; [cmio-camera.adoc](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/compute-module/cmio-camera.adoc) (read); calc `label_px` | Resolved for full-res frames and crops; fps through the extender → **M3** |
 | c | No CSI run > 500 mm unless an extender is a BOM line | Camera → Tx: 8 cm FFC; Tx → Rx: 2.13 m Cat6 patch cable (not CSI; line 14); Rx → Pi 5: 200 mm 22-to-15-pin FFC. The longest CSI run is 200 mm. The U6248 kit is BOM line 6; Arducam says it works with the Pi 5 and Camera Module V3, up to 15 m. | [Arducam docs](https://docs.arducam.com/Camera-Extension-Solution/Ethernet-Extension-Kit/) (read); `data/lofi-parts.yaml#arducam-lan-extension-kit-u6248`, `#rpi-5-camera-cable-200mm` | Resolved |
 | d | Compute, RAM and power | **Board:** Pi 5 2 GB; RAM in section 2d (37-49% free on sourced items plus an ASSUMED gateway line; rule ≥ 30%).<br>**No 5 A source:** the FC41 gives 5 V 3 A, so the Pi 5 limits its USB ports to **600 mA**, and "The fan connector pulls from the same current limit as USB peripherals". Nothing is on USB; BLE and Wi-Fi are on-board.<br>**Runtime 3.9-9.0 h:** 73 Wh x 0.81 / 6.55 W = 9.0 h on the bare-board typical current; 73 x 0.81 / 15 W = 3.9 h at the 5 V 3 A ceiling (M16).<br>**Conversion 0.81:** an UNVERIFIED proxy from other banks' 5 V ratings (`power.conversion_eff`).<br>**hot_swap: false** ($1,005.76 > $1,000, section 4). | [power-supplies.adoc](https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc) (read); frequency-management.adoc (read); `data/lofi-parts.yaml#baseus-enerfill-fc41-20k` (extracts) | RAM → **M28**; load → **M16**; Wh and efficiency → **M15** |
-| e | Z87.1+ OTG protector: fit over the glasses, mass, T | **G2 A frame:** lens width 47.7 mm, bridge 22.6 mm (vendor page, read); front ≥ 118 mm (derived); hinge-to-hinge 132 mm (extract).<br>**OG110AF:** "fit over most prescription eyewear"; inside dimensions not published.<br>**Mass:** `mass.head.protector` **57.3 g**, the only figure for this product: a packaged upper bound from a case of 144 (UNVERIFIED). Rev 1.1 borrowed 43 g from another product (ASSUMED).<br>**T:** VLT 0.90 (UNVERIFIED) x G2 0.98 = 0.88.<br>**Rating:** Z87+ in reseller extracts only (Arbill, BHID, Magid, Lawson). The edition is a CONFLICT: Zoro and Thomas extracts say 2020, Hisco and PK Safety say 2025. No primary page was readable on 2026-12-05. | [G2 A product page](https://www.evenrealities.com/products/g2-a) (read); `data/lofi-parts.yaml#mcr-safety-og110af.z87_plus`; `data/eye-protection-integration.yaml#eyepro-mcr-og110af` | **M12** try-on, **M12-HF** lateral rod check, **M7** mass, **M13** T, **M26** marking |
+| e | Z87.1+ OTG protector: fit over the glasses, mass, T | **G2 A frame:** lens width 47.7 mm, bridge 22.6 mm (vendor page, read); front ≥ 118 mm (derived); hinge-to-hinge 132 mm (extract).<br>**OG110AF:** "fit over most prescription eyewear"; inside dimensions not published.<br>**Mass:** `mass.head.protector` **57.3 g**, the only figure for this product: a packaged upper bound from a case of 144 (UNVERIFIED). Rev 1.1 borrowed 43 g from another product (ASSUMED).<br>**T:** VLT 0.90 (UNVERIFIED) x G2 0.98 = 0.88.<br>**Rating:** Z87+ in reseller extracts only (Arbill, BHID, Magid, Lawson). The edition is a CONFLICT: Zoro and Thomas extracts say 2020, Hisco and PK Safety say 2025. No primary page was readable on 2026-12-05. | [G2 A product page](https://www.evenrealities.com/products/g2-a) (read); `data/lofi-parts.yaml#mcr-safety-og110af.z87_plus`; `data/eye-protection-integration.yaml#eyepro-mcr-og110af` | **M12** try-on, **M12-HF** lateral rod check, **M7** mass, **M13** T; marking: **M26**, the user's wear-gate record, can only lower `safety.z87`; the grade rises only by a maker page read on a host the user allows (P12) |
 | f | Camera aim angle | **Design setting:** the carrier holds the optical axis **10° ± 2°** below its datum edge, which is set level with the head upright at each donning (section 6 step 5).<br>**Basis:** Sprague et al. 2015 pitched head-mounted scene cameras 10° down; their eye-in-head vertical SD was 8.0°, rarely beyond about 15°.<br>**Coverage:** with the 41° vertical field, directions from 10.5° above to 30.5° below the camera's horizontal stay in frame. For a camera at eye level, as in Sprague's rig, that is also the eye-gaze range.<br>**Parallax (new):** the camera sits at the forehead, above the eyes. With its optical centre about 70 mm above and 20 mm ahead of the eyes (ASSUMED: the carrier is not drawn; M20), eye gaze at 40 cm is in frame from about 20° up to about 20° down, and only to about 17° down at 30 cm, so the downward bias of Sprague's 10° is lost. M20 sweeps the wedge (0/10/20°) and keeps the one that centres bench work at 30-45 cm.<br>**New risk:** a strap can shift on the head. Glasses-form head-worn eye trackers slip enough to add 0.8-3.1° of gaze error in some systems (Niehorster et al. 2020, PMID 31898290), and a head strap is proposed to mitigate slippage (Zimmer et al. 2026, arXiv 2604.24331); no source measures a strap's own slip, so M20 logs pitch drift over 30 min. | [PMC4507831](https://pmc.ncbi.nlm.nih.gov/articles/PMC4507831/) (read via the PMC OAI API); `data/sensing-compute-power.yaml#rpi-camera-module-3.camera_vfov_deg` | Derived design setting (0.5); coverage and drift → **M20** |
 | g | Voice in hangar noise (R-SNS-4) | **63.8 dBA**, derived in cycle 2 from the speech level at 1 m (NASA CR-3547), the ANSI S3.5 raised-effort spectrum, a measured own-voice gain on another glasses frame (arXiv 2403.19217) and +10 dB SNR for keyword spotters (arXiv 2109.07930). Rev 1.2 moves recognition to Vosk on the Pi. Vosk publishes only a clean-speech WER for this model (9.85% on LibriSpeech test-clean), no noise figure, so the limit is unchanged and stays a derivation, not a bound. | params `audio.asr_noise_dba`; Vosk [models.md](https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md) (read) | **M19** at 60/65/75/85 dBA through the gateway and Vosk |
 
@@ -236,8 +254,12 @@ raw.githubusercontent.com/gpsnmeajp/men-g2-ble-gateway, read 2026-12-04/05).
 **Third: Even Hub** (`#g2path-even-hub-path`). Apps run inside the Even consumer app on the phone, so a vendor app is in
 the runtime path. It needs no enterprise approval.
 
-**R-AI-1 sums by branch** (`#g2path-lofi-fast-latency-by-branch`). Each sum is capture 70 + transfer 15 + OCR 183 + 67 +
-decide 5 + the display terms below; transfer and decide are ASSUMED (M3, M4).
+**R-AI-1 sums by branch** (`#g2path-lofi-fast-latency-by-branch`). Each sum is capture 70 + transfer 15 + crop 0 + OCR
+183 + 67 + decide 5 + the display terms below; transfer and decide are ASSUMED (M3, M4). Rev 1.3 adds the crop leaf
+`latency.fast.crop_localise` = 0 ms (section 6 step 4: a fixed central window is a numpy view, and the detector's
+resize sits inside its own 183 ms timer), so every sum below is unchanged: **583 ms against 600**, 17 ms of headroom.
+Not in any leaf: the detector's untimed copy of the 1.77 MB window, and the 183 ms itself was timed on an unstated
+input size, so a 768 px window may take longer (M5 times cue to boxes on the real window).
 
 | Branch | Display terms (ms) | Fast path | Against 600 ms |
 |---|---|---|---|
@@ -269,6 +291,26 @@ The co-primary and third branches need an Android phone. The phone stays exclude
 ([models.md](https://raw.githubusercontent.com/alphacep/vosk-space/master/models.md), read). It runs in grammar mode
 with the phrase list `["next", "confirm", "[unk]"]`, in the form of Vosk's `test_words.py` example (read). The audio is
 decoded on the Pi: LC3 frames from `glasses.mic_audio` → liblc3 (16 kHz, 10 ms frames) → 16 kHz PCM → Vosk.
+Rev 1.3 names it in a leaf: `audio.asr_engine` = `vosk-model-small-en-us-0.15`, citing
+`data/lofi-rev1-3.yaml#vosk-model-small-en-us-0-15.model` (models.md row, read with curl 2026-12-05). Voice never
+leaves the Pi. The unscored egress report (P6 rule 2) still lists voice as on-site only by assumption, because it
+recognises a named recogniser only through a `data/software-platforms.yaml` record; moving the record there is a
+cycle-5 follow-up.
+
+**Zone check site (rev 1.3).** The aseptic-zone check (`ai.channels.zone`) runs **off-site**, in the same Claude Haiku
+5.5 crop poll as the step check: one sensor-resolution crop every 5 s, judged in the cloud. The Pi runs no hand or
+zone detector (sections 2d and 6 step 4 budget only OCR, zxing and Vosk). Consequences:
+
+- **Egress.** With no internet the zone check stops with count, detail and step. Cycle 3's what-if for an off-site
+  zone check gave before-commit **0.537** (cycles/cycle-003.md, egress section), under R-AI-5's 0.6. The rev 1.3
+  rerun is in section 9.
+- **What the egress report cannot see.** P6 rule 2 marks off-site only the channels on the vlm latency path and
+  `audio.*` leaves that cite a cloud record. The simulator times zone breaches on the fast path, so the report counts
+  zone as on-site whatever this text says. The fix is in the simulator (route zone by a `path` key, as step is
+  routed), a cycle-5 follow-up for its owner; this design adds no unread key for it.
+- **Timing.** In the simulator a zone breach is reported after the fast-path latency (583 ms). In this design it waits
+  for the next 5 s poll and the VLM round trip (R-AI-2, 3,516 ms), so the simulated zone timing is optimistic, as is
+  `zone.recall` 0.5 (ASSUMED; research/perception-gaps.md F1 calls it probably optimistic for a 0.2 fps VLM).
 
 ### 2d. RAM budget for the Pi 5 2 GB
 
@@ -287,6 +329,15 @@ MemTotal on the board is lower (firmware and kernel reservations, not published)
 | **Sum, 2 buffers** | **1,089** | **1,058 MB free = 49.3%** | |
 | Sum, 6 XBGR8888 video-default buffers | 1,352 | 795 MB free = 37.0% | |
 
+- **The OCR crop (rev 1.3, B-57(5)) adds 0 MB.** The fixed central 768 x 768 window is a numpy basic slice, which is a
+  view of the still already counted in the Picamera2 line ("All arrays generated by basic slicing are always views of
+  the original array",
+  [basics.indexing.rst](https://raw.githubusercontent.com/numpy/numpy/main/doc/source/user/basics.indexing.rst), read
+  2026-12-05). The detector's own copies of the window (`img.copyTo`, the resize, the ncnn input) are part of the OCR
+  working set. The 335.7 MB line stands in for that set: it is the avafly port at `max_side_len` 768 with its
+  classifier on, a proxy for the Qengineering port the build uses (DB 0.3 / 0.5 / 1.6, classifier off, section 6 step
+  4), whose own peak is unpublished. Because the window is 768 px, the proxy's "valid only on crops of at most 768 px"
+  condition holds by construction. M28 reads the real peak.
 - **Not published, so not in the sum:** the engine's Python and numpy, the Picamera2 and libcamera runtime, the CMA
   reservation and zxing's working set beyond the bitmap.
 - **The 30% rule** allows up to 1,503 MB used (0.7 x 2,147). The unpublished items must stay under **414 MB** (two
@@ -347,6 +398,37 @@ camera band worn with earmuffs or a bump cap. The strap sits above the earmuff c
 | Croakies Terra on the protector, G2 tethered to it by 2 printed clips (rev 1.1) | $10 | 14.2 g + 2 g clips | — | Removed: both are accessories on the rated protector (section 1a) |
 | No retainer | $0 | 0 | the G2 can fall as FOD | Rejected: fails R-SAF-4 |
 
+### 3d. Lighter strap search (rev 1.3): none qualifies, the TELESIN stays
+
+Rev 1.3 replaces the TELESIN only with a strap that has the same 3-prong mount (so the carrier's 2-prong tab fits
+unchanged), a band about 38 mm wide per its own source, a published mass clearly under 80 g at grade 0.5 or better,
+and a named US seller with a price. A cycle-4 scout spent 15 web searches (2026-12-05). Nothing met all four, so the
+TELESIN GP-HMS-T04 stays (`data/lofi-parts.yaml#telesin-gp-hms-t04-head-strap`, 80 g, 38 mm, $7.34; record and the
+carrier drawing unchanged), and `mass.head.strap` and R-WER-1 do not move. Every entry below is a search extract
+(UNVERIFIED).
+
+| Candidate | Mount | Band | Mass | US seller, price | Fails on |
+|---|---|---|---|---|---|
+| Intova HEL-MT2N (B&H 1053381-REG) | 3-prong thumbscrew | 1.6 in / 4 cm | 3.3 oz / 93.6 g | B&H | mass |
+| GoPro Head Strap + QuickClip ACHOM-001 | GoPro | 1.5 in (Crutchfield, Pack4Back) | 150 g (GoPro datasheet via rs-online), 100 g (Bike24), about 91 g (Pack4Back): CONFLICT, all over 80 g; B&H "Not Specified by Manufacturer" | B&H | mass |
+| DigitalFoto OA-H01 (B&H 1490055-REG) | 3-prong | not given | 3.5 oz / 100 g | B&H | mass, width |
+| TELESIN GP-HMS-T06 dual mount (B&H 1652537-REG) | 2 x 3-prong | — | 5.5 oz / 157 g | B&H | mass |
+| Hama 00004359 | GoPro | — | 84 g | no US seller seen | mass |
+| Sametop head strap | GoPro | — | 85 g (review roundup, no URL) | — | mass, source |
+| Ulanzi Go-Quick II CM027 / C020GBB1 | quick-release | — | 109 g ± 10 g | B&H | mass |
+| Sony BLT-HB1, BLT-UHM1 | Sony, not 3-prong | — | 91 g; 85 / 75 g | B&H | mount |
+| Neewer GP-71 | 3-prong | not published | not published | neewer.com $15.99 | mass, width |
+| MaxxMove MXM-W-HSTR24 | — | not published | package 0.3 lb (136 g with packing) only | B&H $15.00, special order | mass, width |
+| Xventure XV1-566-2 | — | not published | package 0.35 lb (159 g) only | B&H | mass, width |
+| Insta360 CINSTAV/D | two 2-prong mounts | not published | "0.33 oz" (Shopabunda; implausible) | B&H, out of stock | mount (a 2-prong mount does not take the 2-prong tab) |
+| Smatree, SUREWO, YI 88114 | — | not found | not found | — | mass, width |
+| "Action Pro Head Strap Mount" | "works with GoPro models" | not published | 30 g | desertcart.com.ar only (cross-border reseller), brand not identified | no named US seller |
+
+A package weight is only an upper bound and cannot show a mass under 80 g. The earlier exclusions in section 3b
+(GoPro Head Strap 2.0, Revo AC-AHSM-2, SmallRig 5724, Ulanzi C098, Fenix) still stand. A strap that would qualify
+needs a maker page with a net mass; M11 weighs the TELESIN with its mount on arrival, which is the quickest way to move
+`mass.head.strap` off its extract.
+
 ## 4. Power tree, retention, head mass and cable list
 
 ```
@@ -385,18 +467,46 @@ load) is needed before `hot_swap` could be true.
 
 ### Retention (R-SAF-4)
 
+**Rev 1.3: `safety.retained` is false.** The cycle-3 integrator ruled on open question 4 that R-SAF-4 covers the
+protector: it is head-worn eyewear and falls the same way the G2 does. The ruling left two routes: retain the
+OG110AF without creating a §5.6 accessory, or set `safety.retained` false. Rev 1.3 takes route (b). The leaf is a
+`derived:` false that names the ruling, this section and the OG110AF record, so R-SAF-4 now fails honestly (credit 0)
+instead of passing on an ASSUMED true.
+
 - **The G2**, the electronic eyewear, is retained by its own Chums cord. If it slips off the nose it hangs at the neck.
-  Whether the cord's ends grip the G2 temple tips is unpublished (end-size range and temple-tip thickness), so
-  `safety.retained` stays ASSUMED until M12 and M23.
+  Whether the cord's ends grip the G2 temple tips is unpublished (end-size range and temple-tip thickness), so this
+  half is untested until M12 and M23.
 - **The camera, Tx board and carrier** ride on a buckled strap and are held only by it. The LAN cable is designed to pull
   out of the Tx board under a snag (breakaway, below); it then stays plugged at the Rx end and hangs from the belt, and
   the strap assembly stays on the head. Nothing on the carrier is a loose fastener (section 6 step 5).
 - **The protector is not retained.** Its cord was removed (section 1a). If it falls it is a $7 polycarbonate FOD item
   with no metal parts (MCR and Arbill, extracts). Mitigations, none of which touch it: it sits snug over the G2 (M12);
-  it is checked at each donning; at aircraft work it goes on the wearer's own item list for the FOD walk-down. Whether
-  R-SAF-4 ("Glasses are tethered or retained so they cannot become FOD") covers the protector is open question 4. If it
-  does, the routes are an MCR statement that its 222 retainer was tested with the OG110AF as worn (section 1a), a
-  protector sold with a retainer, or `safety.retained` false.
+  it is checked at each donning; at aircraft work it goes on the wearer's own item list for the FOD walk-down. These
+  lower the risk but do not retain it, so R-SAF-4 is not met.
+- **MCR cord 222: not added.** It stays out until MCR states that the 222 was tested with the OG110AF as worn
+  (section 1a, open question 7). With that statement it is a $3.59 line (worst case $987.86).
+
+**Route (a), a Z87+ OTG protector sold with its retainer in the same SKU, was searched and not taken.** Z87.1-2020
+§5.6 applies to accessories "not sold with the original device", so a cord in the same box is not a §5.6 aftermarket
+accessory (§2.3.2 covers accessories installed by the maker; whether a boxed cord the user fits counts as installed is
+for the maker's leaflet to say). The one candidate that meets the three tests on paper is the **Bollé Safety Override
+OTG, clear anti-fog, part 40054**. Every fact below is a search extract (UNVERIFIED); no maker or retailer page was read.
+
+| Test | Override OTG 40054 (extracts, cycle-4 scout) | Holds? |
+|---|---|---|
+| Retainer in the same SKU | "Neck cord included", "adjustable cord" (Fisher, GovEts); "Supplied With: CORD" | on paper |
+| Marking | frame Z87+, lens Z87+ U6; edition given as ANSI Z87.1-2010 with CSA Z94.3 | on paper (2010 edition) |
+| Fit over the G2 A | "fits over prescription eyewear up to 135 mm wide"; G2 hinge-to-hinge 132 mm (extract, `data/eye-protection-integration.yaml#eyepro-dims-even-g2-a.hinge_to_hinge_mm`) | 3 mm margin, and only if both are the same measure: the G2's overall front width with end pieces is unpublished; no fit height against the G2's 41.3 mm lens height |
+| Worst case ≤ $1,000 | $9.49 (Safety Glasses USA, Fullsource) to $21.00 (COPS+, backorder): 984.27 − 18.29 + 21.00 = **$986.98** | yes |
+| Mass | 43 g (COPS+, Fisher) against 112.8 g and 68 g listings (CONFLICT, probably packed weights); the cord's mass is unpublished | no source for the cord |
+
+Why not now: (1) every row is an extract, so `safety.z87` would drop from the OG110AF record's chain to a new extract
+record at the same 0.5 at best, and the wear-gate hash would change; (2) the 3 mm fit margin rests on two unpublished
+measures; (3) `safety.retained` true would still rest on the Chums grip on the G2 temple tip (M12, M23), which the
+cycle-3 red team showed is unpublished, so the leaf would stay ASSUMED (grade 0) and R-SAF-4 would score credit 1 on an
+assumption; (4) the cord's mass would enter `mass.head` as an ASSUMED summand (P13); (5) two cords would run behind the
+neck. The Override becomes the rev 1.4 candidate if a host the user allows confirms the cord, the 135 mm fit and the
+mass, and M12 passes with it over the G2.
 
 ### Head mass (R-WER-1)
 
@@ -611,9 +721,17 @@ it works with gloves through the OG110AF.
 
 ## 6. Build steps and tools
 
-Tools (shop tools, not parts; not priced): FDM printer with PETG settings; flush cutters; small Phillips screwdriver;
-calipers; a 0.1 g scale; a USB-C inline meter; a lux meter; a photodiode and scope or 240 fps video (M1); a phone
-inclinometer app; a tape measure; a laptop with Raspberry Pi Imager.
+Tools (shop tools, not parts, outside R-BUD-1 under P10): FDM printer with PETG settings; flush cutters; small Phillips
+screwdriver; calipers; a 0.1 g scale; a USB-C inline meter; a lux meter; a photodiode and scope or 240 fps video (M1); a
+phone inclinometer app; a tape measure; a laptop with Raspberry Pi Imager. The fabrication tools (printer, cutters,
+screwdriver) and the laptop are not priced. The 13 core measurement tools are priced in
+`data/lofi-first-article-kit.yaml` (ids accepted by cycle-3 ruling B-69): `kit-chargerlab-power-z-km003c`,
+`kit-thorlabs-det36a2`, `kit-hantek-6022be`, `kit-aws-100-cal-scale`, `kit-mitutoyo-500-196-30-caliper`,
+`kit-hioki-ft3424-lux-meter`, `kit-reed-r8050-sound-level-meter`, `kit-jbl-305p-mkii`, `kit-klein-935dag-angle-gauge`,
+`kit-pesola-41000-medio-1000g`, `kit-stanley-33-425d-tape`, `kit-vermont-gage-pin-1p50mm` and
+`kit-uxcell-304-rod-1p5x150`: **$1,563.93** at the lowest prices seen, $1,853.57 at the high case
+(research/lofi-first-article-kit.md F6; 109.99 + 140.91 + 64.84 + 23.75 + 129.98 + 655.38 + 189.00 + 129.00 + 30.59 +
+64.24 + 12.97 + 4.79 + 8.49 = 1,563.93).
 
 1. Flash 64-bit Raspberry Pi OS Lite (Bookworm) to the A2 microSD. Fit the Active Cooler (push pins, fan lead to the
    FAN header). Run M28 (RAM) once the software of steps 4 and 6 is installed.
@@ -624,7 +742,27 @@ inclinometer app; a tape measure; a laptop with Raspberry Pi Imager.
    - Capture full-resolution stills or crops with Picamera2, with two buffers and the shutter capped at 4 ms.
    - Run OCR only on crops of at most 768 x 768 px. Never run text detection on the full 4608 px frame (36x the pixels;
      unbudgeted in RAM and in R-AI-1).
-   - How the label crop is located is not yet designed (Q13; B-57(5) remains).
+   - **Crop rule (rev 1.3, B-57(5)): a fixed central crop on the cue.** When a step's label check is due, the cue tells
+     the wearer to look at the label. The engine takes one full-resolution still and cuts the central 768 x 768 px
+     window (a numpy slice, 0 ms and 0 MB: `latency.fast.crop_localise`, section 2d). Nothing searches for the label:
+     no 2D-code anchor and no detector pass on a downscaled frame. The window is about 11.0° wide at the design's mean
+     scale of 69.8 px/deg (`camera.res_h_px` / `camera.hfov_deg`); at the lens centre a rectilinear lens gives about
+     12.4°.
+   - **Port and DB setting:** Qengineering PaddleOCR-Lite-Document (PP-OCRv5 mobile, ncnn, FP32, 4 threads), with its
+     own `config.txt`: `max_side_len` 960 (so the 768 px window is not downscaled), `det_db_thresh` 0.3,
+     `det_db_box_thresh` 0.5, `det_db_unclip_ratio` 1.6, `use_direction_classify` 0 (README, read 2026-12-05). The DB
+     detector runs on the window, and **the recogniser reads only the detector's own boxes, never the padded window**:
+     bench/PPOCR.md finding 2 shows a padded crop makes v5m read `S1` as `s1` in 90.8% of frames, and table S1 gives
+     v5m at this setting (`qengineering_1.6`) 0.0% [0.0, 0.2] exact rejects of `S1` / `S2`, 4.1% exact false alarms
+     and 2.6% any-wrong on the other labels.
+   - **Coverage, and why the centre.** The camera's optical centre sits about 70 mm above and 20 mm ahead of the eyes
+     (ASSUMED, kill fact f; M20), pitched 10° down, so its axis meets the eyes' straight-ahead line about 70 / tan 10°
+     = 397 mm in front of the camera. A label the wearer turns the head to face at 300-450 mm from the eyes is 280-430
+     mm from the camera, so it lies within about 4.0° of the window centre (atan(70/280) − 10° = 4.0°; atan(70/430) −
+     10° = −0.75°), inside the ±5.5° half-width. A label read with the eyes lowered and the
+     head still can fall outside; the engine then finds no box and asks (confirm prompt) rather than guesses. M20
+     records where labels fall in the frame at the bench; if they miss, the M5 option is a 1,280 px window downscaled
+     to 768, which keeps 20 x 768 / 1,280 = 12 px per character height (R-SNS-1's floor), at the cost of a resize.
 5. **Print and assemble the carrier.** It is PETG and attaches only to the strap; nothing is fixed to the protector or
    the G2. Drawing values:
    - **Aim:** the camera's optical axis sits **10° ± 2° below the carrier's datum edge**. The datum is a straight edge
@@ -684,21 +822,37 @@ inclinometer app; a tape measure; a laptop with Raspberry Pi Imager.
 
 ### 6a. Wear-gate records (the user's, under build/lofi/safety/)
 
-The user makes and files these records. **No work item writes under build/** (CYCLE.md Rule 5); `calc/weargate.py`
-only reads them. The file is `build/lofi/safety/wear-gate.yaml`, with:
+**Only the user writes under `build/lofi/safety/`.** The user makes and files these records; no work item, agent,
+builder slot or fixer writes there (CYCLE.md Rule 5), and `calc/weargate.py` only reads them. A wear gate that reads
+"open" means the user's records are complete and bound to this revision; it is not a safety approval and never changes
+a score.
 
-- `revision: 1.2`, and `config_sha256` from `python3 -m calc.weargate --sha lofi` on the day. The hash covers the
+**The marking read can only lower `safety.z87`, never raise it (P12).** M26, the read of the Z87+ mark on the delivered
+OG110AF, is the user's record in `build/lofi/safety/wear-gate.yaml` and nowhere else. It never enters a src, a grade,
+the score, the claimed value or the evidence %, and no `MEASURED`, `measurements/` or `build/` token may appear in the
+`safety.z87` src chain (params leaf, `data/lofi-parts.yaml#mcr-safety-og110af.z87_plus` and any record it names). If the
+user's read for this revision is not `pass`, the part lacks the Z87+ mark the cited spec claims, or the part is another
+product, the integrator records it in STATE.md and the next plan holds a designer item that sets `safety.z87.v` false
+or replaces line 9. A Z87+ part marked to another Z87.1 edition is not a failure (the record's edition CONFLICT is
+settled in its note, no grade change). The z87 grade (0.5 today, reseller extracts) rises only through a maker page read
+on a host the user allows (a STATE.md user decision); no item retries the refused MCR or Arbill hosts.
+
+The file is `build/lofi/safety/wear-gate.yaml`, with:
+
+- `revision: 1.3`, and `config_sha256` from `python3 -m calc.weargate --sha lofi` on the day. The hash covers the
   head-worn BOM rows (except the price read) and the `safety.*` leaves, and it also depends on `calc/weargate.py`, so
   take it from the tool on the day; no literal value is kept here. It changes with any head-worn or safety change, such
-  as the SF3701 swap.
-- `tests`, each with date, operator, lab_or_site, part_lot_or_serial, revision 1.2, result pass and a log file in
+  as the SF3701 swap. **Rev 1.3 changes it:** `safety.retained` is now false with a new src (section 4), so any hash
+  taken on rev 1.2 is stale. The line 9 note edit alone would not change it (notes are not bound, P14(d)).
+- `tests`, each with date, operator, lab_or_site, part_lot_or_serial, revision 1.3, result pass and a log file in
   build/lofi/safety/:
-  - **M26:** the Z87+ marking read on the delivered OG110AF, with its edition;
+  - **M26:** the Z87+ marking read on the delivered OG110AF, with its edition (the user's record only; see the P12
+    rule above);
   - **M12-HF:** the §9.10 lateral check, a 1.5 mm rod at six positions on a headform, with the G2 under the protector;
   - **M12:** the 5-user try-on;
   - **NO-ATTACH:** a photo and a signed check that nothing is attached to the delivered protector (route C).
 - `site_acceptance`: the written hazard-assessment certification of **29 CFR 1910.132(d)(2)** for this assembly at the
-  workplace (workplace, certifier, date, revision 1.2, log).
+  workplace (workplace, certifier, date, revision 1.3, log).
 
 ## 7. Catches
 
@@ -709,7 +863,8 @@ only reads them. The file is `build/lofi/safety/wear-gate.yaml`, with:
   OG110AF of unpublished inner size, now with the Chums cord ends on the G2 temple tips (M12, M12-HF). Two lens layers
   trap warm air. D3 splash steps need goggles (Uvex Stealth OTG S3970HSF, $27.59 at Zoro, extract; not in the BOM),
   worn over the G2 with the camera carrier wholly above the goggle frame (section 1a, D3 goggle steps; M29).
-- **Unretained protector.** A FOD risk accepted in exchange for an unmodified protector (section 4, open question 4).
+- **Unretained protector.** A FOD risk taken in exchange for an unmodified protector. Since rev 1.3 it is scored:
+  `safety.retained` is false and R-SAF-4 fails (section 4, ruling Q4).
 - **The strap is heavier than the mount it replaces.** 218.8 g in total, 117 g of it on the strap. Strap slip changes
   the camera aim (M20 logs drift). The strap sits above earmuff cushions and must not lift a bump cap (M29).
 - **The cord on the G2 temple tips.** The tips hold the battery, processor and antenna. Whether the cord ends grip the
@@ -791,7 +946,7 @@ Protocol:
 | M2 | VLM uplink, and the relay on the SDK branch | crop upload time over site Wi-Fi and over a phone hotspot; on the SDK branch only, a timestamped Pi → app socket echo, 1,000 messages, phone power saving on and off; median, p90, p99 | part of `latency.vlm.cloud_roundtrip`; the relay if the SDK branch is used |
 | M3 | Frame rate and drops through the LAN kit | `rpicam-hello --list-cameras`; 10 min at 4608 x 2592 and 2304 x 1296; dropped frames; buffer hand-off | `camera.fps`, `latency.fast.transfer` |
 | M4 | Decide step | engine step plus string compare on the Pi, 10,000 events | `latency.fast.decide` |
-| M5 | OCR under load | 200 real labels; detect and recognise ms at the crop size; CER; crop-localisation hit rate | `ocr_detect`, `ocr_recognize` |
+| M5 | OCR under load | 200 real labels; detect and recognise ms at the crop size (the 768 px central window, rev 1.3), timed from the cue's still to the boxes, including the detector's untimed copy; CER; crop-localisation hit rate (label boxes inside the window) | `crop_localise`, `ocr_detect`, `ocr_recognize` |
 | M6 | Haiku round trip | 200 crops of 1000 x 1000 with effort `low` and thinking disabled; median and p95; tokens per call | `latency.vlm.cloud_roundtrip`, API cost |
 | M7 | Protector mass | scale, 0.1 g, bare spectacles out of the bag | `mass.head.protector` (57.3 g packaged bound) |
 | M8 | Tx board mass, outline and holes; camera lens position | scale and calipers: Tx board outline, holes and connector positions; Camera Module 3 lens centre and sensor-module outline (it differs from the CM2) | `mass.head.tx_board`; the Tx and camera pockets and the lens aperture |
@@ -813,14 +968,89 @@ Protocol:
 | M23 | G2 retainer grip and BLE | With the Chums ends on the G2 tips: 20 head-down shakes and 20 forward bends, no slip; pulled off the nose, the G2 hangs on the cord; pull-off force of each end; BLE RSSI at the Pi and the M1 latency with and without the cord ends; temple touch still works, bare-handed and with nitrile and mechanic's gloves, with the OG110AF on. | `safety.retained` (grip) |
 | M24 | Luminance at the eye | spot meter on a full-white patch | `display.luminance_eye_nits` |
 | M25 | AI channels | 20 recorded bench sessions per procedure; fit step, zone, count, detail, well and voice; tune policy thresholds | `ai.channels.*`, `ai.policy.*` |
-| M26 | Z87+ marking | read the lens and frame markings on the delivered OG110AF, including the edition (2020 or 2025) | `safety.z87` |
+| M26 | Z87+ marking | read the lens and frame markings on the delivered OG110AF, including the edition (2020 or 2025); the user files it in `build/lofi/safety/wear-gate.yaml` (section 6a). It never enters a src or grade and can only lower `safety.z87` (P12) | wear gate (user record) |
 | M27 | Display-path bring-up | **Step 1 (gateway):** on arrival, before any Even-app pairing if setup allows, record the firmware version; then on that firmware the gateway connects, a POSTed text renders, `glasses.mic_audio` frames decode with liblc3 (count decoded 10 ms frames per second against 100; the gateway drops duplicate packets) and `glasses.touch` events arrive; record the version again after any onboarding. **Step 2 (enterprise):** list the delivered unit's GATT services. If service ...8450 is absent, the unit needs the Enterprise-enabled firmware Even supplies after approval, by a route Even has not published (the SDK's `startOta` cannot install it: it needs a READY enterprise pair). Then issue one of the three free licences, connect, get both temples READY and check that `updateText` renders. If step 1 fails and Even refuses step 2, switch to Even Hub. | kill fact (a) |
 | M28 | RAM on the 2 GB board | Full stack for 30 min: two 4608 x 2592 buffers, PP-OCRv5 at det 768 on real crops, zxing-cpp, Vosk with the grammar, the gateway streaming the mic, and the engine; `free -m` every 10 s and `ps` RSS of the gateway process (replaces its ASSUMED 80 MB line). Pass: minimum MemAvailable ≥ 30% of MemTotal and no swap-in. Fallback order in section 2d. | section 2d |
 | M29 | Strap range and coexistence with other PPE | tape the TELESIN band at its shortest and longest buckle settings (it needs 500-640 mm); wear it with earmuffs (strap above the cushions, no seal break), with a bump cap (no lift, cap fit unchanged) and with a D3 goggle (the Uvex S3970HSF over the G2: the carrier stays undisturbed and wholly above the goggle's top frame, nothing under its seal or strap, no seal gap; an overhead-reference frame shows no goggle-frame occlusion in the lower 10° of the camera image) | `telesin-gp-hms-t04-head-strap.circumference_range_mm` |
 
 ## 9. Expected value and evidence grade per requirement
 
-### Before and after
+### Rev 1.3 before and after (cycle 4)
+
+Private runs, never in `eval/`. **Before** is a fresh `git archive HEAD` copy of `arglasses/` at commit 1eccb8a (rev
+1.2 as integrated). After each point of the item, a new `git archive HEAD` copy got this item's owned files as they
+stood at that point (S1-S6). Each copy ran `python3 -m assistant.sim.run --tier lofi --runs 100 --seed 7` and
+`python3 -m eval.score --quiet` with its own `ARGLASSES_OUT=$(mktemp -d)`. Simulated rows: value, then credit /
+evidence.
+
+| Copy | Score | Claimed | Evidence | R-SAF-4 | R-AI-1 | R-AI-4 | R-AI-5 | R-AI-6 | R-AI-8 | R-AI-7 | Sim evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Before (rev 1.2) | 62.6 | 88.9 | 48.5% (10/66) | yes, 1.00 / 0.00 | 583 ms, 1.00 / 0.44 | 0.813 | 0.707 | 0.97 | 0.729 | 3.5 | 0.35 |
+| S1: P12 wording | 62.6 | 88.9 | 48.5% | yes, 1.00 / 0.00 | 583 | same | same | same | same | same | 0.35 |
+| S2: `safety.retained` false (Q4) | **62.3** | **87.9** | 49.2% | **no, 0.00 / 0.50** | 583 | same | same | same | same | same | 0.35 |
+| S3: crop rule, `crop_localise` 0 ms | 62.3 | 87.9 | 49.2% | no | **583**, 1.00 / 0.44 | same | same | same | same | same | 0.35 |
+| S4: strap kept (section 3d) | 62.3 | 87.9 | 49.2% | no | 583 | same | same | same | same | same | 0.35 |
+| S5: `step.delay_s`, zone src, policy leaves | **62.5** | 87.9 | 50.0% | no | 583 | 0.813 | 0.707 | 0.97 | 0.729 | 3.5 | **0.36** |
+| **S6 = after (rev 1.3)** | **62.5** | **87.9** | **50.0%** (10/66) | **no, 0.00 / 0.50** | **583, 1.00 / 0.44** | **0.813** | **0.707** | **0.97** | **0.729** | **3.5** | **0.36** |
+
+R-WER-1 (219 g, 0.26 / 0.38), R-SAF-1 (yes, 1.00 / 0.50), R-AI-2 (3,516 ms) and R-BUD-1 ($952, 1.00 / 0.86) are the
+same in every copy.
+
+| Req | W | Value | Credit | Evidence | Points | Why |
+|---|---|---|---|---|---|---|
+| R-SAF-4 | 1 | yes → **no** | 1.00 → **0.00** | 0.00 → 0.50 | **−0.269** | ruling Q4, route (b): the protector is not retained (section 4); honest. Claimed −1.075 (weight 1 of 93) |
+| R-AI-4 | 8 | 0.813 | 1.00 | 0.3513 → 0.3577 | +0.041 | `step.delay_s` sourced (0 → 0.5) |
+| R-AI-5 | 8 | 0.707 | 1.00 | same | +0.041 | same |
+| R-AI-6 | 6 | 0.97 | 1.00 | same | +0.031 | same |
+| R-AI-8 | 4 | 0.729 | 1.00 | same | +0.021 | same |
+| R-AI-7 | 3 | 3.5 | 1.00 | same | +0.015 | same |
+| R-AI-1 | 3 | 583 ms | 1.00 | 0.44 | 0 | `crop_localise` is a sourced 0 summand, which P13 skips; the sum is unchanged |
+| **Sum** | | | | | **−0.119** | score 62.6 → 62.5, claimed 88.9 → 87.9 |
+
+"Points" is 100 x W x Δ[credit x (0.25 + 0.75 x evidence)] / 93.
+
+**Why R-AI-4..8 do not move with the delay.** `step.delay_s` went from the simulator's 15.5 s stand-in to 4.07 s, and
+the two 100-run outputs differ only in `step_delay_s` and its src. In the engine a step report is unconfirmed evidence:
+it marks the step seen and moves the furthest-recognised index used by the `max_jump` filter, and with
+`trust_sequence` false it never moves the current step, opens a gate or raises an alert (assistant/engine.py module
+docstring). So its timing reaches no scored row in this design. The read set's grade rises from 0.4359 to 0.4487
+(`delay_s` 0 → 0.5; `max_jump`, `well_evidence_frac` and `zone.recall` stay 0 as declared ASSUMED leaves), and the
+simulated rows' evidence from 0.3513 to 0.3577 (half that grade plus half the model grade, 0.2667).
+
+**Egress (unscored, P6; 100 runs, seed 7; before and after identical).** As designed: recall 0.813, before-commit 0.707,
+protected 0.729. Egress off (count, detail and step removed): 0.672 / 0.551 / 0.593, FA/h 0.59, asks/h 4.81. With the
+zone check also off-site, as section 2a now states it is: **0.646 / 0.525 / 0.569**, FA/h 0.11, asks/h 4.77, so with no
+internet R-AI-4, R-AI-5 and R-AI-8 all fail (0.75 / 0.6 / 0.7). Cycle 3's 0.537 before-commit was a 300-run figure.
+The voice what-if (0.489 / 0.412 / 0.412) does not apply: Vosk runs on the Pi. The report still counts zone and voice
+as on-site, because its rule reads only `latency.vlm.*` keys and `audio.*` leaves that cite
+`data/software-platforms.yaml` (section 2a; cycle-5 follow-ups).
+
+**Not achieved in rev 1.3.** R-SAF-4 now fails, by the ruling. No strap gain (section 3d). R-SAF-1 evidence stays 0.5:
+no maker page for the OG110AF marking was reachable. The optional G2 A offer re-read failed: on 2026-12-05 curl of
+https://www.evenrealities.com/products/g2-a returned HTTP 403 with a Cloudflare challenge (`cf-mitigated: challenge`),
+so line 1 keeps its rev 1.2 reading. No U6248 substitute was looked for.
+
+### Leaves changed in rev 1.3
+
+| Leaf | Before | Grade | After | Grade | Basis |
+|---|---|---|---|---|---|
+| `name`, `revision` | rev 1.2 | — | rev 1.3 | — | text |
+| `safety.z87` | true, OG110AF record | 0.5 | same src; note says M26 is the user's record and can only lower it | 0.5 | P12 |
+| `safety.retained` | true, ASSUMED | 0 | **false**, derived | 0.5 | ruling Q4; section 4 |
+| `latency.fast.crop_localise` | — | — | **0 ms**, derived | 0.5 (a sourced 0 summand, skipped by P13) | numpy basic-slice views; the Qengineering detector timer (main.cpp) |
+| `latency.fast.ocr_detect` | 183, note | 0.75 | same value; note names the port and DB setting | 0.75 | Qengineering README config.txt |
+| `ai.channels.step.delay_s` | — (simulator stand-in 15.5 s, ASSUMED) | 0 | **4.07 s**, derived | 0.5 | `data/lofi-rev1-3.yaml#sigmacollab-end-state-delay-image.step_delay_s_lofi_5s_poll` |
+| `ai.channels.step.fp_per_min` | 1.96 | 0.5 | same; note updated | 0.5 | — |
+| `ai.channels.zone.recall` | 0.5, ASSUMED | 0 | 0.5, ASSUMED; src gives why no record applies | 0 | `data/perception-gaps.yaml#gap-zone-interaction-headworn-enigma51` is the HiFi class; F1 null result |
+| `ai.policy.max_jump` | — (engine default 3) | 0 | 3, ASSUMED with the reason | 0 | no source outside code or the replay corpus (P16 item 7) |
+| `ai.policy.well_evidence_frac` | — (engine default 0.9) | 0 | 0.9, ASSUMED with the reason | 0 | same |
+| `ai.policy.label_matcher` | src named a code file (lint WARN, P15(d)) | 0.5 | code path dropped from the src | 0.5 | bench/LOOKALIKE.md |
+| `audio.asr_engine` | — | — | `vosk-model-small-en-us-0.15` | 1.0 (no metric reads it) | `data/lofi-rev1-3.yaml#vosk-model-small-en-us-0-15.model` |
+
+No BOM price, part or drawing value changed. bom.csv line 9 (OG110AF) keeps its place and price; only its note changed
+(P12 wording; not retained under Q4).
+
+### Rev 1.2 before and after (cycle 3)
 
 These are private runs, never in `eval/`. Three fresh `git archive` copies of `arglasses/` at commit f6af679 were made
 on 2026-12-05: one with the rev 1.1 design files (**before**), one with the cycle-3 worker's rev 1.2 draft (**worker**)
@@ -851,7 +1081,7 @@ HiFi scored 60.8 in all three runs. A last run on a copy of HEAD 798e649 with th
 | R-AI-7 | 3 | 3.64 → 3.50 | 1.00 | same | +0.016 | 0 | same |
 | R-AI-1 | 3 | 543 → **583** ms | 1.00 | 0.44 | 0 | 0 | honest: the gateway's 50 ms mean queue wait replaces the 10 ms phone relay |
 | R-AI-2 | 2 | 3,476 → 3,516 ms | 1.00 | 0.50 | 0 | 0 | the same queue term on the VLM path |
-| R-SAF-1 | 5 | yes | 1.00 | 0.50 | 0 | 0 | unchanged: the marking is still extracts only; M26 |
+| R-SAF-1 | 5 | yes | 1.00 | 0.50 | 0 | 0 | unchanged: the marking is still extracts only; maker page (user host decision) |
 | All other rows | | unchanged | | | 0 | 0 | |
 | **Sum** | | | | | **−0.493** | **−0.425** | after − before **−0.918** (score 63.5 → 62.6) |
 
@@ -866,8 +1096,9 @@ no credit (all five rows stay at 1.00), and the evidence rise (0.345 → 0.351) 
 stating the OG110AF marking could be read: curl answered 403 (the sandbox proxy's refusal) for mcrsafety.com,
 shop.mcrsafety.com, my.arbill.com, www.zoro.com, www.hisco.com, www.bhid.com, magidglove.com and
 www.lawsonproducts.com, and no connection (HTTP 000) for connect.mcrsafety.com; WebFetch answered ENOTFOUND for
-shop.mcrsafety.com, www.mcrsafety.com and mcrsafety.com. The extracts also disagree on the edition (2020 vs 2025). M26
-reads it on the part. The plan's R-SAF-4 gain (+0.40) is also withdrawn (row above).
+shop.mcrsafety.com, www.mcrsafety.com and mcrsafety.com. The extracts also disagree on the edition (2020 vs 2025). The
+user's wear-gate read (M26) records the mark on the part but never raises the grade; only a maker page read on a host
+the user allows can (P12, section 6a). The plan's R-SAF-4 gain (+0.40) is also withdrawn (row above).
 
 ### Leaves changed in rev 1.2
 
@@ -905,9 +1136,9 @@ sourced but removed, and their place in the latency sums is taken by the derived
 mount leaf was replaced by the ASSUMED carrier leaf. Counting the replaced relay leaves gives six; counting only leaves
 that still exist gives five. Which count B-57(6) means is the integrator's call. Still ASSUMED: transfer (M3), decide
 (M4), zone recall (M25), Tx board (M8), cable share (M10), extender power (M17), the carrier (M9) and
-`safety.retained` (M12, M23).
+`safety.retained` (M12, M23). Rev 1.3: `safety.retained` is now a derived false (section 4), not ASSUMED.
 
-### Current expected values (after)
+### Current expected values (after, rev 1.3)
 
 | Req | Metric | Expected | Target | Credit | Evidence | Main basis |
 |---|---|---|---|---|---|---|
@@ -923,21 +1154,21 @@ that still exist gives five. Which count B-57(6) means is the integrator's call.
 | R-SNS-3 | Blur | 0.14 | ≤ 0.3 | 1.00 | 0.83 | |
 | R-SNS-4 | ASR noise | 63.8 dBA | ≥ 75 | 0.25 | 0.50 | derived (M19) |
 | R-SNS-5 | Connected tools | 0 | ≥ 1 | 0.00 | 0.00 | |
-| R-AI-1 | Fast latency | 583 ms mean (633 at the longest queue wait) | ≤ 600 | 1.00 | 0.44 | section 2a; M1 |
+| R-AI-1 | Fast latency | 583 ms mean (633 at the longest queue wait) | ≤ 600 | 1.00 | 0.44 | section 2a (crop 0 ms, section 6 step 4); M1, M5 |
 | R-AI-2 | VLM latency | 3,516 ms | ≤ 4,000 | 1.00 | 0.50 | |
 | R-AI-3 | Offline | no | no (LoFi) | 1.00 | 0.50 | |
-| R-AI-4 | Sim recall | 0.813 | ≥ 0.75 | 1.00 | 0.35 | simulator |
-| R-AI-5 | Caught before commit | 0.707 | ≥ 0.6 | 1.00 | 0.35 | simulator |
-| R-AI-6 | FA/h | 0.97 | ≤ 2 | 1.00 | 0.35 | simulator |
-| R-AI-7 | Asks/h | 3.50 | ≤ 10 | 1.00 | 0.35 | simulator |
-| R-AI-8 | Protected | 0.729 | ≥ 0.7 | 1.00 | 0.35 | simulator |
+| R-AI-4 | Sim recall | 0.813 | ≥ 0.75 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
+| R-AI-5 | Caught before commit | 0.707 | ≥ 0.6 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
+| R-AI-6 | FA/h | 0.97 | ≤ 2 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
+| R-AI-7 | Asks/h | 3.50 | ≤ 10 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
+| R-AI-8 | Protected | 0.729 | ≥ 0.7 | 1.00 | 0.36 | simulator (`step.delay_s` 4.07 s) |
 | R-WER-1 | Head mass | 218.8 g | ≤ 130 | 0.26 | 0.38 | section 4 |
 | R-WER-2 | Runtime | 9.03 h (≥ 3.9 h floor) | ≥ 3 | 1.00 | 0.42 | |
 | R-WER-3 | Hot swap | no | yes | 0.00 | 0.50 | $1,005.76 > $1,000 |
-| R-SAF-1 | Z87 | yes | yes | 1.00 | 0.50 | reseller extracts; M26, M12-HF |
+| R-SAF-1 | Z87 | yes | yes | 1.00 | 0.50 | reseller extracts; maker page (user host decision); M12-HF in the wear gate |
 | R-SAF-2 | Ethanol-cleanable | no | yes | 0.00 | 1.00 | Even FAQ; protocol (c) |
 | R-SAF-3 | IP code | 0 | 0 (LoFi) | weight 0 | 0.50 | bare PCBs |
-| R-SAF-4 | Retained | yes | yes | 1.00 | 0.00 | ASSUMED: G2 cord and strap band; the protector is not retained (open question 4) |
+| R-SAF-4 | Retained | **no** | yes | **0.00** | 0.50 | derived false: the protector is not retained (ruling Q4, section 4) |
 
 ## 10. Open questions
 
@@ -949,18 +1180,18 @@ that still exist gives five. Which count B-57(6) means is the integrator's call.
    At the reference price ($169.99) the build would be $1,122.43.
 3. **The gateway on current firmware.** It names stock firmware v2.2.20; the current G2 firmware is 2.4.0
    (UNVERIFIED). Does it work on the delivered unit (M27 step 1)? Is there a Linux user report?
-4. **R-SAF-4 and the protector.** Does "Glasses are tethered or retained" cover the protector? If so, a cord on the
-   OG110AF needs MCR's statement that it was tested with it: Z87.1-2020 §5.6 covers "OEM and non-OEM aftermarket
-   components or accessories not sold with the original device", so MCR's own cord 222 (a separate product) is not
-   enough by itself. Otherwise the site supplies a protector whose maker lists a tested retainer. `safety.retained` is
-   ASSUMED until this and M12 / M23 are answered.
+4. **R-SAF-4 and the protector: ruled (cycle 3, Q4), applied in rev 1.3.** R-SAF-4 covers the protector.
+   `safety.retained` is false (section 4 "Retention", route (b)). Left open: whether a host the user allows can confirm
+   the Bollé Override OTG 40054's in-box cord, its "up to 135 mm" fit and its mass (route (a), section 4), and whether
+   MCR answers question 7. Either, with M12 and M23, would let rev 1.4 set it true.
 5. **R-WER-1 and strap-borne mass.** The metric sums all head mass against a 130 g target whose own source says
    "headband designs can carry more". Should strap-borne mass count the same as nose-borne mass?
 6. **The $975 order-safety margin.** Cycle 2 held rev 1.1 to $975; CYCLE.md build readiness uses $1,000. Rev 1.2 is at
    $984.27 under the cycle-2 rule ($9.27 over $975) and $1,001.26 if the seller-unknown listings (Newegg Pi, Walmart Chums,
    Walmart TELESIN) are counted too (section 5b). Which line applies on order day?
 7. **MCR §5.6.** Does MCR Safety state that its cord 222, or any other retainer or accessory, was tested with the
-   OG110AF as worn? If it does, adding cord 222 ($3.59, worst case $987.86) would answer question 4 without a lab test.
+   OG110AF as worn? If it does, adding cord 222 ($3.59, worst case $987.86) would retain the protector without a lab
+   test (section 4).
 8. **Cloud data policy.** May bench or aircraft images go to a cloud API at all?
 9. **Pi price source.** The maker's post (read) says Approved Resellers "abide by our official published maximum
    prices". Is that read ceiling acceptable evidence for line 2, ordered from PiShop whose page could not be read, or
@@ -970,7 +1201,9 @@ that still exist gives five. Which count B-57(6) means is the integrator's call.
 11. **Shipping and tax.** Eleven vendors; only the G2's $15 is known.
 12. **Arducam kit.** The U6248 box contents (FPC, screws), the Tx board outline and holes (M8), the Rx feed and
     hot-unplug tolerance (M17).
-13. **OCR crop localisation** (B-57(5)): a 2D-code-anchored box or a fixed central crop on a cue, and its latency leaf.
+13. **OCR crop localisation** (B-57(5)): answered in rev 1.3, a fixed central 768 px crop on the cue
+    (`latency.fast.crop_localise` = 0 ms; section 6 step 4). Left open: the detector time on a 768 px window (M5) and
+    whether head-pointed labels land in the window (M20).
 14. **Hosts to allow** (each would turn extracts into reads): shop.mcrsafety.com, mcrsafety.com, www.mcrsafety.com
     and connect.mcrsafety.com (OG110AF marking, VLT, price, the cord 222 statement), my.arbill.com (marking), www.pishop.us (lines 2-4, B-56), www.adafruit.com (lines 5 and 7),
     www.robotshop.com (line 6), baseus.com (line 8), www.bhphotovideo.com (line 11), www.campmor.com and
@@ -991,7 +1224,8 @@ Not in the $952.44 total. Track them in the next budget review.
 | ≥ 65 W USB-C PD charger (hot swap) | over $1,000 at the worst case (section 4) | $21.49-26.37 | search extracts |
 | Second protector (SF3701) | contingency only (section 5d): added, worst case $998.50; replacing the OG110AF, $980.21 | $14.23 | `data/eye-protection-integration.yaml#eyepro-3m-securefit-3700-otg` |
 | Second head unit for protocol (c) (lab-only G2 A, camera, Tx board, strap, cord, carrier) | only if the site has BSL-2 steps (section 7a) | about $713 at worst-case prices (G2, cord, strap, Camera Module 3, a second U6248 kit, Cat6) plus the site's protector | section 7a |
-| MCR cord 222 on the OG110AF | only if MCR states it was tested with the OG110AF (open questions 4 and 7) | $3.59 (worst case $987.86) | Zoro extract (section 1a) |
+| MCR cord 222 on the OG110AF | only if MCR states it was tested with the OG110AF (open question 7) | $3.59 (worst case $987.86) | Zoro extract (section 1a) |
+| Bollé Override OTG 40054 (protector with in-box cord) replacing line 9 | route (a) not taken in rev 1.3: extracts only, 3 mm fit margin on unpublished measures, cord mass unpublished (section 4) | $9.49-21.00 (worst case $986.98) | search extracts (section 4) |
 | Option B cameras | not adopted (section 3a) | B0471 $129.99; B0290 $49.99-89.99 | `data/lofi-parts.yaml` |
 | **Claude API (Haiku 5.5) at the planned rate** | running cost | see below | `data/software-platforms.yaml#anthropic-claude-haiku-5-5` |
 
