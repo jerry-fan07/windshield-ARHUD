@@ -1,0 +1,223 @@
+{
+ "rationale": "Cycle-3 side lanes: deferred planner candidates whose owned files are new and disjoint from the eight plan items. sim-live-constants is converted to a researcher lane that leaves model.yaml frozen and hands cycle 4 a ready patch.",
+ "items": [
+  {
+   "id": "hifi-registration-sw",
+   "role": "builder",
+   "title": "HiFi registration software on synthetic data before any waveguide is bought: AprilTag pose, SPAAM DLT, side-by-side render, FM-5 analysis",
+   "backlog_ids": [
+    "B-49"
+   ],
+   "targets": [
+    "R-DSP-7 0.504 deg vs 0.3 (performance gap 4.0)",
+    "HiFi pose term 0.20 deg (designs/hifi/params.yaml pose_err_deg)",
+    "critique #12"
+   ],
+   "owned_files": [
+    "build/hifi/registration/"
+   ],
+   "read_first": [
+    "cycles/c003/critique.md (#12)",
+    "designs/hifi/design.md sections 4, 6 (registration error budget), 10 (build steps 4, 6-8), 11 (FM-5)",
+    "designs/hifi/params.yaml (tracking: pose_err_deg 0.20 from data/hifi-parts.yaml#topotag-apriltag-pose-benchmark, calib_err_deg 0.16 from #rcicp-ost-calibration-benchmark; display res and fov)",
+    "data/sensing-compute-power.yaml#luxonis-oak-d-sr (1280 x 800, HFOV 80 deg, VFOV 55 deg)",
+    "data/hifi-parts.yaml#topotag-apriltag-pose-benchmark, #rcicp-ost-calibration-benchmark",
+    "CYCLE.md (Dry runs are not measurements; Rule 5: never touch build/hifi/safety/)"
+   ],
+   "scouts": [],
+   "instructions": "Write the HiFi rev 1.1 registration software so it runs on a workstation or the owned J4012 before the $1,798 of waveguides or the quote-only driver board are bought. Nothing changes a design value this cycle.\n\nOwnership and layout:\n- Write only build/hifi/registration/. Never touch build/hifi/safety/.\n- No __init__.py in build/ or build/hifi/.\n- Tests go in build/hifi/registration/tests/ named test_hifi_reg_*.py. Each inserts build/hifi/registration into sys.path.\n- Use numpy and OpenCV (4.12 is installed here, with cv2.aruco.DICT_APRILTAG_36h11). Skip cleanly if cv2 or aruco is missing.\n\nModules:\n(a) **hifi_tags.py.** AprilTag 36h11 detection and pose.\n    - Use cv2.aruco detection, then solvePnP with SOLVEPNP_IPPE_SQUARE.\n    - Camera intrinsics come from a config whose defaults are the OAK-D SR record (1280 x 800, HFOV 80\u00b0, VFOV 55\u00b0; cite data/sensing-compute-power.yaml#luxonis-oak-d-sr in a comment).\n    - Generate synthetic renders: warp a generated tag into a frame at a known pose at 0.40 m, with a tag size from design.md or, if none is stated, an ASSUMED constant, and add Gaussian pixel noise and blur.\n    - Report the rotation error and the angular registration error of a point 0.40 m from the eye, comparable with the design's pose term (0.20\u00b0).\n(b) **hifi_spaam.py.** SPAAM by DLT: a 3x4 projection from at least 6 (screen point, 3D point) pairs, with Hartley normalisation and the reprojection angle in degrees.\n(c) **hifi_sbs_render.py.** A 3840 x 1200 side-by-side frame for two 1920 x 1200 eyes, with per-eye projection from the display FOV in params, and a world-locked marker at 0.45 m. Compute the disparity and compare it with the analytic value for an IPD constant (ASSUMED 63 mm unless the worker finds a source).\n(d) **hifi_fm5.py.** Motion-to-photon analysis from a CSV of IMU-event timestamps and photodiode onsets (median and p95), with a synthetic fixture.\n\nRules:\n- Every output file begins with the line DRYRUN.\n- Results are synthetic, never measurements. Write no MEASURED: src and edit no params, data or src anywhere.\n- The report compares the synthetic 1 px-noise pose error with the 0.20\u00b0 budget term and says whether the budget looks optimistic for a 16 px/deg tracker. That is a finding for B-44, not a design change.\n\nChecks: `python3 -m pytest -q build/hifi/registration`, then the full suite.\n\nSIDE LANE NOTE (orchestrator, 2026-12-05): this item runs as a side lane next to the eight cycle-3 items in cycles/c003/plan.json. They own designs/lofi/*, designs/hifi/*, data/lofi-parts.yaml, data/hifi-parts.yaml, calc/sources.py, calc/metrics.py, calc/params.py, calc/weargate.py, designs/README.md, requirements/*, assistant/live/, assistant/procedure.py, assistant/sim/reads.py, egress.py, net_benefit.py, untagged.py, live_run.py and build/lofi/. Two calc/ items change the scorer mid-cycle, so any before/after you report runs on a private copy of HEAD (d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d) with only your own files overlaid, and a private ARGLASSES_OUT. Touch only your owned files; never eval/, cycles/, STATE.md or backlog.md. New CYCLE.md rules apply (read CYCLE.md): procedures are rule inputs (Rule 3), dry runs are not measurements (no MEASURED: src from any dry run, mock, replay or bench output; files a dry run writes begin with the line DRYRUN), and build/*/safety/ is user-only.",
+   "acceptance": "1. pytest collects and passes build/hifi/registration/tests without hardware, and the full suite is green.\n2. Tag pose from noise-free synthetic renders at 0.40 m has a rotation error below 0.05\u00b0. The error at 1 px Gaussian noise is reported as mean and p95 over at least 200 renders with a fixed seed.\n3. SPAAM recovers a known projection from 6 or more noise-free pairs with a reprojection angle below 0.05\u00b0, and reports the error at 1 px noise.\n4. The side-by-side disparity for a marker at 0.45 m matches the analytic value within 0.5 px.\n5. The FM-5 analysis recovers a synthetic 30 ms latency within 1 ms.\n6. Every output file begins with DRYRUN. `git status` shows no changed file outside build/hifi/registration/.",
+   "expected_effect": "No score change. Retires critique #12's finding that HiFi registration, render and tool software exists nowhere. It also gives a synthetic check of the 0.20\u00b0 pose term in the 0.504\u00b0 R-DSP-7 budget (gap 4.0), which comes from a TopoTag benchmark on another camera, while the OAK-D SR gives about 16 px/deg. If the synthetic error already exceeds 0.2\u00b0, B-44 learns it before the waveguides are ordered. On HiFi's build trigger, the code is ready for FM-5 on the J4012."
+  },
+  {
+   "id": "lofi-first-article-kit",
+   "role": "researcher",
+   "title": "Instruments and fixtures for LoFi first-article measurements (M1-M28) and the wear-gate records, as citable data records",
+   "backlog_ids": [
+    "B-69",
+    "B-67",
+    "B-48"
+   ],
+   "targets": [
+    "P2 (a) 'instrument' field must resolve to a data/ record (none exist)",
+    "P5 wear gate M12-HF (\u00a79.10 headform, 1.5 mm rod)",
+    "design.md section 6 tools unpriced (P10 separate tools total)"
+   ],
+   "owned_files": [
+    "research/lofi-first-article-kit.md",
+    "data/lofi-first-article-kit.yaml"
+   ],
+   "read_first": [
+    "designs/lofi/design.md sections 6 and 8 (tools list; M1-M28)",
+    "cycles/c003/rule-review/P2.md (record field 'instrument'), P5.md (LoFi wear-gate tests), P10.md (tools as a separate total)",
+    "research/eye-protection-integration.md (M12 revised, \u00a79.10 headform note)",
+    "data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text",
+    "research/pilot-protocol.md (equipment lists) and data/pilot-protocol.yaml",
+    "backlog.md B-69, B-67, B-48",
+    "data/README.md (record schema), research/README.md"
+   ],
+   "scouts": [
+    "Headform and fixtures for the Z87.1-2020 \u00a79.10 lateral-coverage check with a 1.5 mm rod (read \u00a79.10 and its headform reference on law.resource.org, plus data/eye-protection-integration.yaml#eyepro-ansi-isea-z87-1-2020-text): which headform the standard specifies (for example EN 168 or ISO 18526 Alderson-type), where one can be bought or borrowed (test-equipment vendors, price, lead time), whether a retail mannequin head is an accepted stand-in (cite, or say no source settles it), and a buyable 1.5 mm steel rod or drill blank with price. Give URLs or mark UNVERIFIED.",
+    "Electrical and timing instruments for M1, M2, M15-M17 and M22: a USB-C inline power meter with PC logging (sampling rate, voltage and current resolution, max current, PD support), a photodiode module plus a low-cost USB oscilloscope or logic analyser for photon-onset timing, the frame interval of common phone 240 fps slow-motion modes, and a USB thermocouple or IR thermometer. For each give US seller URL, price and the spec lines that matter, from readable pages where possible.",
+    "Optical and mechanical instruments for M7-M14, M20, M21 and M24: a 0.1 g (or 0.01 g) pocket scale with calibration weight, digital calipers (resolution and accuracy), a lux meter with a stated accuracy class (for example JIS C 1609 or DIN 5032-7), a luminance (spot) meter or a calibrated low-cost alternative for about 1,000 cd/m2 microLED text (say 'none under $300' if so), and a digital inclinometer or angle gauge with \u00b10.1-0.2\u00b0 accuracy. US seller URL, price and specs for each.",
+    "Acoustic set-up for M19 (ASR at 60, 65, 75 and 85 dBA) and the B-69 pilot items: a Type 2 (IEC 61672-1 class 2) sound level meter with A-weighting, a source of recorded aircraft-hangar or maintenance noise with stated levels or spectra (an open dataset, a NASA or FAA report, or a standard noise file), a playback speaker able to reach 85 dBA at 1 m, a USB microphone, a camera clamp arm, a 2 TB portable SSD and printable AprilTag 36h11 label sheets. US seller URL and price for each, and the dataset licence for the noise recordings."
+   ],
+   "instructions": "Goal: make the LoFi first-article measurements and the user's wear-gate records executable on delivery day.\n- The P2 measurement-record rule requires an `instrument` field that resolves to a data/ record id (cycles/c003/rule-review/P2.md). No instrument record exists today.\n- design.md section 6 lists the tools as 'not priced', and P10 wants tools shown as a separate total.\n- The P5 wear gate needs M12-HF: a 1.5 mm rod at the six \u00a79.10 positions on a headform. The headform's source and price are unknown (research/eye-protection-integration.md, M12 revised).\n\nWrite data/lofi-first-article-kit.yaml, a NEW file following the data/README.md schema.\n- Each record: id `kit-<slug>`, category, name, vendor, price_usd, price_src, seen (2026-12-05), availability, specs, and notes naming the M-ids it serves and whether it is a tool or a part.\n- price_src is a read page URL, or `UNVERIFIED: search extract of <URL> (seen 2026-12-05)`.\n- Specs are each {v, src}: accuracy, range, resolution, sampling rate, class. No bare numbers.\n- Cover at least:\n  - USB-C logging power meter (M15-M17);\n  - photodiode plus scope or logic analyser, or the phone 240 fps method (M1);\n  - 0.1 g scale (M7-M11) and digital calipers (M12);\n  - lux meter (M13) and luminance meter, or a stated null (M24);\n  - Type 2 sound level meter, playback speaker and a hangar-noise source with its levels and licence (M19);\n  - inclinometer (M20) and temperature probe (M22);\n  - the \u00a79.10 headform and the 1.5 mm rod (M12-HF);\n  - B-69's pilot items: USB microphone, clamp arm, 2 TB SSD, AprilTag label sheets.\n\nWrite research/lofi-first-article-kit.md following research/README.md (summary, findings, sources with dates, confidence tags). It needs:\n- a table per M-id in design.md section 8: the instrument record id, cost, whether the measurement needs the delivered kit first, and whether it needs people;\n- the total tools cost as a separate line (P10), and which M-ids remain blocked for lack of buyable equipment;\n- the headform answer: what \u00a79.10 specifies and whether a mannequin head is acceptable (cite), or ASSUMED, naming what would settle it (a lab or the site safety officer).\n\nNever invent a product, price or URL. Mark unknowns 'ASSUMED: <what would replace it>'.\n\nDo not edit designs/, other data files or research/INDEX.md; the integrator rebuilds the index.\n\nChecks: the YAML parses, and `python3 -m calc.sources` reports 0 errors.\n\nSIDE LANE NOTE (orchestrator, 2026-12-05): this item runs as a side lane next to the eight cycle-3 items in cycles/c003/plan.json. They own designs/lofi/*, designs/hifi/*, data/lofi-parts.yaml, data/hifi-parts.yaml, calc/sources.py, calc/metrics.py, calc/params.py, calc/weargate.py, designs/README.md, requirements/*, assistant/live/, assistant/procedure.py, assistant/sim/reads.py, egress.py, net_benefit.py, untagged.py, live_run.py and build/lofi/. Two calc/ items change the scorer mid-cycle, so any before/after you report runs on a private copy of HEAD (d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d) with only your own files overlaid, and a private ARGLASSES_OUT. Touch only your owned files; never eval/, cycles/, STATE.md or backlog.md. New CYCLE.md rules apply (read CYCLE.md): procedures are rule inputs (Rule 3), dry runs are not measurements (no MEASURED: src from any dry run, mock, replay or bench output; files a dry run writes begin with the line DRYRUN), and build/*/safety/ is user-only.",
+   "acceptance": "1. data/lofi-first-article-kit.yaml holds at least 12 `kit-*` records, each with price_usd and price_src (a read URL or an UNVERIFIED search extract) and specs as {v, src}, with no bare numbers.\n2. Every M-id in designs/lofi/design.md section 8 that needs an instrument maps to a record id, or is marked 'no buyable instrument found' with the reason.\n3. The \u00a79.10 headform and 1.5 mm rod question is answered with a source, or marked ASSUMED naming what would settle it.\n4. The total tools cost is stated separately from parts.\n5. The YAML parses, `python3 -m calc.sources` reports 0 errors, and no file outside the two owned files changed.",
+   "expected_effect": "No score change. Removes a hidden blocker: P2-valid measurement records need instrument records, and none existed. Prices the unpriced tools (design.md section 6; P10's separate total). Makes the LoFi wear-gate test M12-HF executable by the user once the kit arrives. Also feeds B-69 (pilot readiness) and B-48 (first-article measurements)."
+  },
+  {
+   "id": "captaincook4d-replay",
+   "role": "engineer",
+   "title": "Replay the engine on CaptainCook4D's real step timelines and task graphs (first real-timeline evidence)",
+   "owned_files": [
+    "assistant/replay/",
+    "assistant/tests/test_replay_captaincook.py"
+   ],
+   "backlog_ids": [],
+   "read_first": [
+    "assistant/engine.py",
+    "assistant/procedure.py",
+    "assistant/sim/perception.py",
+    "assistant/procedures/real/README.md",
+    "research/pilot-protocol.md",
+    "data/error-base-rates.yaml",
+    "cycles/c003/critique.md"
+   ],
+   "scouts": [
+    "CaptainCook4D annotations (github.com/CaptainCook4D/annotations, MIT): exact fields of annotation_json/error_annotations.json and the task_graphs/*.json schema; the time units; how skipped steps are encoded (start -1?); and whether annotation step ids equal the task-graph node ids for every activity. Answer from the cloned files.",
+    "Which other public egocentric procedural corpora have per-step timestamps AND error labels with downloadable annotations (EgoPER, IndustReal, HoloAssist, Assembly101 mistakes)? Give for each the licence, download host, annotation format, and number of error and normal recordings."
+   ],
+   "targets": [
+    "R-AI-4",
+    "R-AI-5",
+    "R-AI-6",
+    "critique #13",
+    "critique #17",
+    "G4"
+   ],
+   "instructions": "Give the program its first measurement on real human step timelines.\n\nData handling.\n- `git clone --depth 1 https://github.com/CaptainCook4D/annotations` into a cache OUTSIDE the repo: `$ARGLASSES_CACHE` or `~/.cache/arglasses/captaincook4d`.\n- Treat it as untrusted data: parse JSON only and never import or execute anything from it. Never commit corpus files.\n- Record the commit hash and the MIT licence in `assistant/replay/README.md`.\n\nBuild `assistant/replay/captaincook.py` (plus `__init__.py`).\n(1) Load the 24 task graphs ({steps, edges [pred, succ]}, node 0 = START) and `error_annotations.json`.\n- Map by ids, never by description text: annotation step ids are graph node ids. A text-overlap matcher got 18 of 384 right in a planner probe.\n(2) Build an in-memory `assistant.procedure.Procedure` per activity. Do not write YAML, and do not edit procedure.py.\n- Variant L (linear): the steps in the corpus's canonical order (`step_idx` order or the recipe order, documented). Each step's `verify` lists its DAG predecessors.\n- Variant D (DAG-aware): the same procedure, but the replay starts each step on its own true start time, so legal reorders do not look like skips.\n- Every step gets severity 3 unless the corpus says otherwise.\n(3) Feed the engine from the real timelines, ignoring video.\n- Oracle feed: step_start and step_seen at the annotated times.\n- Design feeds per tier: voice compliance, step-recogniser recall, fp_per_min and delay taken from `designs/<tier>/params.yaml` (LoFi recall 0.433; HiFi 0.816, delay 20.4 s), sampled over the real timelines with a fixed seed. Reuse perception.py read-only if convenient.\n(4) Map the error tags to what the engine can see:\n- Missing Step \u2192 omission;\n- Order \u2192 wrong_order/sequence;\n- Measurement, Timing, Temperature, Preparation, Technique \u2192 'not visible to structure'.\n- Report the visible share.\n\nCLI: `python3 -m assistant.replay.captaincook --tier lofi|hifi --feed oracle|design --variant L|D`. Write `assistant/replay/RESULTS.md`, whose FIRST LINE is `DRYRUN` (replay output rule). Report:\n- false ASKs/h and ALERTs/h on the 164 normal recordings, with Garwood 95% bounds;\n- per-tag recall and before-commit, with Wilson CIs, for Missing Step and Order;\n- the share of normal recordings whose executed order differs from the canonical order (gap G4) and the false ASKs that this causes in L vs D;\n- the anchor: a crude planner prototype gave about 3.3 false ASKs/h on normal recordings (oracle feed, DAG-predecessor gates). Explain any difference.\n\nRules.\n- No parameter is tuned on this corpus (critique #17). If you tune anything, split by participant id, 50/50 held out, and report held-out only.\n- No scored row and no eval/ edit; this output is unscored evidence for P4a and the critique #13 step-recogniser ablation.\n- The test uses a small inline fixture: one 5-node graph and three synthetic recordings (normal, missing step, legal reorder). It needs no network.\n\nSIDE LANE NOTE (orchestrator, 2026-12-05): this item runs as a side lane next to the eight cycle-3 items in cycles/c003/plan.json. They own designs/lofi/*, designs/hifi/*, data/lofi-parts.yaml, data/hifi-parts.yaml, calc/sources.py, calc/metrics.py, calc/params.py, calc/weargate.py, designs/README.md, requirements/*, assistant/live/, assistant/procedure.py, assistant/sim/reads.py, egress.py, net_benefit.py, untagged.py, live_run.py and build/lofi/. Two calc/ items change the scorer mid-cycle, so any before/after you report runs on a private copy of HEAD (d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d) with only your own files overlaid, and a private ARGLASSES_OUT. Touch only your owned files; never eval/, cycles/, STATE.md or backlog.md. New CYCLE.md rules apply (read CYCLE.md): procedures are rule inputs (Rule 3), dry runs are not measurements (no MEASURED: src from any dry run, mock, replay or bench output; files a dry run writes begin with the line DRYRUN), and build/*/safety/ is user-only.",
+   "acceptance": "(a) `assistant/tests/test_replay_captaincook.py` passes offline on the inline fixture:\n  - a missing step yields an ASK at a successor's gate;\n  - a legal reorder yields no sequence ALERT in variant D;\n  - in variant L the same reorder's false ASKs are counted;\n  - an ast/grep check shows nothing is imported from the corpus path.\n(b) `assistant/replay/RESULTS.md` starts with the line DRYRUN. It tabulates both tiers \u00d7 {oracle, design} \u00d7 {L, D}: false ASKs/h on the normal recordings with Garwood bounds, Missing Step and Order recall and before-commit with Wilson CIs, the visible-tag share and the reorder share.\n(c) The README records the corpus commit hash, the licence and the cache path. No corpus file is in git.\n(d) Full suite green.",
+   "expected_effect": "No scored row moves. It retires the 'no real sessions' blind spot for step tracking with the first numbers from 164 normal + 220 error real recordings: false-ASK load on real timelines (anchor about 3.3/h), missing-step and order recall under each tier's recogniser, and the measured cost of partial orders (G4). This is direct input to the P4a scored real set and to critique #13."
+  },
+  {
+   "id": "ppocr-procedure-strings-bench",
+   "role": "builder",
+   "title": "B-64 (part): bench the designs' OCR family (PP-OCR) on the procedures' own labels and lookalikes; rerun the four matchers",
+   "owned_files": [
+    "bench/ppocr.py",
+    "bench/tests/test_ppocr.py",
+    "bench/PPOCR.md",
+    "bench/results/ppocr/",
+    "bench/requirements.txt"
+   ],
+   "backlog_ids": [
+    "B-64",
+    "B-29"
+   ],
+   "read_first": [
+    "bench/README.md",
+    "bench/LOOKALIKE.md",
+    "bench/lookalike.py",
+    "bench/render.py",
+    "bench/decode.py",
+    "bench/stats.py",
+    "designs/lofi/params.yaml",
+    "designs/hifi/params.yaml"
+   ],
+   "scouts": [
+    "Can PP-OCRv5 (mobile) or PP-OCRv4 recognition run on CPU from pip alone (rapidocr-onnxruntime 1.4.4 bundles PP-OCRv4 ONNX models; rapidocr 3.x; paddleocr)? Which model files does each fetch, and from which hosts?",
+    "What recognition accuracy do PP-OCRv4 vs PP-OCRv5 report on small, low-resolution or mixed-case text, and what is the documented v4 \u2192 v5 gain? Give official benchmark tables with URLs."
+   ],
+   "targets": [
+    "R-AI-4",
+    "R-AI-6",
+    "B-64",
+    "critique #2 matcher choice"
+   ],
+   "instructions": "The OCR constants and the silent-confirm/false-alarm findings come from Tesseract, but both designs read text with PaddleOCR (LoFi PP-OCRv5 ncnn, HiFi PP-OCRv6). Bench the PP-OCR family on the same rendered cells.\n\n(1) Install.\n- Install `rapidocr-onnxruntime==1.4.4` (14.9 MB wheel with PP-OCRv4 ONNX models) and pin it in `bench/requirements.txt`.\n- If a scout shows that v5 mobile models install from pip-reachable hosts, add them as a second column.\n- Label every result with the model version actually run. PP-OCRv4 is a proxy for v5/v6; say so.\n- Run nothing from a download except the pip package itself.\n\n(2) `bench/ppocr.py` reuses the existing render and degrade pipeline read-only: `bench/render.py`, `bench/lookalike.py` `label_pairs()`, `value_cases()`, `design_px()`, `stream_px()`. Run PP-OCR on:\n- the 17 lookalike pairs (both strings of each pair);\n- the value display formats;\n- each at LoFi design px, HiFi design px and stream px;\n- clean and one degrade setting already used by the bench;\n- n \u2265 200 per cell, with deterministic seeds via `sample_rng`.\n\n(3) Apply the four matchers (exact, norm, lev1, aware) to the PP-OCR reads. Report per class:\n- any-wrong read rate;\n- silent-confirm rate (the lookalike accepted as the expected string);\n- false-alarm rate (the expected string rejected);\n- all with Wilson 95% CIs.\nAlso put the Tesseract results already in `bench/results/lookalike.json` side by side. In particular, does `exact` still reject S1/S2 in about 55.9% of design frames?\n\n(4) Write `bench/results/ppocr/*.json` and `bench/PPOCR.md`: method, versions, CPU time per crop, tables, and a one-line recommendation of the matcher for the live attributor.\n\n(5) Do not change model.yaml or the simulator. State in PPOCR.md which constants (e.g. misread_base, ocr_logistic_width_px) these results would re-derive, for a later B-29 item.\n\n(6) Keep it to one session: if the time budget bites, drop the degrade setting before reducing n below 200.\n\nSIDE LANE NOTE (orchestrator, 2026-12-05): this item runs as a side lane next to the eight cycle-3 items in cycles/c003/plan.json. They own designs/lofi/*, designs/hifi/*, data/lofi-parts.yaml, data/hifi-parts.yaml, calc/sources.py, calc/metrics.py, calc/params.py, calc/weargate.py, designs/README.md, requirements/*, assistant/live/, assistant/procedure.py, assistant/sim/reads.py, egress.py, net_benefit.py, untagged.py, live_run.py and build/lofi/. Two calc/ items change the scorer mid-cycle, so any before/after you report runs on a private copy of HEAD (d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d) with only your own files overlaid, and a private ARGLASSES_OUT. Touch only your owned files; never eval/, cycles/, STATE.md or backlog.md. New CYCLE.md rules apply (read CYCLE.md): procedures are rule inputs (Rule 3), dry runs are not measurements (no MEASURED: src from any dry run, mock, replay or bench output; files a dry run writes begin with the line DRYRUN), and build/*/safety/ is user-only.",
+   "acceptance": "(a) `bench/results/ppocr/` holds JSON with n \u2265 200 per cell for the 17 pairs \u00d7 3 sizes (\u00d7 the degrade setting if run). Each cell has model version, seeds, any-wrong, silent-confirm and false-alarm per matcher, and Wilson CIs.\n(b) `bench/PPOCR.md` compares PP-OCR with Tesseract per class, including the S1/S2 exact-reject figure, and names the recommended matcher.\n(c) `bench/tests/test_ppocr.py` passes. It skips cleanly via importorskip when the OCR package is absent. When the package is present, one rendered label at a large size is read correctly.\n(d) The existing bench tests and the full suite are green. Nothing outside the owned files changes.",
+   "expected_effect": "The text channel's misread and lookalike behaviour gets evidence from the designs' own OCR family instead of Tesseract. Either it confirms that the short-code false alarms carry over or it retires them, and it fixes the matcher choice for the live attributor. It feeds a later B-29 re-derivation of misread_base. No scored row moves this cycle."
+  },
+  {
+   "id": "wrong-well-catch-path-research",
+   "role": "researcher",
+   "title": "Research a sourced catch path for wrong-well errors (wrong_well_mm recall 0) and specify a simulator channel",
+   "owned_files": [
+    "research/wrong-well-catch.md",
+    "data/wrong-well-catch.yaml"
+   ],
+   "backlog_ids": [],
+   "read_first": [
+    "cycles/c003/critique.md",
+    "cycles/c003/rule-review.md",
+    "research/wetlab-domain.md",
+    "data/wetlab-domain.yaml",
+    "data/perception-channels.yaml",
+    "assistant/procedures/wl1_qpcr.yaml",
+    "assistant/sim/perception.py",
+    "eval/sim_lofi.json",
+    "research/README.md"
+   ],
+   "scouts": [
+    "What are published rates of wrong-well / plate-position errors in manual plate pipetting, and what catch or reduction rates do light-guided plate-map aids report (e.g. WellLit, Pipette Pilot, LED well-guidance systems)? Give numbers with study design.",
+    "Can a camera detect well filling or wrong-well dispensing, e.g. with dyed master mix, colorimetric fill detection or tip-position tracking over a plate? Give accuracy figures, resolution or distance, and lighting conditions.",
+    "With multichannel pipettes, how do column or row offset errors arise, and what checks are used (column counting, plate orientation marks)? Give SOP or human-factors sources.",
+    "Which commercial pipetting guidance or verification products (barcode plate tracking, camera-verified pipetting) publish error-reduction or detection figures, and at what price class?"
+   ],
+   "targets": [
+    "R-AI-4",
+    "R-AI-5",
+    "critique #6",
+    "P9(d)"
+   ],
+   "instructions": "wrong_well_mm recall is 0 in both tiers, yet wrong_well is 0.74 of expected errors per run (critique #6). P9 made the WL-1 wrong_well_mm path (c* = 0) a design backlog item. Find out what could really catch these errors and turn it into a channel spec the simulator could adopt.\n\nUse the 4 scouts and your own searches. Write `research/wrong-well-catch.md` in the house research-note style (see research/README.md):\n(1) Mechanisms. How wrong-well errors happen: single vs multichannel, plate rotation, column offsets, double-loads, skipped wells. Give real rates.\n(2) Catch paths, ranked by sourced detection rate and cost: light-guided plate maps, dyed mixes with camera fill detection, tip-position tracking, barcode/plate-map software, a second-person check.\n- For each: hit rate, false-alarm rate, latency (before or after commit), and what the head-worn camera at each design's resolution could plausibly see (well pitch 9 mm / 4.5 mm vs the designs' pixel budget; read designs/*/params.yaml).\n(3) A simulator channel spec. The 'wells' channel already exists: LoFi sigma 9.7, HiFi 2.89, well_alerts false.\n- Give the evidence it needs, the parameters as {v, src} records in your new `data/wrong-well-catch.yaml`, how wrong_well_mm and wrong_well_tpl would map to it, and the expected recall range.\n- Mark every unknown `ASSUMED: <replacement>`.\n(4) Open questions and a bench or pilot measurement that would replace each ASSUMED value.\n\nDo not edit designs, model.yaml, perception.py or other data files. Do not edit research/INDEX.md; note in your report that the integrator should rerun make_index.py.\n\nSIDE LANE NOTE (orchestrator, 2026-12-05): this item runs as a side lane next to the eight cycle-3 items in cycles/c003/plan.json. They own designs/lofi/*, designs/hifi/*, data/lofi-parts.yaml, data/hifi-parts.yaml, calc/sources.py, calc/metrics.py, calc/params.py, calc/weargate.py, designs/README.md, requirements/*, assistant/live/, assistant/procedure.py, assistant/sim/reads.py, egress.py, net_benefit.py, untagged.py, live_run.py and build/lofi/. Two calc/ items change the scorer mid-cycle, so any before/after you report runs on a private copy of HEAD (d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d) with only your own files overlaid, and a private ARGLASSES_OUT. Touch only your owned files; never eval/, cycles/, STATE.md or backlog.md. New CYCLE.md rules apply (read CYCLE.md): procedures are rule inputs (Rule 3), dry runs are not measurements (no MEASURED: src from any dry run, mock, replay or bench output; files a dry run writes begin with the line DRYRUN), and build/*/safety/ is user-only.",
+   "acceptance": "(a) `research/wrong-well-catch.md` gives, for at least 4 catch paths, a sourced hit rate (or ASSUMED with a replacement), cost class and timing relative to commit.\n(b) `data/wrong-well-catch.yaml` records follow the data schema: every number is {v, src}, and URLs resolve to the cited page.\n(c) The channel spec names its parameters, the mapping for wrong_well_mm and wrong_well_tpl, and an expected recall range for each tier with the arithmetic shown.\n(d) No file outside the two owned paths changes, and calc.sources reports 0 errors on the new data file.",
+   "expected_effect": "No scored row moves this cycle. It turns the largest error mass with zero recall (wrong_well, 0.74 of expected errors per run) from a blind spot into a sourced, design-ready channel spec, so a designer or engineer item can lift wrong_well_mm recall above 0 in cycle 4 on evidence rather than assumption."
+  },
+  {
+   "id": "sim-live-constants",
+   "role": "researcher",
+   "title": "Source the four live ASSUMED simulator constants (in_view_display, assoc_err, asr_ok_over_spec, cue_lead_frac): records and a ready model.yaml patch for cycle 4 (B-28 part 1)",
+   "backlog_ids": [
+    "B-28",
+    "B-66"
+   ],
+   "targets": [
+    "sim_model_grade 0.267 (caps R-AI-4..8 evidence at 0.41 / 0.42)",
+    "R-AI-4/5/6 evidence gaps 3.5 / 3.5 / 2.6 (LoFi), R-AI-6 2.6 (HiFi)",
+    "cycle-4 model.yaml owner (P4b switch item) applies the patch"
+   ],
+   "owned_files": [
+    "research/sim-live-constants.md",
+    "data/sim-live-constants.yaml"
+   ],
+   "read_first": [
+    "cycle/BRIEF.md",
+    "CYCLE.md",
+    "assistant/sim/model.yaml",
+    "assistant/sim/perception.py",
+    "assistant/sim/run.py",
+    "calc/sources.py",
+    "calc/metrics.py",
+    "cycles/c002/bench-to-model.md",
+    "cycles/c001/sim-model-constants.md",
+    "cycles/c003/rule-review/P4.md",
+    "research/perception-channels.md",
+    "research/display-human-factors.md",
+    "research/procedural-error-detection-ai.md",
+    "data/perception-channels.yaml"
+   ],
+   "scouts": [
+    "IN_VIEW_DISPLAY. Read how assistant/sim/perception.py uses in_view_display: the chance a handheld or bench instrument display, such as a pipette counter, balance or torque wrench, is inside a head-mounted camera's frame when the wearer reads it. Find primary sources on two things:\n- eye-in-head and head pitch when reading a handheld or near display (gaze below the head axis), for example smartphone or handheld reading studies and egocentric gaze datasets (Ego4D, EGTEA Gaze+, Aria Everyday);\n- the share of fixations on hand-held objects that fall inside a head camera's field.\nThe existing in_view constant derives from an eye-in-head SD of 12.1 / 8.0 deg; reuse that method if a vertical-offset source exists. Give URLs (arxiv.org, pmc via the NCBI API and jov are allowed, see BRIEF), tables and pages, and quotes.",
+    "ASSOC_ERR. Read how perception.py uses assoc_err: the per-read chance a confirmed label is attributed to a neighbouring item. Find primary sources for a rate of attributing a recognised object or label to the wrong one of several adjacent items in egocentric or hand-held video. Examples:\n- active-object or hand-object association errors (100DOH, EPIC-KITCHENS VISOR, HOI4D);\n- barcode or label association errors in picking, or scanning near neighbouring items;\n- wrong-item scanning rates in pharmacy or warehouse studies.\nGive the number, its definition, the table or page and the quote.",
+    "ASR_OK_OVER_SPEC. Read how perception.py and model.yaml use asr_ok_over_spec (command recognition success when the setting noise exceeds the design's declared ASR limit) and asr_ok_in_spec (limit defined at +6 dB SNR at the mic, cycles/c003/rule-review/P8.md rule 2b). Find primary measurements of small-vocabulary command or keyword recognition accuracy against SNR below about +6 dB, for example 0 dB and -5 dB. Candidates: Speech Commands or KWS papers with additive noise, Whisper or other ASR robustness studies at fixed SNR, and NASA or DTIC speech-in-noise work on ntrs.nasa.gov or apps.dtic.mil. Give the curve points, conditions, URL, table and quote.",
+    "CUE_LEAD_FRAC. Read how run.py and perception.py use cue_lead_frac: the share of a step by which a pre-cue must appear before the error to count as timely. Find primary sources on how far ahead of an action a procedural cue or reminder must arrive to prevent an omission or wrong action. Candidates:\n- prospective-memory and interruption studies (Loft 2013 and similar);\n- just-in-time cueing in assembly or AR instructions (Lange 2023 is already used for cue_prevention);\n- alerting lead times in human-factors literature.\nGive the number, the task setting, the URL and page, and the quote."
+   ],
+   "instructions": "Goal. Prepare an honest model-grade gain for the four live ASSUMED simulator constants: read primary sources, write data records and the exact mapping, and hand cycle 4's model.yaml owner a ready patch. THIS CYCLE NOBODY EDITS assistant/sim/model.yaml (the planner froze the simulator so grading-hygiene's read-set proxy test, live attribution and the P6/P9 reports build against a stable sim). You own only research/sim-live-constants.md and data/sim-live-constants.yaml.\n- The four constants are in_view_display, assoc_err, asr_ok_over_spec and cue_lead_frac.\n- They are graded 0 today. They are live under the cycle-2 sensitivity run in cycles/c002/bench-to-model.md, so the gain survives the planned B-46 sensitivity weighting.\n- Read the header of assistant/sim/model.yaml for the src forms:\n  - a URL only if the primary source states the number for the simulator's own quantity;\n  - otherwise `derived:` with the mapping written out;\n  - a value picked inside a bracket counts as ASSUMED.\n\nSteps.\n(1) For each constant, read exactly what the code does with it in perception.py and run.py, so that the mapping targets the simulator's quantity.\n(2) Using the scouts' sources, re-read each decisive number yourself from the primary page with curl, WebFetch or the NCBI API.\n- Write the src as `derived: <formula with numbers> (<URL> <table or page>)` and put caveats in the note.\n- If the mapped value differs from the current v, propose the new v in the patch (do not edit model.yaml).\n- If no honest mapping exists, keep ASSUMED and list the sources you checked in the note.\n- You may put source records (with URL srcs) in the new data/sim-live-constants.yaml and cite them as data/sim-live-constants.yaml#<id>.<key>; a derived spec still grades 0.5.\n(3) Fix the p_notice note to read 54/60 (PMC3252590), from B-66. Change no value.\n\nDo not:\n- touch the inert constants f_still, defocus_px_factor, misread_base, blur_frac_max or ocr_logistic_width_px. Re-sourcing inert constants is the B-46 loophole named in cycles/cycle-002.md;\n- add or remove a top-level key: it changes the grade denominator, and P3(3) makes procedure validate reject check keys that equal model.yaml top-level keys;\n- change the ASK-compliance rule. P4c in cycles/c003/rule-review/P4.md requires B-60's sourced base rates first;\n- edit perception.py, run.py or any procedure.\n\nRule 3: every changed constant needs a Rules-changes draft in your report. Run before/after on a private HEAD copy with only your files overlaid:\n  d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d; copy your files; cd $d/arglasses; export ARGLASSES_OUT=$(mktemp -d); python3 -m assistant.sim.run --runs 100 && python3 -m eval.score --quiet\n100 runs, seed 7, both tiers. Report:\n- sim_model_grade;\n- score and claimed;\n- R-AI-4..8;\n- sensitivity.ask_probability_matching.recall;\n- asks/h.\nRun a +/-50% sensitivity of each changed constant on R-AI-4/5/8 for both tiers.\n\nChecks:\n- python3 -m calc.sources: 0 errors;\n- the YAML loads;\n- python3 -m pytest -q is green, including assistant/tests/test_sim*.py and test_sim_honesty.py.\n\nDeliverable instead of a model.yaml edit: research/sim-live-constants.md holds (a) per constant the code path, the sources read, the mapping and the verdict (derived / URL / stays ASSUMED); (b) a section 'Proposed model.yaml patch' with the exact replacement YAML for each changed constant (v, src, note), citing data/sim-live-constants.yaml#<id>.<key> where useful; (c) the Rules-changes draft with the private before/after (patch applied in the private copy only) and the +/-50% sensitivity. The p_notice note fix (B-66) also goes into the patch.\n\nSIDE LANE NOTE (orchestrator, 2026-12-05): this item runs as a side lane next to the eight cycle-3 items in cycles/c003/plan.json. They own designs/lofi/*, designs/hifi/*, data/lofi-parts.yaml, data/hifi-parts.yaml, calc/sources.py, calc/metrics.py, calc/params.py, calc/weargate.py, designs/README.md, requirements/*, assistant/live/, assistant/procedure.py, assistant/sim/reads.py, egress.py, net_benefit.py, untagged.py, live_run.py and build/lofi/. Two calc/ items change the scorer mid-cycle, so any before/after you report runs on a private copy of HEAD (d=$(mktemp -d); git archive HEAD arglasses | tar -x -C $d) with only your own files overlaid, and a private ARGLASSES_OUT. Touch only your owned files; never eval/, cycles/, STATE.md or backlog.md. New CYCLE.md rules apply (read CYCLE.md): procedures are rule inputs (Rule 3), dry runs are not measurements (no MEASURED: src from any dry run, mock, replay or bench output; files a dry run writes begin with the line DRYRUN), and build/*/safety/ is user-only.",
+   "acceptance": "(0) assistant/sim/model.yaml is unchanged in the repository; every change is a proposed patch in research/sim-live-constants.md. (1) In the proposed patch, at least 2 of the 4 constants carry a `derived:` src or a URL. Each must name the read primary source (URL plus table or page) and spell out the mapping to the simulator's quantity. Any constant not re-sourced stays ASSUMED and its note lists the sources searched.\n(2) The inert constants and the top-level key set are unchanged. No ASK-compliance rule is added.\n(3) sim_model_grade is reported before and after.\n(4) A Rules-changes draft covers every changed constant. It gives old and new v and src, plus private before/after for both tiers: score, claimed, R-AI-4..8, ask_probability_matching recall and asks/h. It includes the +/-50% sensitivity.\n(5) calc.sources reports 0 errors and pytest is green.",
+   "expected_effect": "About +0.4 LoFi and +0.3 HiFi score per live constant moved from ASSUMED (0) to a confirmed derived mapping (0.5). Private probe: two constants give 66.2 / 60.1, all four give 67.0 / 60.7. On top of that, the new values move the simulated R-AI rows, and the direction is unknown. Claimed changes only through those value moves."
+  }
+ ],
+ "deferred": []
+}

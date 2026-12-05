@@ -64,9 +64,13 @@ stable; never reuse one. Format: `B-<n>` | role | item | acceptance. Reports nam
 
 ## In progress (side lane, outside the cycle workflow; planners must not assign these files)
 
-None. silent-confirm-bench landed on 2026-12-05, after the cycle-2 integration (see Done), so its files
-(`bench/lookalike.py`, `bench/tests/test_lookalike.py`, `bench/results/lookalike.*`,
-`bench/results/raw/lookalike.csv.gz`, `bench/LOOKALIKE.md`) are free to assign.
+Cycle-3 side lanes (spec: `cycles/c003/side_items.json`), launched 2026-12-05 next to the eight plan items:
+- `hifi-registration-sw` (builder; B-49): `build/hifi/registration/`
+- `lofi-first-article-kit` (researcher; B-69, B-67, B-48): `research/lofi-first-article-kit.md`, `data/lofi-first-article-kit.yaml`
+- `captaincook4d-replay` (engineer; no backlog id): `assistant/replay/`, `assistant/tests/test_replay_captaincook.py`
+- `ppocr-procedure-strings-bench` (builder; B-64, B-29): `bench/ppocr.py`, `bench/tests/test_ppocr.py`, `bench/PPOCR.md`, `bench/results/ppocr/`, `bench/requirements.txt`
+- `wrong-well-catch-path-research` (researcher; no backlog id): `research/wrong-well-catch.md`, `data/wrong-well-catch.yaml`
+- `sim-live-constants` (researcher; B-28, B-66): `research/sim-live-constants.md`, `data/sim-live-constants.yaml`
 
 ## Done
 
