@@ -1,0 +1,46 @@
+{
+ "id": "bench-to-model",
+ "role": "analyst",
+ "title": "Bench to model (B-15): red-team the unreviewed B-14 bench, then source misread_base, blur_frac_max, ocr_logistic_width_px, barcode_min_ppm and defocus_px_factor from it",
+ "status": "done",
+ "report": "cycles/c002/bench-to-model.md",
+ "done": true,
+ "quality": 4,
+ "counts": {
+  "confirmed": 42,
+  "refuted": 7,
+  "unverifiable": 5
+ },
+ "summary": "I took the B-14 bench review and three red-team lenses and fixed the model accordingly. blur_frac_max (0.38) and ocr_logistic_width_px (now 0.36, refitted on the no-whitelist pipeline with an explicit class substitution) stay derived from the bench. misread_base goes back to ASSUMED at 0.017 because no bench class matches the procedures' mostly mixed-case labels and the engine counts any wrong string. Model grade is 0.200 -> 0.267 (the worker reported 0.300). R-AI-4..8 and the sim outputs are byte-identical before and after, so the score change (LoFi 64.7 -> 65.5, HiFi 59.7 -> 60.2) is evidence weight only. Every constant now carries a live-tree inert/live statement, and the report has the full bench verdict table, the defects list, and B-4/B-29 follow-ups.",
+ "rule_changes": [
+  "blur_frac_max 0.3 -> 0.38: ASSUMED -> derived from bench/results/ocr_degrade.json (lot+pn / adapt-format / motion_h and motion_v at h 12/16/24 px, half_point.level, median 0.383), with a capitals-and-digits-only caveat. Inert: byte-identical sim outputs at 0.19 and 0.57. R-AI-4..8 before = after on both tiers (LoFi 0.819/0.700/0.91/3.68/0.725, HiFi 0.848/0.774/0.60/3.59/0.798).",
+  "ocr_logistic_width_px 2.0 -> 0.36 (worker had 0.27): ASSUMED -> derived from bench/results/ocr_main.json (sans / pn / adapt-stock at h 4-16 px, refitted in the simulator's form; w 0.358 [0.28, 0.42], h50 5.30, GOF p 0.52). Mapped by pipeline (PP-OCR upscales and has no whitelist), class substitution stated, kept in real image px. Inert: byte-identical at 0.18, 0.27 and 0.54.",
+  "misread_base 0.002 -> 0.017 (worker had 0.0015 derived): stays ASSUMED. The value is the bench's any-wrong rate for part numbers at h 20-30 px (ocr_main.json, 5/300 [0.007, 0.038]), the lowest rate needing no undeclared design step; the per-class bracket 0-0.80 is in the src. Structurally inert: byte-identical at 0.0015, 0.0085, 0.0255 and 0.167.",
+  "Combined score effect (evidence only, scratch copy of the live tree, seed 7, 300 runs): LoFi 64.7 -> 65.5 and HiFi 59.7 -> 60.2; sim_model_grade 0.200 -> 0.267.",
+  "Notes only, no value change: barcode_min_ppm 2.75 (sigma matching method, Skurowski frame size, 1.13 pixel note; inert for R-AI, changes per-channel barcode counts only); defocus_px_factor 0.3 ASSUMED (provenance; inert); inert/live statements for all other constants from live-tree +/-50% runs (in_view, in_view_display, assoc_err, voice_latency_s, asr_ok_in_spec, asr_ok_over_spec, cue_prevention, cue_lead_frac and p_notice live; f_still inert)."
+ ],
+ "issues_left": [
+  "Engineer: perception._px and calc.metrics.char_px use average pixels per degree, which overstate real image pixels by 1.13x at the frame centre (bench/README.md trap 2). Compute pixels from f_px instead. Acceptance: a test shows a 2 mm character at 400 mm on LoFi = 17.7 px; model.yaml pixel constants stay in real px; R-AI-4..8 are re-run and logged.",
+  "Engineer (B-29): add per-class OCR ceilings (lot 0.81, pn 0.994). Apply a per-class misread probability on frames that read, not only after a failed k-of-n vote (perception.py hard-codes 0.02(1-q) and 0.5). Model correlated frames (repeat 0.84). Acceptance: perception.py takes class-keyed constants; a test shows misread_base 0.167 changes R-AI-6 on a lot-number procedure; a test shows k-of-n no longer assumes independent frames.",
+  "Engineer: four perception changes. (1) Moving-frame multiplier 0.2 -> 0-0.07 above 0.5 x h. (2) Barcode logistic width hard-coded at 0.4 vs the bench's 0.18. (3) Apply motion and defocus blur to code reads. (4) Thin-lens defocus per read distance instead of a constant factor. Acceptance: each change under a test, and R-AI-4..8 re-run.",
+  "Bench lane: run ocr_main with PP-OCR on the procedures' own label strings and lookalikes (mixed-case reagent names, alphanumeric part numbers) and on display formats, n >= 1000 per class at 17-40 real px. Acceptance: misread_base src becomes derived from that result file with class-keyed any-wrong rates (Wilson CI), and ocr_logistic_width_px is refitted on mixed-case labels.",
+  "Scorer: sim_model_grade is an unweighted mean, so sourcing an inert constant raises confidence as much as sourcing a live one. This item's whole score gain is of that kind. Weight the keys by measured +/-50% sensitivity. Acceptance: a calc/metrics.py change with a test showing an inert-key source change moves the grade less than a live-key one.",
+  "Designs: state the OCR detector input size. Legacy PaddleOCR (960/max) shrinks a 4608 px frame 4.8x; PaddleOCR 3.x (64/min/4000) shrinks it 1.15x; the Qengineering ncnn port does not state its input size. Acceptance: params give the detector input, and label px after resize >= the B-4 centre.",
+  "Designs: name a seven-segment recogniser (or a tool channel) for LCD instruments and an Otsu step for digit displays. Acceptance: the design names the recogniser and preprocessing, and a bench row shows an LCD read rate >= 0.9.",
+  "Measurement: slanted-edge MTF50 of each design's processed stream, plus the printed-chart OCR and code sweep from the bench README gap plan. Acceptance: a MEASURED src with chart photos logged for barcode_min_ppm and the OCR centre.",
+  "Analyst: source the live constants first: in_view, in_view_display, p_notice, asr_ok_in_spec, asr_ok_over_spec (LoFi), cue_prevention, assoc_err. Acceptance: a src with a written mapping, calc.sources 0 errors, and the sensitivity note re-run."
+ ],
+ "followups": [
+  "B-4: re-source requirements ocr_min_px (centre 12). Bench evidence: 4.99 px with upscaling, 8.9 px raw, and 5.0 / 5.3 / 6.9 px at camera blur sigma 0.38 / 0.55 / 0.89. ocr_logistic_width_px 0.27 was fitted with centre 4.99, not 12. Acceptance: ocr_min_px src cites bench/results/ocr_main.json plus an MTF assumption, and calc.sources reports 0 errors.",
+  "B-29: per-class OCR in the simulator. Add a per-class ceiling (lot 0.81, pn ~0.99) and per-class misread_base (lot 0.167, pn 0.0015, digits 0.0008), and model correlated frames (repeat-read 0.84, not independent frames). Acceptance: perception.py takes class-keyed constants, and a test shows k-of-n success no longer assumes independent frames.",
+  "Engineer: (1) the moving-frame multiplier 0.2 should be 0-0.07 above 0.5 x h of blur; (2) barcode width is hard-coded at 0.4 but the bench gives 0.18; (3) motion blur is not applied to code reads; (4) compute thin-lens defocus per read distance instead of a constant factor; (5) add an OCR ceiling. Acceptance: each change is under a test and R-AI-4..8 are re-run.",
+  "Designs: the PP-OCR detector's 960 px default limit would shrink the 4608 px frame about 4.8x. Specify crop or tiling, or raise det_limit_side_len. Acceptance: the design params state the detector input size, and the label px after resize is >= the B-4 centre.",
+  "Designs: LCD/seven-segment readings were unreadable in the bench (read rate <= 0.35, 29-40% format-valid misreads). Add a seven-segment recogniser or drop the LCD reads. Acceptance: the design names a recogniser, and a bench row shows an LCD read rate of at least 0.9.",
+  "Measurement: measure the slanted-edge MTF50 of each design's processed camera stream and a printed DataMatrix/QR chart ppm sweep, to replace barcode_min_ppm 2.75 and fix sigma for OCR. Acceptance: a MEASURED src with the chart photos logged.",
+  "Optional constants (in_view_display, assoc_err, cue_lead_frac, asr_ok_over_spec) stay ASSUMED. No written mapping from the bench exists for them.",
+  "B-4: ocr_min_px. Bench centres in real px (simulator px): adapt-stock 5.30 (6.0), adapt-format 4.99 (5.6), raw-stock 8.91 (10.0), raw 99% point 12.6 (14.2), and 4.98/5.31/6.87 (5.6/6.0/7.7) at camera blur sigma 0.38/0.55/0.89 (worker re-run, unreviewed). ocr_logistic_width_px 0.36 was fitted at centre 5.30. Acceptance: ocr_min_px src cites ocr_main.json plus an MTF assumption, and calc.sources 0 errors.",
+  "B-29: per-class misread rates and correlated frames. Any wrong / format-valid per class: pn 0.017 / 0.0067; lot 0.20 / 0.167; digits raw 0.25-0.27; digits with Otsu 0/300; LCD 0.61-0.80. Repeat probability 0.84.",
+  "Integrator: take 'before' from 33c14e6:arglasses/assistant/sim/model.yaml, because HEAD 6586481 already holds the worker's after-state. Log the score change as evidence-only on inert constants: sim outputs are byte-identical; LoFi 64.7 -> 65.5, HiFi 59.7 -> 60.2, grade 0.200 -> 0.267. The worker's 0.300 and 65.1->66.2 / 57.8->58.6 are superseded. Re-run before/after on the merged tree.",
+  "Retire the risk 'B-14 bench unreviewed'. The review is in cycles/c002/bench-to-model.md."
+ ]
+}

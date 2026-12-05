@@ -27,3 +27,6 @@
    R-BUD-1 itself stays the plain BOM total, and to open a backlog item to read the Pi 5 2 GB price on a readable page.
 8. **LoFi moved to a Pi 5 2 GB** with a RAM budget that holds only with OCR on crops <= 768 px (M28 measures it; the
    4 GB fallback's worst case is $1,014.90, over the cap).
+9. **bench-to-model's score gain is evidence weight on inert constants** (blur_frac_max, ocr_logistic_width_px are
+   byte-identical in sim output across +/-50%). Under today's unweighted sim_model_grade this is allowed, but it is the
+   B-46 loophole in action: state it in cycle-002.md and raise B-46 (weight the grade by sensitivity) in priority.
