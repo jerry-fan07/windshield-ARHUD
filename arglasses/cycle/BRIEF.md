@@ -76,6 +76,9 @@ holds the rules you must follow:
   `eval/` belongs to the integrator:
   `export ARGLASSES_OUT=$(mktemp -d) && python3 -m assistant.sim.run --tier <tier> --runs 100 && python3 -m eval.score --quiet && sed -n 1,14p $ARGLASSES_OUT/scorecard.md`.
   The integrator reruns these into `eval/` and logs the result.
+- Real-timeline replay (unscored until P16's switch): `python3 -m assistant.replay.captaincook --tier <tier> --feed design --variant D --seed 7`.
+  The corpus is cached outside the repo; the first run on a fresh machine needs `--fetch` once. Never tune engine or
+  design constants to the replay's 384 recordings (P16): a change aimed at the replay set is a refuted claim.
 - **Other items run concurrently.** Other agents are editing other files right now. If a test or lint fails in a file
   you do not own, report it and leave it alone.
 - **Never** run `git commit`, `push`, `checkout`, `reset` or `stash`. Read-only git (`status`, `diff`, `log`) is

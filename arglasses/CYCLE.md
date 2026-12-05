@@ -63,8 +63,8 @@ Worker roles: `researcher` (research notes and data records), `designer-lofi`, `
    rejects any step check-dict key that is a top-level key of model.yaml (today `value.in_view`, which
    `sim/perception.py` reads in place of the ASSUMED `in_view_display`).
    (4) *Enforcement.* The integration audit's `git diff <base> --` path list includes `assistant/procedures/`,
-   `assistant/procedure.py` and `assistant/sim/`. A non-empty diff on those paths needs a matching Rule-changes
-   entry. A changed numeric constant or default in `assistant/sim/*.py` counts as a model constant.
+   `assistant/procedure.py`, `assistant/sim/`, `assistant/replay/` and `assistant/engine.py` (P16). A non-empty diff
+   on those paths needs a matching Rule-changes entry. A changed numeric constant or default in `assistant/sim/*.py` counts as a model constant.
    (5) *Derived `verify` is separate*: deriving `verify` from `errors[].commit` is a separate engine rule change,
    proposed only after B-28 makes ASK compliance follow ASK precision, with the run in (1).
    (6) *Baseline.* The cycle-3 log records the set at the cycle-3 base commit as the baseline, not as reviewed values:
@@ -122,8 +122,29 @@ Rank candidate items by `expected score gain + risk retired`, divided by effort:
   `calc.sources.measurement()` grades every other form, and any file marked DRYRUN, 0. The grader cannot check two
   things, so the integrity red team does: the record was first committed after STATE.md "Build status" records
   delivery of the measured part (order id and date), and its readings are honest (unit serial, instrument, date and
-  value match a real session). No log backs `safety.z87`: as-worn impact needs an accredited-lab report or a site
-  safety acceptance record.
+  value match a real session). Every measurement record names, in `backs:`, the one params leaf or
+  `data/<file>.yaml#<id>.<spec_key>` it backs; `measurement()` grades it 0 when cited from another site (P15(c)). A
+  true/false leaf may cite a record only in P15(b)'s form (value 1 or 0, stat `min`, readings each 1 or 0, a design.md
+  line naming the method and the leaf; never `ai.policy.*`).
+  **No log backs `safety.z87` (P12).** No `MEASURED` token, and no token beginning `measurements/` or `build/`, may
+  appear anywhere in the safety.z87 src chain (hops through `data/` records included); if one does, R-SAF-1
+  hard-fails with the reason "(P12)". The marking read on the delivered protector (LoFi M26, HiFi GOGGLE-MARK) is the
+  user's wear-gate record in `build/<tier>/safety/wear-gate.yaml` only; it never raises a grade. It can only lower
+  one: a user read that is not `pass`, a missing Z87+ mark or another product sends the next plan a designer item
+  that sets `safety.z87.v` false or replaces the protector line. The z87 grade rises only through a maker page read
+  on a host the user allows (a STATE.md user decision); planners schedule no retries of the refused hosts.
+  As-worn impact needs an accredited-lab report or a site safety acceptance record.
+- **Derived and UNVERIFIED srcs (P11(c), P15).** They must name an input; an UNVERIFIED src grades
+  min(0.5, its lowest named input) and 0 if it says ASSUMED. Code, config, `calc/`, `eval/`, `cycle/`, `cycles/`,
+  `tools/`, STATE.md, backlog.md, CYCLE.md, README files, `research/INDEX.md` and the src's own kind of file are not
+  inputs. The integrity red team reads every derived:/UNVERIFIED: src an item adds or changes and refutes one whose
+  named inputs neither state the value nor hold its arithmetic's inputs, or that describes an assumption without the
+  word ASSUMED; a refuted src returns to ASSUMED. For a P15(b) record it checks n is at least the method row's trial
+  count.
+- **Summed subtrees (P13).** latency.fast, latency.vlm, mass.head and power.items each enter every read set once,
+  value-weighted (a grade-0 summand weighs at least 5% of the subtree total); a negative summand zeroes the subtree.
+  The integrity red team opens the src of every summand carrying 25% or more of its subtree's weight and flags any
+  grade-0 summand lowered, zeroed, removed or folded without a new source.
 
 Run at least one red-team-heavy item every third cycle: an audit of the requirements, the simulator or a design
 against new research.
