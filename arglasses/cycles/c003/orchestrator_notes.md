@@ -1,0 +1,16 @@
+# Cycle 3 orchestrator notes (for the integrator and the audit)
+
+1. **Rule changes applied before planning.** See `cycles/c003/rule-review.md`, section "Applied by the orchestrator".
+   Log each under "Rule changes" in `cycles/cycle-003.md` with its verdict file (P1, P3, P5 text; no score effect).
+   Base commit for the cycle-3 audit diff is recorded in `cycles/c003/runs.json` as `base_ref`.
+2. **LoFi is build-triggered** (P1 judge, `rule-review/P1.md`): BOM lint clean, no zero-graded or placeholder line,
+   worst case $970.15 <= $1,000 under the cycle-2 order-safety ruling. HiFi is not (the $701 driver-board proxy line).
+   Record the trigger, today's date and the worst case in STATE.md "Build status". The planner ran with
+   `build_tracks: ["lofi"]`.
+3. **P3 baseline.** The procedure set at the cycle-3 base commit is the baseline, not reviewed values: every severity,
+   rate, `dur_s` and sensing geometry is ASSUMED; `verify` lists are cycle-0 authoring. Log it once.
+4. **eval/ patches.** Items may hand you exact patches for `eval/score.py` (P5 wear-gate status line, P11 evidence
+   import, P2 DEM line). Apply them with the item's Rule-changes entry and rerun the scorer; never take an eval/ edit
+   from an item directly.
+5. **User questions** to copy into B-53 and STATE.md: P10 budget scope (shipping, sales tax, site-owned instruments);
+   P6 cloud egress at LoFi sites (egress-off before-commit 0.551 < 0.6 target); P5 wear-gate records are user-only.
