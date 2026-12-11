@@ -2,41 +2,57 @@
  {
   "id": "lofi-live-loop",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_c777638d-76b",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "lofi-health",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_3e3c4a44-ae9",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "lofi-provision",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_8ba063dc-9f8",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "lofi-firstcatch-kit",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_80faf87e-353",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "site-sop-authoring",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_212a3635-163",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "human-subjects-data-sheet",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_1b1dc359-896",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "rx-wearers",
   "status": "fixer_failed",
-  "done": false
+  "done": false,
+  "run_id": "wf_6ba4702c-91d",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  },
  {
   "id": "hifi-goggle-fit-cad",
   "status": "worker_failed",
-  "done": null
+  "done": null,
+  "run_id": "wf_b75a4574-56a",
+  "resume_note": "resumeFromRunId works only in the session that ran it; in a new session, re-run item.workflow.js for the lane (its worker output is committed, so the worker step finds the work done)."
  }
 ]
